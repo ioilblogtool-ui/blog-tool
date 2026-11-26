@@ -13,6 +13,13 @@ import { SME_META } from "./samsungMicronEarnings2026";
 
 export const reports: ReportMeta[] = [
   {
+    slug: "major-groups-executive-appointments-2027",
+    title: "2027 대기업 임원인사 | 주요 12개 그룹 승진·CEO 교체",
+    description: "주요 대기업 그룹의 2027 임원인사 발표 현황, 승진 규모와 CEO 교체를 비교합니다.",
+    order: 100,
+    badges: ["신규", "임원인사", "2027"],
+  },
+  {
     slug: NVIDIA_EARNINGS_META.slug,
     title: NVIDIA_EARNINGS_META.title,
     description: NVIDIA_EARNINGS_META.description,

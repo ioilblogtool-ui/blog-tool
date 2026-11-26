@@ -1,0 +1,98 @@
+.mea-page {
+  min-inline-size: 0;
+
+  [id] { scroll-margin-block-start: 6rem; }
+
+  a:focus-visible,
+  summary:focus-visible,
+  .mea-table-scroll:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  .mea-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    margin-block: 1rem;
+  }
+
+  .mea-summary-grid,
+  .mea-group-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+  }
+
+  .mea-summary-grid {
+    margin: 0;
+
+    > div {
+      padding: .9rem;
+      border: 1px solid var(--border, #d2d5d8);
+      border-radius: .75rem;
+    }
+
+    dd {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin: .25rem 0 0;
+    }
+  }
+
+  .mea-table-scroll {
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+
+  .mea-table {
+    inline-size: 100%;
+    min-inline-size: 38rem;
+    border-collapse: collapse;
+
+    caption {
+      padding-block: .5rem;
+      text-align: start;
+    }
+
+    th,
+    td {
+      padding: .65rem;
+      border-block-end: 1px solid var(--border, #d2d5d8);
+      text-align: start;
+      vertical-align: top;
+    }
+
+    td time {
+      display: block;
+      font-size: .85em;
+      white-space: nowrap;
+    }
+  }
+
+  .mea-status {
+    display: inline-block;
+    padding: .15rem .5rem;
+    border: 1px solid currentColor;
+    border-radius: .5rem;
+    font-size: .85em;
+    font-weight: 600;
+  }
+
+  .mea-group-grid { grid-template-columns: minmax(0, 1fr); }
+
+  .mea-group {
+    padding: 1rem;
+    border: 1px solid var(--border, #d2d5d8);
+    border-radius: .75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .mea-group summary { cursor: pointer; }
+  .mea-sources > li + li { margin-block-start: 1rem; }
+
+  @media (min-width: 768px) {
+    .mea-summary-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .mea-group-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+}

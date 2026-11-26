@@ -1,0 +1,172 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import CalculatorHero from "../../components/CalculatorHero.astro";
+import InfoNotice from "../../components/InfoNotice.astro";
+import SeoContent from "../../components/SeoContent.astro";
+import {
+  announcementKinds, ceoSummary, changeLog, faq, groups, kinds, labels, meta,
+  promotionDelta, statusFor, validateGroups,
+} from "../../data/majorGroupsExecutiveAppointments2027";
+
+validateGroups();
+const path = `/reports/${meta.slug}/`;
+const canonicalUrl = new URL(path, Astro.site ?? "https://bigyocalc.com").href;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": canonicalUrl,
+  headline: meta.title,
+  description: meta.description,
+  image: new URL(meta.ogImage, canonicalUrl).href,
+  inLanguage: "ko-KR",
+  author: { "@type": "Organization", name: "비교계산소" },
+};
+const states = ["complete", "partial", "scheduled", "unverified"] as const;
+const rows = groups.map((group) => ({
+  group,
+  status: statusFor(group.coverage),
+  byKind: kinds.map((kind) => {
+    const coverage = group.coverage.filter((entry) => entry.kind === kind);
+    return {
+      kind,
+      status: statusFor(coverage),
+      dates: [...new Set(coverage.flatMap((entry) => {
+        if (entry.state === "scheduled") return [entry.date];
+        if (entry.state === "announced") {
+          const item = group.announcements.find(({ id }) => id === entry.announcementId);
+          return item ? [item.date] : [];
+        }
+        return [];
+      }))].sort(),
+    };
+  }),
+}));
+const formatCount = (count: number | string) => typeof count === "number" ? `${count.toLocaleString("ko-KR")}명` : count;
+const groupAnchor = (id: string) => `#group-${id}`;
+---
+
+<BaseLayout title={meta.title} description={meta.description} canonicalUrl={canonicalUrl} ogImage={meta.ogImage} jsonLd={jsonLd}>
+  <SiteHeader />
+  <main class="container page-shell report-page mea-page" data-report={meta.slug}>
+    <CalculatorHero eyebrow="임원인사 비교" title={meta.title} description={meta.description} />
+    <InfoNotice title={`자료 확인일 · ${meta.asOf}`} lines={[
+      "비교계산소가 검색 관심도와 산업 대표성을 고려해 선정한 12개 그룹입니다.",
+      "2026년에 공개된 2027년 사업 시즌 인사를 추적합니다. 승진 인원은 각 공식 발표의 법인과 직급 범위를 기준으로 표시합니다.",
+    ]} />
+    <nav class="mea-nav" aria-label="리포트 목차">
+      <a href="#announcements">발표 현황</a>
+      <a href="#comparison">핵심 비교</a>
+      <a href="#groups">그룹별 근거</a>
+      <a href="#faq">자주 묻는 질문</a>
+    </nav>
+
+    <section class="content-section" aria-labelledby="summary-title">
+      <h2 id="summary-title">2027 임원인사 한눈에</h2>
+      <dl class="mea-summary-grid">
+        {states.map((state) => <div><dt>{labels[state]}</dt><dd>{rows.filter(({ status }) => status === state).length}개 그룹</dd></div>)}
+      </dl>
+    </section>
+
+    <section class="content-section" id="announcements" aria-labelledby="announcements-title">
+      <h2 id="announcements-title">12개 그룹 발표 현황</h2>
+      <div class="mea-table-scroll" role="region" aria-label="발표 현황 표 스크롤 영역" tabindex="0">
+        <table class="mea-table">
+          <caption>사장단·임원인사·조직개편의 공식 확인 상태와 발표일</caption>
+          <thead><tr><th scope="col">그룹</th><th scope="col">전체 상태</th>{kinds.map((kind) => <th scope="col">{announcementKinds[kind]}</th>)}<th scope="col">상세</th></tr></thead>
+          <tbody>
+            {rows.map(({ group, status, byKind }) => <tr>
+              <th scope="row">{group.name}</th>
+              <td><span class="mea-status" data-status={status}>{labels[status]}</span></td>
+              {byKind.map(({ status: kindStatus, dates }) => <td>
+                {labels[kindStatus]}
+                {dates.map((date) => <time datetime={date}>{date}</time>)}
+              </td>)}
+              <td><a href={group.detailPath ?? groupAnchor(group.id)} aria-label={`${group.name} 인사 상세 보기`}>상세 보기</a></td>
+            </tr>)}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section" id="comparison" aria-labelledby="comparison-title">
+      <h2 id="comparison-title">그룹별 핵심 인사 비교</h2>
+      <div class="mea-table-scroll" role="region" aria-label="핵심 인사 비교 표 스크롤 영역" tabindex="0">
+        <table class="mea-table">
+          <caption>대표이사 변화와 공식 발표 범위별 승진 규모</caption>
+          <thead><tr><th scope="col">그룹</th><th scope="col">상태</th><th scope="col">CEO 변화</th><th scope="col">승진 규모</th><th scope="col">핵심 사업</th></tr></thead>
+          <tbody>
+            {rows.map(({ group, status }) => <tr>
+              <th scope="row"><a href={groupAnchor(group.id)}>{group.name}</a></th>
+              <td>{labels[status]}</td>
+              <td>{ceoSummary(group)}</td>
+              <td>{group.promotion ? `${group.promotion.scope.label} ${formatCount(group.promotion.total)}` : "확인 중"}</td>
+              <td>{group.keywords?.join(" · ") ?? "확인 중"}</td>
+            </tr>)}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section" id="groups" aria-labelledby="groups-title">
+      <h2 id="groups-title">그룹별 인사와 출처</h2>
+      <div class="mea-group-grid">
+        {rows.map(({ group, status }) => <article class="mea-group" id={`group-${group.id}`}>
+          <h3>{group.name}</h3>
+          <p><span class="mea-status" data-status={status}>{labels[status]}</span></p>
+          <p>확인 대상 {group.scope}</p>
+          <details>
+            <summary>{group.name} 인사 세부 내역</summary>
+            {group.promotion && <div>
+              <h4>{group.promotion.scope.label} 승진 {formatCount(group.promotion.total)}</h4>
+              <p>{group.promotion.byRank?.map(([rank, count]) => `${rank} ${formatCount(count)}`).join(" · ")}</p>
+              <p>{promotionDelta(group)}</p>
+              {group.previous && <p>전년 {group.previous.scope.label} {formatCount(group.previous.total)} · <a href={group.previous.source.url}>{group.previous.source.title}</a></p>}
+            </div>}
+            {group.ceos?.length && <div>
+              <h4>대표이사</h4>
+              <ul>{group.ceos.map((event) => <li>{event.entity} {event.name} {event.result}{event.note && ` · ${event.note}`} · <a href={event.source.url}>공식 근거</a></li>)}</ul>
+            </div>}
+            {group.talent?.map((example) => <p>{example} <a href={group.promotion?.source.url}>공식 근거</a></p>)}
+            {group.announcements.length ? <ul class="mea-sources">{group.announcements.map((item) => <li>
+              <strong>{item.scope} · {item.kinds.map((kind) => announcementKinds[kind]).join("·")}</strong>
+              <p><time datetime={item.date}>{item.date}</time>{item.effective && <> · 적용일 <time datetime={item.effective}>{item.effective}</time></>}</p>
+              <p>{item.summary}</p>
+              <a href={item.source.url}>{item.source.official ? "공식" : "참고"} · {item.source.title}</a>
+            </li>)}</ul> : <p>이 시즌에 해당하는 공식 발표를 확인 중입니다.</p>}
+            {group.detailPath && <a href={group.detailPath}>그룹별 상세 리포트</a>}
+          </details>
+        </article>)}
+      </div>
+    </section>
+
+    <section class="content-section" id="trends" aria-labelledby="trends-title">
+      <h2 id="trends-title">공식 발표에서 확인한 인재 배치</h2>
+      <p>삼성전자는 반도체 개발 인력을, LG전자는 로보틱스와 AI 데이터센터 등 성장 사업의 조직 역량을 강조했습니다. 현재 공식 자료를 확인한 두 계열사의 사례입니다.</p>
+      <p><a href="#group-samsung">삼성전자 발표 근거</a> · <a href="#group-lg">LG전자 발표 근거</a></p>
+      <details>
+        <summary>갱신 이력</summary>
+        <ul>{changeLog.map(({ date, summary }) => <li><time datetime={date}>{date}</time> · {summary}</li>)}</ul>
+      </details>
+    </section>
+
+    <SeoContent
+      introTitle="2027 대기업 임원인사 비교 기준"
+      introSummary="사장단·임원인사·조직개편의 발표 범위와 대표이사 선임 절차를 확인할 수 있습니다."
+      intro={[
+        "임원인사는 그룹과 계열사별로 사장단, 정기 임원인사, 조직개편을 다른 날에 발표할 수 있습니다. 표의 발표일과 세부 내역의 효력일을 함께 확인할 수 있습니다.",
+        "승진 규모는 법인과 직급 범위가 같은 경우에 전년과 비교합니다. 대표이사 내정은 공시에 기재된 이사회·주주총회 절차와 효력일을 확인합니다.",
+      ]}
+      faq={faq.map(({ q, a }) => ({ question: q, answer: a }))}
+      relatedTitle="함께 볼 콘텐츠"
+      relatedEyebrow="관련 리포트와 계산기"
+      relatedLinkLabel="관련 콘텐츠"
+      relatedSummary="그룹 지배구조와 대기업 보상 자료를 살펴볼 수 있습니다."
+      related={[
+        { href: "/reports/group-ownership-hub-2026/", label: "대기업 그룹 지분구조 비교" },
+        { href: "/reports/large-company-salary-growth-by-years-2026/", label: "대기업 연차별 연봉 성장 비교" },
+        { href: "/tools/bonus-simulator/", label: "대기업 성과급 시뮬레이터" },
+      ]}
+    />
+  </main>
+</BaseLayout>
