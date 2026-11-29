@@ -17,7 +17,18 @@ import { samsungAppointmentsMeta } from "./samsungExecutiveAppointments2027";
 import { skAppointmentsMeta } from "./skExecutiveAppointments2027";
 
 import { meta as HYUNDAI_APPOINTMENTS_META } from "./hyundaiMotorExecutiveAppointments2027";
+import { meta as LOTTE_APPOINTMENTS_META } from "./lotteExecutiveAppointments2027";
+import { meta as HANWHA_APPOINTMENTS_META } from "./hanwhaExecutiveAppointments2027";
+
+import { meta as HD_APPOINTMENTS_META } from "./hdHyundaiExecutiveAppointments2027";
+
+import { meta as GS_APPOINTMENTS_META } from "./gsExecutiveAppointments2027";
+
 export const reports: ReportMeta[] = [
+  { slug: "gs-executive-appointments-2027", title: GS_APPOINTMENTS_META.title, description: GS_APPOINTMENTS_META.description, order: 106, badges: ["신규", "GS", "임원인사"] },
+  { slug: "hd-hyundai-executive-appointments-2027", title: HD_APPOINTMENTS_META.title, description: HD_APPOINTMENTS_META.description, order: 105, badges: ["신규", "HD현대", "임원인사"] },
+  { slug: "hanwha-executive-appointments-2027", title: HANWHA_APPOINTMENTS_META.title, description: HANWHA_APPOINTMENTS_META.description, order: 104, badges: ["신규", "한화", "임원인사"] },
+  { slug: "lotte-executive-appointments-2027", title: LOTTE_APPOINTMENTS_META.title, description: LOTTE_APPOINTMENTS_META.description, order: 103, badges: ["신규", "롯데", "임원인사"] },
   {
     slug: "sk-executive-appointments-2027",
     title: skAppointmentsMeta.title,

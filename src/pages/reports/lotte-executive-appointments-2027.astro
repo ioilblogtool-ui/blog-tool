@@ -1,0 +1,88 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import CalculatorHero from "../../components/CalculatorHero.astro";
+import InfoNotice from "../../components/InfoNotice.astro";
+import SeoContent from "../../components/SeoContent.astro";
+import { announcement, faq, hubPath, leadershipRows, meta, metrics, related, sources } from "../../data/lotteExecutiveAppointments2027";
+
+const rows = leadershipRows();
+const canonicalUrl = new URL(`/reports/${meta.slug}/`, Astro.site ?? "https://bigyocalc.com").href;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": canonicalUrl,
+  headline: meta.title,
+  description: meta.description,
+  image: new URL(meta.ogImage, canonicalUrl).href,
+  inLanguage: "ko-KR",
+  author: { "@type": "Organization", name: "비교계산소" },
+};
+---
+<BaseLayout title={meta.title} description={meta.description} canonicalUrl={canonicalUrl} ogImage={meta.ogImage} jsonLd={jsonLd}>
+  <SiteHeader />
+  <main class="container page-shell report-page lte-page">
+    <div id="overview">
+      <CalculatorHero eyebrow="롯데그룹 정기 임원인사" title={meta.title} description={meta.description} />
+      <p><a href={hubPath}>주요 12개 그룹 임원인사 비교</a></p>
+      <InfoNotice title={`자료 확인일 · ${meta.asOf}`} lines={["2026년 11월 16일 발표된 2027년도 인사입니다. 최초 보도와 공개 인사 명단을 대조했으며 법인별 선임 효력일은 공식 자료를 확인 중입니다."]} />
+    </div>
+
+    <section id="summary" class="content-section" aria-labelledby="lte-summary">
+      <h2 id="lte-summary">롯데 인사 한눈에</h2>
+      <dl class="lte-cards">
+        <div><dt>신임 임원</dt><dd>{metrics.newExecutives}명</dd></div>
+        <div><dt>신임 임원 중 40대</dt><dd>{metrics.fortiesShare}%</dd></div>
+        <div><dt>발탁 승진</dt><dd>{metrics.specialPromotions}명</dd></div>
+        <div><dt>신유열</dt><dd>사장 승진</dd></div>
+      </dl>
+      <p>발표일 <time datetime={announcement.date}>{announcement.date}</time> · <a href={sources.metrics.url}>뉴시스 집계 보도</a></p>
+    </section>
+
+    <section id="strategy-office" class="content-section" aria-labelledby="lte-strategy">
+      <h2 id="lte-strategy">신유열 사장 승진과 경영전략실 신설</h2>
+      <p>롯데지주 미래성장실장 부사장이던 신유열은 사장으로 승진해 신설 경영전략실을 총괄한다고 보도됐습니다. 경영전략실의 공개 업무 범위는 중장기 전략, 사업 구성 조정, 신사업, 글로벌 사업과 AI 전환(AX)입니다.</p>
+      <p>공개 인사 명단에는 미래성장실장과 롯데바이오로직스 대표이사 겸직이 기재됐습니다. 경영전략실 총괄 보직의 적용일은 확인 중입니다. <a href={sources.general.url}>조직개편 보도</a> · <a href={sources.roster.url}>공개 인사 명단</a></p>
+    </section>
+
+    <section id="promotion-scope" class="content-section" aria-labelledby="lte-scope">
+      <h2 id="lte-scope">30개사 승진 집계의 범위</h2>
+      <p>롯데지주를 포함한 <strong>{metrics.companies}개사</strong>의 보도 집계에서 전체 승진 <strong>{metrics.promotions}명</strong>에 신임 임원 <strong>{metrics.newExecutives}명</strong>이 포함됩니다. 40대 비중 <strong>{metrics.fortiesShare}%</strong>의 분모는 신임 임원 {metrics.newExecutives}명입니다.</p>
+      <p>발탁 승진 {metrics.specialPromotions}명은 별도 지표입니다. 공식 정의와 다른 범주와의 중복 범위를 확인 중입니다. <a href={sources.general.url}>전체 승진 범위</a> · <a href={sources.metrics.url}>40대와 발탁 승진 보도</a></p>
+    </section>
+
+    <section id="leadership" class="content-section" aria-labelledby="lte-leadership">
+      <h2 id="lte-leadership">주요 법인·사업부 인사</h2>
+      <p>법인 대표와 사업 단위 대표를 구분했습니다. 대표 교체의 전년 비교는 법인 범위와 내정·확정 기준을 확인 중입니다.</p>
+      <div class="lte-table-scroll" role="region" aria-label="롯데 법인과 사업부 인사 비교표" tabindex="0">
+        <table>
+          <caption>공개 인사 명단과 보도에서 확인한 주요 보직</caption>
+          <thead><tr><th scope="col">법인·조직</th><th scope="col">인물</th><th scope="col">상태</th><th scope="col">유형·보직</th><th scope="col">효력일</th><th scope="col">근거</th></tr></thead>
+          <tbody>{rows.map((row) => <tr>
+            <th scope="row">{row.entityName}{row.unitName && <small>{row.unitName}</small>}</th>
+            <td>{row.personName}</td><td>{row.status}</td><td>{row.type} · {row.role}</td>
+            <td>{row.effectiveAt ? <time datetime={row.effectiveAt}>{row.effectiveAt}</time> : "확인 중"}</td>
+            <td><a href={sources[row.source].url}>참고 자료</a></td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="business-changes" class="content-section" aria-labelledby="lte-changes">
+      <h2 id="lte-changes">유통·식품·화학·바이오 사업 변화</h2>
+      <p><strong>유통·식품</strong> · 롯데쇼핑의 마트와 슈퍼는 별도 대표 체제로 전환한다고 보도됐습니다. 롯데웰푸드 푸드사업부 대표에는 허진성이 내정됐습니다.</p>
+      <p><strong>화학·소재</strong> · 롯데케미칼 첨단소재사업의 주우현 부사장 승진과 롯데에너지머티리얼즈의 황민재 대표이사 내정이 공개 명단에 실렸습니다.</p>
+      <p><strong>바이오·AX</strong> · 승진 배경으로 송도 공장의 상업 생산 준비와 미국 시라큐스 생산 물량 수주가 소개됐습니다. AX는 신설 경영전략실의 공개 담당 범위에 포함됩니다.</p>
+      <p><strong>해석</strong> · 마트와 슈퍼의 대표 분리, 푸드사업부 대표 내정은 사업 단위별 책임을 명확히 하려는 인사로 읽힙니다. <a href={sources.general.url}>발표 인용 보도</a> · <a href={sources.roster.url}>보직 명단</a></p>
+    </section>
+
+    <section id="sources" class="content-section" aria-labelledby="lte-sources">
+      <h2 id="lte-sources">출처와 갱신 이력</h2>
+      <ul>{Object.values(sources).map((source) => <li><a href={source.url}>{source.title}</a> · 참고</li>)}</ul>
+      <details><summary>자료 확인 내역</summary><p><time datetime={meta.asOf}>{meta.asOf}</time> · 발표 인용 보도와 공개 명단을 대조했습니다. 그룹 원문과 법인별 선임 효력은 추가 확인 대상입니다.</p></details>
+    </section>
+
+    <SeoContent introTitle="롯데 정기 임원인사 읽는 법" introSummary="2027년 인사 시즌의 집계와 보직을 법인 단위로 정리했습니다." intro={["승진 숫자의 포함 관계와 법인·사업부 구분을 함께 확인할 수 있습니다. 인사 내정과 효력일은 각 법인의 공식 발표나 공시를 기준으로 갱신합니다."]} faq={faq} related={related} relatedTitle="함께 볼 콘텐츠" relatedEyebrow="관련 리포트와 계산기" relatedLinkLabel="관련 콘텐츠" relatedSummary="롯데그룹 지분구조와 대기업 보상, AX 관련 콘텐츠입니다." />
+    <p><a href={hubPath}>임원인사 허브의 롯데 항목으로 돌아가기</a></p>
+  </main>
+</BaseLayout>
