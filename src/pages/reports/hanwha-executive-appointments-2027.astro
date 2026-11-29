@@ -14,16 +14,19 @@ const chartMax = Math.max(...chart.map((row) => row[2]));
 ---
 <BaseLayout title={meta.title} description={meta.description} canonicalUrl={canonicalUrl} ogImage={meta.ogImage} jsonLd={jsonLd}>
   <SiteHeader />
-  <main class="container page-shell report-page hwa-page">
+  <main class="container page-shell report-page hwa-page appointments-report">
     <div id="overview">
-      <CalculatorHero eyebrow="한화 계열사 인사" title={meta.title} description={meta.description} />
+      <div class="visual-report__cover appointments-cover">
+        <CalculatorHero eyebrow="한화 계열사 인사" title="한화 계열사 16곳, 신규 임원 인사를 나란히" description="한화에어로스페이스 16명, 한화오션 15명, 한화생명 12명. 회사별 인사 유형과 집계 범위를 함께 확인하세요." />
+        <a class="appointments-cover__jump" href="#comparison">16개 법인 비교 <span aria-hidden="true">↓</span></a>
+      </div>
       <p><a href={hubPath}>주요 12개 그룹 임원인사 비교</a></p>
       <InfoNotice title={`자료 확인일 · ${meta.asOf}`} lines={["2026년 10월 1일 주요 계열사가 발표한 2027년도 정기 임원인사입니다. 각 법인의 발표 범위와 승진·선임·위촉 표기를 함께 확인할 수 있습니다."]} />
-      <dl class="hwa-summary">
+      <dl class="hwa-summary visual-report__tiles">
         {rows.filter(([name]) => highlights.includes(name)).map(([name, , count, action, source]) => <div><dt>{name} · 신규 임원 {action}</dt><dd>{count}명</dd><a href={sources[source].url}>발표 인용 보도</a></div>)}
       </dl>
     </div>
-    <nav class="hwa-nav" aria-label="리포트 목차"><a href="#comparison">계열사 비교</a><a href="#energy">에너지·소재</a><a href="#finance-services">금융·서비스</a><a href="#timeline">발표 일정</a><a href="#faq">자주 묻는 질문</a></nav>
+    <nav class="hwa-nav appointments-report__nav" aria-label="리포트 목차"><a href="#comparison">계열사 비교</a><a href="#energy">에너지·소재</a><a href="#finance-services">금융·서비스</a><a href="#timeline">발표 일정</a><a href="#faq">자주 묻는 질문</a></nav>
 
     <section id="comparison" class="content-section">
       <h2>계열사별 신규 임원 인사</h2>
@@ -38,6 +41,15 @@ const chartMax = Math.max(...chart.map((row) => row[2]));
         <ul>{chart.map(([name, , count]) => <li><span>{name}</span><strong>{count}명</strong><div class="hwa-track" aria-hidden="true"><div style={`inline-size:${count / chartMax * 100}%`}></div></div></li>)}</ul>
         <p><a href={sources.reprint.url}>{sources.reprint.label}</a></p>
       </figure>}
+    </section>
+
+    <section class="content-section appointments-insights" aria-labelledby="appointments-insight-title">
+      <h2 id="appointments-insight-title">같은 ‘신규 임원’도 발표에서 쓴 용어가 다릅니다</h2>
+      <div class="appointments-insights__grid">
+        <article><h3>선임·승진·위촉</h3><p>한화에어로스페이스는 선임, 한화오션은 승진, 한화에너지 등 4개 법인은 위촉으로 발표했습니다. 막대는 같은 자료에서 신규 위촉을 확인한 법인끼리 비교합니다.</p></article>
+        <article><h3>제조 현장과 사업 지원</h3><p>한화오션은 연구·설계·생산 6명, 사업관리·지원 9명을 발탁했습니다. 제조 AX와 북미 사업을 뒷받침하는 역할을 함께 배치했습니다.</p></article>
+        <article><h3>집계한 법인을 확인</h3><p>금융 31명은 공개 명단이 확인된 6개 법인 기준입니다. 1980년대생 60%는 한화솔루션과 한화첨단소재 10명에 한정됩니다.</p></article>
+      </div>
     </section>
 
     <section id="defense" class="content-section"><h2>방산·우주와 글로벌 사업</h2><p>한화에어로스페이스는 해외사업과 현지화, 기술 전문성을 갖춘 인재를 발탁했습니다. 한화시스템은 글로벌 시장 공략과 AI 전환(AX) 사업 확대를 인사 방향으로 제시했습니다. <a href={sources.industry.url}>회사 발표 인용 보도</a></p></section>

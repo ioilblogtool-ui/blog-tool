@@ -14,15 +14,18 @@ const scale = Math.max(...comparisons.map(({ count }) => count));
 ---
 <BaseLayout title={meta.title} description={meta.description} canonicalUrl={canonicalUrl} ogImage={meta.ogImage} jsonLd={jsonLd}>
   <SiteHeader />
-  <main class="container page-shell report-page gsa-page">
+  <main class="container page-shell report-page gsa-page appointments-report">
     <div id="overview">
-      <CalculatorHero eyebrow="GS그룹 정기 임원인사" title={meta.title} description={meta.description} />
+      <div class="visual-report__cover appointments-cover">
+        <CalculatorHero eyebrow="GS그룹 정기 임원인사" title="40명 규모 인사, 발전사 4곳에 새 대표 내정" description="허서홍·이태형 사장 승진과 신규 상무 18명에서 24명으로의 변화를 살펴봅니다." />
+        <a class="appointments-cover__jump" href="#appointment-breakdown">40명 인사 구성 보기 <span aria-hidden="true">↓</span></a>
+      </div>
       <p><a href={hubPath}>주요 12개 그룹 임원인사 비교</a></p>
       <InfoNotice title={`자료 확인일 · ${meta.asOf}`} lines={["2026년 11월 25일 발표된 2027년도 인사입니다. 그룹 발표를 인용한 보도와 공개 명단을 대조했고, 대표이사 선임 효력일은 법인별 공식 자료를 확인 중입니다."]} />
     </div>
-    <nav class="gsa-nav" aria-label="리포트 목차"><a href="#appointment-breakdown">인사 규모</a><a href="#leadership">대표 내정</a><a href="#new-executives">신규 상무</a><a href="#companies">계열사별 명단</a><a href="#faq">자주 묻는 질문</a></nav>
+    <nav class="gsa-nav appointments-report__nav" aria-label="리포트 목차"><a href="#appointment-breakdown">인사 규모</a><a href="#leadership">대표 내정</a><a href="#new-executives">신규 상무</a><a href="#companies">계열사별 명단</a><a href="#faq">자주 묻는 질문</a></nav>
     <section id="summary" class="content-section"><h2>GS 임원인사 한눈에</h2>
-      <dl class="gsa-cards">
+      <dl class="gsa-cards visual-report__tiles">
         <div><dt>발표 규모</dt><dd>{metrics.total}명</dd></div>
         <div><dt>사장 승진</dt><dd>{metrics.presidents}명</dd></div>
         <div><dt>발전사 대표 내정</dt><dd>{metrics.ceoAppointments}곳</dd></div>
@@ -43,7 +46,7 @@ const scale = Math.max(...comparisons.map(({ count }) => count));
       <p>그룹은 주력 계열사의 대표이사 유임을 발표했고, 에너지·발전 자회사 4곳에는 새 대표를 내정했습니다. <a href={sources.summary.url}>대표 인사 보도</a></p>
       <div class="gsa-table-scroll" role="region" aria-label="발전사 대표이사 인사 비교표" tabindex="0">
         <table><caption>2027년도 대표이사 내정과 선임 상태</caption><thead><tr><th scope="col">법인</th><th scope="col">인물</th><th scope="col">상태</th><th scope="col">이전 보직</th><th scope="col">효력일</th></tr></thead>
-          <tbody>{representatives.map(({ entity, person, status, previous, effectiveAt }) => <tr><th scope="row">{entity}</th><td>{person}</td><td>{status}</td><td>{previous}</td><td>{effectiveAt ? <time datetime={effectiveAt}>{effectiveAt}</time> : "확인 중"}</td></tr>)}</tbody>
+          <tbody>{representatives.map(({ entity, person, status, previous, effectiveAt }) => <tr><th scope="row">{entity}</th><td>{person}</td><td><span class="appointments-status" data-status={status}>{status}</span></td><td>{previous}</td><td>{effectiveAt ? <time datetime={effectiveAt}>{effectiveAt}</time> : "확인 중"}</td></tr>)}</tbody>
         </table>
       </div>
     </section>
@@ -63,6 +66,15 @@ const scale = Math.max(...comparisons.map(({ count }) => count));
         {external && <p>{external} · 공개 명단의 별도 항목</p>}
       </details>)}
     </section>
+    <section class="content-section appointments-insights" aria-labelledby="appointments-insight-title">
+      <h2 id="appointments-insight-title">대표 승진과 대표 내정은 다른 인사입니다</h2>
+      <div class="appointments-insights__grid">
+        <article><h3>GS리테일 대표의 직급 승진</h3><p>허서홍은 GS리테일 대표이사를 맡고 있는 상태에서 사장으로 승진했습니다.</p></article>
+        <article><h3>발전·에너지 계열 대표 내정</h3><p>인천종합에너지·GS동해전력·GS반월열병합발전·GS구미열병합발전은 대표 내정 상태이며 법인별 효력일을 확인 중입니다.</p></article>
+        <article><h3>신규 상무 24명과 공개 명단 23명</h3><p>신규 선임 구획에서 23명을 확인했습니다. 별도로 기재된 GS리테일 외부 영입 1명이 발표치에 포함됐는지는 확인 중입니다.</p></article>
+      </div>
+    </section>
+
     <section id="energy-ai" class="content-section"><h2>발전 운영과 유통 AX·데이터센터</h2>
       <p>발전사 대표 내정의 배경으로 전력시장 변화 대응과 발전설비의 안정적 운영이 제시됐습니다. GS리테일은 고객 중심 사업 운영과 AI를 활용한 업무 개선을 추진해 왔습니다. <a href={sources.roster.url}>발표 인용 보도</a></p>
       <p>사업 배경으로 GS는 11월 11일 포스코와 AI 데이터센터 인프라 협력을 위한 업무협약을 발표했습니다. <a href={sources.infrastructure.url}>GS 공식 사업 발표</a></p>
