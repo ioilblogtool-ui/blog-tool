@@ -45,21 +45,24 @@ const faq = [
 
 <BaseLayout title={meta.title} description={meta.description} canonicalUrl={canonicalUrl} ogImage={meta.ogImage} jsonLd={jsonLd}>
   <SiteHeader />
-  <main class="container page-shell report-page sea-page" data-report={meta.slug}>
+  <main class="container page-shell report-page sea-page appointments-report" data-report={meta.slug}>
     <div id="overview">
-      <CalculatorHero eyebrow="삼성전자 임원인사" title={meta.title} description={meta.description} />
+      <div class="visual-report__cover appointments-cover">
+      <CalculatorHero eyebrow="삼성전자 · 2027 임원인사" title="승진 규모는 줄고, 핵심 기술 보직은 재편됐습니다" description="2026년 11월 사장단 인사와 정기 임원인사를 직급·사업 분야별로 비교합니다." />
+      <a class="appointments-cover__jump" href="#promotions">직급별 승진 비교 <span aria-hidden="true">↓</span></a>
+    </div>
       <p class="sea-hub"><a href={hubPath}>주요 12개 그룹 임원인사 비교</a></p>
       <InfoNotice title={`자료 확인일 · ${meta.asOf}`} lines={[
         "2026년 11월에 발표된 삼성전자의 2027년도 인사입니다.",
         "정기 임원인사는 부사장·상무·펠로우·마스터 기준입니다. 11월 20일 사장단 인사는 별도로 집계합니다.",
       ]} />
-      <dl class="sea-summary">
+      <dl class="sea-summary visual-report__tiles">
         <div><dt>정기 임원 승진 · 공식</dt><dd>{currentTotal}명</dd></div>
         <div><dt>전년 대비 감소 · 공식 자료 기반 계산</dt><dd>{Math.abs(change)}명 {rateText}</dd></div>
         <div><dt>사장 승진 · 공식</dt><dd>{promotions.length}명</dd></div>
       </dl>
     </div>
-    <nav class="sea-nav" aria-label="리포트 목차">
+    <nav class="sea-nav appointments-report__nav" aria-label="리포트 목차">
       <a href="#promotions">승진 비교</a>
       <a href="#leadership">사장단</a>
       <a href="#talent">발탁 사례</a>
@@ -102,6 +105,15 @@ const faq = [
       <p><a href={sources.leadership.url}>삼성전자 사장단 인사 공식 발표</a></p>
     </section>
 
+    <section class="content-section appointments-insights" aria-labelledby="appointments-insight-title">
+      <h2 id="appointments-insight-title">이번 인사를 읽는 기준</h2>
+      <div class="appointments-insights__grid">
+        <article><h3>같은 직급으로 비교</h3><p>정기 승진 인원은 부사장·상무·펠로우·마스터를 기준으로 비교합니다. 11월 20일에 발표된 사장단 인사는 별도입니다.</p></article>
+        <article><h3>경영진이 유지된 범위</h3><p>2인 대표이사 체제는 유지됐습니다. 메모리사업부장과 MX사업부장 변경은 사업부 보직에서 일어난 변화입니다.</p></article>
+        <article><h3>기술 인사의 범위</h3><p>HBM4와 AI 서버용 SSD는 제품 경쟁력, AI 학습 데이터와 휴머노이드 제어는 개발 역량을 보여주는 공개 사례입니다. 분야별 전체 승진 인원은 공개 명단만으로 집계하기 어렵습니다.</p></article>
+      </div>
+      <p><a href={sources.current.url}>공식 발표에서 확인하기</a></p>
+    </section>
     <section id="talent" class="content-section" aria-labelledby="sea-talent-title">
       <h2 id="sea-talent-title">기술 분야별 발탁 사례</h2>
       <p>삼성전자가 공개한 주요 사례를 업무 분야별로 정리했습니다. <a href={sources.current.url}>회사 설명과 공개 보직</a></p>
