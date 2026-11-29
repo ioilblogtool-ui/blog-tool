@@ -1,0 +1,105 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import CalculatorHero from "../../components/CalculatorHero.astro";
+import InfoNotice from "../../components/InfoNotice.astro";
+import SeoContent from "../../components/SeoContent.astro";
+import { meta, sources, companies, companySummary, comparison, increase, rate, effective, roles, entityNames, faq, validateLgAppointments } from "../../data/lgExecutiveAppointments2027";
+
+validateLgAppointments();
+const canonicalUrl = new URL("/reports/" + meta.slug + "/", Astro.site ?? "https://bigyocalc.com").href;
+const hub = "/reports/major-groups-executive-appointments-2027/#group-lg";
+const summary = companies.filter(({ total }) => total);
+const chart = [{ label: "직전 인사", value: comparison.prior }, { label: "2027년도 인사", value: comparison.current }];
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": canonicalUrl,
+  headline: meta.title,
+  description: meta.description,
+  image: new URL(meta.ogImage, canonicalUrl).href,
+  inLanguage: "ko-KR",
+  author: { "@type": "Organization", name: "비교계산소" },
+};
+---
+<BaseLayout title={meta.title} description={meta.description} canonicalUrl={canonicalUrl} ogImage={meta.ogImage} jsonLd={jsonLd}>
+  <SiteHeader />
+  <main class="container page-shell report-page lg-appointments">
+    <CalculatorHero eyebrow="임원인사 비교" title={meta.title} description={meta.description} />
+    <InfoNotice title={`자료 확인일 · ${meta.checkedAt}`} lines={[`${meta.publishedAt} 발표 기준입니다. 숫자는 각 법인의 발표 범위를 따릅니다.`]} />
+    <p><a href={hub}>대기업 임원인사 비교에서 LG 보기</a></p>
+    <nav aria-label="리포트 목차">
+      <a href="#company-comparison">법인별 비교</a>
+      <a href="#lg-electronics-yoy">전년 비교</a>
+      <a href="#leadership">주요 보직</a>
+      <a href="#business-changes">조직개편</a>
+      <a href="#faq">자주 묻는 질문</a>
+    </nav>
+    <section class="content-section" id="summary">
+      <h2>인사 한눈에</h2>
+      <dl class="lg-appointments__summary">
+        {summary.map(({ name, total }) => <div><dt>{name}</dt><dd>{total?.value}명</dd><dd>{total?.label}</dd></div>)}
+      </dl>
+    </section>
+    <section class="content-section" id="company-comparison">
+      <h2>법인별 인사 비교</h2>
+      <div class="lg-appointments__scroll" role="region" aria-label="법인별 인사 비교표" tabindex="0">
+        <table>
+          <caption>11월 19일 발표 범위와 주요 사업</caption>
+          <thead><tr><th scope="col">법인</th><th scope="col">규모</th><th scope="col">핵심 분야</th></tr></thead>
+          <tbody>{companies.map((company) => <tr><th scope="row"><a href={`#counts-${company.id}`}>{company.name}</a></th><td>{companySummary(company)}</td><td>{company.focus}</td></tr>)}</tbody>
+        </table>
+      </div>
+      {companies.map((company) => <details id={`counts-${company.id}`}>
+        <summary>{company.name} 직급별 인원과 출처</summary>
+        <ul>{company.counts.map(({ label, value }) => <li>{label} {value}명</li>)}</ul>
+        <p><a href={sources[company.source].url}>{sources[company.source].label}</a></p>
+      </details>)}
+      <p><a href="/reports/lg-group-ownership-2026/">LG그룹 지분구조와 계열사 관계</a></p>
+    </section>
+    <section class="content-section" id="lg-electronics-yoy">
+      <h2>LG전자 전년 비교</h2>
+      <p>2027년도 발표가 인용한 전년 대비 <strong>{increase}명 증가({rate}%)</strong> · 공식 자료 기반 계산</p>
+      <ul class="lg-appointments__chart">
+        {chart.map(({ label, value }) => <li><span>{label}</span><strong>{value}명</strong><span aria-hidden="true" class="lg-appointments__track"><span style={`width:${100 * value / comparison.current}%`}></span></span></li>)}
+      </ul>
+      <p>별도 2026년도 발표에는 인도LG전자 {comparison.indiaIncluded}명을 포함한 {comparison.separatelyPublished}명이 기재됐습니다. 두 자료의 전년 인원이 다른 이유는 확인 중입니다.</p>
+      <p><a href={sources.electronics.url}>2027년도 발표</a> · <a href={sources.previous.url}>2026년도 발표</a></p>
+    </section>
+    <section class="content-section" id="leadership">
+      <h2>주요 인물과 보직</h2>
+      <div class="lg-appointments__scroll" role="region" aria-label="주요 보직 비교표" tabindex="0">
+        <table>
+          <caption>공식 발표에 공개된 주요 사례</caption>
+          <thead><tr><th scope="col">인물·법인</th><th scope="col">발표 보직</th><th scope="col">상태</th></tr></thead>
+          <tbody>{roles.map((role) => <tr id={role.id}>
+            <th scope="row">{role.person}<br /><small>{entityNames.get(role.entityId)}</small></th>
+            <td>{role.role}{role.previous && <small class="lg-appointments__note">이전 보직 · {role.previous}</small>}</td>
+            <td>{role.status}<small class="lg-appointments__note">{role.effectiveAt ? "효력일 · " + role.effectiveAt : role.id === "ryu" ? "" : "효력일 확인 중"} <a href={sources[role.source].url}>출처</a></small></td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+    <section class="content-section" id="business-changes">
+      <h2>사업별 인사와 조직개편</h2>
+      <h3>LG전자 · 로봇과 데이터센터 냉각</h3>
+      <p>조직개편은 <time datetime={effective.organization}>{effective.organization}</time>, 임원인사는 <time datetime={effective.personnel}>{effective.personnel}</time> 적용입니다. 로봇 액추에이터 사업화와 AI 데이터센터 공조·칠러 역량을 강화하고, 모빌리티·스마트팩토리 분야의 전문성도 높입니다. <a href={sources.electronics.url}>발표 자료</a></p>
+      <h3>LG CNS · 기업 AI 전환</h3>
+      <p><a href="#bae">배민</a>은 산업 고객의 AI 전환 사업과 이행을, <a href="#kim-cns">김지욱</a>은 금융·공공 사업을 맡습니다. <a href="/tools/ai-automation-hourly-roi/">AI 업무 ROI</a>와 <a href="/tools/ai-stack-cost-calculator/">AI 도구 비용 비교</a>에서 관련 사례를 살펴볼 수 있습니다.</p>
+      <h3>배터리·화학 · 품질과 R&D</h3>
+      <p>LG에너지솔루션은 마케팅·프로젝트 관리, 차세대 전지 연구와 북미 품질 조직을 강화합니다. LG화학은 고부가 소재, 포트폴리오 개선과 미래 R&D 역량을 강조했습니다. <a href={sources.energy.url}>배터리 인사</a> · <a href={sources.chem.url}>화학 인사</a></p>
+      <h3>㈜LG·LG경영개발원 · 내부통제와 AI 연구</h3>
+      <p>LG경영개발원 발표에는 그룹 감사·경영진단 보직과 <a href="#kim-ai">EXAONE</a>·<a href="#kang-ai">Physical Intelligence</a> 연구위원 선임이 포함됐습니다. <a href={sources.holding.url}>발표 자료</a></p>
+      <p><strong>해석</strong> · 기업 업무와 제조에 쓰이는 AI 역량, 로봇과 냉각 제품의 사업 역량을 함께 강화하는 흐름입니다.</p>
+    </section>
+    <section aria-label="자주 묻는 질문">
+      <SeoContent introTitle="LG 임원인사 발표 범위" intro={[meta.description]} introSummary="법인별 인사 유형과 적용일을 각각 확인할 수 있습니다." faq={faq} />
+    </section>
+    <section class="content-section" id="sources">
+      <h2>공식 출처와 확인 이력</h2>
+      <ul>{Object.values(sources).map(({ label, url }) => <li><a href={url}>{label}</a></li>)}</ul>
+      <p><time datetime={meta.checkedAt}>{meta.checkedAt}</time> · 6개 법인의 기본 비교 범위를 확인했습니다. LG디스플레이는 전무 승진 6명, 상무 신규 선임 11명이 공개된 보조 사례입니다.</p>
+      <p><a href="/reports/large-company-salary-growth-by-years-2026/">대기업 연차별 연봉 비교</a> · <a href={hub}>대기업 임원인사 비교에서 LG 보기</a></p>
+    </section>
+  </main>
+</BaseLayout>

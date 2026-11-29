@@ -1,0 +1,173 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import CalculatorHero from "../../components/CalculatorHero.astro";
+import InfoNotice from "../../components/InfoNotice.astro";
+import SeoContent from "../../components/SeoContent.astro";
+import {
+  current, hubPath, leadership, organization, previous, ranks, related, roster,
+  samsungAppointmentsMeta as meta, sources, summarizePromotions, talentSections,
+} from "../../data/samsungExecutiveAppointments2027";
+
+const { rows, currentTotal, previousTotal, change, rate } = summarizePromotions();
+const promotions = leadership.filter((entry) => entry.kind === "사장 승진");
+const reassignments = leadership.filter((entry) => entry.kind === "위촉업무 변경");
+const retained = reassignments.filter((entry) => entry.retainedCeo).map(({ name }) => name).join("·");
+const canonicalUrl = new URL(`/reports/${meta.slug}/`, Astro.site ?? "https://bigyocalc.com").href;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": canonicalUrl,
+  headline: meta.title,
+  description: meta.description,
+  inLanguage: "ko-KR",
+  image: new URL(meta.ogImage, canonicalUrl).href,
+  author: { "@type": "Organization", name: "비교계산소" },
+};
+const rateText = rate === null ? "" : `(${Math.abs(rate).toFixed(1)}%)`;
+const signed = (value: number) => value < 0 ? `−${Math.abs(value)}` : value > 0 ? `+${value}` : "0";
+const divisionCounts = Object.entries(roster).map(([division, names]) => ({
+  division,
+  names,
+  total: ranks.reduce((sum, rank) => sum + names[rank].length, 0),
+}));
+const faq = [
+  { question: "삼성전자 2027년 임원 승진자는 몇 명인가요?", answer: `${rows.map(({ rank, current }) => `${rank} ${current}명`).join("·")}으로 총 ${currentTotal}명입니다.` },
+  { question: "지난해보다 얼마나 줄었나요?", answer: `같은 네 직급 기준으로 ${previousTotal}명에서 ${currentTotal}명으로 ${Math.abs(change)}명${rateText} 줄었습니다.` },
+  { question: "사장 승진자는 누구인가요?", answer: `${promotions.map(({ name, announcedRole }) => `${name}(${announcedRole})`).join(", ")}입니다.` },
+  { question: "대표이사가 바뀌었나요?", answer: `${retained} 2인 대표이사 체제가 유지됐습니다. 메모리사업부장과 MX사업부장 보직은 바뀌었습니다.` },
+  { question: "HBM·AI·로봇 분야에서 어떤 인재가 발탁됐나요?", answer: "삼성전자는 HBM4 설계와 양산, AI 서버용 SSD 개발, AI 학습 데이터 구축, 휴머노이드 제어에 기여한 인재를 공개했습니다." },
+  { question: "여성 임원은 몇 명인가요?", answer: "삼성전자는 여성 임원 승진 규모가 역대 최대라고 밝혔습니다. 공식 발표에서 전체 여성 승진 인원은 확인되지 않았습니다." },
+  { question: "조직개편도 발표됐나요?", answer: `11월 24일 자료에서 회사는 조직개편과 보직인사의 후속 발표를 예고했습니다. ${meta.asOf} 기준 ${organization.label}입니다.` },
+  { question: `${currentTotal}명은 어느 회사가 포함된 숫자인가요?`, answer: "삼성전자 한 법인의 부사장·상무·펠로우·마스터 집계입니다. 사장단은 11월 20일에 별도로 발표했습니다." },
+];
+---
+
+<BaseLayout title={meta.title} description={meta.description} canonicalUrl={canonicalUrl} ogImage={meta.ogImage} jsonLd={jsonLd}>
+  <SiteHeader />
+  <main class="container page-shell report-page sea-page" data-report={meta.slug}>
+    <div id="overview">
+      <CalculatorHero eyebrow="삼성전자 임원인사" title={meta.title} description={meta.description} />
+      <p class="sea-hub"><a href={hubPath}>주요 12개 그룹 임원인사 비교</a></p>
+      <InfoNotice title={`자료 확인일 · ${meta.asOf}`} lines={[
+        "2026년 11월에 발표된 삼성전자의 2027년도 인사입니다.",
+        "정기 임원인사는 부사장·상무·펠로우·마스터 기준입니다. 11월 20일 사장단 인사는 별도로 집계합니다.",
+      ]} />
+      <dl class="sea-summary">
+        <div><dt>정기 임원 승진 · 공식</dt><dd>{currentTotal}명</dd></div>
+        <div><dt>전년 대비 감소 · 공식 자료 기반 계산</dt><dd>{Math.abs(change)}명 {rateText}</dd></div>
+        <div><dt>사장 승진 · 공식</dt><dd>{promotions.length}명</dd></div>
+      </dl>
+    </div>
+    <nav class="sea-nav" aria-label="리포트 목차">
+      <a href="#promotions">승진 비교</a>
+      <a href="#leadership">사장단</a>
+      <a href="#talent">발탁 사례</a>
+      <a href="#organization">대표이사·조직</a>
+      <a href="#roster">전체 명단</a>
+      <a href="#faq">자주 묻는 질문</a>
+    </nav>
+
+    <section id="promotions" class="content-section" aria-labelledby="sea-promotions-title">
+      <h2 id="sea-promotions-title">직급별 승진 규모와 전년 비교</h2>
+      <p>삼성전자 네 직급 기준 승진 인원은 {previousTotal}명에서 {currentTotal}명으로 줄었습니다.</p>
+      <div class="sea-table-scroll" role="region" aria-label="직급별 승진 비교표" tabindex="0">
+        <table class="sea-table">
+          <caption>2026·2027년도 정기 임원인사 인원과 증감 (명)</caption>
+          <thead><tr><th scope="col">직급</th><th scope="col">2026년도</th><th scope="col">2027년도</th><th scope="col">증감</th></tr></thead>
+          <tbody>{rows.map((row) => <tr><th scope="row">{row.rank}</th><td>{row.previous}</td><td>{row.current}</td><td>{signed(row.change)}</td></tr>)}</tbody>
+          <tfoot><tr><th scope="row">합계</th><td>{previousTotal}</td><td>{currentTotal}</td><td>{signed(change)}</td></tr></tfoot>
+        </table>
+      </div>
+      <p>인원은 회사 공식 발표값이며 증감과 감소율은 공식 자료 기반 계산입니다. <a href={sources[previous.source].url}>2026년도 발표</a> · <a href={sources[current.source].url}>2027년도 발표</a></p>
+    </section>
+
+    <section id="leadership" class="content-section" aria-labelledby="sea-leadership-title">
+      <h2 id="sea-leadership-title">사장단 인사</h2>
+      <p><time datetime={sources.leadership.publishedAt}>2026년 11월 20일</time> 발표에서 사장 {promotions.length}명이 승진했고 {reassignments.length}명의 위촉업무가 바뀌었습니다.</p>
+      <ul class="sea-leadership-grid">
+        {promotions.map((person) => <li>
+          <h3>{person.name} 사장</h3>
+          <dl><dt>이전 보직</dt><dd>{person.division} {person.previousRole}</dd><dt>발표 보직</dt><dd>{person.announcedRole}</dd></dl>
+          <p>{person.focus}</p>
+        </li>)}
+      </ul>
+      <div class="sea-table-scroll" role="region" aria-label="위촉업무 변경 비교표" tabindex="0">
+        <table class="sea-table sea-role-table">
+          <caption>위촉업무 변경 3명</caption>
+          <thead><tr><th scope="col">인물</th><th scope="col">이전 보직</th><th scope="col">발표 보직</th></tr></thead>
+          <tbody>{reassignments.map((person) => <tr><th scope="row">{person.name}</th><td>{person.previousRole}</td><td>{person.announcedRole}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p><a href={sources.leadership.url}>삼성전자 사장단 인사 공식 발표</a></p>
+    </section>
+
+    <section id="talent" class="content-section" aria-labelledby="sea-talent-title">
+      <h2 id="sea-talent-title">기술 분야별 발탁 사례</h2>
+      <p>삼성전자가 공개한 주요 사례를 업무 분야별로 정리했습니다. <a href={sources.current.url}>회사 설명과 공개 보직</a></p>
+      <div class="sea-talent-grid">
+        {talentSections.map(({ title, examples }) => <section class="sea-card">
+          <h3>{title}</h3>
+          {title === "여성·차세대 리더와 기술전문가" && <p>삼성전자는 여성 임원 승진 규모가 역대 최대라고 밝혔습니다. 구체적인 인원과 연령별 분포는 공식 자료에서 확인되지 않았습니다.</p>}
+          <ul class="sea-examples">
+            {examples.map(([name, division, rank, team, contribution]) => <li>
+              <strong>{name} {rank}</strong>
+              <span>{division} · {team}</span>
+              <p>{contribution}</p>
+            </li>)}
+          </ul>
+        </section>)}
+      </div>
+    </section>
+
+    <section id="organization" class="content-section" aria-labelledby="sea-organization-title">
+      <h2 id="sea-organization-title">대표이사 유지와 조직개편</h2>
+      <p>{retained} 대표이사가 각각 DS·DX부문장을 유지합니다. 메모리사업부장은 황상준 사장, MX사업부장은 최원준 사장이 맡습니다. <a href={sources.leadership.url}>사장단 인사 원문</a></p>
+      <p><strong>{organization.label}</strong> · <time datetime={meta.asOf}>{meta.asOf}</time></p>
+      <p>삼성전자는 11월 24일 발표에서 별도 조직개편과 보직인사를 예고했습니다. <a href={organization.source.url}>정기 임원인사 원문</a></p>
+    </section>
+
+    <section id="analysis" class="content-section" aria-labelledby="sea-analysis-title">
+      <h2 id="sea-analysis-title">이번 인사에서 확인한 변화</h2>
+      <p><strong>회사 설명</strong> · 삼성전자는 반도체 성과에 기여한 인력을 중용하고 AI·로봇·파운드리 분야의 기술 인재를 발탁했다고 밝혔습니다. <a href={sources.current.url}>공식 발표</a></p>
+      <p><strong>해석</strong> · 전체 승진은 {Math.abs(change)}명 줄었지만, 공개 사례에서 AI 관련 업무는 HBM과 서버용 SSD 개발부터 공정 수율 개선, 휴머노이드 제어까지 이어집니다. 회사 발표는 전체 승진 감소 원인을 별도로 설명하지 않았습니다. <a href="#talent">발탁 사례 확인</a></p>
+    </section>
+
+    <section id="roster" class="content-section" aria-labelledby="sea-roster-title">
+      <h2 id="sea-roster-title">DX·DS 전체 승진자 명단</h2>
+      <p>회사 발표 명단의 부문별 집계입니다. 명단에서 펠로우와 마스터는 선임으로 표기됩니다. <a href={sources.current.url}>공식 명단 원문</a></p>
+      {divisionCounts.map(({ division, names, total }) => <details class="sea-disclosure">
+        <summary>{division}부문 {total}명</summary>
+        {ranks.map((rank) => <section class="sea-roster-rank">
+          <h3>{rank} {names[rank].length}명</h3>
+          <ul>{names[rank].map((name) => <li>{name}</li>)}</ul>
+        </section>)}
+      </details>)}
+    </section>
+
+    <section id="sources" class="content-section" aria-labelledby="sea-sources-title">
+      <h2 id="sea-sources-title">공식 자료와 갱신 이력</h2>
+      <ul>{Object.values(sources).map((source) => <li><time datetime={source.publishedAt}>{source.publishedAt}</time> · <a href={source.url}>{source.title}</a></li>)}</ul>
+      <details class="sea-disclosure">
+        <summary>갱신 이력</summary>
+        <p><time datetime={meta.asOf}>{meta.asOf}</time> · 사장단과 2026·2027년도 직급별 집계, DX·DS 공식 명단을 대조했습니다.</p>
+      </details>
+    </section>
+
+    <SeoContent
+      introTitle="삼성전자 정기 임원인사 비교 기준"
+      introSummary="삼성전자의 2027년도 인사는 2026년 11월에 발표됐습니다."
+      intro={[
+        "사장단 발표와 정기 임원인사의 발표일을 나눠 보고, 전년과 비교할 때는 두 해에 공통으로 공개된 네 직급의 숫자를 사용합니다.",
+        "기술 분야별 사례는 회사가 공개한 인물과 보직을 기준으로 설명합니다. 부문별 전체 이름은 공식 명단 구획에서 확인할 수 있습니다.",
+      ]}
+      faq={faq}
+      relatedTitle="함께 볼 콘텐츠"
+      relatedEyebrow="관련 리포트와 계산기"
+      relatedLinkLabel="관련 콘텐츠"
+      relatedSummary="삼성 그룹 구조, 반도체 사업과 성과급을 비교할 수 있습니다."
+      related={related}
+    />
+    <p class="sea-hub"><a href={hubPath}>주요 12개 그룹 임원인사 비교로 돌아가기</a></p>
+  </main>
+</BaseLayout>

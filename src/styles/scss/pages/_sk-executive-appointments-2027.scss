@@ -1,0 +1,74 @@
+.ske-page {
+  [id] { scroll-margin-block-start: 6rem; }
+
+  a:focus-visible,
+  summary:focus-visible,
+  .ske-table-scroll:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  .ske-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    margin-block: 1rem;
+  }
+
+  .ske-summary,
+  .ske-affiliates {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .85rem;
+    margin-block: 1rem;
+  }
+
+  .ske-summary > div,
+  .ske-affiliates > article {
+    padding: 1rem;
+    border: 1px solid var(--border, #b7c6d2);
+    border-radius: .75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .ske-summary dd {
+    margin: .3rem 0 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .ske-affiliates dt { font-weight: 600; }
+  .ske-affiliates dd { margin: 0 0 .55rem; }
+  summary { cursor: pointer; }
+
+  .ske-table-scroll {
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+
+  .ske-table {
+    min-inline-size: 44rem;
+    inline-size: 100%;
+    border-collapse: collapse;
+
+    caption { text-align: start; padding-block: .5rem; }
+
+    th,
+    td {
+      text-align: start;
+      vertical-align: top;
+      padding: .65rem;
+      border-block-end: 1px solid var(--border, #b7c6d2);
+    }
+
+    th:first-child,
+    td:nth-child(2) { white-space: nowrap; }
+    small, td a { display: block; }
+    time, td a { white-space: nowrap; }
+  }
+
+  @media (min-width: 768px) {
+    .ske-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ske-affiliates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+}

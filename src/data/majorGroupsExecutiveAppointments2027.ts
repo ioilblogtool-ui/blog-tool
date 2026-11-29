@@ -1,3 +1,10 @@
+import {
+  current as samsungCurrent, entity as samsungEntity, previous as samsungPrevious,
+  ranks as samsungRanks, samsungAppointmentsMeta, sources as samsungSources,
+} from "./samsungExecutiveAppointments2027";
+
+import { buildLeadershipRows as buildSkLeadershipRows, skAppointmentsMeta, sources as skSources } from "./skExecutiveAppointments2027";
+
 export const meta = {
   slug: "major-groups-executive-appointments-2027",
   title: "2027 대기업 임원인사 | 주요 12개 그룹 승진·CEO 교체",
@@ -70,8 +77,8 @@ type Group = {
 
 const official = (title: string, url: string): Source => ({ title, url, official: true });
 const reference = (title: string, url: string): Source => ({ title, url, official: false });
-const samsungLeadership = official("삼성전자 사장단 인사", "https://news.samsung.com/kr/삼성전자-사장단-인사-2");
-const samsungOfficers = official("삼성전자 2027년 정기 임원인사", "https://news.samsung.com/kr/삼성전자-2027년-정기-임원-인사");
+const samsungLeadership = official(samsungSources.leadership.title, samsungSources.leadership.url);
+const samsungOfficers = official(samsungSources.current.title, samsungSources.current.url);
 const lgOfficers = official("LG전자 2027년 임원인사 및 조직개편", "https://www.lge.co.kr/story/newsroom/236247");
 const hyundaiLeadership = official("현대자동차그룹 경영진 인사", "https://www.hyundai.com/worldwide/en/newsroom/detail/0000001310");
 
@@ -80,18 +87,19 @@ const definitions: {
   name: string;
   scope: string;
   announcements?: Announcement[];
+  detailPath?: Group["detailPath"];
 }[] = [
   { id: "samsung", name: "삼성", scope: "삼성전자·주요 계열사", announcements: [
-    { id: "samsung-leadership", scope: "삼성전자", kinds: ["leadership"], date: "2026-11-20", source: samsungLeadership, summary: "사장 승진 3명, 위촉업무 변경 3명. 메모리·시스템LSI·반도체연구소에 새 책임자를 배치했습니다." },
-    { id: "samsung-officers", scope: "삼성전자", kinds: ["officers"], date: "2026-11-24", source: samsungOfficers, summary: "부사장·상무·펠로우·마스터 승진이 발표됐습니다." },
+    { id: "samsung-leadership", scope: "삼성전자", kinds: ["leadership"], date: samsungSources.leadership.publishedAt, source: samsungLeadership, summary: "사장 승진 3명, 위촉업무 변경 3명. 메모리·시스템LSI·반도체연구소에 새 책임자를 배치했습니다." },
+    { id: "samsung-officers", scope: "삼성전자", kinds: ["officers"], date: samsungSources.current.publishedAt, source: samsungOfficers, summary: "부사장·상무·펠로우·마스터 승진이 발표됐습니다." },
   ] },
   { id: "sk", name: "SK", scope: "SK 및 주요 멤버사", announcements: [
-    { id: "sk-leadership", scope: "SK그룹 사장단", kinds: ["leadership"], date: "2026-10-30", source: official("SK그룹 2027년 사장단 인사", "https://sk.com/ko/media/news_view.jsp?idx=1779&pageNo=1"), summary: "주요 멤버사 CEO의 유임과 글로벌 사업·포트폴리오 조정에 초점을 맞춘 사장단 인사를 발표했습니다." },
+    { id: "sk-leadership", scope: "SK그룹 사장단", kinds: ["leadership"], date: skSources.group.publishedAt, source: official(skSources.group.title, skSources.group.url), summary: "주요 멤버사 CEO의 유임과 글로벌 사업·포트폴리오 조정에 초점을 맞춘 사장단 인사를 발표했습니다." },
   ] },
-  { id: "hyundai-motor", name: "현대자동차그룹", scope: "현대자동차·주요 계열사", announcements: [
+  { id: "hyundai-motor", name: "현대자동차그룹", detailPath: "/reports/hyundai-motor-executive-appointments-2027/", scope: "현대자동차·주요 계열사", announcements: [
     { id: "hyundai-leadership", scope: "현대자동차그룹 대표이사·사장단", kinds: ["leadership"], date: "2026-11-26", source: hyundaiLeadership, summary: "2026년 11월 발표된 대표이사·사장단 인사입니다. 현대모비스 등 주요 계열사의 경영진 인사가 포함됐습니다." },
   ] },
-  { id: "lg", name: "LG", scope: "㈜LG·LG전자·주요 계열사", announcements: [
+  { id: "lg", name: "LG", detailPath: "/reports/lg-executive-appointments-2027/", scope: "㈜LG·LG전자·주요 계열사", announcements: [
     { id: "lge-officers", scope: "LG전자", kinds: ["leadership", "officers"], date: "2026-11-19", effective: "2027-01-01", source: lgOfficers, summary: "사장 2명을 포함한 44명의 승진 인사를 발표했습니다." },
     { id: "lge-organization", scope: "LG전자", kinds: ["organization"], date: "2026-11-19", effective: "2026-12-01", source: lgOfficers, summary: "로보틱스·AI 데이터센터 등 성장 사업을 강화하는 조직개편을 발표했습니다." },
     { id: "lg-officers", scope: "㈜LG·LG경영개발원·LG스포츠·D&O·HSAD", kinds: ["officers"], date: "2026-11-19", source: official("㈜LG 등 2027년도 임원인사", "https://www.lg.co.kr/media/release/30803"), summary: "지주와 일부 계열사의 임원인사가 발표됐습니다." },
@@ -115,15 +123,27 @@ const definitions: {
 ];
 
 const samsungScope: PromotionScope = {
-  label: "삼성전자", entities: ["삼성전자"], ranks: ["부사장", "상무", "펠로우", "마스터"], events: ["승진"], basis: "정기 임원인사 공식 발표 합계",
+  label: samsungEntity, entities: [samsungEntity], ranks: [...samsungRanks], events: ["승진"], basis: "정기 임원인사 공식 발표 합계",
 };
 const lgScope: PromotionScope = {
   label: "LG전자", entities: ["LG전자"], ranks: ["사장", "부사장", "전무", "상무"], events: ["승진"], basis: "임원인사 공식 발표 합계",
 };
 const groupDetails: Record<string, Partial<Group>> = {
   samsung: {
-    promotion: { season: 2027, total: 131, scope: samsungScope, byRank: [["부사장", 39], ["상무", 78], ["펠로우", 2], ["마스터", 12]], source: samsungOfficers },
-    previous: { season: 2026, total: 161, scope: samsungScope, source: official("삼성전자 2026년 정기 임원인사", "https://news.samsung.com/kr/삼성전자-2026년-정기-임원-인사") },
+    detailPath: `/reports/${samsungAppointmentsMeta.slug}/`,
+    promotion: {
+      season: samsungCurrent.year,
+      total: samsungCurrent.officialTotal,
+      scope: samsungScope,
+      byRank: samsungRanks.map((rank): [string, number] => [rank, samsungCurrent.counts[rank]]),
+      source: samsungOfficers,
+    },
+    previous: {
+      season: samsungPrevious.year,
+      total: samsungPrevious.officialTotal,
+      scope: samsungScope,
+      source: official(samsungSources.previous.title, samsungSources.previous.url),
+    },
     ceos: [
       { entity: "삼성전자", name: "전영현", result: "유임", note: "대표이사·DS부문장 유지", source: samsungLeadership },
       { entity: "삼성전자", name: "노태문", result: "유임", note: "대표이사·DX부문장 유지", source: samsungLeadership },
@@ -140,7 +160,21 @@ const groupDetails: Record<string, Partial<Group>> = {
     ],
     keywords: ["전동화", "소프트웨어 중심 차량", "제조 혁신"],
   },
-  sk: { keywords: ["글로벌 사업", "포트폴리오 조정"] },
+  sk: {
+    detailPath: `/reports/${skAppointmentsMeta.slug}/`,
+    ceos: buildSkLeadershipRows().flatMap(({ entityName, name, representative }): Ceo[] => {
+      if (!representative) return [];
+      const source = skSources[representative.source];
+      return [{
+        entity: entityName,
+        name,
+        result: representative.status === "확정" ? "교체" : representative.status,
+        note: representative.title,
+        source: official(source.title, source.url),
+      }];
+    }),
+    keywords: ["글로벌 사업", "포트폴리오 조정", "전력 사업"],
+  },
   lg: {
     promotion: { season: 2027, total: 44, scope: lgScope, byRank: [["사장", 2], ["부사장", 3], ["전무", 10], ["상무", 29]], source: lgOfficers },
     previous: { season: 2026, total: 34, scope: { ...lgScope, label: "LG전자·인도LG전자", entities: ["LG전자", "인도LG전자"] }, source: official("LG전자 2026년 임원인사 및 조직개편", "https://www.lge.co.kr/story/newsroom/234451") },

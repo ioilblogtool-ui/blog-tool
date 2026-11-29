@@ -11,7 +11,29 @@ import { CHATGPT_EXAM_META } from "./chatgptExamPolicy2026";
 import { EXAM_META } from "./aiExamCheating2026";
 import { SME_META } from "./samsungMicronEarnings2026";
 
+import { meta as LG_APPOINTMENTS_META } from "./lgExecutiveAppointments2027";
+import { samsungAppointmentsMeta } from "./samsungExecutiveAppointments2027";
+
+import { skAppointmentsMeta } from "./skExecutiveAppointments2027";
+
+import { meta as HYUNDAI_APPOINTMENTS_META } from "./hyundaiMotorExecutiveAppointments2027";
 export const reports: ReportMeta[] = [
+  {
+    slug: "sk-executive-appointments-2027",
+    title: skAppointmentsMeta.title,
+    description: skAppointmentsMeta.description,
+    order: 102,
+    badges: ["신규", "SK", "임원인사"],
+  },
+  {
+    slug: samsungAppointmentsMeta.slug,
+    title: samsungAppointmentsMeta.title,
+    description: samsungAppointmentsMeta.description,
+    order: 101,
+    badges: ["신규", "삼성전자", "임원인사"],
+  },
+  { slug: HYUNDAI_APPOINTMENTS_META.slug, title: HYUNDAI_APPOINTMENTS_META.title, description: HYUNDAI_APPOINTMENTS_META.description, order: 100, badges: ["신규", "임원인사"] },
+  { slug: LG_APPOINTMENTS_META.slug, title: LG_APPOINTMENTS_META.title, description: LG_APPOINTMENTS_META.description, order: 100, badges: ["신규", "임원인사"] },
   {
     slug: "major-groups-executive-appointments-2027",
     title: "2027 대기업 임원인사 | 주요 12개 그룹 승진·CEO 교체",

@@ -1,0 +1,106 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import CalculatorHero from "../../components/CalculatorHero.astro";
+import InfoNotice from "../../components/InfoNotice.astro";
+import SeoContent from "../../components/SeoContent.astro";
+import { announcement, entities, faq, followUps, meta, operations, planned, representativeCount, representatives, sources, statusLabels, validateHyundaiAppointments } from "../../data/hyundaiMotorExecutiveAppointments2027";
+
+validateHyundaiAppointments();
+const canonicalUrl = new URL("/reports/" + meta.slug + "/", Astro.site ?? "https://bigyocalc.com").href;
+const hub = "/reports/major-groups-executive-appointments-2027/#group-hyundai-motor";
+const leadership = sources[announcement.source];
+const jsonLd = {
+  "@context": "https://schema.org", "@type": "Article", "@id": canonicalUrl,
+  headline: meta.title, description: meta.description, datePublished: announcement.publishedAt,
+  image: new URL(meta.ogImage, canonicalUrl).href, inLanguage: "ko-KR",
+  author: { "@type": "Organization", name: "비교계산소" },
+};
+---
+<BaseLayout title={meta.title} description={meta.description} canonicalUrl={canonicalUrl} ogImage={meta.ogImage} ogType="article" jsonLd={jsonLd}>
+  <SiteHeader />
+  <main class="container page-shell report-page hmg-appointments">
+    <CalculatorHero eyebrow="임원인사 비교" title={meta.title} description={meta.description} />
+    <InfoNotice title={`자료 확인일 · ${meta.checkedAt}`} lines={[`그룹 발표일은 ${announcement.publishedAt}입니다. ${announcement.season}은 인사 시즌 표기입니다.`]} />
+    <p><a href={hub}>대기업 임원인사 비교에서 현대차그룹 보기</a></p>
+    <nav aria-label="리포트 목차">
+      <a href="#ceo-comparison">대표 인사</a><a href="#business-priorities">법인별 과제</a>
+      <a href="#manufacturing-safety">국내생산·안전</a><a href="#follow-up">후속 인사</a>
+      <a href="#faq">자주 묻는 질문</a><a href="#sources">출처</a>
+    </nav>
+    <section class="content-section" id="summary">
+      <h2>11월 사장단 인사 한눈에</h2>
+      <dl class="hmg-appointments__cards">
+        <div><dt>계열사 대표 인사</dt><dd>{representativeCount}곳</dd></div>
+        <div><dt>현대자동차 국내생산·안전 보직</dt><dd>{operations[0].person}</dd></div>
+        <div><dt>후속 정기 임원인사</dt><dd>{planned}</dd></div>
+      </dl>
+    </section>
+    <section class="content-section" id="ceo-comparison">
+      <h2>계열사 대표 인사 {representativeCount}곳</h2>
+      <div class="hmg-appointments__scroll" role="region" aria-label="계열사 대표 인사 비교표" tabindex="0">
+        <table>
+          <caption>법인별 발표 인물과 우선 과제</caption>
+          <thead><tr><th scope="col">법인</th><th scope="col">인물</th><th scope="col">우선 과제</th></tr></thead>
+          <tbody>{representatives.map((item) => <tr>
+            <th scope="row">{entities[item.entity]}</th>
+            <td><a href={`#role-${item.id}`}>{item.person}</a></td><td>{item.focus}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+      {representatives.map((item) => <details id={`role-${item.id}`}>
+        <summary>{entities[item.entity]} · {item.person} 보직과 선임 상태</summary>
+        <dl class="hmg-appointments__roles">
+          <div><dt>이전</dt><dd>{entities[item.previousEntity]} {item.previousRole}</dd></div>
+          <div><dt>발표 보직</dt><dd>{item.role}</dd></div>
+          <div><dt>상태</dt><dd>{statusLabels[item.stage]}</dd></div>
+          <div><dt>법인 선임 효력일</dt><dd>{item.effectiveAt ?? "확인 중"}</dd></div>
+        </dl>
+        <p><a href={leadership.url}>그룹 발표 원문</a></p>
+      </details>)}
+      <p><a href="/reports/hyundai-motor-group-ownership-2026/">현대차그룹 지분구조와 계열사 관계</a></p>
+    </section>
+    <section class="content-section" id="business-priorities">
+      <h2>계열사별 사업 과제</h2>
+      <div class="hmg-appointments__cards">{representatives.map((item) => <article>
+        <h3>{entities[item.entity]}</h3><p>{item.detail}</p>
+      </article>)}</div>
+      <p><strong>해석</strong> · 공개된 보직을 보면 부품·전동화·산업시설 건설 분야에서 사업 경험을 가진 책임자를 배치하는 데 초점을 뒀습니다.</p>
+      <p><a href="/tools/ev-vs-ice-cost-calculator/">전기차·내연기관차 비용 비교</a></p>
+    </section>
+    <section class="content-section" id="manufacturing-safety">
+      <h2>현대자동차 국내생산·안전</h2>
+      {operations.map((item) => <div>
+        <p><strong>{item.person}</strong> · {item.role}</p>
+        <p>이전 보직은 {entities[item.previousEntity]} {item.previousRole}입니다. {item.detail}</p>
+        <p>{statusLabels[item.stage]} · 효력일 {item.effectiveAt ?? "확인 중"}</p>
+      </div>)}
+      <p><a href={leadership.url}>국내생산 보직 발표</a></p>
+    </section>
+    <section class="content-section" id="ai-strategy">
+      <h2>사업 배경 · AI와 로보틱스</h2>
+      <p>현대차그룹은 약 9조 원 규모의 새만금 AI 밸리 투자 계획을 공개했습니다. 현대오토에버는 AI 데이터센터용 GPU 서비스 특수목적법인에 참여합니다. 그룹은 AI 인프라를 피지컬 AI 역량의 기반으로 제시했습니다. <a href={sources.strategy.url}>새만금 사업 발표</a></p>
+    </section>
+    <section class="content-section" id="follow-up">
+      <h2>후속 임원인사와 조직개편 확인 현황</h2>
+      <p>그룹 후속 정기 임원인사는 {planned}됐습니다. <a href={sources.followUp.url}>일정 보도</a></p>
+      <p>자료 확인일 <time datetime={meta.checkedAt}>{meta.checkedAt}</time></p>
+      <div class="hmg-appointments__scroll" role="region" aria-label="법인별 후속 발표 확인표" tabindex="0">
+        <table>
+          <caption>법인별 공식 확인 현황</caption>
+          <thead><tr><th scope="col">법인</th><th scope="col">정기 임원인사</th><th scope="col">조직개편</th></tr></thead>
+          <tbody>{followUps.map((item) => <tr><th scope="row">{entities[item.entity]}</th><td>{item.officers}</td><td>{item.organization}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <h3>공식 자료에 기재된 대표이사 현황</h3>
+      <ul>{followUps.map((item) => item.role && item.source && <li>{entities[item.entity]} · {item.role} <a href={sources[item.source].url}>공식 자료</a></li>)}</ul>
+    </section>
+    <SeoContent introTitle="2027 시즌 인사 범위" intro={[meta.description]} introSummary="사장단 발표와 법인별 후속 인사를 공개 자료 기준으로 확인합니다." faq={faq} />
+    <section class="content-section" id="sources">
+      <h2>출처와 확인 이력</h2>
+      <ul>{Object.values(sources).map((source) => <li><a href={source.url}>{source.title}</a> · {source.kind === "official" ? "공식" : "참고 보도"}</li>)}</ul>
+      <p><time datetime={meta.checkedAt}>{meta.checkedAt}</time> · 사장단 공식 발표와 법인별 대표 현황을 확인했습니다.</p>
+      <p><a href="/reports/hyundai-motor-union-bonus-2026/">현대차 성과급 리포트</a> · <a href="/reports/large-company-salary-growth-by-years-2026/">대기업 연차별 연봉 비교</a> · <a href={hub}>대기업 임원인사 비교에서 현대차그룹 보기</a></p>
+    </section>
+  </main>
+</BaseLayout>
