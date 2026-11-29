@@ -1,0 +1,82 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import CalculatorHero from "../../components/CalculatorHero.astro";
+import InfoNotice from "../../components/InfoNotice.astro";
+import SeoContent from "../../components/SeoContent.astro";
+import { filingUrl, hubPath, leadership, meta, sources, summarizeOfficers } from "../../data/hdHyundaiExecutiveAppointments2027";
+
+const { companies, total, promotions, newExecutives, rankRows } = summarizeOfficers();
+const sorted = [...companies].sort((a, b) => b.total - a.total);
+const maximum = sorted[0].total;
+const presidents = leadership.filter(({ action }) => action === "승진");
+const industryCounts = companies.filter(({ entity }) => ["HD현대일렉트릭", "HD건설기계", "HD현대오일뱅크"].includes(entity));
+const canonicalUrl = new URL(`/reports/${meta.slug}/`, Astro.site ?? "https://bigyocalc.com").href;
+const jsonLd = { "@context": "https://schema.org", "@type": "Article", "@id": canonicalUrl, headline: meta.title, description: meta.description, inLanguage: "ko-KR", image: new URL(meta.ogImage, canonicalUrl).href };
+const faq = [
+  { question: "HD현대 임원인사 규모는 얼마인가요?", answer: `11월 후속 인사에서 승진 ${promotions}명과 신규 상무 ${newExecutives}명을 합해 ${total}명입니다.` },
+  { question: "사장단 인사와 후속 임원인사는 언제였나요?", answer: "2026년 10월 7일과 11월 2일입니다. 2027은 리포트가 사용하는 인사 시즌으로, 회사 원문은 2026년도 인사로 표기했습니다." },
+  { question: "이상균 부회장은 어떤 역할을 맡나요?", answer: "그룹 조선사업을 총괄하며 관련 계열사의 사업 과제와 대응 계획을 조정합니다." },
+  { question: "사장 승진자는 누구인가요?", answer: `${presidents.map(({ name }) => name).join("·")}입니다.` },
+  { question: "어느 회사의 신규 상무가 가장 많나요?", answer: `후속 발표 명단 기준 ${companies[0].entity}의 ${companies[0].counts[2]}명이 가장 많습니다. 상무 선임 구획의 전문위원을 포함한 값입니다.` },
+  { question: "HD현대일렉트릭과 HD건설기계는 몇 명인가요?", answer: "각각 7명과 8명으로, 부사장·전무 승진과 상무 신규 선임을 합친 수치입니다." },
+  { question: "AX·DX 인사는 무슨 의미인가요?", answer: "HD현대는 해외사업 전문성과 함께 인공지능 전환(AX), 디지털 전환(DX)을 이끌 역량을 인재 발탁 방향으로 제시했습니다." },
+];
+---
+<BaseLayout title={meta.title} description={meta.description} canonicalUrl={canonicalUrl} ogImage={meta.ogImage} jsonLd={jsonLd}>
+  <SiteHeader />
+  <main class="container page-shell report-page hdh-page">
+    <div id="overview">
+      <CalculatorHero eyebrow="HD현대그룹 인사" title={meta.title} description={meta.description} />
+      <p><a href={hubPath}>주요 12개 그룹 임원인사 비교</a></p>
+      <InfoNotice title={`자료 확인일 · ${meta.asOf}`} lines={["회사 원문의 명칭은 2026년도 사장단·임원 인사입니다. 이 페이지의 2027은 다음 해 경영을 준비하는 인사 시즌을 가리킵니다."]} />
+      <p>사장단 발표 <time datetime={sources.leadership.date}>{sources.leadership.date}</time> · 후속 임원인사 <time datetime={sources.officers.date}>{sources.officers.date}</time></p>
+      <dl class="hdh-summary">
+        <div><dt>11월 승진·신규 선임 합계</dt><dd>{total}명</dd></div>
+        {rankRows.map(({ label, count }) => <div><dt>{label} · 회사 발표</dt><dd>{count}명</dd></div>)}
+      </dl>
+    </div>
+    <nav class="hdh-nav" aria-label="리포트 목차"><a href="#leadership">사장단</a><a href="#comparison">직급·법인별 비교</a><a href="#shipbuilding">조선사업</a><a href="#sources">출처</a><a href="#faq">자주 묻는 질문</a></nav>
+
+    <section id="leadership" class="content-section"><h2>10월 사장단 인사</h2>
+      <p>사장 승진 {presidents.length}명과 그룹 조선사업 총괄 보임을 발표했습니다. <a href={sources.leadership.url}>10월 7일 회사 보도자료</a></p>
+      <ul class="hdh-leaders">{leadership.map(({ name, position, action, detail }) => <li><h3>{name} · {action}</h3><p><strong>{position}</strong></p><p>{detail}</p></li>)}</ul>
+      <h3>HD현대중공업 각자대표 변경</h3>
+      <p>공시 재현본에 따르면 11월 23일 이사회 결의로 조민수 사장이 대표이사에 선임됐고, 각자대표는 이상균·금석호에서 이상균·조민수로 바뀌었습니다. <a href={sources.filingCopy.url}>공시 재현본</a> · <a href={filingUrl}>DART 원문 조회</a></p>
+    </section>
+
+    <section id="comparison" class="content-section"><h2>직급·법인별 후속 임원인사</h2>
+      <p>11월 2일 발표는 부사장·전무 승진 <strong>{promotions}명</strong>과 상무 신규 선임 <strong>{newExecutives}명</strong>으로 구성됩니다. 사장단 인사는 10월 발표에서 따로 집계합니다. <a href={sources.officers.url}>회사 배포자료</a></p>
+      <ul>{rankRows.map(({ label, count, share }) => <li>{label} {count}명 · 전체의 {share}%</li>)}</ul>
+      <div class="hdh-table-scroll" role="region" aria-label="법인별 후속 임원인사 비교표" tabindex="0">
+        <table><caption>공개 명단 기반 14개 법인 집계 (명)</caption><thead><tr><th scope="col">법인</th>{rankRows.map(({ label }) => <th scope="col">{label}</th>)}<th scope="col">합계</th></tr></thead>
+          <tbody>{companies.map(({ entity, counts, total }) => <tr><th scope="row">{entity}</th>{counts.map((value) => <td>{value}</td>)}<td>{total}</td></tr>)}</tbody>
+          <tfoot><tr><th scope="row">합계</th>{rankRows.map(({ count }) => <td>{count}</td>)}<td>{total}</td></tr></tfoot>
+        </table>
+      </div>
+      <p>표의 0은 해당 발표의 직급 구획에 이름이 없다는 뜻입니다. 상무 신규 선임에는 같은 구획에 기재된 전문위원 3명이 포함됩니다. 비중과 법인 집계는 공개 명단 및 발표 수치 기반 계산입니다. <a href={sources.roster.url}>공개 명단 원문</a></p>
+      <figure class="hdh-chart">
+        <figcaption>법인별 승진·신규 선임 합계</figcaption>
+        <ul>{sorted.map(({ entity, total }) => <li><span>{entity}</span><strong>{total}명</strong><div class="hdh-track" aria-hidden="true"><div style={`inline-size:${total / maximum * 100}%`}></div></div></li>)}</ul>
+      </figure>
+    </section>
+    <section id="shipbuilding" class="content-section"><h2>그룹 조선사업 총괄과 안전</h2><p>이상균 부회장은 HD한국조선해양·HD현대중공업·HD현대삼호 등 조선 계열사의 사업 과제와 실행 계획을 조정합니다. 10월 사장단 발표는 조민수 사장에게 HD현대중공업 안전 총괄을 맡기는 방향도 공개했습니다. <a href={sources.leadership.url}>사장단 보도자료</a></p></section>
+    <section id="industries" class="content-section"><h2>전력기기·건설기계·정유 인사</h2><ul>{industryCounts.map(({ entity, counts, total }) => <li><strong>{entity} {total}명</strong> · {rankRows.map(({ label }, index) => `${label} ${counts[index]}명`).join(" · ")}</li>)}</ul><p><a href={sources.roster.url}>법인별 공개 명단</a></p></section>
+    <section id="transformation" class="content-section"><h2>글로벌 사업과 AX·DX</h2>
+      <p><strong>회사 설명</strong> · HD현대는 해외사업 전문성과 AI·디지털 전환 역량을 갖춘 인재를 발탁했다고 밝혔습니다. <a href={sources.officers.url}>후속 임원인사 배포자료</a></p>
+      <p><strong>해석</strong> · 조선사업 조정과 안전을 맡을 역할이 먼저 공개됐고, 후속 인사에서는 해외사업과 전환 역량이 발탁 기준으로 제시됐습니다.</p>
+      <dl><dt>후속 조직개편</dt><dd>공식 자료 확인 중</dd><dt>2027년 경영계획 전략회의</dt><dd>11월 개최 계획 발표 · 결과 공식 자료 확인 중</dd></dl>
+    </section>
+    <section id="sources" class="content-section"><h2>공식 자료와 갱신 이력</h2>
+      <ul>{Object.values(sources).map((source) => <li><time datetime={source.date}>{source.date}</time> · <a href={source.url}>{source.title}</a></li>)}</ul>
+      <details><summary>자료 확인 내역</summary><p>11월 배포자료 재게시본에 앞선 사장단 날짜가 10월 12일로 기재됐습니다. 본문은 10월 보도자료와 당일 공개 자료가 일치하는 10월 7일을 사용합니다.</p><p>11월 대표이사 변경일은 공시 재현본으로 대조했습니다. <a href={filingUrl}>DART 원문 조회</a></p></details>
+    </section>
+    <SeoContent introTitle="HD현대 임원인사 집계 기준" introSummary="2026년 말 발표된 두 차례 인사를 나눠 정리했습니다." intro={["11월 집계는 14개 법인의 부사장·전무 승진과 상무 신규 선임으로 구성됩니다. 회사 발표와 공개 명단을 바탕으로 직급 및 법인별 수치를 계산했습니다."]} faq={faq} related={[
+      { href: "/reports/hd-hyundai-group-ownership-2026/", label: "HD현대그룹 지분구조" },
+      { href: "/reports/large-company-salary-growth-by-years-2026/", label: "대기업 연차별 연봉 비교" },
+      { href: "/tools/shipbuilding-bonus-comparison/", label: "조선업 성과급 비교" },
+      { href: "/tools/ai-automation-hourly-roi/", label: "AI 자동화 절감 시간 계산기" },
+    ]} relatedTitle="함께 볼 콘텐츠" relatedEyebrow="관련 리포트와 계산기" relatedSummary="그룹 구조와 보상, AI 전환 관련 콘텐츠입니다." />
+    <p><a href={hubPath}>임원인사 허브의 HD현대 항목으로 돌아가기</a></p>
+  </main>
+</BaseLayout>

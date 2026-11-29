@@ -5,6 +5,13 @@ import {
 
 import { buildLeadershipRows as buildSkLeadershipRows, skAppointmentsMeta, sources as skSources } from "./skExecutiveAppointments2027";
 
+import { announcement as lotteAnnouncement, meta as lotteMeta } from "./lotteExecutiveAppointments2027";
+import { date as hanwhaDate, meta as hanwhaMeta, sources as hanwhaSources } from "./hanwhaExecutiveAppointments2027";
+
+import { meta as hdMeta, sources as hdSources, promotionScope as hdEntities, summarizeOfficers as summarizeHdOfficers } from "./hdHyundaiExecutiveAppointments2027";
+
+import { announcementDate as gsDate, meta as gsMeta, sources as gsSources } from "./gsExecutiveAppointments2027";
+
 export const meta = {
   slug: "major-groups-executive-appointments-2027",
   title: "2027 대기업 임원인사 | 주요 12개 그룹 승진·CEO 교체",
@@ -105,19 +112,20 @@ const definitions: {
     { id: "lg-officers", scope: "㈜LG·LG경영개발원·LG스포츠·D&O·HSAD", kinds: ["officers"], date: "2026-11-19", source: official("㈜LG 등 2027년도 임원인사", "https://www.lg.co.kr/media/release/30803"), summary: "지주와 일부 계열사의 임원인사가 발표됐습니다." },
   ] },
   { id: "lotte", name: "롯데", scope: "롯데지주·주요 계열사", announcements: [
-    { id: "lotte-reference", scope: "롯데 주요 계열사", kinds: ["leadership", "officers"], date: "2026-11-16", source: reference("대한경제의 롯데 임원인사 보도", "https://www.dnews.co.kr/m_home/view_dnews.jsp?idxno=202611161430459560263"), summary: "정기 임원인사가 보도됐습니다. 그룹 원문과 집계 범위를 확인 중입니다." },
+    { id: "lotte-reference", scope: lotteAnnouncement.scope, kinds: ["leadership", "officers"], date: lotteAnnouncement.date, source: reference(lotteAnnouncement.source.title, lotteAnnouncement.source.url), summary: "정기 임원인사가 보도됐습니다. 그룹 원문과 선임 효력을 확인 중입니다." },
   ] },
   { id: "hanwha", name: "한화", scope: "㈜한화·주요 계열사", announcements: [
-    { id: "hanwha-reference", scope: "한화 주요 계열사", kinds: ["officers"], date: "2026-10-01", source: reference("연합뉴스의 한화 임원인사 보도", "https://www.yna.co.kr/amp/view/AKR20261001145651003"), summary: "주요 계열사의 정기 임원인사가 보도됐습니다. 부문별 원문을 확인 중입니다." },
+    { id: "hanwha-reference", scope: "한화 주요 계열사", kinds: ["officers"], date: hanwhaDate, source: reference(hanwhaSources.group.label, hanwhaSources.group.url), summary: "주요 계열사의 정기 임원인사가 보도됐습니다. 부문별 원문을 확인 중입니다." },
   ] },
   { id: "posco", name: "포스코", scope: "포스코홀딩스·주요 계열사" },
   { id: "hd-hyundai", name: "HD현대", scope: "HD현대·주요 계열사", announcements: [
-    { id: "hd-officers", scope: "HD현대 발표 대상 계열사", kinds: ["officers"], date: "2026-11-02", source: official("HD현대 2026년 임원 인사 보도자료", "https://ebs.publicnow.com/view/E00ECDCDE643A5D67219C6F93E376D173CF93CEE"), summary: "2026년 11월 발표에서 부사장·전무 승진 및 상무 신규 선임을 공개했습니다." },
+{ id: "hd-leadership", scope: "HD현대 사장단", kinds: ["leadership"], date: hdSources.leadership.date, source: official(hdSources.leadership.title, hdSources.leadership.url), summary: "이상균 조선사업 총괄 보임과 사장 3명 승진을 발표했습니다." },
+    { id: "hd-officers", scope: "HD현대 발표 대상 14개 법인", kinds: ["officers"], date: hdSources.officers.date, source: official(hdSources.officers.title, hdSources.officers.url), summary: "부사장·전무 30명 승진과 상무 47명 신규 선임이 발표됐습니다." },
   ] },
   { id: "cj", name: "CJ", scope: "CJ㈜·주요 계열사" },
   { id: "hanjin", name: "한진", scope: "한진칼·대한항공 등 주요 계열사" },
   { id: "gs", name: "GS", scope: "㈜GS·주요 계열사", announcements: [
-    { id: "gs-reference", scope: "GS 주요 계열사", kinds: ["leadership", "officers"], date: "2026-11-25", source: reference("데일리안의 GS 임원인사 보도", "https://www.dailian.co.kr/news/view/1719505"), summary: "정기 임원인사가 보도됐습니다. 그룹 원문과 신규 선임 포함 범위를 확인 중입니다." },
+    { id: "gs-reference", scope: "GS 주요 계열사", kinds: ["leadership", "officers"], date: gsDate, source: reference(gsSources.summary.title, gsSources.summary.url), summary: "정기 임원인사가 보도됐습니다. 그룹 원문과 신규 선임 포함 범위를 확인 중입니다." },
   ] },
   { id: "doosan", name: "두산", scope: "㈜두산·주요 계열사" },
 ];
@@ -128,7 +136,25 @@ const samsungScope: PromotionScope = {
 const lgScope: PromotionScope = {
   label: "LG전자", entities: ["LG전자"], ranks: ["사장", "부사장", "전무", "상무"], events: ["승진"], basis: "임원인사 공식 발표 합계",
 };
+
+const hdCounts = summarizeHdOfficers();
 const groupDetails: Record<string, Partial<Group>> = {
+  gs: { detailPath: `/reports/${gsMeta.slug}/` },
+  "hd-hyundai": {
+    detailPath: `/reports/${hdMeta.slug}/`,
+    promotion: {
+      season: 2027, total: hdCounts.promotions,
+      scope: {
+        label: "HD현대 발표 대상 14개 법인", entities: hdEntities, ranks: ["부사장", "전무"],
+        events: ["승진"], basis: "11월 2일 후속 임원인사 발표",
+      },
+      byRank: [["부사장", hdCounts.rankRows[0].count], ["전무", hdCounts.rankRows[1].count]],
+      source: official(hdSources.officers.title, hdSources.officers.url),
+    },
+    keywords: ["조선", "해외사업", "AX·DX"],
+  },
+  hanwha: { detailPath: `/reports/${hanwhaMeta.slug}/` },
+  lotte: { detailPath: `/reports/${lotteMeta.slug}/` },
   samsung: {
     detailPath: `/reports/${samsungAppointmentsMeta.slug}/`,
     promotion: {
