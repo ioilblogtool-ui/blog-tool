@@ -25,18 +25,21 @@ const faq = [
 ---
 <BaseLayout title={meta.title} description={meta.description} canonicalUrl={canonicalUrl} ogImage={meta.ogImage} jsonLd={jsonLd}>
   <SiteHeader />
-  <main class="container page-shell report-page hdh-page">
+  <main class="container page-shell report-page hdh-page appointments-report">
     <div id="overview">
-      <CalculatorHero eyebrow="HD현대그룹 인사" title={meta.title} description={meta.description} />
+      <div class="visual-report__cover appointments-cover">
+        <CalculatorHero eyebrow="HD현대그룹 인사" title="11월 후속 인사 77명, 승진 30명·신규 선임 47명" description="10월에는 조선사업 총괄과 사장단 인사가 발표됐습니다. 11월에는 직급별 인원과 14개 법인 공개 명단을 확인할 수 있습니다." />
+        <a class="appointments-cover__jump" href="#comparison">14개 법인 인사 비교 <span aria-hidden="true">↓</span></a>
+      </div>
       <p><a href={hubPath}>주요 12개 그룹 임원인사 비교</a></p>
       <InfoNotice title={`자료 확인일 · ${meta.asOf}`} lines={["회사 원문의 명칭은 2026년도 사장단·임원 인사입니다. 이 페이지의 2027은 다음 해 경영을 준비하는 인사 시즌을 가리킵니다."]} />
       <p>사장단 발표 <time datetime={sources.leadership.date}>{sources.leadership.date}</time> · 후속 임원인사 <time datetime={sources.officers.date}>{sources.officers.date}</time></p>
-      <dl class="hdh-summary">
+      <dl class="hdh-summary visual-report__tiles">
         <div><dt>11월 승진·신규 선임 합계</dt><dd>{total}명</dd></div>
         {rankRows.map(({ label, count }) => <div><dt>{label} · 회사 발표</dt><dd>{count}명</dd></div>)}
       </dl>
     </div>
-    <nav class="hdh-nav" aria-label="리포트 목차"><a href="#leadership">사장단</a><a href="#comparison">직급·법인별 비교</a><a href="#shipbuilding">조선사업</a><a href="#sources">출처</a><a href="#faq">자주 묻는 질문</a></nav>
+    <nav class="hdh-nav appointments-report__nav" aria-label="리포트 목차"><a href="#leadership">사장단</a><a href="#comparison">직급·법인별 비교</a><a href="#shipbuilding">조선사업</a><a href="#sources">출처</a><a href="#faq">자주 묻는 질문</a></nav>
 
     <section id="leadership" class="content-section"><h2>10월 사장단 인사</h2>
       <p>사장 승진 {presidents.length}명과 그룹 조선사업 총괄 보임을 발표했습니다. <a href={sources.leadership.url}>10월 7일 회사 보도자료</a></p>
@@ -60,6 +63,15 @@ const faq = [
         <ul>{sorted.map(({ entity, total }) => <li><span>{entity}</span><strong>{total}명</strong><div class="hdh-track" aria-hidden="true"><div style={`inline-size:${total / maximum * 100}%`}></div></div></li>)}</ul>
       </figure>
     </section>
+    <section class="content-section appointments-insights" aria-labelledby="appointments-insight-title">
+      <h2 id="appointments-insight-title">그룹 조선사업 총괄과 법인 대표는 맡는 범위가 다릅니다</h2>
+      <div class="appointments-insights__grid">
+        <article><h3>그룹 조선사업 총괄</h3><p>이상균 부회장은 조선 계열사의 사업 과제와 실행 계획을 조정하는 역할을 맡았습니다.</p></article>
+        <article><h3>HD현대중공업 대표 선임</h3><p>조민수 사장은 10월에 안전총괄 대표이사로 내정됐고, 공시 재현본에는 11월 23일 각자대표 선임이 기재돼 있습니다.</p></article>
+        <article><h3>신규 상무 집계</h3><p>11월 후속 발표의 상무 신규 선임 47명에는 발표 명단의 전문위원 3명이 포함됩니다. 10월 사장 승진은 사장단에서 별도로 집계합니다.</p></article>
+      </div>
+    </section>
+
     <section id="shipbuilding" class="content-section"><h2>그룹 조선사업 총괄과 안전</h2><p>이상균 부회장은 HD한국조선해양·HD현대중공업·HD현대삼호 등 조선 계열사의 사업 과제와 실행 계획을 조정합니다. 10월 사장단 발표는 조민수 사장에게 HD현대중공업 안전 총괄을 맡기는 방향도 공개했습니다. <a href={sources.leadership.url}>사장단 보도자료</a></p></section>
     <section id="industries" class="content-section"><h2>전력기기·건설기계·정유 인사</h2><ul>{industryCounts.map(({ entity, counts, total }) => <li><strong>{entity} {total}명</strong> · {rankRows.map(({ label }, index) => `${label} ${counts[index]}명`).join(" · ")}</li>)}</ul><p><a href={sources.roster.url}>법인별 공개 명단</a></p></section>
     <section id="transformation" class="content-section"><h2>글로벌 사업과 AX·DX</h2>

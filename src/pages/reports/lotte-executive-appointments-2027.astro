@@ -21,16 +21,21 @@ const jsonLd = {
 ---
 <BaseLayout title={meta.title} description={meta.description} canonicalUrl={canonicalUrl} ogImage={meta.ogImage} jsonLd={jsonLd}>
   <SiteHeader />
-  <main class="container page-shell report-page lte-page">
+  <main class="container page-shell report-page lte-page appointments-report">
     <div id="overview">
-      <CalculatorHero eyebrow="롯데그룹 정기 임원인사" title={meta.title} description={meta.description} />
+      <div class="visual-report__cover appointments-cover">
+        <CalculatorHero eyebrow="롯데그룹 정기 임원인사" title="30개사에서 153명 승진, 그중 86명은 신임 임원" description="신유열 사장 승진과 롯데지주 경영전략실 신설, 주요 계열사·사업부의 대표 인사를 살펴봅니다." />
+        <a class="appointments-cover__jump" href="#leadership">법인·사업부 인사 보기 <span aria-hidden="true">↓</span></a>
+      </div>
       <p><a href={hubPath}>주요 12개 그룹 임원인사 비교</a></p>
       <InfoNotice title={`자료 확인일 · ${meta.asOf}`} lines={["2026년 11월 16일 발표된 2027년도 인사입니다. 최초 보도와 공개 인사 명단을 대조했으며 법인별 선임 효력일은 공식 자료를 확인 중입니다."]} />
     </div>
 
+    <nav class="appointments-report__nav" aria-label="리포트 목차"><a href="#promotion-scope">승진 집계</a><a href="#strategy-office">경영전략실</a><a href="#leadership">법인·사업부 인사</a><a href="#business-changes">사업 변화</a><a href="#faq">자주 묻는 질문</a></nav>
+
     <section id="summary" class="content-section" aria-labelledby="lte-summary">
       <h2 id="lte-summary">롯데 인사 한눈에</h2>
-      <dl class="lte-cards">
+      <dl class="lte-cards visual-report__tiles">
         <div><dt>신임 임원</dt><dd>{metrics.newExecutives}명</dd></div>
         <div><dt>신임 임원 중 40대</dt><dd>{metrics.fortiesShare}%</dd></div>
         <div><dt>발탁 승진</dt><dd>{metrics.specialPromotions}명</dd></div>
@@ -56,15 +61,24 @@ const jsonLd = {
       <p>법인 대표와 사업 단위 대표를 구분했습니다. 대표 교체의 전년 비교는 법인 범위와 내정·확정 기준을 확인 중입니다.</p>
       <div class="lte-table-scroll" role="region" aria-label="롯데 법인과 사업부 인사 비교표" tabindex="0">
         <table>
-          <caption>공개 인사 명단과 보도에서 확인한 주요 보직</caption>
+          <caption>공개 인사 명단과 보도에 나타난 주요 법인·사업 단위 보직</caption>
           <thead><tr><th scope="col">법인·조직</th><th scope="col">인물</th><th scope="col">상태</th><th scope="col">유형·보직</th><th scope="col">효력일</th><th scope="col">근거</th></tr></thead>
           <tbody>{rows.map((row) => <tr>
             <th scope="row">{row.entityName}{row.unitName && <small>{row.unitName}</small>}</th>
-            <td>{row.personName}</td><td>{row.status}</td><td>{row.type} · {row.role}</td>
+            <td>{row.personName}</td><td><span class="appointments-status" data-status={row.status}>{row.status}</span></td><td>{row.type} · {row.role}</td>
             <td>{row.effectiveAt ? <time datetime={row.effectiveAt}>{row.effectiveAt}</time> : "확인 중"}</td>
             <td><a href={sources[row.source].url}>참고 자료</a></td>
           </tr>)}</tbody>
         </table>
+      </div>
+    </section>
+
+    <section class="content-section appointments-insights" aria-labelledby="appointments-insight-title">
+      <h2 id="appointments-insight-title">대표 인사는 법인과 사업부를 나눠 읽어야 합니다</h2>
+      <div class="appointments-insights__grid">
+        <article><h3>지주 전략</h3><p>신설 경영전략실은 그룹 차원의 전략·신사업을 맡습니다. 신유열의 롯데바이오로직스 대표 겸직은 별도 보직입니다.</p></article>
+        <article><h3>법인 대표와 사업부 대표</h3><p>호텔롯데 대표 내정은 법인 단위입니다. 롯데면세점 대표 인사와 롯데웰푸드 푸드사업부 대표 내정은 소속 법인 안의 사업 단위 인사입니다.</p></article>
+        <article><h3>내정 이후 확인할 항목</h3><p>내정이 발표된 법인은 이후 선임 공시와 효력일을 확인해야 대표이사 교체에 반영할 수 있습니다.</p></article>
       </div>
     </section>
 
