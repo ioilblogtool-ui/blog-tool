@@ -114,6 +114,8 @@ intro={[
 - [ ] URL에 트레일링 슬래시 포함
 - [ ] `tools.ts` 또는 `reports.ts`에 메타 등록
 - [ ] `app.scss`에 SCSS import 추가
+- [ ] 빌드 후 `node scripts/check-seo.mjs` **오류 0건** (sitemap 대조·canonical·깨진 링크·OG 파일 — PR CI 에서도 자동 실행)
+- [ ] 새 페이지가 `check-seo.mjs` 경고(타이틀 50자·연도, 디스크립션 80~120자, H1, 전용 OG)에 걸리지 않는지 확인
 
 ---
 

@@ -193,7 +193,8 @@ Cloudflare Pages builds and deploys `bigyocalc.com` from the `main` branch (and 
 | --- | --- | --- |
 | `CLAUDE.md` | 프로젝트 개요, 작업 규칙, 주요 명령어, 참조 문서 허브 | Claude Code 세션 시작 시 자동 로드 |
 | `CONTENT_GUIDE.md` | 콘텐츠 유형, UX, 제휴, SEO, 모바일 스펙 기준 | 새 페이지 기획/구현 시 필수 참고 |
-| `DEPLOY_CHECKLIST.md` | main push 전 QA 및 배포 체크리스트 | 배포 직전 |
+| `DEPLOY_CHECKLIST.md` | PR·병합 전 QA 및 배포 체크리스트 | 배포 직전 |
+| `docs/GIT_WORKFLOW.md` | 브랜치·PR·CI·병합·인증 작업 방식 | 코드 변경 시작 시 |
 | `docs/SITE_MANAGEMENT.md` | 도메인, 배포, DNS, 환경변수 등 운영 정보 | 인프라/운영 설정 변경 시 |
 | `docs/MONTHLY_1M_GOAL.md` | 월 수익 목표, 핵심 지표, 달성 전략 | 수익화 전략 검토 시 |
 | `docs/SEO_ADSENSE_ROADMAP.md` | SEO/광고 단계별 진행 현황 및 우선순위 | SEO/광고 작업 계획 시 |

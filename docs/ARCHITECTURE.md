@@ -8,11 +8,12 @@
 
 | 레이어 | 기술 | 비고 |
 |---|---|---|
-| 프레임워크 | Astro 4.x (SSG) | `npm run build` → 정적 파일 |
+| 프레임워크 | Astro 5.x (SSG) | `npm run build` → 정적 파일 |
 | 스타일 | SCSS (sass) | `src/styles/` |
 | 차트 | Chart.js 4.x | CDN 로드, 각 페이지 JS에서 초기화 |
 | 클라이언트 JS | Vanilla JS (IIFE/module) | React/Vue 없음 |
-| 배포 | Cloudflare Pages + GitHub Actions | `main` push → 자동 배포 |
+| 배포 | Cloudflare Pages | PR 병합(`main`) → 자동 배포, PR 마다 미리보기 URL |
+| CI | GitHub Actions `ci.yml` | PR 마다 `check:all` + 빌드 + `scripts/check-*.mjs`, `main-ci` 규칙으로 실패 시 병합 차단 ([`GIT_WORKFLOW.md`](./GIT_WORKFLOW.md)) |
 | OG 이미지 | Python Pillow 스크립트 | `scripts/generate-og-tools.py` |
 
 ---
@@ -24,11 +25,17 @@ blog-tool/
 ├── AGENT.md                    ← 에이전트 빠른 참조 (ROOT)
 ├── CLAUDE.md                   ← 프로젝트 규칙 허브
 ├── CONTENT_GUIDE.md            ← 콘텐츠·UX·SEO 기준
+├── AGENTS.md                   ← Codex 자동 로드 가이드
 ├── DEPLOY_CHECKLIST.md         ← 배포 전 QA 체크리스트
 │
+├── .github/workflows/ci.yml    ← PR 검사 (타입·빌드·검증 스크립트)
+│
 ├── src/
+│   ├── layouts/
+│   │   └── BaseLayout.astro    ← 모든 페이지 최상위 레이아웃 (head·SEO·OG, OG 파일 없으면 기본 이미지로 대체)
+│   ├── utils/
+│   │   └── base.ts             ← withBase(): 내부 경로에 base 부착, 외부 URL 은 그대로 (링크 헬퍼는 이것만 사용)
 │   ├── components/             ← 공유 Astro 컴포넌트
-│   │   ├── BaseLayout.astro    ← 모든 페이지 최상위 레이아웃
 │   │   ├── CalculatorHero.astro
 │   │   ├── SeoContent.astro
 │   │   ├── InfoNotice.astro
@@ -66,6 +73,7 @@ blog-tool/
 │
 ├── docs/
 │   ├── ARCHITECTURE.md         ← 지금 이 파일
+│   ├── GIT_WORKFLOW.md         ← 브랜치·PR·CI 작업 방식
 │   ├── QUALITY_SCORE.md        ← 품질 루브릭
 │   ├── SECURITY.md             ← 보안 규칙
 │   ├── UI_ARCHITECTURE.md      ← UI 컴포넌트·SCSS 기준
@@ -80,7 +88,9 @@ blog-tool/
 │
 └── scripts/
     ├── generate-og-tools.py    ← OG 이미지 생성 (Python Pillow)
-    └── generate-og.mjs         ← OG 생성 진입점
+    ├── generate-og.mjs         ← OG 생성 진입점
+    ├── check-seo.mjs           ← dist SEO 검사 (CI 자동 실행)
+    └── check-*.mjs             ← 페이지별 검증 스크립트 (이름 패턴으로 CI 자동 실행)
 ```
 
 ---

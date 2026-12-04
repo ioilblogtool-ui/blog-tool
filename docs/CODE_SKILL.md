@@ -223,3 +223,15 @@ if (disable && actualInput.checked) { scenarioInput.checked = true; }
 ```bash
 python scripts/generate-og-home.py
 python scripts/generate-og-tools.py
+```
+
+### OG 이미지 지정 규칙
+- 페이지에서 `ogImage="/og/tools/<slug>.png"` 처럼 지정한다. **파일을 실제로 만든 뒤** 지정한다.
+- `BaseLayout` 은 빌드 시 `public/` 에 파일이 있는지 확인하고, 없거나 견본(`/og/sample-tool.png`, `/og/sample-report.png`)이면 `og-home.png` 로 대체하며 빌드 로그에 `[og]` 경고를 남긴다.
+- 대체돼도 빌드는 통과하지만 `check-seo.mjs` 에서 "기본 OG 이미지 사용" 경고로 집계된다.
+
+## 링크 헬퍼 (`withBase`)
+
+- 내부 링크에 base 경로를 붙일 때는 `src/utils/base.ts` 의 `withBase` 를 import 해서 쓴다. 컴포넌트·페이지 안에 로컬 복사본을 만들지 않는다.
+- `withBase` 는 외부 URL(`https://`, `mailto:` 등)을 그대로 둔다. 로컬 복사본은 외부 URL 앞에 `/` 를 붙여 `/https://...` 로 깨뜨린 사례가 있다.
+- 내부 링크는 항상 트레일링 슬래시(`/tools/<slug>/`)를 붙이고, 대상이 `/tools/` 인지 `/reports/` 인지 확인한다. 깨진 내부 링크는 `check-seo.mjs` 가 CI 오류로 잡는다.
