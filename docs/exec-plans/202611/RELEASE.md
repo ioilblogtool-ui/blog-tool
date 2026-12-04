@@ -10,4 +10,4 @@
 
 브라우저 검증 제한: Windows 브라우저 URL을 확실히 확인할 수 없어 자동화가 정책상 중단됐다. 실제 데스크톱/모바일 레이아웃·클릭 검증은 미실시다. 이 제한을 안내한 뒤 사용자가 배포를 요청했다. 이를 시각 검증 완료로 취급하지 않는다.
 
-실제 배포 설정: `.github/workflows/deploy.yml`은 main push 시 GitHub Pages Actions를 실행한다. 문서 일부의 Cloudflare 설명보다 현재 워크플로를 우선한다. 커밋 SHA·배포 작업 결과·라이브 HTTP 확인은 실행 로그/배포 응답에서 별도로 확인한다.
+실제 배포 설정: `bigyocalc.com`은 Cloudflare Pages가 main 브랜치를 빌드·배포한다. (2026-12 기준 GitHub Pages 배포 워크플로 `deploy.yml`은 제거했고, PR 검사는 `.github/workflows/ci.yml`이 담당한다.) 커밋 SHA·배포 작업 결과·라이브 HTTP 확인은 Cloudflare 배포 로그/응답에서 별도로 확인한다.
