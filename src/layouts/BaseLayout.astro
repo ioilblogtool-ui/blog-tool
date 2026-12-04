@@ -1,4 +1,6 @@
 ﻿---
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import "../styles/app.scss";
 import SiteFooter from "../components/SiteFooter.astro";
 
@@ -29,11 +31,24 @@ const rawSiteUrl = import.meta.env.SITE ?? "https://bigyocalc.com";
 const siteUrl = rawSiteUrl.replace(/\/$/, "");
 const canonicalUrl = new URL(customCanonicalUrl ?? Astro.url.pathname, Astro.site ?? siteUrl);
 const defaultOg = `${siteUrl}/og/og-home.png`;
-const ogImageUrl = ogImage
-  ? ogImage.startsWith("http")
-    ? ogImage
-    : `${siteUrl}${ogImage}`
-  : defaultOg;
+// 견본 이미지는 실제 공유용으로 쓰지 않는다.
+const PLACEHOLDER_OG = new Set(["/og/sample-tool.png", "/og/sample-report.png"]);
+
+// 사이트 내부 OG 이미지는 public/ 에 파일이 실제로 있을 때만 사용하고,
+// 없거나 견본 이미지면 기본 이미지로 대체해 공유 미리보기가 깨지지 않게 한다.
+function resolveOgImage(image?: string): string {
+  if (!image) return defaultOg;
+  const localPath = image.startsWith(siteUrl) ? image.slice(siteUrl.length) : image.startsWith("/") ? image : null;
+  if (localPath === null) return image; // 외부 이미지 URL
+  const pathOnly = decodeURIComponent(localPath.split(/[?#]/)[0]);
+  if (PLACEHOLDER_OG.has(pathOnly) || !existsSync(join(process.cwd(), "public", pathOnly))) {
+    console.warn(`[og] ${Astro.url.pathname}: ${pathOnly} 사용 불가 → 기본 OG 이미지로 대체`);
+    return defaultOg;
+  }
+  return `${siteUrl}${localPath}`;
+}
+
+const ogImageUrl = resolveOgImage(ogImage);
 ---
 
 <!doctype html>

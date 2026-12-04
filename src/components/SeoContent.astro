@@ -1,4 +1,6 @@
 ﻿---
+import { withBase } from "../utils/base";
+
 interface RelatedLink {
   href: string;
   label?: string;
@@ -48,10 +50,6 @@ const {
   relatedSummary = "이 페이지를 본 사용자가 바로 이어서 많이 확인하는 흐름을 기준으로 연결했습니다."
 } = Astro.props;
 
-const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
-  ? import.meta.env.BASE_URL
-  : `${import.meta.env.BASE_URL}/`;
-const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
 const quickHighlights = (inputPoints.length > 0 ? inputPoints : criteria).slice(0, 3);
 const jumpLinks = [
   { id: "overview", label: "핵심 안내", visible: true },

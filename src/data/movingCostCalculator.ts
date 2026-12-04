@@ -172,7 +172,7 @@ export const MCC_CHECKLIST = [
 export const MCC_RELATED_LINKS = [
   { href: "/tools/jeonwolse-conversion/", label: "전월세 전환 계산기", description: "보증금과 월세를 같은 기준으로 비교" },
   { href: "/tools/newlywed-rent-vs-buy/", label: "신혼집 전세 vs 매매 계산기", description: "입주 전 주거비 손익 비교" },
-  { href: "/tools/single-household-living-cost-2026/", label: "1인가구 생활비 계산기", description: "독립 후 월 고정비 확인" },
+  { href: "/reports/single-household-living-cost-2026/", label: "1인가구 생활비 평균 정리", description: "독립 후 월 고정비 확인" },
 ];
 
 export const MCC_META = {

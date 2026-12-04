@@ -236,7 +236,7 @@ export const TUTORING_RELATED_TOOLS = [
     reason: "장기 자산 비교",
   },
   {
-    slug: "parental-leave-short-work",
+    slug: "parental-leave-pay",
     label: "육아휴직 급여 계산기",
     reason: "육아 가계 전체 맥락",
   },
