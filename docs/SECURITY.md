@@ -15,6 +15,9 @@
 | `eval()` 사용 | 코드 인젝션 위험 |
 | 외부 스크립트를 SRI 없이 로드 | 공급망 공격 위험 |
 | `git push --force` to `main` | 히스토리 파괴, 배포 위험 |
+| `main` 직접 push (PR·CI 우회) | 검사 없이 프로덕션 배포 — [`GIT_WORKFLOW.md`](./GIT_WORKFLOW.md) |
+| `.claude/`·에디터·에이전트 로컬 설정 commit | 로컬 경로·계정명·명령 이력 노출 (공개 저장소) |
+| `.gitignore` 대상 파일 `git add -f` | ignore 우회로 민감 파일 유출 |
 
 ---
 

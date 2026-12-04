@@ -9,7 +9,10 @@
 
 | 항목 | 기준 | 판정 |
 |---|---|---|
+| 타입·매핑 검사 | `npm run check:all` 오류 0건 | 필수 Pass |
 | 빌드 성공 | `npm run build` 에러 없음 | 필수 Pass |
+| 검증 스크립트 | `scripts/check-*.mjs` 전부 통과 (SEO 검사 `check-seo.mjs` 오류 0건 포함) | 필수 Pass |
+| PR CI | PR 의 `check` ✅ (`main-ci` 규칙) — [`GIT_WORKFLOW.md`](./GIT_WORKFLOW.md) | 필수 Pass |
 | 라우트 생성 | `dist/` 내 해당 slug HTML 존재 | 필수 Pass |
 | sitemap 등록 | `public/sitemap.xml`에 URL 포함 | 필수 Pass |
 | SCSS import | `src/styles/app.scss`에 `@use` 추가 | 필수 Pass |
@@ -101,11 +104,13 @@
 
 | 항목 | 5점 기준 |
 |---|---|
-| title 태그 | 핵심 키워드 포함, 60자 이내 |
-| meta description | 검색 의도 반영, 120~160자 |
-| H1~H2 계층 | 명확한 계층 구조, 키워드 포함 |
+| title 태그 | `CLAUDE.md` 타이틀 공식, 연도 포함, **50자 이내** |
+| meta description | 검색 의도 반영, **80~120자** (`CLAUDE.md` 디스크립션 공식) |
+| H1~H2 계층 | H1 1개, 명확한 계층 구조, 키워드 포함 |
 | FAQ | 6개 이상, 실제 검색 질문 반영 |
-| OG 이미지 | 1200×630 PNG 존재 |
+| OG 이미지 | 페이지 전용 1200×630 PNG 존재 (없으면 기본 이미지로 대체되지만 감점) |
+
+> 길이·연도·H1·OG 는 `node scripts/check-seo.mjs` 경고로 자동 확인된다.
 
 **최소 기준: 각 항목 4점 이상**
 
