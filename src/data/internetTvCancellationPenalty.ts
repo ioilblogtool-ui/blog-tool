@@ -172,19 +172,19 @@ export const ITCP_PRESETS: PenaltyPreset[] = [
 
 export const ITCP_RELATED_LINKS: RelatedLink[] = [
   {
-    title: "알뜰폰 요금제 비교",
+    title: "알뜰폰 갈아타기 절약 계산기",
     description: "인터넷 결합 해제 후 휴대폰 요금까지 같이 줄일 때 확인하세요.",
-    href: "/tools/mobile-plan-comparison/",
+    href: "/tools/mvno-switching-savings-calculator/",
   },
   {
     title: "AI 구독료 계산기",
     description: "매달 고정비를 줄이는 구독료 점검용 계산기입니다.",
-    href: "/tools/ai-subscription-calculator/",
+    href: "/tools/ai-subscription-cost/",
   },
   {
     title: "4대보험 계산기",
     description: "월 고정 지출을 볼 때 실수령액 기준도 함께 확인할 수 있습니다.",
-    href: "/tools/four-insurance/",
+    href: "/tools/four-insurance-calculator/",
   },
 ];
 

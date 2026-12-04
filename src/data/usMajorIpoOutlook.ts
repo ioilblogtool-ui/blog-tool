@@ -308,12 +308,12 @@ export const UIP_RELATED_LINKS: RelatedLink[] = [
     desc: "비상장 우주기업 스페이스X의 기업가치 추이와 IPO 전망",
   },
   {
-    href: "/tools/etf-vs-direct-stock-10year-2026/",
+    href: "/reports/etf-vs-direct-stock-10year-2026/",
     label: "ETF vs 직접투자 10년 비교",
     desc: "분산 투자와 개별 종목 투자의 장기 수익률 비교",
   },
   {
-    href: "/tools/us-stock-korean-real-return-2026/",
+    href: "/reports/us-stock-korean-real-return-2026/",
     label: "미국 주식 환율 반영 실질 수익률 계산기",
     desc: "환율 변동을 반영한 미국 주식 투자 실질 수익 계산",
   },
