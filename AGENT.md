@@ -30,6 +30,7 @@ npm run og:generate # OG 이미지 일괄 생성
 | `CLAUDE.md` | 프로젝트 규칙 허브 | 세션 시작 시 자동 로드 |
 | `AGENT.md` ← 지금 여기 | 에이전트 빠른 참조 | 세션 시작 직후 |
 | `docs/ARCHITECTURE.md` | 코드 구조 전체 지도 | 새 파일 추가·수정 전 |
+| `docs/GIT_WORKFLOW.md` | 브랜치·PR·CI·병합·인증 작업 방식 | 코드 변경을 시작할 때 |
 | `docs/QUALITY_SCORE.md` | 품질 루브릭 | PR·배포 직전 |
 | `docs/SECURITY.md` | 보안 규칙 | API키·외부링크·민감데이터 처리 시 |
 | `CONTENT_GUIDE.md` | 콘텐츠·UX·SEO 기준 | 새 페이지 기획·구현 시 |
@@ -67,7 +68,10 @@ UI/스타일 수정?
 
 ## 5. 절대 하지 말 것 (hard rules)
 
-- `main` 브랜치에 빌드 에러 상태로 push 금지
+- `main` 브랜치에 직접 commit·push 금지 — 작업 브랜치 → PR → CI(`check`) ✅ → 사용자가 병합 ([`docs/GIT_WORKFLOW.md`](./docs/GIT_WORKFLOW.md))
+- CI ❌ PR 병합 금지, 관리자 우회(bypass) 병합 금지
+- 실패하는 검사 스크립트를 삭제하거나 조건을 느슨하게 바꿔 통과시키기 금지
+- Ruleset·공개 범위·Pages·gh 계정 등 저장소 설정을 사용자 확인 없이 변경 금지
 - 사용자 facing 텍스트를 영어로 작성 금지 (한국어 전용)
 - `추정` / `시뮬레이션` 배지 없이 추정값을 공식 데이터처럼 제시 금지
 - `.env`, API 키, 개인정보를 코드에 하드코딩 금지
@@ -112,7 +116,7 @@ npm run check:all
 ```
 
 > `astro check`(타입·임포트 오류) + `check:mapping`(카테고리 누락)을 순서대로 실행.
-> 둘 다 통과해야 커밋. 풀 빌드는 push 후 CI가 처리한다.
+> 둘 다 통과해야 커밋. 이어서 `npm run build` 와 `scripts/check-*.mjs`(SEO 검사 `check-seo.mjs` 포함)까지 돌리면 PR CI 와 같은 검사가 된다 — 순서는 [`docs/GIT_WORKFLOW.md`](./docs/GIT_WORKFLOW.md) §4.
 
 카테고리 누락만 빠르게 보려면:
 

@@ -17,9 +17,11 @@ npm run dev          # local dev server
 npm run build        # production build (always run before committing)
 npm run preview      # preview production build locally
 npm run og:generate  # OG 이미지 일괄 생성 (node scripts/generate-og.mjs)
+npm run check:all    # astro check(타입) + 카테고리 매핑
+node scripts/check-seo.mjs   # dist SEO 검사 (빌드 후, --all 로 경고 전체)
 ```
 
-No test suite exists. Manual verification per `DEPLOY_CHECKLIST.md` is the quality gate.
+No unit test suite. Quality gates: PR CI (`check:all` + build + every `scripts/check-*.mjs`) and manual verification per `DEPLOY_CHECKLIST.md`.
 
 ## Architecture
 
@@ -143,6 +145,8 @@ Each tool is composed of four files:
 - `main` branch push = live production deploy; do not push with build errors or unfinished UI
 
 ## Deployment
+
+> **Git 작업 방식**: [`docs/GIT_WORKFLOW.md`](./docs/GIT_WORKFLOW.md) — 반드시 따른다. 요약: `main` 직접 commit·push 금지 → 작업 브랜치 → 로컬 검증(`npm run check:all` → `npm run build` → `scripts/check-*.mjs`) → PR → CI `check` ✅ → **사용자가** 병합(에이전트는 요청 시에만) → 실제 사이트 확인. CI ❌·관리자 우회 병합 금지, 저장소 설정 변경은 사용자 확인 후.
 
 Cloudflare Pages builds and deploys `bigyocalc.com` from the `main` branch (and builds a preview for every PR). GitHub Actions (`.github/workflows/ci.yml`) runs type check, build, and `scripts/check-*.mjs` on every PR to `main`; the `main-ci` ruleset requires it to pass before merging (repo admins can bypass). GitHub Pages is not used. Follow `DEPLOY_CHECKLIST.md` before every push.
 

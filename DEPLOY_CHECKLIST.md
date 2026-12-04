@@ -141,10 +141,11 @@
 - Confirm comparison/reference sections are secondary and not misleading
 - Confirm new pages do not break the site-wide tone or navigation
 
-## 13. Push decision
-- If all checks pass, push to `main`
-- Remember: `main` push may deploy straight to production on Cloudflare Pages
-- Do not push to `main` if there is any unresolved visual or content doubt on a public-facing page
+## 13. Push / PR decision
+- Do not push to `main` directly. Push the work branch and open a PR (`docs/GIT_WORKFLOW.md`)
+- Wait for CI `check` ✅ (ruleset `main-ci` blocks merging on failure); check the Cloudflare preview URL for visual changes
+- The user merges the PR — merging deploys straight to production on Cloudflare Pages
+- Do not open/merge if there is any unresolved visual or content doubt on a public-facing page
 
 ## 14. Post-deploy live check
 - Open the live domain after deployment completes
@@ -158,14 +159,19 @@
 - If SEO-related page changed, note the final live URL for later search console or advisor submission
 
 ## Recommended command sequence
-1. `git status`
-2. `npm run build`
-3. Visual check on home, `/tools/`, and updated pages
-4. Final content and registration review
-5. `git add ...`
-6. `git commit -m "..."`
-7. `git push origin main`
-8. Live site verification
+> Full details: [`docs/GIT_WORKFLOW.md`](./docs/GIT_WORKFLOW.md)
+
+1. `git switch main && git pull --ff-only` → `git switch -c <prefix>/<name>`
+2. Make changes; `git status` (touch only related files)
+3. `npm run check:all`
+4. `npm run build`
+5. Run every `scripts/check-*.mjs` (includes `check-seo.mjs`)
+6. Visual check on home, `/tools/`, and updated pages
+7. Final content and registration review
+8. `git add <changed files>` → `git commit -m "<type>: ..."`
+9. `git push -u origin <branch>` → `gh pr create --base main ...`
+10. CI `check` ✅ → user merges
+11. Live site verification after Cloudflare deploy → delete the branch
 
 ## Fast route checklist for this project
 - Home page reflects latest hero/search/tool-list changes
