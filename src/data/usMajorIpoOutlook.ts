@@ -314,7 +314,7 @@ export const UIP_RELATED_LINKS: RelatedLink[] = [
   },
   {
     href: "/reports/us-stock-korean-real-return-2026/",
-    label: "미국 주식 환율 반영 실질 수익률 계산기",
+    label: "미국 주식 환율 반영 실질 수익률 비교",
     desc: "환율 변동을 반영한 미국 주식 투자 실질 수익 계산",
   },
 ];

@@ -16,7 +16,7 @@ const VALID_CHANGEFREQ = new Set(['always', 'hourly', 'daily', 'weekly', 'monthl
 const TITLE_MAX = 50;
 const DESC_MIN = 80;
 const DESC_MAX = 120;
-const PLACEHOLDER_OG = ['/og/sample-tool.png'];
+const PLACEHOLDER_OG = ['/og/sample-tool.png', '/og/sample-report.png'];
 // 연도 표기를 요구하는 콘텐츠 경로
 const CONTENT_PREFIXES = ['/tools/', '/reports/', '/compare/'];
 const EXAMPLES_PER_RULE = 8;
