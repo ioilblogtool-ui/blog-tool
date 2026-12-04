@@ -44,7 +44,7 @@ new Chart(canvas, {
 | 이름 | 용도 | 링크 |
 |---|---|---|
 | Cloudflare Pages | 프로덕션 배포 | https://pages.cloudflare.com |
-| GitHub Actions | CI/CD | `.github/workflows/deploy.yml` |
+| GitHub Actions | PR 검사(CI) | `.github/workflows/ci.yml` |
 
 ---
 

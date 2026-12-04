@@ -144,7 +144,7 @@ Each tool is composed of four files:
 
 ## Deployment
 
-GitHub Actions (`.github/workflows/deploy.yml`) builds and deploys to GitHub Pages automatically. Cloudflare Pages also picks up the `main` branch. Follow `DEPLOY_CHECKLIST.md` before every push.
+Cloudflare Pages builds and deploys `bigyocalc.com` from the `main` branch (and builds a preview for every PR). GitHub Actions (`.github/workflows/ci.yml`) runs type check, build, and `scripts/check-*.mjs` on every PR to `main`; the `main-ci` ruleset requires it to pass before merging (repo admins can bypass). GitHub Pages is not used. Follow `DEPLOY_CHECKLIST.md` before every push.
 
 ## 하네스 엔지니어링 문서 구조
 
