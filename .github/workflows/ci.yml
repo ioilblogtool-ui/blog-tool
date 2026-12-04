@@ -1,0 +1,61 @@
+name: CI
+
+# main 으로 가는 PR 을 병합 전에 검사한다.
+# (배포는 deploy.yml 이 main push 시 따로 수행)
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      # scripts/check-*.mjs 가 src/data/*.ts 를 직접 import 하므로
+      # TypeScript 타입 제거를 기본 지원하는 Node 24 사용
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Type check + 카테고리 매핑
+        run: npm run check:all
+
+      - name: Build
+        run: npm run build
+
+      # 일부 검사는 dist/ 의 HTML 을 읽으므로 빌드 뒤에 실행
+      - name: 페이지별 검증 스크립트
+        shell: bash
+        run: |
+          failed=()
+          for f in scripts/check-*.mjs; do
+            # 매핑 검사는 check:all 에서 이미 실행
+            [ "$f" = "scripts/check-category-mapping.mjs" ] && continue
+            echo "::group::$f"
+            if ! node "$f"; then
+              failed+=("$f")
+              echo "::error file=$f::검증 실패"
+            fi
+            echo "::endgroup::"
+          done
+          if [ ${#failed[@]} -gt 0 ]; then
+            printf '실패한 검사:\n'; printf '  - %s\n' "${failed[@]}"
+            exit 1
+          fi
+          echo "모든 검증 스크립트 통과"

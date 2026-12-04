@@ -22,8 +22,8 @@ assert.equal(CBC_POLICY_BY_ID['homecare-extra'].amounts.value[0].cashWon.value, 
 assert.equal(formatAmount(null), '재확인 필요');
 assert.equal(formatAmount(0), '0만원');
 assert.equal(CBC_POLICY_BY_ID['welcome-grant'].regionalPreference.value, null);
-assert.equal(CBC_CTA.supports2027Proposal, false);
-assert.ok(!CBC_CTA.label.includes('2027'));
+assert.equal(CBC_CTA.supports2027Proposal, true);
+assert.ok(CBC_CTA.label.includes('2027'));
 assert.equal(new Set(CBC_RELATED.map(link => link.href)).size, 4);
 for (const link of CBC_RELATED) assert.ok(existsSync(`src/pages${link.href.slice(0, -1)}.astro`), link.href);
 assert.ok(CBC_META.title.length <= 50);
