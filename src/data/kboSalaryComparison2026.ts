@@ -403,7 +403,7 @@ export const KBO_RELATED_LINKS = [
   },
   {
     href: "/reports/kbo-fa-top10/",
-    label: "KBO 역대 FA 최고 계약 TOP10",
+    label: "KBO 역대 FA 계약 순위",
     desc: "이대호 150억 역대 최대 — FA 빅딜 성공·실패 분석",
   },
   {

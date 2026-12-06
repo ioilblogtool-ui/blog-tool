@@ -875,11 +875,18 @@ export const reports: ReportMeta[] = [
     badges: ["K리그", "구단순위", "연봉순위", "2026"],
   },
   {
+    slug: "kbo-fa-2027",
+    title: "2027 KBO FA 명단 | 계약금·이적 현황 총정리",
+    description: "승인 선수의 등급, 계약 상태, 계약금, 연봉, 옵션과 구단별 투자 규모를 비교합니다.",
+    order: 37.14,
+    badges: ["KBO", "FA", "스포츠"],
+  },
+  {
     slug: "kbo-fa-top10",
-    title: "KBO 역대 FA 최고 계약 TOP10 — 이대호 150억부터 류현진 120억까지",
-    description: "KBO 역대 FA 계약 최고 총액 TOP10을 계약 구조, 이적·잔류 성적, 성공·실패 평가와 함께 완전 분석합니다.",
+    title: "KBO 역대 FA 계약 순위",
+    description: "구자욱의 최대 308억 원 계약과 역대 주요 KBO FA 계약의 총액, 계약금, 기간을 비교합니다.",
     order: 37.13,
-    badges: ["KBO", "FA", "역대 TOP10", "스포츠"],
+    badges: ["KBO", "FA", "계약 총액", "스포츠"],
   },
   {
     slug: "property-tax-payment-2026",
