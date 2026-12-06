@@ -86,7 +86,7 @@ export const LBIRC_FAQ = [
 
 export const LBIRC_RELATED_LINKS = [
   { href: "/tools/housing-benefit-income-recognition/", label: "주거급여 계산기" },
-  { href: "/tools/welfare-benefit-eligibility/", label: "기초생활수급자 자격 계산기" },
+  { href: "/tools/welfare-benefit-eligibility/", label: "2026·2027년 급여별 선정기준 비교" },
   { href: "/tools/basic-livelihood-recipient-asset-standard/", label: "기초생활수급자 재산 기준 계산기" },
   { href: "/compare/welfare/", label: "복지지원금 비교표" },
   { href: "/reports/2026-government-welfare-benefits/", label: "2026 정부 복지지원금 정리" },

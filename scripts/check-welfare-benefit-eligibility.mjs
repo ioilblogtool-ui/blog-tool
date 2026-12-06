@@ -20,7 +20,10 @@ try {
   core.validateConfig(config);
   const parsed=core.parseAmount('3,000,000',config.limits),state={year:2027,hh:4,mode:'recognized'};
   const result=core.calculateComparison(config,state,parsed);
-  assert.equal(result.median.amount,6929885);assert.equal(Math.round(result.ratio),43);
+  assert.equal(result.median.amount,6929885);
+  assert.equal(core.medianAt150Percent(result.median.amount),10394828);
+  assert.equal(core.medianAt150Percent(result.years[2026].median.amount),9742107);
+  assert.equal(core.medianAt150Percent(null),null);assert.equal(Math.round(result.ratio),43);
   assert.deepEqual(core.BENEFITS.map(key=>result.benefits[key].gap),[-782437,-228046,326345,464943]);
   const second=core.calculateComparison(config,state,core.parseAmount('2150000'));
   assert.equal(second.benefits.livelihood.gap,67563);assert.equal(second.years[2026].benefits.livelihood.gap,-71684);
@@ -30,8 +33,9 @@ try {
     if(!threshold.verified){assert.deepEqual(core.compareBenefit(parsed,threshold),{status:'unavailable',gap:null});continue;}
     for(const [offset,status,gap] of [[-1,'below',1],[0,'equal',0],[1,'above',-1]]) {assert.deepEqual(core.compareBenefit({status:'valid',amount:threshold.amount+offset},threshold),{status,gap});boundaryChecks++;}
   }
+  assert.equal(boundaryChecks, 480, '두 연도 모두 1~20인과 네 급여의 경계 비교가 가능해야 함');
   const rounded=core.calculateComparison(config,state,core.parseAmount('2217564'));assert.equal(Math.round(rounded.ratio),32);assert.equal(rounded.benefits.livelihood.status,'above');
-  for(const [year,hh,key,expected] of [[2027,7,'median',10152665],[2027,8,'median',11176129],[2027,9,'median',12199593],[2027,7,'housing',4873279],[2027,8,'housing',5364542],[2027,9,'housing',5855805],[2026,8,'median',10474348]]) assert.equal(core.resolveThreshold(config,year,hh,key).amount,expected);
+  for(const [year,hh,key,expected] of [[2027,7,'median',10152665],[2027,8,'median',11176129],[2027,9,'median',12199593],[2027,7,'livelihood',3248853],[2027,8,'livelihood',3576362],[2027,7,'medical',4061066],[2027,8,'medical',4470452],[2027,7,'education',5076333],[2027,8,'education',5588065],[2027,7,'housing',4873279],[2027,8,'housing',5364542],[2027,9,'housing',5855805],[2026,8,'median',10474348],[2026,7,'livelihood',3044848],[2026,8,'livelihood',3351791],[2026,7,'medical',3806060],[2026,8,'medical',4189739],[2026,7,'housing',4567272],[2026,8,'housing',5027687],[2026,7,'education',4757575],[2026,8,'education',5237174]]) assert.equal(core.resolveThreshold(config,year,hh,key).amount,expected);
   for(const input of ['0','3,000,000','1000000000']) assert.equal(core.parseAmount(input).status,'valid');
   for(const input of ['3만원','1e6','1.5','-1','3,00','3 000','1000000001']) assert.equal(core.parseAmount(input).status,'invalid');
   assert.equal(core.parseAmount(' ').status,'empty');assert.equal(core.calculateComparison(config,state,core.parseAmount('0')).ratio,0);

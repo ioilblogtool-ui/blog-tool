@@ -1,4 +1,4 @@
-import {BENEFITS,validateConfig,parseAmount,calculateComparison,restoreState,serializePublicState,buildShareURL} from './welfare-benefit-eligibility-core.js';
+import {BENEFITS,medianAt150Percent,validateConfig,parseAmount,calculateComparison,restoreState,serializePublicState,buildShareURL} from './welfare-benefit-eligibility-core.js';
 const $ = id => document.getElementById(id);
 const money = amount => `${amount.toLocaleString('ko-KR')}원`;
 const pending = '공식 기준표 확인 후 안내 예정';
@@ -45,6 +45,8 @@ function render() {
   $('wbe-result-title').textContent=`${state.year}년 · ${state.hh}인 가구 · ${config.modeLabels[state.mode]}`;
   $('wbe-result-note').textContent=`${state.year===2027?'2027년 기준은 2027년 1월 1일부터 적용됩니다. ':''}${monthly?'소득인정액 산정 전 금액 비교입니다. ':''}비교 결과는 시뮬레이션이며 실제 수급 결정이 아닙니다.`;
   $('wbe-median').textContent=result.median.verified?money(result.median.amount):pending;$('wbe-median-badge').textContent=result.median.badge;
+  const median150 = medianAt150Percent(result.median.amount);
+  $('wbe-median-150').textContent=median150===null?pending:money(median150);
   $('wbe-input-caption').textContent=monthly?'입력 월 소득 · 단순 비교':'입력 소득인정액';
   $('wbe-input-value').textContent=parsed.status==='valid'?money(parsed.amount):parsed.status==='invalid'?'입력 오류':'금액을 입력하세요';
   $('wbe-ratio').textContent=result.ratio===null?'—':`${Math.round(result.ratio).toLocaleString('ko-KR')}%`;

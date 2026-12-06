@@ -1,4 +1,5 @@
 ---
+import { medianAt150Percent } from '../../../public/scripts/welfare-benefit-eligibility-core.js';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import CalculatorHero from '../../components/CalculatorHero.astro';
@@ -8,6 +9,7 @@ import SeoContent from '../../components/SeoContent.astro';
 import { WELFARE_CONFIG, WELFARE_YEARS, WELFARE_SOURCES } from '../../data/welfareThresholds';
 import { WBE_META, WBE_FAQ, WBE_RELATED_LINKS, WBE_SEO_CONTENT } from '../../data/welfareBenefitEligibility';
 const labels = WELFARE_CONFIG.benefitLabels;
+const defaultMedian = WELFARE_YEARS[2027].rows[4].median.amount;
 const money = (amount: number | null) => amount === null ? '공식 기준표 확인 후 안내 예정' : `${amount.toLocaleString('ko-KR')}원`;
 const scriptBase = import.meta.env.BASE_URL.replace(/\/$/, '');
 const jsonLd = {'@context':'https://schema.org','@graph':[
@@ -55,7 +57,7 @@ const jsonLd = {'@context':'https://schema.org','@graph':[
       <p id="wbe-amount-help" class="wbe-muted">0~1,000,000,000원, 정수 원 단위로 입력하세요. 소득인정액은 월급과 다릅니다.</p>
       <p id="wbe-error" class="wbe-error" role="alert" hidden></p>
       <p id="wbe-mode-note" class="wbe-notice">소득평가액과 재산의 소득환산액을 합한 월 소득인정액을 입력하세요. 재산·자동차·공제 산정은 상세 계산기에서 확인하세요.</p>
-      <a href="/tools/livelihood-benefit-income-recognition/">소득인정액 상세 계산 · 현재 2026 기준</a>
+      <a href="/tools/livelihood-benefit-income-recognition/">소득인정액 상세 계산 · 2026년 적용 기준</a>
       <noscript><p class="wbe-notice">계산에는 자바스크립트가 필요합니다. 아래 공식 기준표와 출처는 그대로 확인할 수 있습니다.</p></noscript>
     </section>
     <div class="stack" data-clarity-mask="true">
@@ -65,10 +67,12 @@ const jsonLd = {'@context':'https://schema.org','@graph':[
         <h2 id="wbe-result-title">2027년 · 4인 가구 기준 비교</h2>
         <p id="wbe-result-note">2027년 기준은 2027년 1월 1일부터 적용됩니다. 실제 수급 결정이 아닙니다.</p>
         <div class="wbe-kpis">
-          <div><span>기준 중위소득 <small id="wbe-median-badge" class="wbe-badge">공식</small></span><strong id="wbe-median">6,929,885원</strong></div>
+          <div><span>기준 중위소득 100% <small id="wbe-median-badge" class="wbe-badge">공식</small></span><strong id="wbe-median">{money(defaultMedian)}</strong></div>
           <div><span id="wbe-input-caption">입력 소득인정액</span><strong id="wbe-input-value">금액을 입력하세요</strong></div>
           <div><span>중위소득 대비 <small class="wbe-badge">시뮬레이션</small></span><strong id="wbe-ratio">—</strong></div>
         </div>
+        <p>중위소득 150% <strong id="wbe-median-150">{money(medianAt150Percent(defaultMedian))}</strong> <small class="wbe-badge">참고</small></p>
+        <p class="wbe-muted">150% 금액은 해당 가구의 중위소득에 1.5를 곱하고 원 미만을 반올림한 값입니다. 아래 급여별 선정기준은 각 사업의 기준표를 사용합니다.</p>
         <p class="wbe-muted">비율은 반올림하며 기준 비교는 원 단위입니다. 남은 금액은 지급액이 아닙니다.</p>
         <div id="wbe-benefits" class="wbe-benefits">
           {Object.entries(labels).map(([key,label])=><article class="wbe-benefit" data-benefit={key}>
@@ -88,13 +92,12 @@ const jsonLd = {'@context':'https://schema.org','@graph':[
         <li>월 소득 단순 비교는 법적 소득인정액 산정 전 비교입니다.</li>
         <li>의료급여는 부양의무자 관련 기준, 교육급여는 학생 요건 등 추가 확인이 필요합니다.</li>
         <li>재산·자동차·금융재산·공제와 최종 자격은 공적자료 조사로 결정됩니다.</li>
-        <li>7인 이상 일부 급여는 원자료 확인 전까지 비교하지 않습니다.</li>
       </ul><p>신청·상담: <a href="https://www.bokjiro.go.kr/" target="_blank" rel="noopener noreferrer">복지로</a> 또는 주소지 읍면동 주민센터</p></section>
     </div>
     <div slot="seo" class="stack">
-      <section class="panel"><h2>공식 기준표 · 월 원 단위</h2><p>확인일 2026-10-07. 원자료 금액은 공식, 가산·비율·차액 계산은 시뮬레이션입니다.</p>
+      <section class="panel"><h2>공식 기준표 · 월 원 단위</h2><p>원자료 금액은 공식이며 가산·비율·차액은 계산 결과입니다. 출처별 확인일은 아래에서 볼 수 있습니다.</p>
         {[2027,2026].map(year=><div class="wbe-table-scroll" tabindex="0" role="region" aria-label={`${year}년 공식 기준표 가로 스크롤`}><table><caption>{year}년 · {year}-01-01 적용</caption><thead><tr><th scope="col">가구</th><th scope="col">중위소득</th>{Object.values(labels).map(label=><th scope="col">{label}</th>)}</tr></thead><tbody>{Object.entries(WELFARE_YEARS[year as 2026|2027].rows).map(([hh,row])=><tr><th scope="row">{hh}인</th>{[row.median,row.livelihood,row.medical,row.housing,row.education].map(cell=><td>{money(cell.amount)} <small class="wbe-badge">{cell.badge}</small></td>)}</tr>)}</tbody></table></div>)}
-        <p>2027년 8인 이상 중위소득·주거급여는 각 7인 기준에 7인과 6인의 차액을 가산합니다. 2026년 중위소득은 1인 추가마다 959,198원을 가산합니다. 나머지 항목은 원표·산식 대조가 필요한 경우 계산을 막습니다.</p>
+        <p>2027년 8인 이상은 중위소득과 네 급여별 7인 기준에 각 항목의 7인과 6인 차액을 가구원 1명당 가산합니다. 2026년에는 8인 이상 중위소득과 생계·의료·교육급여에 항목별 고정 가산액을 적용합니다. 주거급여는 7인과 6인의 차액을 가산합니다.</p>
       </section>
       <section class="panel"><h2>공식 출처와 확인 범위</h2><ul class="wbe-sources">{Object.values(WELFARE_SOURCES).map(source=><li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a><p>{source.organization} · 발표 {source.publishedAt ?? '페이지에 미표시'} · 확인 {source.checkedAt}</p><p>{source.locator}. {source.verificationNote}</p></li>)}</ul></section>
       <SeoContent {...WBE_SEO_CONTENT} faq={WBE_FAQ} related={WBE_RELATED_LINKS} />
