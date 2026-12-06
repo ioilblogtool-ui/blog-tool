@@ -41,7 +41,7 @@ try {
 
   // 3. 장기 참고 (복지부 예시 1,280만원)
   const longBase = { ...core.DEFAULT_STATE, order: 1, tier: "capital", preferred: "no", care: "home" };
-  const longCurrent = core.calculateLongTerm(config, { ...longBase, birthDate: "2027-06-30" });
+  const longCurrent = core.calculateLongTerm(config, { ...longBase, birthDate: "2026-12-31" });
   const longReform = core.calculateLongTerm(config, { ...longBase, birthDate: "2027-07-01" });
   assert.equal(longCurrent.totalPeriod, data.BSM_LONG_TERM_CHECK.current);
   assert.equal(longReform.totalPeriod, data.BSM_LONG_TERM_CHECK.reform2027);
@@ -51,8 +51,15 @@ try {
 
   // 4. 경계값
   const range = config.birthDateRange;
-  assert.equal(core.resolveSystem("2027-06-30", config.reformCutoff), "current");
+  assert.equal(core.resolveSystem("2026-12-31", config.reformCutoff), "current");
   assert.equal(core.resolveSystem("2027-07-01", config.reformCutoff), "reform2027");
+  for (const birthDate of ["2027-01-01", "2027-06-30"]) {
+    const { state } = core.parseUrlState(new URLSearchParams(`v=2&bd=${birthDate}&order=1&tier=capital&pref=no&care=home&period=24&local=none`), config);
+    assert.equal(state.birthDate, birthDate);
+    assert.deepEqual(core.calculate(config, state), { system: "retroactivePending" });
+    assert.deepEqual(core.calculateLongTerm(config, state), { system: "retroactivePending" });
+    assert.equal(core.calculateOpposite(config, state), null);
+  }
   assert.equal(core.parseBirthDate("2026-01-01", range).status, "valid");
   assert.equal(core.parseBirthDate("2028-12-31", range).status, "valid");
   assert.equal(core.parseBirthDate("2025-12-31", range).status, "outOfRange");
@@ -64,7 +71,7 @@ try {
   ok();
 
   const s = (extra) => ({ ...core.DEFAULT_STATE, ...extra });
-  assert.equal(core.calculate(config, s({ birthDate: "2027-06-30", order: 3 })).birthSupport, 3000000);
+  assert.equal(core.calculate(config, s({ birthDate: "2026-12-31", order: 3 })).birthSupport, 3000000);
   const unknown = core.calculate(config, s({ birthDate: "2027-07-01", preferred: "unknown" }));
   assert.equal(unknown.preferred, false);
   assert.equal(unknown.preferredVariant.total12 - unknown.total12, 6200000);
@@ -72,7 +79,7 @@ try {
   const switchRows = core.calculate(config, s({ birthDate: "2027-07-01", care: "switch12" })).rows;
   assert.equal(switchRows[11].items.homeCare, 300000);
   assert.equal(switchRows[12].items.homeCare, 0);
-  const daycareRows = core.calculate(config, s({ birthDate: "2027-06-30", care: "daycare" })).rows;
+  const daycareRows = core.calculate(config, s({ birthDate: "2026-12-31", care: "daycare" })).rows;
   assert.equal(daycareRows[0].items.parentBenefit, 460000);
   assert.equal(daycareRows[12].items.parentBenefit, 25000);
   assert.equal(core.calculate(config, s({ birthDate: "2027-07-01", period: 12 })).rows.length, 12);
@@ -80,7 +87,7 @@ try {
   assert.deepEqual([0, 3, 6, 9].map((m) => third[m].items.welcomeGrant), [3750000, 3750000, 3750000, 3750000]);
   assert.equal(core.resolveTotalBadge({ system: "current", birthDate: "2026-05-01", care: "home" }), "시뮬레이션");
   assert.equal(core.resolveTotalBadge({ kind: "diff" }), "추정");
-  const opposite = core.calculateOpposite(config, s({ birthDate: "2027-06-30" }));
+  const opposite = core.calculateOpposite(config, s({ birthDate: "2026-12-31" }));
   assert.equal(opposite.system, "reform2027");
   assert.equal(opposite.total24, 22000000);
   ok();

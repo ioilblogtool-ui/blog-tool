@@ -37,7 +37,7 @@ const navigation = [ ['cbc27-comparison', '현행 vs 개편안'], ['cbc27-birth-
     <CalculatorHero eyebrow="2027 출산·육아 지원제도 변경 리포트" title={CBC_META.h1} description="익숙한 부모급여·아동수당에서 신규 제도로 무엇이 바뀌는지, 출생일·지역·보육 형태별로 비교합니다." />
     <p class="cbc27-date"><span class="cbc27-badge">공식</span> 공식 발표 확인일 <time datetime={CBC_META.checkedAt}>{CBC_META.checkedAt}</time> · 정책 상태: {CBC_META.status}</p>
     <InfoNotice title="정부 개편안 · 최종 확정 전" lines={[
-      '2027년 예산안·개편 추진 자료를 기준으로 정리했습니다. 예산·법령·시행지침에 따라 대상과 지급 조건이 달라질 수 있습니다.',
+      '2027년 확정 예산의 상반기 출생아 소급 지원과 기존 개편안의 지급 예시를 정리했습니다. 세부 조건은 후속 시행 안내를 확인하세요.',
       '‘공식’은 정부가 공개한 자료라는 뜻입니다. 모든 지급 조건이 최종 확정됐다는 뜻은 아닙니다.',
       '현행 제도와 신규 급여 개편안을 구분합니다. 2027년에 모든 아이가 같은 수당으로 자동 전환되는 것은 아닙니다.',
     ]} />
@@ -59,10 +59,21 @@ const navigation = [ ['cbc27-comparison', '현행 vs 개편안'], ['cbc27-birth-
 
     <section class="panel" id="cbc27-birth-date">
       <div class="section-header section-header--compact"><p class="section-header__eyebrow">같은 2027년생도 다를 수 있습니다</p><h2>6월 30일까지 vs 7월 1일 이후 출생</h2></div>
-      <div class="cbc27-two"><article class="cbc27-cohort"><p>정부안의 기존 체계 유지 대상</p><h3>{CBC_TRANSITION.previous.value?.through?.replaceAll('-', '.')}까지</h3><ul><li>첫만남이용권</li><li>0~1세 부모급여</li><li>아동수당</li></ul><p>각 제도의 대상 연령·보육 형태·지역 요건 확인</p></article><article class="cbc27-cohort cbc27-cohort--proposal"><p>정부안의 신규 체계 적용 대상</p><h3>{CBC_TRANSITION.next.value?.from?.replaceAll('-', '.')} 이후</h3><ul><li>아이맞이지원금: 출생 초기 총액</li><li>아동기본수당: 매월 지원</li><li>0~1세 가정보육 추가 지원안</li></ul><p>예산안·법 개정 필요, 세부 조건 재확인</p></article></div>
+      <div class="cbc27-two">
+        <article class="cbc27-cohort">
+          <p>상반기 출생아 소급 지원 예산 반영</p>
+          <h3>{CBC_TRANSITION.retroactive.value?.from}~{CBC_TRANSITION.retroactive.value?.through} 출생</h3>
+          <p>아이맞이지원금·아동기본수당의 소급 지원 예산이 반영됐습니다. 차액 정산과 별도 신청 여부는 후속 시행 안내를 확인하세요.</p>
+        </article>
+        <article class="cbc27-cohort cbc27-cohort--proposal">
+          <p>개편 시행 예정</p>
+          <h3>{CBC_TRANSITION.next.value?.from} 이후 출생</h3>
+          <p>아이맞이지원금·아동기본수당이 7월부터 적용될 예정입니다. 지급 요건과 접수 시점은 후속 시행 안내를 확인하세요.</p>
+        </article>
+      </div>
       <p><strong>2026년생은?</strong> 현재 발표안에서는 기존 지원 체계를 유지하는 대상입니다. 2027년에 신규 수당으로 자동 전환된다고 안내하지 않습니다. 아이의 월령에 맞는 기존 급여를 확인하세요.</p>
-      <p class="cbc27-note">기존 체계 유지라는 경과조치도 정부 발표안입니다. 최종 부칙·예외·소급 기준은 재확인 필요입니다. 출산 예정일을 실제 출생일로 대신하거나 ‘한 달 차이로 평생 얼마 손해’라는 총액을 추정하지 않습니다.</p>
-      <p class="cbc27-source-ref">근거: <a href="#cbc27-source-reform">보건복지부의 출생일 경계·기존 체계 유지 발표</a></p>
+      <p class="cbc27-note">개편 기준을 확인할 때는 실제 출생일을 사용하세요. 기존 급여와 개편 급여의 지급 관계는 후속 경과규정을 확인해야 합니다.</p>
+      <p class="cbc27-source-ref">근거: <a href="#cbc27-source-final-budget">보건복지부의 상반기 출생아 소급 지원 예산 발표</a></p>
     </section>
 
     <section class="panel" id="cbc27-birth-order">
@@ -90,8 +101,8 @@ const navigation = [ ['cbc27-comparison', '현행 vs 개편안'], ['cbc27-birth-
 
     <section class="panel" id="cbc27-sources">
       <div class="section-header section-header--compact"><p class="section-header__eyebrow">발표 내용과 확정 과정 분리</p><h2>언제 최종 확정되나요?</h2></div>
-      <p>현재 확보한 자료는 정부 발표와 예산안입니다. 정확한 최종 확정일·신청 개시일은 예상하지 않습니다. 아래 항목이 공개되면 개별 조건을 다시 확인합니다.</p><ol>{CBC_RECHECK.map(item => <li>{item}</li>)}</ol>
-      <h3>정책별 확정 여부와 재확인 항목</h3><div class="cbc27-policy-list">{CBC_POLICIES.map(policy => <details><summary>{policy.name} — {policy.policyStatuses.includes('current') ? '현행' : '2027 개편안'}</summary><dl><div><dt>정책 상태</dt><dd>{policy.policyStatuses.includes('current') ? '현행 시행 기준' : '예산안·법 개정 필요·세부 시행안 재확인'}</dd></div><div><dt>적용 대상</dt><dd>{evidenceText(policy.applicableTarget)}</dd></div><div><dt>지급 주기·기간</dt><dd>{evidenceText(policy.paymentPeriod)}</dd></div><div><dt>보육 형태</dt><dd>{policy.childcareConditions.value ?? `재확인 필요: ${policy.childcareConditions.note}`}</dd></div><div><dt>재확인 필요</dt><dd>{policy.recheckItems.join(' · ')}</dd></div><div><dt>공식 근거</dt><dd>{policy.sourceIds.map(id => <a href={`#cbc27-source-${id}`}>{CBC_SOURCES.find(source => source.id === id)?.organization} </a>)}</dd></div></dl></details>)}</div>
+      <p>소급 지원 범위는 확정 예산에서 확인했습니다. 다음 항목은 후속 법령과 시행 안내에 따라 갱신합니다.</p><ol>{CBC_RECHECK.map(item => <li>{item}</li>)}</ol>
+      <h3>정책별 확정 여부와 재확인 항목</h3><div class="cbc27-policy-list">{CBC_POLICIES.map(policy => <details><summary>{policy.name} — {policy.policyStatuses.includes('current') ? '현행' : '2027 개편안'}</summary><dl><div><dt>정책 상태</dt><dd>{policy.policyStatuses.includes('current') ? '현행 시행 기준' : '개편안의 지급 조건 · 후속 법령 및 시행안 확인'}</dd></div><div><dt>적용 대상</dt><dd>{evidenceText(policy.applicableTarget)}</dd></div><div><dt>지급 주기·기간</dt><dd>{evidenceText(policy.paymentPeriod)}</dd></div><div><dt>보육 형태</dt><dd>{policy.childcareConditions.value ?? `재확인 필요: ${policy.childcareConditions.note}`}</dd></div><div><dt>재확인 필요</dt><dd>{policy.recheckItems.join(' · ')}</dd></div><div><dt>공식 근거</dt><dd>{policy.sourceIds.map(id => <a href={`#cbc27-source-${id}`}>{CBC_SOURCES.find(source => source.id === id)?.organization} </a>)}</dd></div></dl></details>)}</div>
       <h3>공식 출처</h3><ul class="cbc27-sources">{CBC_SOURCES.map(source => <li id={`cbc27-source-${source.id}`}><span class="cbc27-badge">공식</span> <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a><p>{source.organization} · 발표/자료일 {source.publishedAt ?? '재확인 필요'} · 확인일 {source.checkedAt}</p>{source.limitation && <p>{source.limitation}</p>}</li>)}</ul>
       <h3>자료 갱신 기록</h3><ul>{CBC_CHANGELOG.map(item => <li><time datetime={item.date}>{item.date}</time> — {item.text}</li>)}</ul>
     </section>

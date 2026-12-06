@@ -7,7 +7,8 @@ const welcome = CBC_POLICY_BY_ID['welcome-grant'];
 assert.deepEqual(welcome.amounts.value.map(row => row.amountWon), [10000000, 12000000, 15000000, 15000000, 17000000, 20000000]);
 assert.deepEqual(welcome.paymentCycle.value, { kind: 'quarterly', installments: 4 });
 assert.ok(welcome.amounts.value.every(row => row.basis === 'total'));
-assert.equal(CBC_TRANSITION.previous.value.through, '2027-06-30');
+assert.deepEqual(CBC_TRANSITION.retroactive.value, { from: '2027-01-01', through: '2027-06-30' });
+assert.ok(CBC_SOURCES.some(source => source.id === 'final-budget'));
 assert.equal(CBC_TRANSITION.next.value.from, '2027-07-01');
 assert.equal(CBC_TRANSITION.confirmation.legislation, 'amendmentRequired');
 for (const policy of CBC_POLICIES.filter(policy => policy.version === 'proposal-2027')) {

@@ -62,7 +62,8 @@ export function parseBirthDate(raw, range) {
 }
 
 export function resolveSystem(isoDate, cutoff) {
-  return isoDate >= cutoff ? "reform2027" : "current";
+  if (isoDate >= cutoff) return "reform2027";
+  return isoDate >= "2027-01-01" ? "retroactivePending" : "current";
 }
 
 export function isHomeCareMonth(care, month) {
@@ -181,6 +182,7 @@ function rowsFor(config, system, state, months, preferred) {
 
 export function calculate(config, state) {
   const system = resolveSystem(state.birthDate, config.reformCutoff);
+  if (system === "retroactivePending") return { system };
   const months = Math.max(state.period, 24);
   const preferred = state.preferred === "yes";
   const base = summarize(config, system, rowsFor(config, system, state, months, preferred), state, preferred);
@@ -194,7 +196,8 @@ export function calculate(config, state) {
 /** 같은 조건에서 출생일만 반대 체계 대표일로 바꿔 24개월 계산 */
 export function calculateOpposite(config, state) {
   const system = resolveSystem(state.birthDate, config.reformCutoff);
-  const birthDate = system === "current" ? config.reformCutoff : "2027-06-30";
+  if (system === "retroactivePending") return null;
+  const birthDate = system === "current" ? config.reformCutoff : "2026-12-31";
   const oppositeState = {
     ...state,
     birthDate,
