@@ -498,6 +498,7 @@ export const GWB_FAQ = [
 ];
 
 export const GWB_RELATED_LINKS = [
+  { href: "/reports/government-benefit-calendar-2027/", label: "2027 정부 지원금 신청 캘린더", desc: "대상별 신청 기간과 공식 접수처 확인" },
   { href: "/tools/welfare-benefit-eligibility/", label: "복지급여 수급 자격 계산기", desc: "가구원 수, 소득, 재산을 입력해 급여별 가능성을 간이 확인" },
   { href: "/tools/daycare-vs-kindergarten-cost/", label: "어린이집 vs 유치원 비용 계산기", desc: "자녀 양육비와 교육급여 맥락 연결" },
   { href: "/reports/daycare-kindergarten-cost-2026/", label: "2026 어린이집·유치원 비용 리포트", desc: "육아 가구 생활비 부담 분석" },

@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import CalculatorHero from '../../components/CalculatorHero.astro';
+import { withBase } from '../../utils/base';
+import { AUDIENCES, BENEFITS, CALENDAR_META, calendarSources } from '../../data/governmentBenefitCalendar2027';
+import { canApply, compareSchedules, dateInKorea, scheduleStatus, statusLabels } from '../../../public/scripts/government-benefit-calendar-2027-core.js';
+
+const today = dateInKorea();
+const cards = BENEFITS.map(benefit => ({
+  ...benefit,
+  schedules: [...benefit.schedules].sort((first, second) => compareSchedules(first, second, today)),
+})).sort((first, second) => compareSchedules(first.schedules[0], second.schedules[0], today));
+const displayDate = (date: string) => {
+  const [year, month, day] = date.split('-');
+  return `${year}년 ${Number(month)}월 ${Number(day)}일`;
+};
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: CALENDAR_META.title,
+  description: CALENDAR_META.description,
+  inLanguage: 'ko-KR',
+  datePublished: CALENDAR_META.checkedAt,
+  dateModified: CALENDAR_META.checkedAt,
+  mainEntityOfPage: `https://bigyocalc.com/reports/${CALENDAR_META.slug}/`,
+  author: { '@type': 'Organization', name: '비교계산소' },
+  publisher: { '@type': 'Organization', name: '비교계산소' },
+};
+---
+
+<BaseLayout title={CALENDAR_META.title} description={CALENDAR_META.description} ogImage="/og/og-home.png" jsonLd={jsonLd}>
+  <SiteHeader />
+  <main class="container page-shell report-page gbc27-page">
+    <CalculatorHero
+      eyebrow="복지·지원금"
+      title={CALENDAR_META.title}
+      description="대상별로 지원금을 찾고 신청 기간과 공식 접수처를 확인하세요."
+    />
+    <section class="gbc27-calendar" aria-labelledby="gbc27-title" data-benefit-calendar>
+      <div class="gbc27-intro">
+        <h2 id="gbc27-title">지원금 신청 일정</h2>
+        <p>공식 자료 확인 <time datetime={CALENDAR_META.checkedAt}>{displayDate(CALENDAR_META.checkedAt)}</time></p>
+      </div>
+      <div class="gbc27-filters" data-calendar-filters hidden>
+        <div class="gbc27-audiences" role="group" aria-label="지원 대상">
+          <button type="button" data-audience="all" aria-pressed="true">전체</button>
+          {Object.entries(AUDIENCES).map(([id, label]) => <button type="button" data-audience={id} aria-pressed="false">{label}</button>)}
+        </div>
+        <label class="gbc27-select">신청 상태
+          <select aria-controls="gbc27-list">
+            <option value="all">전체 상태</option>
+            {Object.entries(statusLabels).map(([id, label]) => <option value={id}>{label}</option>)}
+          </select>
+        </label>
+      </div>
+      <p class="gbc27-count" role="status" data-calendar-count>{cards.length}개 사업</p>
+      <div id="gbc27-list" class="gbc27-list" data-calendar-list>
+        {cards.map(benefit => (
+          <article class="gbc27-card" id={`benefit-${benefit.id}`} data-benefit-card data-audiences={benefit.audiences.join(' ')} aria-labelledby={`gbc27-${benefit.id}`}>
+            <header>
+              <p class="gbc27-tags">{benefit.audiences.map(id => <span>{AUDIENCES[id]}</span>)}</p>
+              <h3 id={`gbc27-${benefit.id}`}>{benefit.title}</h3>
+              <p>{benefit.summary}</p>
+            </header>
+            {benefit.implementation && <p class="gbc27-implementation"><strong>시행 일정</strong> {benefit.implementation}</p>}
+            <ul class="gbc27-schedules" aria-label={`${benefit.title} 신청 일정`}>
+              {benefit.schedules.map(schedule => {
+                const state = scheduleStatus(schedule, today);
+                return (
+                  <li data-schedule data-kind={schedule.kind} data-start={schedule.start} data-end={schedule.end}>
+                    <div class="gbc27-schedule-title">
+                      <strong>{schedule.label}</strong>
+                      <span class="gbc27-status" data-status={state}>{statusLabels[state as keyof typeof statusLabels]}</span>
+                    </div>
+                    {schedule.kind === 'period' && (
+                      <p class="gbc27-dates"><time datetime={schedule.start}>{displayDate(schedule.start)}</time> ~ <time datetime={schedule.end}>{displayDate(schedule.end)}</time></p>
+                    )}
+                    <p class="gbc27-channel">{schedule.channel}</p>
+                    {schedule.application && (
+                      <a class="gbc27-apply" href={schedule.application.href} target="_blank" rel="noopener noreferrer" data-application hidden={!canApply(state)}>{schedule.application.label} ↗</a>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <div class="gbc27-card-links">
+              <div>
+                <strong>공식 출처</strong>
+                <ul>{calendarSources(benefit).map(source => <li><a href={source.href} target="_blank" rel="noopener noreferrer">{source.title} ↗</a></li>)}</ul>
+              </div>
+              {benefit.related && <div>
+                <strong>관련 계산·비교</strong>
+                <ul>{benefit.related.map(link => <li><a href={withBase(link.href)}>{link.label}</a></li>)}</ul>
+              </div>}
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="gbc27-empty" data-calendar-empty hidden>
+        <p>선택한 대상과 신청 상태에 해당하는 사업이 없습니다.</p>
+        <button type="button">전체 사업 보기</button>
+      </div>
+    </section>
+    <section class="panel gbc27-reference" aria-labelledby="gbc27-reference-title">
+      <h2 id="gbc27-reference-title">신청 전에 확인할 사항</h2>
+      <ul>
+        <li>접수 상태는 한국 날짜를 기준으로 표시합니다. 마감 시각과 제출 서류는 공식 공고에서 확인하세요.</li>
+        <li>개편 시행일과 신청 시작일은 별개입니다. 공고가 확인되면 신청 기간과 접수처를 갱신합니다.</li>
+        <li>제도 요건을 비교하려면 <a href={withBase('/reports/2026-government-welfare-benefits/')}>2026 정부 복지지원금 비교</a>를 참고하세요. 해당 리포트의 금액과 자격 기준은 2026년 기준입니다.</li>
+      </ul>
+    </section>
+  </main>
+  <script is:inline type="module" src={withBase('/scripts/government-benefit-calendar-2027.js')}></script>
+</BaseLayout>

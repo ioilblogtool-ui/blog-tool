@@ -678,6 +678,13 @@ export const reports: ReportMeta[] = [
     badges: ["생애최초", "부동산", "정책대출", "2026"],
   },
   {
+    slug: "government-benefit-calendar-2027",
+    title: "2027 정부 지원금 신청 캘린더",
+    description: "생계·주거급여, 청년내일저축계좌, 출산지원금, 근로장려금, 기초연금의 신청 일정과 공식 접수처를 대상별로 확인합니다.",
+    order: 31.5,
+    badges: ["복지", "신청 일정", "2027"],
+  },
+  {
     slug: "2026-government-welfare-benefits",
     title: "2026 정부 복지지원금 완전 정복",
     description: "2026년 기준 중위소득과 정부 복지지원금 20개를 생계·주거·청년·가족·장애인·바우처별로 비교합니다.",
