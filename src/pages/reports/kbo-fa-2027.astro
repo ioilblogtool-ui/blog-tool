@@ -1,7 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
-import CalculatorHero from "../../components/CalculatorHero.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import { KBO_FA_2027, KBO_FA_2027_APPROVED } from "../../data/kboFa2027";
 import { KBO_FA_CONTRACTS, KBO_FA_TEAMS } from "../../data/kboFaContracts";
@@ -12,6 +11,7 @@ const description = "2027 KBO FA 승인 선수 22명의 등급과 계약 현황�
 const { season, eligibleCount, approvalNoticeOn, contractsCheckedOn, eligibleNoticeUrl, approvalNoticeUrl, gradeSourceUrl } = KBO_FA_2027;
 const rows = buildKboFaMarket(season, KBO_FA_2027_APPROVED, KBO_FA_CONTRACTS);
 const teams = summarizeKboFaTeamSpend(rows).sort((a, b) => (b.maxTotalWon ?? 0) - (a.maxTotalWon ?? 0));
+const topTeamSpend = teams[0]?.maxTotalWon ?? 0;
 const signed = rows.filter(({ contract }) => contract !== null).length;
 const unsigned = rows.filter(({ status }) => status === "unsigned").length;
 const grades = ["A", "B", "C"] as const;
@@ -39,33 +39,40 @@ const jsonLd = [
 
 <BaseLayout title={title} description={description} canonicalUrl={reportPath} ogType="article" ogImage="/og/reports/kbo-fa-2027.png" jsonLd={jsonLd}>
   <SiteHeader />
-  <main class="container page-shell report-page kfa-market" data-report="kbo-fa-2027">
-    <CalculatorHero eyebrow="KBO FA" title={title} description={description} />
-
-    <section class="content-section" aria-labelledby="fa-overview">
-      <h2 id="fa-overview">2027 KBO FA 시장 현황</h2>
+  <main class="container page-shell report-page kfa-report kfa-market" data-report="kbo-fa-2027">
+    <section class="fa-hero" aria-labelledby="fa-overview">
+      <div>
+        <span class="fa-hero__label">KBO 스토브리그</span>
+        <h1 id="fa-overview">2027 KBO FA 시장 현황</h1>
+        <p>선수별 계약금·잔류·이적을 한눈에 비교하세요.</p>
+        <p>계약 확인 <time datetime={contractsCheckedOn}>{contractsCheckedOn}</time> 기준</p>
+      </div>
       <dl class="kfa-market__stats">
         <div><dt>FA 자격</dt><dd>{eligibleCount}명</dd></div>
         <div><dt>FA 승인</dt><dd>{rows.length}명</dd></div>
-        <div><dt>계약 완료</dt><dd>{signed}명</dd></div>
+        <div class="kfa-market__signed"><dt>계약 완료</dt><dd>{signed}명</dd></div>
         <div><dt>미계약</dt><dd>{unsigned}명</dd></div>
       </dl>
-      <p>등급별 승인 선수 {grades.map((grade) => `${grade} ${rows.filter(({ player }) => player.grade === grade).length}명`).join(" · ")}</p>
-      <p>승인 공시 <time datetime={approvalNoticeOn}>{approvalNoticeOn}</time> · 계약 확인 <time datetime={contractsCheckedOn}>{contractsCheckedOn}</time> 기준</p>
-      <nav class="kfa-market__links" aria-label="리포트 섹션">
-        <a href="#fa-roster">선수별 현황</a><a href="#fa-spend">구단별 투자</a><a href="#fa-sources">자료 출처</a>
-      </nav>
     </section>
+    <nav class="fa-nav" aria-label="리포트 섹션">
+      <a href="#fa-roster">선수별 현황</a><a href="#fa-spend">구단별 투자</a><a href="#fa-sources">자료 출처</a>
+    </nav>
 
-    <section class="content-section" aria-labelledby="fa-roster">
-      <h2 id="fa-roster">2027 FA 승인 선수와 계약 현황</h2>
+    <section class="content-section fa-panel" aria-labelledby="fa-roster">
+      <h2 id="fa-roster">선수별 계약 현황</h2>
+      <div class="kfa-market__grade-line">
+        <span>승인 등급 분포</span>
+        <dl>{grades.map((grade) => <div><dt>{grade}</dt><dd>{rows.filter(({ player }) => player.grade === grade).length}명</dd></div>)}</dl>
+        <time datetime={approvalNoticeOn}>{approvalNoticeOn} 공시</time>
+      </div>
       <form class="kfa-market__filters" data-fa-filters hidden>
-        <div class="kfa-market__links" role="group" aria-label="계약 상태">
+        <div class="kfa-market__status-options" role="group" aria-label="계약 상태">
           {Object.entries(filters).map(([value, label]) => (
             <button type="button" data-fa-status={value} aria-pressed={value === "all" ? "true" : "false"}>{label}</button>
           ))}
         </div>
-        <div class="kfa-market__links">
+        <div class="kfa-market__selects">
+          <label>선수 검색 <input type="search" name="player" placeholder="선수 이름" /></label>
           <label>원소속 구단 <select name="team"><option value="">전체 구단</option>{Object.entries(KBO_FA_TEAMS).map(([id, label]) => <option value={id}>{label}</option>)}</select></label>
           <label>등급 <select name="grade"><option value="">전체 등급</option>{grades.map((grade) => <option value={grade}>{grade}</option>)}</select></label>
           <label>정렬 <select name="order"><option value="notice">공시 순서</option><option value="total">최대액 높은 순</option></select></label>
@@ -73,16 +80,16 @@ const jsonLd = [
         </div>
       </form>
       <p aria-live="polite" data-fa-count>{rows.length}명 표시</p>
-      <div class="kfa-market__table-wrap">
-        <table class="kfa-market__table" aria-label="FA 승인 선수와 계약 현황">
-          <thead><tr><th scope="col">선수</th><th scope="col">등급</th><th scope="col">상태</th><th scope="col" class="kfa-market__amount">최대 총액</th></tr></thead>
+      <div class="fa-table-frame">
+        <table class="fa-table" aria-label="FA 승인 선수와 계약 현황">
+          <thead><tr><th scope="col">선수</th><th scope="col">등급</th><th scope="col">상태</th><th scope="col" class="fa-money">최대 총액</th></tr></thead>
           {rows.map(({ player, contract, status }, index) => (
-            <tbody data-fa-player data-team={player.originalTeamId} data-grade={player.grade} data-status={status} data-total={contract?.maxTotalWon ?? ""} data-order={index}>
+            <tbody data-fa-player data-name={player.name} data-team={player.originalTeamId} data-grade={player.grade} data-status={status} data-total={contract?.maxTotalWon ?? ""} data-order={index}>
               <tr>
                 <th scope="row">
                   <details>
-                    <summary>{player.name}</summary>
-                    <p>{KBO_FA_TEAMS[player.originalTeamId]}{contract && contract.signedTeamId !== player.originalTeamId ? ` → ${KBO_FA_TEAMS[contract.signedTeamId]}` : ""}</p>
+                    <summary>{player.name}<small class="fa-subline">{KBO_FA_TEAMS[player.originalTeamId]}{contract && contract.signedTeamId !== player.originalTeamId ? ` → ${KBO_FA_TEAMS[contract.signedTeamId]}` : ""}</small></summary>
+                    {!contract && !player.officialExit && <p>공식 계약 발표 전</p>}
                     {contract && (
                       <>
                         <dl class="kfa-market__details">
@@ -100,8 +107,8 @@ const jsonLd = [
                     {player.officialExit && <a href={player.officialExit.source.url}>{player.officialExit.reason} 공시</a>}
                   </details>
                 </th>
-                <td>{player.grade}</td><td>{statusLabels[status]}</td>
-                <td class="kfa-market__amount">{contract ? money(contract.maxTotalWon) : "—"}</td>
+                <td>{player.grade}</td><td><span class="kfa-market__status" data-status={status}>{statusLabels[status]}</span></td>
+                <td class="fa-money">{contract ? money(contract.maxTotalWon) : "—"}</td>
               </tr>
             </tbody>
           ))}
@@ -110,16 +117,16 @@ const jsonLd = [
       </div>
     </section>
 
-    <section class="content-section" aria-labelledby="fa-spend">
+    <section class="content-section fa-panel" aria-labelledby="fa-spend">
       <h2 id="fa-spend">구단별 FA 투자 규모</h2>
       <p>계약 구단 기준이며 잔류와 영입을 포함합니다. 금액은 공개된 계약의 합계이며 FA 보상금은 제외합니다.</p>
-      <div class="kfa-market__table-wrap">
-        <table class="kfa-market__table" aria-label="구단별 FA 투자 규모">
-          <thead><tr><th scope="col">구단</th><th scope="col">계약</th><th scope="col">최대액 합계</th><th scope="col">확인된 보장액 합계</th></tr></thead>
+      <div class="fa-table-frame">
+        <table class="fa-table" aria-label="구단별 FA 투자 규모">
+          <thead><tr><th scope="col">구단</th><th scope="col">계약</th><th scope="col" class="fa-money">최대액 합계</th><th scope="col">확인된 보장액 합계</th></tr></thead>
           <tbody>{teams.map((team) => (
             <tr>
               <th scope="row">{KBO_FA_TEAMS[team.teamId]}</th><td>{team.contractCount}건</td>
-              <td>{team.contractCount ? money(team.maxTotalWon) : "—"}{team.maxTotalKnownCount > 0 && team.maxTotalKnownCount < team.contractCount && <small> ({team.maxTotalKnownCount}건 공개)</small>}</td>
+              <td class="fa-money">{team.contractCount ? money(team.maxTotalWon) : "—"}{team.maxTotalKnownCount > 0 && team.maxTotalKnownCount < team.contractCount && <small> ({team.maxTotalKnownCount}건 공개)</small>}{team.maxTotalWon !== null && topTeamSpend > 0 && <span class="fa-bar" aria-hidden="true"><span style={{ width: (team.maxTotalWon / topTeamSpend * 100) + "%" }} /></span>}</td>
               <td>{team.contractCount ? money(team.guaranteedTotalWon) : "—"}{team.guaranteedTotalKnownCount > 0 && team.guaranteedTotalKnownCount < team.contractCount && <small> ({team.guaranteedTotalKnownCount}건 확인)</small>}</td>
             </tr>
           ))}</tbody>
@@ -127,7 +134,7 @@ const jsonLd = [
       </div>
     </section>
 
-    <section class="content-section" aria-labelledby="fa-sources">
+    <section class="content-section fa-panel" aria-labelledby="fa-sources">
       <h2 id="fa-sources">자료 출처</h2>
       <ul><li><a href={eligibleNoticeUrl}>KBO FA 자격 선수 공시</a></li><li><a href={approvalNoticeUrl}>KBO FA 승인 선수 공시</a></li><li><a href={gradeSourceUrl}>KBO 승인 명단 별첨 · 선수별 등급</a></li></ul>
       <p>개별 계약 발표는 선수 이름을 펼쳐 확인할 수 있습니다.</p>
@@ -149,6 +156,7 @@ const jsonLd = [
 
     const render = () => {
       const values = new FormData(form);
+      const name = String(values.get("player") ?? "").normalize("NFC").trim();
       const team = values.get("team");
       const grade = values.get("grade");
       const byTotal = values.get("order") === "total";
@@ -163,7 +171,8 @@ const jsonLd = [
         const status = group.dataset.status;
         const matchesStatus = activeStatus === "all" || activeStatus === status
           || (activeStatus === "signed" && (status === "retained" || status === "transferred"));
-        group.hidden = !(matchesStatus && (!team || team === group.dataset.team) && (!grade || grade === group.dataset.grade));
+        group.hidden = !(matchesStatus && (!team || team === group.dataset.team) && (!grade || grade === group.dataset.grade)
+          && (!name || group.dataset.name?.includes(name)));
         if (group.hidden) group.querySelector("details")?.removeAttribute("open");
         else visible += 1;
         empty.before(group);
@@ -180,6 +189,10 @@ const jsonLd = [
       activeStatus = event.target.dataset.faStatus;
       render();
     });
+    form.addEventListener("input", (event) => {
+      if (event.target instanceof HTMLInputElement && event.target.name === "player") render();
+    });
+    form.addEventListener("submit", (event) => event.preventDefault());
     form.addEventListener("change", render);
     form.addEventListener("reset", () => {
       activeStatus = "all";
