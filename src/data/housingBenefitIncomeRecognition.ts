@@ -165,7 +165,7 @@ export const HBIRC_FAQ = [
 
 export const HBIRC_RELATED_LINKS = [
   { href: "/tools/livelihood-benefit-income-recognition/", label: "생계급여 소득인정액 계산기" },
-  { href: "/tools/welfare-benefit-eligibility/", label: "기초생활수급자 자격 계산기" },
+  { href: "/tools/welfare-benefit-eligibility/", label: "2026·2027년 급여별 선정기준 비교" },
   { href: "/tools/basic-livelihood-recipient-asset-standard/", label: "기초생활수급자 재산 기준 계산기" },
   { href: "/compare/welfare/", label: "복지지원금 비교표" },
   { href: "/reports/2026-government-welfare-benefits/", label: "2026 정부 복지지원금 정리" },

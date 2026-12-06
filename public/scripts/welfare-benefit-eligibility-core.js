@@ -35,6 +35,10 @@ export function resolveThreshold(config, year, hh, metric) {
   const amount=seven.amount+(hh-7)*increment;
   return Number.isSafeInteger(amount) && increment>0 ? {amount,badge:'시뮬레이션',verified:true,sourceId:rule.sourceId} : unavailable();
 }
+export function medianAt150Percent(amount) {
+  return amount === null ? null : Math.round(amount * 1.5);
+}
+
 export function compareBenefit(parsed, threshold) {
   if (parsed.status!=='valid') return {status:parsed.status,gap:null};
   if (!threshold.verified || threshold.amount===null) return {status:'unavailable',gap:null};
