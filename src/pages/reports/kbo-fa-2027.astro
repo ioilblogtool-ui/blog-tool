@@ -1,0 +1,190 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import CalculatorHero from "../../components/CalculatorHero.astro";
+import SeoContent from "../../components/SeoContent.astro";
+import { KBO_FA_2027, KBO_FA_2027_APPROVED } from "../../data/kboFa2027";
+import { KBO_FA_CONTRACTS, KBO_FA_TEAMS } from "../../data/kboFaContracts";
+import { buildKboFaMarket, summarizeKboFaTeamSpend } from "../../lib/kboFaMetrics";
+
+const title = "2027 KBO FA 명단 | 계약금·이적 현황 총정리";
+const description = "2027 KBO FA 승인 선수 22명의 등급과 계약 현황을 확인하세요. 계약 완료·미계약·잔류·이적을 구분하고 계약기간, 계약금, 연봉, 옵션과 구단별 투자 규모를 비교합니다.";
+const { season, eligibleCount, approvalNoticeOn, contractsCheckedOn, eligibleNoticeUrl, approvalNoticeUrl, gradeSourceUrl } = KBO_FA_2027;
+const rows = buildKboFaMarket(season, KBO_FA_2027_APPROVED, KBO_FA_CONTRACTS);
+const teams = summarizeKboFaTeamSpend(rows).sort((a, b) => (b.maxTotalWon ?? 0) - (a.maxTotalWon ?? 0));
+const signed = rows.filter(({ contract }) => contract !== null).length;
+const unsigned = rows.filter(({ status }) => status === "unsigned").length;
+const grades = ["A", "B", "C"] as const;
+const statusLabels = { retained: "잔류", transferred: "이적", unsigned: "미계약", closed: "시장 종료" };
+const filters = { all: "전체", signed: "계약 완료", unsigned: "미계약", retained: "잔류", transferred: "이적" };
+const number = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 4 });
+const money = (won: number | null) => won === null ? "미공개" : `${number.format(won / 100_000_000)}억 원`;
+const reportPath = "/reports/kbo-fa-2027/";
+const site = Astro.site ?? new URL("https://bigyocalc.com");
+const reportUrl = new URL(reportPath, site).href;
+const faq = [
+  { question: "FA 자격 선수와 승인 선수는 어떻게 다른가요?", answer: "자격 선수 가운데 FA 권리 행사를 신청해 승인된 선수가 이번 시장의 계약 비교 대상입니다." },
+  { question: "발표 최대 총액과 보장액은 어떻게 다른가요?", answer: "발표 최대 총액은 공개된 옵션을 포함합니다. 보장액은 지급 보장이 확인된 금액입니다." },
+  { question: "미계약은 어떤 기준인가요?", answer: "계약 확인 기준일까지 KBO 또는 계약 구단의 공식 계약 발표가 확인되지 않은 승인 선수입니다." },
+];
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "Article", headline: title, description, dateModified: contractsCheckedOn, mainEntityOfPage: reportUrl, author: { "@type": "Organization", name: "비교계산소" } },
+  { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+    { "@type": "ListItem", position: 1, name: "홈", item: site.href },
+    { "@type": "ListItem", position: 2, name: "리포트", item: new URL("/reports/", site).href },
+    { "@type": "ListItem", position: 3, name: title, item: reportUrl },
+  ] },
+];
+---
+
+<BaseLayout title={title} description={description} canonicalUrl={reportPath} ogType="article" ogImage="/og/reports/kbo-fa-2027.png" jsonLd={jsonLd}>
+  <SiteHeader />
+  <main class="container page-shell report-page kfa-market" data-report="kbo-fa-2027">
+    <CalculatorHero eyebrow="KBO FA" title={title} description={description} />
+
+    <section class="content-section" aria-labelledby="fa-overview">
+      <h2 id="fa-overview">2027 KBO FA 시장 현황</h2>
+      <dl class="kfa-market__stats">
+        <div><dt>FA 자격</dt><dd>{eligibleCount}명</dd></div>
+        <div><dt>FA 승인</dt><dd>{rows.length}명</dd></div>
+        <div><dt>계약 완료</dt><dd>{signed}명</dd></div>
+        <div><dt>미계약</dt><dd>{unsigned}명</dd></div>
+      </dl>
+      <p>등급별 승인 선수 {grades.map((grade) => `${grade} ${rows.filter(({ player }) => player.grade === grade).length}명`).join(" · ")}</p>
+      <p>승인 공시 <time datetime={approvalNoticeOn}>{approvalNoticeOn}</time> · 계약 확인 <time datetime={contractsCheckedOn}>{contractsCheckedOn}</time> 기준</p>
+      <nav class="kfa-market__links" aria-label="리포트 섹션">
+        <a href="#fa-roster">선수별 현황</a><a href="#fa-spend">구단별 투자</a><a href="#fa-sources">자료 출처</a>
+      </nav>
+    </section>
+
+    <section class="content-section" aria-labelledby="fa-roster">
+      <h2 id="fa-roster">2027 FA 승인 선수와 계약 현황</h2>
+      <form class="kfa-market__filters" data-fa-filters hidden>
+        <div class="kfa-market__links" role="group" aria-label="계약 상태">
+          {Object.entries(filters).map(([value, label]) => (
+            <button type="button" data-fa-status={value} aria-pressed={value === "all" ? "true" : "false"}>{label}</button>
+          ))}
+        </div>
+        <div class="kfa-market__links">
+          <label>원소속 구단 <select name="team"><option value="">전체 구단</option>{Object.entries(KBO_FA_TEAMS).map(([id, label]) => <option value={id}>{label}</option>)}</select></label>
+          <label>등급 <select name="grade"><option value="">전체 등급</option>{grades.map((grade) => <option value={grade}>{grade}</option>)}</select></label>
+          <label>정렬 <select name="order"><option value="notice">공시 순서</option><option value="total">최대액 높은 순</option></select></label>
+          <button type="reset">초기화</button>
+        </div>
+      </form>
+      <p aria-live="polite" data-fa-count>{rows.length}명 표시</p>
+      <div class="kfa-market__table-wrap">
+        <table class="kfa-market__table" aria-label="FA 승인 선수와 계약 현황">
+          <thead><tr><th scope="col">선수</th><th scope="col">등급</th><th scope="col">상태</th><th scope="col" class="kfa-market__amount">최대 총액</th></tr></thead>
+          {rows.map(({ player, contract, status }, index) => (
+            <tbody data-fa-player data-team={player.originalTeamId} data-grade={player.grade} data-status={status} data-total={contract?.maxTotalWon ?? ""} data-order={index}>
+              <tr>
+                <th scope="row">
+                  <details>
+                    <summary>{player.name}</summary>
+                    <p>{KBO_FA_TEAMS[player.originalTeamId]}{contract && contract.signedTeamId !== player.originalTeamId ? ` → ${KBO_FA_TEAMS[contract.signedTeamId]}` : ""}</p>
+                    {contract && (
+                      <>
+                        <dl class="kfa-market__details">
+                          <dt>기간</dt><dd>{contract.guaranteedYears === null || contract.maxYears === null ? "미공개" : contract.guaranteedYears === contract.maxYears ? `${contract.maxYears}년` : `${contract.guaranteedYears}+${contract.maxYears - contract.guaranteedYears}년`}</dd>
+                          <dt>계약금</dt><dd>{money(contract.signingBonusWon)}</dd>
+                          <dt>발표 연봉 합계</dt><dd>{money(contract.announcedSalaryWon)}</dd>
+                          <dt>옵션 최대액</dt><dd>{money(contract.maxOptionWon)}</dd>
+                          <dt>확인된 보장액</dt><dd>{money(contract.verifiedGuaranteedTotalWon)}</dd>
+                          <dt>연평균 최대액</dt><dd>{money(contract.maxTotalWon !== null && contract.maxYears ? contract.maxTotalWon / contract.maxYears : null)}</dd>
+                        </dl>
+                        <p><time datetime={contract.announcedOn}>{contract.announcedOn}</time> 발표</p>
+                        {contract.sources.map(({ url, publisher }) => <a href={url}>{publisher}</a>)}
+                      </>
+                    )}
+                    {player.officialExit && <a href={player.officialExit.source.url}>{player.officialExit.reason} 공시</a>}
+                  </details>
+                </th>
+                <td>{player.grade}</td><td>{statusLabels[status]}</td>
+                <td class="kfa-market__amount">{contract ? money(contract.maxTotalWon) : "—"}</td>
+              </tr>
+            </tbody>
+          ))}
+          <tbody data-fa-empty hidden><tr><td colspan="4">선택한 조건에 해당하는 선수가 없습니다.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="fa-spend">
+      <h2 id="fa-spend">구단별 FA 투자 규모</h2>
+      <p>계약 구단 기준이며 잔류와 영입을 포함합니다. 금액은 공개된 계약의 합계이며 FA 보상금은 제외합니다.</p>
+      <div class="kfa-market__table-wrap">
+        <table class="kfa-market__table" aria-label="구단별 FA 투자 규모">
+          <thead><tr><th scope="col">구단</th><th scope="col">계약</th><th scope="col">최대액 합계</th><th scope="col">확인된 보장액 합계</th></tr></thead>
+          <tbody>{teams.map((team) => (
+            <tr>
+              <th scope="row">{KBO_FA_TEAMS[team.teamId]}</th><td>{team.contractCount}건</td>
+              <td>{team.contractCount ? money(team.maxTotalWon) : "—"}{team.maxTotalKnownCount > 0 && team.maxTotalKnownCount < team.contractCount && <small> ({team.maxTotalKnownCount}건 공개)</small>}</td>
+              <td>{team.contractCount ? money(team.guaranteedTotalWon) : "—"}{team.guaranteedTotalKnownCount > 0 && team.guaranteedTotalKnownCount < team.contractCount && <small> ({team.guaranteedTotalKnownCount}건 확인)</small>}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="fa-sources">
+      <h2 id="fa-sources">자료 출처</h2>
+      <ul><li><a href={eligibleNoticeUrl}>KBO FA 자격 선수 공시</a></li><li><a href={approvalNoticeUrl}>KBO FA 승인 선수 공시</a></li><li><a href={gradeSourceUrl}>KBO 승인 명단 별첨 · 선수별 등급</a></li></ul>
+      <p>개별 계약 발표는 선수 이름을 펼쳐 확인할 수 있습니다.</p>
+    </section>
+
+    <SeoContent introTitle="2027 FA 계약 비교" intro={["최대 총액, 계약금, 연봉, 옵션을 구분하면 지급 조건이 다른 계약을 비교할 수 있습니다."]} faq={faq} relatedTitle="함께 볼 KBO 리포트" related={[{ href: "/reports/kbo-fa-top10/", label: "KBO 역대 FA 계약 리포트" }]} />
+  </main>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-fa-filters]");
+  const empty = document.querySelector<HTMLTableSectionElement>("[data-fa-empty]");
+  const count = document.querySelector<HTMLElement>("[data-fa-count]");
+  const groups = [...document.querySelectorAll<HTMLTableSectionElement>("[data-fa-player]")];
+
+  if (form && empty && count) {
+    const buttons = [...form.querySelectorAll<HTMLButtonElement>("[data-fa-status]")];
+    let activeStatus = "all";
+
+    const render = () => {
+      const values = new FormData(form);
+      const team = values.get("team");
+      const grade = values.get("grade");
+      const byTotal = values.get("order") === "total";
+      let visible = 0;
+
+      const sorted = [...groups].sort((a, b) => {
+        const total = (group: HTMLTableSectionElement) => Number(group.dataset.total || -1);
+        return (byTotal ? total(b) - total(a) : 0) || Number(a.dataset.order) - Number(b.dataset.order);
+      });
+
+      for (const group of sorted) {
+        const status = group.dataset.status;
+        const matchesStatus = activeStatus === "all" || activeStatus === status
+          || (activeStatus === "signed" && (status === "retained" || status === "transferred"));
+        group.hidden = !(matchesStatus && (!team || team === group.dataset.team) && (!grade || grade === group.dataset.grade));
+        if (group.hidden) group.querySelector("details")?.removeAttribute("open");
+        else visible += 1;
+        empty.before(group);
+      }
+      for (const button of buttons) {
+        button.setAttribute("aria-pressed", String(button.dataset.faStatus === activeStatus));
+      }
+      empty.hidden = visible > 0;
+      count.textContent = `${visible}명 표시`;
+    };
+
+    form.addEventListener("click", (event) => {
+      if (!(event.target instanceof HTMLButtonElement) || !event.target.dataset.faStatus) return;
+      activeStatus = event.target.dataset.faStatus;
+      render();
+    });
+    form.addEventListener("change", render);
+    form.addEventListener("reset", () => {
+      activeStatus = "all";
+      queueMicrotask(render);
+    });
+    form.hidden = false;
+  }
+</script>
