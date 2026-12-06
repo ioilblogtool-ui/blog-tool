@@ -163,19 +163,24 @@ function renderBanner(result, state) {
   banner.hidden = false;
   banner.dataset.system = result.system;
   banner.className = `bsm-system-banner bsm-system-banner--${result.system === "current" ? "current" : "reform"}`;
+  if (result.system === "retroactivePending") {
+    setText("bsm-system-label", `${formatDateKo(state.birthDate)} 출생 · 소급 지원 예산 반영`);
+    setText("bsm-system-title", "2027년 상반기 출생아 소급 지원 기준 확인 중");
+    setText("bsm-system-desc", "아이맞이지원금과 아동기본수당 소급 지원이 확정 예산에 반영됐습니다. 지급액과 지급 시기, 별도 신청 여부는 세부 안내 확인 후 반영합니다.");
+    setText("bsm-preferred-help", "우대지역 적용 기준은 세부 시행 안내에서 확인합니다.");
+    return;
+  }
   if (result.system === "current") {
     setText("bsm-system-label", `${formatDateKo(state.birthDate)} 출생 · 현행 제도`);
     setText("bsm-system-title", "현행 첫만남이용권·부모급여·아동수당 체계");
-    setText("bsm-system-desc", state.birthDate < "2027-01-01"
-      ? "현재 시행 중인 제도 기준입니다. 2027년 이후 지급분도 현행 기준이 유지된다고 가정했습니다."
-      : "2027년 6월 30일 이전 출생아는 현행 제도가 유지될 예정입니다. 경과규정 확정 전이라 합계는 추정입니다.");
+    setText("bsm-system-desc", "현재 시행 중인 제도 기준입니다. 2027년 이후 지급분도 현행 기준이 유지된다고 가정했습니다.");
   } else {
     setText("bsm-system-label", `${formatDateKo(state.birthDate)} 출생 · 개편안 적용 예정`);
     setText("bsm-system-title", "아이맞이지원금·아동기본수당 체계 적용 예정");
-    setText("bsm-system-desc", "2027년 7월 1일 이후 출생아부터 적용 예정인 예산안 기준입니다. 국회 심의와 법 개정 과정에서 달라질 수 있습니다.");
+    setText("bsm-system-desc", "2027년 7월 개편 예정 기준의 시뮬레이션입니다. 지급 조건은 후속 법령과 시행 안내를 확인하세요.");
   }
   $("bsm-preferred-help").textContent = result.system === "current"
-    ? "우대지역 여부는 2027년 7월 1일 이후 출생에만 적용됩니다. 아래 제도 비교 카드에는 계속 쓰입니다."
+    ? "우대지역 선택은 아래 개편 시나리오 비교에 반영됩니다."
     : "행정안전부 지방우대지수 기준 우대지역 명단은 아직 공개되지 않았습니다. 모르면 ‘모름’을 선택하세요.";
 }
 
@@ -276,8 +281,8 @@ function renderCompareSystem(result, state) {
   const table = el("table", { className: "result-table bsm-compare-table" }, [
     el("thead", {}, [el("tr", {}, [
       el("th", { text: "구분", attrs: { scope: "col" } }),
-      el("th", { text: "6월 30일 출생(현행)", attrs: { scope: "col" } }),
-      el("th", { text: "7월 1일 출생(개편안)", attrs: { scope: "col" } }),
+      el("th", { text: "현행 제도", attrs: { scope: "col" } }),
+      el("th", { text: "2027년 개편안", attrs: { scope: "col" } }),
       el("th", { text: "차이", attrs: { scope: "col" } }),
     ])]),
     el("tbody", {}, [
@@ -290,7 +295,7 @@ function renderCompareSystem(result, state) {
   const prefNote = state.preferred === "unknown" ? " 우대지역 여부를 모르는 경우 개편안은 일반지역 기준입니다." : "";
   body.appendChild(el("p", {
     className: "bsm-compare-summary",
-    text: `같은 ${ORDER_LABEL[state.order]}·${CARE_LABEL[state.care]} 조건에서 ${isCurrent ? "2027년 7월 1일 출생이면" : "2027년 6월 30일 출생이면"} 두 돌까지 예상액은 ${formatMan(opposite.total24)}입니다. 기간에 따라 유불리가 달라집니다.${prefNote}`,
+    text: `같은 ${ORDER_LABEL[state.order]}·${CARE_LABEL[state.care]} 조건에서 ${isCurrent ? "2027년 7월 1일 출생이면" : "2026년 12월 31일 출생이면"} 두 돌까지 예상액은 ${formatMan(opposite.total24)}입니다. 기간에 따라 유불리가 달라집니다.${prefNote}`,
   }, []));
   body.appendChild(el("p", { className: "bsm-compare-badge" }, [badge(resolveTotalBadge({ kind: "diff" })), el("span", { text: " 차이 값은 경과규정·개편안 확정 전 추정입니다." })]));
 }
@@ -437,7 +442,11 @@ function renderLocal(state, result) {
     note.textContent = `${rule?.label || "선택한 지역"}의 금액은 아직 반영하지 않았습니다. ${rule?.note || ""} 신청 경로: ${rule?.applicationChannel.join(", ") || "주소지 주민센터"}.`;
     return;
   }
-  const grand = (result?.total24 || 0) + rule.amount;
+  if (!Number.isFinite(result?.total24)) {
+    note.textContent = `${rule.label} 지원 참고액 ${formatMan(rule.amount)}(${rule.badge}). 신청 경로: ${rule.applicationChannel.join(", ")}.`;
+    return;
+  }
+  const grand = result.total24 + rule.amount;
   note.textContent = `${rule.label} 지원 ${formatMan(rule.amount)}(${rule.badge})을 더하면 두 돌까지 전체 약 ${formatMan(grand)}(추정)입니다.${result?.system === "reform2027" ? " 개편안과 지자체 지원의 중복 가능 여부는 확인이 필요합니다." : ""}`;
 }
 
@@ -453,6 +462,7 @@ function renderChecklist(result) {
       { title: "출생신고와 행복출산 원스톱 신청", detail: "정부24 또는 주소지 주민센터에서 첫만남이용권·부모급여·아동수당을 함께 신청할 수 있습니다.", badge: "공식" },
       { title: "출생 후 60일 이내 신청", detail: "부모급여·아동수당은 출생일로부터 60일 이내 신청해야 출생 월부터 소급 지급됩니다.", badge: "공식" },
     ];
+  if (result?.system === "retroactivePending") items.unshift({ title: "개편 급여 소급 안내 확인", detail: "소급 지급일과 별도 신청 여부는 공식 시행 안내에서 확인하세요.", badge: "참고" });
   items.push({ title: "보호자 계좌·가족관계 확인", detail: "계좌와 주민등록 정보가 맞아야 지급 지연을 줄일 수 있습니다.", badge: "참고" });
   items.forEach((item) => {
     container.appendChild(el("article", { className: "bsm-checklist-card" }, [
@@ -504,8 +514,10 @@ function render() {
   if (parsed.status === "outOfRange") errorNode.textContent = "2026년 1월 1일부터 2028년 12월 31일 사이 날짜만 계산할 수 있습니다.";
 
   show("bsm-empty-state", parsed.status === "empty");
-  show("bsm-result", valid);
-  show("bsm-timeline-panel", valid);
+  const result = valid ? calculate(config, state) : null;
+  const showAmounts = result !== null && result.system !== "retroactivePending";
+  show("bsm-result", showAmounts);
+  show("bsm-timeline-panel", showAmounts);
   if (!valid) {
     $("bsm-system-banner").hidden = true;
     renderChecklist(null);
@@ -513,16 +525,16 @@ function render() {
     return;
   }
 
-  const result = calculate(config, state);
   renderBanner(result, state);
+  renderLocal(state, result);
+  renderChecklist(result);
+  if (!showAmounts) return;
   renderKpis(result, state);
   renderBreakdown(result, state);
   renderCompareSystem(result, state);
   renderComparePreferred(result);
   renderTimelineTable(result);
   renderTimelineChart(result);
-  renderLocal(state, result);
-  renderChecklist(result);
   setText("bsm-timeline-note", result.rows.length > 24 ? "장기 참고 구간은 만 나이별 12개월 합계로 보여줍니다(추정)." : "일시금과 매월 지급분을 나눠 봅니다.");
 }
 
