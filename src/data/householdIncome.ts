@@ -56,7 +56,7 @@ export const incomeBands = [
 ];
 
 export const relatedLinks = [
-  { href: "/tools/salary/", label: "연봉 인상 계산기" },
+  { href: "/tools/salary/", label: "연봉 실수령액 계산기" },
   { href: "/tools/negotiation/", label: "이직 계산기" },
   { href: "/tools/bonus-simulator/", label: "대기업 성과급 시뮬레이터" }
 ];

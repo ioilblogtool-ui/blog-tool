@@ -7,23 +7,43 @@ import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
+import { estimateRetirementPay } from "../../../public/scripts/payroll-estimate-2026-core.js";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
+
+// 빌드 시 예시표 — 브라우저 계산기와 같은 모듈(payroll-estimate-2026-core.js)을 쓴다
+
+const man = (won: number) => `${Math.round(won / 10_000).toLocaleString("ko-KR")}만원`;
+const EXAMPLE_CASES: Array<[number, number]> = [
+  [40_000_000, 3], [40_000_000, 10], [50_000_000, 5], [50_000_000, 10], [50_000_000, 20],
+  [60_000_000, 10], [60_000_000, 20], [80_000_000, 10], [80_000_000, 20], [100_000_000, 30],
+];
+const examples = EXAMPLE_CASES.map(([annualSalary, years]) => ({
+  annualSalary,
+  years,
+  ...estimateRetirementPay({ annualSalary, years, bonus: 0, leavePay: 0, includeBonus: false }),
+}));
+const ex = (salary: number, years: number) => examples.find((e) => e.annualSalary === salary && e.years === years)!;
+const e5k5 = ex(50_000_000, 5);
+const e5k10 = ex(50_000_000, 10);
+const e5k20 = ex(50_000_000, 20);
+const e8k20 = ex(80_000_000, 20);
+const flat6 = e5k5.gross * 0.06;
 ---
 
 <BaseLayout
   title="퇴직금 계산기 2026 | 근속연수별 세후 실수령액 바로 계산"
-  description="근속연수와 평균임금 입력하면 퇴직소득세 공제 후 실수령액 바로 계산. 1년·3년·10년 시뮬레이션 포함."
+  description="연봉과 근속연수 입력하면 2026년 퇴직금과 퇴직소득세(근속연수공제·환산급여공제 적용), 세후 실수령액 바로 계산. 연봉·근속연수별 예시표 포함."
   ogImage="/og/tools/retirement.png"
   jsonLd={{
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "퇴직금 계산기",
     "url": `${import.meta.env.SITE}/tools/retirement/`,
-    "description": "근속연수와 평균임금 입력하면 퇴직소득세 공제 후 실수령액 바로 계산. 1년·3년·10년 시뮬레이션 포함.",
+    "description": "연봉과 근속연수 입력하면 2026년 퇴직금과 퇴직소득세(근속연수공제·환산급여공제 적용), 세후 실수령액 바로 계산. 연봉·근속연수별 예시표 포함.",
     "applicationCategory": "FinanceApplication",
     "operatingSystem": "All",
     "inLanguage": "ko-KR",
@@ -38,7 +58,7 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
       <CalculatorHero
         eyebrow="퇴직 준비"
         title="퇴직금 계산기 - 세전·세후"
-        description="연봉과 근속연수, 보너스 반영 여부를 기준으로 평균임금과 퇴직금 세전·세후 실수령 추정액을 계산합니다."
+        description="연봉과 근속연수를 넣으면 평균임금 기준 퇴직금과, 근속연수공제·환산급여공제를 적용한 퇴직소득세 및 세후 실수령액을 계산합니다."
       />
     </Fragment>
 
@@ -89,11 +109,8 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
             <input id="retirementIncludeBonus" type="checkbox" checked />
             <span>평균임금에 보너스 반영</span>
           </label>
-          <label class="field field-span-full">
-            <span>퇴직소득세 추정 비율 (%)</span>
-            <input id="retirementTaxRate" type="number" step="0.1" value="6" />
-          </label>
         </div>
+        <p class="panel-heading__summary">퇴직소득세는 근속연수공제·환산급여공제·연분연승법으로 자동 계산합니다.</p>
         <button id="calcRetirementBtn" class="button button--primary" type="button">퇴직금 계산</button>
       </article>
     </Fragment>
@@ -158,50 +175,87 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
       </div>
     </article>
 
+    <section class="content-section">
+      <div class="section-header section-header--compact">
+        <p class="section-header__eyebrow">예시표 · 추정</p>
+        <h2>연봉·근속연수별 퇴직금과 퇴직소득세 (2026)</h2>
+        <p>상여·연차수당 없이 연봉을 12로 나눈 금액을 1개월분 평균임금으로 본 추정치입니다. 계산기와 같은 공식으로 만들었습니다.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="result-table">
+          <thead>
+            <tr>
+              <th>연봉</th>
+              <th>근속</th>
+              <th>퇴직금 세전</th>
+              <th>퇴직소득세+지방세</th>
+              <th>세후 실수령</th>
+              <th>실효세율</th>
+            </tr>
+          </thead>
+          <tbody>
+            {examples.map((e) => (
+              <tr>
+                <td>{man(e.annualSalary)}</td>
+                <td>{e.years}년</td>
+                <td>{man(e.gross)}</td>
+                <td>{e.totalTax.toLocaleString("ko-KR")}원</td>
+                <td>{man(e.net)}</td>
+                <td>{e.effectiveTaxRate.toFixed(2)}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <InfoNotice
       title="안내"
       lines={[
-        "퇴직소득세는 간이 추정 비율이며 실제 정산과 다를 수 있습니다.",
-        "평균임금 반영 방식은 회사 제도와 지급 항목에 따라 달라질 수 있습니다.",
-        "근속연수와 상여 반영 여부를 함께 점검해보는 것이 좋습니다."
+        "퇴직소득세는 소득세법의 근속연수공제·환산급여공제·기본세율·연분연승법을 적용한 추정치이며, 실제 원천징수액은 근속기간 산정과 회사 지급 내역에 따라 달라질 수 있습니다.",
+        "평균임금은 연봉/12에 상여·연차수당의 1/12을 더해 근사합니다. 법정 평균임금은 퇴직 전 3개월 임금 총액을 그 기간 일수로 나눈 1일 평균임금 × 30일 기준입니다.",
+        "퇴직연금(DB·DC·IRP)으로 받는 경우 수령 방식에 따라 세금이 달라질 수 있습니다."
       ]}
     />
 
     <Fragment slot="seo">
       <SeoContent
-        introTitle="퇴직금 계산기에서 확인해야 하는 핵심"
+        introTitle="퇴직금 계산 방법과 퇴직소득세 2026"
         intro={[
-          "퇴직금 계산기는 연봉과 근속연수, 상여 반영 여부를 기준으로 평균임금과 예상 퇴직금을 빠르게 확인하는 페이지입니다. 퇴사 시점 점검, 희망퇴직 비교, 커리어 이동 계획을 세울 때 가장 먼저 보는 숫자를 정리하는 데 맞춰져 있습니다.",
-          "실무에서는 퇴직금 세전 금액만 보는 경우가 많은데, 실제 체감은 세후 추정액과 근속연수 변화에 따라 꽤 달라집니다. 이 페이지는 그런 차이를 빠르게 확인할 수 있게 구성했고, 평균임금 산정에 상여를 포함할지 여부에 따라 결과가 어떻게 바뀌는지도 함께 비교할 수 있습니다.",
-          "퇴직금은 이직 여부뿐 아니라 퇴사 시점, 보너스 지급 시점, 연차수당 정산, 퇴직소득세 추정에 따라 달라질 수 있습니다. 그래서 단일 결과보다 상여 포함/제외와 세율 가정을 바꿔 보는 방식이 더 실전적이며, 여러 시나리오를 비교해보면 퇴사 시점을 조정할 가치가 있는지도 가늠할 수 있습니다.",
-          "다만 이 계산기는 일반적인 평균임금 산정 방식을 기준으로 한 추정치이며, 실제 퇴직금은 회사의 퇴직금 산정 규정과 퇴직 직전 3개월의 정확한 급여 내역에 따라 달라질 수 있습니다. 정확한 금액은 회사 인사·급여 담당 부서를 통해 확인하는 것을 권장합니다.",
-          "예를 들어 연봉 5,000만 원, 근속 5년, 정기 보너스 300만 원, 연차수당 100만 원을 기본값으로 넣고 퇴직소득세 추정 비율 6%를 적용하면 세전 퇴직금 대비 세후 실수령액의 차이를 도넛 차트로 바로 확인할 수 있습니다. 근속연수를 9.5년과 10년처럼 소수점 단위로 나눠 넣어보면 퇴사 시점이 몇 개월만 달라져도 예상 금액이 어떻게 바뀌는지 비교할 수 있고, 보너스를 평균임금에 포함할지 여부를 체크박스로 켜고 끄면서 결과가 얼마나 달라지는지도 함께 볼 수 있습니다.",
+          "퇴직금은 계속근로기간 1년 이상, 4주 평균 주 15시간 이상 일한 근로자가 퇴직할 때 받는 법정 급여로, 기본 공식은 '1일 평균임금 × 30일 × 재직일수 ÷ 365'입니다. 평균임금은 퇴직 전 3개월 동안 받은 임금 총액을 그 기간의 일수로 나눈 값이고, 정기 상여금과 연차수당은 1년치의 3/12만큼 더해 반영합니다. 이 계산기는 연봉을 12로 나눈 월급에 상여·연차수당의 1/12을 더해 1개월분 평균임금으로 근사한 뒤 근속연수를 곱해 세전 퇴직금을 구합니다.",
+          `퇴직금에는 근로소득세가 아니라 퇴직소득세가 붙고, 계산은 다섯 단계입니다. ① 퇴직금에서 근속연수공제(5년 이하 연 100만원, 10년 이하 500만원+연 200만원, 20년 이하 1,500만원+연 250만원, 20년 초과 4,000만원+연 300만원)를 빼고, ② 그 금액에 12를 곱하고 근속연수로 나눠 환산급여를 만듭니다. ③ 환산급여에서 환산급여공제(800만원 이하 전액, 7,000만원 이하 800만원+초과분 60% 등)를 뺀 과세표준에 ④ 6~45% 기본세율을 적용하고, ⑤ 다시 근속연수를 곱하고 12로 나눕니다. 여기에 지방소득세 10%가 더해집니다.`,
+          `이 구조 때문에 퇴직금의 실효세율은 생각보다 훨씬 낮습니다. 연봉 5,000만원으로 5년 근무하면 세전 퇴직금은 약 ${man(e5k5.gross)}이고 퇴직소득세와 지방세를 합친 세금은 ${e5k5.totalTax.toLocaleString("ko-KR")}원(실효세율 ${e5k5.effectiveTaxRate.toFixed(2)}%)입니다. 흔히 쓰는 '6% 정도 뗀다'는 가정을 적용하면 세금이 약 ${man(flat6)}으로 계산돼 실제보다 몇 배 크게 잡힙니다.`,
+          `근속연수가 길수록 공제가 커져 실효세율이 크게 오르지 않습니다. 같은 연봉 5,000만원 기준으로 10년 근무 시 세전 ${man(e5k10.gross)}에 세금 ${e5k10.totalTax.toLocaleString("ko-KR")}원(${e5k10.effectiveTaxRate.toFixed(2)}%), 20년 근무 시 세전 ${man(e5k20.gross)}에 세금 ${e5k20.totalTax.toLocaleString("ko-KR")}원(${e5k20.effectiveTaxRate.toFixed(2)}%)입니다. 연봉 8,000만원·20년이면 세전 ${man(e8k20.gross)}에 세금 ${e8k20.totalTax.toLocaleString("ko-KR")}원(${e8k20.effectiveTaxRate.toFixed(2)}%)으로, 금액이 커져도 세율은 한 자릿수 초반에 머무릅니다.`,
+          "세법상 근속연수는 1년 미만의 끝수를 1년으로 올려 계산합니다. 그래서 4년 1개월 근무와 5년 근무는 세금 계산상 같은 5년으로 취급되지만, 퇴직금 자체는 실제 재직일수에 비례해 늘어납니다. 퇴사 시점을 고민한다면 근속연수 입력값을 소수점으로 바꿔 보며 세전 금액과 세금이 각각 어떻게 움직이는지 비교해 보세요.",
+          "퇴직금을 IRP(개인형 퇴직연금) 계좌로 받아 55세 이후 연금으로 나눠 받으면, 연금 수령 10년차까지는 퇴직소득세의 70%, 그 이후는 60%만 연금소득세로 내게 되어 일시금보다 세금이 줄어듭니다. 다만 수령 한도와 중도 인출 조건이 있어 개인 상황에 따라 유리함이 달라지므로, 이 계산기의 세후 금액은 일시금 수령 기준으로 보면 됩니다.",
         ]}
         inputPoints={[
-          "현재 연봉과 근속연수로 기본 퇴직금 규모를 계산할 수 있습니다.",
-          "정기 보너스와 연차수당을 반영해 평균임금 기준이 얼마나 달라지는지 확인할 수 있습니다.",
-          "퇴직소득세 추정 비율을 직접 넣어 세후 감각도 함께 볼 수 있습니다."
+          "현재 연봉과 근속연수만 넣어도 세전 퇴직금·퇴직소득세·세후 실수령액이 바로 계산됩니다.",
+          "정기 상여와 연차수당을 넣고 평균임금 반영 여부를 바꿔 보며 퇴직금 차이를 비교할 수 있습니다.",
+          "상세 계산 표에서 근속연수공제, 환산급여, 환산급여공제, 과세표준까지 단계별 값을 확인할 수 있습니다.",
         ]}
         criteria={[
-          "기준일은 2026년 현재 사이트의 간이 계산 기준이며, 실제 퇴직금 산정은 근로기준법상 평균임금, 회사 취업규칙, 임금 항목 성격에 따라 달라질 수 있습니다.",
-          "평균임금 반영 범위는 회사의 상여금 지급 방식과 취업규칙에 따라 달라질 수 있습니다.",
-          "세후 금액은 단순 추정치이므로 실제 정산 결과와 차이가 날 수 있습니다.",
-          "예시 1: 연봉 5,000만원, 근속 5년, 정기 보너스 300만원을 넣어 보너스 포함 여부에 따른 퇴직금 차이를 볼 수 있습니다.",
-          "예시 2: 근속연수를 9.5년과 10년으로 나눠 넣어 퇴사 시점이 몇 개월 달라질 때 예상 금액이 얼마나 바뀌는지 확인할 수 있습니다.",
-          "퇴직 직전 연봉 협상이나 이직 결정 전에는 연봉 계산기와 함께 보는 것이 좋습니다."
+          "퇴직소득세: 소득세법상 근속연수공제·환산급여공제·기본세율(6~45%)·연분연승법, 지방소득세 10% 별도.",
+          "근속연수: 세금 계산 시 1년 미만 끝수는 1년으로 올림. 퇴직금은 입력한 근속연수에 비례.",
+          "평균임금: 연봉/12 + 상여/12(반영 시) + 연차수당/12 로 근사. 실제 법정 평균임금은 퇴직 전 3개월 임금 기준이라 차이가 날 수 있습니다.",
+          "근속 1년 미만이면 법정 퇴직금 지급 대상이 아닐 수 있어 세금 계산을 하지 않습니다.",
+          "퇴직연금(DB·DC) 가입자는 적립금 운용 결과와 회사 규정에 따라 실제 수령액이 달라질 수 있습니다.",
         ]}
         faq={[
-          { question: "보너스를 평균임금에 항상 넣어야 하나요?", answer: "항상 그런 것은 아닙니다. 지급 주기와 회사 규정에 따라 평균임금 반영 여부가 달라질 수 있어서, 비교용으로 포함/제외를 둘 다 보는 것이 좋습니다." },
-          { question: "근속연수는 소수점으로 넣어도 되나요?", answer: "네. 실제 퇴사 시점이 딱 정수 연수가 아닐 수 있으므로 대략적인 개월 수를 반영해 소수점으로 넣어볼 수 있습니다." },
-          { question: "세후 추정은 왜 대략치인가요?", answer: "퇴직소득세는 다양한 공제와 계산 단계가 있어서 페이지에서는 빠른 판단용 비율 입력 방식으로 단순화했습니다." },
-          { question: "퇴직금은 연봉을 12로 나눈 월급으로 계산하면 되나요?", answer: "간단한 추정은 가능하지만 실제 퇴직금은 평균임금과 임금 항목 성격을 기준으로 계산합니다. 정기 상여, 연차수당, 비정기 수당의 반영 여부를 회사 기준과 함께 확인해야 합니다." },
-          { question: "퇴사 시점을 늦추면 퇴직금이 많이 달라지나요?", answer: "근속연수가 늘면 퇴직금도 커질 수 있습니다. 특히 정기 상여 지급 직후인지, 근속연수 경계에 가까운지에 따라 체감 차이가 생길 수 있어 여러 시점을 비교해보는 것이 좋습니다." }
+          { question: "퇴직금은 어떻게 계산하나요?", answer: "법정 퇴직금은 1일 평균임금 × 30일 × 재직일수 ÷ 365입니다. 평균임금은 퇴직 전 3개월 임금 총액을 그 기간 일수로 나눈 값이며, 정기 상여와 연차수당은 연간 금액의 3/12을 더합니다. 이 계산기는 이를 연봉/12 기준 1개월분 평균임금으로 근사해 근속연수를 곱합니다." },
+          { question: "퇴직소득세는 몇 %나 떼나요?", answer: `정해진 단일 세율이 없고 근속연수와 금액에 따라 달라집니다. 연봉 5,000만원·5년이면 약 ${e5k5.effectiveTaxRate.toFixed(1)}%, 10년이면 약 ${e5k10.effectiveTaxRate.toFixed(1)}% 수준으로, 근속연수공제와 환산급여공제 때문에 근로소득세보다 훨씬 낮습니다. 위 예시표에서 연봉·근속별 실효세율을 확인할 수 있습니다.` },
+          { question: "1년 미만 근무해도 퇴직금을 받나요?", answer: "근로자퇴직급여 보장법상 계속근로기간이 1년 미만이거나 4주 평균 주 15시간 미만이면 법정 퇴직금 지급 대상이 아닙니다. 회사 규정으로 별도 지급하는 경우도 있으니 취업규칙을 확인하세요. 계산기는 근속 1년 미만이면 세금을 계산하지 않습니다." },
+          { question: "상여금과 연차수당도 퇴직금에 들어가나요?", answer: "정기적·일률적으로 지급되는 상여금은 평균임금에 포함되며, 퇴직 전 1년간 받은 금액의 3/12을 더하는 방식으로 반영합니다. 전년도 미사용 연차에 대한 수당도 같은 방식으로 포함됩니다. 경영성과에 따라 비정기적으로 받는 성과급은 회사 규정과 판례에 따라 포함 여부가 달라질 수 있어 계산기에서 포함·제외를 바꿔 볼 수 있습니다." },
+          { question: "퇴직금은 언제까지 받아야 하나요?", answer: "사용자는 퇴직일로부터 14일 이내에 퇴직금을 지급해야 하며, 당사자 합의가 있으면 기일을 연장할 수 있습니다. 퇴직금은 원칙적으로 IRP 계좌로 이전되며, 55세 이후 연금으로 받으면 퇴직소득세의 30~40%가 감면됩니다." },
+          { question: "근속연수를 4년 1개월로 넣으면 세금은 어떻게 되나요?", answer: "세법상 근속연수는 1년 미만 끝수를 1년으로 올리기 때문에 4년 1개월은 5년으로 계산됩니다. 반면 퇴직금은 실제 재직기간에 비례하므로, 근속연수를 4.1과 5로 각각 넣어 보면 세전 금액과 세금이 어떻게 다르게 움직이는지 확인할 수 있습니다." },
         ]}
         related={[
-          { href: "/tools/salary/", label: "연봉 인상 계산기" },
+          { href: "/tools/salary/", label: "연봉 실수령액 계산기" },
           { href: "/tools/negotiation/", label: "이직 계산기" },
           { href: "/tools/bonus-simulator/", label: "대기업 성과급 시뮬레이터" },
           { href: "/tools/health-insurance-premium-calculator/", label: "건강보험료 계산기" },
+          { href: "/tools/retirement-lump-sum-interim-settlement-tax-calculator/", label: "퇴직금 중간정산 세금 계산기" },
+          { href: "/tools/irp-pension-calculator/", label: "IRP 연금 계산기" },
           { href: "/tools/retirement-fund-depletion/", label: "은퇴자금 고갈 계산기" }
         ]}
       />

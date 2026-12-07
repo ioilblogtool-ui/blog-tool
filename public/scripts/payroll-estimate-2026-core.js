@@ -1,0 +1,173 @@
+// 연봉 실수령·퇴직금 공용 계산 모듈 (DOM 없음)
+// - 브라우저: /scripts/salary.js, /scripts/retirement.js 가 import
+// - 빌드 시: src/pages/tools/salary.astro, retirement.astro 가 예시표 생성에 import
+// 요율은 src/data/employeeTaxInsuranceRates2026.ts (INSURANCE_RATES_2026),
+// 퇴직소득 공제표는 src/data/retirementLumpSumInterimSettlementTaxCalculator.ts 와 같은 값 — 변경 시 함께 수정.
+
+export const PAYROLL_2026 = {
+  mealNonTaxableMonthly: 200_000,
+  pensionRate: 0.0475,
+  pensionMinBase: 410_000,
+  pensionMaxBase: 6_590_000,
+  healthRate: 0.03595,
+  longTermCareOnHealth: 0.1314,
+  employmentRate: 0.009,
+  personalDeduction: 1_500_000,
+  localTaxRate: 0.1,
+};
+
+// 종합소득세 기본세율 (소득세법 §55)
+export const INCOME_TAX_BRACKETS = [
+  { limit: 14_000_000, rate: 0.06, cumDed: 0 },
+  { limit: 50_000_000, rate: 0.15, cumDed: 1_260_000 },
+  { limit: 88_000_000, rate: 0.24, cumDed: 5_760_000 },
+  { limit: 150_000_000, rate: 0.35, cumDed: 15_440_000 },
+  { limit: 300_000_000, rate: 0.38, cumDed: 19_940_000 },
+  { limit: 500_000_000, rate: 0.4, cumDed: 25_940_000 },
+  { limit: 1_000_000_000, rate: 0.42, cumDed: 35_940_000 },
+  { limit: Infinity, rate: 0.45, cumDed: 65_940_000 },
+];
+
+// 퇴직소득 근속연수공제 (소득세법 §48)
+export const SERVICE_YEAR_DEDUCTION_TIERS = [
+  { maxYears: 5, base: 0, perYear: 1_000_000, fromYear: 0 },
+  { maxYears: 10, base: 5_000_000, perYear: 2_000_000, fromYear: 5 },
+  { maxYears: 20, base: 15_000_000, perYear: 2_500_000, fromYear: 10 },
+  { maxYears: Infinity, base: 40_000_000, perYear: 3_000_000, fromYear: 20 },
+];
+
+// 퇴직소득 환산급여공제
+export const CONVERTED_INCOME_DEDUCTION_TIERS = [
+  { maxIncome: 8_000_000, base: 0, rate: 1.0, fromIncome: 0 },
+  { maxIncome: 70_000_000, base: 8_000_000, rate: 0.6, fromIncome: 8_000_000 },
+  { maxIncome: 100_000_000, base: 45_200_000, rate: 0.55, fromIncome: 70_000_000 },
+  { maxIncome: 300_000_000, base: 61_700_000, rate: 0.45, fromIncome: 100_000_000 },
+  { maxIncome: Infinity, base: 151_700_000, rate: 0.35, fromIncome: 300_000_000 },
+];
+
+const floor10 = (v) => Math.floor(Math.round(v) / 10) * 10; // 부동소수 오차(339,999.99…) 보정 후 10원 미만 절사
+
+function progressiveTax(base) {
+  const b = INCOME_TAX_BRACKETS.find((x) => base <= x.limit);
+  return Math.max(0, base * b.rate - b.cumDed);
+}
+
+// 근로소득공제 (한도 2,000만원)
+export function earnedIncomeDeduction(totalPay) {
+  let d;
+  if (totalPay <= 5_000_000) d = totalPay * 0.7;
+  else if (totalPay <= 15_000_000) d = 3_500_000 + (totalPay - 5_000_000) * 0.4;
+  else if (totalPay <= 45_000_000) d = 7_500_000 + (totalPay - 15_000_000) * 0.15;
+  else if (totalPay <= 100_000_000) d = 12_000_000 + (totalPay - 45_000_000) * 0.05;
+  else d = 14_750_000 + (totalPay - 100_000_000) * 0.02;
+  return Math.min(20_000_000, d);
+}
+
+// 근로소득세액공제 (총급여 구간별 한도)
+export function earnedIncomeTaxCredit(calculatedTax, totalPay) {
+  const credit = calculatedTax <= 1_300_000 ? calculatedTax * 0.55 : 715_000 + (calculatedTax - 1_300_000) * 0.3;
+  let limit;
+  if (totalPay <= 33_000_000) limit = 740_000;
+  else if (totalPay <= 70_000_000) limit = Math.max(660_000, 740_000 - (totalPay - 33_000_000) * 0.008);
+  else if (totalPay <= 120_000_000) limit = Math.max(500_000, 660_000 - (totalPay - 70_000_000) * 0.5);
+  else limit = Math.max(200_000, 500_000 - (totalPay - 120_000_000) * 0.5);
+  return Math.min(credit, limit);
+}
+
+/**
+ * 연봉 → 월 실수령 추정 (1인 가구, 월 식대 비과세 20만원, 연말정산 결정세액 ÷ 12 방식)
+ * 국세청 간이세액표와는 월별 원천징수액이 다를 수 있으나 연간 부담 기준으로는 가깝다.
+ */
+export function estimateSalaryNet(annualSalary) {
+  const P = PAYROLL_2026;
+  const monthlyGross = Math.max(0, annualSalary) / 12;
+  const nonTaxable = Math.min(P.mealNonTaxableMonthly, monthlyGross);
+  const taxableMonthly = monthlyGross - nonTaxable;
+
+  const pensionBase = taxableMonthly > 0 ? Math.min(P.pensionMaxBase, Math.max(P.pensionMinBase, taxableMonthly)) : 0;
+  const pension = floor10(pensionBase * P.pensionRate);
+  const health = floor10(taxableMonthly * P.healthRate);
+  const longTermCare = floor10(health * P.longTermCareOnHealth);
+  const employment = floor10(taxableMonthly * P.employmentRate);
+
+  const totalPay = taxableMonthly * 12;
+  const earnedIncome = totalPay - earnedIncomeDeduction(totalPay);
+  const taxBase = Math.max(
+    0,
+    earnedIncome - P.personalDeduction - pension * 12 - (health + longTermCare + employment) * 12,
+  );
+  const calculatedTax = progressiveTax(taxBase);
+  const annualIncomeTax = Math.max(0, calculatedTax - earnedIncomeTaxCredit(calculatedTax, totalPay));
+  const incomeTax = floor10(annualIncomeTax / 12);
+  const localTax = floor10(incomeTax * P.localTaxRate);
+
+  const insuranceTotal = pension + health + longTermCare + employment;
+  const deductions = insuranceTotal + incomeTax + localTax;
+  const monthlyNet = monthlyGross - deductions;
+  return {
+    monthlyGross,
+    monthlyNet,
+    netRate: monthlyGross > 0 ? (monthlyNet / monthlyGross) * 100 : 0,
+    pension,
+    health,
+    longTermCare,
+    employment,
+    incomeTax,
+    localTax,
+    insuranceTotal,
+    deductions,
+  };
+}
+
+function serviceYearDeduction(years) {
+  const t = SERVICE_YEAR_DEDUCTION_TIERS.find((x) => years <= x.maxYears);
+  return t.base + t.perYear * (years - t.fromYear);
+}
+
+function convertedIncomeDeduction(income) {
+  const t = CONVERTED_INCOME_DEDUCTION_TIERS.find((x) => income <= x.maxIncome);
+  return t.base + t.rate * (income - t.fromIncome);
+}
+
+/** 퇴직소득세 (근속연수공제 → 환산급여 → 환산급여공제 → 기본세율 → 연분연승). 1년 미만 끝수는 1년으로 본다. */
+export function calcRetirementIncomeTax(retirementPay, rawYears) {
+  const years = Math.max(1, Math.ceil(rawYears - 1e-9));
+  const serviceDeduction = serviceYearDeduction(years);
+  const convertedIncome = (Math.max(0, retirementPay - serviceDeduction) * 12) / years;
+  const convertedDeduction = Math.min(convertedIncome, convertedIncomeDeduction(convertedIncome));
+  const taxBase = Math.max(0, convertedIncome - convertedDeduction);
+  const convertedTax = progressiveTax(taxBase);
+  const incomeTax = floor10((convertedTax * years) / 12);
+  const localTax = floor10(incomeTax * PAYROLL_2026.localTaxRate);
+  return {
+    years,
+    serviceDeduction,
+    convertedIncome,
+    convertedDeduction,
+    taxBase,
+    convertedTax,
+    incomeTax,
+    localTax,
+    totalTax: incomeTax + localTax,
+  };
+}
+
+/**
+ * 퇴직금 추정: 1개월분 평균임금 × 근속연수.
+ * 평균임금(월) ≈ 연봉/12 + 연간 상여/12(포함 시) + 연차수당/12  (퇴직 전 3개월 임금 + 상여·연차수당 3/12 반영 방식의 근사)
+ */
+export function estimateRetirementPay({ annualSalary, years, bonus = 0, leavePay = 0, includeBonus = true }) {
+  const avgMonthlyWage = annualSalary / 12 + (includeBonus ? bonus / 12 : 0) + leavePay / 12;
+  const gross = Math.max(0, avgMonthlyWage * Math.max(0, years));
+  const tax = years >= 1 ? calcRetirementIncomeTax(gross, years) : null;
+  const totalTax = tax ? tax.totalTax : 0;
+  return {
+    avgMonthlyWage,
+    gross,
+    tax,
+    totalTax,
+    net: gross - totalTax,
+    effectiveTaxRate: gross > 0 ? (totalTax / gross) * 100 : 0,
+    eligible: years >= 1,
+  };
+}

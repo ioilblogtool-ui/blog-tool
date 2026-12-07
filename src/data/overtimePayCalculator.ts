@@ -129,7 +129,7 @@ export const OPC_FAQ = [
 
 export const OPC_RELATED_LINKS = [
   { href: '/reports/overtime-pay-by-job-2026/', label: '직종별 야근·수당 실태 완전 비교' },
-  { href: '/tools/salary/', label: '연봉 인상 계산기' },
+  { href: '/tools/salary/', label: '연봉 실수령액 계산기' },
   { href: '/tools/retirement/', label: '퇴직금 계산기 (통상임금 연계)' },
   { href: '/tools/parental-leave/', label: '육아휴직·단축근무 급여 계산기' },
 ];

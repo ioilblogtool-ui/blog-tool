@@ -111,7 +111,7 @@ export const MWC_RELATED_CALCULATORS: RelatedCalculator[] = [
   },
   {
     href: "/tools/salary/",
-    label: "연봉 인상 계산기",
+    label: "연봉 실수령액 계산기",
     description: "연봉과 월 실수령 변화를 비교합니다.",
   },
   {
