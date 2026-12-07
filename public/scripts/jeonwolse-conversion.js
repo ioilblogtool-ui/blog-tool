@@ -1,3 +1,13 @@
+import {
+  calcActualConversionRate,
+  calcDepositCost,
+  calcJeonseDepositFromMonthlyRent,
+  calcJeonseTotalCost,
+  calcLegalCapRate,
+  calcMonthlyRentFromDeposit,
+  calcWolseTotalCost,
+} from "./jeonwolse-core.js?v=20261207";
+
 const configEl = document.getElementById("jwcConfig");
 const {
   JWC_RULES = {},
@@ -18,6 +28,7 @@ const fields = {
   customRate: document.getElementById("jwcCustomRate"),
   useLegalCap: document.getElementById("jwcUseLegalCap"),
   loanRate: document.getElementById("jwcLoanRate"),
+  loanRatio: document.getElementById("jwcLoanRatio"),
   opportunityRate: document.getElementById("jwcOpportunityRate"),
   comparisonYears: document.getElementById("jwcComparisonYears"),
   movingCost: document.getElementById("jwcMovingCost"),
@@ -91,41 +102,8 @@ function fmtBigWon(value) {
   return `${sign}${Math.round(abs / 10000).toLocaleString("ko-KR")}만원`;
 }
 
-function calcLegalCapRate(rules) {
-  return Math.min(rules.annualCapRate, rules.baseRate + rules.plusSpreadRate);
-}
-
 function calcGapDeposit(jeonseDeposit, wolseDeposit) {
   return jeonseDeposit - wolseDeposit;
-}
-
-function calcActualConversionRate(monthlyRent, gapDeposit) {
-  if (gapDeposit <= 0) return 0;
-  return (monthlyRent * 12) / gapDeposit;
-}
-
-function calcMonthlyRentFromDeposit(targetDepositGap, annualRate) {
-  if (targetDepositGap <= 0 || annualRate <= 0) return 0;
-  return (targetDepositGap * annualRate) / 12;
-}
-
-function calcJeonseDepositFromMonthlyRent(wolseDeposit, monthlyRent, annualRate) {
-  if (annualRate <= 0) return wolseDeposit;
-  return wolseDeposit + (monthlyRent * 12) / annualRate;
-}
-
-function calcJeonseTotalCost(input) {
-  const years = input.comparisonYears;
-  const loanCost = input.jeonseDeposit * input.loanRate * years;
-  const opportunityCost = input.jeonseDeposit * input.opportunityRate * years;
-  return loanCost + opportunityCost + input.movingCost + input.brokerFee;
-}
-
-function calcWolseTotalCost(input) {
-  const years = input.comparisonYears;
-  const rentCost = input.monthlyRent * 12 * years;
-  const opportunityCost = input.wolseDeposit * input.opportunityRate * years;
-  return rentCost + opportunityCost + input.movingCost + input.brokerFee;
 }
 
 function getRateStatus(actualRate, legalCapRate) {
@@ -176,7 +154,12 @@ function calculate(input) {
     rateStatus,
     winner,
     isInvalidGap,
-    jeonseExtraCost: input.jeonseDeposit * (input.loanRate + input.opportunityRate) * input.comparisonYears,
+    jeonseExtraCost: calcDepositCost(input.jeonseDeposit, {
+      loanRatio: input.loanRatio,
+      loanRate: input.loanRate,
+      opportunityRate: input.opportunityRate,
+      years: input.comparisonYears,
+    }).total,
     wolseExtraCost: input.wolseDeposit * input.opportunityRate * input.comparisonYears,
   };
 }
@@ -189,6 +172,7 @@ function readForm() {
   state.customRate = Math.max(0, toRate(fields.customRate.value));
   state.useLegalCap = Boolean(fields.useLegalCap.checked);
   state.loanRate = Math.max(0, toRate(fields.loanRate.value));
+  state.loanRatio = Math.min(1, Math.max(0, toRate(fields.loanRatio.value)));
   state.opportunityRate = Math.max(0, toRate(fields.opportunityRate.value));
   state.comparisonYears = Math.max(1, Math.round(clampNumber(fields.comparisonYears.value, JWC_DEFAULT_INPUT.comparisonYears)));
   state.movingCost = Math.max(0, clampNumber(fields.movingCost.value, JWC_DEFAULT_INPUT.movingCost));
@@ -286,7 +270,7 @@ function renderResult(result) {
   resultEls.interpretationCashflow.textContent =
     `월세 선택 시 매달 ${fmtWon(state.monthlyRent)}의 현금 유출이 생기고, 전세 선택 시에는 목돈 ${fmtBigWon(state.jeonseDeposit)}이 묶입니다. 총비용과 별개로 현재 현금흐름에 맞는지 같이 보세요.`;
   resultEls.interpretationSensitivity.textContent =
-    `기준금리를 0.1%p만 바꿔도 법정 상한과 환산 월세가 달라집니다. 지금 결과는 기준금리 ${(state.baseRate * 100).toFixed(2)}%, 대출금리 ${(state.loanRate * 100).toFixed(2)}%, 기회비용 ${(state.opportunityRate * 100).toFixed(2)}% 가정입니다.`;
+    `기준금리를 0.1%p만 바꿔도 법정 상한과 환산 월세가 달라집니다. 지금 결과는 기준금리 ${(state.baseRate * 100).toFixed(2)}%, 전세대출 비율 ${Math.round(state.loanRatio * 100)}%·대출금리 ${(state.loanRate * 100).toFixed(2)}%, 기회비용 ${(state.opportunityRate * 100).toFixed(2)}% 가정입니다.`;
 }
 
 function syncInputsFromState() {
@@ -297,6 +281,7 @@ function syncInputsFromState() {
   fields.customRate.value = (state.customRate * 100).toFixed(2);
   fields.useLegalCap.checked = state.useLegalCap;
   fields.loanRate.value = (state.loanRate * 100).toFixed(2);
+  fields.loanRatio.value = String(Math.round(state.loanRatio * 100));
   fields.opportunityRate.value = (state.opportunityRate * 100).toFixed(2);
   fields.comparisonYears.value = String(state.comparisonYears);
   fields.movingCost.value = String(state.movingCost);
@@ -313,6 +298,7 @@ function saveParams() {
     cr: String(state.customRate),
     br: String(state.baseRate),
     lr: String(state.loanRate),
+    lv: String(state.loanRatio),
     or: String(state.opportunityRate),
     cy: String(state.comparisonYears),
     mc: String(state.movingCost),
@@ -333,6 +319,7 @@ function restoreFromUrl() {
   state.customRate = clampNumber(params.get("cr"), state.customRate);
   state.baseRate = clampNumber(params.get("br"), state.baseRate);
   state.loanRate = clampNumber(params.get("lr"), state.loanRate);
+  state.loanRatio = Math.min(1, Math.max(0, clampNumber(params.get("lv"), state.loanRatio)));
   state.opportunityRate = clampNumber(params.get("or"), state.opportunityRate);
   state.comparisonYears = Math.max(1, Math.round(clampNumber(params.get("cy"), state.comparisonYears)));
   state.movingCost = clampNumber(params.get("mc"), state.movingCost);
