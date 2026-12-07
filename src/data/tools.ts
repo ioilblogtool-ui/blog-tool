@@ -454,16 +454,16 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "salary",
-    title: "연봉 인상 계산기",
-    description: "현재 연봉과 인상 시나리오별 월 실수령 변화를 비교하는 계산 페이지",
+    title: "연봉 실수령액 계산기",
+    description: "2026년 4대보험·소득세 반영 연봉별 월 실수령액과 인상 시나리오별 월급 변화를 비교",
     order: 4,
     eyebrow: "Salary Tool",
     category: "calculator",
     iframeReady: true,
     badges: ["추천"],
     previewStats: [
-      { label: "월 실수령", value: "341만", context: "5천만 기준" },
-      { label: "+5% 후", value: "358만" }
+      { label: "월 실수령", value: "355만", context: "5천만 기준" },
+      { label: "+5% 후", value: "371만" }
     ]
   },
   {

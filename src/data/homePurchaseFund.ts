@@ -203,7 +203,7 @@ export const PAGE_FAQ = [
 ];
 
 export const relatedLinks = [
-  { href: "/tools/salary/",    label: "연봉 인상 계산기" },
+  { href: "/tools/salary/",    label: "연봉 실수령액 계산기" },
   { href: "/tools/retirement/", label: "퇴직금 계산기" },
   { href: "/tools/household-income/", label: "가구 소득 계산기" },
 ];

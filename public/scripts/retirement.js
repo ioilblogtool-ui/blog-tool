@@ -4,6 +4,7 @@
  */
 import { CHART_COLORS, formatKRW, buildDefaultOptions } from "./chart-config.js";
 import { readParam, readBool, writeParams } from "./url-state.js";
+import { estimateRetirementPay } from "./payroll-estimate-2026-core.js?v=20261207";
 
 const $ = (id) => document.getElementById(id);
 const setText = (id, val) => { const el = $(id); if (el) el.textContent = val; };
@@ -20,32 +21,6 @@ function formatKoreanAmount(value) {
   if (eok > 0 && man > 0) return `${eok}억 ${new Intl.NumberFormat("ko-KR").format(man)}만원`;
   if (eok > 0) return `${eok}억원`;
   return `${new Intl.NumberFormat("ko-KR").format(man)}만원`;
-}
-
-// ── 세후 추정 ─────────────────────────────────────────────────────────────────
-function estimateNetFromAnnual(annual) {
-  const monthlyGross   = annual / 12;
-  const mealNonTaxable = Math.min(200_000, monthlyGross * 0.04);
-  const taxable        = Math.max(0, monthlyGross - mealNonTaxable);
-  const pension        = Math.min(taxable * 0.045, 280_000);
-  const health         = taxable * 0.03545;
-  const ltc            = health * 0.1295;
-  const employment     = taxable * 0.009;
-  const annualTaxable  = Math.max(0, taxable * 12 - 1_500_000);
-
-  let rate = 0.06;
-  if      (annualTaxable >= 140_000_000) rate = 0.24;
-  else if (annualTaxable >= 100_000_000) rate = 0.20;
-  else if (annualTaxable >=  70_000_000) rate = 0.17;
-  else if (annualTaxable >=  50_000_000) rate = 0.14;
-  else if (annualTaxable >=  30_000_000) rate = 0.10;
-
-  const incomeTax  = taxable * rate;
-  const localTax   = incomeTax * 0.1;
-  const deductions = pension + health + ltc + employment + incomeTax + localTax;
-  const monthlyNet = Math.max(0, monthlyGross - deductions);
-  const netRate    = monthlyGross > 0 ? (monthlyNet / monthlyGross) * 100 : 0;
-  return { monthlyGross, monthlyNet, netRate };
 }
 
 // ── 도넛 차트 중앙 텍스트 플러그인 ───────────────────────────────────────────
@@ -159,13 +134,13 @@ function renderRetirement() {
   const bonus          = Number($("retirementBonus")?.value        || 0);
   const leavePay       = Number($("retirementLeavePay")?.value     || 0);
   const includeBonus   = $("retirementIncludeBonus")?.checked ?? true;
-  const taxRate        = Number($("retirementTaxRate")?.value      || 0);
-  const salaryInfo     = estimateNetFromAnnual(annualSalary);
 
-  const avgMonthlyWage  = salaryInfo.monthlyGross + (includeBonus ? bonus / 12 : 0) + leavePay / 12;
-  const retirementGross = avgMonthlyWage * yearsOfService;
-  const estimatedTax    = retirementGross * (taxRate / 100);
-  const retirementNet   = retirementGross - estimatedTax;
+  const result          = estimateRetirementPay({ annualSalary, years: yearsOfService, bonus, leavePay, includeBonus });
+  const avgMonthlyWage  = result.avgMonthlyWage;
+  const retirementGross = result.gross;
+  const estimatedTax    = result.totalTax;
+  const retirementNet   = result.net;
+  const tax             = result.tax;
 
   // SummaryCards
   setText("retirementAvgMonthlyWage", formatWon(avgMonthlyWage));
@@ -178,15 +153,31 @@ function renderRetirement() {
 
   // 상세 테이블
   const rows = [
-    ["월 기본 급여",      salaryInfo.monthlyGross],
-    ["월 보너스 반영분",  includeBonus ? bonus / 12 : 0],
-    ["월 연차수당 반영분", leavePay / 12],
-    ["평균임금 추정",     avgMonthlyWage],
-    ["근속연수",          `${yearsOfService}년`],
-    ["퇴직금 세전",       retirementGross],
-    ["퇴직소득세 추정",   estimatedTax],
-    ["퇴직금 세후",       retirementNet],
+    ["월 기본 급여",          annualSalary / 12],
+    ["월 보너스 반영분",      includeBonus ? bonus / 12 : 0],
+    ["월 연차수당 반영분",    leavePay / 12],
+    ["1개월분 평균임금 추정", avgMonthlyWage],
+    ["근속연수",              `${yearsOfService}년`],
+    ["퇴직금 세전",           retirementGross],
   ];
+  if (tax) {
+    rows.push(
+      ["세법상 근속연수 (1년 미만 올림)", `${tax.years}년`],
+      ["① 근속연수공제",                 tax.serviceDeduction],
+      ["② 환산급여 ((퇴직금−①)×12÷근속연수)", tax.convertedIncome],
+      ["③ 환산급여공제",                 tax.convertedDeduction],
+      ["④ 과세표준 (②−③)",              tax.taxBase],
+      ["퇴직소득세 (④×세율 ×근속연수÷12)", tax.incomeTax],
+      ["지방소득세 (10%)",               tax.localTax],
+    );
+  } else {
+    rows.push(["안내", "근속 1년 미만은 법정 퇴직금 지급 대상이 아닐 수 있습니다"]);
+  }
+  rows.push(
+    ["세금 합계",   estimatedTax],
+    ["실효세율",    `${result.effectiveTaxRate.toFixed(2)}%`],
+    ["퇴직금 세후", retirementNet],
+  );
   const table = $("retirementTable");
   if (table) {
     table.innerHTML = rows.map(([label, value]) => {
@@ -208,7 +199,6 @@ function renderRetirement() {
     yrs: yearsOfService,
     bon: bonus,
     lv:  leavePay,
-    tax: taxRate,
     ib:  includeBonus ? "1" : "0",
   });
 }
@@ -243,7 +233,7 @@ $("yearsOfServiceSlider")?.addEventListener("input", () => {
 });
 
 // 나머지 inputs
-["retirementBonus", "retirementLeavePay", "retirementTaxRate"].forEach((id) => {
+["retirementBonus", "retirementLeavePay"].forEach((id) => {
   $(id)?.addEventListener("input", () => { updateHints(); renderRetirement(); });
 });
 $("retirementIncludeBonus")?.addEventListener("change", renderRetirement);
@@ -281,13 +271,11 @@ $("copyRetirementLinkBtn")?.addEventListener("click", async () => {
   const yrs = readParam("yrs", "");
   const bon = readParam("bon", "");
   const lv  = readParam("lv",  "");
-  const tax = readParam("tax", "");
   const ib  = readParam("ib",  "");
   if (sal) { const el = $("retirementAnnualSalary"); if (el) el.value = sal; }
   if (yrs) { const el = $("yearsOfService");         if (el) el.value = yrs; }
   if (bon) { const el = $("retirementBonus");        if (el) el.value = bon; }
   if (lv)  { const el = $("retirementLeavePay");     if (el) el.value = lv; }
-  if (tax) { const el = $("retirementTaxRate");      if (el) el.value = tax; }
   if (ib !== "") { const el = $("retirementIncludeBonus"); if (el) el.checked = ib !== "0"; }
 })();
 

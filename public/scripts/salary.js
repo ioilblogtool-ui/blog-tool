@@ -6,6 +6,7 @@
  */
 import { CHART_COLORS, formatKRW, buildDefaultOptions, makeLabelPlugin } from "./chart-config.js";
 import { readParam, readBool, writeParams } from "./url-state.js";
+import { estimateSalaryNet } from "./payroll-estimate-2026-core.js?v=20261207";
 
 const $ = (id) => document.getElementById(id);
 const setText = (id, val) => { const el = $(id); if (el) el.textContent = val; };
@@ -25,31 +26,8 @@ function formatKoreanAmount(value) {
 }
 
 // ── 세후 추정 ─────────────────────────────────────────────────────────────────
-function estimateNetFromAnnual(annual) {
-  const monthlyGross   = annual / 12;
-  const mealNonTaxable = Math.min(200_000, monthlyGross * 0.04);
-  const taxable        = Math.max(0, monthlyGross - mealNonTaxable);
-  const pension        = Math.min(taxable * 0.045, 280_000);
-  const health         = taxable * 0.03545;
-  const ltc            = health * 0.1295;
-  const employment     = taxable * 0.009;
-  const annualTaxable  = Math.max(0, taxable * 12 - 1_500_000);
-
-  let rate = 0.06;
-  if      (annualTaxable >= 140_000_000) rate = 0.24;
-  else if (annualTaxable >= 100_000_000) rate = 0.20;
-  else if (annualTaxable >=  70_000_000) rate = 0.17;
-  else if (annualTaxable >=  50_000_000) rate = 0.14;
-  else if (annualTaxable >=  30_000_000) rate = 0.10;
-
-  const incomeTax  = taxable * rate;
-  const localTax   = incomeTax * 0.1;
-  const deductions = pension + health + ltc + employment + incomeTax + localTax;
-  const monthlyNet = Math.max(0, monthlyGross - deductions);
-  const netRate    = monthlyGross > 0 ? (monthlyNet / monthlyGross) * 100 : 0;
-
-  return { monthlyGross, monthlyNet, netRate };
-}
+// 2026 4대보험 요율 + 연말정산 방식 소득세 추정 (payroll-estimate-2026-core.js)
+const estimateNetFromAnnual = estimateSalaryNet;
 
 // ── 차트 ─────────────────────────────────────────────────────────────────────
 let salaryCompareChart = null;

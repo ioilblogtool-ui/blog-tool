@@ -194,7 +194,7 @@ export const EMPLOYEE_TAX_INSURANCE_FAQ: PayrollFaq[] = [
 
 export const EMPLOYEE_TAX_INSURANCE_RELATED = [
   { href: "/tools/four-insurance-calculator/", label: "4대보험 계산기 2026" },
-  { href: "/tools/salary/", label: "연봉 인상 계산기" },
+  { href: "/tools/salary/", label: "연봉 실수령액 계산기" },
   { href: "/tools/year-end-tax-refund-calculator/", label: "연말정산 환급 계산기" },
   { href: "/tools/national-pension-calculator/", label: "국민연금 예상수령액 계산기" },
   { href: "/tools/retirement/", label: "퇴직금 계산기" },

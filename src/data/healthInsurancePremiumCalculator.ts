@@ -78,7 +78,7 @@ export const HEALTH_INSURANCE_SEO = {
   inputPoints: ["월 보수 또는 연봉으로 본인·회사 건강보험 이론값을 비교합니다.", "같은 보수의 연도 비교와 연봉 인상 효과를 나눠 확인합니다.", "지역·퇴직 전환은 공단 확인 자료와 함께 살펴보세요."],
   criteria: ["공식자료 확인일: 2026-10-08, 적용 연도 2026·2027을 구분합니다.", "이론값은 상하한·단수처리·감면·정산을 반영하지 않습니다.", "2027 장기요양과 상하한은 확인 후 반영하며 이전 연도 값으로 대체하지 않습니다.", "연간값은 같은 조건 12개월 환산이며 실제 연간 고지액이 아닙니다."],
   related: [
-    { href: "/tools/four-insurance-calculator/", label: "4대보험 계산기 2026" }, { href: "/tools/salary/", label: "연봉 인상 계산기" },
+    { href: "/tools/four-insurance-calculator/", label: "4대보험 계산기 2026" }, { href: "/tools/salary/", label: "연봉 실수령액 계산기" },
     { href: "/tools/minimum-wage-2027/", label: "2027 최저임금 계산기" }, { href: "/tools/unemployment-benefit-calculator/", label: "실업급여 계산기 2026" },
   ],
 };

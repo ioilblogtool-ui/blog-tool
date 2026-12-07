@@ -463,7 +463,7 @@ export const aiJobSalaryImpact2026 = {
   relatedLinks: [
     { href: "/tools/ai-automation-hourly-roi/", label: "AI 업무 자동화 시급 계산기", description: "AI 도입으로 줄인 시간을 시급과 ROI로 환산합니다." },
     { href: "/tools/ai-stack-cost-calculator/", label: "AI 스택 비용 계산기", description: "ChatGPT, Claude, Cursor 등 구독 조합 비용을 비교합니다." },
-    { href: "/tools/salary/", label: "연봉 인상 계산기", description: "인상률별 세전·실수령 변화를 비교합니다." },
+    { href: "/tools/salary/", label: "연봉 실수령액 계산기", description: "인상률별 세전·실수령 변화를 비교합니다." },
     { href: "/tools/negotiation/", label: "이직 계산기", description: "현재 연봉과 제안 연봉 차이를 체감 금액으로 확인합니다." },
   ] satisfies RelatedLink[],
   sourceLinks: [

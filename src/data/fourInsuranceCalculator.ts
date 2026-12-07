@@ -80,7 +80,7 @@ export const FIC_GUIDES = [
 
 export const FIC_RELATED = [
   { href: "/reports/employee-tax-insurance-rates-2026/", label: "2026 직장인 세금·4대보험 요율표" },
-  { href: "/tools/salary/", label: "연봉 인상 계산기" },
+  { href: "/tools/salary/", label: "연봉 실수령액 계산기" },
   { href: "/tools/year-end-tax-refund-calculator/", label: "연말정산 환급 계산기" },
   { href: "/reports/2026-year-end-tax-saving-guide/", label: "2026 연말정산 절세 가이드" },
   { href: "/tools/national-pension-calculator/", label: "국민연금 예상수령액 계산기" },
