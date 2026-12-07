@@ -1,6 +1,6 @@
-// 연봉 실수령·퇴직금 공용 계산 모듈 (DOM 없음)
-// - 브라우저: /scripts/salary.js, /scripts/retirement.js 가 import
-// - 빌드 시: src/pages/tools/salary.astro, retirement.astro 가 예시표 생성에 import
+// 연봉 실수령·퇴직금·성과급 공용 계산 모듈 (DOM 없음)
+// - 브라우저: /scripts/salary.js, retirement.js, bonus-after-tax-calculator.js 가 import
+// - 빌드 시: src/pages/tools/salary.astro, retirement.astro, bonus-after-tax-calculator.astro 가 예시표 생성에 import
 // 요율은 src/data/employeeTaxInsuranceRates2026.ts (INSURANCE_RATES_2026),
 // 퇴직소득 공제표는 src/data/retirementLumpSumInterimSettlementTaxCalculator.ts 와 같은 값 — 변경 시 함께 수정.
 
@@ -74,6 +74,59 @@ export function earnedIncomeTaxCredit(calculatedTax, totalPay) {
   return Math.min(credit, limit);
 }
 
+/** 연간 결정 근로소득세 (근로소득공제 → 본인 기본공제·4대보험 소득공제 → 기본세율 → 근로소득세액공제) */
+export function annualDeterminedIncomeTax(totalPay, annualInsurance) {
+  const earnedIncome = totalPay - earnedIncomeDeduction(totalPay);
+  const taxBase = Math.max(0, earnedIncome - PAYROLL_2026.personalDeduction - annualInsurance);
+  const calculatedTax = progressiveTax(taxBase);
+  return Math.max(0, calculatedTax - earnedIncomeTaxCredit(calculatedTax, totalPay));
+}
+
+function annualInsurance(totalPay) {
+  const P = PAYROLL_2026;
+  const monthly = totalPay / 12;
+  const pension = monthly > 0 ? Math.min(P.pensionMaxBase, Math.max(P.pensionMinBase, monthly)) * P.pensionRate * 12 : 0;
+  const health = totalPay * P.healthRate;
+  const longTermCare = health * P.longTermCareOnHealth;
+  const employment = totalPay * P.employmentRate;
+  return { pension, health, longTermCare, employment, total: pension + health + longTermCare + employment };
+}
+
+/**
+ * 성과급 세후 추정 (연말정산 기준 증분 방식)
+ * 연봉만 받았을 때와 연봉+성과급을 받았을 때의 연간 결정세액·보험료 차이를 성과급 몫으로 본다.
+ * 국민연금은 기준소득월액 상한(월 659만원) 안에서 늘어나는 연간 보험료(다음 해 기준소득월액 반영분)로 근사한다.
+ */
+export function estimateBonusNet({ annualSalary, bonus, nonTaxable = 0 }) {
+  const P = PAYROLL_2026;
+  const baseTaxable = Math.max(0, annualSalary - Math.min(P.mealNonTaxableMonthly * 12, annualSalary));
+  const taxableBonus = Math.max(0, bonus - nonTaxable);
+  const before = annualInsurance(baseTaxable);
+  const after = annualInsurance(baseTaxable + taxableBonus);
+  const taxBefore = annualDeterminedIncomeTax(baseTaxable, before.total);
+  const taxAfter = annualDeterminedIncomeTax(baseTaxable + taxableBonus, after.total);
+  const incomeTax = floor10(Math.max(0, taxAfter - taxBefore));
+  const localTax = floor10(incomeTax * P.localTaxRate);
+  const pension = floor10(after.pension - before.pension);
+  const health = floor10(after.health - before.health);
+  const longTermCare = floor10(after.longTermCare - before.longTermCare);
+  const employment = floor10(after.employment - before.employment);
+  const totalDeduction = incomeTax + localTax + pension + health + longTermCare + employment;
+  return {
+    taxableBonus,
+    incomeTax,
+    localTax,
+    pension,
+    health,
+    longTermCare,
+    employment,
+    totalDeduction,
+    net: bonus - totalDeduction,
+    netRate: bonus > 0 ? ((bonus - totalDeduction) / bonus) * 100 : 0,
+    effectiveTaxRate: taxableBonus > 0 ? (incomeTax / taxableBonus) * 100 : 0,
+  };
+}
+
 /**
  * 연봉 → 월 실수령 추정 (1인 가구, 월 식대 비과세 20만원, 연말정산 결정세액 ÷ 12 방식)
  * 국세청 간이세액표와는 월별 원천징수액이 다를 수 있으나 연간 부담 기준으로는 가깝다.
@@ -91,13 +144,7 @@ export function estimateSalaryNet(annualSalary) {
   const employment = floor10(taxableMonthly * P.employmentRate);
 
   const totalPay = taxableMonthly * 12;
-  const earnedIncome = totalPay - earnedIncomeDeduction(totalPay);
-  const taxBase = Math.max(
-    0,
-    earnedIncome - P.personalDeduction - pension * 12 - (health + longTermCare + employment) * 12,
-  );
-  const calculatedTax = progressiveTax(taxBase);
-  const annualIncomeTax = Math.max(0, calculatedTax - earnedIncomeTaxCredit(calculatedTax, totalPay));
+  const annualIncomeTax = annualDeterminedIncomeTax(totalPay, (pension + health + longTermCare + employment) * 12);
   const incomeTax = floor10(annualIncomeTax / 12);
   const localTax = floor10(incomeTax * P.localTaxRate);
 

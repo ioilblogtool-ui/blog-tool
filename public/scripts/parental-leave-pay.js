@@ -1,4 +1,6 @@
-﻿const $ = (id) => document.getElementById(id);
+import { allowedLeaveMonths, estimateLeavePay, leavePayForMonth } from "./parental-leave-pay-core.js?v=20261207";
+
+const $ = (id) => document.getElementById(id);
 
 // ── 월별 차트 ─────────────────────────────────────────────────────────────────
 function initOrUpdateChart(monthlyData) {
@@ -56,25 +58,21 @@ function initOrUpdateChart(monthlyData) {
   });
 }
 
-// ── 상한 뱃지 ─────────────────────────────────────────────────────────────────
+// ── 상한·하한 뱃지 ─────────────────────────────────────────────────────────────
 function updateLimitBadges(wage) {
-  const limits = [2500000, 2000000, 1600000];
-  const rates  = [1.0, 1.0, 0.8];
-
-  ['1', '2', '3'].forEach((n, i) => {
+  [1, 4, 7].forEach((month, i) => {
+    const n = i + 1;
     const badge = $(`limitBadge${n}`);
     const note  = $(`limitNote${n}`);
     if (!badge || !note) return;
 
-    const calculated = wage * rates[i];
-    const isHit = calculated > limits[i];
-    const actual = Math.min(calculated, limits[i]);
-
-    badge.textContent = isHit ? `상한 ${limits[i] / 10000}만 적용` : '상한 미적용';
-    badge.className = `plp-limit-badge ${isHit ? 'is-hit' : 'is-ok'}`;
-    note.textContent = isHit
-      ? `월 ${Math.round(wage / 10000)}만 → ${Math.round(actual / 10000)}만 수령`
-      : `월 ${Math.round(actual / 10000)}만 그대로 수령`;
+    const r = leavePayForMonth(wage, month);
+    const label = r.status === "cap" ? `상한 ${r.cap / 10000}만 적용` : r.status === "min" ? "하한 70만 적용" : "상한 미적용";
+    badge.textContent = label;
+    badge.className = `plp-limit-badge ${r.status === "none" ? "is-ok" : "is-hit"}`;
+    note.textContent = r.status === "none"
+      ? `월 ${Math.round(r.pay / 10000)}만 그대로 수령`
+      : `월 ${Math.round(wage / 10000)}만 → ${Math.round(r.pay / 10000)}만 수령`;
   });
 }
 
@@ -96,16 +94,6 @@ function formatPercent(value) {
   return `${(Number(value || 0) * 100).toFixed(1)}%`;
 }
 
-function allowedLeaveMonths(extensionType) {
-  return extensionType === "NONE" ? 12 : 18;
-}
-
-function leavePayForMonth(monthlyWage, monthNumber) {
-  if (monthNumber <= 3) return { pay: Math.min(monthlyWage, 2500000), cap: 2500000, ratio: "100%" };
-  if (monthNumber <= 6) return { pay: Math.min(monthlyWage, 2000000), cap: 2000000, ratio: "100%" };
-  return { pay: Math.min(monthlyWage * 0.8, 1600000), cap: 1600000, ratio: "80%" };
-}
-
 function flashButton(button, label) {
   if (!button) return;
   const original = button.textContent;
@@ -124,6 +112,8 @@ function resetLeavePayForm() {
   renderParentalLeavePay();
 }
 
+const STATUS_LABEL = { cap: "상한 적용", min: "하한 적용", none: "미적용" };
+
 function renderParentalLeavePay() {
   const monthlyWage = Number($("leavePayMonthlyWage").value || 0);
   const requestedLeaveMonths = Number($("leavePayMonths").value || 12);
@@ -134,47 +124,28 @@ function renderParentalLeavePay() {
 
   $("leavePayMonthlyWageHint").textContent = formatKoreanAmount(monthlyWage);
 
-  const rows = [];
-  let total = 0;
-  let cappedCount = 0;
-
-  for (let month = 1; month <= effectiveMonths; month += 1) {
-    const result = leavePayForMonth(monthlyWage, month);
-    const basePay = result.ratio === "80%" ? monthlyWage * 0.8 : monthlyWage;
-    const capped = result.pay < basePay;
-    if (capped) cappedCount += 1;
-    total += result.pay;
-
-    rows.push({
-      label: `${startMonth + month}개월차`,
-      ratio: result.ratio,
-      cap: result.cap,
-      pay: result.pay,
-      capped
-    });
-  }
-
-  const average = effectiveMonths > 0 ? total / effectiveMonths : 0;
-  const replacementRate = monthlyWage > 0 ? average / monthlyWage : 0;
+  // 시작 시점은 자녀 개월 수 표시에만 쓰이며 급여 구간(휴직 1~3·4~6·7개월~)은 휴직 시작부터 센다
+  const result = estimateLeavePay(monthlyWage, effectiveMonths);
   const allowanceLabel = extensionType === "NONE" ? "12개월" : "18개월";
 
-  $("leavePayTotalSummary").textContent = formatKoreanAmount(total);
-  $("leavePayAverageSummary").textContent = formatKoreanAmount(average);
-  $("leavePayReplacementSummary").textContent = formatPercent(replacementRate);
+  $("leavePayTotalSummary").textContent = formatKoreanAmount(result.total);
+  $("leavePayAverageSummary").textContent = formatKoreanAmount(result.average);
+  $("leavePayReplacementSummary").textContent = formatPercent(result.replacementRate);
   $("leavePayAllowanceSummary").textContent = allowanceLabel;
-  $("leavePaySummaryNote").textContent = `${leaveUser === "MOTHER" ? "엄마" : "아빠"} 기준 · 요청 ${requestedLeaveMonths}개월 / 반영 ${effectiveMonths}개월 · 상한 적용 ${cappedCount}개월`;
+  const minNote = result.minCount > 0 ? ` · 하한 적용 ${result.minCount}개월` : "";
+  $("leavePaySummaryNote").textContent = `${leaveUser === "MOTHER" ? "엄마" : "아빠"} 기준 · 요청 ${requestedLeaveMonths}개월 / 반영 ${effectiveMonths}개월 · 상한 적용 ${result.cappedCount}개월${minNote}`;
 
-  initOrUpdateChart(rows.map(r => r.pay));
+  initOrUpdateChart(result.rows.map((r) => r.pay));
   updateLimitBadges(monthlyWage);
 
-  $("leavePayTable").innerHTML = rows
+  $("leavePayTable").innerHTML = result.rows
     .map((row) => `
       <tr>
-        <td>${row.label}</td>
+        <td>휴직 ${row.month}개월차 (자녀 ${startMonth + row.month}개월)</td>
         <td>${row.ratio}</td>
         <td>${formatWon(row.cap)}</td>
         <td>${formatWon(row.pay)}</td>
-        <td>${row.capped ? "적용" : "미적용"}</td>
+        <td>${STATUS_LABEL[row.status]}</td>
       </tr>
     `)
     .join("");

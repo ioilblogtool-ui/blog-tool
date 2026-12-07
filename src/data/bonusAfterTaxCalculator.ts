@@ -62,11 +62,11 @@ export interface RelatedLink {
 
 export const BAT_META = {
   title: "성과급 세후 실수령액 계산기",
-  seoTitle: "성과급 세금 계산기 - 세후 실수령액과 공제액 계산",
+  seoTitle: "성과급 세금 계산기 2026 | 세후 실수령액 바로 계산",
   seoDescription:
-    "성과급 총액과 연봉을 입력해 소득세, 지방소득세, 4대보험을 차감한 세후 실수령액을 계산하세요. 성과급 3천만 원을 받으면 실제 통장에 얼마가 들어오는지 간이 추정할 수 있습니다.",
+    "성과급과 연봉 입력하면 소득세·지방소득세·4대보험을 뺀 세후 실수령액 바로 계산. 연말정산 기준 실제 세율과 연봉·성과급별 실수령 예시표 포함.",
   dataNote:
-    "이 계산기는 근로소득 간이세액표 전체를 대체하지 않는 간이 추정 도구입니다. 실제 원천징수액과 연말정산 결과는 회사 급여 시스템, 부양가족, 지급월, 보험료 상한에 따라 달라질 수 있습니다.",
+    "기본 방식은 연봉만 받을 때와 성과급까지 받을 때의 연간 결정세액 차이로 성과급 세금을 추정합니다(1인 가구, 기본공제만 반영). 지급월 원천징수액은 회사 급여 시스템에 따라 다르며 차이는 연말정산에서 정산됩니다.",
 };
 
 export const BAT_DEFAULT_INPUT: BonusAfterTaxInput = {
@@ -94,8 +94,8 @@ export const BAT_INSURANCE_CONFIGS: SocialInsuranceYearConfig[] = [
   {
     year: 2026,
     nationalPensionEmployeeRate: 4.75,
-    nationalPensionMonthlyIncomeMin: 400_000,
-    nationalPensionMonthlyIncomeMax: 6_370_000,
+    nationalPensionMonthlyIncomeMin: 410_000,
+    nationalPensionMonthlyIncomeMax: 6_590_000,
     healthInsuranceEmployeeRate: 3.595,
     longTermCareRateOnHealthInsurance: 13.14,
     employmentInsuranceEmployeeRate: 0.9,
@@ -164,7 +164,12 @@ export const BAT_FAQ: FaqItem[] = [
   {
     question: "성과급 3천만 원이면 세후 얼마인가요?",
     answer:
-      "연봉, 부양가족, 4대보험 반영 여부에 따라 달라집니다. 이 계산기에서 성과급 3천만 원 프리셋을 선택하면 소득세와 4대보험을 차감한 간이 실수령액을 확인할 수 있습니다.",
+      "연봉에 따라 크게 달라집니다. 1인 가구·기본공제 기준으로 연봉 9,000만 원인 사람이 성과급 3,000만 원을 받으면 연간 소득세가 약 698만 원, 지방소득세가 약 70만 원 늘고 건강·장기요양·고용보험이 약 149만 원 붙어 세후 약 2,083만 원(약 69%)이 남습니다. 연봉이 높을수록 성과급에 붙는 한계세율이 올라가 실수령률은 더 낮아집니다.",
+  },
+  {
+    question: "성과급 세율은 연봉의 평균 세율과 같나요?",
+    answer:
+      "아닙니다. 성과급은 기존 연봉 위에 얹히는 소득이라 평균 세율이 아니라 그 위 구간의 한계세율(15%·24%·35% 등)이 적용됩니다. 예를 들어 연봉 7,000만 원에 성과급 1,000만 원이면 과세표준이 24% 구간으로 넘어가 성과급 소득세가 약 188만 원(실효 약 19%)으로 계산됩니다.",
   },
   {
     question: "성과급 세금은 연말정산 때 다시 정산되나요?",
