@@ -1,3 +1,5 @@
+import { clampIncome, estimateMonthlyPension, estimateTotalContribution, premiumRateForYear } from "./national-pension-core.js?v=20261207";
+
 const configEl = document.getElementById("npcConfig");
 const { defaults = {}, rules = {}, incomePresets = [] } = JSON.parse(configEl?.textContent || "{}");
 
@@ -55,20 +57,30 @@ function calcContribution(input) {
   };
 }
 
+// 2026년 보험료 (기준소득월액 상·하한 41만~659만원 적용)
 function calcMonthlyPremium(input) {
   if (input.incomeMode === "premium") return input.monthlyPremium;
-  const fullPremium = input.monthlyIncome * rules.premiumRate2026;
+  const fullPremium = clampIncome(input.monthlyIncome) * premiumRateForYear(2026);
   return input.subscriberType === "employee" ? fullPremium / 2 : fullPremium;
 }
 
-function calcTotalContribution(monthlyPremium, contributionMonths) {
-  return Math.round(monthlyPremium * contributionMonths);
+// 총 납부액: 연도별 보험료율(2025년 9% → 2033년 13%) 반영
+function calcTotalContribution(input, monthlyIncome, contributionYears) {
+  return Math.round(estimateTotalContribution({
+    monthlyIncome,
+    startYear: input.startYear,
+    years: contributionYears,
+    employee: input.subscriberType === "employee",
+  }));
 }
 
+// 정상 수령액: 가입 연도별 소득대체율(2008년 50% → 2025년 41.5%, 2026년~ 43%) 가중
 function estimateNormalPension(input, contributionYears) {
-  const effectiveIncome = (rules.aValue2026 + input.monthlyIncome) / 2;
-  const periodFactor = Math.min(1, contributionYears / rules.baseContributionYears);
-  return Math.round(effectiveIncome * rules.incomeReplacementRate * periodFactor);
+  return Math.round(estimateMonthlyPension({
+    monthlyIncome: input.monthlyIncome,
+    startYear: input.startYear,
+    years: Math.min(contributionYears, rules.baseContributionYears),
+  }));
 }
 
 function calcPensionByClaimType(normalPension, input) {
@@ -116,10 +128,10 @@ function calcShortfall(monthlyPension, targetExpense) {
 function calculate(input) {
   const contribution = calcContribution(input);
   const monthlyPremium = calcMonthlyPremium(input);
-  const totalContribution = calcTotalContribution(monthlyPremium, contribution.contributionMonths);
   const incomeForEstimate = input.incomeMode === "premium"
-    ? Math.round((monthlyPremium / rules.premiumRate2026) * (input.subscriberType === "employee" ? 2 : 1))
+    ? Math.round((monthlyPremium / premiumRateForYear(2026)) * (input.subscriberType === "employee" ? 2 : 1))
     : input.monthlyIncome;
+  const totalContribution = calcTotalContribution(input, incomeForEstimate, contribution.contributionYears);
   const normalPension = estimateNormalPension({ ...input, monthlyIncome: incomeForEstimate }, contribution.contributionYears);
   const scenarios = calcPensionByClaimType(normalPension, input);
   const yearsUntilPension = Math.max(0, rules.normalStartAge - input.currentAge);

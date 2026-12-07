@@ -17,6 +17,7 @@ import {
   NPC_RELATED_LINKS,
   NPC_RULES,
 } from "../../data/nationalPensionCalculator";
+import { estimateMonthlyPension, estimateTotalContribution } from "../../../public/scripts/national-pension-core.js";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
@@ -27,6 +28,23 @@ const config = {
   defaults: NPC_DEFAULT_INPUT,
   rules: NPC_RULES,
   incomePresets: NPC_INCOME_PRESETS,
+};
+
+// 빌드 시 예시표: 2026년부터 가입한다고 가정한 월소득 × 가입기간별 정상 수령 월액(2026년 화폐가치, 만원)
+const EXAMPLE_INCOMES = [200, 300, 400, 500, 659];
+const EXAMPLE_YEARS = [10, 20, 30, 40];
+const exampleRows = EXAMPLE_INCOMES.map((income) => ({
+  income,
+  cells: EXAMPLE_YEARS.map((years) => estimateMonthlyPension({ monthlyIncome: income, startYear: 2026, years })),
+}));
+const won = (v: number) => `${Math.round(v).toLocaleString("ko-KR")}만원`;
+const p300y30 = estimateMonthlyPension({ monthlyIncome: 300, startYear: 2026, years: 30 });
+const p300y20 = estimateMonthlyPension({ monthlyIncome: 300, startYear: 2026, years: 20 });
+const p659y40 = estimateMonthlyPension({ monthlyIncome: 659, startYear: 2026, years: 40 });
+const c300y30 = estimateTotalContribution({ monthlyIncome: 300, startYear: 2026, years: 30 });
+const oldNew = {
+  old: estimateMonthlyPension({ monthlyIncome: 300, startYear: 2010, years: 36 }),
+  flat: ((319.4 + 300) / 2) * 0.43 * (36 / 40),
 };
 
 const faqSchema = NPC_FAQ.map((item) => ({
@@ -41,7 +59,7 @@ const faqSchema = NPC_FAQ.map((item) => ({
 
 <BaseLayout
   title="국민연금 예상수령액 계산기 2026 | 조기·정상·연기 수령 비교"
-  description="현재 나이, 가입 시작 연도, 소득 또는 보험료를 입력하면 국민연금 예상 수령액, 총 납입액, 손익분기 연령, 생활비 부족분을 빠르게 비교합니다."
+  description="나이·가입 시작 연도·월소득 입력하면 2026년 개정 기준 국민연금 예상 수령액과 총 납부액, 조기·연기 수령 손익분기 나이 바로 계산. 소득·가입기간별 예시표 포함."
   ogImage="/og/og-home.png"
   jsonLd={{
     "@context": "https://schema.org",
@@ -72,6 +90,7 @@ const faqSchema = NPC_FAQ.map((item) => ({
         lines={[
           "이 계산기는 국민연금공단 공식 조회를 대체하지 않는 추정 도구입니다.",
           "실제 수령액은 개인별 가입 이력, 소득 재평가, 수급 시점 제도 변화에 따라 달라질 수 있습니다.",
+          "2026년 시행 개정법 기준: 보험료율 9.5%(2033년까지 매년 0.5%p 인상해 13%), 2026년 이후 가입기간 소득대체율 43%, 그 이전 기간은 연도별 법정 소득대체율을 적용합니다.",
         ]}
       />
     </Fragment>
@@ -349,6 +368,34 @@ const faqSchema = NPC_FAQ.map((item) => ({
       </div>
     </section>
 
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="panel-heading__eyebrow">예시표</p>
+          <h2 class="panel__title">월소득·가입기간별 국민연금 예상 월액 (2026 기준)</h2>
+        </div>
+        <p class="panel-heading__summary">2026년부터 가입해 같은 소득(현재가치)을 유지한다고 가정한 정상 수령 월액입니다. A값 319.4만 원, 소득대체율 43% 기준이며 부양가족연금은 제외했습니다.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="result-table">
+          <thead>
+            <tr>
+              <th>월소득</th>
+              {EXAMPLE_YEARS.map((y) => <th>{y}년 가입</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {exampleRows.map((row) => (
+              <tr>
+                <td>{row.income === 659 ? "659만원 이상(상한)" : won(row.income)}</td>
+                {row.cells.map((v) => <td>{won(v)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <Fragment slot="seo">
       <SeoContent
         introTitle="국민연금 예상수령액 계산기를 이렇게 읽으면 됩니다"
@@ -356,7 +403,10 @@ const faqSchema = NPC_FAQ.map((item) => ({
           "국민연금을 몇 살부터 받을지, 조기 수령과 연기 수령 중 어느 쪽이 유리한지 고민하는 시기가 누구에게나 옵니다. 국민연금 예상수령액 계산기는 국민연금공단 공식 조회를 대신하는 서비스가 아니라, 현재 나이와 소득, 가입기간을 기준으로 조기·정상·연기 수령 차이를 빠르게 비교하는 추정 도구입니다.",
           "조기 수령은 정상 연령보다 일찍 받는 대신 매월 수령액이 줄어들고, 연기 수령은 늦게 받는 대신 수령액이 늘어나는 구조입니다. 이 계산기는 예상 월 연금, 총 납입액, 손익분기 연령, 목표 생활비 대비 부족분을 함께 보여줘서 노후 자금 흐름을 감으로 보지 않고 숫자로 확인할 수 있게 합니다.",
           "결과에서 가장 중요하게 볼 지표는 손익분기 연령입니다. 손익분기 연령보다 더 오래 살 것으로 예상한다면 연기 수령이 총수령액 기준으로 유리하고, 그보다 일찍 자금이 필요하다면 조기 수령이 더 합리적인 선택일 수 있습니다. 은퇴 전후 현금흐름을 처음 점검하거나 개인연금·IRP를 얼마나 추가로 준비할지 가늠할 때도 유용하게 활용할 수 있습니다.",
-          "다만 이 계산기는 현재 소득과 가입기간을 기준으로 한 추정치이며, 실제 수령액은 향후 소득 변동, 연금 개혁, 물가 변동률에 따라 달라질 수 있습니다. 정확한 예상 수령액은 국민연금공단 홈페이지나 '내 연금' 앱에서 공식 조회로 다시 확인하는 것을 권장합니다.",
+          "예상 월액은 '(A값 + 내 평균소득) ÷ 2 × 소득대체율 × 가입연수 ÷ 40'의 구조로 계산됩니다. A값은 전체 가입자의 평균소득으로 2026년 319.4만 원이고, 내 소득은 기준소득월액 상한 659만 원·하한 41만 원 사이로 맞춰 반영합니다. A값이 절반을 차지하기 때문에 소득이 2배라고 연금이 2배가 되지 않는 소득재분배 구조이며, 그래서 예시표에서 월소득 200만 원과 659만 원의 40년 수령액 차이는 약 2배에 그칩니다.",
+          `2025년 3월 개정된 국민연금법이 2026년부터 시행되면서 보험료율은 9%에서 9.5%로 올랐고 2033년 13%까지 매년 0.5%p씩 인상됩니다. 소득대체율은 2026년 이후 가입기간에 43%가 적용되지만, 그 이전 기간은 2008년 50%에서 매년 0.5%p씩 내려온 연도별 비율(2025년 41.5%)이 그대로 적용됩니다. 이 계산기는 가입 연도마다 이 비율을 따로 적용합니다. 예를 들어 2010년부터 월 300만 원으로 36년 가입하면 모든 기간에 43%를 곱한 단순 계산(${won(oldNew.flat)})과 달리 약 ${won(oldNew.old)}으로 계산됩니다.`,
+          `2026년에 처음 가입해 월 300만 원 소득으로 30년을 채우면 정상 수령 월액은 현재가치 약 ${won(p300y30)}, 20년이면 약 ${won(p300y20)}입니다. 같은 30년 동안 본인이 내는 보험료는 인상되는 보험료율을 반영해 약 ${won(c300y30)}(직장가입자 본인 부담분)입니다. 상한 소득(월 659만 원)으로 40년을 가입해도 월 약 ${won(p659y40)} 수준이라, 국민연금만으로 은퇴 후 생활비를 모두 충당하기는 어렵다는 점을 숫자로 확인할 수 있습니다.`,
+          "다만 이 계산기는 현재 소득이 평생 같은 가치로 유지된다고 가정한 추정치이며, 실제 수령액은 소득 재평가, 크레딧(출산·군복무), 부양가족연금, 향후 제도 변화에 따라 달라질 수 있습니다. 정확한 예상 수령액은 국민연금공단 홈페이지나 '내 곁에 국민연금' 앱의 공식 조회로 다시 확인하는 것을 권장합니다.",
           "계산 결과 아래에는 수령 방식별 월 연금을 비교하는 차트와 총 납입액·평생 수령액을 비교하는 차트가 함께 제공되어, 표와 숫자만으로는 잘 와닿지 않는 차이를 시각적으로도 확인할 수 있습니다. 연기 수령은 최대 5년까지 선택할 수 있으며, 연기 연수를 늘릴수록 손익분기 연령이 뒤로 밀리는 대신 총수령액이 늘어나는 구조이므로 본인의 예상 수명과 함께 판단하는 것이 좋습니다.",
         ]}
         inputPoints={[
@@ -365,7 +415,8 @@ const faqSchema = NPC_FAQ.map((item) => ({
           "목표 노후 생활비를 넣으면 국민연금만으로 부족한 월 금액을 바로 확인할 수 있습니다.",
         ]}
         criteria={[
-          "기준일은 2026년 가정이며 보험료율 9.5%, 소득대체율 43%, A값 319.4만원을 추정 모델에 반영했습니다.",
+          "2026년 기준 A값 319.4만원, 기준소득월액 상·하한 659만·41만원을 반영합니다.",
+          "보험료율은 연도별(2025년까지 9%, 2026년 9.5% → 2033년 13%), 소득대체율도 가입 연도별(2008년 50% → 2025년 41.5%, 2026년 이후 43%)로 적용합니다.",
           "조기노령연금은 매월 0.5% 감액, 연기연금은 매월 0.6% 증액 규칙을 적용합니다.",
           "예시 1: 40세, 2010년 가입, 월소득 300만원, 60세까지 납입 가정으로 정상 수령과 연기 수령의 월액 차이를 비교할 수 있습니다.",
           "예시 2: 납입 공백 3년과 물가상승률 3%를 넣어 실질가치 월 연금과 생활비 부족분이 얼마나 달라지는지 점검할 수 있습니다.",
