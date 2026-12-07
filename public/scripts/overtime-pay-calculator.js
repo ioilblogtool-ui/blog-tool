@@ -1,3 +1,5 @@
+import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261207";
+
 (() => {
   const DATA = JSON.parse(document.getElementById('opcData').textContent);
   // DATA: { JOB_TYPE_LABELS, OVERTIME_RATE, NET_RATE, PRESETS }
@@ -62,14 +64,18 @@
     const addRate = DATA.OVERTIME_RATE[s.companySize]; // 0 or 0.5
 
     const overtimePay      = hourlyWage * (1 + addRate) * s.overtimeHours;
-    const nightPay         = hourlyWage * 0.5 * s.nightHours;
+    // 야간 가산(50%)도 근로기준법 §56 이라 5인 미만 사업장에는 적용되지 않는다
+    const nightPay         = addRate > 0 ? hourlyWage * 0.5 * s.nightHours : 0;
     const holidayPayUnder8 = hourlyWage * (1 + addRate) * s.holidayUnder8;
     // 휴일 8h 초과: 5인 미만 ×1.0, 이상 ×2.0
     const holiday2Rate     = addRate > 0 ? 2.0 : 1.0;
     const holidayPayOver8  = hourlyWage * holiday2Rate * s.holidayOver8;
 
     const totalGross = overtimePay + nightPay + holidayPayUnder8 + holidayPayOver8;
-    const totalNet   = totalGross * DATA.NET_RATE;
+    // 세후: 기본급만 받을 때 대비 수당이 더해질 때 늘어나는 소득세·4대보험을 뺀 금액 (매달 같은 수당 가정)
+    const totalNet   = totalGross > 0
+      ? estimateBonusNet({ annualSalary: s.basePay * 12, bonus: totalGross * 12 }).net / 12
+      : 0;
 
     const popalExcess    = s.isPopal ? totalGross - s.popalAmount : 0;
     const isPopalWarning = s.isPopal && popalExcess > 0;
