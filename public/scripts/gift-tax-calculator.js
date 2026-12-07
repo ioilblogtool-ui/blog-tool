@@ -1,3 +1,5 @@
+import { calcGiftTax } from "./gift-tax-core.js?v=20261207";
+
 (() => {
   const root = document.querySelector("[data-gtc-root]");
   if (!root) return;
@@ -52,30 +54,18 @@
     return relations.find((r) => r.value === value) || relations[0];
   }
 
-  function calcTax(taxBase) {
-    if (taxBase <= 0) return { tax: 0, rate: 0, deductionAmount: 0, bracketIndex: -1 };
-    for (let i = 0; i < brackets.length; i++) {
-      if (taxBase <= brackets[i].limit) {
-        const b = brackets[i];
-        const tax = taxBase * b.rate - b.deduction;
-        return { tax: Math.max(0, tax), rate: b.rate, deductionAmount: b.deduction, bracketIndex: i };
-      }
-    }
-    const last = brackets[brackets.length - 1];
-    return { tax: taxBase * last.rate - last.deduction, rate: last.rate, deductionAmount: last.deduction, bracketIndex: brackets.length - 1 };
-  }
-
   function render() {
     const input = read();
     const rel = getRelation(input.relation);
     const totalGift = input.giftAmount + input.priorGiftAmount;
-    const usedDeduction = Math.min(input.priorGiftAmount, rel.deduction);
-    const remainingDeduction = Math.max(0, rel.deduction - usedDeduction);
-    const currentDeduction = Math.min(input.giftAmount, remainingDeduction);
-    const taxBase = Math.max(0, input.giftAmount - currentDeduction);
-    const { tax: calculatedTax, rate, bracketIndex } = calcTax(taxBase);
-    const discount = input.selfReport ? Math.floor(calculatedTax * 0.03) : 0;
-    const finalTax = Math.max(0, calculatedTax - discount);
+    // 10년 합산과세: (이번 + 10년 내 증여 − 공제)에 세율을 매기고, 이전 증여분 산출세액(기납부세액)을 뺀다
+    const r = calcGiftTax({
+      giftAmount: input.giftAmount,
+      priorGiftAmount: input.priorGiftAmount,
+      deduction: rel.deduction,
+      selfReport: input.selfReport,
+    });
+    const { remainingDeduction, currentDeduction, taxBase, rate, bracketIndex, calculatedTax, discount, finalTax } = r;
 
     // deduction badge
     const badge = out("deductionBadge");
@@ -99,7 +89,7 @@
     // message
     const msgEl = out("message");
     if (msgEl) {
-      if (taxBase === 0) {
+      if (finalTax === 0) {
         msgEl.textContent = `공제 한도(${fmtExact(rel.deduction)}) 이내 증여로 증여세가 없습니다.`;
         msgEl.className = "gtc-result-message gtc-result-message--ok";
       } else {
@@ -118,14 +108,20 @@
         ["③", `증여재산 공제 한도 (${rel.label})`, fmtExact(rel.deduction)],
         ["④", `공제 잔액 (③ - 기사용분)`, fmtExact(remainingDeduction)],
         ["⑤", `적용 공제액 (min ①, ④)`, fmtExact(currentDeduction)],
-        ["⑥", "과세표준 (① - ⑤)", fmtExact(taxBase)],
+        ["⑥", input.priorGiftAmount > 0 ? "합산 과세표준 (① + ② - ③)" : "과세표준 (① - ⑤)", fmtExact(taxBase)],
       ];
-      if (taxBase > 0) {
-        rows.push(["⑦", `산출세액 (⑥ × ${fmtPct(rate)} - 누진공제)`, fmtExact(calculatedTax)]);
-        rows.push(["⑧", `신고세액공제 (3%)`, input.selfReport ? `▼ ${fmtExact(discount)}` : "미적용"]);
-        rows.push(["⑨", "최종 납부세액 (⑦ - ⑧)", fmtExact(finalTax)]);
+      if (calculatedTax > 0) {
+        if (input.priorGiftAmount > 0) {
+          rows.push(["⑦", `합산 산출세액 (⑥ × ${fmtPct(rate)} - 누진공제)`, fmtExact(r.totalTax)]);
+          rows.push(["⑧", "기납부세액공제 (이전 증여분 산출세액)", `▼ ${fmtExact(r.priorTax)}`]);
+          rows.push(["⑨", "이번 산출세액 (⑦ - ⑧)", fmtExact(calculatedTax)]);
+        } else {
+          rows.push(["⑦", `산출세액 (⑥ × ${fmtPct(rate)} - 누진공제)`, fmtExact(calculatedTax)]);
+        }
+        rows.push(["·", `신고세액공제 (3%)`, input.selfReport ? `▼ ${fmtExact(discount)}` : "미적용"]);
+        rows.push(["·", "최종 납부세액", fmtExact(finalTax)]);
       } else {
-        rows.push(["⑦", "납부세액", "0원 (공제 한도 이내)"]);
+        rows.push(["⑦", "납부세액", taxBase > 0 ? "0원 (과세표준 50만원 미만)" : "0원 (공제 한도 이내)"]);
       }
       tbody.innerHTML = rows
         .map(
