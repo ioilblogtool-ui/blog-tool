@@ -114,11 +114,24 @@
       };
     }
 
+    // 주택 유상거래(1~3%)는 지방교육세 = 취득세 × 10% (지방세법 §151①1호 가목 단서: 세율 × 50% × 20%)
+    if (rateInfo.kind === "normal") {
+      return {
+        localEducationTax: acquisitionTax * 0.1,
+        localEducationBasis: "취득세 × 10%",
+        ruralSpecialTax: isOver85 ? input.price * 0.002 : 0,
+        ruralBasis: isOver85 ? "취득가액 × 0.2%" : "85㎡ 이하 주택은 0원",
+      };
+    }
+
+    // 증여·상속·비주택: 지방교육세 = 취득가액 × (세율 − 2%) × 20%, 농어촌특별세 = 취득가액 × 0.2%
+    const eduRate = Math.max(0, rateInfo.rate - 0.02) * 0.2;
+    const hasRural = !isHousing || isOver85;
     return {
-      localEducationTax: acquisitionTax * 0.1,
-      localEducationBasis: "취득세 × 10%",
-      ruralSpecialTax: isOver85 ? input.price * 0.002 : 0,
-      ruralBasis: isOver85 ? "취득가액 × 0.2%" : isHousing ? "85㎡ 이하 주택은 0원" : "비주택은 별도 확인 필요",
+      localEducationTax: input.price * eduRate,
+      localEducationBasis: `취득가액 × ${Number((eduRate * 100).toFixed(2))}%`,
+      ruralSpecialTax: hasRural ? input.price * 0.002 : 0,
+      ruralBasis: hasRural ? "취득가액 × 0.2%" : "85㎡ 이하 주택은 0원",
     };
   }
 

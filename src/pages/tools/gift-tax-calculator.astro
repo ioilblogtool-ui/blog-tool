@@ -18,11 +18,30 @@ import {
   GTC_SOURCE_LINKS,
   GTC_TAX_BRACKETS,
 } from "../../data/giftTaxCalculator";
+import { calcGiftTax } from "../../../public/scripts/gift-tax-core.js";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
+
+// 사례표: 빌드 시 공용 모듈로 계산 (신고세액공제 3% 적용)
+const relDeduction = (value: string) => GTC_RELATIONS.find((r) => r.value === value)?.deduction ?? 0;
+const simulationRows = GTC_SIMULATION_CASES.map((item) => {
+  const r = calcGiftTax({ giftAmount: item.giftAmount, priorGiftAmount: item.priorGift, deduction: item.deduction, selfReport: true });
+  return { ...item, taxBase: r.taxBase, tax: r.finalTax };
+});
+// 예시표: 성인 자녀 증여금액별 세금 (단독 / 10년 내 같은 금액을 이미 받은 경우)
+const EXAMPLE_GIFTS = [50_000_000, 100_000_000, 150_000_000, 200_000_000, 300_000_000, 500_000_000, 1_000_000_000];
+const adultD = relDeduction("child_adult");
+const marriageD = relDeduction("child_marriage");
+const exampleRows = EXAMPLE_GIFTS.map((gift) => ({
+  gift,
+  adult: calcGiftTax({ giftAmount: gift, deduction: adultD }),
+  marriage: calcGiftTax({ giftAmount: gift, deduction: marriageD }),
+  repeat: calcGiftTax({ giftAmount: gift, priorGiftAmount: gift, deduction: adultD }),
+}));
+const wonText = (v: number) => (v === 0 ? "0원" : v >= 100_000_000 ? `${(v / 100_000_000).toLocaleString("ko-KR", { maximumFractionDigits: 2 })}억원` : `${Math.round(v / 10_000).toLocaleString("ko-KR")}만원`);
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -299,7 +318,7 @@ const jsonLd = {
             </tr>
           </thead>
           <tbody>
-            {GTC_SIMULATION_CASES.map((item) => (
+            {simulationRows.map((item) => (
               <tr>
                 <td>{item.label}</td>
                 <td>{item.relation}</td>
@@ -310,6 +329,37 @@ const jsonLd = {
                   {item.tax.toLocaleString("ko-KR")}원
                 </td>
                 <td>{item.totalNote}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 금액별 예시표 -->
+    <section class="op-section">
+      <div class="section-header section-header--compact">
+        <p class="section-header__eyebrow">예시표</p>
+        <h2>성인 자녀 증여금액별 증여세 (2026)</h2>
+        <p>부모 → 성인 자녀, 신고세액공제 3% 적용 후 납부세액입니다. '10년 내 같은 금액 재증여'는 이미 같은 금액을 받은 뒤 한 번 더 받을 때 두 번째 증여분에 붙는 세금입니다.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="gtc-simulation-table">
+          <thead>
+            <tr>
+              <th>증여금액</th>
+              <th>기본 공제 5천만</th>
+              <th>혼인·출산 공제 포함 1.5억</th>
+              <th>10년 내 같은 금액 재증여</th>
+            </tr>
+          </thead>
+          <tbody>
+            {exampleRows.map((row) => (
+              <tr>
+                <td>{wonText(row.gift)}</td>
+                <td class={row.adult.finalTax === 0 ? "gtc-zero-tax" : "gtc-has-tax"}>{wonText(row.adult.finalTax)}</td>
+                <td class={row.marriage.finalTax === 0 ? "gtc-zero-tax" : "gtc-has-tax"}>{wonText(row.marriage.finalTax)}</td>
+                <td class="gtc-has-tax">{wonText(row.repeat.finalTax)}</td>
               </tr>
             ))}
           </tbody>
@@ -384,7 +434,9 @@ const jsonLd = {
         criteria={[
           "상속세 및 증여세법 기준, 2026년 공제 한도 및 누진세율 적용.",
           "신고세액공제(3%)는 증여일이 속한 달 말일 기준 3개월 이내 자진신고 시 적용됩니다.",
-          "10년 이내 동일인 증여액 합산 규정을 반영하여 기증여액을 입력하면 남은 공제 한도를 자동 계산합니다.",
+          "10년 합산과세를 반영합니다. 기증여액을 입력하면 이번 증여와 합산한 과세표준에 세율을 적용하고, 이전 증여분 산출세액(기납부세액)을 공제합니다.",
+          "혼인·출산 증여공제(1억 원, 2024년 시행)는 '자녀 혼인·출산 증여' 관계를 선택하면 기본 공제 5,000만 원과 합쳐 1억 5,000만 원으로 계산합니다.",
+          "세대를 건너뛴 증여(조부모→손주) 30% 할증과세는 반영하지 않습니다.",
           "부동산 증여 시 취득세는 별도 계산이 필요합니다. 취득세 계산기를 함께 활용하세요.",
         ]}
         faq={GTC_FAQ}
