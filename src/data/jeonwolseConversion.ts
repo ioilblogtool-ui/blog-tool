@@ -16,6 +16,7 @@ export interface JWCDefaultInput {
   customRate: number;
   useLegalCap: boolean;
   loanRate: number;
+  loanRatio: number;
   opportunityRate: number;
   comparisonYears: number;
   movingCost: number;
@@ -41,9 +42,9 @@ export interface JWCRelatedLink {
 }
 
 export const JWC_PAGE_META = {
-  title: "전월세 전환율 계산기 2026 | 전세 vs 월세 유불리 바로 계산 | 비교계산소",
+  title: "전월세 전환율 계산기 2026 | 전세 vs 월세 유불리 바로 계산",
   description:
-    "전세 보증금과 월세 조건을 같은 기준으로 환산해 실제 전환율, 법정 상한 초과 여부, 전세 환산 보증금, 월세 환산액, 비교 기간 총비용 차이를 한눈에 확인하세요.",
+    "전세 보증금과 월세 조건 입력하면 실제 전환율과 법정 상한(기준금리+2%) 초과 여부, 전세 vs 월세 총비용 바로 계산. 전세대출 비율 반영, 보증금별 월세 환산표 포함.",
   eyebrow: "부동산 비교 계산",
   heroTitle: "전월세 전환율 계산기",
   heroDescription:
@@ -66,6 +67,7 @@ export const JWC_DEFAULT_INPUT: JWCDefaultInput = {
   customRate: 0.045,
   useLegalCap: true,
   loanRate: 0.04,
+  loanRatio: 0.7,
   opportunityRate: 0.025,
   comparisonYears: 2,
   movingCost: 1_500_000,
@@ -128,7 +130,7 @@ export const JWC_FAQ: JWCFaqItem[] = [
   {
     question: "전세와 월세 중 어느 쪽이 더 유리한지는 어떻게 판단하나요?",
     answer:
-      "이 계산기는 비교 기간 동안의 월세 총액, 전세 보증금의 대출비용, 월세 보증금의 기회비용, 이사비용과 중개수수료까지 합쳐 전세 총비용과 월세 총비용을 나란히 보여줍니다. 총비용과 별개로 월 현금흐름 부담도 함께 읽는 것이 좋습니다.",
+      "이 계산기는 비교 기간 동안의 월세 총액과 월세 보증금의 기회비용, 전세 보증금 중 대출분의 이자와 자기자금분의 기회비용, 이사비용과 중개수수료까지 합쳐 전세 총비용과 월세 총비용을 나란히 보여줍니다. 전세대출 금리가 예금·투자 수익률보다 높다면 대출 비율이 클수록 전세의 장점이 줄어듭니다. 총비용과 별개로 월 현금흐름 부담도 함께 읽는 것이 좋습니다.",
   },
   {
     question: "기준금리를 직접 바꿔도 되나요?",
