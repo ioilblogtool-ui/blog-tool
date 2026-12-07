@@ -1,0 +1,140 @@
+# [2026-12-07] 구글 색인 1개 — 정리(noindex·통합) 후보 목록
+
+> **상태: Tier 1 적용 완료 (2026-12-07, 미배포)** — `src/data/noindexPaths.ts` 44개 → `noindex,follow`, sitemap 447→403. Tier 2·3은 미착수.
+> 선행 문서: [`2026-07-06-seo-thin-content-fix.md`](./2026-07-06-seo-thin-content-fix.md) — 당시 결정은 "자연 색인 대기"였음.
+
+## 1. 현황 (Search Console, 최종 업데이트 2026-12-04)
+
+| 항목 | 수치 |
+|---|---|
+| 색인 생성됨 | **1** (홈 `/` 만) |
+| 크롤링됨 - 현재 색인이 생성되지 않음 | 247 (유효성 검사 12/4 시작) |
+| 발견됨 - 현재 색인이 생성되지 않음 | 194 (한 번도 크롤링 안 됨) |
+| 리디렉션 오류 | 0 (통과) |
+| 직접 조치 | 없음 |
+| 사이트맵 | `/sitemap.xml` 성공, 434개 발견 (11/10 읽음) |
+
+**추이:** 9월 중순 약 20개 → 9월 말 약 10개 → 10월 초부터 **1개**. 7월에 "기다려 보자"로 결정했지만, 5개월이 지나는 동안 색인이 늘기는커녕 기존 색인 페이지까지 빠졌다. → **크롤 예산이 밀려서라는 가설은 기각.** 사이트 전체에 대한 품질 판단(대량 생산·주제 분산 신호)으로 보는 것이 맞다.
+
+**기술 점검 (이상 없음):** robots 허용, 200 응답, self canonical, `index,follow`, `www`/`http`/슬래시 없는 URL → 301. 수동 조치 없음.
+
+## 2. 측정 (로컬 `dist`, 2026-12-06 빌드 기준)
+
+- `<main>` 본문 텍스트에서 공백을 뺀 글자수: p25 2,741 · 중앙값 3,632 · p75 4,881
+- **크롤링됨(c) 중앙값 3,632 vs 발견됨(d) 3,661 — 차이 없음.** 7월 분석과 같은 결론으로, 페이지 하나하나의 분량이 원인이 아니다.
+- 템플릿 중복(8단어 shingle이 5개 이상 페이지에 등장하는 비율)이 40%를 넘는 페이지는 빅테크 레벨별 연봉 6개뿐이다. 나머지는 문장 자체는 고유하다.
+- 문제는 **양과 분산**이다. 개설 9개월 만에 448페이지(2026-06에만 커밋 233건)가 생겼다. 계산기 사이트인데 정치·선거, 스포츠 선수, 코인 인물, 단기 시황 뉴스까지 다룬다. 같은 주제의 지역별·회사별·국가별 변형도 많다.
+
+## 3. 후보 목록
+
+> 표기: **c** = 크롤링됨-미색인, **d** = 발견됨-미색인
+> 실행 전 체크: GSC 실적(최근 16개월)에서 클릭이 있는 URL은 후보에서 제외하거나 통합 대상의 대표 URL로 삼는다. (이번 확인 때는 콘솔이 429를 내서 실적 데이터를 못 봤다.)
+
+### Tier 1 — `noindex` + 사이트맵 제외 (44개)
+
+계산기 사이트의 주제와 맞지 않거나, 시의성이 끝났거나, 정치·특정인을 다루는 YMYL 페이지. 페이지는 남겨 두되 검색 평가 대상에서 뺀다.
+
+**A. 시의성 만료된 시황·뉴스 (20)**
+| URL | 상태 |
+|---|---|
+| /reports/kospi-sidecar-record-2026/ | c |
+| /reports/kospi-october-crash-2026/ | d |
+| /reports/sk-hynix-liquidation-upper-limit-2026/ | c |
+| /reports/samsung-q2-earnings-bonus-outlook-2026/ | c |
+| /reports/sk-hynix-earnings-ps-outlook-2026/ | c |
+| /reports/kospi-large-cap-2026-q2-earnings/ | c |
+| /reports/us-bigtech-q2-2026-earnings/ | c |
+| /reports/nvidia-jensen-huang-earnings-2026/ | c |
+| /reports/samsung-broadcom-partnership-2026/ | c |
+| /reports/skhynix-nvidia-partnership-2026/ | c |
+| /reports/samsung-skhynix-800t-investment-comparison-2026/ | c |
+| /reports/ai-capex-slowdown-korea-semiconductor-2026/ | d |
+| /reports/ai-stocks-h1-2026/ | c |
+| /reports/semiconductor-stocks-h1-2026/ | c |
+| /reports/samsung-ai-modular-home-2026/ | c |
+| /reports/real-estate-policy-debate-2026/ | c |
+| /reports/gyeonggi-fiscal-crisis-2026/ | c |
+| /reports/hyundai-motor-union-bonus-2026/ | d |
+| /reports/samsung-biologics-union-bonus-2026/ | d |
+| /reports/kakao-union-bonus-2026/ | d |
+
+**B. 정치·선거·특정인 재산 (16)**
+| URL | 상태 |
+|---|---|
+| /reports/local-election-byeollection-2026/ | d |
+| /reports/local-election-governor-2026/ | d |
+| /reports/local-election-superintendent-2026/ | d |
+| /reports/local-election-seoul-2026/ | c |
+| /reports/local-election-winners-assets-2026/ | d |
+| /reports/local-election-candidate-assets-ranking-2026/ | c |
+| /reports/local-election-candidate-real-estate-2026/ | c |
+| /reports/governor-mayor-candidate-assets-comparison-2026/ | d |
+| /reports/gyeonggi-governor-candidate-assets-2026/ | c |
+| /reports/seoul-mayor-candidate-assets-2026/ | c |
+| /reports/local-leaders-wealth-gap-2026/ | c |
+| /reports/han-seong-sook-pm-nominee-career-assets-2026/ | d |
+| /reports/president-bundang-apartment-mortgage-sale-2026/ | d |
+| /reports/lee-jaemyung-government-officials-assets-salary-2026/ | c |
+| /reports/national-assembly-wealth-2026/ | d |
+| /reports/national-assembly-district-wealth-2026/ | d |
+
+**C. 주제 이탈 — 인물·코인 담론 (8)**
+| URL | 상태 |
+|---|---|
+| /reports/satoshi-nakamoto-bitcoin-creator/ | d |
+| /reports/vitalik-buterin-ethereum-creator/ | d |
+| /reports/messi-ronaldo-career-comparison-2026/ | c |
+| /reports/soccer-innovation-committee-2026/ | d |
+| /reports/bitmine-vs-strategy-2026/ | c |
+| /reports/ethereum-undervaluation-thesis-2026/ | c |
+| /reports/spacex-ipo-outlook-2026/ | d |
+| /tools/high-oil-support-payment-calculator/ | d (본문 951자, 지원 사업이 끝났는지 확인 필요) |
+
+### Tier 2 — 대표 페이지로 통합 (301) (약 75개 → 약 20개)
+
+같은 검색 의도를 여러 URL로 쪼갠 묶음. 내용을 대표 페이지 하나로 합치고 나머지는 `public/_redirects`에서 301 처리한다.
+
+| 묶음 | 통합 대상 (→ 대표) | 수 |
+|---|---|---|
+| 빅테크 레벨별 연봉 (템플릿 중복 40%+) | apple·nvidia·microsoft·amazon·tesla·oracle `-salary-by-level-2026` → `/reports/us-bigtech-salary-comparison-2026/` | 6→1 |
+| 대기업 임원인사 2027 | lg·sk·hyundai-motor·lotte·hanwha·hd-hyundai·gs `-executive-appointments-2027` → `/reports/major-groups-executive-appointments-2027/` (삼성은 별도 유지 검토) | 7→1 |
+| 그룹 지분구조 | hanwha·lotte·hd-hyundai·ls·doosan `-group-ownership-2026` → `/reports/group-ownership-hub-2026/` (삼성·SK·현대차·LG는 유지) | 5→1 |
+| 지역별 아파트 실거래가 (13개 모두 d) | gangnam·songpa·mapo·seongdong·yongsan·gangdong·gangseo-magok `-apartment-price-2026` + `seoul-district-apartment-price-ranking-2026` → `/reports/seoul-apartment-price-2026/` | 8→1 |
+| 〃 경기 남부 | bundang·suji·gwanggyo·suwon-yeongtong·hanam-misa·dongtan `-apartment-price-2026` + `dongtan-hot-apartment-ranking-2026` + `dongtan-20-billion-apartment-affordability-2026` → `/reports/gyeonggi-south-leader-apartment-comparison-2026/` | 8→1 |
+| 국제학교 국내 | jeju·seoul `-international-school-comparison-2026`, `international-school-admission-guide-2026`, `international-school-vs-foreign-school-2026`, `international-school-vs-kindergarten-2026` → `/reports/international-school-overview-2026/` | 5→1 |
+| 국제학교 동남아 | malaysia·thailand·vietnam `-international-school-guide-2026` + `korea-vs-southeast-asia-international-school-2026` → 동남아 1개 (태국 페이지가 가장 길다) | 4→1 |
+| 월드컵 연봉 | brazil·argentina·france·korea `-worldcup-squad-salary-2026`, `worldcup-manager-salary-comparison-2026`, `korea-football-legends-salary-comparison-2026` → `/reports/worldcup-squad-salary-total-comparison-2026/` | 6→1 |
+| 축구 선수 개인 | `son-heung-min-lafc-salary-net-worth-2026`, `lee-kang-in-psg-salary-2026` → 위 월드컵 대표 또는 Tier 1 | 2 |
+| 업종별 성과급 비교 도구 | auto·finance·telecom·oil-refinery·shipbuilding·it-platform·it-bigtech·game-industry·airline·semiconductor `-bonus-comparison` → `/compare/bonus/` (업종 탭) | 10→1 |
+| 성과급 리포트 중복 | `corporate-bonus-ranking-top10-2026` → `corporate-bonus-comparison-2026` / `samsung-bonus-rank-net-comparison-2026` → `samsung-ds-bonus-calculation-guide` / `lg-bonus-2026` → `/tools/lg-bonus/` / `sk-hynix-bonus-2027` → `/tools/sk-hynix-bonus/` / `samsung-vs-skhynix-earnings-bonus-2026` → `semiconductor-bonus-comparison` 대표 | 5→0 |
+| 육아휴직 계산기 | `parental-leave`, `six-plus-six`, `single-parental-leave-total`, `short-term-parental-leave-calculator`, `parental-leave-short-work-calculator` → `/tools/parental-leave-pay/` (모드 탭) | 5→1 |
+| 출산·육아 지원금 | `birth-support-total`, `baby-government-support` → `/tools/birth-support-money/` | 2→1 |
+| SK하이닉스 ADR | `sk-hynix-adr-listing-2026`, `sk-hynix-korea-vs-adr-investment-2026` → `/tools/sk-hynix-adr-premium-calculator/` | 2→1 |
+| 셔틀버스 아파트 | `sk-hynix-shuttle-real-estate-2026` + `samsung-shuttle-real-estate-2026` → 1개 | 2→1 |
+| 최저임금 | `/tools/minimum-wage-2026/` → `/tools/minimum-wage-2027/` | 1→0 |
+| 전기차 vs 내연기관 | `ev-vs-ice-cost-calculator` + `ev-vs-ice-10year-cost` → 1개 | 2→1 |
+| 배당 계산기 | `dividend-monthly-income` → `monthly-dividend-etf-calculator` | 1→0 |
+| 골프 | `golf-membership-vs-public` + `golf-monthly-cost-calculator` + `golf-vs-hobbies-cost-comparison` → 1개 | 3→1 |
+| 여행 비용 리포트 | `domestic-vs-overseas-travel-cost-2026`, `travel-peak-offpeak-cost-comparison-2026` → `overseas-travel-cost-compare-2026` | 2→0 |
+| 금·은 10년 | `silver-price-2016-vs-2026` → `gold-price-2016-vs-2026` (금·은 통합) | 1→0 |
+| 연금 수령 나이 | `pension-age-comparison-2026` → `/tools/pension-optimal-age/` | 1→0 |
+
+### Tier 3 — 유지 + 보강 + 색인 요청 (에버그린 핵심 20개)
+
+검색 수요가 꾸준하고 사이트 정체성과 맞는 계산기. 본문(해설·예시 계산·출처·FAQ)을 보강한 뒤 GSC URL 검사로 **하루 몇 개씩만** 색인을 요청한다.
+
+`/tools/salary/`(2,076자로 얇음), `/tools/retirement/`(1,955자로 얇음), `/tools/four-insurance-calculator/`, `/tools/national-pension-calculator/`, `/tools/unemployment-benefit-calculator/`, `/tools/year-end-tax-refund-calculator/`, `/tools/parental-leave-pay/`, `/tools/minimum-wage-2027/`, `/tools/bonus-after-tax-calculator/`, `/tools/overtime-pay-calculator/`, `/tools/health-insurance-premium-calculator/`, `/tools/capital-gains-tax-calculator/`, `/tools/real-estate-acquisition-tax/`, `/tools/gift-tax-calculator/`, `/tools/jeonwolse-conversion/`, `/tools/jeonse-vs-wolse-calculator/`, `/tools/loan-refinancing-calculator/`, `/tools/apt-cheonyak-gajum-calculator/`, `/tools/dca-investment-calculator/`, `/tools/fire-calculator/`
+
+## 4. 실행에 필요한 기술 작업
+
+1. **`BaseLayout.astro:62`에 robots 값이 `index,follow`로 고정되어 있다.** `noindex` prop을 추가해야 Tier 1을 처리할 수 있다. `scripts/check-seo.mjs`도 noindex 페이지는 sitemap에 없어야 한다는 규칙으로 맞춘다.
+2. `public/sitemap.xml`에서 Tier 1과 Tier 2 통합 대상을 빼고, 남은 URL 모두에 `lastmod`를 채운다(현재 448개 중 265개만 있음).
+3. Tier 2의 301은 `public/_redirects`에 추가한다(슬래시 있는 URL을 정확히 매칭, 와일드카드 금지).
+4. **파라미터 붙은 내부 링크**가 크롤링되고 있다(예: `/tools/dca-investment-calculator/?m=300000&p=10&a=SP500,...` — 성과급 계산기 6곳 이상, `?tab=SEMICONDUCTOR` 등). CTA 링크를 깨끗한 URL로 바꾸거나 `rel="nofollow"`를 붙인다.
+5. 홈·`/tools/`·`/reports/` 허브에서 Tier 3로 가는 내부 링크를 우선 배치한다.
+6. 작업 중에는 **새 페이지 추가를 중단**한다. 현재 untracked 상태인 KBO FA 2027과 임원인사 설계 문서들도 Tier 2 방침에 맞춰 재검토한다.
+
+## 5. 기대 효과 / 재확인
+
+- 색인 대상 448개 → 약 330개. Tier 3 보강 후 GSC에서 2~4주 단위로 "색인 생성됨" 수치를 확인한다.
+- 4~6주 지나도 색인이 회복되지 않으면 Tier 2를 더 넓힌다(리포트 전반 축소).

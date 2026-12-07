@@ -28,6 +28,7 @@ const RULES = {
   'sitemap-no-page': { level: 'error', label: 'sitemap 에 있지만 빌드된 페이지 없음' },
   'sitemap-changefreq': { level: 'error', label: 'sitemap changefreq 값이 유효하지 않음' },
   'page-not-in-sitemap': { level: 'error', label: '색인 대상 페이지가 sitemap 에 없음' },
+  'noindex-in-sitemap': { level: 'error', label: 'noindex 페이지가 sitemap 에 있음' },
   'canonical-missing': { level: 'error', label: 'canonical 누락' },
   'canonical-mismatch': { level: 'error', label: 'canonical 이 페이지 자신의 URL 과 다름' },
   'title-missing': { level: 'error', label: 'title 누락' },
@@ -131,6 +132,7 @@ for (const [path, html] of pages) {
 
   if (path === '/404/') continue;
   if (!noindex && !sitemapPaths.has(path)) report('page-not-in-sitemap', url);
+  if (noindex && sitemapPaths.has(path)) report('noindex-in-sitemap', url);
 
   // canonical
   const canonTag = (html.match(/<link\b[^>]*rel="canonical"[^>]*>/i) ?? [])[0];
