@@ -143,6 +143,11 @@ export function estimateSalaryNet(annualSalary) {
   const longTermCare = floor10(health * P.longTermCareOnHealth);
   const employment = floor10(taxableMonthly * P.employmentRate);
 
+  return salaryNetFromInsurance(monthlyGross, taxableMonthly, { pension, health, longTermCare, employment });
+}
+
+export function salaryNetFromInsurance(monthlyGross, taxableMonthly, { pension, health, longTermCare, employment }) {
+  const P = PAYROLL_2026;
   const totalPay = taxableMonthly * 12;
   const annualIncomeTax = annualDeterminedIncomeTax(totalPay, (pension + health + longTermCare + employment) * 12);
   const incomeTax = floor10(annualIncomeTax / 12);

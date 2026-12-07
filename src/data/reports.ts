@@ -236,6 +236,13 @@ export const reports: ReportMeta[] = [
     badges: ["연차별", "연봉성장", "2026"],
   },
   {
+    slug: "employee-tax-insurance-rates-2027",
+    title: "2027 직장인 세금·4대보험 요율표",
+    description: "2027년 근로자 부담 국민연금·건강보험·장기요양·고용보험과 소득세 적용 기준을 확인하세요.",
+    order: 6.05,
+    badges: ["4대보험", "급여명세서", "2027"],
+  },
+  {
     slug: "employee-tax-insurance-rates-2026",
     title: "2026 직장인 세금·4대보험 요율표",
     description: "국민연금, 건강보험, 장기요양보험, 고용보험, 근로소득세, 지방소득세가 월급에서 어떻게 빠지는지 급여명세서 기준으로 정리합니다.",

@@ -1,0 +1,62 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import CalculatorHero from "../../components/CalculatorHero.astro";
+import SeoContent from "../../components/SeoContent.astro";
+import { withBase } from "../../utils/base";
+
+const title = "2027 직장인 세금·4대보험 요율표";
+const description = "국민연금 5%, 건강보험 3.595%, 장기요양보험과 고용보험 개정안, 월급 소득세 적용 방법을 확인하세요.";
+const rates = [
+  ["국민연금", "5% (전체 10%)", "1월분부터. 1~6월 기준소득월액 41만~659만원. 7월 이후 상·하한은 확인 대기."],
+  ["건강보험", "3.595% (전체 7.19%)", "2027년 동결 의결. 보수월액 기준. 2027년 보험료 상·하한은 확인 대기."],
+  ["장기요양보험", "건강보험료의 약 13.90%", "2027년 의결. 소득 대비 0.9994%를 건강보험 요율 7.19%로 나눈 비율 사용."],
+  ["고용보험·실업급여", "현행 0.9% (전체 1.8%)", "근로자 1.0% 인상은 정부안으로, 확정 법령과 적용월 확인 전까지 현행률로 추정."],
+  ["산재보험", "근로자 공제 없음", "사업주 부담."],
+  ["근로소득세", "과세표준별 6~45%", "월급 원천징수액은 국세청 근로소득 간이세액표, 부양가족 수와 원천징수 비율에 따라 달라짐."],
+  ["지방소득세", "근로소득세의 10%", "근로소득세액에 연동."],
+];
+const sources = [
+  ["국민연금공단 보험료율 및 산정 기준", "https://www.nps.or.kr/pnsinfo/ntpsklg/getOHAF0016M0.do?menuId=MN24001108"],
+  ["보건복지부 기준소득월액 상·하한", "https://www.mohw.go.kr/menu.es?lt=&mid=a10714010100"],
+  ["보건복지부 건강보험정책심의위원회", "https://www.mohw.go.kr/gallery.es?act=view&b_list=12&bid=0003&cg_code=C03&keyField=&list_no=380402&mid=a10607030000&nPage=1&orderby=&vlist_no_npage=2"],
+  ["보건복지부 장기요양위원회", "https://mohw.go.kr/gallery.es?act=view&b_list=12&bid=0003&cg_code=&keyField=&list_no=380579&mid=a10607030000&nPage=1&orderby=&vlist_no_npage=3"],
+  ["국가법령정보센터 현행 고용보험료율", "https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1031431095"],
+  ["고용보험료율 인상 입법예고", "https://www.nhis.or.kr/lm/lmxsrv/data/ogLmPpView.do?seqn=88792"],
+  ["국세청 근로소득 간이세액표", "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7862&mi=6426"],
+  ["국세청 연말정산 계산 흐름", "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=&nttSn=1347723"],
+  ["국가법령정보센터 소득세법", "https://www.law.go.kr/법령/소득세법"],
+];
+---
+<BaseLayout title={title} description={description}>
+  <SiteHeader />
+  <main class="container page-shell report-page">
+    <CalculatorHero eyebrow="급여명세서" title={title} description={description} />
+    <section class="panel">
+      <h2>2027년 근로자 공제 요율</h2>
+      <p>공식 자료 확인일 2026년 12월 7일</p>
+      <div class="table-wrap">
+        <table class="result-table">
+          <thead><tr><th scope="col">항목</th><th scope="col">근로자 부담</th><th scope="col">적용 기준</th></tr></thead>
+          <tbody>
+            {rates.map(([name, rate, basis]) => <tr><th scope="row">{name}</th><td>{rate}</td><td>{basis}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p><a href={withBase("/tools/salary/")}>2027·2026 연봉 실수령액 계산하기</a></p>
+    </section>
+    <section class="panel">
+      <h2>실수령액 계산에 적용한 범위</h2>
+      <p>2027년 계산은 1~6월 월급을 추정합니다. 월 식대 20만원 비과세와 본인 1인을 가정합니다. 국민연금 기준소득월액은 1,000원 미만을 버리고 상·하한을 적용합니다. 계산기에서 국민연금 보험료는 원 미만을, 나머지 보험료와 월 추정 소득세·지방소득세는 10원 미만을 버립니다.</p>
+      <p>건강보험료는 직전 고시의 보험료 범위 안에서만 추정합니다. 2027년 상·하한에 따라 금액이 달라질 수 있습니다. 실제 월 소득세는 간이세액표를 사용하며, 비교계산소의 월 추정 소득세는 현행 기준으로 산출한 연간 결정세액을 12로 나눈 값입니다.</p>
+    </section>
+    <section class="panel">
+      <h2>공식 자료</h2>
+      <ul>{sources.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+    </section>
+    <SeoContent introTitle="2026년과 2027년 공제액 비교" intro={["국민연금과 장기요양보험의 요율 차이를 비교하고, 급여명세서에 기재된 공제 기준을 확인하세요."]} related={[
+      { href: "/reports/employee-tax-insurance-rates-2026/", label: "2026 직장인 세금·4대보험 요율표" },
+      { href: "/tools/four-insurance-calculator/", label: "2027·2026 4대보험 계산기" },
+    ]} />
+  </main>
+</BaseLayout>
