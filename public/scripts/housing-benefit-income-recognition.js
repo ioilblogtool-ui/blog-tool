@@ -1,3 +1,5 @@
+import { defaultYear, restoreYear, standardRentFor, rentBenefit, repairRatio } from "./housing-benefit-income-recognition-core.js";
+
 (() => {
   const root = document.querySelector(".hbirc-page");
   const dataEl = document.getElementById("hbirc-data");
@@ -7,6 +9,7 @@
   const $ = (selector) => root.querySelector(selector);
   const $$ = (selector) => Array.from(root.querySelectorAll(selector));
   const initialState = {
+    year: defaultYear(),
     householdSize: 4,
     region: "metro",
     zone: "zone2",
@@ -22,6 +25,7 @@
     hasCar: false,
     carValue: 0,
     monthlyRent: 450000,
+    rentDeposit: 0,
     jeonseDeposit: 150000000,
     houseAge: 15,
     repairGrade: "auto",
@@ -39,6 +43,7 @@
     "debt",
     "carValue",
     "monthlyRent",
+    "rentDeposit",
     "jeonseDeposit",
     "houseAge",
   ];
@@ -49,12 +54,14 @@
     return Number.isFinite(parsed) ? Math.max(parsed, 0) : fallback;
   }
 
+  const won = value => `${Math.round(value).toLocaleString("ko-KR")}원`;
+
   function manwon(value) {
     return `${Math.round(value / 10000).toLocaleString("ko-KR")}만 원`;
   }
 
   function thresholdFor(size) {
-    return cfg.thresholds.find((item) => item.householdSize === Number(size)) || cfg.thresholds[3] || cfg.thresholds[0];
+    return cfg.thresholds[state.year][size - 1];
   }
 
   function calcWorkDeduction(s) {
@@ -118,42 +125,25 @@
   }
 
   function calculateRent(s, income) {
-    const sizeKey = Math.min(Math.max(Number(s.householdSize) || 1, 1), 6);
-    const standardRent = (cfg.standardRent[s.zone] || cfg.standardRent.zone2)[sizeKey];
-
-    let actualRent = s.monthlyRent;
-    if (s.housingType === "jeonse") {
-      actualRent = (s.jeonseDeposit * cfg.jeonseConversionRate) / 12;
-    }
-
-    const effectiveRent = Math.min(actualRent, standardRent);
-    const overStandard = actualRent > standardRent;
-
-    let selfBurden = 0;
-    if (income.incomeRecognized > income.livelihoodThreshold) {
-      selfBurden = (income.incomeRecognized - income.livelihoodThreshold) * cfg.selfBurdenRate;
-    }
-
-    const estimatedBenefit = Math.max(effectiveRent - selfBurden, 0);
-
+    const standardRent = standardRentFor(cfg.standardRent[s.year], s.zone, s.householdSize);
     return {
       zone: s.zone,
       standardRent,
-      actualRent,
-      effectiveRent,
-      selfBurden,
-      estimatedBenefit,
-      overStandard,
+      ...rentBenefit({
+        monthlyRent: s.housingType === "rent" ? s.monthlyRent : 0,
+        deposit: s.housingType === "rent" ? s.rentDeposit : s.jeonseDeposit,
+        standardRent,
+        income: income.incomeRecognized,
+        livelihood: income.livelihoodThreshold,
+        eligible: income.passed,
+      }),
     };
   }
 
   function calculateRepair(s, income) {
     const grade = s.repairGrade === "auto" ? suggestRepairGrade(s.houseAge) : s.repairGrade;
     const table = cfg.repairTable[grade];
-    const supportRatio =
-      income.incomeRecognized <= income.livelihoodThreshold
-        ? cfg.repairSupportRatio.livelihoodRecipient
-        : cfg.repairSupportRatio.housingOnly;
+    const supportRatio = repairRatio(income.incomeRecognized, income.threshold);
     const estimatedAmount = table.baseAmount * supportRatio;
 
     return {
@@ -202,6 +192,7 @@
       const el = $(`[data-hbirc="${key}"]`);
       if (el) state[key] = num(el.value, initialState[key] || 0);
     });
+    state.year = $('[data-hbirc="year"]').value;
     state.region = $('[data-hbirc="region"]')?.value || "metro";
     state.zone = $('[data-hbirc="zone"]')?.value || "zone2";
     state.repairGrade = $('[data-hbirc="repairGrade"]')?.value || "auto";
@@ -209,7 +200,7 @@
       const el = $(`[data-hbirc="${key}"]`);
       if (el) state[key] = Boolean(el.checked);
     });
-    state.householdSize = Math.min(Math.max(Number(state.householdSize) || 4, 1), 6);
+    state.householdSize = Math.min(Math.max(Math.trunc(state.householdSize) || 4, 1), cfg.thresholds[state.year].length);
   }
 
   function setControl(key, value) {
@@ -273,10 +264,10 @@
 
     if (rent) {
       $('[data-hbirc-result="zoneLabel"]') && ($('[data-hbirc-result="zoneLabel"]').textContent = cfg.labels.zones[rent.zone]);
-      $('[data-hbirc-result="standardRent"]') && ($('[data-hbirc-result="standardRent"]').textContent = manwon(rent.standardRent));
-      $('[data-hbirc-result="effectiveRent"]') && ($('[data-hbirc-result="effectiveRent"]').textContent = manwon(rent.effectiveRent));
+      $('[data-hbirc-result="standardRent"]') && ($('[data-hbirc-result="standardRent"]').textContent = won(rent.standardRent));
+      $('[data-hbirc-result="effectiveRent"]') && ($('[data-hbirc-result="effectiveRent"]').textContent = won(rent.effectiveRent));
       $('[data-hbirc-result="estimatedRentBenefit"]') &&
-        ($('[data-hbirc-result="estimatedRentBenefit"]').textContent = manwon(rent.estimatedBenefit));
+        ($('[data-hbirc-result="estimatedRentBenefit"]').textContent = won(rent.estimatedBenefit));
     }
 
     if (repair) {
@@ -290,9 +281,10 @@
   }
 
   function render(income, rent, repair, warnings) {
+    $$("[data-hbirc-year-panel]").forEach(panel => { panel.hidden = panel.dataset.hbircYearPanel !== state.year; });
     $('[data-hbirc-result="incomeRecognized"]').textContent = manwon(income.incomeRecognized);
-    $('[data-hbirc-result="threshold"]').textContent = manwon(income.housingThreshold);
-    $('[data-hbirc-result="thresholdMeta"]').textContent = `${state.householdSize}인 가구 기준`;
+    $('[data-hbirc-result="threshold"]').textContent = won(income.housingThreshold);
+    $('[data-hbirc-result="thresholdMeta"]').textContent = `${state.year}년 · ${state.householdSize}인 가구`;
     $('[data-hbirc-result="judgement"]').textContent = income.judgement;
     $('[data-hbirc-result="gap"]').textContent =
       income.gap >= 0 ? `${manwon(income.gap)} 낮음` : `${manwon(Math.abs(income.gap))} 초과`;
@@ -302,7 +294,7 @@
       secondSentence = "무상거주는 별도 임대료·수선비 계산이 없어 소득인정액 기준 통과 여부만 확인하세요.";
     } else if (rent) {
       secondSentence = income.passed
-        ? `${cfg.labels.zones[rent.zone]} 기준임대료(월 ${manwon(rent.standardRent)}) 안에서 실제 임차료가 ${
+        ? `${cfg.labels.zones[rent.zone]} 기준임대료(월 ${won(rent.standardRent)}) 안에서 실제 임차료가 ${
             rent.overStandard ? "일부" : "전액"
           } 반영될 수 있습니다.`
         : "입력값 기준으로는 주거급여 기준을 초과한 것으로 보입니다.";
@@ -327,6 +319,7 @@
 
   function updateUrl() {
     const params = new URLSearchParams();
+    params.set("year", state.year);
     params.set("hh", String(state.householdSize));
     params.set("rg", state.region);
     params.set("zn", state.zone);
@@ -337,7 +330,10 @@
     params.set("fa", String(Math.round(state.financialAsset)));
     if (state.debt) params.set("debt", String(Math.round(state.debt)));
     if (state.hasCar || state.carValue) params.set("car", "yes");
-    if (state.housingType === "rent") params.set("rent", String(Math.round(state.monthlyRent)));
+    if (state.housingType === "rent") {
+      params.set("rent", String(Math.round(state.monthlyRent)));
+      if (state.rentDeposit) params.set("rentDeposit", String(Math.round(state.rentDeposit)));
+    }
     if (state.housingType === "jeonse") params.set("jeonse", String(Math.round(state.jeonseDeposit)));
     if (state.housingType === "own") {
       params.set("age", String(Math.round(state.houseAge)));
@@ -348,6 +344,7 @@
 
   function restoreFromUrl() {
     const params = new URLSearchParams(location.search);
+    state.year = restoreYear(params, initialState.year);
     const map = {
       hh: "householdSize",
       rg: "region",
@@ -358,6 +355,7 @@
       fa: "financialAsset",
       debt: "debt",
       rent: "monthlyRent",
+      rentDeposit: "rentDeposit",
       jeonse: "jeonseDeposit",
       age: "houseAge",
       grade: "repairGrade",
@@ -365,7 +363,10 @@
     Object.entries(map).forEach(([param, key]) => {
       if (params.has(param)) state[key] = numberKeys.includes(key) ? num(params.get(param)) : params.get(param);
     });
-    if (params.has("ht")) state.housingType = params.get("ht");
+    if (Object.hasOwn(cfg.labels.housing, params.get("ht"))) state.housingType = params.get("ht");
+    if (!Object.hasOwn(cfg.labels.regions, state.region)) state.region = initialState.region;
+    if (!Object.hasOwn(cfg.labels.zones, state.zone)) state.zone = initialState.zone;
+    if (state.repairGrade !== "auto" && !Object.hasOwn(cfg.repairTable, state.repairGrade)) state.repairGrade = initialState.repairGrade;
     if (params.get("car") === "yes") state.hasCar = true;
     Object.entries(state).forEach(([key, value]) => setControl(key, value));
     setHousingType(state.housingType);
@@ -402,7 +403,7 @@
     button.addEventListener("click", () => {
       const preset = cfg.presets.find((item) => item.id === button.dataset.hbircPreset);
       if (!preset) return;
-      state = { ...initialState, ...preset.input };
+      state = { ...initialState, year: state.year, ...preset.input };
       Object.entries(state).forEach(([key, value]) => setControl(key, value));
       setHousingType(state.housingType);
       refresh();

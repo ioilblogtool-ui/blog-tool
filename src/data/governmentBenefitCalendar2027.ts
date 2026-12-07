@@ -70,7 +70,7 @@ export const BENEFITS: Benefit[] = [
     summary: '가구의 소득인정액과 임차·자가 여부에 따라 지원 내용을 확인할 수 있습니다.',
     schedules: [{ kind: 'rolling', label: '주거급여 신청', channel: '복지로 로그인 → 서비스 신청 → 복지급여 신청, 또는 주소지 읍·면·동 행정복지센터', application: bokjiroApplication }],
     sources: ['housing', 'criteria'],
-    related: [incomeTool, { label: '주거급여 계산 · 2026년 기준', href: '/tools/housing-benefit-income-recognition/' }],
+    related: [incomeTool, { label: '주거급여 계산 · 2026·2027년 기준', href: '/tools/housing-benefit-income-recognition/' }],
   },
   {
     id: 'pension', title: '기초연금', audiences: ['seniors'],

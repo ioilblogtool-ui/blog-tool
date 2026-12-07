@@ -181,7 +181,7 @@ export const WBE_FAQ = [
 ];
 export const WBE_RELATED_LINKS = [
   {href:"/tools/livelihood-benefit-income-recognition/",label:"생계급여 소득인정액 계산기 · 2026년 적용 기준"},
-  {href:"/tools/housing-benefit-income-recognition/",label:"주거급여 소득인정액 계산기 · 2026년 적용 기준"},
+  {href:"/tools/housing-benefit-income-recognition/",label:"주거급여 소득인정액 계산기 · 2026·2027년 기준"},
   {href:"/tools/education-benefit-eligibility-calculator-2026/",label:"교육급여 자격 계산기 · 2026년 적용 기준"},
   {href:"/tools/basic-livelihood-recipient-asset-standard/",label:"기초생활수급자 재산 기준 · 2026년 적용 기준"},
   {href:"/reports/2026-government-welfare-benefits/",label:"정부 복지지원금 안내 · 2026년 적용 기준"},

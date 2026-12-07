@@ -1,4 +1,5 @@
 ---
+import { defaultYear } from "../../../public/scripts/housing-benefit-income-recognition-core.js";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
@@ -25,8 +26,9 @@ const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
 const siteBase = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/, "");
 const pageUrl = `${siteBase}/tools/${HBIRC_META.slug}/`;
-const fourPerson = HBIRC_CONFIG.thresholds.find((item) => item.householdSize === 4)!;
-const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-KR")}만 원`;
+const years = ["2026", "2027"] as const;
+const selectedYear = defaultYear();
+const won = (value: number) => `${value.toLocaleString("ko-KR")}원`;
 ---
 
 <BaseLayout
@@ -62,14 +64,14 @@ const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-K
         eyebrow="주거급여 계산"
         title="주거급여 계산기"
         description="가구원 수와 월소득, 재산, 거주 형태를 입력하면 주거급여 선정기준 통과 여부와 예상 기준임대료·수선비용을 함께 확인합니다."
-        badges={["신규", "주거급여", "기준임대료", "2026"]}
+        badges={["신규", "주거급여", "기준임대료", "2026·2027"]}
       />
       <InfoNotice
         title="계산 전 확인"
         lines={[
           HBIRC_META.dataNote,
-          "입력값은 브라우저에서만 계산되며 서버로 전송하지 않습니다.",
-          "기준임대료는 고시값을 단순화한 추정이라 실제 신청 전 최신 고시값 확인이 필요합니다.",
+          "입력은 브라우저에서 계산합니다. 공유 링크에는 입력한 일부 금액이 포함됩니다.",
+          "기준임대료와 수선비용은 국토교통부 고시값입니다. 실제 수급 여부와 등급은 신청 후 조사에서 결정됩니다.",
         ]}
       />
     </Fragment>
@@ -79,20 +81,22 @@ const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-K
     </Fragment>
 
     <Fragment slot="aside">
-      <article class="panel hbirc-quick-panel">
+      {years.map(year => (
+      <article class="panel hbirc-quick-panel" data-hbirc-year-panel={year} hidden={year !== selectedYear}>
         <div class="panel-heading">
           <div>
-            <p class="panel-heading__eyebrow">2026 기준</p>
-            <h2 class="panel__title">4인 주거급여 기준 {man(fourPerson.housing)}</h2>
+            <p class="panel-heading__eyebrow">{year}년 기준</p>
+            <h2 class="panel__title">4인 주거급여 기준 {won(HBIRC_CONFIG.thresholds[year][3].housing)}</h2>
           </div>
           <p class="panel-heading__summary">주거급여는 기준 중위소득 48% 이하 구간을 봅니다. 가구원 수를 바꾸면 기준선도 함께 바뀝니다.</p>
         </div>
         <div class="hbirc-threshold-mini">
-          {HBIRC_CONFIG.thresholds.slice(0, 6).map((item) => (
-            <p><span>{item.householdSize}인</span><strong>{man(item.housing)}</strong></p>
+          {HBIRC_CONFIG.thresholds[year].slice(0, 6).map((item) => (
+            <p><span>{item.householdSize}인</span><strong>{won(item.housing)}</strong></p>
           ))}
         </div>
       </article>
+      ))}
 
       <article class="panel">
         <div class="panel-heading">
@@ -123,9 +127,15 @@ const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-K
           <h3 id="hbirc-basic-title">기본 정보</h3>
           <div class="form-grid">
             <label class="field">
+              <span>적용 연도</span>
+              <select data-hbirc="year">
+                {years.map(year => <option value={year} selected={year === selectedYear}>{year}년{year === "2027" ? " (1월 1일부터 적용)" : ""}</option>)}
+              </select>
+            </label>
+            <label class="field">
               <span>가구원 수</span>
               <select data-hbirc="householdSize">
-                {HBIRC_CONFIG.thresholds.map((item) => <option value={item.householdSize}>{item.householdSize}인</option>)}
+                {HBIRC_CONFIG.thresholds[selectedYear].map((item) => <option value={item.householdSize}>{item.householdSize}인</option>)}
               </select>
             </label>
             <label class="field">
@@ -154,8 +164,12 @@ const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-K
 
           <div class="hbirc-branch-panel" data-hbirc-branch="rent">
             <label class="field">
-              <span>실제 월 임차료</span>
+              <span>계약서상 월세 (원)</span>
               <input data-hbirc="monthlyRent" type="text" inputmode="numeric" class="input-number" value="450,000" />
+            </label>
+            <label class="field">
+              <span>월세 보증금 (원)</span>
+              <input data-hbirc="rentDeposit" type="text" inputmode="numeric" class="input-number" value="0" />
             </label>
           </div>
 
@@ -163,7 +177,7 @@ const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-K
             <label class="field">
               <span>전세보증금</span>
               <input data-hbirc="jeonseDeposit" type="text" inputmode="numeric" class="input-number" value="150,000,000" />
-              <small>전월세 전환율을 적용해 월세로 환산합니다.</small>
+              <small>주거급여 고시의 연 4%로 월 임차료를 환산합니다.</small>
             </label>
           </div>
 
@@ -251,7 +265,7 @@ const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-K
       </div>
       <div class="hbirc-kpi-grid">
         <article class="hbirc-kpi hbirc-kpi--main"><span>소득인정액 추정</span><strong data-hbirc-result="incomeRecognized">-</strong><small>자가 점검용 추정</small></article>
-        <article class="hbirc-kpi"><span>주거급여 선정기준</span><strong data-hbirc-result="threshold">-</strong><small data-hbirc-result="thresholdMeta">2026년 기준</small></article>
+        <article class="hbirc-kpi"><span>주거급여 선정기준</span><strong data-hbirc-result="threshold">-</strong><small data-hbirc-result="thresholdMeta">{selectedYear}년 기준</small></article>
         <article class="hbirc-kpi"><span>기준까지 차이</span><strong data-hbirc-result="gap">-</strong><small data-hbirc-result="judgement">확인 중</small></article>
       </div>
 
@@ -291,10 +305,11 @@ const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-K
       <div class="hbirc-breakdown" data-hbirc-breakdown></div>
     </section>
 
-    <section class="hbirc-section">
+    {years.map(year => (
+    <section class="hbirc-section" data-hbirc-year-panel={year} hidden={year !== selectedYear}>
       <div class="section-header">
         <p class="section-header__eyebrow">참고표</p>
-        <h2>2026년 급지별 기준임대료(가구원 수별)</h2>
+        <h2>{year}년 급지별 기준임대료(가구원 수별)</h2>
       </div>
       <div class="hbirc-table-wrap">
         <table class="hbirc-rent-table">
@@ -309,15 +324,17 @@ const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-K
               <tr>
                 <td>{size}인</td>
                 {Object.keys(HBIRC_ZONE_LABELS).map((zone) => (
-                  <td>{man(HBIRC_CONFIG.standardRent[zone][size])}</td>
+                  <td>{won(HBIRC_CONFIG.standardRent[year][zone][size])}</td>
                 ))}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p class="hbirc-table-note">2026년 국토교통부 주거급여 기준임대료 고시 단순화. 실제 신청 전 LH 주거급여 콜센터(1600-0777) 또는 복지로 최신 고시값을 확인하세요.</p>
+      <p class="hbirc-table-note">7인은 6인 기준과 같습니다. 8인부터는 가구원이 2명 늘어날 때마다 6인 기준의 10%를 가산합니다.</p>
     </section>
+    ))}
+    <p>공식 근거 · <a href="https://www.molit.go.kr/USR/I0204/m_45/dtl.jsp?idx=18653">2026년 고시</a> · <a href="https://www.molit.go.kr/USR/I0204/m_45/dtl.jsp?idx=18946">2027년 고시</a> · <a href="https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000282666">임차급여 지급기준</a></p>
 
     <section class="hbirc-section">
       <div class="section-header">
