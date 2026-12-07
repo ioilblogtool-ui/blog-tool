@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import "../styles/app.scss";
 import SiteFooter from "../components/SiteFooter.astro";
+import { isNoindexPath } from "../data/noindexPaths";
 
 interface Props {
   title: string;
@@ -13,6 +14,8 @@ interface Props {
   loadAds?: boolean;
   canonicalUrl?: string;
   ogType?: "website" | "article";
+  /** true 면 noindex,follow. 보통은 src/data/noindexPaths.ts 목록으로 관리한다. */
+  noindex?: boolean;
 }
 
 const {
@@ -24,7 +27,10 @@ const {
   loadAds = true,
   canonicalUrl: customCanonicalUrl,
   ogType = "website",
+  noindex = false,
 } = Astro.props;
+
+const robotsContent = noindex || isNoindexPath(Astro.url.pathname) ? "noindex,follow" : "index,follow";
 
 const siteName = "비교계산소";
 const rawSiteUrl = import.meta.env.SITE ?? "https://bigyocalc.com";
@@ -59,7 +65,7 @@ const ogImageUrl = resolveOgImage(ogImage);
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content="index,follow" />
+    <meta name="robots" content={robotsContent} />
     <meta name="naver-site-verification" content="a177d0cd0c6167245dd21c3cb73a59c838f6d978" />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
