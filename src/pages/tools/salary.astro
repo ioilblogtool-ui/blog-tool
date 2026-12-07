@@ -7,29 +7,26 @@ import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
-import { estimateSalaryNet } from "../../../public/scripts/payroll-estimate-2026-core.js";
+import { estimateSalaryForYear } from "../../../public/scripts/salary-year-core.js";
+import { SOCIAL_INSURANCE_RULES } from "../../data/socialInsuranceRules";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
 
-// 빌드 시 예시표 — 브라우저 계산기와 같은 모듈(payroll-estimate-2026-core.js)을 쓴다
+const won = (v: number) => Math.round(v).toLocaleString("ko-KR") + "원";
+const man = (v: number) => Math.round(v / 10_000).toLocaleString("ko-KR") + "만원";
+const salaryRows = [30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 120, 150].map((m) => m * 1_000_000);
+const years = ["2026", "2027"] as const;
+const defaultYear = new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "Asia/Seoul" }).format() === "2026" ? "2026" : "2027";
+const tables = years.map((year) => ({
+  year,
+  rows: salaryRows.map((annual) => ({ annual, ...estimateSalaryForYear(annual, year, SOCIAL_INSURANCE_RULES)! })),
+}));
+const TITLE = "연봉 실수령액 계산기 2027·2026 | 세후 월급과 인상 비교";
+const DESCRIPTION = "2027년과 2026년을 선택해 월 실수령액과 연봉별 예시표를 확인하세요. 4대보험·소득세를 반영한 연봉 인상 시나리오 3개를 비교할 수 있습니다.";
 
-const won = (v: number) => `${Math.round(v).toLocaleString("ko-KR")}원`;
-const man = (v: number) => `${Math.round(v / 10_000).toLocaleString("ko-KR")}만원`;
-const SALARY_ROWS = [30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 120, 150].map((m) => m * 1_000_000);
-const netTable = SALARY_ROWS.map((annual) => ({ annual, ...estimateSalaryNet(annual) }));
-const row = (annual: number) => netTable.find((r) => r.annual === annual)!;
-const n3 = row(30_000_000);
-const n5 = row(50_000_000);
-const n8 = row(80_000_000);
-const n10 = row(100_000_000);
-const raised = estimateSalaryNet(53_000_000);
-const raiseNetDiff = raised.monthlyNet - n5.monthlyNet;
-const raiseGrossDiff = raised.monthlyGross - n5.monthlyGross;
-const TITLE = "연봉 실수령액 계산기 2026 | 인상 후 월급 세후 바로 계산";
-const DESCRIPTION = "연봉과 인상액 입력하면 2026년 4대보험·소득세를 뺀 월 실수령액 바로 계산. 연봉 3천만~1.5억 실수령표와 인상 시나리오 3개 비교 포함.";
 ---
 
 <BaseLayout
@@ -55,8 +52,8 @@ const DESCRIPTION = "연봉과 인상액 입력하면 2026년 4대보험·소득
     <Fragment slot="hero">
       <CalculatorHero
         eyebrow="급여 비교"
-        title="연봉 실수령액 계산기 2026"
-        description="연봉을 넣으면 2026년 4대보험과 소득세를 뺀 월 실수령액을 계산하고, 인상 시나리오 3개의 월급 변화를 나란히 비교합니다."
+        title="연봉 실수령액 계산기 2027·2026"
+        description={DESCRIPTION}
       />
     </Fragment>
 
@@ -155,94 +152,107 @@ const DESCRIPTION = "연봉과 인상액 입력하면 2026년 4대보험·소득
         </div>
         <p class="panel-heading__summary">모바일에서는 현재 보상 기준과 케이스별 월 실수령 변화만 먼저 보여준 뒤, 상세 비교 표는 아래에서 이어서 확인하게 했습니다.</p>
       </div>
+      <label class="field">
+        <span>급여 적용 연도</span>
+        <select id="salaryYear">
+          {years.map((year) => <option value={year} selected={year === defaultYear}>{year}년</option>)}
+        </select>
+      </label>
+      <p data-salary-year="2026" hidden={defaultYear !== "2026"}>2026년 결과는 기존 방식으로 계산합니다. 국민연금 상·하한은 7월 이후 기준입니다.</p>
+      <p data-salary-year="2027" hidden={defaultYear !== "2027"}>2027년 1~6월 월급 추정입니다. 고용보험은 현행 근로자 부담 0.9%를 가정합니다. 국민연금 7월 이후 상·하한은 확인 후 반영합니다.</p>
+      <p id="salaryUnavailable" role="status" hidden>현재 연봉 또는 인상 시나리오가 2027년 건강보험료 상·하한을 확인할 수 없는 범위에 있어 비교할 수 없습니다. 입력 금액을 확인해 주세요.</p>
       <div class="result-priority-panel__actions">
         <a class="button button--secondary" href="#salary-inputs">조건 다시 입력</a>
         <a class="button button--ghost" href="#salary-details">상세 비교로 이동</a>
       </div>
     </article>
 
-    <section class="content-section content-section--tight">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">현재 기준</p>
-        <h2>먼저 보는 현재 보상 요약</h2>
-        <p>현재 연봉 기준을 먼저 확인한 뒤, 아래 카드에서 케이스별 변화 폭을 읽으면 됩니다.</p>
-      </div>
-      <SummaryCards
-        columns={4}
-        items={[
-          { label: "현재 연봉", id: "currentAnnualSalary" },
-          { label: "현재 총보상", id: "currentTotalComp" },
-          { label: "현재 월 세전", id: "currentGrossMonthly" },
-          { label: "현재 월 실수령", id: "currentNetDisplay" }
-        ]}
-      />
-    </section>
-
-    <article class="panel">
-      <div class="panel-heading">
-        <div>
-          <p class="panel-heading__eyebrow">핵심 비교</p>
-          <h2 class="panel__title">케이스별 체감 차이</h2>
+    <div id="salaryCalculatedResults">
+      <section class="content-section content-section--tight">
+        <div class="section-header section-header--compact">
+          <p class="section-header__eyebrow">현재 기준</p>
+          <h2>먼저 보는 현재 보상 요약</h2>
+          <p>현재 연봉 기준을 먼저 확인한 뒤, 아래 카드에서 케이스별 변화 폭을 읽으면 됩니다.</p>
         </div>
-        <p class="panel-heading__summary">월 실수령 증가와 인상 후 연봉만 먼저 읽어도 어느 시나리오가 유리한지 빠르게 판단할 수 있습니다.</p>
-      </div>
-      <div class="salary-compare-chart-wrap">
-        <canvas id="salary-compare-chart"></canvas>
-      </div>
-      <div class="result-summary-grid">
-        <article class="result-summary-card result-summary-card--highlight">
-          <p>케이스 1 · 인상 후 월 실수령</p>
-          <strong id="raiseCase1Net">-</strong>
-          <span id="raiseCase1Annual">-</span>
-          <span class="result-card-sub" id="raiseCase1Sub">-</span>
-        </article>
-        <article class="result-summary-card result-summary-card--highlight">
-          <p>케이스 2 · 인상 후 월 실수령</p>
-          <strong id="raiseCase2Net">-</strong>
-          <span id="raiseCase2Annual">-</span>
-          <span class="result-card-sub" id="raiseCase2Sub">-</span>
-        </article>
-        <article class="result-summary-card result-summary-card--highlight">
-          <p>케이스 3 · 인상 후 월 실수령</p>
-          <strong id="raiseCase3Net">-</strong>
-          <span id="raiseCase3Annual">-</span>
-          <span class="result-card-sub" id="raiseCase3Sub">-</span>
-        </article>
-        <article class="result-summary-card">
-          <p>가장 큰 인상폭</p>
-          <strong id="raiseBestLabel">-</strong>
-          <span id="raiseBestNet">-</span>
-        </article>
-      </div>
-    </article>
+        <SummaryCards
+          columns={4}
+          items={[
+            { label: "현재 연봉", id: "currentAnnualSalary" },
+            { label: "현재 총보상", id: "currentTotalComp" },
+            { label: "현재 월 세전", id: "currentGrossMonthly" },
+            { label: "현재 월 실수령", id: "currentNetDisplay" }
+          ]}
+        />
+      </section>
 
-    <details class="detail-box detail-box--soft detail-box--inline" id="salary-details">
-      <summary>상세 비교 표 보기</summary>
-      <div class="detail-box__content detail-box__content--tight">
-        <article class="panel panel--flat">
-          <div class="table-wrap">
-            <table class="result-table">
-              <thead>
-                <tr>
-                  <th>항목</th>
-                  <th>현재</th>
-                  <th>케이스 1</th>
-                  <th>케이스 2</th>
-                  <th>케이스 3</th>
-                </tr>
-              </thead>
-              <tbody id="resultTable"></tbody>
-            </table>
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-heading__eyebrow">핵심 비교</p>
+            <h2 class="panel__title">케이스별 체감 차이</h2>
           </div>
-        </article>
-      </div>
-    </details>
+          <p class="panel-heading__summary">월 실수령 증가와 인상 후 연봉만 먼저 읽어도 어느 시나리오가 유리한지 빠르게 판단할 수 있습니다.</p>
+        </div>
+        <div class="salary-compare-chart-wrap">
+          <canvas id="salary-compare-chart"></canvas>
+        </div>
+        <div class="result-summary-grid">
+          <article class="result-summary-card result-summary-card--highlight">
+            <p>케이스 1 · 인상 후 월 실수령</p>
+            <strong id="raiseCase1Net">-</strong>
+            <span id="raiseCase1Annual">-</span>
+            <span class="result-card-sub" id="raiseCase1Sub">-</span>
+          </article>
+          <article class="result-summary-card result-summary-card--highlight">
+            <p>케이스 2 · 인상 후 월 실수령</p>
+            <strong id="raiseCase2Net">-</strong>
+            <span id="raiseCase2Annual">-</span>
+            <span class="result-card-sub" id="raiseCase2Sub">-</span>
+          </article>
+          <article class="result-summary-card result-summary-card--highlight">
+            <p>케이스 3 · 인상 후 월 실수령</p>
+            <strong id="raiseCase3Net">-</strong>
+            <span id="raiseCase3Annual">-</span>
+            <span class="result-card-sub" id="raiseCase3Sub">-</span>
+          </article>
+          <article class="result-summary-card">
+            <p>가장 큰 인상폭</p>
+            <strong id="raiseBestLabel">-</strong>
+            <span id="raiseBestNet">-</span>
+          </article>
+        </div>
+      </article>
 
-    <section class="content-section">
+      <details class="detail-box detail-box--soft detail-box--inline" id="salary-details">
+        <summary>상세 비교 표 보기</summary>
+        <div class="detail-box__content detail-box__content--tight">
+          <article class="panel panel--flat">
+            <div class="table-wrap">
+              <table class="result-table">
+                <thead>
+                  <tr>
+                    <th>항목</th>
+                    <th>현재</th>
+                    <th>케이스 1</th>
+                    <th>케이스 2</th>
+                    <th>케이스 3</th>
+                  </tr>
+                </thead>
+                <tbody id="resultTable"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </details>
+
+    </div>
+
+    {tables.map(({ year, rows }) => (
+    <section class="content-section" data-salary-year={year} hidden={year !== defaultYear}>
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">예시표 · 추정</p>
-        <h2>2026 연봉별 월 실수령액 표</h2>
-        <p>1인 가구, 월 식대 20만원 비과세 기준입니다. 4대보험은 2026년 근로자 부담 요율, 소득세는 연말정산 결정세액을 12로 나눈 추정치입니다.</p>
+        <h2>{year}년 연봉별 월 실수령액 표</h2>
+        <p>1인 가구, 월 식대 20만원 비과세 기준입니다. {year === "2027" ? "국민연금은 1~6월 상·하한, 고용보험은 현행 0.9%를 적용합니다." : "국민연금은 기존 7월 이후 상·하한을 적용합니다."} 소득세는 연말정산 결정세액을 12로 나눈 추정치입니다.</p>
       </div>
       <div class="table-wrap">
         <table class="result-table">
@@ -257,7 +267,7 @@ const DESCRIPTION = "연봉과 인상액 입력하면 2026년 4대보험·소득
             </tr>
           </thead>
           <tbody>
-            {netTable.map((r) => (
+            {rows.map((r) => (
               <tr>
                 <td>{man(r.annual)}</td>
                 <td>{won(r.monthlyGross)}</td>
@@ -272,10 +282,12 @@ const DESCRIPTION = "연봉과 인상액 입력하면 2026년 4대보험·소득
       </div>
     </section>
 
+    ))}
+
     <InfoNotice
       title="안내"
       lines={[
-        "실수령액은 2026년 4대보험 요율(국민연금 4.75%, 건강보험 3.595%, 장기요양 건강보험료의 13.14%, 고용보험 0.9%)과 연말정산 방식 소득세를 적용한 추정치입니다.",
+        "선택한 연도의 보험료와 연말정산 방식의 소득세를 적용한 추정치입니다. 2027년 건강보험료는 직전 고시 범위에서 추정합니다.",
         "매월 실제 원천징수액은 국세청 간이세액표와 부양가족 수, 비과세 수당에 따라 달라지며 차이는 연말정산에서 정산됩니다.",
         "보너스와 연차수당 포함 여부에 따라 총보상 결과가 달라집니다."
       ]}
@@ -283,12 +295,10 @@ const DESCRIPTION = "연봉과 인상액 입력하면 2026년 4대보험·소득
 
     <Fragment slot="seo">
       <SeoContent
-        introTitle="2026년 연봉 실수령액은 이렇게 계산됩니다"
+        introTitle="2027년과 2026년 연봉 실수령액 계산 기준"
         intro={[
-          `연봉 실수령액은 세전 월급에서 4대보험료와 근로소득세·지방소득세를 뺀 금액입니다. 2026년 근로자 부담 요율은 국민연금 4.75%(2025년 4.5%에서 인상, 기준소득월액 상한 659만원), 건강보험 3.595%, 장기요양보험 건강보험료의 13.14%, 고용보험 0.9%입니다. 이 표준 요율로 계산하면 연봉 5,000만원의 월 세전 ${won(n5.monthlyGross)}에서 4대보험 ${won(n5.insuranceTotal)}, 소득세와 지방세 ${won(n5.incomeTax + n5.localTax)}가 빠져 월 실수령액은 약 ${won(n5.monthlyNet)}(실수령률 ${n5.netRate.toFixed(1)}%)입니다.`,
+          "연봉 실수령액은 세전 월급에서 근로자 부담 보험료, 소득세, 지방소득세를 뺀 금액입니다. 연도에 따라 국민연금과 장기요양보험료가 달라집니다.",
           `소득세는 연봉 전체에 단일 세율을 곱하지 않습니다. 총급여에서 근로소득공제(4,500만원 초과~1억원 구간은 1,200만원+초과분 5%)를 빼고, 본인 인적공제 150만원과 국민연금·건강보험·고용보험료 공제를 차감한 과세표준에 6~45% 누진세율을 적용한 뒤 근로소득세액공제를 뺍니다. 이 계산기는 이렇게 구한 연간 결정세액을 12로 나눠 월 소득세로 보고, 지방소득세는 그 10%로 더합니다.`,
-          `연봉이 오를수록 실수령률은 내려갑니다. 위 표 기준으로 연봉 3,000만원은 월 ${won(n3.monthlyNet)}(${n3.netRate.toFixed(1)}%), 8,000만원은 ${won(n8.monthlyNet)}(${n8.netRate.toFixed(1)}%), 1억원은 ${won(n10.monthlyNet)}(${n10.netRate.toFixed(1)}%)를 받습니다. 누진세율 구간이 올라가는 데다 근로소득세액공제 한도가 총급여에 따라 줄어들기 때문입니다. 반대로 국민연금은 월 659만원 상한이 있어 고연봉 구간에서는 더 늘지 않습니다.`,
-          `연봉 인상도 세전 금액만큼 월급이 늘지 않습니다. 연봉 5,000만원에서 300만원(6%) 오르면 세전 월급은 ${won(raiseGrossDiff)} 늘지만 월 실수령은 ${won(raiseNetDiff)} 늘어, 인상분의 약 ${Math.round((raiseNetDiff / raiseGrossDiff) * 100)}%만 손에 남습니다. 협상이나 이직 제안을 비교할 때는 세전 인상률보다 월 실수령 증가액을 기준으로 판단하는 것이 정확합니다.`,
           "계산기에서는 현재 연봉과 보너스·연차수당을 넣어 현재 실수령을 확인하고, 인상 시나리오 3개를 금액 또는 인상률 슬라이더로 넣어 케이스별 인상 후 월 실수령과 연봉을 나란히 비교할 수 있습니다. 보너스 포함 여부를 바꾸면 기본급 중심 비교와 총보상 중심 비교를 나눠 볼 수 있고, 입력값은 URL에 저장돼 링크로 공유할 수 있습니다.",
           "매달 실제로 떼는 소득세는 국세청 근로소득 간이세액표와 부양가족 수, 원천징수 비율(80·100·120%) 선택에 따라 정해져 이 추정치와 몇 만원 차이 날 수 있으며, 차액은 다음 해 연말정산에서 환급 또는 추가 납부로 정리됩니다. 부양가족이 있거나 비과세 수당(자가운전보조금, 육아수당 등)이 많다면 실제 실수령은 표보다 조금 더 많아집니다.",
         ]}
@@ -298,20 +308,22 @@ const DESCRIPTION = "연봉과 인상액 입력하면 2026년 4대보험·소득
           "보너스 포함 여부를 바꿔 기본급 기준과 총보상 기준 비교를 나눠 볼 수 있습니다.",
         ]}
         criteria={[
-          "4대보험: 2026년 근로자 부담 요율 — 국민연금 4.75%(기준소득월액 41만~659만원), 건강보험 3.595%, 장기요양 건강보험료의 13.14%, 고용보험 0.9%.",
+          "2027년 1~6월 국민연금은 기준소득월액 41만~659만원에 5%를 적용합니다. 건강보험은 3.595%, 장기요양은 건강보험료의 약 13.90%, 고용보험은 현행 0.9%를 사용합니다.",
           "소득세: 근로소득공제 → 본인 인적공제 150만원 → 연금·건강·고용보험료 공제 → 기본세율 6~45% → 근로소득세액공제(총급여별 한도) 순으로 계산한 연간 결정세액 ÷ 12. 지방소득세 10% 별도.",
           "비과세: 월 식대 20만원만 반영. 부양가족·자녀·기타 비과세 수당과 신용카드 등 추가 공제는 반영하지 않습니다.",
           "결과는 추정치이며 회사별 급여 체계와 실제 원천징수 방식에 따라 차이가 날 수 있습니다.",
         ]}
         faq={[
-          { question: "연봉 5천만원이면 월 실수령액은 얼마인가요?", answer: `2026년 4대보험 요율과 1인 가구, 식대 20만원 비과세를 가정하면 월 세전 ${won(n5.monthlyGross)}에서 4대보험 ${won(n5.insuranceTotal)}과 소득세·지방세 ${won(n5.incomeTax + n5.localTax)}를 빼 약 ${won(n5.monthlyNet)}입니다. 부양가족이나 비과세 수당이 있으면 조금 더 많아집니다.` },
-          { question: "2026년에 실수령액이 줄어든 이유는 무엇인가요?", answer: "2025년 국민연금 개혁으로 보험료율이 2026년부터 매년 0.5%p씩 오르며, 근로자 부담분이 4.5%에서 4.75%로 높아졌습니다. 건강보험료율도 7.09%에서 7.19%로 올라 근로자 부담이 3.545%에서 3.595%가 됐습니다. 같은 연봉이라도 2025년보다 월 실수령이 수천 원~1만원 안팎 줄어듭니다." },
-          { question: "연봉 인상분이 그대로 월급에 반영되지 않는 이유는요?", answer: `인상분에도 4대보험료와 소득세가 붙고, 연봉이 오르면 과세표준이 높은 세율 구간으로 이동할 수 있기 때문입니다. 예를 들어 연봉 5,000만원에서 300만원 인상 시 세전 월급은 ${won(raiseGrossDiff)} 늘지만 실수령은 ${won(raiseNetDiff)} 늘어납니다.` },
+          { question: "연봉 5천만원이면 월 실수령액은 얼마인가요?", answer: tables.map(({ year, rows }) => year + "년은 약 " + won(rows.find((row) => row.annual === 50_000_000)!.monthlyNet)).join(", ") + "입니다. 1인 가구와 월 식대 20만원 비과세 기준이며, 2027년은 1~6월 추정입니다." },
+          { question: "2027년과 2026년 실수령액이 왜 다른가요?", answer: "근로자 국민연금 부담률은 4.75%에서 5%로, 장기요양보험의 건강보험료 대비 비율은 13.14%에서 약 13.90%로 바뀝니다. 건강보험 근로자 요율은 3.595%입니다." },
+          { question: "연봉 인상분이 그대로 월급에 반영되지 않는 이유는요?", answer: "인상분에도 보험료와 소득세가 붙고, 과세표준이 높은 세율 구간으로 이동할 수 있기 때문입니다." },
           { question: "계산 결과와 실제 급여명세서가 다른 이유는요?", answer: "회사는 국세청 간이세액표로 매달 소득세를 원천징수하는데, 이 표는 부양가족 수와 원천징수 비율 선택에 따라 달라지고 연말정산 결과와도 다릅니다. 또 회사마다 비과세 수당 구성, 보험료 정산 시점이 달라 매월 몇 만원 차이가 날 수 있습니다." },
           { question: "보너스를 포함해서 보는 게 좋나요?", answer: "오퍼나 연봉 협상을 비교할 때는 기본연봉만 보면 놓치는 부분이 있어 보너스와 연차수당을 포함한 총보상도 함께 보는 편이 좋습니다. 다만 성과급은 매년 달라질 수 있어 고정 연봉과 분리해서 판단하는 것이 안전합니다." },
           { question: "인상 시나리오는 몇 개까지 비교할 수 있나요?", answer: "세 가지 인상 시나리오를 동시에 비교합니다. 기본값은 200만원(4%), 300만원(6%), 500만원(10%)이며, 금액을 직접 입력하거나 인상률 슬라이더로 조정할 수 있습니다." },
         ]}
         related={[
+          { href: "/reports/employee-tax-insurance-rates-2027/", label: "2027 직장인 세금·4대보험 요율표" },
+          { href: "/tools/four-insurance-calculator/", label: "4대보험 계산기" },
           { href: "/tools/negotiation/", label: "이직 계산기" },
           { href: "/tools/bonus-simulator/", label: "대기업 성과급 시뮬레이터" },
           { href: "/tools/health-insurance-premium-calculator/", label: "건강보험료 계산기" },
@@ -322,6 +334,7 @@ const DESCRIPTION = "연봉과 인상액 입력하면 2026년 4대보험·소득
   </SimpleToolShell>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script type="module" src={withBase("/scripts/salary.js")}></script>
+  <script id="salaryYearConfig" type="application/json" set:html={JSON.stringify({ rules: SOCIAL_INSURANCE_RULES })} />
+  <script type="module" src={withBase("/scripts/salary.js?v=20261207-2")}></script>
 </BaseLayout>
 

@@ -5,8 +5,8 @@
  * salary.astro 에서 CDN <script> 먼저 삽입 후 이 파일을 type="module" 로드.
  */
 import { CHART_COLORS, formatKRW, buildDefaultOptions, makeLabelPlugin } from "./chart-config.js";
-import { readParam, readBool, writeParams } from "./url-state.js";
-import { estimateSalaryNet } from "./payroll-estimate-2026-core.js?v=20261207";
+import { readParam, writeParams } from "./url-state.js";
+import { estimateSalaryForYear, salaryYearFromUrl } from "./salary-year-core.js?v=20261207";
 
 const $ = (id) => document.getElementById(id);
 const setText = (id, val) => { const el = $(id); if (el) el.textContent = val; };
@@ -26,8 +26,12 @@ function formatKoreanAmount(value) {
 }
 
 // ── 세후 추정 ─────────────────────────────────────────────────────────────────
-// 2026 4대보험 요율 + 연말정산 방식 소득세 추정 (payroll-estimate-2026-core.js)
-const estimateNetFromAnnual = estimateSalaryNet;
+const salaryConfig = JSON.parse(document.getElementById("salaryYearConfig").textContent);
+const salaryYearSelect = document.getElementById("salaryYear");
+const initialParams = new URLSearchParams(window.location.search);
+const defaultYear = new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "Asia/Seoul" }).format() === "2026" ? "2026" : "2027";
+salaryYearSelect.value = salaryYearFromUrl(initialParams, defaultYear);
+
 
 // ── 차트 ─────────────────────────────────────────────────────────────────────
 let salaryCompareChart = null;
@@ -150,7 +154,30 @@ function renderSalary() {
   const bonus          = Number($("bonus")?.value               || 0);
   const annualLeavePay = Number($("annualLeavePay")?.value      || 0);
   const includeBonus   = $("includeBonusToggle")?.checked ?? true;
-  const currentInfo    = estimateNetFromAnnual(currentAnnual);
+  const year = salaryYearSelect.value;
+  const estimate = (annual) => estimateSalaryForYear(annual, year, salaryConfig.rules);
+  const currentInfo = estimate(currentAnnual);
+  const raises = [1, 2, 3].map((n) => Number($("raise" + n)?.value || 0));
+  const raisedResults = raises.map((raise) => estimate(currentAnnual + raise));
+  const showResults = currentInfo !== null && raisedResults.every(Boolean);
+  $("salaryCalculatedResults").hidden = !showResults;
+  $("salaryUnavailable").hidden = showResults;
+  document.querySelectorAll("[data-salary-year]").forEach((section) => {
+    section.hidden = section.dataset.salaryYear !== year;
+  });
+  writeParams({
+    year,
+    sal: currentAnnual,
+    bon: bonus,
+    lv: annualLeavePay,
+    ib: includeBonus ? "1" : "0",
+    r1: raises[0],
+    r2: raises[1],
+    r3: raises[2],
+  });
+  syncSalarySlider();
+  [1, 2, 3].forEach(syncRaisePctSlider);
+  if (!showResults) return;
   const currentTotalComp = currentAnnual + (includeBonus ? bonus : 0) + annualLeavePay;
 
   // 현재 요약 카드
@@ -160,10 +187,9 @@ function renderSalary() {
   setText("currentNetDisplay",    formatWon(currentInfo.monthlyNet));
 
   // 시나리오
-  const raises    = [1, 2, 3].map((n) => Number($(`raise${n}`)?.value || 0));
-  const scenarios = raises.map((raiseAmount) => {
+  const scenarios = raises.map((raiseAmount, index) => {
     const raisedAnnual = currentAnnual + raiseAmount;
-    const raisedInfo   = estimateNetFromAnnual(raisedAnnual);
+    const raisedInfo = raisedResults[index];
     return {
       raiseAmount,
       raisedAnnual,
@@ -228,20 +254,7 @@ function renderSalary() {
     scenarios[2].expectedNet,
   ]);
 
-  // 슬라이더 반영
-  syncSalarySlider();
-  [1, 2, 3].forEach(syncRaisePctSlider);
 
-  // URL 상태 저장
-  writeParams({
-    sal: currentAnnual,
-    bon: bonus,
-    lv:  annualLeavePay,
-    ib:  includeBonus ? "1" : "0",
-    r1:  raises[0],
-    r2:  raises[1],
-    r3:  raises[2],
-  });
 }
 
 // ── 이벤트 바인딩 ─────────────────────────────────────────────────────────────
@@ -268,6 +281,7 @@ _annualSlider?.addEventListener("input", () => {
   $(id)?.addEventListener("input", () => { updateHints(); renderSalary(); });
 });
 $("includeBonusToggle")?.addEventListener("change", renderSalary);
+salaryYearSelect.addEventListener("change", renderSalary);
 
 // 케이스별 인상액 + % 슬라이더
 [1, 2, 3].forEach((n) => {
@@ -297,6 +311,7 @@ $("resetSalaryBtn")?.addEventListener("click", () => {
     if (input.type === "checkbox") input.checked = input.defaultChecked;
     else if (input.type !== "range") input.value = input.defaultValue;
   });
+  salaryYearSelect.value = defaultYear;
   updateHints();
   renderSalary();
   flashButton($("resetSalaryBtn"), "초기화됨");

@@ -193,6 +193,7 @@ export const EMPLOYEE_TAX_INSURANCE_FAQ: PayrollFaq[] = [
 ];
 
 export const EMPLOYEE_TAX_INSURANCE_RELATED = [
+  { href: "/reports/employee-tax-insurance-rates-2027/", label: "2027 직장인 세금·4대보험 요율표" },
   { href: "/tools/four-insurance-calculator/", label: "4대보험 계산기 2026" },
   { href: "/tools/salary/", label: "연봉 실수령액 계산기" },
   { href: "/tools/year-end-tax-refund-calculator/", label: "연말정산 환급 계산기" },
