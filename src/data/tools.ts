@@ -371,7 +371,7 @@ export const tools: ToolMeta[] = [
   {
     slug: "bonus-after-tax-calculator",
     title: "성과급 세후 실수령액 계산기",
-    description: "성과급 총액과 연봉을 입력해 소득세, 지방소득세, 4대보험을 뺀 통장 입금액을 간이 추정하는 계산기",
+    description: "성과급과 연봉을 넣으면 연말정산 기준으로 늘어나는 소득세·4대보험을 빼고 세후 실수령액을 계산합니다.",
     order: 1.5,
     eyebrow: "Bonus Tax Tool",
     category: "simulator",
@@ -1012,14 +1012,14 @@ export const tools: ToolMeta[] = [
   {
     slug: "parental-leave-pay",
     title: "육아휴직 급여 계산기",
-    description: "월 통상임금 기준으로 일반 육아휴직 사용 시 월별 급여와 총액을 계산하는 페이지",
+    description: "월 통상임금과 사용 개월 수로 2026년 육아휴직 급여 월별 수령액과 총액을 계산합니다. 상한·하한 70만 원 반영.",
     order: 13,
     eyebrow: "Parental Leave Pay Tool",
     category: "support",
     iframeReady: true,
     previewStats: [
       { label: "첫 3개월", value: "월 250만", context: "상한 기준" },
-      { label: "4개월~", value: "월 150만" }
+      { label: "4~6개월", value: "월 200만" }
     ]
   },
   {

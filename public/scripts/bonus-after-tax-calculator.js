@@ -1,3 +1,5 @@
+import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261207";
+
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 
@@ -106,7 +108,37 @@ function getIncomeTaxRate(input) {
   return input.incomeTaxMode === "conservative" ? bracket.conservativeRate : bracket.baseWithholdingRate;
 }
 
+// 연말정산 기준(기본값): 연봉만 받을 때 대비 연간 결정세액·보험료가 늘어나는 만큼을 성과급 몫으로 계산
+function calculateMarginal(input, grossAmount) {
+  const total = input.bonusGrossAmount;
+  const share = total > 0 ? grossAmount / total : 0;
+  const r = estimateBonusNet({ annualSalary: input.annualSalary, bonus: total, nonTaxable: input.nonTaxableAmount });
+  const ins = input.includeSocialInsurance;
+  const incomeTax = r.incomeTax * share;
+  const localIncomeTax = input.includeLocalIncomeTax ? r.localTax * share : 0;
+  const nationalPension = ins && input.includeNationalPension && !input.assumePensionCapReached ? r.pension * share : 0;
+  const healthInsurance = ins && input.includeHealthInsurance ? r.health * share : 0;
+  const longTermCareInsurance = ins && input.includeHealthInsurance && input.includeLongTermCare ? r.longTermCare * share : 0;
+  const employmentInsurance = ins && input.includeEmploymentInsurance ? r.employment * share : 0;
+  const totalDeduction = incomeTax + localIncomeTax + nationalPension + healthInsurance + longTermCareInsurance + employmentInsurance;
+  const netAmount = Math.max(grossAmount - totalDeduction, 0);
+  return {
+    taxableBonus: r.taxableBonus * share,
+    incomeTaxRate: r.effectiveTaxRate,
+    incomeTax,
+    localIncomeTax,
+    nationalPension,
+    healthInsurance,
+    longTermCareInsurance,
+    employmentInsurance,
+    totalDeduction,
+    netAmount,
+    netRate: grossAmount > 0 ? netAmount / grossAmount * 100 : 0,
+  };
+}
+
 function calculateForGross(input, grossAmount) {
+  if (input.incomeTaxMode === "simple") return calculateMarginal(input, grossAmount);
   const config = getYearConfig(input.taxYear);
   const taxableBonus = getTaxableBonus(input, grossAmount);
   const incomeTaxRate = getIncomeTaxRate(input);
@@ -196,6 +228,8 @@ function getWarnings(input, result) {
   if (input.assumePensionCapReached) warnings.push("국민연금 상한 도달로 가정해 추가 국민연금 공제를 0원으로 처리했습니다.");
   if (result.netRate < 60) warnings.push("실수령률이 낮은 편입니다. 직접 원천징수율과 4대보험 반영 여부를 확인하세요.");
   if (input.incomeTaxMode === "manual") warnings.push("직접 입력한 원천징수율을 적용했습니다.");
+  if (input.incomeTaxMode === "simple") warnings.push("소득세는 연봉만 받을 때와 성과급까지 받을 때의 연간 결정세액 차이입니다. 지급월 원천징수액은 이보다 많거나 적을 수 있고, 차이는 연말정산에서 정산됩니다.");
+  if (input.incomeTaxMode === "simple" && result.nationalPension > 0) warnings.push("국민연금은 성과급 때문에 늘어나는 연간 보험료(다음 해 기준소득월액 반영분)로 추정했습니다. 지급월에는 공제되지 않는 경우가 많습니다.");
 
   return warnings;
 }
@@ -250,7 +284,7 @@ function render() {
   setText("#batLongTermCare", formatWon(result.longTermCareInsurance));
   setText("#batEmploymentInsurance", formatWon(result.employmentInsurance));
   setText("#batAppliedRate", formatPercent(result.incomeTaxRate));
-  setText("#batTaxBracket", bracket.label);
+  setText("#batTaxBracket", state.incomeTaxMode === "simple" ? "연말정산 증분 방식" : bracket.label);
   setText("#batMonthlySalaryHint", `자동 월급 추정: ${formatWon(result.monthlySalary)}`);
   setText("#batSummaryText", `성과급 ${formatMan(state.bonusGrossAmount)} 기준 세후 실수령액은 약 ${formatMan(result.netAmount)}입니다.`);
 
