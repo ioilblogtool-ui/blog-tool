@@ -18,7 +18,7 @@ export const KBO_FA_2027 = {
   eligibleCount: 28,
   approvalNoticeOn: "2026-11-16",
   negotiationsOpenOn: "2026-11-17",
-  contractsCheckedOn: "2026-12-06",
+  contractsCheckedOn: "2026-12-09",
   eligibleNoticeUrl: "https://www.koreabaseball.com/MediaNews/Notice/View.aspx?bdSe=12242",
   approvalNoticeUrl: "https://www.koreabaseball.com/MediaNews/Notice/View.aspx?bdSe=12243",
   gradeSourceUrl: "https://www.koreabaseball.com/Common/FileDownload.ashx?file=notice%2Ffiles%2F2026%2F11%2F%EB%B3%84%EC%B2%A8.+2027%EB%85%84+FA+%EC%8A%B9%EC%9D%B8+%EC%84%A0%EC%88%98+%EB%AA%85%EB%8B%A8.docx",
