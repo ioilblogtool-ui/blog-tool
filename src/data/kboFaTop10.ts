@@ -2,7 +2,7 @@ export const KFA_META = {
   slug: "kbo-fa-top10",
   title: "KBO 역대 FA 계약 총액 TOP20 | 계약금·연평균",
   description: "구자욱의 SSG FA 계약 8년 최대 308억 원부터 양의지, 이대호, 나성범 등 확인된 KBO FA 계약의 최대 총액, 계약금, 기간과 연평균을 비교합니다.",
-  updatedAt: "2026-12-06",
+  updatedAt: "2026-12-09",
 };
 
 export const KFA_FAQ = [
