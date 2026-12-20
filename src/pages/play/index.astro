@@ -1,0 +1,85 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SeoContent from "../../components/SeoContent.astro";
+import { PLAY_GAMES, playHref } from "../../data/playGames";
+import { withBase } from "../../utils/base";
+
+const title = "돈 테스트·게임 2026 | 소비 유형·육아비 시뮬레이션 모음";
+const description = "1분이면 끝나는 돈 성격 테스트와 분유부터 대학까지 고르는 육아비 시뮬레이션을 한곳에서. 가입 없이 바로 시작하고 결과를 친구에게 공유하는 기능까지 포함.";
+
+const intro = [
+  "테스트·게임은 돈 이야기를 가볍게 즐길 수 있게 만든 공간입니다. 계산기가 내 숫자를 넣고 답을 얻는 곳이라면, 여기는 몇 번 고르기만 하면 결과가 나오는 곳입니다. 가입이나 설치 없이 휴대폰과 컴퓨터에서 바로 할 수 있고, 한 번 하는 데 1분에서 3분이면 충분합니다. 쉬는 시간에 혼자 해도 좋고, 여럿이 돌려 가며 해도 좋습니다.",
+  "돈 성격 테스트는 보너스, 여행, 장보기 같은 12가지 상황에서 둘 중 하나를 고르는 테스트입니다. 지금 쓰는지 나중을 위해 남기는지, 안전한 쪽인지 과감한 쪽인지, 계획대로인지 그때그때인지를 보고 여덟 가지 지갑 캐릭터 중 하나를 보여 줍니다. 친구의 유형을 고르면 함께 돈을 쓸 때의 궁합도 나옵니다.",
+  "아이 스무 살까지 키우기는 산후조리부터 대학까지 12번의 선택으로 20년 육아비를 만들어 보는 시뮬레이션입니다. 고를 때마다 아이가 자라고 통장이 바뀌며, 중간에 돌발 사건도 생깁니다. 기본 생활비는 2021년 가족과 출산 조사의 평균 양육비를 바탕으로 하고, 분유나 기저귀 같은 가격은 이 사이트의 계산기에 있는 값을 씁니다.",
+  "결과는 모두 재미로 보는 것입니다. 돈 성격 테스트는 심리검사가 아니고, 육아비 시뮬레이션의 금액도 실제 우리 집 지출과 다를 수 있습니다. 대신 결과 화면에서 관련 계산기로 바로 이어지게 했습니다. 재미로 시작했다가 진짜 숫자가 궁금해지면, 그때 내 조건을 넣어 다시 확인해 보세요.",
+  "고른 답은 서버로 보내지 않고 브라우저 안에서만 계산합니다. 이름이나 연락처를 묻지 않으며, 화면을 닫으면 결과도 사라집니다. 공유 버튼을 누르면 결과를 짧은 글로 만들어 메신저에 붙여넣을 수 있습니다. 공유하는 글에는 통장 금액처럼 민감한 내용을 넣지 않습니다.",
+];
+
+const faq = [
+  { question: "무료인가요? 가입해야 하나요?", answer: "모두 무료이고 가입도 필요 없습니다. 앱을 설치하지 않아도 휴대폰 브라우저에서 바로 할 수 있습니다. 몇 번을 다시 해도 제한이 없습니다." },
+  { question: "한 번 하는 데 얼마나 걸리나요?", answer: "돈 성격 테스트는 1분, 아이 스무 살까지 키우기는 3분 정도 걸립니다. 중간에 이전 선택으로 돌아갈 수 있습니다. 다만 화면을 닫으면 처음부터 다시 시작합니다." },
+  { question: "결과를 친구에게 보낼 수 있나요?", answer: "결과 화면의 공유 버튼을 누르면 됩니다. 휴대폰에서는 공유 창이 열리고, 컴퓨터에서는 결과 글이 복사됩니다. 친구가 주소를 누르면 처음부터 직접 해 볼 수 있습니다." },
+  { question: "내가 고른 답이 저장되나요?", answer: "저장하지 않습니다. 계산은 사용 중인 브라우저 안에서 끝나고, 고른 답이나 결과를 서버로 보내지 않습니다. 다른 사람이 내 결과를 볼 수도 없습니다." },
+  { question: "결과를 믿고 돈 계획을 세워도 되나요?", answer: "재미로 즐기는 콘텐츠라 실제 계획에는 맞지 않습니다. 심리검사나 금융 상담이 아니며, 금액도 집마다 다릅니다. 계획을 세울 때는 결과에 함께 나오는 계산기에 내 숫자를 넣어 확인해 주세요." },
+];
+
+const related = [
+  { href: "/tools/", label: "전체 계산기" },
+  { href: "/reports/", label: "전체 리포트" },
+  { href: "/compare/", label: "비교표 전체 보기" },
+];
+
+const siteBase = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/, "");
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ItemList",
+      name: "테스트·게임",
+      itemListElement: PLAY_GAMES.map((game, i) => ({ "@type": "ListItem", position: i + 1, name: game.name, url: `${siteBase}${playHref(game.slug)}` })),
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: faq.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })),
+    },
+  ],
+};
+---
+
+<BaseLayout title={title} description={description} ogImage="/og/play/index.png" jsonLd={jsonLd}>
+  <SiteHeader />
+  <main class="container page-shell play-hub-page">
+    <header class="ph-head">
+      <h1>테스트·게임</h1>
+      <p>몇 번 고르기만 하면 끝나는 돈 이야기.</p>
+    </header>
+
+    <ul class="ph-list">
+      {PLAY_GAMES.map((game) => (
+        <li>
+          <a href={withBase(playHref(game.slug))}>
+            <img src={withBase(game.image)} width="1200" height="630" alt="" />
+            <div>
+              <h2>{game.name}</h2>
+              <p>{game.hook}</p>
+              <span>{game.time}</span>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <SeoContent
+      introTitle="테스트·게임은 이런 곳이에요"
+      introSummary="각 콘텐츠가 무엇을 보여 주는지와 결과를 보는 법을 정리했습니다."
+      intro={intro}
+      faq={faq}
+      related={related}
+      relatedTitle="진짜 숫자가 궁금하다면"
+      relatedEyebrow="다른 메뉴"
+      relatedLinkLabel="다른 메뉴"
+      relatedSummary="내 조건을 넣어 계산하거나 자료를 볼 수 있습니다."
+    />
+  </main>
+</BaseLayout>

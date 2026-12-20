@@ -1,0 +1,43 @@
+// "테스트·게임" 메뉴의 작품 목록. 목록 페이지(/play/), 모바일 메뉴, 사이트 검색이 함께 쓴다.
+// 새 작품은 맨 앞에 추가하고 public/sitemap.xml 에도 넣는다.
+import { MP_META } from "./moneyPersonality.ts";
+import { RC_META } from "./raiseChildTo20.ts";
+
+export type PlayGame = {
+  slug: string;
+  name: string;
+  hook: string;
+  time: string;
+  description: string;
+  image: string;
+  category: string;
+  keywords: string;
+  isNew?: boolean;
+};
+
+export const PLAY_GAMES: PlayGame[] = [
+  {
+    slug: MP_META.slug,
+    name: MP_META.h1,
+    hook: "둘 중 하나만 12번. 내 지갑은 어떤 캐릭터일까요?",
+    time: "1분",
+    description: MP_META.description,
+    image: MP_META.ogImage,
+    category: "소비·저축",
+    keywords: "소비 유형 소비 성향 저축 성향 심리테스트 성격테스트 돈 궁합 게임",
+    isNew: true,
+  },
+  {
+    slug: RC_META.slug,
+    name: RC_META.h1,
+    hook: "분유부터 대학까지 고르고 20년 육아비를 확인하세요.",
+    time: "3분",
+    description: RC_META.description,
+    image: RC_META.ogImage,
+    category: "육아·출산",
+    keywords: "육아비 양육비 시뮬레이션 게임",
+    isNew: true,
+  },
+];
+
+export const playHref = (slug: string) => `/play/${slug}/`;

@@ -1,0 +1,182 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SeoContent from "../../components/SeoContent.astro";
+import { AXES, MP_META, QUESTIONS, TEST_CONFIG, TYPES } from "../../data/moneyPersonality";
+import { drawWallet, polesOf, walletOfType } from "../../../public/scripts/money-personality-core.js";
+import { withBase } from "../../utils/base";
+
+const traitsOf = (index: number) => polesOf(index).map((pole: number, i: number) => AXES[i].poles[pole]);
+
+const intro = [
+  "돈 성격 테스트는 12가지 일상 상황에서 끌리는 쪽을 고르면 내 소비 습관을 8가지 유형 중 하나로 보여 주는 재미용 테스트입니다. 정답은 없습니다. 이상적인 내 모습보다 지난달의 내 모습을 떠올리며 고르면 결과가 더 그럴듯하게 나옵니다. 문항이 짧아 1분 정도면 끝나고, 이름이나 나이, 소득은 묻지 않습니다.",
+  "유형은 세 가지 기준으로 나눕니다. 첫째는 지금 쓰는 쪽인지 나중을 위해 남기는 쪽인지, 둘째는 안전한 길을 고르는지 과감하게 움직이는지, 셋째는 계획대로 쓰는지 그때그때 정하는지입니다. 기준마다 두 갈래가 있으니 2를 세 번 곱해 모두 8가지 유형이 나옵니다.",
+  "기준마다 문항은 4개씩입니다. 그 사람의 습관이 가장 잘 드러난다고 본 문항 하나는 2점, 나머지 셋은 1점으로 셉니다. 기준별 점수의 합이 5점이라 어느 쪽으로도 동점이 나오지 않습니다. 결과에 나오는 막대는 이 5점 가운데 몇 점이 어느 쪽에 쌓였는지를 그대로 보여 줍니다.",
+  "8가지 유형 사이에 좋고 나쁨은 없습니다. 지금 쓰는 사람은 삶의 즐거움을 잘 챙기고, 나중에 쓰는 사람은 갑작스러운 일에 잘 대비합니다. 대신 유형마다 돈이 새기 쉬운 곳은 다릅니다. 작은 결제가 쌓이는 사람도 있고, 안 쓰는 통장에 돈을 묵혀 두는 사람도 있습니다. 결과의 작은 미션은 이 부분을 가볍게 건드려 보는 내용입니다.",
+  "친구나 연인의 유형을 고르면 돈 궁합도 볼 수 있습니다. 세 기준 중 몇 개가 같은지 세고, 기준마다 함께 돈을 쓸 때 생길 만한 장면을 알려 줍니다. 세 개가 모두 달라도 나쁜 궁합은 아닙니다. 여행이나 살림처럼 돈을 함께 쓰는 일을 앞두고 서로의 습관을 이야기해 보는 계기로 쓰면 좋습니다.",
+  "이 테스트는 비교계산소가 직접 만든 것으로, 심리검사나 금융 상담이 아닙니다. 연구로 검증한 도구가 아니므로 중요한 돈 결정을 이 결과에 맡기지 마세요. 고른 답과 결과는 서버로 보내지 않고, 화면을 닫으면 사라집니다. 실제 금액이 궁금하다면 결과에 함께 나오는 계산기에서 내 숫자로 확인해 보세요.",
+];
+
+const criteria = [
+  "12문항, 기준 3개, 유형 8개. 기준마다 점수 합이 5점이라 동점이 없습니다.",
+  "재미로 보는 테스트이며 심리검사나 투자 조언이 아닙니다.",
+  "고른 답과 결과를 저장하거나 서버로 보내지 않습니다.",
+  "유형별 비율이나 순위는 근거 자료가 없어 보여 주지 않습니다.",
+];
+
+const faq = [
+  { question: "할 때마다 결과가 다르게 나와도 되나요?", answer: "됩니다. 한 기준의 점수가 3 대 2로 비슷하면 한 문항만 다르게 골라도 유형이 바뀝니다. 결과의 막대가 가운데에 가까울수록 두 유형의 모습을 함께 가진 사람으로 보면 됩니다. 기분이나 최근에 쓴 돈에 따라서도 답이 달라질 수 있습니다." },
+  { question: "MBTI와 같은 검사인가요?", answer: "아닙니다. 돈 쓰는 습관만 보는 자체 테스트이고 문항과 기준, 유형 이름을 모두 따로 만들었습니다. 다른 성격검사의 결과와 연결되지 않으며, 성격 전체를 설명하지도 않습니다. 가볍게 즐기는 용도로 봐 주세요." },
+  { question: "제일 좋은 유형은 무엇인가요?", answer: "없습니다. 여덟 유형 모두 강점과 돈이 새기 쉬운 곳이 하나씩 있습니다. 아끼는 유형도 오늘의 즐거움을 너무 미룰 수 있고, 잘 쓰는 유형도 좋은 추억을 남깁니다. 결과에 나온 작은 미션 하나만 해 봐도 충분합니다." },
+  { question: "친구와 궁합은 어떻게 보나요?", answer: "테스트를 마치면 결과 아래에 여덟 유형이 나옵니다. 친구의 유형을 누르면 세 기준 중 몇 개가 같은지와 함께 돈을 쓸 때의 모습을 보여 줍니다. 친구 유형을 모른다면 결과를 공유해 친구도 해 보게 하면 됩니다." },
+  { question: "내 답이 저장되거나 공개되나요?", answer: "저장하지 않습니다. 채점은 모두 사용 중인 브라우저 안에서 끝나고, 고른 답은 서버로 보내지 않습니다. 공유 버튼을 눌렀을 때도 유형 이름과 기준별 막대만 글자로 담깁니다." },
+];
+
+const related = [
+  { href: "/play/raise-child-to-20/", label: "아이 스무 살까지 키우기" },
+  { href: "/tools/salary/", label: "연봉 실수령액 계산기" },
+  { href: "/tools/travel-savings-goal-calculator/", label: "여행 적금 목표 계산기" },
+  { href: "/tools/couple-monthly-cashflow-calculator/", label: "부부 월 현금흐름 계산기" },
+  { href: "/tools/fire-calculator/", label: "파이어족 계산기" },
+];
+
+const siteBase = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/, "");
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      name: MP_META.h1,
+      applicationCategory: "GameApplication",
+      operatingSystem: "All",
+      description: MP_META.description,
+      url: `${siteBase}/play/${MP_META.slug}/`,
+      inLanguage: "ko-KR",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" },
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: faq.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })),
+    },
+  ],
+};
+---
+
+<BaseLayout title={MP_META.title} description={MP_META.description} ogImage={MP_META.ogImage} jsonLd={jsonLd}>
+  <SiteHeader />
+  <main class="container page-shell money-type-page">
+    <header class="mp-head">
+      <h1>{MP_META.h1}</h1>
+      <p>{MP_META.lead}</p>
+    </header>
+
+    <section class="mp-test" id="mp-test" aria-label="돈 성격 테스트" data-ad-layout="no-ad">
+      <div class="mp-stage">
+        <svg id="mp-wallet" viewBox="0 0 360 330" role="img" aria-label="아직 성격이 정해지지 않은 지갑" set:html={drawWallet([0, 0, 0])} />
+        <div class="mp-result" id="mp-result" hidden>
+          <p>내 지갑 캐릭터</p>
+          <h2 id="mp-name" tabindex="-1"></h2>
+          <p id="mp-line"></p>
+        </div>
+      </div>
+
+      <div class="mp-panel" id="mp-start">
+        <p>답을 고를 때마다 지갑의 모습이 바뀝니다. 오래 고민하지 말고 먼저 끌리는 쪽을 누르세요.</p>
+        <button class="button button--primary mp-go" id="mp-go" type="button">테스트 시작</button>
+        <noscript><p>테스트를 하려면 자바스크립트를 켜야 합니다. 여덟 유형의 설명은 아래에서 볼 수 있습니다.</p></noscript>
+      </div>
+
+      <div class="mp-panel" id="mp-play" hidden>
+        <div class="mp-step">
+          <progress id="mp-progress" max={QUESTIONS.length} value="0" aria-label="진행"></progress>
+          <span id="mp-count"></span>
+          <button class="button button--secondary" id="mp-undo" type="button">이전</button>
+        </div>
+        <h2 id="mp-question" tabindex="-1"></h2>
+        <div class="mp-options" id="mp-options"></div>
+      </div>
+
+      <div class="mp-panel mp-sections" id="mp-end" hidden>
+        <section>
+          <h3>나는 어느 쪽에 가까울까</h3>
+          <div class="mp-axes" id="mp-axes"></div>
+        </section>
+        <section class="mp-notes">
+          <div><h3>강점</h3><p id="mp-strength"></p></div>
+          <div><h3>돈이 새는 곳</h3><p id="mp-leak"></p></div>
+          <div><h3>이번 주 작은 미션</h3><p id="mp-mission"></p></div>
+        </section>
+        <section>
+          <h3>친구에게 보내기</h3>
+          <div class="mp-actions">
+            <button class="button button--primary" id="mp-share" type="button">결과 공유</button>
+            <button class="button button--secondary" id="mp-again" type="button">다시 하기</button>
+          </div>
+          <textarea id="mp-share-text" rows="6" readonly aria-label="공유할 결과" hidden></textarea>
+          <p id="mp-said" aria-live="polite"></p>
+        </section>
+        <section>
+          <h3>친구와 돈 궁합 보기</h3>
+          <p>친구의 유형을 눌러 보세요.</p>
+          <div class="mp-friends" id="mp-friends">
+            {TYPES.map((type, i) => (
+              <button type="button" data-friend={i} aria-pressed="false">
+                <svg viewBox="0 0 360 330" aria-hidden="true" set:html={walletOfType(i)} />{type.name}
+              </button>
+            ))}
+          </div>
+          <div class="mp-match" id="mp-match" aria-live="polite"></div>
+        </section>
+        <section>
+          <h3>이 유형에게 어울리는 계산기</h3>
+          <div class="mp-links" id="mp-links"></div>
+          <p class="mp-small">재미로 보는 테스트이며 심리검사나 투자 조언이 아닙니다.</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="mp-types">
+      <h2>여덟 가지 지갑</h2>
+      <ul>
+        {TYPES.map((type, i) => (
+          <li>
+            <svg viewBox="0 0 360 330" aria-hidden="true" set:html={walletOfType(i)} />
+            <div>
+              <h3>{type.name}</h3>
+              <p class="mp-small">{traitsOf(i).join(", ")}</p>
+              <p>{type.line} {type.strength}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <h2>지갑을 나누는 세 가지 기준</h2>
+      <div class="mp-scroll">
+        <table>
+          <thead><tr><th scope="col">기준</th><th scope="col">한쪽</th><th scope="col">다른 쪽</th></tr></thead>
+          <tbody>
+            {AXES.map((axis) => (
+              <tr>
+                <th scope="row">{axis.label}</th>
+                {axis.poles.map((pole, i) => <td><b>{pole}</b><br />{axis.descriptions[i]}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <SeoContent
+      introTitle="돈 성격 테스트는 이렇게 봅니다"
+      introSummary="채점 방법과 결과를 읽는 법, 친구와 궁합을 보는 법을 정리했습니다."
+      intro={intro}
+      criteria={criteria}
+      criteriaTitle="채점 기준"
+      criteriaLinkLabel="채점 기준"
+      faq={faq}
+      related={related}
+    />
+  </main>
+
+  <script id="mpConfig" type="application/json" set:html={JSON.stringify(TEST_CONFIG)}></script>
+  <script is:inline type="module" src={withBase("/scripts/money-personality.js?v=20261221")}></script>
+</BaseLayout>

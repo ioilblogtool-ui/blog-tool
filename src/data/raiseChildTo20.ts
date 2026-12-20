@@ -203,4 +203,5 @@ export const RC_RELATED = [
   { href: "/tools/diaper-cost/", label: "기저귀값 계산기" },
   { href: "/tools/child-tutoring-cost-calculator/", label: "아이 사교육비 계산기" },
   { href: "/reports/university-tuition-ranking-2026/", label: "2026 대학 등록금 순위" },
+  { href: "/play/money-personality/", label: "돈 성격 테스트" },
 ];

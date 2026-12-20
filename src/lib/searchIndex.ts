@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { tools } from "../data/tools";
 import { reports } from "../data/reports";
 import { isNoindexPath } from "../data/noindexPaths";
-import { RC_META } from "../data/raiseChildTo20";
+import { PLAY_GAMES, playHref } from "../data/playGames";
 import type { SearchDoc } from "./siteSearch";
 
 // tools.ts 의 category 에는 내부 분류용 영문 코드가 섞여 있어 한글 라벨만 쓴다.
@@ -20,7 +20,8 @@ const comparePages: SearchDoc[] = [
 ];
 
 const playPages: SearchDoc[] = [
-  { type: "play", title: RC_META.h1, description: RC_META.description, category: "육아·출산", keywords: "육아비 양육비 시뮬레이션 게임", href: `/play/${RC_META.slug}/` },
+  { type: "play", title: "테스트·게임 전체 보기", description: "돈 성격 테스트, 육아비 시뮬레이션 등 가볍게 즐기는 콘텐츠 모음", category: "", keywords: "게임 테스트", href: "/play/" },
+  ...PLAY_GAMES.map((game): SearchDoc => ({ type: "play", title: game.name, description: game.description, category: game.category, keywords: game.keywords, href: playHref(game.slug) })),
 ];
 
 const markStale = (doc: SearchDoc): SearchDoc => (isNoindexPath(doc.href) ? { ...doc, stale: true } : doc);
