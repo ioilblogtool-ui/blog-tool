@@ -7,7 +7,15 @@ import SeoContent from '../../components/SeoContent.astro';
 import ToolActionBar from '../../components/ToolActionBar.astro';
 import SimpleToolShell from '../../components/SimpleToolShell.astro';
 import YearEndTaxField from '../../components/YearEndTaxField.astro';
-import { YETC_META, YETC_DEFAULTS, YETC_FIELDS, YETC_RULES, YETC_PRESETS, YETC_FAQ, YETC_INTRO, YETC_RELATED_LINKS, YETC_SOURCES } from '../../data/yearEndTaxRefundCalculator';
+import { YETC_META, YETC_DEFAULTS, YETC_FIELDS, YETC_RULES, YETC_PRESETS, YETC_FAQ, YETC_INTRO, YETC_RELATED_LINKS, YETC_SOURCES, YETC_EXAMPLE_SALARIES, yetcExampleInput, YETC_CHANGES_2026 } from '../../data/yearEndTaxRefundCalculator';
+import { createCalculator } from '../../../public/scripts/year-end-tax-refund-calculator.js';
+const calc = createCalculator(YETC_RULES);
+const won = (value: number) => value.toLocaleString('ko-KR') + '원';
+const examples = YETC_EXAMPLE_SALARIES.map(salary => {
+  const input = yetcExampleInput(salary);
+  return { salary, threshold: salary * YETC_RULES.card.thresholdRate, finalTax: calc.calculate(input).finalTax,
+    irpGain: calc.compareScenario(input, 'irpAmount', 3_000_000).incomeTaxDecrease };
+});
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const withBase = (path: string) => base + path;
 const tabs = [{ id: 'basic', label: '1. 기본' }, { id: 'spend', label: '2. 올해 쓴 돈' }, { id: 'saving', label: '3. 절세 가능한 항목' }];
@@ -30,7 +38,7 @@ const faqSchema = { '@type': 'FAQPage', mainEntity: YETC_FAQ.map(item => ({
     <Fragment slot="hero">
       <CalculatorHero eyebrow="2026년 귀속 · 2027년 정산" title={YETC_META.title}
         description="예상 세금과 카드 25% 문턱을 확인하고, 연금저축·IRP를 더 넣었을 때의 절세효과를 비교하세요." />
-      <p class="yetc-data-date"><span class="yetc-badge">시뮬레이션</span> 법령·안내 확인일 {YETC_META.updatedAt}</p>
+      <p class="yetc-data-date"><span class="yetc-badge">시뮬레이션</span> 확인일: 법령 {YETC_META.lawCheckedAt}, 국세청 안내 {YETC_META.updatedAt}</p>
       <InfoNotice title="계산 전 확인" lines={[
         YETC_META.dataNote,
         '총급여·지출·납입액은 연간 예상 합계입니다. 현재 누적액만 넣었다면 남은 기간을 자동 추정하지 않습니다.',
@@ -69,8 +77,9 @@ const faqSchema = { '@type': 'FAQPage', mainEntity: YETC_FAQ.map(item => ({
               <ul>
                 <li>총급여 8천만원 이하, 종합소득금액 7천만원 초과 제외</li>
                 <li>무주택 세대주 또는 세대주가 주택 관련 공제를 받지 않는 세대원</li>
+                <li>세대주와 다른 시·군·구에 사는 배우자도 가능 (2026년부터. 배우자 총급여 8천만원 이하, 함께 사는 직계존비속 등 무주택, 부부 합산 연 1천만원)</li>
                 <li>본인 또는 기본공제 대상자 명의 임대차계약</li>
-                <li>국민주택규모 또는 기준시가 4억원 이하 주택</li>
+                <li>국민주택규모(자녀 등이 3명 이상이면 100㎡) 또는 기준시가 4억원 이하 주택</li>
                 <li>계약서 주소와 주민등록 주소 일치, 지급증빙 보관</li>
               </ul>
             </details>}
@@ -135,8 +144,18 @@ const faqSchema = { '@type': 'FAQPage', mainEntity: YETC_FAQ.map(item => ({
       </article>
     </div>
     <Fragment slot="seo">
+      <article class="panel">
+        <div class="yetc-section-heading"><h2 class="panel__title">연봉별 예상 세금 예시</h2><span class="yetc-badge">시뮬레이션</span></div>
+        <div class="yetc-table-wrap"><table class="yetc-table"><caption>부양가족이 없고 신용카드를 문턱보다 500만원 더 쓴 근로자</caption>
+          <thead><tr><th scope="col">총급여</th><th scope="col">카드 문턱</th><th scope="col">예상 결정세액</th><th scope="col">IRP 300만원 납입 시 감소</th></tr></thead>
+          <tbody>{examples.map(e => <tr><td>{won(e.salary)}</td><td>{won(e.threshold)}</td><td>{won(e.finalTax)}</td><td>{won(e.irpGain)}</td></tr>)}</tbody>
+        </table></div>
+        <p class="yetc-helper">국민연금 4.75%, 건강보험·장기요양, 고용보험 0.9%를 총급여에 곱해 근사했습니다. 올해 낸 소득세가 예상 결정세액보다 많으면 그 차액을 돌려받습니다. 지방소득세는 빠져 있습니다.</p>
+        <h2 class="panel__title">2026년 귀속부터 달라진 점</h2>
+        <ul>{YETC_CHANGES_2026.map(text => <li>{text}</li>)}</ul>
+      </article>
       <article class="panel yetc-source-panel"><h2 class="panel__title">공식 계산 기준과 반영 범위</h2>
-        <p><span class="yetc-badge yetc-badge--official">공식</span> 2026년 귀속 · {YETC_META.updatedAt} 법령·국세청 안내 확인</p>
+        <p><span class="yetc-badge yetc-badge--official">공식</span> 2026년 귀속 · 법령 {YETC_META.lawCheckedAt}, 국세청 안내(자녀·연금계좌·월세)와 월세 조항(제95조의2) {YETC_META.updatedAt} 확인</p>
         <ul>{YETC_SOURCES.map(source => <li><a href={source.href} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul>
         <p>다른 소득, 세액감면, 출산·입양, ISA 전환 추가한도, 의료비 특례·장애인 전용 보험료, 기부금 이월·특례, 주택담보대출 이자 등은 자동 반영하지 않습니다. 교육비는 대상자별 요건·한도를 적용한 금액, 기부금은 산정 완료한 일반 기부금 소득세 공제액을 입력하세요. 초등 저학년 예체능 교육비도 2026년 적용 대상·연령을 확인한 금액만 포함하세요.</p>
       </article>
