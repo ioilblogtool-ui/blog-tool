@@ -56,59 +56,101 @@ function syncSlider(inputId, sliderId) {
   slider.value = clamped;
 }
 
+// ── 입력값 ───────────────────────────────────────────────────────────────────
+/** 0보다 큰 연봉만 쓴다. 빈 칸·0원·음수는 null. */
+function readAnnual(id) {
+  const value = Number($(id)?.value);
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+
 // ── 힌트 ─────────────────────────────────────────────────────────────────────
 function updateHints() {
   [
     ["negCurrentAnnual", "negCurrentAnnualHint"],
     ["negTargetAnnual",  "negTargetAnnualHint"],
   ].forEach(([iid, hid]) => {
-    const input = $(iid); const hint = $(hid);
-    if (input && hint) hint.textContent = formatKoreanAmount(input.value);
+    const annual = readAnnual(iid);
+    setText(hid, annual === null ? "연봉을 입력하세요" : formatKoreanAmount(annual));
+    $(iid)?.setAttribute("aria-invalid", String(annual === null));
   });
+}
+
+// ── 방향 문구 ────────────────────────────────────────────────────────────────
+/** 늘면 up, 줄면 down, 같으면 same 문구를 고른다. */
+const byDirection = (diff, up, down, same) => (diff > 0 ? up : diff < 0 ? down : same);
+
+/** 부호를 붙인 차이. 화면에 0으로 보이면 "차이 없음". */
+function formatDiff(diff, format = formatWon) {
+  const text = format(Math.abs(diff));
+  return text === format(0) ? "차이 없음" : `${diff > 0 ? "+" : "−"}${text}`;
+}
+
+function setCard(id, label, value) {
+  const el = $(id);
+  if (!el) return;
+  el.textContent = value;
+  if (el.previousElementSibling) el.previousElementSibling.textContent = label;
+}
+
+/** 0원·빈 칸이거나, 연봉과 실수령의 방향이 엇갈릴 때만 안내한다. */
+function getNotice(currentAnnual, targetAnnual, raise, netDiff) {
+  const missing = [currentAnnual === null && "현재 연봉", targetAnnual === null && "목표 연봉"].filter(Boolean);
+  if (missing.length) return `${missing.join("과 ")}을 0원보다 크게 입력하면 차이를 계산합니다.`;
+  if (raise * netDiff >= 0) return "";
+  return `연봉은 ${raise > 0 ? "오르지만" : "낮아지지만"} 추정 월 실수령은 ${netDiff > 0 ? "늘어나는" : "줄어드는"} 결과입니다. 간이 세율 구간이 바뀌는 경계라 실제 실수령과 다를 수 있습니다.`;
 }
 
 // ── 렌더 ─────────────────────────────────────────────────────────────────────
 function renderNegotiation() {
-  const currentAnnual = Number($("negCurrentAnnual")?.value || 0);
-  const targetAnnual  = Number($("negTargetAnnual")?.value  || 0);
-  const currentInfo   = estimateNetFromAnnual(currentAnnual);
-  const targetInfo    = estimateNetFromAnnual(targetAnnual);
-  const raiseAmount   = Math.max(0, targetAnnual - currentAnnual);
-  const raisePct      = currentAnnual > 0 ? (raiseAmount / currentAnnual) * 100 : 0;
-  const grossIncrease = targetInfo.monthlyGross - currentInfo.monthlyGross;
-  const netIncrease   = targetInfo.monthlyNet   - currentInfo.monthlyNet;
+  const currentAnnual = readAnnual("negCurrentAnnual");
+  const targetAnnual  = readAnnual("negTargetAnnual");
+  const currentInfo   = currentAnnual === null ? null : estimateNetFromAnnual(currentAnnual);
+  const targetInfo    = targetAnnual  === null ? null : estimateNetFromAnnual(targetAnnual);
+  const ready         = Boolean(currentInfo && targetInfo);
 
-  // SummaryCards (기존 ID 유지)
-  setText("negRaiseAmount",          formatWon(raiseAmount));
-  setText("negRaisePct",             `${raisePct.toFixed(1)}%`);
-  setText("negMonthlyGrossIncrease", formatWon(grossIncrease));
+  const raise     = ready ? targetAnnual - currentAnnual : 0;
+  const raisePct  = ready ? (raise / currentAnnual) * 100 : 0;
+  const grossDiff = ready ? targetInfo.monthlyGross - currentInfo.monthlyGross : 0;
+  const netDiff   = ready ? Math.round(targetInfo.monthlyNet - currentInfo.monthlyNet) : 0;
+
+  // SummaryCards (기존 ID 유지): 방향은 이름에, 값은 크기만 적는다
+  const cardValue = (diff, format) => (!ready ? "-" : diff === 0 ? "차이 없음" : format(Math.abs(diff)));
+  const formatPct = (value) => `${value.toFixed(1)}%`;
+  setCard("negRaiseAmount", byDirection(raise, "연봉 인상액", "연봉 감소액", "연봉 차이"), cardValue(raise, formatWon));
+  setCard("negRaisePct", byDirection(raise, "연봉 인상률", "연봉 감소율", "연봉 변동률"), ready ? formatPct(Math.abs(raisePct)) : "-");
+  setCard("negMonthlyGrossIncrease", byDirection(raise, "월 세전 증가", "월 세전 감소", "월 세전 차이"), cardValue(grossDiff, formatWon));
 
   // 핵심 결과: 방향은 제목에, 금액은 크게
-  const netDiff = Math.round(netIncrease);
-  setText("negNetLabel", netDiff > 0 ? "매달 더 들어오는 돈" : netDiff < 0 ? "매달 덜 들어오는 돈" : "월 실수령 차이");
-  setText("negMonthlyNetIncrease", netDiff === 0 ? "차이 없음" : formatWon(Math.abs(netDiff)));
+  setText("negNetLabel", byDirection(netDiff, "매달 더 들어오는 돈", "매달 덜 들어오는 돈", "월 실수령 차이"));
+  setText("negMonthlyNetIncrease", cardValue(netDiff, formatWon));
+  $("negMonthlyNetIncrease")?.classList.toggle("is-gain", netDiff > 0);
+  setText("negNotice", getNotice(currentAnnual, targetAnnual, raise, netDiff));
 
-  const bar = { base: currentInfo.monthlyNet, format: formatWon };
-  bar.max = Math.max(bar.base, targetInfo.monthlyNet);
-  renderGapBar($("negCurrentBar"), { ...bar, label: "현재 월 실수령", value: bar.base, isBase: true });
-  renderGapBar($("negTargetBar"), { ...bar, label: "목표 월 실수령", value: targetInfo.monthlyNet });
+  // 입력이 없는 쪽은 null로 넘겨 막대 대신 "자료 없음"이 나오게 한다
+  const currentNet = currentInfo?.monthlyNet ?? null;
+  const targetNet  = targetInfo?.monthlyNet ?? null;
+  const bar = { base: currentNet, max: Math.max(currentNet ?? 0, targetNet ?? 0), format: formatWon };
+  renderGapBar($("negCurrentBar"), { ...bar, label: "현재 월 실수령", value: currentNet, isBase: true });
+  renderGapBar($("negTargetBar"), { ...bar, label: "목표 월 실수령", value: targetNet });
 
-  // 상세 테이블
+  // 상세 테이블: 항목 / 현재 / 목표 / 차이
+  const cell = (value, format = formatWon) => (value === null || value === undefined ? "-" : format(value));
+  const raiseNote = raise === 0 ? "" : `<small>${raise > 0 ? "+" : "−"}${formatPct(Math.abs(raisePct))}</small>`;
+  // 표에 보이는 두 비율의 차이와 맞도록 반올림한 값끼리 뺀다
+  const rateDiff = ready ? Number(targetInfo.netRate.toFixed(1)) - Number(currentInfo.netRate.toFixed(1)) : 0;
   const rows = [
-    ["현재 연봉",          formatWon(currentAnnual)],
-    ["현재 월 실수령",     formatWon(currentInfo.monthlyNet)],
-    ["목표 연봉",          formatWon(targetAnnual)],
-    ["목표 월 실수령",     formatWon(targetInfo.monthlyNet)],
-    ["연봉 증가액",        formatWon(raiseAmount)],
-    ["연봉 인상률",        `${raisePct.toFixed(1)}%`],
-    ["월 세전 증가",       formatWon(grossIncrease)],
-    ["월 실수령 증가",     formatWon(netIncrease)],
-    ["목표 실수령률",      `${targetInfo.netRate.toFixed(1)}%`],
+    ["연봉", cell(currentAnnual), cell(targetAnnual), formatDiff(raise) + raiseNote],
+    ["월 세전", cell(currentInfo?.monthlyGross), cell(targetInfo?.monthlyGross), formatDiff(grossDiff)],
+    ["월 실수령(추정)", cell(currentNet), cell(targetNet), formatDiff(netDiff)],
+    ["실수령률(추정)", cell(currentInfo?.netRate, formatPct), cell(targetInfo?.netRate, formatPct), formatDiff(rateDiff, (v) => `${v.toFixed(1)}%p`)],
   ];
   const table = $("negotiationTable");
   if (table) {
     table.innerHTML = rows
-      .map(([label, value]) => `<tr><td>${label}</td><td>${value}</td></tr>`)
+      .map(([label, current, target, diff]) =>
+        `<tr role="row"><th scope="row" role="rowheader">${label}</th>${[current, target, ready ? diff : "-"]
+          .map((value) => `<td role="cell">${value}</td>`)
+          .join("")}</tr>`)
       .join("");
   }
 
@@ -116,8 +158,11 @@ function renderNegotiation() {
   syncSlider("negCurrentAnnual", "negCurrentAnnualSlider");
   syncSlider("negTargetAnnual",  "negTargetAnnualSlider");
 
-  // URL 상태 저장
-  writeParams({ cur: currentAnnual, tgt: targetAnnual });
+  // URL 상태 저장 (빈 칸은 0)
+  writeParams({
+    cur: Number($("negCurrentAnnual")?.value || 0),
+    tgt: Number($("negTargetAnnual")?.value || 0),
+  });
 }
 
 // ── 이벤트 바인딩 ─────────────────────────────────────────────────────────────
