@@ -49,7 +49,6 @@ Each tool is composed of four files:
 - `CalculatorHero.astro` — top hero section with title/description
 - `SummaryCards.astro` / `KpiCard.astro` — result display
 - `ToolActionBar.astro` — reset + copy-link buttons
-- `ToolTabs.astro` — tab navigation within a tool
 - `InfoNotice.astro` — disclaimer/notice boxes
 - `TrustPanel.astro` — data source trust indicators
 - `SeoContent.astro` — SEO text block + FAQ section
