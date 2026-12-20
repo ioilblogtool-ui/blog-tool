@@ -27,6 +27,11 @@ const searchIndex = [
     href: withBase(`/reports/${r.slug}/`),
   })),
 ];
+// 현재 메뉴 표시. 하위 페이지도 속한 메뉴를 강조한다.
+const currentPath = `${Astro.url.pathname.replace(/\/$/, "")}/`;
+const isCurrent = (path: string) => currentPath === withBase(path);
+const isInSection = (path: string) => currentPath.startsWith(withBase(path));
+
 const searchIndexJson = JSON.stringify(searchIndex).replace(/<\/script/gi, "<\\/script");
 
 const popularTools = MOBILE_POPULAR_SLUGS
@@ -52,7 +57,7 @@ const popularTools = MOBILE_POPULAR_SLUGS
 
       <!-- 계산기 드롭다운 -->
       <div class="site-nav__item site-nav__item--has-dropdown">
-        <button class="site-nav__btn" aria-expanded="false" aria-haspopup="true">
+        <button class:list={["site-nav__btn", { "is-current": isInSection("/tools/") }]} aria-expanded="false" aria-haspopup="true">
           계산기 <span class="site-nav__arrow" aria-hidden="true">▾</span>
         </button>
         <div class="site-nav__dropdown site-nav__dropdown--tools" role="menu">
@@ -108,7 +113,7 @@ const popularTools = MOBILE_POPULAR_SLUGS
 
       <!-- 리포트 드롭다운 -->
       <div class="site-nav__item site-nav__item--has-dropdown">
-        <button class="site-nav__btn" aria-expanded="false" aria-haspopup="true">
+        <button class:list={["site-nav__btn", { "is-current": isInSection("/reports/") }]} aria-expanded="false" aria-haspopup="true">
           리포트 <span class="site-nav__arrow" aria-hidden="true">▾</span>
         </button>
         <div class="site-nav__dropdown site-nav__dropdown--reports" role="menu">
@@ -157,7 +162,7 @@ const popularTools = MOBILE_POPULAR_SLUGS
 
       <!-- 비교표 드롭다운 -->
       <div class="site-nav__item site-nav__item--has-dropdown">
-        <button class="site-nav__btn" aria-expanded="false" aria-haspopup="true">
+        <button class:list={["site-nav__btn", { "is-current": isInSection("/compare/") }]} aria-expanded="false" aria-haspopup="true">
           비교표 <span class="site-nav__arrow" aria-hidden="true">▾</span>
         </button>
         <div class="site-nav__dropdown site-nav__dropdown--compare" role="menu">
@@ -182,8 +187,8 @@ const popularTools = MOBILE_POPULAR_SLUGS
           </div>
         </div>
       </div>
-      <a class="site-nav__link" href={withBase("/about/")}>소개</a>
-      <a class="site-nav__link site-nav__link--all" href={withBase("/tools/")}>전체 보기</a>
+      <a class="site-nav__link" href={withBase("/about/")} aria-current={isCurrent("/about/") ? "page" : undefined}>소개</a>
+      <a class="site-nav__link site-nav__link--all" href={withBase("/tools/")} aria-current={isCurrent("/tools/") ? "page" : undefined}>전체 보기</a>
     </nav>
 
     <button class="site-header__hamburger" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-menu">
