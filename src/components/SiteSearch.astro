@@ -1,0 +1,244 @@
+---
+// 사이트 전체 검색창. SiteHeader 가 모든 페이지에 포함한다.
+// 여는 방법: data-search-open 속성이 있는 버튼 클릭(값이 있으면 그 검색어로 검색) 또는 "/" 키
+import { tools, MOBILE_POPULAR_SLUGS } from "../data/tools";
+import { searchIndexVersion } from "../lib/searchIndex";
+
+const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
+
+const suggestedTerms = ["연봉 실수령액", "성과급", "퇴직금", "육아휴직", "출산 지원금", "양도세", "국민연금", "전세"];
+const popularTools = MOBILE_POPULAR_SLUGS
+  .map((slug) => tools.find((tool) => tool.slug === slug))
+  .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
+---
+
+<dialog
+  class="site-search"
+  id="site-search"
+  aria-label="사이트 검색"
+  data-index-url={withBase(`/search-index.json?v=${searchIndexVersion}`)}
+  data-base={normalizedBase}
+  data-ad-layout="no-ad"
+>
+  <div class="site-search__panel">
+    <div class="site-search__bar" role="search">
+      <svg class="site-search__icon" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.6"></circle>
+        <line x1="12.2" y1="12.2" x2="16" y2="16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></line>
+      </svg>
+      <input
+        class="site-search__input"
+        id="site-search-input"
+        type="search"
+        role="combobox"
+        aria-label="계산기·리포트 검색"
+        aria-expanded="false"
+        aria-controls="site-search-list"
+        aria-autocomplete="list"
+        placeholder="계산기·리포트 검색"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="search"
+      />
+      <button class="site-search__close" type="button" id="site-search-close">닫기</button>
+    </div>
+
+    <div class="site-search__body" id="site-search-body">
+      <p class="site-search__status" id="site-search-status" role="status" hidden></p>
+      <div class="site-search__list" id="site-search-list" role="listbox" aria-label="검색 결과" hidden></div>
+      <button class="site-search__more" type="button" id="site-search-more" hidden></button>
+
+      <div id="site-search-suggest">
+        <p class="site-search__label">추천 검색어</p>
+        <div class="site-search__terms">
+          {suggestedTerms.map((term) => (
+            <button class="site-search__term" type="button" data-search-term={term}>{term}</button>
+          ))}
+        </div>
+        <p class="site-search__label">인기 계산기</p>
+        <div class="site-search__popular">
+          {popularTools.map((tool) => <a href={withBase(`/tools/${tool.slug}/`)}>{tool.title}</a>)}
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { hasSearchableText, searchDocs, type SearchDoc } from "../lib/siteSearch";
+
+  const PAGE_SIZE = 8;
+  const TYPE_LABEL = { tool: "계산기", report: "리포트", compare: "비교표" } as const;
+
+  const dialog = document.getElementById("site-search") as HTMLDialogElement | null;
+  const input = document.getElementById("site-search-input") as HTMLInputElement | null;
+  const body = document.getElementById("site-search-body");
+  const list = document.getElementById("site-search-list");
+  const status = document.getElementById("site-search-status");
+  const more = document.getElementById("site-search-more");
+  const suggest = document.getElementById("site-search-suggest");
+
+  if (dialog && input && body && list && status && more && suggest) {
+    const base = dialog.dataset.base ?? "/";
+    let indexPromise: Promise<SearchDoc[]> | undefined;
+    let results: SearchDoc[] = [];
+    let shown = 0;
+    let active = -1;
+    let runId = 0;
+
+    const loadIndex = () => {
+      indexPromise ??= fetch(dialog.dataset.indexUrl ?? "")
+        .then((response) => {
+          if (!response.ok) throw new Error(`search index ${response.status}`);
+          return response.json() as Promise<SearchDoc[]>;
+        })
+        .catch((error) => {
+          indexPromise = undefined; // 다음 입력 때 다시 시도
+          throw error;
+        });
+      return indexPromise;
+    };
+
+    const setStatus = (text: string) => {
+      status.textContent = text;
+      status.hidden = text === "";
+    };
+
+    const options = () => Array.from(list.querySelectorAll<HTMLAnchorElement>("a"));
+
+    const setActive = (index: number) => {
+      active = index;
+      options().forEach((option, i) => {
+        option.setAttribute("aria-selected", String(i === index));
+        if (i === index) option.scrollIntoView({ block: "nearest" });
+      });
+      if (index >= 0) input.setAttribute("aria-activedescendant", `site-search-option-${index}`);
+      else input.removeAttribute("aria-activedescendant");
+    };
+
+    const appendResults = (count: number) => {
+      results.slice(shown, shown + count).forEach((doc, offset) => {
+        const link = document.createElement("a");
+        link.className = "site-search__result";
+        link.id = `site-search-option-${shown + offset}`;
+        link.href = base + doc.href.replace(/^\//, "");
+        link.setAttribute("role", "option");
+        link.setAttribute("aria-selected", "false");
+        link.tabIndex = -1;
+
+        const type = document.createElement("span");
+        type.className = `site-search__type site-search__type--${doc.type}`;
+        type.textContent = TYPE_LABEL[doc.type];
+        const title = document.createElement("span");
+        title.className = "site-search__title";
+        title.textContent = doc.title;
+        const description = document.createElement("span");
+        description.className = "site-search__desc";
+        description.textContent = doc.description;
+
+        link.append(type, title, description);
+        list.append(link);
+      });
+      shown = Math.min(results.length, shown + count);
+      more.hidden = shown >= results.length;
+      more.textContent = `결과 ${results.length - shown}개 더 보기`;
+    };
+
+    const showResults = (docs: SearchDoc[]) => {
+      results = docs;
+      shown = 0;
+      list.replaceChildren();
+      list.hidden = docs.length === 0;
+      input.setAttribute("aria-expanded", String(docs.length > 0));
+      appendResults(PAGE_SIZE);
+      setActive(-1);
+      body.scrollTop = 0;
+    };
+
+    const run = async () => {
+      const id = ++runId;
+      const query = input.value.trim();
+      if (!hasSearchableText(query)) {
+        showResults([]);
+        setStatus("");
+        suggest.hidden = false;
+        return;
+      }
+      try {
+        const docs = await loadIndex();
+        if (id !== runId) return;
+        const { items, fuzzy } = searchDocs(docs, query);
+        showResults(items);
+        suggest.hidden = items.length > 0;
+        if (items.length === 0) setStatus(`"${query}" 검색 결과가 없습니다. 다른 표현이나 아래 추천 검색어로 찾아보세요.`);
+        else if (fuzzy) setStatus(`"${query}"와 비슷한 결과 ${items.length}개`);
+        else setStatus(`검색 결과 ${items.length}개`);
+      } catch {
+        if (id !== runId) return;
+        showResults([]);
+        suggest.hidden = false;
+        setStatus("검색 데이터를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 입력해 주세요.");
+      }
+    };
+
+    const open = (query: string) => {
+      if (!dialog.open) dialog.showModal();
+      document.documentElement.classList.add("has-site-search");
+      input.value = query;
+      input.focus();
+      void run();
+      loadIndex().catch(() => {}); // 실패 안내는 입력할 때 보여준다
+    };
+
+    document.querySelectorAll<HTMLElement>("[data-search-open]").forEach((trigger) => {
+      trigger.addEventListener("click", () => open(trigger.dataset.searchOpen ?? ""));
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || dialog.open) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select"))) return;
+      event.preventDefault();
+      open("");
+    });
+
+    input.addEventListener("input", () => void run());
+
+    input.addEventListener("keydown", (event) => {
+      if (event.isComposing) return;
+      const count = options().length;
+      if ((event.key === "ArrowDown" || event.key === "ArrowUp") && count > 0) {
+        event.preventDefault();
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        setActive(active < 0 && step < 0 ? count - 1 : (active + step + count) % count);
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        options()[Math.max(active, 0)]?.click();
+      } else if (event.key === "Escape") {
+        // type=search 는 Esc 로 글자만 지우므로 바로 닫는다.
+        event.preventDefault();
+        dialog.close();
+      }
+    });
+
+    more.addEventListener("click", () => {
+      appendResults(results.length);
+      input.focus();
+    });
+
+    suggest.addEventListener("click", (event) => {
+      const term = event.target instanceof HTMLElement ? event.target.dataset.searchTerm : undefined;
+      if (term) open(term);
+    });
+
+    document.getElementById("site-search-close")?.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close(); // 바깥 영역
+    });
+    dialog.addEventListener("close", () => document.documentElement.classList.remove("has-site-search"));
+  }
+</script>

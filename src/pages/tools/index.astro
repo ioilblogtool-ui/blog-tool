@@ -482,53 +482,6 @@ const faqJsonLd = {
   })),
 };
 
-const toolLibraryScript = `
-  (() => {
-    const searchInput = document.getElementById("toolSearchInput");
-    const emptyState = document.getElementById("toolLibraryEmpty");
-    const countNode = document.getElementById("toolLibraryCount");
-    const cards = Array.from(document.querySelectorAll("[data-tool-card]"));
-    const filters = Array.from(document.querySelectorAll("[data-filter]"));
-
-    if (!searchInput || cards.length === 0) return;
-
-    let activeFilter = "all";
-
-    const render = () => {
-      const query = String(searchInput.value || "").trim().toLowerCase();
-      let visibleCount = 0;
-
-      cards.forEach((card) => {
-        const category = card.getAttribute("data-category") || "";
-        const text = String(card.textContent || "").toLowerCase();
-        const slug = String(card.getAttribute("href") || "").toLowerCase();
-        const matchesFilter = activeFilter === "all" || category === activeFilter;
-        const matchesQuery = query.length === 0 || text.includes(query) || slug.includes(query);
-        const visible = matchesFilter && matchesQuery;
-
-        card.hidden = !visible;
-        if (visible) visibleCount += 1;
-      });
-
-      if (emptyState) emptyState.hidden = visibleCount > 0;
-      if (countNode) countNode.textContent = visibleCount + "개 결과";
-    };
-
-    filters.forEach((button) => {
-      button.addEventListener("click", () => {
-        activeFilter = button.getAttribute("data-filter") || "all";
-        filters.forEach((item) => item.classList.toggle("is-active", item === button));
-        render();
-      });
-    });
-
-    searchInput.addEventListener("input", render);
-    searchInput.addEventListener("keyup", render);
-    searchInput.addEventListener("search", render);
-    searchInput.addEventListener("compositionend", render);
-    render();
-  })();
-`;
 ---
 
 <BaseLayout
@@ -615,7 +568,7 @@ const toolLibraryScript = `
       <p class="tl-toolbar__count" id="toolLibraryCount" aria-live="polite">{orderedTools.length}개 결과</p>
     </section>
 
-    <section class="tl-section">
+    <section class="tl-section" data-hide-on-search>
       <div class="tl-section__head tl-section__head--stack">
         <div>
           <p class="tl-section__eyebrow">카테고리 안내</p>
@@ -634,7 +587,7 @@ const toolLibraryScript = `
       </div>
     </section>
 
-    <section class="tl-section">
+    <section class="tl-section" data-hide-on-search>
       <div class="tl-section__head tl-section__head--stack">
         <div>
           <p class="tl-section__eyebrow">계산 기준</p>
@@ -653,7 +606,7 @@ const toolLibraryScript = `
       </div>
     </section>
 
-    <section class="tl-section">
+    <section class="tl-section" data-hide-on-search>
       <div class="tl-section__head tl-section__head--stack">
         <div>
           <p class="tl-section__eyebrow">활용 예시</p>
@@ -809,5 +762,70 @@ const toolLibraryScript = `
     </section>
   </main>
 
-  <script is:inline set:html={toolLibraryScript}></script>
 </BaseLayout>
+
+<script>
+  import { hasSearchableText, searchDocs, type SearchDoc } from "../../lib/siteSearch";
+
+  const input = document.getElementById("toolSearchInput") as HTMLInputElement | null;
+  const grid = document.getElementById("toolLibraryGrid");
+  const emptyState = document.getElementById("toolLibraryEmpty");
+  const countNode = document.getElementById("toolLibraryCount");
+  const filters = Array.from(document.querySelectorAll<HTMLElement>("[data-filter]"));
+  const guides = Array.from(document.querySelectorAll<HTMLElement>("[data-hide-on-search]"));
+
+  if (input && grid) {
+    type CardDoc = SearchDoc & { card: HTMLAnchorElement };
+    const textOf = (card: HTMLElement, selector: string) => card.querySelector(selector)?.textContent ?? "";
+    const docs: CardDoc[] = Array.from(grid.querySelectorAll<HTMLAnchorElement>("[data-tool-card]")).map((card) => ({
+      card,
+      type: "tool",
+      title: textOf(card, ".tl-card__title"),
+      description: `${textOf(card, ".tl-card__desc")} ${textOf(card, ".tl-card__meta")}`,
+      category: card.dataset.category ?? "",
+      keywords: textOf(card, ".tl-card__stats"),
+      href: card.getAttribute("href") ?? "",
+    }));
+
+    let activeFilter = "all";
+
+    const render = () => {
+      const searching = hasSearchableText(input.value);
+      const { items, fuzzy } = searching ? searchDocs(docs, input.value) : { items: docs, fuzzy: false };
+      const visible = items.filter((doc) => activeFilter === "all" || doc.category === activeFilter);
+
+      docs.forEach((doc) => { doc.card.hidden = true; });
+      visible.forEach((doc) => {
+        doc.card.hidden = false;
+        grid.append(doc.card); // 관련도 순으로 다시 놓는다
+      });
+
+      // 결과가 검색창 바로 아래에 보이도록 안내 섹션을 잠시 숨긴다.
+      guides.forEach((guide) => { guide.hidden = searching || activeFilter !== "all"; });
+      if (emptyState) emptyState.hidden = visible.length > 0;
+      if (countNode) countNode.textContent = fuzzy ? `비슷한 결과 ${visible.length}개` : `${visible.length}개 결과`;
+    };
+
+    filters.forEach((button) => {
+      button.addEventListener("click", () => {
+        activeFilter = button.dataset.filter ?? "all";
+        filters.forEach((item) => item.classList.toggle("is-active", item === button));
+        render();
+      });
+    });
+
+    input.addEventListener("input", () => {
+      const url = new URL(location.href);
+      const query = input.value.trim();
+      if (query) url.searchParams.set("q", query);
+      else url.searchParams.delete("q");
+      history.replaceState(history.state, "", url);
+      render();
+    });
+
+    input.value = new URLSearchParams(location.search).get("q") ?? input.value;
+    render();
+    // 검색어가 담긴 주소로 들어오면 검색창과 결과부터 보여준다
+    if (hasSearchableText(input.value)) document.querySelector(".tl-toolbar")?.scrollIntoView();
+  }
+</script>
