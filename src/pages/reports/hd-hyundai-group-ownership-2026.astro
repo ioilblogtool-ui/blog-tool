@@ -114,28 +114,30 @@ function confidenceClass(c: SourceConfidence): string {
         HD한국조선해양은 직접 선박을 대량 생산하는 조선소라기보다, 조선 계열사의 지분과 연구개발·엔지니어링·사업관리를 담당하는
         조선 부문 중간지주 성격의 회사입니다.
       </p>
-      <table class="hho-fact-table">
-        <thead>
-          <tr>
-            <th>회사</th>
-            <th>성격</th>
-            <th>투자 노출</th>
-            <th>주요 할인</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            HD_HYUNDAI_SHIPBUILDING_ROLES.map((row) => (
-              <tr>
-                <td>{row.company}</td>
-                <td>{row.role}</td>
-                <td>{row.exposure}</td>
-                <td>{row.discount}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="hho-fact-table">
+          <thead>
+            <tr>
+              <th>회사</th>
+              <th>성격</th>
+              <th>투자 노출</th>
+              <th>주요 할인</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              HD_HYUNDAI_SHIPBUILDING_ROLES.map((row) => (
+                <tr>
+                  <td>{row.company}</td>
+                  <td>{row.role}</td>
+                  <td>{row.exposure}</td>
+                  <td>{row.discount}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="indirect-title">
@@ -144,24 +146,26 @@ function confidenceClass(c: SourceConfidence): string {
         <strong>35.05% × 69.23% = 약 24.27%</strong>
         <p>HD현대→HD한국조선해양→HD현대중공업 경로를 단순 곱한 참고값입니다.</p>
       </div>
-      <table class="hho-fact-table">
-        <thead>
-          <tr>
-            <th>단계</th>
-            <th>지분율</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            HD_HYUNDAI_INDIRECT_CONNECTIONS.map((row) => (
-              <tr>
-                <td>{row.step}</td>
-                <td>{row.rate}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="hho-fact-table">
+          <thead>
+            <tr>
+              <th>단계</th>
+              <th>지분율</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              HD_HYUNDAI_INDIRECT_CONNECTIONS.map((row) => (
+                <tr>
+                  <td>{row.step}</td>
+                  <td>{row.rate}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
       <p class="hho-small-note">
         약 24.27%는 단순 경제적 연결값입니다. HD현대가 HD현대중공업 지분을 직접 보유하거나 해당 비율의 의결권을 직접 행사한다는 뜻은 아닙니다.
       </p>
@@ -173,59 +177,63 @@ function confidenceClass(c: SourceConfidence): string {
         HD현대마린솔루션은 조선 관련 사업을 하지만, 지분구조상 HD한국조선해양 아래가 아니라 HD현대가 직접 최대주주인 상장회사입니다.
         2026년 기업지배구조보고서 기준 최대주주 등 지분율은 55.32%입니다.
       </p>
-      <table class="hho-fact-table">
-        <thead>
-          <tr>
-            <th>항목</th>
-            <th>HD한국조선해양</th>
-            <th>HD현대마린솔루션</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            HD_HYUNDAI_MARINE_SOLUTION_COMPARISON.map((row) => (
-              <tr>
-                <td>{row.item}</td>
-                <td>{row.shipbuilding}</td>
-                <td>{row.marine}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="hho-fact-table">
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th>HD한국조선해양</th>
+              <th>HD현대마린솔루션</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              HD_HYUNDAI_MARINE_SOLUTION_COMPARISON.map((row) => (
+                <tr>
+                  <td>{row.item}</td>
+                  <td>{row.shipbuilding}</td>
+                  <td>{row.marine}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- 섹션 3: 오너·핵심 연결 표 -->
     <section class="content-section" aria-labelledby="facts-title">
       <h2 id="facts-title">오너 및 핵심 지분 연결</h2>
-      <table class="hho-fact-table">
-        <thead>
-          <tr>
-            <th>연결</th>
-            <th>지분율</th>
-            <th>기준일</th>
-            <th>출처</th>
-            <th>신뢰도</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            HD_HYUNDAI_OWNERSHIP_FACTS.map((f) => (
-              <tr>
-                <td>{f.label}</td>
-                <td>{f.ratePercent}%</td>
-                <td>{f.baseDate}</td>
-                <td><a href={f.sourceUrl} target="_blank" rel="noopener noreferrer">{f.sourceLabel}</a></td>
-                <td>
-                  <span class={`hho-confidence-badge hho-confidence-badge--${confidenceClass(f.confidence)}`}>
-                    {confidenceLabel(f.confidence)}
-                  </span>
-                </td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="hho-fact-table">
+          <thead>
+            <tr>
+              <th>연결</th>
+              <th>지분율</th>
+              <th>기준일</th>
+              <th>출처</th>
+              <th>신뢰도</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              HD_HYUNDAI_OWNERSHIP_FACTS.map((f) => (
+                <tr>
+                  <td>{f.label}</td>
+                  <td>{f.ratePercent}%</td>
+                  <td>{f.baseDate}</td>
+                  <td><a href={f.sourceUrl} target="_blank" rel="noopener noreferrer">{f.sourceLabel}</a></td>
+                  <td>
+                    <span class={`hho-confidence-badge hho-confidence-badge--${confidenceClass(f.confidence)}`}>
+                      {confidenceLabel(f.confidence)}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="construction-title">
@@ -255,26 +263,28 @@ function confidenceClass(c: SourceConfidence): string {
 
     <section class="content-section" aria-labelledby="depth-title">
       <h2 id="depth-title">상장 단계와 중복상장 구조</h2>
-      <table class="hho-fact-table">
-        <thead>
-          <tr>
-            <th>연결 경로</th>
-            <th>상장 깊이</th>
-            <th>의미</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            HD_HYUNDAI_LISTING_DEPTH_ROWS.map((row) => (
-              <tr>
-                <td>{row.path}</td>
-                <td>{row.depth}</td>
-                <td>{row.meaning}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="hho-fact-table">
+          <thead>
+            <tr>
+              <th>연결 경로</th>
+              <th>상장 깊이</th>
+              <th>의미</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              HD_HYUNDAI_LISTING_DEPTH_ROWS.map((row) => (
+                <tr>
+                  <td>{row.path}</td>
+                  <td>{row.depth}</td>
+                  <td>{row.meaning}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="business-title">
@@ -308,32 +318,34 @@ function confidenceClass(c: SourceConfidence): string {
     <!-- 섹션 4: 상장 계열사 목록 -->
     <section class="content-section" aria-labelledby="listed-title">
       <h2 id="listed-title">상장 계열사 목록 ({HD_HYUNDAI_META.listedAffiliateCount}개 확인)</h2>
-      <table class="hho-listed-table">
-        <thead>
-          <tr>
-            <th>회사명</th>
-            <th>종목코드</th>
-            <th>사업 분야</th>
-            <th>직접 최대주주</th>
-            <th>상장 단계</th>
-            <th>투자 성격</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            HD_HYUNDAI_LISTED_DETAIL_ROWS.map((c) => (
-              <tr>
-                <td>{c.name}</td>
-                <td>{c.code}</td>
-                <td>{c.business}</td>
-                <td>{c.parent}</td>
-                <td>{c.depth}</td>
-                <td>{c.nature}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="hho-listed-table">
+          <thead>
+            <tr>
+              <th>회사명</th>
+              <th>종목코드</th>
+              <th>사업 분야</th>
+              <th>직접 최대주주</th>
+              <th>상장 단계</th>
+              <th>투자 성격</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              HD_HYUNDAI_LISTED_DETAIL_ROWS.map((c) => (
+                <tr>
+                  <td>{c.name}</td>
+                  <td>{c.code}</td>
+                  <td>{c.business}</td>
+                  <td>{c.parent}</td>
+                  <td>{c.depth}</td>
+                  <td>{c.nature}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="timeline-title">
@@ -353,26 +365,28 @@ function confidenceClass(c: SourceConfidence): string {
 
     <section class="content-section" aria-labelledby="compare-title">
       <h2 id="compare-title">다른 그룹과 비교</h2>
-      <table class="hho-fact-table">
-        <thead>
-          <tr>
-            <th>그룹</th>
-            <th>핵심 특징</th>
-            <th>대표 투자 이슈</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            HD_HYUNDAI_GROUP_COMPARISON.map((row) => (
-              <tr>
-                <td>{row.group}</td>
-                <td>{row.keyword}</td>
-                <td>{row.issue}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="hho-fact-table">
+          <thead>
+            <tr>
+              <th>그룹</th>
+              <th>핵심 특징</th>
+              <th>대표 투자 이슈</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              HD_HYUNDAI_GROUP_COMPARISON.map((row) => (
+                <tr>
+                  <td>{row.group}</td>
+                  <td>{row.keyword}</td>
+                  <td>{row.issue}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- 섹션 5: CTA -->

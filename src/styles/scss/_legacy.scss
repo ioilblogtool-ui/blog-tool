@@ -37,6 +37,8 @@
 }
 
 * { box-sizing: border-box; }
+// 차트가 그려지기 전의 기본 너비(300px)가 좁은 화면을 넘지 않게 한다.
+canvas { max-width: 100%; }
 html {
   font-family: "Pretendard", "Noto Sans KR", sans-serif;
   font-size: 16px;
@@ -56,6 +58,8 @@ code { font-family: "JetBrains Mono", monospace; }
 }
 
 .page-shell {
+  // 격자로 쓰는 페이지에서 넓은 표·차트가 칸을 밀어 화면 밖으로 나가지 않게 한다.
+  grid-template-columns: minmax(0, 1fr);
   padding: var(--space-5) 0 64px;
 }
 
@@ -905,6 +909,7 @@ code { font-family: "JetBrains Mono", monospace; }
 
 .content-section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 
