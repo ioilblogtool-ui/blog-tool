@@ -2,6 +2,7 @@
 // 새 작품은 맨 앞에 추가하고 public/sitemap.xml 에도 넣는다.
 import { MP_META } from "./moneyPersonality.ts";
 import { RC_META } from "./raiseChildTo20.ts";
+import { SQ_META } from "./salaryQuiz.ts";
 
 export type PlayGame = {
   slug: string;
@@ -16,6 +17,17 @@ export type PlayGame = {
 };
 
 export const PLAY_GAMES: PlayGame[] = [
+  {
+    slug: SQ_META.slug,
+    name: SQ_META.h1,
+    hook: "둘 중 누가 더 많이 벌까요? 틀리면 끝, 20연속에 도전하세요.",
+    time: "2분",
+    description: SQ_META.description,
+    image: SQ_META.ogImage,
+    category: "급여·직군",
+    keywords: "직업 연봉 순위 평균 연봉 퀴즈 게임",
+    isNew: true,
+  },
   {
     slug: MP_META.slug,
     name: MP_META.h1,
