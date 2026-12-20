@@ -73,7 +73,7 @@
   font-size: 0.83rem; color: #5D4037;
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
 
-  &__link { color: #E65100; text-decoration: none; font-weight: 600; margin-left: auto; &:hover { text-decoration: underline; } }
+  &__link { color: #9a3412; text-decoration: none; font-weight: 600; margin-left: auto; &:hover { text-decoration: underline; } }
 }
 
 // ── KPI ──────────────────────────────────────────────────────
@@ -90,11 +90,11 @@
 
   &__label { font-size: 0.78rem; color: #5f6674; font-weight: 600; }
   &__value { font-size: 1.9rem; font-weight: 900; line-height: 1.1; }
-  &__sub   { font-size: 0.7rem; color: #888; }
+  &__sub   { font-size: 0.7rem; color: var(--color-text-muted); }
 
-  &--progressive { border-top: 4px solid var(--edu-progressive);  .edu-kpi__value { color: var(--edu-progressive); } }
-  &--conservative { border-top: 4px solid var(--edu-conservative); .edu-kpi__value { color: var(--edu-conservative); } }
-  &--pending      { border-top: 4px solid var(--edu-pending);      .edu-kpi__value { color: var(--edu-pending); } }
+  &--progressive { border-top: 4px solid var(--edu-progressive);  .edu-kpi__value { color: #1d4ed8; } }
+  &--conservative { border-top: 4px solid var(--edu-conservative); .edu-kpi__value { color: #9a3412; } }
+  &--pending      { border-top: 4px solid var(--edu-pending);      .edu-kpi__value { color: var(--color-text-muted); } }
 }
 
 // ── 지도 레이아웃 ─────────────────────────────────────────────
@@ -109,7 +109,7 @@
   padding: 0.45rem 1.1rem; border-radius: 999px; border: 2px solid #c8d8ea;
   background: #fff; font-size: 0.85rem; cursor: pointer; color: #4a5568;
   font-weight: 500; transition: 0.15s;
-  &--active { border-color: var(--edu-progressive); color: var(--edu-progressive); font-weight: 700; background: var(--edu-progressive-light); }
+  &--active { border-color: var(--edu-progressive); color: #1d4ed8; font-weight: 700; background: var(--edu-progressive-light); }
   &:hover:not(.edu-tab--active) { background: #f0f6ff; }
 }
 
@@ -196,7 +196,7 @@
     &--conservative { border-left: 4px solid var(--edu-conservative); &:hover { background: var(--edu-conservative-light); } }
     &--pending     { border-left: 4px solid var(--edu-pending); opacity: 0.65; }
   }
-  &__region      { font-size: 0.7rem; color: #888; }
+  &__region      { font-size: 0.7rem; color: var(--color-text-muted); }
   &__name        { font-size: 0.9rem; font-weight: 700; color: #1a1a2e; }
   &__orientation { font-size: 0.7rem; color: #0056a3; }
 }
@@ -208,8 +208,8 @@
   padding: 1.4rem; position: sticky; top: 80px;
   max-height: calc(100vh - 100px); overflow-y: auto; min-height: 180px;
 
-  &__hint { text-align: center; color: #aaa; font-size: 0.88rem; padding: 2rem 0; line-height: 1.8; }
-  &__close { position: absolute; top: 10px; right: 12px; background: none; border: none; cursor: pointer; font-size: 1rem; color: #aaa; &:hover { color: #333; } }
+  &__hint { text-align: center; color: var(--color-text-muted); font-size: 0.88rem; padding: 2rem 0; line-height: 1.8; }
+  &__close { position: absolute; top: 10px; right: 12px; background: none; border: none; cursor: pointer; font-size: 1rem; color: var(--color-text-muted); &:hover { color: #333; } }
   &__hd    { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
   &__region { font-size: 0.82rem; color: #666; }
 
@@ -223,7 +223,7 @@
   &__reelect { font-size: 0.7rem; background: #e8f5e9; color: #2e7d32; border-radius: 4px; padding: 1px 6px; font-weight: 700; }
   &__name   { font-size: 1.5rem; font-weight: 800; margin: 0 0 8px; color: #0d1b3e; }
   &__vote   { font-size: 0.88rem; color: #555; margin-bottom: 8px; }
-  &__basis  { font-size: 0.74rem; color: #888; background: #f8f9fa; border-radius: 6px; padding: 6px 10px; margin-bottom: 10px; line-height: 1.5; }
+  &__basis  { font-size: 0.74rem; color: var(--color-text-muted); background: #f8f9fa; border-radius: 6px; padding: 6px 10px; margin-bottom: 10px; line-height: 1.5; }
 
   &__sec    { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #1565c0; margin: 1rem 0 0.4rem; }
   &__career { margin: 0; padding-left: 18px; li { font-size: 0.82rem; color: #444; margin-bottom: 3px; line-height: 1.5; } }
@@ -234,15 +234,15 @@
       padding: 8px 10px; cursor: pointer; font-size: 0.86rem; font-weight: 600; color: #1a1a2e;
       list-style: none; display: flex; align-items: center; gap: 6px;
       &::-webkit-details-marker { display: none; }
-      &::after { content: "▼"; margin-left: auto; font-size: 0.7rem; color: #aaa; transition: transform 0.2s; }
+      &::after { content: "▼"; margin-left: auto; font-size: 0.7rem; color: var(--color-text-muted); transition: transform 0.2s; }
       details[open] &::after { transform: rotate(180deg); }
     }
   }
   &__pledge-cat  { font-size: 0.66rem; background: #e3f2fd; color: #1565c0; border-radius: 4px; padding: 1px 5px; font-weight: 600; flex-shrink: 0; }
   &__pledge-desc { font-size: 0.82rem; color: #555; padding: 5px 10px 8px; margin: 0; line-height: 1.6; }
-  &__pledge-src  { display: block; font-size: 0.66rem; color: #aaa; padding: 0 10px 6px; }
+  &__pledge-src  { display: block; font-size: 0.66rem; color: var(--color-text-muted); padding: 0 10px 6px; }
 
-  &__link { display: block; margin-top: 14px; font-size: 0.82rem; color: var(--edu-progressive); text-decoration: none; font-weight: 600; &:hover { text-decoration: underline; } }
+  &__link { display: block; margin-top: 14px; font-size: 0.82rem; color: #1d4ed8; text-decoration: none; font-weight: 600; &:hover { text-decoration: underline; } }
 
   @media (max-width: 860px) {
     position: fixed; bottom: 0; left: 0; right: 0;
@@ -260,9 +260,9 @@
   padding: 5px 12px; border-radius: 999px; border: 1.5px solid;
   background: #fff; font-size: 0.8rem; cursor: pointer; font-weight: 600; transition: 0.15s;
 
-  &--progressive { border-color: var(--edu-progressive); color: var(--edu-progressive); &:hover { background: var(--edu-progressive-light); } }
-  &--conservative { border-color: var(--edu-conservative); color: var(--edu-conservative); &:hover { background: var(--edu-conservative-light); } }
-  &--pending     { border-color: var(--edu-pending); color: var(--edu-pending); opacity: 0.65; }
+  &--progressive { border-color: var(--edu-progressive); color: #1d4ed8; &:hover { background: var(--edu-progressive-light); } }
+  &--conservative { border-color: var(--edu-conservative); color: #9a3412; &:hover { background: var(--edu-conservative-light); } }
+  &--pending     { border-color: var(--edu-pending); color: var(--color-text-muted); opacity: 0.65; }
 }
 
 // ── 차트 ──────────────────────────────────────────────────────
@@ -277,7 +277,7 @@
   font-size: 0.9rem; font-weight: 600; color: #172033; text-align: left; cursor: pointer; line-height: 1.45;
   &:hover { color: #1565c0; }
 }
-.edu-faq__icon { flex-shrink: 0; font-size: 0.78rem; color: #99aabb; transition: transform 0.18s; }
+.edu-faq__icon { flex-shrink: 0; font-size: 0.78rem; color: var(--color-text-muted); transition: transform 0.18s; }
 .edu-faq__item.is-open .edu-faq__icon { transform: rotate(180deg); }
 .edu-faq__a { padding: 0 0 13px; p { margin: 0; font-size: 0.85rem; line-height: 1.75; color: #4a5568; } }
 
