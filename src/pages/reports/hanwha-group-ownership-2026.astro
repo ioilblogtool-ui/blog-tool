@@ -79,26 +79,28 @@ function confidenceClass(c: SourceConfidence): string {
     <section class="content-section hwo-holding-note" aria-labelledby="holding-title">
       <h2 id="holding-title">한화는 지주회사 체제인가?</h2>
       <p>{HANWHA_META.holdingCompanyNote}</p>
-      <table class="hwo-fact-table hwo-compact-table">
-        <thead>
-          <tr>
-            <th>항목</th>
-            <th>법적 지주회사</th>
-            <th>㈜한화</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            HANWHA_HOLDING_COMPANY_COMPARISON.map((row) => (
-              <tr>
-                <td>{row.label}</td>
-                <td>{row.legalHolding}</td>
-                <td>{row.hanwha}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="hwo-fact-table hwo-compact-table">
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th>법적 지주회사</th>
+              <th>㈜한화</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              HANWHA_HOLDING_COMPANY_COMPARISON.map((row) => (
+                <tr>
+                  <td>{row.label}</td>
+                  <td>{row.legalHolding}</td>
+                  <td>{row.hanwha}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="kpi-title">
@@ -165,26 +167,28 @@ function confidenceClass(c: SourceConfidence): string {
         <p>존속법인 주식 = 기존 주식 수 × 0.7563533</p>
         <p>신설법인 주식 = 기존 주식 수 × 0.2436467</p>
       </div>
-      <table class="hwo-fact-table">
-        <thead>
-          <tr>
-            <th>기존 보유</th>
-            <th>존속법인 예상</th>
-            <th>신설법인 예상</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            HANWHA_SHARE_ALLOCATION_EXAMPLES.map((row) => (
-              <tr>
-                <td>{row.ownedShares.toLocaleString()}주</td>
-                <td>{row.survivingShares.toLocaleString()}주</td>
-                <td>{row.newCompanyShares.toLocaleString()}주</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="hwo-fact-table">
+          <thead>
+            <tr>
+              <th>기존 보유</th>
+              <th>존속법인 예상</th>
+              <th>신설법인 예상</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              HANWHA_SHARE_ALLOCATION_EXAMPLES.map((row) => (
+                <tr>
+                  <td>{row.ownedShares.toLocaleString()}주</td>
+                  <td>{row.survivingShares.toLocaleString()}주</td>
+                  <td>{row.newCompanyShares.toLocaleString()}주</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="before-after-title">
@@ -228,28 +232,30 @@ function confidenceClass(c: SourceConfidence): string {
         <b>22.16%</b>
         <span>㈜한화</span>
       </div>
-      <table class="hwo-fact-table">
-        <thead>
-          <tr>
-            <th>구분</th>
-            <th>한화에너지 지분</th>
-            <th>㈜한화 간접 연결값</th>
-            <th>계산</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            HANWHA_ENERGY_CONNECTIONS.map((row) => (
-              <tr>
-                <td>{row.owner}</td>
-                <td>{row.energyStake}</td>
-                <td>{row.hanwhaStakeViaEnergy}</td>
-                <td>{row.note}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="hwo-fact-table">
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>한화에너지 지분</th>
+              <th>㈜한화 간접 연결값</th>
+              <th>계산</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              HANWHA_ENERGY_CONNECTIONS.map((row) => (
+                <tr>
+                  <td>{row.owner}</td>
+                  <td>{row.energyStake}</td>
+                  <td>{row.hanwhaStakeViaEnergy}</td>
+                  <td>{row.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
       <p class="hwo-small-note">
         위 값은 단순 경제적 연결을 보여주는 참고 계산입니다. 한화에너지가 보유한 주식의 의결권이 개인에게 직접 귀속된다는 뜻은 아닙니다.
       </p>
@@ -274,113 +280,121 @@ function confidenceClass(c: SourceConfidence): string {
     <!-- 섹션 3: 오너·핵심 연결 표 -->
     <section class="content-section" aria-labelledby="facts-title">
       <h2 id="facts-title">오너 및 핵심 지분 연결</h2>
-      <table class="hwo-fact-table">
-        <thead>
-          <tr>
-            <th>연결</th>
-            <th>지분율</th>
-            <th>기준일</th>
-            <th>출처</th>
-            <th>신뢰도</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            HANWHA_OWNERSHIP_FACTS.map((f) => (
-              <tr>
-                <td>{f.label}</td>
-                <td>{f.ratePercent}%</td>
-                <td>{f.baseDate}</td>
-                <td><a href={f.sourceUrl} target="_blank" rel="noopener noreferrer">{f.sourceLabel}</a></td>
-                <td>
-                  <span class={`hwo-confidence-badge hwo-confidence-badge--${confidenceClass(f.confidence)}`}>
-                    {confidenceLabel(f.confidence)}
-                  </span>
-                </td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="hwo-fact-table">
+          <thead>
+            <tr>
+              <th>연결</th>
+              <th>지분율</th>
+              <th>기준일</th>
+              <th>출처</th>
+              <th>신뢰도</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              HANWHA_OWNERSHIP_FACTS.map((f) => (
+                <tr>
+                  <td>{f.label}</td>
+                  <td>{f.ratePercent}%</td>
+                  <td>{f.baseDate}</td>
+                  <td><a href={f.sourceUrl} target="_blank" rel="noopener noreferrer">{f.sourceLabel}</a></td>
+                  <td>
+                    <span class={`hwo-confidence-badge hwo-confidence-badge--${confidenceClass(f.confidence)}`}>
+                      {confidenceLabel(f.confidence)}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="impact-title">
       <h2 id="impact-title">인적분할이 종목별로 미치는 영향</h2>
-      <table class="hwo-fact-table">
-        <thead>
-          <tr>
-            <th>종목</th>
-            <th>기대 요소</th>
-            <th>위험 요소</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            HANWHA_SPLIT_IMPACT_ROWS.map((row) => (
-              <tr>
-                <td>{row.stock}</td>
-                <td>{row.upside}</td>
-                <td>{row.risk}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="hwo-fact-table">
+          <thead>
+            <tr>
+              <th>종목</th>
+              <th>기대 요소</th>
+              <th>위험 요소</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              HANWHA_SPLIT_IMPACT_ROWS.map((row) => (
+                <tr>
+                  <td>{row.stock}</td>
+                  <td>{row.upside}</td>
+                  <td>{row.risk}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- 섹션 4: 상장 계열사 목록 -->
     <section class="content-section" aria-labelledby="listed-title">
       <h2 id="listed-title">상장 계열사 목록 ({HANWHA_META.listedAffiliateCount}개 확인)</h2>
-      <table class="hwo-listed-table">
-        <thead>
-          <tr>
-            <th>회사명</th>
-            <th>종목코드</th>
-            <th>시장</th>
-            <th>구분</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            HANWHA_LISTED_AFFILIATES.map((c) => (
-              <tr>
-                <td>{c.name}</td>
-                <td>{c.stockCode}</td>
-                <td>{c.market}</td>
-                <td>
-                  <span class={`hwo-sector-tag hwo-sector-tag--${c.sector === "FINANCIAL" ? "financial" : "non-financial"}`}>
-                    {c.sector === "FINANCIAL" ? "금융" : "비금융"}
-                  </span>
-                </td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="hwo-listed-table">
+          <thead>
+            <tr>
+              <th>회사명</th>
+              <th>종목코드</th>
+              <th>시장</th>
+              <th>구분</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              HANWHA_LISTED_AFFILIATES.map((c) => (
+                <tr>
+                  <td>{c.name}</td>
+                  <td>{c.stockCode}</td>
+                  <td>{c.market}</td>
+                  <td>
+                    <span class={`hwo-sector-tag hwo-sector-tag--${c.sector === "FINANCIAL" ? "financial" : "non-financial"}`}>
+                      {c.sector === "FINANCIAL" ? "금융" : "비금융"}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="compare-title">
       <h2 id="compare-title">다른 그룹과 무엇이 다른가?</h2>
-      <table class="hwo-fact-table">
-        <thead>
-          <tr>
-            <th>그룹</th>
-            <th>핵심 키워드</th>
-            <th>해석 포인트</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            HANWHA_GROUP_COMPARISON.map((row) => (
-              <tr>
-                <td>{row.group}</td>
-                <td>{row.keyword}</td>
-                <td>{row.difference}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="hwo-fact-table">
+          <thead>
+            <tr>
+              <th>그룹</th>
+              <th>핵심 키워드</th>
+              <th>해석 포인트</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              HANWHA_GROUP_COMPARISON.map((row) => (
+                <tr>
+                  <td>{row.group}</td>
+                  <td>{row.keyword}</td>
+                  <td>{row.difference}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- 섹션 5: CTA -->

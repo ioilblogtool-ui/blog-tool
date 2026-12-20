@@ -116,63 +116,67 @@ function confidenceClass(c: SourceConfidence): string {
         LG의 최상위 구조는 단순하지만, 모든 상장사가 ㈜LG의 직접 자회사는 아닙니다.
         LG에너지솔루션은 ㈜LG가 아니라 LG화학을 거쳐 연결되는 대표 상장 손자회사입니다.
       </p>
-      <table class="lgo-layer-table">
-        <thead>
-          <tr>
-            <th>구분</th>
-            <th>회사</th>
-            <th>연결 방식</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            LG_DIRECT_INDIRECT_ROWS.map((row) => (
-              <tr>
-                <td>{row.type}</td>
-                <td>{row.company}</td>
-                <td>{row.connection}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="lgo-layer-table">
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>회사</th>
+              <th>연결 방식</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LG_DIRECT_INDIRECT_ROWS.map((row) => (
+                <tr>
+                  <td>{row.type}</td>
+                  <td>{row.company}</td>
+                  <td>{row.connection}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- 섹션 3: 오너·핵심 연결 표 -->
     <section class="content-section" aria-labelledby="facts-title">
       <h2 id="facts-title">오너 및 핵심 지분 연결</h2>
-      <table class="lgo-fact-table">
-        <thead>
-          <tr>
-            <th>연결</th>
-            <th>지분율</th>
-            <th>기준일</th>
-            <th>신뢰도</th>
-            <th>출처</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            LG_OWNERSHIP_FACTS.map((f) => (
-              <tr>
-                <td>{f.label}</td>
-                <td>{f.ratePercent}%</td>
-                <td>{f.baseDate}</td>
-                <td>
-                  <span class={`lgo-confidence-badge lgo-confidence-badge--${confidenceClass(f.confidence)}`}>
-                    {confidenceLabel(f.confidence)}
-                  </span>
-                </td>
-                <td>
-                  <a href={f.sourceUrl} target="_blank" rel="noopener noreferrer">
-                    {f.sourceLabel}
-                  </a>
-                </td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="lgo-fact-table">
+          <thead>
+            <tr>
+              <th>연결</th>
+              <th>지분율</th>
+              <th>기준일</th>
+              <th>신뢰도</th>
+              <th>출처</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LG_OWNERSHIP_FACTS.map((f) => (
+                <tr>
+                  <td>{f.label}</td>
+                  <td>{f.ratePercent}%</td>
+                  <td>{f.baseDate}</td>
+                  <td>
+                    <span class={`lgo-confidence-badge lgo-confidence-badge--${confidenceClass(f.confidence)}`}>
+                      {confidenceLabel(f.confidence)}
+                    </span>
+                  </td>
+                  <td>
+                    <a href={f.sourceUrl} target="_blank" rel="noopener noreferrer">
+                      {f.sourceLabel}
+                    </a>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="ensol-title">
@@ -190,26 +194,28 @@ function confidenceClass(c: SourceConfidence): string {
           ㈜LG가 LG에너지솔루션 주식 27.74%를 직접 보유하거나 해당 비율의 의결권을 직접 행사한다는 의미는 아닙니다.
         </p>
       </div>
-      <table class="lgo-fact-table">
-        <thead>
-          <tr>
-            <th>항목</th>
-            <th>값</th>
-            <th>해석</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            LG_ENSOL_CONNECTIONS.map((row) => (
-              <tr>
-                <td>{row.label}</td>
-                <td>{row.rate}</td>
-                <td>{row.description}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="lgo-fact-table">
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th>값</th>
+              <th>해석</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LG_ENSOL_CONNECTIONS.map((row) => (
+                <tr>
+                  <td>{row.label}</td>
+                  <td>{row.rate}</td>
+                  <td>{row.description}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="owner-ensol-title">
@@ -218,52 +224,56 @@ function confidenceClass(c: SourceConfidence): string {
         아래 계산은 ㈜LG 최대주주 등 지분율 42.5%를 적용한 참고값입니다.
         구광모 개인의 직접 지분이나 실질 의결권을 의미하지 않습니다.
       </p>
-      <table class="lgo-fact-table">
-        <thead>
-          <tr>
-            <th>연결 기준</th>
-            <th>계산값</th>
-            <th>표시</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            LG_OWNER_TO_ENSOL_CONNECTIONS.map((row) => (
-              <tr>
-                <td>{row.label}</td>
-                <td>{row.formula}</td>
-                <td>{row.value}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="lgo-fact-table">
+          <thead>
+            <tr>
+              <th>연결 기준</th>
+              <th>계산값</th>
+              <th>표시</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LG_OWNER_TO_ENSOL_CONNECTIONS.map((row) => (
+                <tr>
+                  <td>{row.label}</td>
+                  <td>{row.formula}</td>
+                  <td>{row.value}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="stock-compare-title">
       <h2 id="stock-compare-title">㈜LG·LG화학·LG에너지솔루션은 무엇이 다른가</h2>
-      <table class="lgo-comparison-table">
-        <thead>
-          <tr>
-            <th>항목</th>
-            <th>㈜LG</th>
-            <th>LG화학</th>
-            <th>LG에너지솔루션</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            LG_THREE_STOCK_COMPARISON.map((row) => (
-              <tr>
-                <td>{row.metric}</td>
-                <td>{row.lgCorp}</td>
-                <td>{row.lgChem}</td>
-                <td>{row.lgEnsol}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="lgo-comparison-table">
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th>㈜LG</th>
+              <th>LG화학</th>
+              <th>LG에너지솔루션</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LG_THREE_STOCK_COMPARISON.map((row) => (
+                <tr>
+                  <td>{row.metric}</td>
+                  <td>{row.lgCorp}</td>
+                  <td>{row.lgChem}</td>
+                  <td>{row.lgEnsol}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="discount-title">
@@ -288,26 +298,28 @@ function confidenceClass(c: SourceConfidence): string {
         <span>LG에너지솔루션 설립</span>
         <span>상장</span>
       </div>
-      <table class="lgo-layer-table">
-        <thead>
-          <tr>
-            <th>항목</th>
-            <th>분할 전</th>
-            <th>분할·상장 후</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            LG_SPINOFF_COMPARISON.map((row) => (
-              <tr>
-                <td>{row.item}</td>
-                <td>{row.before}</td>
-                <td>{row.after}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="lgo-layer-table">
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th>분할 전</th>
+              <th>분할·상장 후</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LG_SPINOFF_COMPARISON.map((row) => (
+                <tr>
+                  <td>{row.item}</td>
+                  <td>{row.before}</td>
+                  <td>{row.after}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="nav-title">
@@ -320,24 +332,26 @@ function confidenceClass(c: SourceConfidence): string {
           지주회사 비용과 순차입금을 반영해 계산합니다. 시가총액은 계속 변하므로 사용자 직접 입력 방식의 계산기로 확장하기 좋습니다.
         </p>
       </div>
-      <table class="lgo-fact-table">
-        <thead>
-          <tr>
-            <th>입력값</th>
-            <th>설명</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            LG_NAV_FORMULA_ROWS.map((row) => (
-              <tr>
-                <td>{row.input}</td>
-                <td>{row.description}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="lgo-fact-table">
+          <thead>
+            <tr>
+              <th>입력값</th>
+              <th>설명</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LG_NAV_FORMULA_ROWS.map((row) => (
+                <tr>
+                  <td>{row.input}</td>
+                  <td>{row.description}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="depth-title">
@@ -345,26 +359,28 @@ function confidenceClass(c: SourceConfidence): string {
       <p class="lgo-section-lead">
         LG는 최상위 지분구조는 단순하지만, 사업회사 아래 상장 자회사가 존재해 상장구조까지 모두 단순한 것은 아닙니다.
       </p>
-      <table class="lgo-layer-table">
-        <thead>
-          <tr>
-            <th>단계</th>
-            <th>회사</th>
-            <th>설명</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            LG_LISTED_DEPTH_ROWS.map((row) => (
-              <tr>
-                <td>{row.stage}</td>
-                <td>{row.companies}</td>
-                <td>{row.note}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="lgo-layer-table">
+          <thead>
+            <tr>
+              <th>단계</th>
+              <th>회사</th>
+              <th>설명</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LG_LISTED_DEPTH_ROWS.map((row) => (
+                <tr>
+                  <td>{row.stage}</td>
+                  <td>{row.companies}</td>
+                  <td>{row.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="business-title">
@@ -392,60 +408,64 @@ function confidenceClass(c: SourceConfidence): string {
     <!-- 섹션 4: 상장 계열사 목록 -->
     <section class="content-section" aria-labelledby="listed-title">
       <h2 id="listed-title">상장 계열사 전체 목록 ({LG_META.listedAffiliateCount}개)</h2>
-      <table class="lgo-listed-table">
-        <thead>
-          <tr>
-            <th>회사명</th>
-            <th>종목코드</th>
-            <th>시장</th>
-            <th>구분</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            LG_LISTED_AFFILIATES.map((c) => (
-              <tr>
-                <td>{c.name}</td>
-                <td>{c.stockCode}</td>
-                <td>{c.market}</td>
-                <td>
-                  <span class={`lgo-sector-tag lgo-sector-tag--${c.sector === "FINANCIAL" ? "financial" : "non-financial"}`}>
-                    {c.sector === "FINANCIAL" ? "금융" : "비금융"}
-                  </span>
-                </td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="lgo-listed-table">
+          <thead>
+            <tr>
+              <th>회사명</th>
+              <th>종목코드</th>
+              <th>시장</th>
+              <th>구분</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LG_LISTED_AFFILIATES.map((c) => (
+                <tr>
+                  <td>{c.name}</td>
+                  <td>{c.stockCode}</td>
+                  <td>{c.market}</td>
+                  <td>
+                    <span class={`lgo-sector-tag lgo-sector-tag--${c.sector === "FINANCIAL" ? "financial" : "non-financial"}`}>
+                      {c.sector === "FINANCIAL" ? "금융" : "비금융"}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="group-comparison-title">
       <h2 id="group-comparison-title">삼성·SK·현대차와 비교하면</h2>
-      <table class="lgo-comparison-table">
-        <thead>
-          <tr>
-            <th>항목</th>
-            <th>LG</th>
-            <th>삼성</th>
-            <th>SK</th>
-            <th>현대차</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            LG_GROUP_COMPARISON.map((row) => (
-              <tr>
-                <td>{row.metric}</td>
-                <td>{row.lg}</td>
-                <td>{row.samsung}</td>
-                <td>{row.sk}</td>
-                <td>{row.hyundai}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="lgo-comparison-table">
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th>LG</th>
+              <th>삼성</th>
+              <th>SK</th>
+              <th>현대차</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LG_GROUP_COMPARISON.map((row) => (
+                <tr>
+                  <td>{row.metric}</td>
+                  <td>{row.lg}</td>
+                  <td>{row.samsung}</td>
+                  <td>{row.sk}</td>
+                  <td>{row.hyundai}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- 섹션 5: CTA -->
