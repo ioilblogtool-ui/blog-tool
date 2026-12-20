@@ -84,6 +84,7 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
     <article class="panel tool-result">
       <h2 class="tool-result__label"><span id="negNetLabel">월 실수령 차이</span> <span class="tool-result__tag">추정</span></h2>
       <p class="tool-result__amount" id="negMonthlyNetIncrease">-</p>
+      <p class="tool-result__notice" id="negNotice" aria-live="polite"></p>
       <div class="gap-bars">
         <GapBar id="negCurrentBar" label="현재 월 실수령" />
         <GapBar id="negTargetBar" label="목표 월 실수령" />
@@ -117,14 +118,17 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
         </div>
       </div>
       <div class="table-wrap">
-        <table class="result-table">
-          <thead>
-            <tr>
-              <th>항목</th>
-              <th>값</th>
+        {/* 모바일에서 행을 grid로 바꾸므로 표 역할을 명시한다. */}
+        <table class="result-table neg-compare" role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">항목</th>
+              <th scope="col" role="columnheader">현재</th>
+              <th scope="col" role="columnheader">목표</th>
+              <th scope="col" role="columnheader">차이</th>
             </tr>
           </thead>
-          <tbody id="negotiationTable"></tbody>
+          <tbody id="negotiationTable" role="rowgroup"></tbody>
         </table>
       </div>
     </article>
@@ -169,5 +173,5 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
     </Fragment>
   </SimpleToolShell>
 
-  <script type="module" src={withBase("/scripts/negotiation.js?v=20261220")}></script>
+  <script type="module" src={withBase("/scripts/negotiation.js?v=20261221")}></script>
 </BaseLayout>
