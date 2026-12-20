@@ -86,7 +86,7 @@ code { font-family: "JetBrains Mono", monospace; }
   border: 0.5px solid #e0dfdb;
   border-radius: 50%;
   background: #ffffff;
-  color: #534ab7;
+  color: var(--color-brand-primary);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
   cursor: pointer;
   opacity: 0;
@@ -101,7 +101,7 @@ code { font-family: "JetBrains Mono", monospace; }
   }
 
   &:hover {
-    border-color: #534ab7;
+    border-color: var(--color-brand-primary);
   }
 
   @media (max-width: 640px) {
@@ -203,6 +203,19 @@ code { font-family: "JetBrains Mono", monospace; }
   }
 }
 
+.site-nav__btn.is-current,
+.site-nav__link[aria-current] {
+  color: var(--color-brand-primary);
+  font-weight: 600;
+}
+
+.site-nav__btn:focus-visible,
+.site-nav__link:focus-visible,
+.site-logo:focus-visible {
+  outline: 3px solid var(--color-brand-mid);
+  outline-offset: 2px;
+}
+
 .site-nav__arrow {
   font-size: 10px;
   opacity: 0.6;
@@ -245,11 +258,9 @@ code { font-family: "JetBrains Mono", monospace; }
 }
 
 .site-nav__dropdown-label {
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--color-text-muted);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
   padding: 2px 8px 6px;
   margin: 0;
 }
@@ -562,28 +573,33 @@ code { font-family: "JetBrains Mono", monospace; }
 }
 
 .hero__eyebrow {
-  margin: 0 0 10px;
-  color: var(--accent);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  margin: 0 0 8px;
+  color: var(--color-brand-primary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 .hero__title {
   width: min(860px, 100%);
-  margin: 0;
-  font-size: clamp(1.65rem, 7vw, 4rem);
-  line-height: 1.08;
-  letter-spacing: -0.045em;
+  margin: 0 0 10px;
+  color: var(--color-text);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .hero__description {
   width: min(760px, 100%);
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 0.94rem;
-  line-height: 1.68;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 16px;
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .hero--magazine .hero__title {
@@ -592,35 +608,9 @@ code { font-family: "JetBrains Mono", monospace; }
 
 /* ── 계산기 상세 페이지 hero 오버라이드 ─────────────────────────────────── */
 .calculator-page .hero {
-  padding: 44px 0 36px;
-  border-bottom: 1px solid #E8E7E4;
-  margin-bottom: 36px;
-}
-
-.calculator-page .hero__eyebrow {
-  font-size: 11px;
-  font-weight: 500;
-  color: #0F6E56;
-  letter-spacing: 0.06em;
-  margin: 0 0 8px;
-}
-
-.calculator-page .hero__title {
-  font-size: 24px;
-  font-weight: 500;
-  color: #1A1A18;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-  width: auto;
-  margin: 0 0 8px;
-}
-
-.calculator-page .hero__description {
-  font-size: 14px;
-  color: #5F5E5A;
-  line-height: 1.7;
-  margin: 0 0 20px;
-  width: auto;
+  padding: 28px 0 24px;
+  border-bottom: 1px solid var(--color-line);
+  margin-bottom: 0;
 }
 
 .home-actions {
@@ -760,6 +750,26 @@ code { font-family: "JetBrains Mono", monospace; }
 
 .action-bar .button {
   width: 100%;
+}
+
+// 스크립트가 버튼 글자를 바꿔도 남도록 아이콘은 CSS로 그린다.
+.button--icon-reset,
+.button--icon-link {
+  --button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7'/%3E%3Cpath d='M3 4v5h5'/%3E%3C/svg%3E");
+
+  &::before {
+    content: "";
+    flex: none;
+    width: 18px;
+    height: 18px;
+    background: currentColor;
+    -webkit-mask: var(--button-icon) center / contain no-repeat;
+    mask: var(--button-icon) center / contain no-repeat;
+  }
+}
+
+.button--icon-link {
+  --button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E");
 }
 
 .stack {
@@ -919,8 +929,7 @@ code { font-family: "JetBrains Mono", monospace; }
 }
 
 .home-page .hero,
-.tool-library-page .hero,
-.calculator-page .hero {
+.tool-library-page .hero {
   padding-bottom: 0;
 }
 
@@ -1043,34 +1052,34 @@ code { font-family: "JetBrains Mono", monospace; }
   background: #ffffff;
   border: 1px solid var(--color-line);
   box-shadow: none;
-  border-radius: 10px;
+  border-radius: var(--radius-card);
   padding: 16px 14px;
   backdrop-filter: none;
 }
 
 .metric-card p {
-  margin: 0 0 4px;
+  margin: 0 0 6px;
   color: var(--color-text-muted);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .metric-card strong {
   display: block;
   margin-top: 0;
   font-size: 24px;
-  font-weight: 500;
-  color: #1A1A18;
+  font-weight: 700;
+  color: var(--color-text);
   letter-spacing: -0.02em;
-  line-height: 1;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
 }
 
 .metric-sub {
   display: block;
-  margin-top: 3px;
+  margin-top: 4px;
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -1085,47 +1094,49 @@ code { font-family: "JetBrains Mono", monospace; }
 }
 
 .result-summary-card {
-  padding: 14px 16px;
-  border-radius: 10px;
-  border: 1px solid #CECDCA;
-  background: #FFFFFF;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-line);
+  background: #ffffff;
 }
 
 .result-summary-card p {
-  margin: 0 0 4px;
+  margin: 0 0 6px;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .result-summary-card strong {
   display: block;
   margin-top: 0;
   font-size: 24px;
-  font-weight: 500;
-  color: #1A1A18;
+  font-weight: 700;
+  color: var(--color-text);
   letter-spacing: -0.02em;
-  line-height: 1;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
 }
 
 .result-summary-card span {
   display: block;
-  margin-top: 3px;
+  margin-top: 4px;
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
 .result-summary-card--accent {
-  background: #E1F5EE;
-  border-color: rgba(15, 110, 86, 0.18);
+  background: var(--color-brand-tint);
+  border-color: var(--color-brand-tint);
 }
 
 .result-summary-card--accent strong {
-  color: #0F6E56;
+  color: var(--color-brand-primary);
 }
 
 .result-summary-card.is-best {
-  border-color: #1D9E75;
+  border-color: var(--color-brand-primary);
   border-width: 1.5px;
 }
 
@@ -1140,19 +1151,19 @@ code { font-family: "JetBrains Mono", monospace; }
 
 .notice-box__title {
   margin: 0 0 8px;
-  font-weight: 500;
-  font-size: 12px;
-  color: #5F5E5A;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--color-text);
 }
 
 .notice-box__list {
   margin: 0;
-  padding-left: 16px;
+  padding-left: 18px;
   color: var(--color-text-muted);
   display: grid;
-  gap: 6px;
-  line-height: 1.8;
-  font-size: 12px;
+  gap: 4px;
+  line-height: 1.7;
+  font-size: 13px;
 }
 
 .table-wrap {
@@ -1164,26 +1175,23 @@ code { font-family: "JetBrains Mono", monospace; }
   width: 100%;
   min-width: 440px;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .result-table thead th {
-  background: var(--color-surface-soft);
-  color: #5F5E5A;
-  font-weight: 500;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: 600;
   font-size: 13px;
   padding: 10px 12px;
-  border-bottom: 1px solid #E8E7E4;
-  text-align: left;
+  border-bottom: 2px solid var(--color-text);
+  text-align: right;
   white-space: nowrap;
 }
 
 .result-table th,
 .result-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid #F0EFED;
-  text-align: right;
-  white-space: nowrap;
+  color: var(--color-text);
 }
 
 .result-table th:first-child,
@@ -1204,8 +1212,8 @@ code { font-family: "JetBrains Mono", monospace; }
 }
 
 .result-table td strong {
-  color: #0F6E56;
-  font-weight: 500;
+  color: var(--color-brand-primary);
+  font-weight: 600;
 }
 
 .detail-box {
@@ -1507,8 +1515,8 @@ code { font-family: "JetBrains Mono", monospace; }
 }
 
 .site-footer {
-  background: #18181A;
-  border-top: 1px solid #2E2E2C;
+  background: var(--color-surface-footer);
+  border-top: 1px solid var(--color-line);
   padding: 48px 0 0;
 }
 
@@ -1523,14 +1531,14 @@ code { font-family: "JetBrains Mono", monospace; }
 .site-footer__eyebrow {
   margin: 0 0 6px;
   font-size: 14px;
-  font-weight: 500;
-  color: #ffffff;
+  font-weight: 700;
+  color: var(--color-text);
 }
 
 .site-footer__tagline {
   margin: 0;
-  font-size: 12px;
-  color: #9C9B95;
+  font-size: 13px;
+  color: var(--color-text-muted);
   line-height: 1.6;
 }
 
@@ -1541,30 +1549,30 @@ code { font-family: "JetBrains Mono", monospace; }
 
   a {
     display: block;
-    font-size: 12px;
-    color: #888780;
-    padding: 4px 0;
+    font-size: 13px;
+    color: var(--color-text-muted);
+    padding: 6px 0;
     text-decoration: none;
     transition: color 0.15s;
-    &:hover { color: #ffffff; }
+    &:hover { color: var(--color-brand-primary); }
   }
 }
 
 .site-footer__meta {
-  max-width: 200px;
+  max-width: 260px;
 
   p {
     margin: 0 0 4px;
-    font-size: 11px;
-    color: #9C9B95;
+    font-size: 13px;
+    color: var(--color-text-muted);
     line-height: 1.7;
   }
 
   a {
-    font-size: 11px;
-    color: #888780;
+    font-size: 13px;
+    color: var(--color-text-muted);
     text-decoration: none;
-    &:hover { color: #ffffff; }
+    &:hover { color: var(--color-brand-primary); }
   }
 }
 
@@ -1573,20 +1581,37 @@ code { font-family: "JetBrains Mono", monospace; }
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-top: 1px solid #2E2E2C;
+  border-top: 1px solid var(--color-line);
   margin-top: 36px;
   padding: 16px 0;
 
   span {
-    font-size: 11px;
-    color: #9C9B95;
+    font-size: 13px;
+    color: var(--color-text-muted);
   }
 }
 
 
 /* ── 모바일 (max-width: 768px) calculator detail 오버라이드 ─────────────── */
 @media (max-width: 768px) {
-  .calculator-page .hero__title {
+  .hero__title {
+    font-size: 26px;
+  }
+
+  .hero__description {
+    font-size: 15px;
+  }
+
+  .calculator-page .hero {
+    padding: 12px 0 20px;
+  }
+
+  // 두 칸 배치에서도 7자리 금액이 한 줄에 들어가는 크기
+  .result-summary-card {
+    padding: 14px;
+  }
+
+  .result-summary-card strong {
     font-size: 20px;
   }
 
@@ -1762,7 +1787,7 @@ code { font-family: "JetBrains Mono", monospace; }
   .site-footer__brand,
   .site-footer__nav,
   .site-footer__meta {
-    border-bottom: 1px solid #2E2E2C;
+    border-bottom: 1px solid var(--color-line);
     padding-bottom: 24px;
   }
 
