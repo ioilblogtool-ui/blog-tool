@@ -349,6 +349,7 @@ export const babyCostGuideFirstYear: BabyCostGuideReport = {
   ],
 
   relatedCalcs: [
+    { label: "아이 스무 살까지 키우기 (육아비 시뮬레이션)", href: "/play/raise-child-to-20/" },
     { label: "출산~2세 총지원금 계산기",  href: "/tools/birth-support-total/" },
     { label: "육아휴직 급여 계산기",       href: "/tools/parental-leave-pay/" },
     { label: "아기 기저귀 값 계산기",      href: "/tools/diaper-cost/" },

@@ -12,6 +12,8 @@ const currentPath = `${Astro.url.pathname.replace(/\/$/, "")}/`;
 const isCurrent = (path: string) => currentPath === withBase(path);
 const isInSection = (path: string) => currentPath.startsWith(withBase(path));
 
+const PLAY_PATH = "/play/raise-child-to-20/";
+
 const popularTools = MOBILE_POPULAR_SLUGS
   .map((slug) => tools.find((t) => t.slug === slug))
   .filter((t): t is NonNullable<typeof t> => Boolean(t));
@@ -162,6 +164,8 @@ const popularTools = MOBILE_POPULAR_SLUGS
           </div>
         </div>
       </div>
+      {/* 작품이 하나뿐이라 바로 연다. 목록 페이지(/play/)가 생기면 그 주소로 바꾼다. */}
+      <a class="site-nav__link" href={withBase(PLAY_PATH)} aria-current={isCurrent(PLAY_PATH) ? "page" : undefined}>테스트·게임</a>
       <a class="site-nav__link" href={withBase("/about/")} aria-current={isCurrent("/about/") ? "page" : undefined}>소개</a>
       <a class="site-nav__link site-nav__link--all" href={withBase("/tools/")} aria-current={isCurrent("/tools/") ? "page" : undefined}>전체 보기</a>
     </nav>
@@ -191,6 +195,16 @@ const popularTools = MOBILE_POPULAR_SLUGS
               <span>{tool.title}</span>
             </a>
           ))}
+        </div>
+      </div>
+
+      <div class="site-header__mobile-section">
+        <p class="site-header__mobile-label">테스트·게임</p>
+        <div class="site-header__mobile-links">
+          <a href={withBase(PLAY_PATH)}>
+            <span>아이 스무 살까지 키우기</span>
+            <span class="site-header__mobile-badge">신규</span>
+          </a>
         </div>
       </div>
 
