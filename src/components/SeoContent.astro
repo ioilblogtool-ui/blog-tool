@@ -50,6 +50,22 @@ const {
   relatedSummary = "이 페이지를 본 사용자가 바로 이어서 많이 확인하는 흐름을 기준으로 연결했습니다."
 } = Astro.props;
 
+// 긴 문단은 문장 경계에서 두 문장씩 나눠 보여준다. 글자와 <p> 단위는 바꾸지 않는다.
+const LONG_PARAGRAPH = 140;
+const splitParagraph = (text: string): string[] => {
+  if (text.length <= LONG_PARAGRAPH) return [text];
+  const sentences = text.split(/(?<=[가-힣]{2}[.?!])\s+(?=\S)/);
+  const chunks: string[] = [];
+  for (let i = 0; i < sentences.length; i += 2) chunks.push(sentences.slice(i, i + 2).join(" "));
+  // 마지막에 짧은 문장 하나만 남으면 앞 덩어리에 붙인다.
+  if (chunks.length > 1 && chunks[chunks.length - 1].length < 40) {
+    const tail = chunks.pop();
+    chunks[chunks.length - 1] += ` ${tail}`;
+  }
+  return chunks;
+};
+const introBlocks = intro.map(splitParagraph);
+
 const quickHighlights = (inputPoints.length > 0 ? inputPoints : criteria).slice(0, 3);
 const jumpLinks = [
   { id: "overview", label: "핵심 안내", visible: true },
@@ -63,7 +79,7 @@ const relatedLinks = related
   .filter((item) => item.label);
 ---
 
-<section class="seo-content stack">
+<section class="seo-content seo-content--guide stack">
   <article class="panel seo-panel seo-panel--intro" id="overview">
     <div class="panel-heading">
       <div>
@@ -82,7 +98,9 @@ const relatedLinks = related
     }
 
     <div class="seo-copy">
-      {intro.map((paragraph) => <p>{paragraph}</p>)}
+      {introBlocks.map((chunks) => (
+        <p>{chunks.map((chunk, i) => <>{i > 0 && " "}<span class="seo-copy__chunk">{chunk}</span></>)}</p>
+      ))}
     </div>
   </article>
 
@@ -131,7 +149,7 @@ const relatedLinks = related
 
   {formula.length > 0 && <article class="panel seo-panel" id="formula">
     <h2 class="panel__title">{formulaTitle}</h2>
-    <ul class="seo-list">{formula.map((item) => <li>{item}</li>)}</ul>
+    <ul class="seo-list seo-list--formula">{formula.map((item) => <li>{item}</li>)}</ul>
   </article>}
 
   {
