@@ -55,24 +55,40 @@
 - 모바일에서는 상단과 하단이 자연스럽게 1열로 이어진다.
 
 ## 디자인 토큰
+값의 기준은 `src/styles/scss/_tokens.scss` 하나다. `_legacy.scss`의 `--accent` 등은 이 토큰을 참조한다. 디자인 배경은 `docs/design/202612/brand-design-renewal-design.md` 참고.
+
 정의 위치: `src/styles/scss/_tokens.scss` → CSS Custom Properties로 선언 → JS에서도 `getComputedStyle`로 접근 가능.
 
 ### 브랜드 컬러
 | 토큰 | 값 | 용도 |
 |------|----|------|
 | `--color-brand-primary` | `#0F6E56` | 메인 CTA, 주요 강조 |
-| `--color-brand-mid` | `#1D9E75` | hover, 보조 강조 |
-| `--color-brand-tint` | `#E1F5EE` | 배경 tint, 배지 배경 |
-| `--color-accent` | `#534AB7` | 리포트 페이지 전용 강조 |
-| `--color-accent-tint` | `rgba(83,74,183,0.10)` | accent 배지 배경 |
-| `--color-warning` | `#BA7517` | 추정값 배지, 주의 표시 |
-| `--color-warning-tint` | `rgba(186,117,23,0.12)` | warning 배지 배경 |
+| `--color-brand-dark` | `#0A4F3E` | hover, 누름 |
+| `--color-brand-mid` | `#1D9E75` | 면·그래프·초점선 전용. 작은 글자 금지 (흰 바탕 대비 3.39:1) |
+| `--color-brand-tint` | `#E6F2EE` | 핵심 결과 배경, 배지 배경 |
+| `--color-compare-base` | `#A9BBB4` | 비교 막대의 기준값. 글자·입력창 테두리 금지 |
+| `--color-warning` | `#d97706` | 주의 표시 |
+| `--color-warning-tint` | `#fef3c7` | warning 배지 배경 |
+
+### 글자·선·바탕
+| 토큰 | 값 | 용도 |
+|------|----|------|
+| `--color-text` | `#14201C` | 제목·본문 |
+| `--color-text-muted` | `#55635E` | 설명·단위 |
+| `--color-line` | `#D5DDDA` | 표·구역 구분선 |
+| `--color-control-border` | `#73867E` | 버튼·입력창 테두리 (3:1 이상) |
+| `--color-surface-soft` | `#F5F8F6` | 보조 바탕 |
+
+초록은 "답"에 쓴다: 비교의 차이, 단일 계산의 최종 금액, 순위의 선택 항목. 카테고리 색은 목록의 작은 표시에만 쓴다.
+
+### 글꼴
+Pretendard 하나만 쓴다. `public/fonts/pretendard-1.3.9/`에서 직접 제공하며, 쓰는 글자 범위의 파일만 내려받는다.
 
 ### 반경
 | 토큰 | 값 | 용도 |
 |------|----|------|
 | `--radius-card` | `12px` | 일반 카드 / 패널 |
-| `--radius-btn` | `8px` | 버튼 |
+| `--radius-btn` | `6px` | 버튼·입력창 |
 | `--radius-chip` | `20px` | 배지 / 칩 |
 
 ---
@@ -82,9 +98,11 @@
 
 | 클래스 | 배경 | 텍스트/보더 |
 |--------|------|------------|
-| `.button--primary` | `linear-gradient(135deg, var(--color-brand-primary), var(--color-brand-mid))` | white |
-| `.button--secondary` | `#fff` | `var(--color-brand-primary)`, border 동일 |
-| `.button--ghost` | transparent | muted |
+| `.button--primary` | `var(--color-brand-primary)` | white |
+| `.button--secondary` | `#fff` | `var(--color-text)`, border `var(--color-control-border)` |
+| `.button--ghost` | transparent | `var(--color-brand-primary)`, border 없음 |
+
+공통: 높이 44px 이상, 모서리 `var(--radius-btn)`, 그라데이션·그림자 없음.
 
 ---
 
@@ -103,7 +121,7 @@
 |-----------|------|--------|------|
 | `신규` | `--color-brand-tint` | `--color-brand-primary` | 새로 추가된 도구 |
 | `추천` | `--color-warning-tint` | `--color-warning` | 편집부 추천 |
-| `대표` | `--color-accent-tint` | `--color-accent` | 카테고리 대표 도구 |
+| `대표` | `--color-surface-soft` | `--color-text` | 카테고리 대표 도구 |
 
 기본값(속성 없음)은 brand-tint + brand-primary.
 
