@@ -2,7 +2,7 @@
 // 맞벌이 부부 가구소득 계산기 — 데이터
 
 import { SALARY_TIER_DATA, OVERALL_AVG, CAT_LABEL, TIER_META, type TierCompany, type TierKey, type CatKey } from "./salaryTierData";
-import { averageHouseholdIncome, householdSizeOptions } from "./householdIncome";
+import { householdSizeOptions } from "./householdIncome";
 
 export type LivingCostScenarioCode = "SAVING" | "AVERAGE" | "COMFORTABLE";
 
@@ -33,10 +33,10 @@ export const CSR_META = {
   subtitle:
     "본인과 배우자가 다니는 대기업을 고르면 합산 연봉, 가구소득 전국 순위, 생활비 차감 후 잉여자금을 바로 보여줍니다.",
   methodology:
-    "인기 조합에 자주 등장하는 주요 대기업은 각 사 사업보고서(2024년 기준, DART 공시) 1인당 평균급여액을 사용하며, 그 외 기업은 연봉 티어 계산기(salary-tier)의 현직자 커뮤니티 기반 추정치를 재사용합니다. 가구소득 상위 %는 통계청 가계금융복지조사를 참고한 추정 구간입니다.",
+    "인기 조합에 자주 등장하는 주요 대기업은 각 사 사업보고서(2024년 기준, DART 공시) 1인당 평균급여액을 사용하며, 그 외 기업은 연봉 티어 계산기(salary-tier)의 현직자 커뮤니티 기반 추정치를 재사용합니다. 가구소득 상위 %는 2026년 가계금융복지조사(2025년 세전 가구소득)의 경계값으로 계산하며, 상위 5%보다 위는 추정입니다.",
   caution:
     "실제 가구소득, 세금, 생활비는 개인 상황에 따라 달라질 수 있는 참고용 추정입니다.",
-  updatedAt: "2026년 6월 기준",
+  updatedAt: "2026년 12월 기준",
 };
 
 // 인기 조합에 등장하는 주요 기업의 DART 공시 평균연봉(2024년 기준 1인당 평균급여액, 만원)
@@ -93,20 +93,39 @@ export const COUPLE_LIVING_COST_SCENARIOS: CoupleLivingCostScenario[] = [
   },
 ];
 
-// 가구소득 상위 % 추정 테이블 (통계청 가계금융복지조사 기반 참고용, 연 기준 만원, annualM 내림차순)
+export const CSR_INCOME_SOURCE = {
+  surveyYear: 2026,
+  incomeYear: 2025,
+  sourceName: "국가데이터처·한국은행·금융감독원 2026년 가계금융복지조사",
+  sourceUrl: "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAA21",
+  decileSourceUrl: "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAA22",
+};
+
+// 가구소득(세전, 2025년 연간, 만원)이 이 금액이면 상위 몇 %인가. 금액이 작은 순서.
+// P10~P90 은 KOSIS DT_1HDAAA21 의 분위 경계값. 상위 5%는 DT_1HDAAA22 의 소득 10분위(상위 10%) 가구 중앙값이다.
 export const INCOME_PERCENTILE_TABLE: IncomePercentileRow[] = [
-  { topPct: 1, annualM: 23000, label: "상위 1%" },
-  { topPct: 5, annualM: 15000, label: "상위 5%" },
-  { topPct: 10, annualM: 12000, label: "상위 10%" },
-  { topPct: 20, annualM: 9500, label: "상위 20%" },
-  { topPct: 30, annualM: 8200, label: "상위 30%" },
-  { topPct: 40, annualM: 7200, label: "상위 40%" },
-  { topPct: 50, annualM: 6300, label: "상위 50%(중위)" },
-  { topPct: 60, annualM: 5500, label: "상위 60%" },
-  { topPct: 70, annualM: 4700, label: "상위 70%" },
-  { topPct: 80, annualM: 3900, label: "상위 80%" },
-  { topPct: 90, annualM: 3000, label: "상위 90%" },
+  { topPct: 90, annualM: 1548, label: "상위 90%" },
+  { topPct: 80, annualM: 2556, label: "상위 80%" },
+  { topPct: 70, annualM: 3612, label: "상위 70%" },
+  { topPct: 60, annualM: 4668, label: "상위 60%" },
+  { topPct: 50, annualM: 5831, label: "상위 50%(중간)" },
+  { topPct: 40, annualM: 7215, label: "상위 40%" },
+  { topPct: 30, annualM: 8861, label: "상위 30%" },
+  { topPct: 20, annualM: 11141, label: "상위 20%" },
+  { topPct: 10, annualM: 15028, label: "상위 10%" },
+  { topPct: 5, annualM: 19198, label: "상위 5%" },
 ];
+
+/** 계산에 쓰는 값 묶음. 상위 10% 가구의 평균은 DT_1HDAAA22 소득 10분위 경상소득 평균. */
+export const CSR_INCOME_SURVEY = {
+  points: INCOME_PERCENTILE_TABLE,
+  p90: 15028,
+  top10Mean: 23043,
+  meanM: 7587,
+};
+
+// 이 페이지의 평균 가구소득(원). householdIncome.ts 의 값은 이전 조사(2024년 소득)라 쓰지 않는다.
+export const averageHouseholdIncome = CSR_INCOME_SURVEY.meanM * 10_000;
 
 export const POPULAR_COMBOS: PopularCombo[] = [
   { id: "sktelecom-hyundai", label: "SK텔레콤 + 현대자동차", meName: "SK텔레콤", spouseName: "현대자동차", tagline: "통신·완성차 대표 조합" },
@@ -132,7 +151,11 @@ export const CSR_FAQ = [
   },
   {
     question: "가구소득 상위 %는 어떻게 계산하나요?",
-    answer: "통계청 가계금융복지조사를 참고한 가구소득 구간별 상위 % 추정 테이블에서, 입력한 부부 합산 연소득이 어느 구간에 속하는지 선형 보간으로 계산합니다. 실제 통계 분위와 차이가 있을 수 있는 참고용 수치입니다.",
+    answer: "2026년 가계금융복지조사에 나온 2025년 세전 가구소득 경계값과 부부 합산 연봉을 비교합니다. 상위 10%는 1억 5,028만원, 상위 20%는 1억 1,141만원, 중간(상위 50%)은 5,831만원입니다. 경계값 사이는 비례해서 계산하고, 상위 5%(1억 9,198만원)보다 위는 공식 경계값이 없어 추정합니다.",
+  },
+  {
+    question: "맞벌이 부부끼리 비교한 순위인가요?",
+    answer: "아닙니다. 1인 가구와 은퇴 가구까지 포함한 전국 모든 가구와 비교한 순위입니다. 그래서 맞벌이 부부끼리 비교할 때보다 순위가 높게 나올 수 있습니다. 또 조사의 가구소득에는 이자, 임대료, 연금 등이 들어가지만 이 계산기는 두 사람의 연봉만 더합니다.",
   },
   {
     question: "실수령액은 왜 단순 추정인가요?",
@@ -161,7 +184,6 @@ export {
   OVERALL_AVG,
   CAT_LABEL,
   TIER_META,
-  averageHouseholdIncome,
   householdSizeOptions,
 };
 

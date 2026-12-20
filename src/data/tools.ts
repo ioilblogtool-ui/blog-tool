@@ -421,7 +421,7 @@ export const tools: ToolMeta[] = [
     badges: ["신규", "추천"],
     previewStats: [
       { label: "예시 합산 연봉", value: "2억 8,500만" },
-      { label: "가구소득 위치", value: "전국 상위 1%대" }
+      { label: "가구소득 위치", value: "상위 약 2%" }
     ]
   },
   {

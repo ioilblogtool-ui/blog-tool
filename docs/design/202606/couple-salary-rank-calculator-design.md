@@ -401,20 +401,7 @@ export const COUPLE_LIVING_COST_SCENARIOS: CoupleLivingCostScenario[] = [
   { code: "COMFORTABLE", label: "여유형", monthlyTotal: 3_900_000, description: "..." },
 ];
 
-// 가구소득 상위 % 추정 테이블 (통계청 가계금융복지조사 기반 참고용, 연 기준 만원)
-export const INCOME_PERCENTILE_TABLE: IncomePercentileRow[] = [
-  { topPct: 1,  annualM: 23000, label: "상위 1%" },
-  { topPct: 5,  annualM: 15000, label: "상위 5%" },
-  { topPct: 10, annualM: 12000, label: "상위 10%" },
-  { topPct: 20, annualM: 9500,  label: "상위 20%" },
-  { topPct: 30, annualM: 8200,  label: "상위 30%" },
-  { topPct: 40, annualM: 7200,  label: "상위 40%" },
-  { topPct: 50, annualM: 6300,  label: "상위 50%(중위)" },
-  { topPct: 60, annualM: 5500,  label: "상위 60%" },
-  { topPct: 70, annualM: 4700,  label: "상위 70%" },
-  { topPct: 80, annualM: 3900,  label: "상위 80%" },
-  { topPct: 90, annualM: 3000,  label: "상위 90%" },
-];
+// 가구소득 상위 % 기준표: 2026-12-21 에 KOSIS 공식 값으로 교체했다. 값은 src/data/coupleSalaryRankCalculator.ts 참고
 
 export const POPULAR_COMBOS: PopularCombo[] = [
   { id: "sktelecom-hyundai",   label: "SK텔레콤 + 현대자동차",     meSlug: "SK텔레콤",     spouseSlug: "현대자동차",     tagline: "통신·완성차 대표 조합" },
@@ -437,7 +424,7 @@ export {
 
 ### 10-2. 데이터 운영 규칙
 - 기업 목록/평균 연봉은 `salaryTierData.ts`를 단일 출처로 재사용한다 (별도 복제 금지 — 갱신 포인트 일원화).
-- `INCOME_PERCENTILE_TABLE`은 통계청 가계금융복지조사 최신 공개 자료를 참고한 **추정 구간**이며, `추정` 라벨과 출처 문구를 InfoNotice/SeoContent에 명시한다.
+- `INCOME_PERCENTILE_TABLE`의 P10~P90은 KOSIS `DT_1HDAAA21`(2026년 조사, 2025년 세전 가구소득), 상위 5%는 `DT_1HDAAA22` 소득 10분위 중앙값이다. 상위 5%보다 위는 공식 경계값이 없어 파레토 분포로 추정하고 화면에 `추정`을 붙인다. 매년 12월 새 조사가 나오면 함께 바꾸고 `scripts/check-couple-salary-rank.mjs`를 돌린다.
 - `COUPLE_LIVING_COST_SCENARIOS`는 `single-household-living-cost-2026`의 1인 가구 시나리오 대비 약 1.5~1.6배 환산값을 기준으로 하되, 최종 수치는 콘텐츠 작성 시점에 한 번 더 검수한다.
 - 만원/원 단위 혼용 주의: `salaryTierData`는 만원, `householdIncome`/생활비는 원 단위 — 계산 유틸에서 단위 변환을 명시적으로 처리한다 (`* 10000`).
 

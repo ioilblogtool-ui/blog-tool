@@ -1,6 +1,7 @@
 import { formatKRW, buildDefaultOptions, makeLabelPlugin } from "./chart-config.js";
 import { readParam, writeParams } from "./url-state.js";
 import { estimateEarnedTakeHome } from "./income-estimate.js";
+import { isTailEstimate, percentText, shownPercent, topPercent } from "./couple-salary-rank-core.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -12,7 +13,7 @@ if (!configNode) {
 const {
   companies,
   livingCostScenarios,
-  percentileTable,
+  incomeSurvey,
   combos,
   catLabel,
   averageHouseholdIncome,
@@ -75,23 +76,6 @@ function toNumber(input) {
   return Number(input && input.value ? input.value : 0);
 }
 
-// ── 가구소득 상위 % 추정 (선형 보간) ────────────────────────────────────────────
-function estimateTopPercentile(annualM, table) {
-  if (annualM >= table[0].annualM) return table[0].topPct;
-  const last = table[table.length - 1];
-  if (annualM <= last.annualM) return last.topPct;
-
-  for (let i = 0; i < table.length - 1; i += 1) {
-    const hi = table[i];
-    const lo = table[i + 1];
-    if (annualM <= hi.annualM && annualM >= lo.annualM) {
-      const ratio = (annualM - lo.annualM) / (hi.annualM - lo.annualM);
-      return Math.round(lo.topPct - ratio * (lo.topPct - hi.topPct));
-    }
-  }
-  return 50;
-}
-
 // ── 슬라이더/배지 동기화 ─────────────────────────────────────────────────────
 function syncMySalarySlider() {
   const val = Math.min(Math.max(Math.round(Number(mySalaryInput.value) || 0), 0), 30000);
@@ -137,7 +121,7 @@ function aggregateResults() {
   const householdTakeHomeMonthly = householdTakeHomeAnnual / 12;
 
   const householdGrossAnnualM = mySalaryM + spouseSalaryM;
-  const topPct = estimateTopPercentile(householdGrossAnnualM, percentileTable);
+  const topPct = topPercent(householdGrossAnnualM, incomeSurvey);
 
   const averageIncomeRatio = householdGrossAnnual / averageHouseholdIncome;
   const medianIncomeRatio = (householdGrossMonthly) / coupleHouseholdMedianMonthly;
@@ -161,11 +145,16 @@ function aggregateResults() {
   };
 }
 
+/** 공식 경계값이 없는 구간이면 (추정)을 붙인다. */
+function rankText(annualM) {
+  return `${percentText(topPercent(annualM, incomeSurvey))}${isTailEstimate(annualM, incomeSurvey) ? "(추정)" : ""}`;
+}
+
 // ── 렌더 ──────────────────────────────────────────────────────────────────────
 function renderSummary(result) {
-  setText("resultHeadline", `이 부부는 전국 상위 ${result.topPct}% 가구입니다`);
-  setText("percentileSummary", `상위 ${result.topPct}%`);
-  setText("percentileSummaryNote", `평균 가구소득 대비 ${formatPercent(result.averageIncomeRatio)}`);
+  setText("resultHeadline", `이 부부는 전국 ${rankText(result.householdGrossAnnualM)} 가구입니다`);
+  setText("percentileSummary", percentText(result.topPct));
+  setText("percentileSummaryNote", `${isTailEstimate(result.householdGrossAnnualM, incomeSurvey) ? "추정 · " : ""}평균 가구소득 대비 ${formatPercent(result.averageIncomeRatio)}`);
   setText("householdAnnualSummary", formatKoreanAmount(result.householdGrossAnnual));
   setText("householdAnnualSummaryNote", result.spouseNone ? "외벌이 기준" : "맞벌이 합산 기준");
   setText("householdMonthlySummary", formatKoreanAmount(result.householdGrossMonthly));
@@ -191,13 +180,13 @@ function renderSurplus(result) {
 
 function renderDualVsSingle(result) {
   const singleAnnualM = result.mySalaryM;
-  const singlePct = estimateTopPercentile(singleAnnualM, percentileTable);
-  const dualPct = result.topPct;
+  const singlePct = shownPercent(topPercent(singleAnnualM, incomeSurvey));
+  const dualPct = shownPercent(result.topPct);
   const delta = singlePct - dualPct;
 
-  setText("dualPercentile", `상위 ${dualPct}%`);
+  setText("dualPercentile", rankText(result.householdGrossAnnualM));
   setText("dualAnnual", formatKoreanAmount(result.householdGrossAnnual));
-  setText("singlePercentile", `상위 ${singlePct}%`);
+  setText("singlePercentile", rankText(singleAnnualM));
   setText("singleAnnual", formatKoreanAmount(singleAnnualM * 10000));
   setText("deltaPercentile", delta > 0 ? `${delta}%p 상승` : delta < 0 ? `${Math.abs(delta)}%p 하락` : "변화 없음");
 }
@@ -208,7 +197,7 @@ function renderPositionChart(result) {
   const canvas = $("csr-position-chart");
   if (!canvas || !window.Chart) return;
 
-  const labels = ["2인 가구 기준 중위소득", "2024 평균 가구소득(월)", "우리 부부 소득(월)"];
+  const labels = ["2인 가구 기준 중위소득", "2025 평균 가구소득(월)", "우리 부부 소득(월)"];
   const values = [
     coupleHouseholdMedianMonthly,
     averageHouseholdIncome / 12,
@@ -269,14 +258,13 @@ function renderComboList(result) {
     const spouse = combo.spouseName ? companyMap[combo.spouseName] : null;
     const annualM = (me?.sal || 0) + (spouse?.sal || 0);
     const annual = annualM * 10000;
-    const topPct = estimateTopPercentile(annualM, percentileTable);
     const isActive = result.myCompanyName === combo.meName
       && (combo.spouseName === null ? result.spouseNone : result.spouseCompanyName === combo.spouseName && !result.spouseNone);
 
-    return { combo, annualM, annual, topPct, isActive };
+    return { combo, annualM, annual, isActive };
   }).sort((a, b) => b.annualM - a.annualM);
 
-  list.innerHTML = rows.map(({ combo, annual, topPct, isActive }) => `
+  list.innerHTML = rows.map(({ combo, annualM, annual, isActive }) => `
     <button type="button" class="csr-combo-row${isActive ? " is-active" : ""}" data-combo-id="${combo.id}">
       <span class="csr-combo-row__label">
         <strong>${combo.label}</strong>
@@ -284,7 +272,7 @@ function renderComboList(result) {
       </span>
       <span class="csr-combo-row__value">
         <strong>${formatKoreanAmount(annual)}</strong>
-        <span>전국 상위 ${topPct}%</span>
+        <span>전국 ${rankText(annualM)}</span>
       </span>
     </button>
   `).join("");

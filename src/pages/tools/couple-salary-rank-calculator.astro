@@ -11,12 +11,15 @@ import {
   CSR_FAQ,
   CSR_RELATED_LINKS,
   COUPLE_LIVING_COST_SCENARIOS,
+  CSR_INCOME_SOURCE,
+  CSR_INCOME_SURVEY,
   INCOME_PERCENTILE_TABLE,
   POPULAR_COMBOS,
   CAT_LABEL,
   averageHouseholdIncome,
   householdSizeOptions,
 } from "../../data/coupleSalaryRankCalculator";
+import { percentText, tailAmount, topPercent } from "../../../public/scripts/couple-salary-rank-core.js";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
@@ -32,10 +35,22 @@ const companiesByCategory = Object.entries(CAT_LABEL).map(([cat, label]) => ({
 const coupleHouseholdMedianMonthly =
   householdSizeOptions.find((item) => item.code === "2")?.medianMonthlyIncome ?? 4199292;
 
+const formatMan = (man: number) => {
+  const eok = Math.floor(man / 10000);
+  const rest = man % 10000;
+  return [eok && `${eok}억`, (rest || !eok) && `${rest.toLocaleString("ko-KR")}만`].filter(Boolean).join(" ") + "원";
+};
+const top1Amount = formatMan(Math.round(tailAmount(1, CSR_INCOME_SURVEY) / 100) * 100);
+const incomeRows = [...INCOME_PERCENTILE_TABLE].reverse();
+const exampleSal = (name: string) => CSR_COMPANY_OPTIONS.find((c) => c.name === name)?.sal ?? 0;
+const sktSal = exampleSal("SK텔레콤");
+const hyundaiSal = exampleSal("현대자동차");
+const exampleText = (man: number) => percentText(topPercent(man, CSR_INCOME_SURVEY));
+
 const config = {
   companies: CSR_COMPANY_OPTIONS.map((c) => ({ name: c.name, sal: c.sal, cat: c.cat, tier: c.tier })),
   livingCostScenarios: COUPLE_LIVING_COST_SCENARIOS,
-  percentileTable: INCOME_PERCENTILE_TABLE,
+  incomeSurvey: CSR_INCOME_SURVEY,
   combos: POPULAR_COMBOS,
   catLabel: CAT_LABEL,
   averageHouseholdIncome,
@@ -45,7 +60,7 @@ const config = {
 
 <BaseLayout
   title="맞벌이 부부 가구소득 계산기 | 대기업 연봉으로 보는 우리집 순위 2026"
-  description="본인과 배우자가 다니는 대기업을 고르면 합산 연봉, 가구소득 전국 순위, 생활비 차감 후 잉여자금을 바로 계산합니다."
+  description="부부의 회사나 연봉을 입력하면 합산 연봉과 가구소득이 전국 상위 몇 %인지 바로 계산. 2026년 조사 상위 10% 기준 금액, 월 실수령액, 생활비를 뺀 잉여자금 포함."
   ogImage="/og/tools/couple-salary-rank-calculator.png"
   jsonLd={{
     "@context": "https://schema.org",
@@ -220,11 +235,34 @@ const config = {
       <div class="csr-section__head">
         <p class="csr-section__eyebrow">소득 위치</p>
         <h2>중위·평균 가구소득과 비교</h2>
-        <p class="csr-section__sub">2인 가구 기준 중위소득, 2024 평균 가구소득(월 환산)과 우리 부부 소득을 비교합니다.</p>
+        <p class="csr-section__sub">2026년 2인 가구 기준 중위소득, 2025년 평균 가구소득 7,587만원(월 환산)과 우리 부부 소득을 비교합니다.</p>
       </div>
       <div class="csr-chart-wrap">
         <canvas id="csr-position-chart"></canvas>
       </div>
+    </section>
+
+    <section class="csr-section" id="csr-income-table">
+      <div class="csr-section__head">
+        <p class="csr-section__eyebrow">상위 % 기준표</p>
+        <h2>가구소득 상위 10%는 얼마부터일까</h2>
+        <p class="csr-section__sub">전국 모든 가구의 {CSR_INCOME_SOURCE.incomeYear}년 세전 연소득 기준입니다. 개인 연봉 순위가 아닙니다.</p>
+      </div>
+      <table class="csr-income-table">
+        <thead>
+          <tr><th scope="col">전국 위치</th><th scope="col">연 가구소득(세전)</th></tr>
+        </thead>
+        <tbody>
+          <tr class="is-estimate"><th scope="row">상위 1% <em>추정</em></th><td>약 {top1Amount}</td></tr>
+          {incomeRows.map((row) => (
+            <tr><th scope="row">{row.label}</th><td>{formatMan(row.annualM)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="csr-income-note">
+        출처: {CSR_INCOME_SOURCE.sourceName} (<a href={CSR_INCOME_SOURCE.sourceUrl} target="_blank" rel="noopener noreferrer">분위 경계값</a>, <a href={CSR_INCOME_SOURCE.decileSourceUrl} target="_blank" rel="noopener noreferrer">소득 10분위</a>).
+        상위 5%는 상위 10% 가구의 중앙값입니다. 상위 1%는 공식 경계값이 없어 상위 10% 가구의 평균 소득으로 추정했습니다.
+      </p>
     </section>
 
     <section class="csr-section" id="csr-living-cost">
@@ -308,8 +346,8 @@ const config = {
           <p>4대보험·소득세를 단순화한 참고용 계산입니다.</p>
         </article>
         <article class="logic-card">
-          <strong>전국 상위 %는 추정 구간</strong>
-          <p>통계청 가계금융복지조사를 참고한 가구소득 구간별 추정치입니다.</p>
+          <strong>전국 상위 %는 가구 기준</strong>
+          <p>2025년 세전 가구소득 경계값과 비교합니다. 상위 5%보다 위는 추정입니다.</p>
         </article>
         <article class="logic-card">
           <strong>잉여자금 = 실수령 − 생활비</strong>
@@ -322,7 +360,8 @@ const config = {
       title="안내"
       lines={[
         "주요 대기업의 평균 연봉은 2024년 사업보고서(DART 공시) 1인당 평균급여액 기준이며, 그 외 기업은 현직자 커뮤니티 기반 추정치입니다.",
-        "가구소득 전국 상위 %는 통계청 가계금융복지조사를 참고한 추정 구간입니다.",
+        "가구소득 전국 상위 %는 2026년 가계금융복지조사의 2025년 세전 가구소득 기준이며, 상위 5%보다 위는 공식 경계값이 없어 추정한 값입니다.",
+        "조사의 가구소득에는 이자, 임대료, 연금도 들어가지만 이 계산기는 부부의 연봉만 더합니다.",
         "월 실수령 추정과 생활비 시나리오는 개인 상황에 따라 실제와 차이가 있을 수 있습니다.",
       ]}
     />
@@ -344,9 +383,9 @@ const config = {
         ]}
         criteria={[
           "SK텔레콤, 현대자동차, 삼성전자, 네이버 등 인기 조합의 주요 대기업은 2024년 사업보고서(DART 공시) 1인당 평균급여액을 사용하고, 그 외 기업은 연봉 티어 계산기와 동일한 현직자 커뮤니티 기반 추정 데이터를 사용합니다.",
-          "가구소득 전국 상위 %는 통계청 가계금융복지조사를 참고한 가구소득 구간별 추정 테이블에서 선형 보간으로 계산합니다.",
-          "예시: SK텔레콤(1억 6,100만원) + 현대자동차(1억 2,400만원) 합산 시 연 2억 8,500만원으로 전국 상위 1% 구간에 해당합니다.",
-          "예시: 외벌이로 SK텔레콤(1억 6,100만원)만 있을 경우 상위 4% 구간으로 낮아집니다.",
+          "가구소득 전국 상위 %는 2026년 가계금융복지조사의 2025년 세전 가구소득 경계값(상위 10% 1억 5,028만원, 상위 50% 5,831만원)으로 계산합니다. 경계값 사이는 비례 계산하고 상위 5%보다 위는 추정합니다.",
+          `예시: SK텔레콤(${formatMan(sktSal)}) + 현대자동차(${formatMan(hyundaiSal)}) 합산 시 연 ${formatMan(sktSal + hyundaiSal)}으로 전국 ${exampleText(sktSal + hyundaiSal)}(추정)입니다.`,
+          `예시: 외벌이로 SK텔레콤(${formatMan(sktSal)})만 있을 경우 전국 ${exampleText(sktSal)}로 낮아집니다.`,
           "월 실수령 추정은 4대보험·소득세를 단순화한 참고용 계산이며, 2인 가구 생활비는 절약형·평균형·여유형 추정 시나리오를 사용합니다.",
         ]}
         faq={CSR_FAQ.map((item) => ({ question: item.question, answer: item.answer }))}
