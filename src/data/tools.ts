@@ -2553,14 +2553,14 @@ export const tools: ToolMeta[] = [
   {
     slug: "net-worth-percentile-calculator",
     title: "내 순자산 상위 몇 % 계산기 | 가구 기준",
-    description: "부동산·예금·주식·코인·부채를 입력하면 가계금융복지조사의 대한민국 가구 순자산 분포에서 상위 몇 %인지 추정합니다.",
+    description: "부동산·예금·주식과 대출을 입력하면 2026년 조사 기준으로 전국 상위 몇 %인지, 또래 평균의 몇 배인지 보여줍니다.",
     order: 78.5,
     eyebrow: "순자산 진단",
     category: "자산·재테크",
     badges: ["신규", "2026"],
     previewStats: [
-      { label: "전국 평균", value: "4.7억" },
-      { label: "상위 10%", value: "21.7억" },
+      { label: "가운데 가구", value: "2.4억" },
+      { label: "상위 10%", value: "11.95억부터" },
     ],
   },
   {
