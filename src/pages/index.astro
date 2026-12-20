@@ -4,6 +4,11 @@ import { reports } from "../data/reports";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import BackToTop from "../components/BackToTop.astro";
+import GapBar from "../components/GapBar.astro";
+import { PF_HERO_STATS } from "../data/professorSalary2026";
+import { TEACHER_MONTHLY_BASE_2026 } from "../data/teacherPayTable2026";
+import { formatManwon } from "../../public/scripts/gap-bar.js";
+import { leavePayForMonth } from "../../public/scripts/parental-leave-pay-core.js";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
@@ -492,7 +497,44 @@ const reportCategoryLabels: Record<HomeReportCategory, string> = {
 };
 
 const reportFilterOrder: Array<HomeReportCategory | "new"> = ["politics", "salary", "bonus", "estate", "asset", "crypto", "sports", "life", "support", "insurance", "tax", "culture", "new"];
-const finalShowcase = orderedTools.slice(0, 4);
+
+const popularTools = [
+  { href: "/tools/negotiation/", title: "이직 계산기", desc: "옮기면 매달 얼마 더 받을까" },
+  { href: "/tools/bonus-after-tax-calculator/", title: "성과급 세후 실수령액", desc: "세금 떼고 통장에 얼마 남을까" },
+  { href: "/tools/parental-leave-pay/", title: "육아휴직 급여", desc: "쉬는 동안 매달 얼마 들어올까" },
+  { href: "/tools/home-purchase-fund/", title: "내집마련 자금", desc: "지금 현금으로 어디까지 가능할까" },
+];
+
+// 차이로 보는 숫자: 값은 연결된 페이지와 같은 데이터에서 가져온다.
+const LEAVE_EXAMPLE_WAGE = 2_500_000;
+const gapExamples = [
+  {
+    href: "/reports/professor-salary-2026/",
+    title: "조교수와 정교수의 평균 연봉",
+    base: { label: "조교수", value: PF_HERO_STATS.assistantProfAnnual },
+    other: { label: "정교수", value: PF_HERO_STATS.fullProfAnnual },
+    tag: "추정",
+    note: "연봉 기준",
+  },
+  {
+    href: "/reports/teacher-salary-2026/",
+    title: "9호봉과 40호봉 교사의 기본급",
+    base: { label: "9호봉", value: TEACHER_MONTHLY_BASE_2026[8] },
+    other: { label: "40호봉", value: TEACHER_MONTHLY_BASE_2026[39] },
+    tag: "공식",
+    note: "월 기준, 2026년 공무원보수규정",
+  },
+  {
+    href: "/tools/parental-leave-pay/",
+    title: "육아휴직 첫 달과 7개월째 급여",
+    base: { label: "1개월째", value: leavePayForMonth(LEAVE_EXAMPLE_WAGE, 1).pay },
+    other: { label: "7개월째", value: leavePayForMonth(LEAVE_EXAMPLE_WAGE, 7).pay },
+    tag: "공식",
+    note: `월 통상임금 ${formatManwon(LEAVE_EXAMPLE_WAGE)}, 일반 육아휴직 기준`,
+  },
+];
+
+const homeTopics = ["연봉·이직", "성과급 비교", "육아휴직·출산", "부동산·내집마련", "세금·연말정산", "투자·재테크", "복지·지원금", "자동차"];
 
 const homeCompareCards = [
   {
@@ -501,7 +543,6 @@ const homeCompareCards = [
     title: "성과급 비교표",
     desc: "삼성전자, SK하이닉스, 현대차, LG전자와 업종별 성과급 계산기를 한 화면에서 비교합니다.",
     meta: ["회사별", "업종별", "세후 계산"],
-    featured: true,
   },
   {
     href: "/compare/welfare/",
@@ -509,7 +550,6 @@ const homeCompareCards = [
     title: "지원제도 비교표",
     desc: "청년, 출산, 육아, 복지 지원금 계산기와 리포트를 상황별로 묶어 확인합니다.",
     meta: ["청년", "출산", "육아"],
-    featured: false,
   },
   {
     href: "/tools/semiconductor-bonus-comparison/",
@@ -517,7 +557,6 @@ const homeCompareCards = [
     title: "반도체 성과급 비교",
     desc: "삼성전자, SK하이닉스, DB하이텍 등 반도체 기업 성과급 구조를 비교합니다.",
     meta: ["삼성전자", "하이닉스", "DB하이텍"],
-    featured: false,
   },
   {
     href: "/tools/auto-bonus-comparison/",
@@ -525,7 +564,6 @@ const homeCompareCards = [
     title: "자동차 성과급 비교",
     desc: "현대차, 기아, 현대모비스 성과급을 같은 기준으로 이어서 비교합니다.",
     meta: ["현대차", "기아", "모비스"],
-    featured: false,
   },
 ];
 
@@ -584,7 +622,6 @@ const homeJourneys = [
   {
     label: "성과급 받았다면",
     title: "보너스가 통장에 남는 금액과 다음 사용처를 이어서 봅니다",
-    accent: "bonus",
     steps: [
       { href: "/tools/semiconductor-bonus-comparison/", label: "반도체 성과급 비교 계산기" },
       { href: "/tools/bonus-after-tax-calculator/", label: "성과급 세후 실수령액 계산기" },
@@ -595,7 +632,6 @@ const homeJourneys = [
   {
     label: "이직 고민 중이라면",
     title: "제안 연봉의 월 실수령 차이와 시장 위치를 같이 확인합니다",
-    accent: "salary",
     steps: [
       { href: "/tools/negotiation/", label: "이직 계산기" },
       { href: "/tools/salary-tier/", label: "연봉 티어 계산기" },
@@ -606,7 +642,6 @@ const homeJourneys = [
   {
     label: "출산을 준비한다면",
     title: "휴직 급여와 지원금, 첫해 반복 지출을 한 번에 이어봅니다",
-    accent: "parenting",
     steps: [
       { href: "/tools/parental-leave-pay/", label: "육아휴직 급여 계산기" },
       { href: "/tools/birth-support-total/", label: "출산~2세 총지원금 계산기" },
@@ -664,38 +699,121 @@ const homeFaqJsonLd = {
   <SiteHeader />
 
   <main class="container page-shell">
-    <section class="hero hero--home">
-      <p class="hero__eyebrow">비교계산소</p>
-      <h1 class="hero__title">숫자로 더 잘<br />판단하세요</h1>
-      <p class="hero__description">연봉·성과급·육아휴직·출산지원금까지 자주 보는 숫자를 빠르게 계산하고 비교합니다.</p>
+    <section class="hero hero--home home-hero">
+      <div class="home-hero__main">
+        <p class="hero__eyebrow">비교계산소</p>
+        <h1 class="hero__title">숫자로 더 잘<br />판단하세요</h1>
+        <p class="hero__description">연봉·성과급·육아휴직·출산지원금까지 자주 보는 숫자를 빠르게 계산하고 비교합니다.</p>
 
-      <div class="hero-search">
-        <button class="hero-search__input" type="button" data-search-open aria-haspopup="dialog">계산기·리포트 검색 — 예) 연봉, 퇴직금</button>
-        <div class="hero-search__chips">
-          <button class="hero-search__chip" type="button" data-search-open="연봉 티어">연봉 티어</button>
-          <button class="hero-search__chip" type="button" data-search-open="성과급">성과급 시뮬레이터</button>
-          <button class="hero-search__chip" type="button" data-search-open="육아휴직">육아휴직</button>
-          <button class="hero-search__chip" type="button" data-search-open="파이어">파이어족</button>
+        <div class="hero-search">
+          <button class="hero-search__input" type="button" data-search-open aria-haspopup="dialog">
+            <span>연봉, 성과급, 육아휴직</span>
+            <span class="hero-search__go">찾기</span>
+          </button>
+          <div class="hero-search__chips">
+            <button class="hero-search__chip" type="button" data-search-open="연봉 티어">연봉 티어</button>
+            <button class="hero-search__chip" type="button" data-search-open="성과급">성과급 시뮬레이터</button>
+            <button class="hero-search__chip" type="button" data-search-open="육아휴직">육아휴직</button>
+            <button class="hero-search__chip" type="button" data-search-open="파이어">파이어족</button>
+          </div>
         </div>
       </div>
 
-      <div class="hero-counters">
-        <div class="hero-counter">
-          <strong class="hero-counter__num">{toolCount}<span class="hero-counter__unit">개</span></strong>
-          <span class="hero-counter__label">계산기</span>
-        </div>
-        <div class="hero-counter">
-          <strong class="hero-counter__num">{categories.length}<span class="hero-counter__unit">개</span></strong>
-          <span class="hero-counter__label">카테고리</span>
-        </div>
-        <div class="hero-counter">
-          <strong class="hero-counter__num">{reportCount}<span class="hero-counter__unit">개</span></strong>
-          <span class="hero-counter__label">리포트</span>
+      <div class="home-popular">
+        <h2>많이 찾는 계산기</h2>
+        <ul>
+          {popularTools.map((tool) => (
+            <li>
+              <a href={withBase(tool.href)}>
+                <strong>{tool.title}</strong>
+                <span>{tool.desc}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div class="home-actions">
+          <a class="home-actions__link" href={withBase("/tools/")}>계산기 보기</a>
+          <a class="home-actions__link" href={withBase("/reports/")}>리포트 보기</a>
         </div>
       </div>
-      <div class="home-actions">
-        <a class="button button--primary" href={withBase("/tools/")}>계산기 보기</a>
-        <a class="home-actions__link" href={withBase("/reports/")}>리포트 보기</a>
+    </section>
+
+    <section class="home-section">
+      <div class="home-section__head">
+        <h2>차이로 보는 숫자</h2>
+      </div>
+      <ul class="home-gaps">
+        {gapExamples.map(({ href, title, base, other, tag, note }) => (
+          <li>
+            <h3><a href={withBase(href)}>{title}</a></h3>
+            <p class="home-gaps__amount">{formatManwon(Math.abs(other.value - base.value))} 차이</p>
+            <div class="gap-bars">
+              <GapBar label={base.label} value={base.value} base={base.value} max={Math.max(base.value, other.value)} isBase />
+              <GapBar label={other.label} value={other.value} base={base.value} max={Math.max(base.value, other.value)} />
+            </div>
+            <p class="home-gaps__note"><span class="home-gaps__tag">{tag}</span> {note}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="home-section">
+      <div class="home-section__head">
+        <h2>주제별로 찾기</h2>
+      </div>
+      <div class="home-topics">
+        {homeTopics.map((topic) => <button type="button" data-topic={topic}>{topic}</button>)}
+      </div>
+    </section>
+
+    <section class="home-section">
+      <div class="home-section__head">
+        <h2>처음이라면 여기부터</h2>
+      </div>
+      <div class="home-feat-grid">
+        <a class="home-feat-card" href={withBase("/tools/salary-tier/")}>
+          <div class="home-feat-card__header">
+            <span class="home-feat-card__cat">연봉·이직</span>
+          </div>
+          <div class="home-feat-card__body-wrap">
+            <h3 class="home-feat-card__title">연봉 티어 계산기</h3>
+            <p class="home-feat-card__sub">내 연봉의 상위 % 즉시 확인</p>
+          </div>
+          <span class="home-feat-card__link">→</span>
+        </a>
+
+        <a class="home-feat-card" href={withBase("/tools/bonus-simulator/")}>
+          <div class="home-feat-card__header">
+            <span class="home-feat-card__cat">성과급 비교</span>
+          </div>
+          <div class="home-feat-card__body-wrap">
+            <h3 class="home-feat-card__title">대기업 성과급 시뮬레이터</h3>
+            <p class="home-feat-card__sub">삼성·SK·현대 성과급 비교</p>
+          </div>
+          <span class="home-feat-card__link">→</span>
+        </a>
+
+        <a class="home-feat-card" href={withBase("/tools/household-income/")}>
+          <div class="home-feat-card__header">
+            <span class="home-feat-card__cat">연봉·이직</span>
+          </div>
+          <div class="home-feat-card__body-wrap">
+            <h3 class="home-feat-card__title">가구 소득 계산기</h3>
+            <p class="home-feat-card__sub">맞벌이 실수령 계산</p>
+          </div>
+          <span class="home-feat-card__link">→</span>
+        </a>
+
+        <a class="home-feat-card" href={withBase("/tools/fire-calculator/")}>
+          <div class="home-feat-card__header">
+            <span class="home-feat-card__cat">투자·재테크</span>
+          </div>
+          <div class="home-feat-card__body-wrap">
+            <h3 class="home-feat-card__title">파이어족 계산기</h3>
+            <p class="home-feat-card__sub">조기 은퇴 시뮬레이션</p>
+          </div>
+          <span class="home-feat-card__link">→</span>
+        </a>
       </div>
     </section>
 
@@ -720,61 +838,6 @@ const homeFaqJsonLd = {
       </div>
     </section>
 
-    <section class="home-section">
-      <div class="home-section__head">
-        <h2>처음이라면 여기부터</h2>
-      </div>
-      <div class="home-feat-grid">
-        <a class="home-feat-card" href={withBase("/tools/salary-tier/")}>
-          <div class="home-feat-card__header">
-            <span class="home-feat-card__icon" aria-hidden="true">📊</span>
-            <span class="home-feat-card__cat home-feat-card__cat--salary">연봉·이직</span>
-          </div>
-          <div class="home-feat-card__body-wrap">
-            <h3 class="home-feat-card__title">연봉 티어 계산기</h3>
-            <p class="home-feat-card__sub">내 연봉의 상위 % 즉시 확인</p>
-          </div>
-          <span class="home-feat-card__link">→</span>
-        </a>
-
-        <a class="home-feat-card" href={withBase("/tools/bonus-simulator/")}>
-          <div class="home-feat-card__header">
-            <span class="home-feat-card__icon" aria-hidden="true">🏢</span>
-            <span class="home-feat-card__cat home-feat-card__cat--bonus">성과급 비교</span>
-          </div>
-          <div class="home-feat-card__body-wrap">
-            <h3 class="home-feat-card__title">대기업 성과급 시뮬레이터</h3>
-            <p class="home-feat-card__sub">삼성·SK·현대 성과급 비교</p>
-          </div>
-          <span class="home-feat-card__link">→</span>
-        </a>
-
-        <a class="home-feat-card" href={withBase("/tools/household-income/")}>
-          <div class="home-feat-card__header">
-            <span class="home-feat-card__icon" aria-hidden="true">🏠</span>
-            <span class="home-feat-card__cat home-feat-card__cat--salary">연봉·이직</span>
-          </div>
-          <div class="home-feat-card__body-wrap">
-            <h3 class="home-feat-card__title">가구 소득 계산기</h3>
-            <p class="home-feat-card__sub">맞벌이 실수령 계산</p>
-          </div>
-          <span class="home-feat-card__link">→</span>
-        </a>
-
-        <a class="home-feat-card" href={withBase("/tools/fire-calculator/")}>
-          <div class="home-feat-card__header">
-            <span class="home-feat-card__icon" aria-hidden="true">🔥</span>
-            <span class="home-feat-card__cat home-feat-card__cat--invest">투자·재테크</span>
-          </div>
-          <div class="home-feat-card__body-wrap">
-            <h3 class="home-feat-card__title">파이어족 계산기</h3>
-            <p class="home-feat-card__sub">조기 은퇴 시뮬레이션</p>
-          </div>
-          <span class="home-feat-card__link">→</span>
-        </a>
-      </div>
-    </section>
-
     <section class="home-section home-compare">
       <div class="home-section__head home-section__head--stack">
         <div>
@@ -785,7 +848,7 @@ const homeFaqJsonLd = {
       </div>
       <div class="home-compare-grid">
         {homeCompareCards.map((item) => (
-          <a class={`home-compare-card${item.featured ? " home-compare-card--featured" : ""}`} href={withBase(item.href)}>
+          <a class="home-compare-card" href={withBase(item.href)}>
             <span class="home-compare-card__label">{item.label}</span>
             <strong>{item.title}</strong>
             <p>{item.desc}</p>
@@ -808,7 +871,7 @@ const homeFaqJsonLd = {
       </div>
       <div class="home-journey-grid">
         {homeJourneys.map((journey) => (
-          <article class={`home-journey-card home-journey-card--${journey.accent}`}>
+          <article class="home-journey-card">
             <div class="home-journey-card__head">
               <span>{journey.label}</span>
               <strong>{journey.title}</strong>
@@ -918,7 +981,6 @@ const homeFaqJsonLd = {
           const reportMeta = reportMetaBySlug[report.slug];
           const cat = reportMeta?.category ?? "other";
           const reportCategory = reportMeta ? reportCategoryLabels[reportMeta.category] : "기타";
-          const useBar = ["salary", "life", "support", "insurance", "tax", "culture", "other"].includes(cat);
           return (
             <a
               class="home-report-card"
@@ -926,92 +988,34 @@ const homeFaqJsonLd = {
               data-report-category={cat}
               data-report-is-new={reportMeta?.isNew ? "true" : "false"}
             >
-              <div class="home-report-card__head">
-                <span class="home-report-card__cat-label">{reportCategory}</span>
-                {useBar ? (
-                  <svg class="home-report-card__chart" width="52" height="36" viewBox="0 0 52 36" fill="none" aria-hidden="true">
-                    <rect x="2" y="22" width="7" height="14" rx="1" fill="rgba(255,255,255,0.22)"></rect>
-                    <rect x="12" y="14" width="7" height="22" rx="1" fill="rgba(255,255,255,0.38)"></rect>
-                    <rect x="22" y="6" width="7" height="30" rx="1" fill="rgba(255,255,255,0.58)"></rect>
-                    <rect x="32" y="10" width="7" height="26" rx="1" fill="rgba(255,255,255,0.74)"></rect>
-                    <rect x="42" y="2" width="8" height="34" rx="1" fill="rgba(255,255,255,0.92)"></rect>
-                  </svg>
-                ) : (
-                  <svg class="home-report-card__chart" width="52" height="36" viewBox="0 0 52 36" fill="none" aria-hidden="true">
-                    <polyline points="2,34 13,26 26,16 38,10 50,4" stroke="rgba(255,255,255,0.38)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></polyline>
-                    <circle cx="2" cy="34" r="2.5" fill="rgba(255,255,255,0.48)"></circle>
-                    <circle cx="13" cy="26" r="2.5" fill="rgba(255,255,255,0.62)"></circle>
-                    <circle cx="26" cy="16" r="2.5" fill="rgba(255,255,255,0.78)"></circle>
-                    <circle cx="38" cy="10" r="2.5" fill="rgba(255,255,255,0.9)"></circle>
-                    <circle cx="50" cy="4" r="3" fill="white"></circle>
-                  </svg>
-                )}
-              </div>
+              <span class="home-report-card__cat-label">{reportCategory}</span>
               <div class="home-report-card__body">
                 <p class="home-report-card__title">{report.title}</p>
                 <p class="home-report-card__desc">{report.description}</p>
-                <div class="home-report-card__footer">
-                  <span class="home-report-card__badge">인터랙티브 리포트</span>
-                  <span class="home-report-card__link">보기 →</span>
-                </div>
               </div>
             </a>
           );
         }) : (
           <Fragment>
             <a class="home-report-card" href={withBase("/reports/it-salary-top10/")} data-report-category="salary">
-              <div class="home-report-card__head">
-                <span class="home-report-card__cat-label">연봉</span>
-                <svg class="home-report-card__chart" width="52" height="36" viewBox="0 0 52 36" fill="none" aria-hidden="true">
-                  <rect x="2" y="22" width="7" height="14" rx="1" fill="rgba(255,255,255,0.22)"></rect>
-                  <rect x="12" y="14" width="7" height="22" rx="1" fill="rgba(255,255,255,0.38)"></rect>
-                  <rect x="22" y="6" width="7" height="30" rx="1" fill="rgba(255,255,255,0.58)"></rect>
-                  <rect x="32" y="10" width="7" height="26" rx="1" fill="rgba(255,255,255,0.74)"></rect>
-                  <rect x="42" y="2" width="8" height="34" rx="1" fill="rgba(255,255,255,0.92)"></rect>
-                </svg>
-              </div>
+              <span class="home-report-card__cat-label">연봉</span>
               <div class="home-report-card__body">
                 <p class="home-report-card__title">IT 업계 신입 초봉 TOP 10</p>
                 <p class="home-report-card__desc">국내 주요 IT 기업 신입 초봉 비교</p>
-                <div class="home-report-card__footer">
-                  <span class="home-report-card__badge">인터랙티브 리포트</span>
-                  <span class="home-report-card__link">보기 →</span>
-                </div>
               </div>
             </a>
             <a class="home-report-card" href={withBase("/reports/wedding-cost-2016-vs-2026/")} data-report-category="life">
-              <div class="home-report-card__head">
-                <span class="home-report-card__cat-label">생활</span>
-                <svg class="home-report-card__chart" width="52" height="36" viewBox="0 0 52 36" fill="none" aria-hidden="true">
-                  <rect x="2" y="22" width="7" height="14" rx="1" fill="rgba(255,255,255,0.22)"></rect>
-                  <rect x="22" y="6" width="7" height="30" rx="1" fill="rgba(255,255,255,0.58)"></rect>
-                  <rect x="42" y="2" width="8" height="34" rx="1" fill="rgba(255,255,255,0.92)"></rect>
-                </svg>
-              </div>
+              <span class="home-report-card__cat-label">생활</span>
               <div class="home-report-card__body">
                 <p class="home-report-card__title">결혼비용 2016 vs 2026</p>
                 <p class="home-report-card__desc">10년 사이 결혼 비용 변화 비교</p>
-                <div class="home-report-card__footer">
-                  <span class="home-report-card__badge">인터랙티브 리포트</span>
-                  <span class="home-report-card__link">보기 →</span>
-                </div>
               </div>
             </a>
             <a class="home-report-card" href={withBase("/reports/seoul-84-apartment-prices/")} data-report-category="estate">
-              <div class="home-report-card__head">
-                <span class="home-report-card__cat-label">부동산</span>
-                <svg class="home-report-card__chart" width="52" height="36" viewBox="0 0 52 36" fill="none" aria-hidden="true">
-                  <polyline points="2,34 13,26 26,16 38,10 50,4" stroke="rgba(255,255,255,0.38)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></polyline>
-                  <circle cx="50" cy="4" r="3" fill="white"></circle>
-                </svg>
-              </div>
+              <span class="home-report-card__cat-label">부동산</span>
               <div class="home-report-card__body">
                 <p class="home-report-card__title">서울 국평 아파트 가격 비교</p>
                 <p class="home-report-card__desc">서울 구별 84㎡ 아파트 실거래가 비교</p>
-                <div class="home-report-card__footer">
-                  <span class="home-report-card__badge">인터랙티브 리포트</span>
-                  <span class="home-report-card__link">보기 →</span>
-                </div>
               </div>
             </a>
           </Fragment>
@@ -1058,6 +1062,14 @@ const homeFaqJsonLd = {
   <BackToTop />
 
   <script is:inline>
+    // 주제 버튼은 아래 전체 계산기 목록의 같은 분류를 고른다.
+    document.querySelectorAll("[data-topic]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var chip = document.querySelector('.home-filter__chip[data-cat="' + btn.getAttribute("data-topic") + '"]');
+        if (chip) chip.click();
+      });
+    });
+
     document.querySelectorAll(".home-filter__chip").forEach(function (btn) {
       btn.addEventListener("click", function () {
         if (btn.hasAttribute("data-cat")) {
