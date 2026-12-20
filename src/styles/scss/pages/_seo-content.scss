@@ -58,3 +58,114 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+// ── 본문 읽기 폭과 간격 ─────────────────────────────────────────────────────
+.seo-content {
+  container-type: inline-size;
+
+  .seo-copy,
+  .seo-list {
+    max-width: 44em; // 한 줄 약 45자
+    font-size: 16px;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .seo-copy {
+    gap: 24px;
+  }
+
+  // 페이지별 목록 여백이 안내 영역까지 번지지 않게 한다.
+  .seo-list li {
+    margin: 0;
+  }
+
+  .panel-heading__summary,
+  .seo-highlight-card {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  // 바로가기를 눌렀을 때 고정 헤더에 제목이 가리지 않게 한다.
+  .seo-panel {
+    scroll-margin-top: 84px;
+  }
+
+  .panel__title {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  .panel-heading__eyebrow {
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+
+  .panel-heading__summary {
+    font-size: 14px;
+  }
+}
+
+.seo-copy__chunk {
+  display: block;
+
+  & + & {
+    margin-top: 10px;
+  }
+}
+
+.seo-jump-links {
+  margin-bottom: 20px;
+}
+
+// 계산식은 글머리 대신 줄마다 구분해 보여준다.
+.seo-content .seo-list--formula {
+  max-width: none;
+  padding: 0;
+  gap: 8px;
+  list-style: none;
+
+  li {
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: var(--color-surface-soft);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// 넓은 화면: 제목은 왼쪽, 본문은 오른쪽. 남는 폭을 줄 길이가 아니라 여백으로 쓴다.
+@container (min-width: 900px) {
+  .seo-content--guide .seo-panel {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 0 48px;
+    align-items: start;
+  }
+
+  .seo-content--guide .panel-heading {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .seo-content--guide .panel-heading__summary {
+    max-width: none;
+    text-align: left;
+  }
+
+  .seo-content--guide .seo-panel--intro {
+    grid-template-rows: auto 1fr;
+
+    .seo-jump-links {
+      grid-column: 1;
+      margin: 16px 0 0;
+    }
+
+    .seo-copy {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+  }
+}
