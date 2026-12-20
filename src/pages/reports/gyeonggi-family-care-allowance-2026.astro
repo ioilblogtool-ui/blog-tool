@@ -32,7 +32,6 @@ const notParticipating = GFCA_DISABLED_CITIES.filter((c) => c.reason === "미참
 const suspended = GFCA_DISABLED_CITIES.filter((c) => c.reason === "신규접수중단");
 
 const faqItems = GFCA_FAQ.map((f) => ({ question: f.q, answer: f.a }));
-const related = GFCA_RELATED_LINKS.map((r) => ({ href: r.href, label: r.label }));
 
 const siteUrl = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/, "");
 const pageUrl = `${siteUrl}/reports/gyeonggi-family-care-allowance-2026/`;
@@ -313,22 +312,6 @@ const jsonLd = {
       </div>
     </section>
 
-    <!-- FAQ -->
-    <section class="content-section gfca-section gfca-faq-section" id="faq" aria-labelledby="faq-title">
-      <div class="section-header--compact">
-        <p class="section-header__eyebrow">FAQ</p>
-        <h2 id="faq-title">자주 묻는 질문</h2>
-      </div>
-      <div class="gfca-faq">
-        {GFCA_FAQ.map((f, i) => (
-          <details class="gfca-faq__item">
-            <summary class="gfca-faq__q">{f.q}</summary>
-            <p class="gfca-faq__a">{f.a}</p>
-          </details>
-        ))}
-      </div>
-    </section>
-
     <!-- 관련 링크 -->
     <section class="content-section gfca-section gfca-related" id="related" aria-labelledby="related-title">
       <div class="section-header--compact">
@@ -350,7 +333,6 @@ const jsonLd = {
       intro={GFCA_SEO_INTRO}
       criteria={GFCA_SEO_CRITERIA}
       faq={faqItems}
-      related={related}
     />
 
   </main>

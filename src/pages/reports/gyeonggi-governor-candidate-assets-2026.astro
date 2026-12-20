@@ -24,7 +24,6 @@ const report = gyeonggiGovernorCandidateAssets2026;
 const primaryCandidates = report.candidates.filter((candidate) => candidate.isPrimaryComparison);
 const extraCandidates = report.candidates.filter((candidate) => !candidate.isPrimaryComparison);
 const faqItems = report.faq.map((item) => ({ question: item.q, answer: item.a }));
-const relatedLinks = report.relatedLinks.map((item) => ({ href: item.href, label: item.label }));
 
 const comparisonRows = [
   { label: "총재산", badge: "선관위", getValue: (candidate: GyeonggiGovernorCandidateAsset) => formatManwon(candidate.totalAssetsManwon) },
@@ -317,7 +316,6 @@ const getCompositionValue = (candidate: GyeonggiGovernorCandidateAsset, key: str
       ]}
       criteria={report.seoCriteria}
       faq={faqItems}
-      related={relatedLinks}
     />
   </main>
 
