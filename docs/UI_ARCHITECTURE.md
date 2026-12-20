@@ -32,6 +32,7 @@
 - `SummaryCards.astro`: 가장 중요한 요약 지표
 - `InfoNotice.astro`: 계산 기준과 주의사항
 - `SeoContent.astro`: 검색용 설명, FAQ, 관련 링크
+- `NextSteps.astro`: 첫 답변·계산 결과 바로 아래의 다음 행동 링크 (페이지당 1회, 최대 2개)
 - `SimpleToolShell.astro`: 단순 계산기용 2컬럼 템플릿
 - `CompareToolShell.astro`: 비교형 도구용 2컬럼 템플릿
 - `TimelineToolShell.astro`: 타임라인형 도구용 상단 요약 + 하단 흐름 템플릿

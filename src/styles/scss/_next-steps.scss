@@ -1,0 +1,91 @@
+// 첫 답변·계산 결과 바로 아래의 다음 행동 링크 (NextSteps.astro)
+.next-steps {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.next-steps__title {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.next-steps__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.next-steps__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 100%;
+  min-height: 44px;
+  padding: 14px 16px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-card);
+  background: #fff;
+  color: var(--color-text);
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--color-brand-primary);
+    background: var(--color-brand-tint);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-brand-mid);
+    outline-offset: 2px;
+  }
+}
+
+.next-steps__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+
+  strong {
+    color: var(--color-brand-primary);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  span {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
+.next-steps__arrow {
+  flex: none;
+  color: var(--color-brand-primary);
+  font-size: 18px;
+}
+
+@media (min-width: 768px) {
+  .next-steps__list {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+}
+
+// 섹션 위쪽 여백이 없는 페이지에서 다음 섹션과 붙지 않게 한다.
+.gold-price-report-page > .next-steps,
+.semb-page > .next-steps {
+  margin-bottom: 32px;
+}
+
+// 페이지 안으로 이동하는 링크의 도착 제목이 고정 헤더에 가리지 않게 한다.
+#btc-sim-title {
+  scroll-margin-top: 96px;
+}

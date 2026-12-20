@@ -1,0 +1,39 @@
+---
+// 첫 답변·계산 결과 바로 아래에 두는 다음 행동 링크. 한 페이지에 한 번, 최대 2개.
+// 아래쪽 관련 링크 목록(SeoContent)과 달리, 방금 본 값으로 이어서 할 일만 넣는다.
+import { withBase } from "../utils/base";
+
+interface NextStep {
+  href: string;
+  /** 눌렀을 때 할 수 있는 일 */
+  label: string;
+  /** 눌러야 하는 이유나 얻는 결과 한 줄 */
+  description: string;
+  /** 계산 결과를 붙여 링크를 바꿀 때 스크립트가 찾는 id */
+  id?: string;
+}
+
+interface Props {
+  title?: string;
+  steps: readonly [NextStep] | readonly [NextStep, NextStep];
+}
+
+const { title = "이어서 확인하기", steps } = Astro.props;
+---
+
+<nav class="next-steps" aria-label={title}>
+  <p class="next-steps__title">{title}</p>
+  <ul class="next-steps__list">
+    {steps.map((step) => (
+      <li>
+        <a id={step.id} class="next-steps__link" href={step.href.startsWith("#") ? step.href : withBase(step.href)}>
+          <span class="next-steps__text">
+            <strong>{step.label}</strong>
+            <span>{step.description}</span>
+          </span>
+          <span class="next-steps__arrow" aria-hidden="true">{step.href.startsWith("#") ? "↓" : "→"}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
