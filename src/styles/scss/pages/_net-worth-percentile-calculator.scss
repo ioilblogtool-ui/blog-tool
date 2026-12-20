@@ -19,7 +19,7 @@
     text-align: left;
     gap: 2px;
 
-    span { font-weight: 500; color: var(--color-text-muted); font-size: 0.74rem; }
+    span { font-weight: 500; color: #6b7280; font-size: 0.74rem; }
 
     &.is-active {
       background: #0f6e56;
@@ -54,75 +54,222 @@
 
   .nwp-section__sub {
     font-size: 0.82rem;
-    color: var(--color-text-muted);
+    color: #6b7280;
     margin: 6px 0 0;
     line-height: 1.5;
   }
 
-  .nwp-gauge-wrap {
-    margin: 8px 0 48px;
+  .nwp-section h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.35;
   }
 
-  .nwp-gauge-ticks {
-    position: relative;
-    height: 16px;
-    margin-top: 2px;
-  }
-
-  .nwp-gauge-tick {
-    position: absolute;
-    top: 0;
-    transform: translateX(-50%);
-    font-size: 0.68rem;
+  .nwp-note {
+    margin: 10px 0 0;
+    font-size: 14px;
+    line-height: 1.6;
     color: var(--color-text-muted);
-    white-space: nowrap;
+  }
 
-    &::before {
-      content: '';
+  .nwp-lead {
+    margin: 6px 0 0;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  // ── 나이대 선택 ──
+  .nwp-ages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 18px;
+    padding: 0;
+    border: 0;
+
+    legend {
+      margin-bottom: 8px;
+      padding: 0;
+      font-weight: 700;
+    }
+
+    label {
+      position: relative;
+      cursor: pointer;
+    }
+
+    input {
       position: absolute;
-      left: 50%;
-      top: -6px;
-      width: 1px;
-      height: 6px;
-      background: #d1d5db;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    span {
+      display: block;
+      padding: 10px 13px;
+      border: 1px solid var(--color-control-border);
+      border-radius: var(--radius-btn);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    input:checked + span {
+      border-color: var(--color-brand-primary);
+      background: var(--color-brand-primary);
+      color: #fff;
+    }
+
+    input:focus-visible + span {
+      outline: 3px solid var(--color-brand-mid);
+      outline-offset: 2px;
     }
   }
 
-  .nwp-gauge {
-    position: relative;
-    height: 20px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #0f6e56 0 10%, #a7e3cf 10% 50%, #e5e7eb 50% 100%);
+  // ── 전국 순위 ──
+  .nwp-rank {
+    > p {
+      margin: 0;
+    }
+
+    .nwp-note {
+      margin-top: 10px;
+    }
   }
 
-  .nwp-gauge-marker {
-    position: absolute;
-    top: -6px;
-    width: 4px;
-    height: 32px;
-    background: #111827;
-    border-radius: 2px;
+  .nwp-rank__value strong {
+    font-size: clamp(36px, 10vw, 56px);
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    color: var(--color-brand-primary);
+  }
+
+  .nwp-chart {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 3px;
+    height: 190px;
+    margin-top: 18px;
+  }
+
+  .nwp-bar {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    // 오른쪽 막대가 대체로 더 낮아서 글자를 오른쪽으로 뻗는다
+    align-items: flex-start;
+    min-width: 0;
+    white-space: nowrap;
+
+    span {
+      flex: none;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    i {
+      flex: 0 1 auto;
+      width: 100%;
+      min-height: 3px;
+      border-radius: 4px 4px 0 0;
+      background: #c9d6d1;
+    }
+
+    .nwp-bar__share {
+      visibility: hidden;
+    }
+
+    &.is-mine {
+      z-index: 1;
+      font-weight: 800;
+      color: var(--color-brand-primary);
+
+      i {
+        background: var(--color-brand-primary);
+      }
+
+      .nwp-bar__share {
+        visibility: visible;
+      }
+    }
+
+    // 마지막 막대는 높으므로 끝의 두 개는 왼쪽으로 뻗는다
+    &:nth-last-child(-n + 2) {
+      align-items: flex-end;
+    }
+  }
+
+  // 0원은 첫 막대(마이너스)와 둘째 막대 사이, 5억 원은 여섯째 막대 다음
+  .nwp-axis {
+    position: relative;
+    height: 22px;
+    margin-top: 4px;
+    border-top: 1px solid var(--color-control-border);
+    font-size: 14px;
+    color: var(--color-text-muted);
 
     span {
       position: absolute;
-      top: 36px;
-      left: 50%;
+      top: 2px;
       transform: translateX(-50%);
-      white-space: nowrap;
-      font-size: 0.76rem;
-      font-weight: 800;
-      color: #111827;
+
+      &:nth-child(1) { left: calc(100% / 12); }
+      &:nth-child(2) { left: 50%; }
+      &:nth-child(3) { right: 0; transform: none; }
     }
+  }
+
+  // ── 또래 비교 ──
+  .nwp-peers {
+    display: grid;
+    gap: 12px;
+    margin-top: 14px;
+
+    div {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 12px;
+      font-size: 16px;
+    }
+
+    b {
+      font-variant-numeric: tabular-nums;
+    }
+
+    i {
+      grid-column: 1 / -1;
+      height: 14px;
+      min-width: 3px;
+      border-radius: 0 4px 4px 0;
+      background: #c9d6d1;
+      transition: width 0.3s ease-out;
+    }
+
+    .is-mine {
+      font-weight: 800;
+
+      i {
+        background: var(--color-brand-primary);
+      }
+    }
+  }
+
+  .nwp-share {
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-btn);
+    font: inherit;
+    font-size: 16px;
   }
 
   .nwp-kpi-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-
-    @media (min-width: 900px) {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
   }
 
   .nwp-kpi-card {
@@ -131,21 +278,20 @@
     padding: 16px;
     background: #f8faf9;
 
-    p { margin: 0 0 6px; font-size: 0.78rem; color: var(--color-text-muted); }
+    p { margin: 0 0 6px; font-size: 14px; color: #5b6570; }
     strong { display: block; font-size: 1.18rem; font-weight: 900; color: #111827; line-height: 1.25; }
-    span { display: block; margin-top: 4px; font-size: 0.74rem; color: var(--color-text-muted); }
+    span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.45; color: #5b6570; }
 
     &--main { background: #e1f5ee; border-color: #0f6e56; strong { color: #0f6e56; font-size: 1.34rem; } }
-    &--accent { background: #fefce8; border-color: #fde68a; strong { color: #92400e; } }
   }
 
   .nwp-diagnosis {
-    margin: 16px 0 0;
+    margin: 16px 0;
     padding: 12px 16px;
     border-radius: 10px;
     background: #f0f7ff;
     border: 1px solid #bfdbfe;
-    font-size: 0.84rem;
+    font-size: 15px;
     color: #1e3a8a;
     line-height: 1.6;
   }
@@ -158,18 +304,18 @@
 
   .nwp-waterfall-row {
     display: grid;
-    grid-template-columns: 60px 1fr 110px;
+    grid-template-columns: 60px 1fr 130px;
     align-items: center;
     gap: 10px;
     font-size: 0.84rem;
 
     @media (max-width: 480px) {
-      grid-template-columns: 50px 1fr 90px;
+      grid-template-columns: 48px 1fr 118px;
     }
   }
 
   .nwp-waterfall-label {
-    color: var(--color-text-muted);
+    color: #6b7280;
     font-weight: 700;
   }
 
@@ -235,41 +381,41 @@
     a:hover { text-decoration: underline; }
   }
 
-  .nwp-message {
-    margin: 20px 0 32px;
-    border-left: 3px solid #0f6e56;
-    border-radius: 0 10px 10px 0;
-    padding: 14px 18px;
-    background: #f8faf9;
-    font-size: 0.88rem;
-    line-height: 1.75;
-    color: #374151;
-  }
-
-  .nwp-distribution-table-wrap {
+  .nwp-table-wrap {
+    margin-top: 12px;
     overflow-x: auto;
   }
 
-  .nwp-distribution-table {
+  .nwp-table {
     width: 100%;
-    max-width: 480px;
+    min-width: 0;
     border-collapse: collapse;
-    font-size: 0.86rem;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
 
-    th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid #e8ede9;
-      text-align: left;
+    th,
+    td {
+      padding: 10px 0 10px 12px;
+      border-bottom: 1px solid var(--color-line);
+      text-align: right;
+      white-space: nowrap;
+
+      &:first-child {
+        padding-left: 0;
+        text-align: left;
+      }
     }
 
-    th { font-weight: 700; color: #374151; background: #f8fcfa; }
-    td { text-align: right; color: #111827; font-weight: 700; }
+    tbody th {
+      font-weight: 700;
+    }
+
+    .is-mine {
+      background: var(--color-brand-tint);
+    }
   }
 
-  .nwp-table-note {
-    margin: 12px 0 0;
-    font-size: 0.78rem;
-    color: var(--color-text-muted);
-    line-height: 1.6;
+  .nwp-table--ages {
+    min-width: 600px;
   }
 }
