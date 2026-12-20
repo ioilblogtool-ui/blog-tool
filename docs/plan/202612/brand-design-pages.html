@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>비교계산소 대표 페이지 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--p:#0f6e56;--pd:#0a4f3e;--tint:#e6f2ee;--base:#a9bbb4;--ink:#14201c;--mut:#55635e;--line:#d5ddda;--soft:#f5f8f6;--est:#7a4f00;--ctl:#73867e;--foot:#e9efec}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid #0f6e5680;outline-offset:2px}
+[hidden]{display:none!important}
+.n,input,td{font-variant-numeric:tabular-nums}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* 시안 확인용 막대: 실제 사이트에는 없음 */
+.rev{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px 16px;background:var(--ink);color:#fff;font-size:14px}
+.rev button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:6px;min-height:36px;padding:0 12px}
+.rev button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.rev div{display:flex;flex-wrap:wrap;gap:6px}
+.page{container-type:inline-size;background:#fff;margin:auto}
+.phone{background:#dfe5e2;padding:20px 0}.phone .page{max-width:390px}
+
+.w{width:min(1120px,100% - 40px);margin-inline:auto}
+.head{border-bottom:1px solid var(--line)}
+.head .w{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;letter-spacing:-.03em}
+.head nav{display:flex;gap:28px;font-size:15px}.head nav [aria-current]{font-weight:700;color:var(--p)}
+.icon{border:0;background:none;width:44px;height:44px;display:none;place-items:center;margin-right:-10px}
+h1{font-size:34px;line-height:1.25;letter-spacing:-.03em;font-weight:700}
+h2{font-size:22px;line-height:1.35;letter-spacing:-.025em;font-weight:700}
+.sub{color:var(--mut);margin-top:8px;max-width:62ch}
+.sm{font-size:14px;color:var(--mut)}
+.crumb{font-size:14px;color:var(--mut);margin-bottom:8px}
+.tag{display:inline-block;font-size:12px;line-height:1;font-weight:600;padding:4px 6px;border:1px solid var(--base);border-radius:3px;white-space:nowrap;vertical-align:2px}
+.tag.e{color:var(--est);border-color:#b58a3c}.tag.o{color:var(--p);border-color:var(--p)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:6px;font-size:15px;font-weight:600;border:1px solid var(--ctl);background:#fff}
+.btn:hover{border-color:var(--ink)}.btn.p{background:var(--p);border-color:var(--p);color:#fff}.btn.p:hover{background:var(--pd)}
+.sec{padding:48px 0}
+.ad{display:grid;place-items:center;min-height:120px;border:1px solid #deded9;background:#f4f4f2;color:#5d625f;font-size:13px}
+
+/* 차이 막대: 같은 만큼은 회색, 차이만 초록 */
+.gapbar{display:flex;height:20px;background:none}
+.gapbar i{display:block;height:100%;transition:width .18s}.gapbar .b{background:var(--base)}.gapbar .g{background:var(--p)}.gapbar .x{border:1.5px dashed var(--mut)}
+
+/* 홈 */
+.hero{background:var(--soft);border-bottom:1px solid var(--line);padding:32px 0}
+.hero .w{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:64px;align-items:center}
+.hero h1{font-size:40px;line-height:1.2}
+.srch{position:relative;margin-top:24px}
+.srch .box{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--p);border-radius:8px;padding:5px 5px 5px 16px}
+.srch input{flex:1;width:100%;border:0;outline:0;background:none;min-height:50px;font-size:18px}.srch .btn{flex:none;min-height:48px;padding:0 20px}
+.srch .box:focus-within{box-shadow:0 0 0 3px #0f6e5633}
+.srch ul{position:absolute;z-index:2;inset:calc(100% + 6px) 0 auto;background:#fff;border:1px solid var(--base);border-radius:8px;padding:6px 0}
+.srch li>*{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;min-height:44px}.srch a:hover,.srch a:focus{background:var(--tint)}
+.pop h2{font-size:17px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.pop li{display:grid;grid-template-columns:22px 1fr auto;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pop li .i:first-child{color:var(--p)}.pop b{display:block;line-height:1.4}.pop .i:last-child{width:18px;color:var(--mut)}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:20px}
+.cmp li{border-top:2px solid var(--ink);padding-top:14px;display:flex;flex-direction:column}
+.cmp h3{font-size:17px;line-height:1.4;letter-spacing:-.02em}
+.cmp .big{font-size:32px;font-weight:700;letter-spacing:-.035em;line-height:1.3;color:var(--p);margin:6px 0 12px}
+.row{display:grid;grid-template-columns:minmax(64px,auto) 1fr auto;gap:10px;align-items:center;font-size:14px;margin-bottom:6px}
+.row .gapbar{height:14px}
+.cmp .sm{margin-top:auto;padding-top:8px;font-size:13px}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:32px;margin-top:12px}
+.cats li{border-bottom:1px solid var(--line);padding:13px 0;display:flex;align-items:center;gap:10px;font-weight:600}.cats .i{color:var(--mut)}
+
+/* 계산기 */
+.top{padding:32px 0 24px}
+.calc{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);border:1px solid var(--base);border-radius:12px;overflow:hidden}
+.inp{padding:24px;background:var(--soft);border-right:1px solid var(--line)}
+.inp label{font-weight:600;font-size:15px}
+.inp .f{display:flex;align-items:center;background:#fff;border:1.5px solid var(--ctl);border-radius:6px;padding:0 14px;margin-top:6px}
+.inp .f:focus-within{border-color:var(--p);box-shadow:0 0 0 3px #0f6e5626}
+.inp .f input{flex:1;width:100%;min-height:52px;border:0;outline:0;background:none;font-size:22px;font-weight:700}.inp .f span{flex:none;color:var(--mut)}
+.inp input[type=range]{width:100%;min-height:36px;accent-color:var(--p);margin:2px 0 16px}
+.quick{display:flex;flex-wrap:wrap;gap:6px}.quick .btn{flex:1;padding:0 8px}
+.res{padding:24px 28px}
+.res .lab{font-weight:600}
+.res .big{font-size:40px;line-height:1.25;letter-spacing:-.04em;font-weight:700;color:var(--p)}
+.bars{display:grid;gap:12px;margin:20px 0}
+.bars .t{display:flex;justify-content:space-between;font-size:15px;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:12px 0 12px 12px;border-bottom:1px solid var(--line);text-align:right;font-weight:400}
+th:first-child,td:first-child{text-align:left;padding-left:0}thead th{font-size:14px;color:var(--mut);border-bottom:2px solid var(--ink)}
+td.d{font-weight:700;color:var(--p)}
+.acts{display:flex;gap:8px;margin-top:20px}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}
+details[open] summary .i{transform:rotate(180deg)}details ul{padding:0 0 16px 18px;list-style:disc;color:var(--mut);font-size:15px}
+
+/* 리포트 */
+.find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:48px;padding:28px 0 32px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);align-items:center}
+.find .big{font-size:40px;font-weight:700;letter-spacing:-.04em;line-height:1.25;color:var(--p)}
+.seg{display:inline-flex;border:1px solid var(--ctl);border-radius:6px;overflow:hidden;margin-top:8px}
+.seg button{border:0;background:#fff;min-height:44px;padding:0 14px;font-size:15px}.seg button+button{border-left:1px solid var(--ctl)}.seg [aria-pressed=true]{background:var(--ink);color:#fff;font-weight:600}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:56px}
+.next li{border-bottom:1px solid var(--line);padding:12px 0;font-weight:600}
+.foot{background:var(--foot);border-top:1px solid var(--line);padding:24px 0;font-size:14px;color:var(--mut)}
+.foot .w{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 32px}.foot ul{display:flex;flex-wrap:wrap;gap:4px 20px}.foot a{display:inline-flex;align-items:center;min-height:32px}.foot a:hover{color:var(--ink)}.foot b{color:var(--ink);display:block;font-size:16px}
+.head .mnav{display:block;min-height:0;border-top:1px solid var(--line);padding:4px 0 12px}.mnav a{display:flex;align-items:center;min-height:48px;border-bottom:1px solid var(--line);font-weight:600}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mut)}.leg span{display:flex;align-items:center;gap:6px}.leg i{width:14px;height:10px;background:var(--base)}.leg .g{background:var(--p)}.leg .x{background:none;border:1.5px dashed var(--mut)}
+.rngbar{position:relative;height:8px;background:var(--foot);margin-top:6px}.rngbar i{position:absolute;inset-block:0;background:var(--ink)}.rngbar i.s{background:var(--p)}
+.facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:4px 28px;margin-top:16px}.facts dt{font-size:13px;color:var(--mut)}.facts dd{font-weight:700;font-size:18px;grid-row:2}
+/* 단일 계산: 계산 과정 */
+.sum li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.sum li:last-child{border-bottom:0;border-top:2px solid var(--ink);font-weight:700}
+/* 순위 */
+.rk button{width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;display:grid;grid-template-columns:28px minmax(0,1fr) 110px 100px;gap:4px 12px;align-items:center;padding:12px 8px}
+.rk button:hover{background:var(--soft)}.rk [aria-pressed=true]{background:var(--tint)}.rk .no{font-size:20px;font-weight:700}.rk .v,.rk .df{text-align:right}.rk .v{font-weight:700}.rk .df{color:var(--mut);font-size:14px}.rk .gapbar{grid-column:2/-1;height:10px}.rk .gapbar i{background:var(--base)}.rk [aria-pressed=true] .gapbar i{background:var(--p)}
+/* 타임라인 */
+.tl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:20px 0 10px}.tl li{text-align:center;font-size:13px;color:var(--mut)}.tl .col{height:150px;display:flex;flex-direction:column;justify-content:flex-end}.tl .g{background:var(--p);display:block}.tl .x{border:1.5px dashed var(--mut);border-bottom:0;display:block}.tl .off .col{border-bottom:2px solid var(--line)}
+.marks{display:flex;flex-wrap:wrap;align-items:center;gap:20px;padding:16px;font-size:13px;color:var(--mut)}
+
+@container (max-width:860px){
+ .hero .w,.find,.body{grid-template-columns:minmax(0,1fr);gap:32px}
+ .cmp{grid-template-columns:minmax(0,1fr)}.cats{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+ .calc{grid-template-columns:minmax(0,1fr)}.inp{border-right:0;border-bottom:1px solid var(--line)}
+}
+@container (max-width:560px){
+ .head nav{display:none}.icon{display:grid}.head .w{min-height:56px}
+ h1{font-size:26px}.hero{padding:20px 0}.hero .w{gap:20px}.hero h1{font-size:30px}.hero h1 br{display:none}.srch{margin-top:14px}.srch .btn{padding:0 14px}
+ .top{padding:18px 0 14px}.top .sub{font-size:15px;margin-top:4px}.crumb{margin-bottom:4px}
+ .sec{padding:32px 0}
+ .inp{padding:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.inp .f{padding:0 10px}.inp .f input{font-size:19px;min-height:48px}.inp input[type=range]{margin:0 0 4px}
+ .res{padding:16px 14px}.res .big{font-size:36px}.bars{margin:12px 0}
+ .inp input[type=range]{display:none}.two{margin-bottom:10px}.one .two{grid-template-columns:1fr 1fr}
+ .rk button{grid-template-columns:22px minmax(0,1fr) auto;padding:10px 4px}.rk .df{grid-column:2/-1;text-align:left;grid-row:3}.rk .gapbar{grid-row:2}.tl{gap:2px}.tl .col{height:110px}
+ table{font-size:14px}th,td{padding-left:6px}.rng td{white-space:nowrap}
+ .find{padding:18px 0 24px;gap:20px}.find .big{font-size:36px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="rev"><span>시안 보기</span><div id="tabs"><button data-t="home">홈</button><button data-t="calc">계산기</button><button data-t="report">리포트</button><button data-t="single">단일</button><button data-t="rank">순위</button><button data-t="time">타임라인</button></div><div><button id="phone" aria-pressed="false">폰 너비로 보기</button></div></div>
+<div id="stage"><div class="page" id="page"></div></div>
+<div class="marks"><span>로고 크기 확인</span><span id="marks" style="display:flex;align-items:center;gap:16px"></span><span>폰트를 불러오지 못한 환경에서는 기본 한글 글꼴로 보입니다.</span></div>
+<script>
+{
+const $=s=>document.querySelector(s),K=n=>Math.round(n).toLocaleString('ko-KR');
+const man=n=>K(n/1e4),sign=n=>(n>0?'+':n<0?'−':'')+K(Math.abs(n));
+const P={search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',swap:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',wallet:'<path d="M4 7h15v12H4zM4 7l11-3v3M15 13h1"/>',baby:'<circle cx="12" cy="12" r="8"/><path d="M9 14c1.500 2 4.500 2 6 0M9 10h.01M15 10h.01M12 4c-1 2 1 2 1 3"/>',home:'<path d="m3 11 9-7 9 7M6 9v11h12V9M10 20v-6h4v6"/>',next:'<path d="m9 6 6 6-6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',reset:'<path d="M4 5v5h5M5 10a8 8 0 1 1-1 5"/>',link:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',bag:'<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/>',gift:'<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7C9 7 7 3 10 3c2 0 2 4 2 4s0-4 2-4c3 0 1 4-2 4"/>',doc:'<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>',chart:'<path d="M4 20h16M6 16l4-5 4 3 5-8"/>',hand:'<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11"/>',car:'<path d="M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v2M17 16v2"/>'};
+const I=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
+const mark=s=>`<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#0f6e56"/><path fill="#7fb5a5" d="M7 7h8v8H7z"/><path fill="#fff" d="M7 15h8v10H7zM17 7h8v18h-8z"/></svg>`;
+const mark16=s=>`<svg width="${s}" height="${s}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect width="16" height="16" fill="#0f6e56"/><path fill="#fff" d="M3 8h4v5H3zM9 3h4v10H9z"/></svg>`;
+const gb=(v,ref,max)=>{const b=Math.min(v,ref)/max*100,d=Math.abs(v-ref)/max*100;return `<div class="gapbar"><i class="b" style="width:${b}%"></i><i class="${v>=ref?'g':'x'}" style="width:${d}%"></i></div>`};
+const href=k=>k.startsWith("http")?`href="${k}" target="_blank" rel="noopener"`:`href="#${k}"`;
+const head=c=>`<div class="head"><div class="w"><a href="#home" class="logo">${mark(28)}비교계산소</a><nav>${[['계산기','calc'],['리포트','report'],['비교표','https://bigyocalc.com/compare/'],['소개','https://bigyocalc.com/about/']].map(([t,k])=>`<a ${href(k)} ${k===c?'aria-current="page"':''}>${t}</a>`).join('')}</nav><button class="icon" id="menu" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mnav">${I('menu')}</button></div><div class="mnav w" id="mnav" hidden>${[['계산기','calc'],['리포트','report'],['비교표','https://bigyocalc.com/compare/'],['소개','https://bigyocalc.com/about/']].map(([t,k])=>`<a ${href(k)}>${t}</a>`).join('')}</div></div>`;
+const leg=(d,w='현재')=>`<div class="leg"><span><i></i>${w}와 같은 금액</span>${d>0||d==='both'?'<span><i class="g"></i>늘어난 금액</span>':''}${d<0||d==='both'?'<span><i class="x"></i>줄어든 금액</span>':''}</div>`;
+const foot=`<div class="foot"><div class="w"><p><b>비교계산소</b>숫자로 더 잘 판단하세요</p><ul>${[['소개','about'],['이용안내 및 면책','disclaimer'],['개인정보처리방침','privacy'],['문의','contact']].map(([t,k])=>`<li><a ${href('https://bigyocalc.com/'+k+'/')}>${t}</a></li>`).join('')}</ul></div></div>`;
+const site='https://bigyocalc.com/',item=[['이직 계산기','calc'],['연봉 인상 계산기',site+'tools/salary/'],['연봉 티어 계산기',site+'tools/salary-tier/'],['성과급 세후 실수령액 계산기',site+'tools/bonus-after-tax-calculator/'],['삼성전자 성과급 계산기',site+'tools/samsung-bonus/'],['육아휴직 급여 계산기','time'],['퇴직금 계산기','single'],['내집마련 자금 계산기',site+'tools/home-purchase-fund/'],['교사 호봉 실수령액 계산기',site+'tools/teacher-salary-calculator/'],['대학교수 연봉 리포트','report'],['초·중·고 교사 월급표 리포트',site+'reports/teacher-salary-2026/']];
+const S={now:5e7,target:65e6,ref:0};
+// 현재 사이트 public/scripts/negotiation.js 의 간이 추정식과 같음
+const net=a=>{const g=a/12,t=Math.max(0,g-Math.min(2e5,g*.04)),h=t*.03545,y=Math.max(0,t*12-15e5);
+ const r=y>=14e7?.24:y>=1e8?.2:y>=7e7?.17:y>=5e7?.14:y>=3e7?.1:.06;
+ return Math.max(0,g-(Math.min(t*.045,28e4)+h+h*.1295+t*.009+t*r*1.1))};
+const V={
+home(){
+ const c=[['조교수와 정교수의 평균 연봉','4,500만원',[['조교수',6500],['정교수',11000]],'만','e','추정','연봉 기준']
+ ,['9호봉과 40호봉 교사의 기본급','약 371만원',[['9호봉',250],['40호봉',621]],'만','o','공식','월 기준, 2026 공무원보수규정']
+ ,['연봉 5,000만원과 6,500만원의 월급',`${man(net(65e6)-net(5e7))}만원`,[['5,000만',net(5e7)/1e4],['6,500만',net(65e6)/1e4]],'만','e','추정','월 실수령, 간이 공제 기준']];
+ return `<div class="hero"><div class="w"><div><h1>숫자로 더 잘 <br>판단하세요</h1><p class="sub">연봉부터 내 집 마련까지, 궁금한 조건을 넣고 바로 비교해 보세요.</p>
+ <div class="srch"><div class="box">${I('search')}<input id="q" type="search" aria-label="계산기와 리포트 검색" placeholder="연봉, 성과급, 육아휴직" autocomplete="off"><button class="btn p" id="find">찾기</button></div><ul id="hits" hidden></ul></div></div>
+ <div class="pop"><h2>많이 찾는 계산기</h2><ul>${[['swap','이직 계산기','옮기면 매달 얼마 더 받을까','calc'],['wallet','성과급 세후 실수령액','세금 떼고 통장에 얼마 남을까',site+'tools/bonus-after-tax-calculator/'],['baby','육아휴직 급여','쉬는 동안 매달 얼마 들어올까','time'],['home','내집마련 자금','지금 현금으로 어디까지 가능할까',site+'tools/home-purchase-fund/']].map(([i,t,d,k])=>`<li>${I(i)}<a ${href(k)}><b>${t}</b><span class="sm">${d}</span></a>${I('next')}</li>`).join('')}</ul></div></div></div>
+ <section class="sec w"><h2>차이로 보는 숫자</h2><div style="margin-top:6px">${leg(1,"기준값")}</div><ul class="cmp">${c.map(([t,v,r,u,k,g,s])=>`<li><h3>${t}</h3><p class="big n">${v}</p>${r.map(([a,b])=>`<div class="row"><span>${a}</span>${gb(b,r[0][1],r[1][1])}<span class="n">${K(b)}${u}</span></div>`).join('')}<p class="sm"><span class="tag ${k}">${g}</span> ${s}</p></li>`).join('')}</ul></section>
+ <section class="sec w" style="padding-top:0"><h2>주제별로 찾기</h2><ul class="cats">${[['bag','연봉·이직'],['gift','성과급 비교'],['baby','육아휴직·출산'],['home','부동산·내집마련'],['doc','세금·연말정산'],['chart','투자·재테크'],['hand','복지·지원금'],['car','자동차']].map(([i,t])=>`<li>${I(i)}<a ${href(site+"tools/")}>${t}</a></li>`).join('')}</ul></section>`},
+calc(){return `<div class="w"><div class="top"><p class="crumb">계산기 / 연봉·이직</p><h1>이직 계산기</h1><p class="sub">지금 연봉과 제안받은 연봉을 넣으면 매달 실수령 차이를 보여드려요.</p></div>
+ <div class="calc"><div class="inp"><div class="two">${[['now','현재 연봉'],['target','목표 연봉']].map(([k,t])=>`<div><label for="${k}">${t}</label><div class="f"><input id="${k}" data-k="${k}" inputmode="numeric" maxlength="6"><span>만원</span></div><input type="range" data-r="${k}" aria-label="${t} 조절" min="2000" max="30000" step="100"></div>`).join('')}</div>
+ <div class="quick" aria-label="인상률 빠른 선택">${[10,20,30].map(p=>`<button class="btn" data-p="${p}">+${p}%</button>`).join('')}</div></div>
+ <div class="res" id="res" aria-live="polite"></div></div>
+ <div class="acts"><button class="btn" id="reset">${I('reset')}초기화</button><button class="btn p" id="copy">${I('link')}결과 링크 복사</button></div></div>
+ <section class="sec w"><div class="ad">광고 영역</div></section>
+ <section class="w" style="padding-bottom:48px"><h2 style="margin-bottom:8px">계산 전에 알아두세요</h2>${[['실수령액은 어떻게 계산하나요?',['간이 공제 기준으로 계산한 추정값입니다.','실제 공제와 회사별 급여 구조에 따라 달라질 수 있습니다.']],['성과급과 복지도 포함되나요?',['보너스, 복지, RSU 같은 총보상 요소는 반영하지 않습니다.']]].map(([q,a])=>`<details><summary>${q}${I('down')}</summary><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('')}</section>`},
+single(){return `<div class="w one"><div class="top"><p class="crumb">계산기 / 퇴직</p><h1>퇴직금 계산기 - 세전·세후</h1><p class="sub">연봉과 근속연수를 넣으면 세금을 뺀 퇴직금을 보여드려요.</p></div><div class="calc"><div class="inp"><div class="two">${[['sal','연봉','만원'],['yrs','근속연수','년'],['bon','연 보너스','만원'],['lv','연차수당','만원']].map(([k,t,u])=>`<div style="margin-bottom:12px"><label for="${k}">${t}</label><div class="f"><input id="${k}" data-s="${k}" inputmode="decimal" maxlength="6"><span>${u}</span></div></div>`).join('')}</div><p class="sm">퇴직소득세율 6% 가정</p></div><div class="res" id="sres" aria-live="polite"></div></div></div><section class="sec w"><div class="ad">광고 영역</div></section>`},
+rank(){return `<div class="w"><div class="top"><p class="crumb">리포트 / 직업·연봉</p><h1>대학 유형별 교수 연봉 순위</h1><p class="sub">대학을 고르면 다른 대학과의 차이를 바로 볼 수 있어요.</p><p class="sm" style="margin-top:8px"><span class="tag e">추정</span> 대학 유형별 평균 연봉</p></div><ol class="rk" id="rk" style="border-top:2px solid var(--ink)"></ol></div><section class="sec w"><div class="ad">광고 영역</div></section>`},
+time(){return `<div class="w one"><div class="top"><p class="crumb">계산기 / 육아휴직·출산</p><h1>육아휴직 급여 계산기</h1><p class="sub">월급과 휴직 기간을 넣으면 매달 들어오는 돈을 보여드려요.</p></div><div class="calc"><div class="inp"><div class="two">${[['wage','월 통상임금','만원'],['mon','휴직 기간','개월']].map(([k,t,u])=>`<div style="margin-bottom:12px"><label for="${k}">${t}</label><div class="f"><input id="${k}" data-s="${k}" inputmode="numeric" maxlength="5"><span>${u}</span></div></div>`).join('')}</div><p class="sm">이 시안은 12개월까지 계산합니다.</p></div><div class="res" id="tres" aria-live="polite"></div></div></div><section class="sec w"><div class="ad">광고 영역</div></section>`},
+report(){return `<div class="w"><div class="top"><p class="crumb">리포트 / 직업·연봉</p><h1>대학교수 연봉 완전 정리 2026</h1><p class="sub">직급이 오를 때 연봉이 얼마나 달라지는지, 국립대와 사립대를 나눠 비교합니다.</p><p class="sm" style="margin-top:8px"><span class="tag e">추정</span> 사립대학 재정정보공시, 대학알리미 공개 자료 기반</p></div>
+ <div class="find"><div id="finding" aria-live="polite"></div><div><p class="sm">비교 기준 직급</p><div class="seg">${RK.map((r,i)=>`<button data-ref="${i}">${r[0]}</button>`).join('')}</div><div class="bars" id="rb"></div></div></div></div>
+ <section class="sec w" style="padding-top:28px"><div class="body"><div><h2 style="margin-bottom:12px">국립대와 사립 상위권의 직급별 연봉</h2><table class="rng"><thead><tr><th>직급</th><th>국립대</th><th>사립 상위권</th></tr></thead><tbody>${[['조교수','임용 후 1~6년',5800,7500,6500,9000],['부교수','6~12년차',7500,9500,8500,11500],['교수','12년차 이상',9000,13000,10500,16000]].map(([t,y,a,b,c,d])=>`<tr><td><b>${t}</b><br><span class="sm">${y}</span></td>${[[a,b,''],[c,d,'s']].map(([l,h,k])=>`<td>${K(l)}~${K(h)}만<div class="rngbar"><i class="${k}" style="left:${l/160}%;width:${(h-l)/160}%"></i></div></td>`).join('')}</tr>`).join('')}</tbody></table><p class="sm" style="margin-top:10px">막대는 0원부터 1억 6,000만원까지의 위치를 나타냅니다. 연봉 범위는 모두 추정치이며 학교별 급여 규정에 따라 편차가 큽니다.</p>
+ <details style="margin-top:20px;border-top:1px solid var(--line)"><summary>데이터 기준 자세히 보기${I('down')}</summary><ul><li>국립대 봉급표는 공무원보수규정 기준입니다.</li><li>연구비와 외부 강연료는 기본 연봉에 포함하지 않았습니다.</li></ul></details></div>
+ <aside><h2 style="font-size:17px;border-bottom:2px solid var(--ink);padding-bottom:10px">이어서 비교하기</h2><ul class="next"><li><a ${href(site+"reports/teacher-salary-2026/")}>초·중·고 교사 월급표</a></li><li><a ${href(site+"reports/doctor-salary-2026/")}>의사 연봉</a></li><li><a href="#calc">이직 계산기</a></li></ul><div class="ad" style="margin-top:24px;min-height:200px">광고 영역</div></aside></div></section>`}};
+const RK=[['조교수',6500],['부교수',8500],['정교수',11000]];
+const calc=()=>{const a=net(S.now),b=net(S.target),d=Math.round((b-a)/1e4),m=Math.max(a,b,1);
+ document.querySelectorAll('[data-k]').forEach(e=>{if(e!==document.activeElement)e.value=man(S[e.dataset.k])});
+ document.querySelectorAll('[data-r]').forEach(e=>{e.value=S[e.dataset.r]/1e4});
+ const pct=S.now?(S.target-S.now)/S.now*100:0,row=(t,x,y)=>`<tr><td>${t}</td><td>${man(x)}만</td><td>${man(y)}만</td><td class="d">${sign(Math.round(y/1e4)-Math.round(x/1e4))}만</td></tr>`;
+ $('#res').innerHTML=`<p class="lab">${d>0?'매달 통장에 더 들어오는 돈':d<0?'매달 통장에 덜 들어오는 돈':'매달 실수령 차이'} <span class="tag e">추정</span></p><p class="big n">${d?K(Math.abs(d))+'만원':'차이 없음'}</p>
+ <div class="bars">${[['현재 월 실수령',a],['목표 월 실수령',b]].map(([t,v],i)=>`<div><div class="t"><span>${t}</span><b class="n">${man(v)}만원</b></div>${gb(v,a,m)}</div>`).join('')}${leg(d)}</div>
+ <table><thead><tr><th>항목</th><th>현재</th><th>목표</th><th>차이</th></tr></thead><tbody>${row('연봉',S.now,S.target)}${row('월 세전',S.now/12,S.target/12)}${row('월 실수령',a,b)}</tbody></table><p class="sm" style="margin-top:10px">연봉 변화 ${pct>0?'+':pct<0?'−':''}${Math.abs(pct).toFixed(1)}%</p>`};
+const rep=()=>{const r=RK[S.ref],o=RK[S.ref===2?0:2],d=o[1]-r[1];
+ $('#finding').innerHTML=`<p style="font-weight:600">${o[0]}는 ${r[0]}보다 연봉이</p><p class="big n">${K(Math.abs(d))}만원 ${d>0?'많아요':'적어요'}</p><p class="sm">직급별 평균 추정치, 연구비 미포함</p><dl class="facts"><dt>사립 상위권 교수 최고</dt><dd class="n">1억 6,000만원</dd><dt>시간강사 학점당</dt><dd class="n">약 65만원</dd></dl>`;
+ $('#rb').innerHTML=RK.map(([t,v])=>`<div><div class="t"><span>${t}</span><span class="n"><b>${K(v)}만원</b> <span class="sm">${v===r[1]?'기준':sign(v-r[1])+'만'}</span></span></div>${gb(v,r[1],11000)}</div>`).join('')+leg(S.ref===0?1:S.ref===2?-1:'both',r[0]);
+ document.querySelectorAll('[data-ref]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ref===S.ref))};
+const Q={sal:5000,yrs:5,bon:300,lv:100,wage:300,mon:12,pick:2};
+const fill=()=>document.querySelectorAll('[data-s]').forEach(e=>{if(e!==document.activeElement)e.value=Q[e.dataset.s].toLocaleString('ko-KR')});
+// public/scripts/retirement.js 와 같은 식, 세율 6%
+const single=()=>{fill();const a=Q.sal/12+Q.bon/12+Q.lv/12,g=a*Q.yrs,t=g*.06,n=g-t;
+ $('#sres').innerHTML=`<p class="lab">퇴직할 때 받는 돈 <span class="tag e">추정</span></p><p class="big n">${K(n)}만원</p><div class="bars"><div class="gapbar"><i class="g" style="width:94%"></i><i class="b" style="width:6%"></i></div><div class="leg"><span><i class="g"></i>받는 돈</span><span><i></i>세금</span></div></div><ul class="sum n">${[['평균임금',K(a)+'만원'],['근속연수','× '+Q.yrs+'년'],['세전 퇴직금',K(g)+'만원'],['퇴직소득세','− '+K(t)+'만원'],['세후 퇴직금',K(n)+'만원']].map(([x,y])=>`<li><span>${x}</span><span>${y}</span></li>`).join('')}</ul>`};
+const U=[['서울대·KAIST·POSTECH',12000],['연세·고려·성균관',11500],['한양·중앙·경희 등 주요 사립',9500],['지방 국립',8500],['수도권 일반 사립',7500],['지방 사립',6000]];
+const rank=()=>{const f=document.activeElement?.dataset?.pick,b=U[Q.pick][1];$('#rk').innerHTML=U.map(([t,v],i)=>`<li><button data-pick="${i}" aria-pressed="${i===Q.pick}"><span class="no n">${i+1}</span><span>${t}</span><span class="v n">${K(v)}만원</span><span class="df n">${i===Q.pick?'선택한 대학':sign(v-b)+'만원'}</span><span class="gapbar"><i style="width:${v/120}%"></i></span></button></li>`).join('');if(f)document.querySelector(`[data-pick="${f}"]`).focus()};
+// public/scripts/parental-leave-pay.js 와 같은 상한
+const time=()=>{fill();const M=Math.min(12,Math.max(0,Math.floor(Q.mon))),pay=m=>m<=3?[Q.wage,250]:m<=6?[Q.wage,200]:[Q.wage*.8,160],A=[...Array(12)].map((_,i)=>{const [w,c]=pay(i+1);return {m:i+1,on:i<M,w,c,p:Math.min(w,c)}}),T=A.filter(x=>x.on).reduce((s,x)=>s+x.p,0),mx=Math.max(1,...A.map(x=>x.p),Q.wage);
+ const ph=[[1,3,'통상임금 100%'],[4,6,'통상임금 100%'],[7,12,'통상임금 80%']].filter(x=>x[0]<=M);
+ $('#tres').innerHTML=`<p class="lab">${M}개월 동안 받는 돈 <span class="tag">시뮬레이션</span></p><p class="big n">${K(T)}만원</p><ol class="tl">${A.map(x=>`<li class="${x.on?'':'off'}"><div class="col">${x.on?`<i class="x" style="height:${(Q.wage-x.p)/mx*100}%;${Q.wage>x.p?'':'display:none'}"></i><i class="g" style="height:${x.p/mx*100}%"></i>`:''}</div>${x.m}</li>`).join('')}</ol><div class="leg"><span><i class="g"></i>받는 급여</span><span><i class="x"></i>평소 월급보다 줄어든 금액</span></div><table style="margin-top:12px"><thead><tr><th>기간</th><th>기준</th><th>매달</th></tr></thead><tbody>${ph.map(([a,b,t])=>{const x=A[a-1];return `<tr><td>${a===Math.min(b,M)?a:a+'~'+Math.min(b,M)}개월</td><td>${t}${x.w>x.c?', 상한':''}</td><td class="d">${K(x.p)}만원</td></tr>`}).join('')}</tbody></table>`};
+const go=()=>{const z=location.hash.slice(1).split('-'),k=V[z[0]]?z[0]:'home';if(k==='calc'&&z.length===3&&z.slice(1).every(x=>/^\d{1,6}$/.test(x))){S.now=z[1]*1e4;S.target=z[2]*1e4}
+ const nav={calc:'calc',single:'calc',time:'calc',report:'report',rank:'report'}[k];$('#page').innerHTML=head(nav)+V[k]()+foot;
+ document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===k));if(k==='calc')calc();if(k==='report')rep();if(k==='single')single();if(k==='rank')rank();if(k==='time')time();scrollTo(0,0)};
+addEventListener('hashchange',go);
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.t)location.hash=b.dataset.t;
+ if(b.id==='menu'){const o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'메뉴 닫기':'메뉴 열기');$('#mnav').hidden=!o}
+ if(b.id==='find'){const a=$('#hits a');if($('#q').value.trim()&&a)a.click();else $('#q').focus()}
+ if(b.dataset.pick){Q.pick=+b.dataset.pick;rank()}
+ if(b.id==='phone'){const on=$('#stage').classList.toggle('phone');b.setAttribute('aria-pressed',on)}
+ if(b.dataset.p){S.target=Math.round(S.now*(1+b.dataset.p/100)/1e4)*1e4;calc()}
+ if(b.dataset.ref){S.ref=+b.dataset.ref;rep()}
+ if(b.id==='reset'){S.now=5e7;S.target=65e6;calc()}
+ if(b.id==='copy'){try{history.replaceState(null,'',`#calc-${S.now/1e4}-${S.target/1e4}`);await navigator.clipboard.writeText(location.href);b.lastChild.textContent='복사했어요'}catch{b.lastChild.textContent='복사하지 못했어요'}}});
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k||t.dataset.r;
+ if(k){S[k]=(+t.value.replace(/\D/g,'')||0)*1e4;calc()}
+ if(t.dataset.s){Q[t.dataset.s]=+t.value.replace(/[^\d.]/g,'')||0;$('#sres')?single():time()}
+ if(t.id==='q'){const q=t.value.trim(),h=item.filter(x=>x[0].replace(/ /g,'').includes(q.replace(/ /g,''))).slice(0,5),u=$('#hits');u.hidden=!q;u.innerHTML=h.length?h.map(([a,k])=>`<li><a ${href(k)}>${a}</a></li>`).join(''):'<li><span>검색 결과가 없어요</span></li>'}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=$('#menu');if(m?.getAttribute('aria-expanded')==='true'){m.click();m.focus()}if($('#hits'))$('#hits').hidden=true}if(e.key==='Enter'&&e.target.id==='q')$('#find').click()});
+document.addEventListener('focusout',()=>setTimeout(()=>{if($('#res'))calc();fill()}));
+$('#marks').innerHTML=mark16(16)+mark16(64)+'<span>파비콘 전용</span>'+[24,32,64].map(mark).join('')+'<span>헤더용</span>';
+go();
+}
+</script>
+</body>
+</html>

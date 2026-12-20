@@ -3,18 +3,25 @@
 // CSS Custom Properties로 정의 → JS에서도 getComputedStyle로 접근 가능.
 //
 // Brand direction: Trustworthy · Data-driven · Approachable
-//   Primary  — Blue  #1a56db  (action, links, primary CTA)
-//   Accent   — Teal  #0891b2  (highlights, secondary info)
-//   Neutral  — Gray scale (backgrounds, borders, text)
+//   Primary  — Green #0F6E56  (주요 버튼, 링크, 핵심 결과)
+//   Neutral  — 녹회색 계열 (글자, 선, 보조 바탕)
+// 이 파일이 값의 유일한 기준이다. 사용 규칙은 docs/UI_ARCHITECTURE.md 참고.
 // ─────────────────────────────────────────────────────────────────────────────
 
 :root {
 
-  // ── Brand Colors (Blue primary) ─────────────────────────────────────────
-  --color-brand-primary: #1a56db;          // 주요 CTA, 링크, 포커스 링
-  --color-brand-mid:     #3b82f6;          // hover, 보조 강조
-  --color-brand-dark:    #1447bf;          // active/pressed
-  --color-brand-tint:    #dbeafe;          // 배지 배경, 연한 강조
+  // ── Brand Colors (Green primary) ────────────────────────────────────────
+  --color-brand-primary: #0F6E56;          // 주요 CTA, 링크, 포커스 링
+  --color-brand-mid:     #1D9E75;          // 면·그래프·초점선 전용 (작은 글자 금지)
+  --color-brand-dark:    #0A4F3E;          // hover/pressed
+  --color-brand-tint:    #E6F2EE;          // 핵심 결과 배경, 배지 배경
+  --color-compare-base:  #A9BBB4;          // 비교 막대의 기준값 (글자·테두리 금지)
+
+  --color-text:           #14201C;         // 제목·본문
+  --color-text-muted:     #55635E;         // 설명·단위
+  --color-line:           #D5DDDA;         // 표·구역 구분선
+  --color-control-border: #73867E;         // 버튼·입력창 테두리 (흰 바탕 대비 3.86:1)
+  --color-surface-soft:   #F5F8F6;         // 페이지 바탕, 카드 안 보조 영역
 
   --color-teal:          #0891b2;          // teal 액센트 (highlight)
   --color-teal-mid:      #0ea5e9;          // teal 보조
@@ -55,12 +62,12 @@
   // ── Neutral / Border Tokens ─────────────────────────────────────────────
   --color-border-card:   rgba(15, 23, 42, 0.08);   // 카드 기본 0.5px 테두리
   --color-border-hover:  rgba(15, 23, 42, 0.15);   // hover 단계
-  --color-border-accent: #1a56db;                  // 강조 카드 테두리
+  --color-border-accent: var(--color-brand-primary); // 강조 카드 테두리
 
   // ── Typography Scale ────────────────────────────────────────────────────
   // KPI 핵심 숫자
-  --text-display-size:    28px;
-  --text-display-weight:  600;
+  --text-display-size:    36px;
+  --text-display-weight:  700;
   --text-display-leading: 1.2;
 
   // 페이지 제목
@@ -91,7 +98,8 @@
 
   // ── Component Radius ────────────────────────────────────────────────────
   --radius-card: 12px;   // 카드 / 패널
-  --radius-btn:  8px;    // 버튼
+  --radius-btn:  6px;    // 버튼·입력창
+  --radius-tag:  3px;    // 공식·추정 표시
   --radius-chip: 20px;   // 배지 / 칩
 
   // ── Shadow ──────────────────────────────────────────────────────────────

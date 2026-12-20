@@ -1,18 +1,19 @@
 ﻿:root {
-  --bg: #f8fafc;
-  --bg-accent: #f1f5f9;
+  // 색상 값은 _tokens.scss 가 기준. 여기서는 기존 변수 이름만 연결한다.
+  --bg: var(--color-surface-soft);
+  --bg-accent: var(--color-surface-soft);
   --surface: rgba(255, 255, 255, 0.96);
   --surface-strong: #ffffff;
-  --surface-soft: #f8fafc;
-  --line: rgba(15, 23, 42, 0.08);
-  --line-strong: rgba(15, 23, 42, 0.14);
-  --text: #0f172a;
-  --text-color: #0f172a;
-  --muted: #64748b;
-  --muted-text: #64748b;
-  --accent: #1a56db;
-  --accent-strong: #1447bf;
-  --accent-soft: rgba(26, 86, 219, 0.10);
+  --surface-soft: var(--color-surface-soft);
+  --line: var(--color-line);
+  --line-strong: var(--color-compare-base);
+  --text: var(--color-text);
+  --text-color: var(--color-text);
+  --muted: var(--color-text-muted);
+  --muted-text: var(--color-text-muted);
+  --accent: var(--color-brand-primary);
+  --accent-strong: var(--color-brand-dark);
+  --accent-soft: var(--color-brand-tint);
   --shadow: none;
   --space-2: 8px;
   --space-3: 12px;
@@ -41,12 +42,10 @@ html {
   font-size: 16px;
   line-height: 1.7;
   color: var(--text);
-  background:
-    radial-gradient(circle at top left, rgba(26, 86, 219, 0.04), transparent 30%),
-    radial-gradient(circle at top right, rgba(8, 145, 178, 0.03), transparent 24%),
-    linear-gradient(180deg, var(--bg-accent) 0%, var(--bg) 60%, #f8fafc 100%);
+  background: var(--bg);
 }
 body { margin: 0; min-height: 100vh; }
+td { font-variant-numeric: tabular-nums; }
 a { color: inherit; text-decoration: none; }
 code { font-family: "JetBrains Mono", monospace; }
 [hidden] { display: none !important; }
@@ -167,11 +166,11 @@ code { font-family: "JetBrains Mono", monospace; }
 .site-nav__link--all {
   font-size: 14px;
   font-weight: 500;
-  color: #1a56db;
+  color: var(--color-brand-primary);
   margin-left: 4px;
 
   &:hover {
-    color: #1447bf;
+    color: var(--color-brand-dark);
   }
 }
 
@@ -248,7 +247,7 @@ code { font-family: "JetBrains Mono", monospace; }
 .site-nav__dropdown-label {
   font-size: 9px;
   font-weight: 600;
-  color: #B4B2A9;
+  color: var(--color-text-muted);
   letter-spacing: 0.07em;
   text-transform: uppercase;
   padding: 2px 8px 6px;
@@ -291,11 +290,11 @@ code { font-family: "JetBrains Mono", monospace; }
   a {
     display: inline-flex;
     font-size: 12px !important;
-    color: #888780 !important;
+    color: var(--color-text-muted) !important;
     padding: 4px 8px !important;
 
     &:hover {
-      color: #1a56db !important;
+      color: var(--color-brand-primary) !important;
       background: transparent !important;
     }
   }
@@ -304,8 +303,8 @@ code { font-family: "JetBrains Mono", monospace; }
 .site-nav__badge {
   flex-shrink: 0;
   font-size: 8px;
-  color: #1a56db;
-  background: #dbeafe;
+  color: var(--color-brand-primary);
+  background: var(--color-brand-tint);
   padding: 2px 5px;
   border-radius: 8px;
   font-weight: 600;
@@ -394,7 +393,7 @@ code { font-family: "JetBrains Mono", monospace; }
 .site-header__mobile-label {
   font-size: 10px;
   font-weight: 600;
-  color: #888780;
+  color: var(--color-text-muted);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin-bottom: 8px;
@@ -433,7 +432,7 @@ code { font-family: "JetBrains Mono", monospace; }
 
 .site-header__mobile-cat {
   font-size: 10px;
-  color: #B4B2A9;
+  color: var(--color-text-muted);
   font-weight: 400;
   flex-shrink: 0;
   margin-left: 8px;
@@ -442,8 +441,8 @@ code { font-family: "JetBrains Mono", monospace; }
 .site-header__mobile-badge {
   font-size: 9px;
   font-weight: 500;
-  color: #1a56db;
-  background: #dbeafe;
+  color: var(--color-brand-primary);
+  background: var(--color-brand-tint);
   padding: 2px 6px;
   border-radius: 8px;
   flex-shrink: 0;
@@ -470,7 +469,7 @@ code { font-family: "JetBrains Mono", monospace; }
 
     &:focus {
       outline: none;
-      border-color: #1a56db;
+      border-color: var(--color-brand-primary);
     }
   }
 }
@@ -484,7 +483,7 @@ code { font-family: "JetBrains Mono", monospace; }
   padding: 16px 0;
   text-align: center;
   font-size: 13px;
-  color: #B4B2A9;
+  color: var(--color-text-muted);
 }
 
 .site-header__mobile-accordion {
@@ -513,7 +512,7 @@ code { font-family: "JetBrains Mono", monospace; }
 .site-header__mobile-accordion-icon {
   display: inline-block;
   font-size: 10px;
-  color: #B4B2A9;
+  color: var(--color-text-muted);
   transition: transform 0.15s ease;
 }
 
@@ -530,15 +529,15 @@ code { font-family: "JetBrains Mono", monospace; }
   text-align: center;
   font-size: 14px;
   font-weight: 500;
-  color: #1a56db;
-  border: 1.5px solid #1a56db;
+  color: var(--color-brand-primary);
+  border: 1.5px solid var(--color-brand-primary);
   padding: 12px;
   border-radius: 8px;
   text-decoration: none;
   margin-top: 4px;
 
   &:active {
-    background: #dbeafe;
+    background: var(--color-brand-tint);
   }
 }
 
@@ -632,53 +631,53 @@ code { font-family: "JetBrains Mono", monospace; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 0;
+  gap: 8px;
+  border: 1px solid transparent;
   cursor: pointer;
-  border-radius: 999px;
-  padding: 13px 18px;
+  border-radius: var(--radius-btn);
+  padding: 9px 18px;
   font: inherit;
-  font-weight: 700;
-  transition: 180ms ease;
-  min-height: 48px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  min-height: 44px;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--color-brand-mid);
+  outline-offset: 2px;
 }
 
 .button--primary {
-  background: #1a56db;
+  background: var(--color-brand-primary);
+  border-color: var(--color-brand-primary);
   color: #ffffff;
-  border: none;
-  border-radius: 8px;
-  padding: 10px 20px;
-  font-size: 14px;
-  font-weight: 500;
-  min-height: 0;
-  box-shadow: none;
 }
 
 .button--primary:hover {
-  background: #1447bf;
-  transform: none;
-  box-shadow: none;
+  background: var(--color-brand-dark);
+  border-color: var(--color-brand-dark);
 }
 
 .button--secondary {
   background: #ffffff;
-  color: #1a56db;
-  border: 1.5px solid #1a56db;
-  border-radius: 8px;
-  padding: 9px 18px;
-  font-size: 14px;
-  font-weight: 500;
-  min-height: 0;
+  border-color: var(--color-control-border);
+  color: var(--color-text);
 }
 
 .button--secondary:hover {
-  background: #dbeafe;
+  background: var(--color-surface-soft);
+  border-color: var(--color-text);
 }
 
 .button--ghost {
   background: transparent;
-  color: var(--accent);
-  border: 1px solid rgba(26, 86, 219, 0.18);
+  color: var(--color-brand-primary);
+}
+
+.button--ghost:hover {
+  background: var(--color-brand-tint);
 }
 
 .section-header {
@@ -725,7 +724,7 @@ code { font-family: "JetBrains Mono", monospace; }
 
 .calculator-page .section-header p {
   font-size: 13px;
-  color: #888780;
+  color: var(--color-text-muted);
 }
 
 .tool-tabs {
@@ -906,10 +905,10 @@ code { font-family: "JetBrains Mono", monospace; }
   color: var(--color-warning);
 }
 
-// 대표 — accent purple
+// 대표 — neutral
 .tool-badge[data-badge="대표"] {
-  background: var(--color-accent-tint);
-  color: var(--color-accent);
+  background: var(--color-surface-soft);
+  color: var(--color-text);
 }
 
 .home-page,
@@ -1041,8 +1040,8 @@ code { font-family: "JetBrains Mono", monospace; }
 }
 
 .metric-card {
-  background: #F7F6F4;
-  border: none;
+  background: #ffffff;
+  border: 1px solid var(--color-line);
   box-shadow: none;
   border-radius: 10px;
   padding: 16px 14px;
@@ -1051,7 +1050,7 @@ code { font-family: "JetBrains Mono", monospace; }
 
 .metric-card p {
   margin: 0 0 4px;
-  color: #888780;
+  color: var(--color-text-muted);
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1070,7 +1069,7 @@ code { font-family: "JetBrains Mono", monospace; }
 .metric-sub {
   display: block;
   margin-top: 3px;
-  color: #B4B2A9;
+  color: var(--color-text-muted);
   font-size: 10px;
   line-height: 1.5;
 }
@@ -1094,7 +1093,7 @@ code { font-family: "JetBrains Mono", monospace; }
 
 .result-summary-card p {
   margin: 0 0 4px;
-  color: #888780;
+  color: var(--color-text-muted);
   font-size: 11px;
 }
 
@@ -1111,7 +1110,7 @@ code { font-family: "JetBrains Mono", monospace; }
 .result-summary-card span {
   display: block;
   margin-top: 3px;
-  color: #B4B2A9;
+  color: var(--color-text-muted);
   font-size: 10px;
   line-height: 1.5;
 }
@@ -1131,8 +1130,8 @@ code { font-family: "JetBrains Mono", monospace; }
 }
 
 .notice-box {
-  background: #F2F1EF;
-  border: none;
+  background: #ffffff;
+  border: 1px solid var(--color-line);
   box-shadow: none;
   backdrop-filter: none;
   border-radius: 8px;
@@ -1149,7 +1148,7 @@ code { font-family: "JetBrains Mono", monospace; }
 .notice-box__list {
   margin: 0;
   padding-left: 16px;
-  color: #888780;
+  color: var(--color-text-muted);
   display: grid;
   gap: 6px;
   line-height: 1.8;
@@ -1169,7 +1168,7 @@ code { font-family: "JetBrains Mono", monospace; }
 }
 
 .result-table thead th {
-  background: #F2F1EF;
+  background: var(--color-surface-soft);
   color: #5F5E5A;
   font-weight: 500;
   font-size: 13px;
@@ -1480,7 +1479,7 @@ code { font-family: "JetBrains Mono", monospace; }
 .faq-item p {
   margin: 6px 0 0;
   font-size: 12px;
-  color: #888780;
+  color: var(--color-text-muted);
   line-height: 1.7;
 }
 
@@ -1531,7 +1530,7 @@ code { font-family: "JetBrains Mono", monospace; }
 .site-footer__tagline {
   margin: 0;
   font-size: 12px;
-  color: #666664;
+  color: #9C9B95;
   line-height: 1.6;
 }
 
@@ -1557,7 +1556,7 @@ code { font-family: "JetBrains Mono", monospace; }
   p {
     margin: 0 0 4px;
     font-size: 11px;
-    color: #555553;
+    color: #9C9B95;
     line-height: 1.7;
   }
 
@@ -1580,7 +1579,7 @@ code { font-family: "JetBrains Mono", monospace; }
 
   span {
     font-size: 11px;
-    color: #444442;
+    color: #9C9B95;
   }
 }
 

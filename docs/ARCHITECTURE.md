@@ -140,7 +140,7 @@ public/scripts/<slug>.js
 ## 6. SCSS 컨벤션
 
 - **prefix 필수**: 페이지별 클래스는 `<slug>-` prefix 사용 (예: `np-`, `ai-`, `pc-`)
-- **CSS 변수 미사용**: `var(--color-*)` 대신 하드코딩 색상 사용 (토큰은 `:root`에 없음)
+- **색상은 토큰 사용**: 브랜드·글자·선·바탕 색은 `_tokens.scss`의 `var(--color-*)`를 쓴다. 기업·카테고리·상승/하락처럼 데이터에 묶인 색만 직접 적는다. 기존 페이지의 직접 입력값은 단계적으로 정리한다 (기준: `docs/UI_ARCHITECTURE.md`)
 - **중첩 허용**: SCSS 중첩으로 컴포넌트 스코프 분리
 - **반응형 기준**: 모바일 우선 (480px, 640px, 820px breakpoint)
 
