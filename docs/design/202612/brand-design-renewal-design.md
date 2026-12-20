@@ -135,6 +135,8 @@
 - 로고는 두 벌이다. **헤더용**(24px 이상)은 차이 부분을 옅은 초록으로 표시하고, **파비콘용**(16px)은 16칸 격자에 맞춘 높이가 다른 흰 막대 두 개만 쓴다.
 - 파비콘용은 축소 이미지가 아니라 별도 SVG로 둔다. `favicon.ico`의 16px·32px와 `favicon.svg`에 사용하고, 시안 맨 아래에서 실제 크기로 확인할 수 있다.
 - 교체 파일: `SiteHeader.astro`, `public/favicon.svg`, `favicon-dark.svg`, `favicon.ico`, `favicon-96x96.png`, `apple-touch-icon.png`, `web-app-manifest-*.png`, `og-default.*`, `og/og-home.*`, `scripts/generate-og.mjs`
+- 위 이미지는 `scripts/generate-brand-assets.mjs`로 한 번에 만든다. 어두운 탭용 파비콘은 바탕이 묻히지 않게 `#1D9E75`를 쓴다.
+- 기본 공유 이미지에는 계산기 개수처럼 오래되면 틀리는 숫자를 넣지 않는다.
 - 기존 페이지별 공유 이미지는 일괄 재생성하지 않는다. 새로 만드는 이미지부터 적용한다.
 
 ## 6. 대표 페이지

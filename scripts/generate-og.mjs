@@ -18,55 +18,41 @@ const tools = [
   { slug: "six-plus-six", title: "6+6 부모육아휴직제 계산기", description: "부모 모두 육아휴직을 쓸 때 특례 적용 여부와 일반 육아휴직 대비 차액을 비교하는 페이지", eyebrow: "육아휴직·출산", previewStats: [{ label: "특례 총액", value: "약 900만" }, { label: "일반 대비", value: "+300만" }] },
 ];
 
+const FONT = "Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
 const outDir = './public/og/tools';
 if (!fs.existsSync(outDir)) fs.mkdirSync(outDir, { recursive: true });
 
-const categoryColors = {
-  '연봉·이직':    { bg: '#0F6E56', text: '#E1F5EE' },
-  '성과급 비교':  { bg: '#854F0B', text: '#FAEEDA' },
-  '육아휴직·출산':{ bg: '#0F6E56', text: '#E1F5EE' },
-  '기타':         { bg: '#444441', text: '#D3D1C7' },
-};
 
 tools.forEach(tool => {
   const cat = tool.eyebrow ?? '기타';
-  const color = categoryColors[cat] ?? categoryColors['기타'];
+  // 한 줄에 들어가는 길이로 자른다
+  const desc = tool.description ?? '';
+  const summary = desc.length > 46 ? `${desc.slice(0, 45).trim()}…` : desc;
   const stats = (tool.previewStats ?? []).slice(0, 3);
 
   const statElements = stats.map((stat, i) => {
-    const x = 60 + i * 220;
+    const x = 72 + i * 340;
     return `
-      <rect x="${x}" y="420" width="200" height="72" rx="8" fill="#222220"/>
-      <text x="${x + 12}" y="446" font-family="system-ui, sans-serif" font-size="11" fill="#5F5E5A">${stat.label}</text>
-      <text x="${x + 12}" y="476" font-family="system-ui, sans-serif" font-size="24" font-weight="500" fill="#1D9E75">${stat.value}</text>
+      <rect x="${x}" y="386" width="316" height="116" rx="12" fill="#FFFFFF" stroke="#D5DDDA" stroke-width="2"/>
+      <text x="${x + 24}" y="428" font-family="${FONT}" font-size="22" font-weight="500" fill="#55635E">${stat.label}</text>
+      <text x="${x + 24}" y="478" font-family="${FONT}" font-size="38" font-weight="700" fill="#0F6E56">${stat.value}</text>
     `;
   }).join('');
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
-  <rect width="1200" height="630" fill="#18181A"/>
-  <circle cx="1100" cy="0" r="200" fill="#0F6E56" fill-opacity="0.07"/>
-  <circle cx="100" cy="630" r="140" fill="#1D9E75" fill-opacity="0.05"/>
+  <rect width="1200" height="630" fill="#F5F8F6"/>
 
-  <rect x="60" y="52" width="22" height="22" rx="4" fill="#1D9E75"/>
-  <rect x="90" y="52" width="22" height="22" rx="4" fill="none" stroke="#1D9E75" stroke-width="1.5"/>
-  <rect x="60" y="82" width="22" height="22" rx="4" fill="none" stroke="#1D9E75" stroke-width="1.5"/>
-  <rect x="90" y="82" width="22" height="22" rx="4" fill="#0F6E56"/>
-  <line x1="96" y1="93" x2="108" y2="93" stroke="white" stroke-width="2" stroke-linecap="round"/>
-  <line x1="102" y1="87" x2="102" y2="99" stroke="white" stroke-width="2" stroke-linecap="round"/>
-  <text x="124" y="66" font-family="system-ui, sans-serif" font-size="15" font-weight="500" fill="#FFFFFF">비교계산소</text>
+  <svg x="72" y="64" width="48" height="48" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0F6E56"/><path fill="#7FB5A5" d="M7 7h8v8H7z"/><path fill="#fff" d="M7 15h8v10H7zM17 7h8v18h-8z"/></svg>
+  <text x="136" y="99" font-family="${FONT}" font-size="30" font-weight="700" fill="#14201C" letter-spacing="-0.8">비교계산소</text>
 
-  <rect x="60" y="160" width="${cat.length * 14 + 28}" height="30" rx="15" fill="${color.bg}"/>
-  <text x="${60 + 14}" y="180" font-family="system-ui, sans-serif" font-size="13" font-weight="500" fill="${color.text}">${cat}</text>
-
-  <text x="60" y="260" font-family="system-ui, sans-serif" font-size="46" font-weight="500" fill="#FFFFFF" letter-spacing="-0.8">${tool.title}</text>
-
-  <text x="60" y="320" font-family="system-ui, sans-serif" font-size="18" fill="#5F5E5A">${tool.description ?? ''}</text>
+  <text x="72" y="206" font-family="${FONT}" font-size="26" font-weight="600" fill="#0F6E56">${cat}</text>
+  <text x="70" y="282" font-family="${FONT}" font-size="64" font-weight="700" fill="#14201C" letter-spacing="-2">${tool.title}</text>
+  <text x="72" y="336" font-family="${FONT}" font-size="24" font-weight="500" fill="#55635E">${summary}</text>
 
   ${statElements}
 
-  <line x1="60" y1="530" x2="1140" y2="530" stroke="#2E2E2C" stroke-width="1"/>
-  <text x="60" y="580" font-family="system-ui, sans-serif" font-size="14" fill="#444442">비교계산소 — 숫자로 더 잘 판단하세요</text>
-  <text x="1140" y="580" font-family="system-ui, sans-serif" font-size="13" fill="#444442" text-anchor="end">bigyocalc.com/tools/${tool.slug}</text>
+  <text x="72" y="576" font-family="${FONT}" font-size="22" font-weight="600" fill="#55635E">숫자로 더 잘 판단하세요</text>
+  <text x="1128" y="576" font-family="${FONT}" font-size="22" font-weight="600" fill="#0F6E56" text-anchor="end">bigyocalc.com</text>
 </svg>`;
 
   fs.writeFileSync(path.join(outDir, `${tool.slug}.svg`), svg, 'utf8');
