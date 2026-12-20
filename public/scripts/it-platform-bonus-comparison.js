@@ -149,8 +149,8 @@ function renderResultCards(results) {
 
 // ── 렌더: 세금 구간 하이라이트 ──────────────
 function highlightBracket(salary) {
-  taxBrackets.forEach((b) => {
-    const row = $(`#itpbcBracket-${b.label}`);
+  taxBrackets.forEach((b, index) => {
+    const row = $(`[data-tax-bracket="${index}"]`);
     if (!row) return;
     const active =
       salary >= b.minAnnualSalary &&
