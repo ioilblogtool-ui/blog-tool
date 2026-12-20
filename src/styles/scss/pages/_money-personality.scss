@@ -1,0 +1,410 @@
+// 돈 성격 테스트 (/play/money-personality/)
+.money-type-page {
+  // 막대 색: 왼쪽(지금·안전·계획)은 주황, 오른쪽은 초록. 글자와 숫자를 함께 적어 색만으로 구분하지 않는다.
+  --mp-left: #e2603a;
+  --mp-right: #1d7a5c;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  max-width: 760px;
+  word-break: keep-all;
+
+  .mp-head {
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 6vw, 42px);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      margin: 8px 0 0;
+      color: var(--color-text-muted);
+    }
+  }
+
+  .mp-test {
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: #fff;
+    scroll-margin-top: 76px;
+
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h2 {
+      font-size: 24px;
+      line-height: 1.35;
+      font-weight: 800;
+      outline: none;
+    }
+
+    h3 {
+      font-size: 19px;
+      line-height: 1.4;
+      font-weight: 800;
+    }
+  }
+
+  .mp-stage {
+    padding: 14px 20px;
+    background: #ffe39a;
+    text-align: center;
+
+    svg {
+      display: block;
+      height: 190px;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+  }
+
+  .is-done .mp-stage {
+    padding: 20px 20px 26px;
+
+    svg {
+      height: 250px;
+    }
+  }
+
+  .mp-result {
+    margin-top: 6px;
+
+    h2 {
+      font-size: clamp(30px, 8vw, 46px);
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+    }
+  }
+
+  .mp-panel {
+    padding: 20px;
+  }
+
+  .mp-go {
+    width: 100%;
+    min-height: 54px;
+    margin-top: 16px;
+    font-size: 18px;
+  }
+
+  // ── 문항 ──
+  .mp-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+
+    .button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+
+  progress {
+    flex: 1;
+    min-width: 0;
+    height: 10px;
+    border: 0;
+    border-radius: 5px;
+    background: var(--color-surface-footer);
+    overflow: hidden;
+    appearance: none;
+
+    &::-webkit-progress-bar {
+      background: var(--color-surface-footer);
+    }
+
+    &::-webkit-progress-value {
+      background: var(--color-brand-primary);
+    }
+
+    &::-moz-progress-bar {
+      background: var(--color-brand-primary);
+    }
+  }
+
+  .mp-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+
+    button {
+      min-height: 112px;
+      padding: 16px;
+      border: 2px solid var(--color-line);
+      border-radius: 14px;
+      background: #fff;
+      color: var(--color-text);
+      font: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.45;
+      cursor: pointer;
+
+      &:hover {
+        border-color: var(--color-brand-primary);
+      }
+
+      &:active {
+        background: var(--color-brand-tint);
+      }
+    }
+  }
+
+  .mp-options button,
+  .mp-friends button {
+    &:focus-visible {
+      outline: 3px solid var(--color-brand-mid);
+      outline-offset: 2px;
+    }
+  }
+
+  // ── 결과 ──
+  .mp-sections {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+    padding-top: 26px;
+  }
+
+  .mp-axes {
+    display: grid;
+    gap: 16px;
+    margin-top: 12px;
+
+    p {
+      display: flex;
+      justify-content: space-between;
+      color: var(--color-text-muted);
+    }
+
+    .is-mine {
+      color: var(--color-text);
+      font-weight: 800;
+    }
+
+    div > div {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    i {
+      height: 16px;
+      border-radius: 4px;
+      background: var(--mp-left);
+
+      &.is-right {
+        background: var(--mp-right);
+      }
+    }
+  }
+
+  .mp-notes {
+    display: grid;
+    gap: 18px;
+  }
+
+  .mp-actions,
+  .mp-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0 8px;
+  }
+
+  textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-btn);
+    font: inherit;
+    font-size: 16px;
+    resize: vertical;
+  }
+
+  .mp-friends {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+
+    button {
+      padding: 10px 4px;
+      border: 2px solid var(--color-line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--color-text);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+      cursor: pointer;
+
+      &:hover {
+        border-color: var(--color-brand-primary);
+      }
+
+      &[aria-pressed="true"] {
+        border-color: var(--color-brand-primary);
+        background: var(--color-brand-tint);
+      }
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 72px;
+      margin-bottom: 4px;
+    }
+  }
+
+  .mp-match {
+    scroll-margin: 90px 0 20px;
+
+    &:not(:empty) {
+      margin-top: 14px;
+      padding: 18px;
+      border-radius: 14px;
+      background: #fff3cf;
+    }
+
+    strong {
+      display: block;
+      font-size: 26px;
+      line-height: 1.35;
+      font-weight: 800;
+    }
+
+    ul {
+      display: grid;
+      gap: 6px;
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+  }
+
+  .mp-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 14px;
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-btn);
+    color: var(--color-brand-primary);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--color-brand-tint);
+    }
+  }
+
+  .mp-small {
+    color: var(--color-text-muted);
+    font-size: 15px;
+  }
+
+  // ── 유형 목록 ──
+  .mp-types {
+    h2 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      line-height: 1.35;
+
+      &:nth-of-type(2) {
+        margin-top: 32px;
+      }
+    }
+
+    ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px 24px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    svg {
+      width: 92px;
+      height: 84px;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 2px 0 0;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+  }
+
+  .mp-scroll {
+    overflow-x: auto;
+
+    table {
+      width: 100%;
+      min-width: 0;
+      border-collapse: collapse;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    th,
+    td {
+      padding: 10px 8px 10px 0;
+      border-bottom: 1px solid var(--color-line);
+      text-align: left;
+      vertical-align: top;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .mp-stage svg {
+      height: 160px;
+    }
+
+    .is-done .mp-stage svg {
+      height: 210px;
+    }
+
+    .mp-options {
+      grid-template-columns: minmax(0, 1fr);
+
+      button {
+        min-height: 78px;
+      }
+    }
+
+    .mp-friends {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mp-types ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
