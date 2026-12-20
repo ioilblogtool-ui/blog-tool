@@ -9,6 +9,7 @@ import {
   TS_HERO_STATS,
   TEACHER_STEPS,
   TEACHER_SUMMARY_STEPS,
+  TEACHER_QUICK_ANSWERS,
   SCHOOL_LEVELS,
   TEACHER_ALLOWANCES,
   PUBLIC_PRIVATE,
@@ -75,16 +76,43 @@ const workloadLevel = (v: string) => {
     <!-- A. Hero -->
     <CalculatorHero
       eyebrow="직업·연봉 리포트"
-      title="초등교사·중학교 교사·고등학교 교사 월급표 2026"
-      description="2026년 교원 봉급표 기준 · 초등교사, 중학교 교사, 고등학교 교사 호봉별 월급과 세후 실수령액, 기간제 차이까지 한눈에 비교"
+      title="초등·중·고 선생님 월급표 2026"
+      description="초등학교·중학교·고등학교 선생님은 같은 봉급표를 씁니다. 신규 9호봉 봉급은 월 249만 5,600원, 담임이면 세후 약 265만원(추정)입니다."
     />
+
+    <!-- A-1. 경력별 빠른 답 -->
+    <section class="content-section" aria-labelledby="ts-quick-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">먼저 보는 답</p>
+        <h2 id="ts-quick-title">담임을 맡은 선생님 월급, 경력별로 얼마일까</h2>
+        <p>9호봉에서 시작해 매년 1호봉씩 오른다고 본 값입니다. 세전 월급은 봉급에 교직수당 25만원, 담임수당 20만원, 정액급식비 16만원을 더했습니다.</p>
+      </div>
+      <div class="ts-hobong-summary">
+        <table class="ts-hobong-table ts-quick-table">
+          <thead>
+            <tr><th scope="col">경력</th><th scope="col">봉급 <span class="ts-badge ts-badge--official">공식</span></th><th scope="col">담임 세전 월급</th><th scope="col">세후 <span class="ts-badge ts-badge--estimate">추정</span></th></tr>
+          </thead>
+          <tbody>
+            {TEACHER_QUICK_ANSWERS.map((row) => (
+              <tr>
+                <th scope="row">{row.label}<small>{row.step}호봉</small></th>
+                <td>{fmtWon(row.monthlyBase)}원</td>
+                <td>{fmtWon(row.monthlyGross)}원</td>
+                <td>약 {fmt(row.monthlyNet)}만원</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="ts-source-note">세후는 공무원연금 9%, 건강보험, 장기요양, 소득세를 뺀 값입니다(부양가족 없음). 명절휴가비·정근수당·성과상여금은 따로 받습니다.</p>
+    </section>
 
     <!-- B. InfoNotice -->
     <InfoNotice
       title="데이터 기준 안내"
       lines={[
         "기본급(본봉)은 인사혁신처 2026년 고시 「유치원·초등학교·중학교·고등학교 교원 등의 봉급표」 기준입니다.",
-        "세후 실수령 추정은 미혼·부양가족 없음 기준이며, 개인 공제 조건(부양가족·공제회비 등)에 따라 달라집니다.",
+        "세후 실수령은 공무원연금 기여금 9%, 건강보험, 장기요양보험, 소득세를 뺀 추정치입니다. 부양가족이 없는 공립 교사 기준이며 공제회비는 넣지 않았습니다.",
         "수당은 담임·보직·학교 유형에 따라 편차가 있으며, 예상 연봉은 추정치입니다.",
         "워라밸·업무강도 비교는 비교계산소 편집부 기준입니다.",
       ]}
@@ -117,7 +145,7 @@ const workloadLevel = (v: string) => {
           <p class="ts-kpi-card__sub">월 기준</p>
         </div>
       </div>
-      <p class="ts-source-note">출처: 인사혁신처 2026년 공무원보수규정 별표 (2026.1.2 개정)</p>
+      <p class="ts-source-note">출처: <a href="https://www.mpm.go.kr/mpm/info/resultPay/bizSalary/2026/" target="_blank" rel="noopener noreferrer">인사혁신처 2026년 교원 봉급표</a>(공무원보수규정 별표 11), 공무원수당 등에 관한 규정 별표 11 · 확인일 2026-12-20</p>
     </section>
 
     <!-- D. 학교급 비교 카드 -->
@@ -152,7 +180,7 @@ const workloadLevel = (v: string) => {
                   <span class="ts-badge ts-badge--official" style="margin-left:4px">공식</span>
                 </p>
                 <p class="ts-level-card__range">
-                  체감 초임: <strong>{fmtRange(...level.estimatedEntryMonthly)}</strong>
+                  초임 세전 월급 (비담임~담임): <strong>{fmtRange(...level.estimatedEntryMonthly)}</strong>
                   <span class="ts-badge ts-badge--estimate" style="margin-left:4px">추정</span>
                 </p>
                 <button class="ts-level-card__toggle" aria-label={`${level.name} 상세 보기`}>
@@ -191,7 +219,7 @@ const workloadLevel = (v: string) => {
       <div class="section-header--compact">
         <p class="section-header__eyebrow">2026 교원 봉급표</p>
         <h2 id="ts-hobong-title">2026 교원 호봉별 기본급표 <span class="ts-badge ts-badge--official">공식</span></h2>
-        <p>초·중·고 공통 단일 봉급표. 세후 실수령은 미혼·부양가족 없음 기준 추정치입니다.</p>
+        <p>초·중·고 공통 단일 봉급표. 세후 실수령은 봉급만 받는다고 볼 때의 추정치이며 수당은 빠져 있습니다.</p>
       </div>
 
       <div class="ts-hobong-summary">
@@ -248,8 +276,8 @@ const workloadLevel = (v: string) => {
           </tbody>
         </table>
         <p class="ts-hobong-footnote">
-          40호봉 이후: 근속가봉(근가호봉) 적용. 1호봉당 약 35,000~40,000원 추가 가산.
-          <span class="ts-badge ts-badge--ref">참고</span>
+          40호봉 이후에는 승급기간을 넘길 때마다 근속가봉 81,000원을 더할 수 있고, 최대 10회입니다(공무원보수규정 제30조의2).
+          <span class="ts-badge ts-badge--official">공식</span>
         </p>
       </div>
     </section>
@@ -570,13 +598,13 @@ const workloadLevel = (v: string) => {
     <SeoContent
       introTitle="학교 선생님 연봉·호봉 완전 정리 2026 — 비교계산소 해설"
       intro={[
-        "교사 연봉은 초·중·고 모두 동일한 단일 봉급표를 기준으로 합니다. 2026년 인사혁신처 고시 기준 9호봉 월 기본급은 2,495,600원이며, 신규 임용교사(교대·사범대 졸업)는 여기서 시작합니다.",
+        "교사 연봉은 초·중·고 모두 동일한 단일 봉급표를 기준으로 합니다. 2026년 교원 봉급표에서 9호봉은 월 2,495,600원이며, 신규 임용교사(교대·사범대 졸업)는 여기서 시작합니다. 매년 1호봉씩 오르면 10년 뒤 19호봉은 월 3,361,200원, 20년 뒤 29호봉은 월 4,682,100원입니다.",
         "체감 차이는 수당 구조에서 발생합니다. 초등교사는 대부분 담임을 맡아 월 20만원 담임수당이 거의 고정 수입이 되는 반면, 중·고교 교사는 담임 여부·보직·야자 지도 여부에 따라 월 수령액 차이가 큽니다.",
-        "기간제교사는 동일 봉급표를 적용받지만 공무원연금 미적용, 호봉 산정 후 고정급 원칙이라는 차이가 있습니다. 장기적 총보상 구조를 비교할 때는 공무원연금 환산 가치를 함께 고려해야 합니다.",
+        "기간제교사는 동일 봉급표를 적용받지만 공무원연금 미적용, 호봉 산정 후 고정급 원칙이라는 차이가 있습니다. 국민연금과 고용보험을 내므로 세후 금액도 이 표와 다릅니다. 장기적 총보상 구조를 비교할 때는 공무원연금 환산 가치를 함께 고려해야 합니다.",
       ]}
       criteria={[
         "기본급·교직수당·정액급식비는 공식 수치로 표기",
-        "세후 실수령은 미혼·부양가족 없음 기준 추정치",
+        "세후 실수령은 공무원연금 9%·건강보험·장기요양·소득세를 뺀 추정치(부양가족 없음)",
         "예상 연봉은 주요 수당 항목 반영 추정치이며 담임 여부 등에 따라 차이 발생",
         "워라밸·업무강도 비교는 비교계산소 편집부 기준",
         "공립·사립 복지·안정성 항목은 일반적 경향으로 학교별 편차 있음",

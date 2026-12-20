@@ -483,15 +483,15 @@ export const tools: ToolMeta[] = [
   {
     slug: "minimum-wage-2027",
     title: "2027 최저임금 계산기",
-    description: "2027년 확정 최저임금 시급 10,700원으로 세후 월급 계산. OECD 국가별 순위와 빅맥으로 보는 구매력 비교 포함.",
+    description: "2027년 최저임금 시급 10,700원으로 주휴수당 포함 월급과 세후 실수령액을 계산합니다. 주요 6개국 비교 포함.",
     order: 4.1,
     eyebrow: "최저임금",
     category: "calculator",
     iframeReady: false,
-    badges: ["NEW", "2027", "글로벌비교"],
+    badges: ["NEW", "2027", "주휴수당"],
     previewStats: [
       { label: "2027 시급", value: "10,700원" },
-      { label: "OECD 순위", value: "PPP 15위" }
+      { label: "세전 월급", value: "223만 6,300원" }
     ]
   },
   {

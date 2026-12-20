@@ -1,8 +1,10 @@
 // ============================================================
 // 학교 선생님 연봉·호봉 완전 정리 2026
 // 기본급: 인사혁신처 2026년 「유치원·초등학교·중학교·고등학교 교원 등의 봉급표」
-// 세후 추정: 미혼·부양가족 없음 기준 (국민연금 4.5% + 건강보험 3.545% + 장기요양 0.46% + 고용보험 0.9% + 소득세)
+// 봉급표·세후 추정식: teacherPayTable2026.ts (공무원연금 9% + 건강보험 + 장기요양 + 소득세, 본인 1인 기준)
 // ============================================================
+
+import { TEACHER_PAY_STEPS, estimateTeacherMonthlyNet } from "./teacherPayTable2026.ts";
 
 export type TeacherStep = {
   step: number;
@@ -73,9 +75,9 @@ export type TeacherFAQ = {
 
 // ─── Hero KPI ──────────────────────────────────────────────
 export const TS_META = {
-  title: "초등학교 교사·중학교 교사·고등학교 교사 월급표 2026 | 호봉별 연봉·실수령액",
+  title: "초등·중·고 선생님 월급표 2026 | 호봉별 연봉·실수령액",
   description:
-    "2026년 초등학교·중학교·고등학교 선생님 월급표를 호봉별로 정리했습니다. 9호봉 신규 교사부터 40호봉까지 기본급, 수당, 예상 세후 실수령액과 기간제교사 차이를 비교합니다.",
+    "초등학교·중학교·고등학교 선생님 월급을 1~40호봉 공식 봉급표로 확인하세요. 신규 9호봉 월 249만 5,600원, 10년차 336만 1,200원과 담임수당 포함 세후 실수령액 추정.",
 } as const;
 
 export const TS_HERO_STATS = {
@@ -87,53 +89,20 @@ export const TS_HERO_STATS = {
 } as const;
 
 // ─── 전체 호봉표 (1~40호봉) ──────────────────────────────────
-export const TEACHER_STEPS: TeacherStep[] = [
-  { step: 1,  monthlyBase: 2_041_500, annualGross: 24_498_000, monthlyNetEstimate: 1_830_000 },
-  { step: 2,  monthlyBase: 2_068_600, annualGross: 24_823_200, monthlyNetEstimate: 1_855_000 },
-  { step: 3,  monthlyBase: 2_096_400, annualGross: 25_156_800, monthlyNetEstimate: 1_880_000 },
-  { step: 4,  monthlyBase: 2_181_000, annualGross: 26_172_000, monthlyNetEstimate: 1_955_000 },
-  { step: 5,  monthlyBase: 2_291_500, annualGross: 27_498_000, monthlyNetEstimate: 2_055_000, label: "5호봉" },
-  { step: 6,  monthlyBase: 2_346_300, annualGross: 28_155_600, monthlyNetEstimate: 2_100_000 },
-  { step: 7,  monthlyBase: 2_401_900, annualGross: 28_822_800, monthlyNetEstimate: 2_150_000 },
-  { step: 8,  monthlyBase: 2_447_900, annualGross: 29_374_800, monthlyNetEstimate: 2_195_000 },
-  { step: 9,  monthlyBase: 2_495_600, annualGross: 29_947_200, monthlyNetEstimate: 2_235_000, label: "신입(교대·사범대)" },
-  { step: 10, monthlyBase: 2_516_700, annualGross: 30_200_400, monthlyNetEstimate: 2_255_000, label: "10호봉" },
-  { step: 11, monthlyBase: 2_580_000, annualGross: 30_960_000, monthlyNetEstimate: 2_310_000 },
-  { step: 12, monthlyBase: 2_650_000, annualGross: 31_800_000, monthlyNetEstimate: 2_370_000 },
-  { step: 13, monthlyBase: 2_720_000, annualGross: 32_640_000, monthlyNetEstimate: 2_435_000 },
-  { step: 14, monthlyBase: 2_805_000, annualGross: 33_660_000, monthlyNetEstimate: 2_510_000, label: "14호봉" },
-  { step: 15, monthlyBase: 2_889_700, annualGross: 34_676_400, monthlyNetEstimate: 2_585_000 },
-  { step: 16, monthlyBase: 2_978_000, annualGross: 35_736_000, monthlyNetEstimate: 2_660_000 },
-  { step: 17, monthlyBase: 3_068_000, annualGross: 36_816_000, monthlyNetEstimate: 2_740_000 },
-  { step: 18, monthlyBase: 3_161_000, annualGross: 37_932_000, monthlyNetEstimate: 2_820_000 },
-  { step: 19, monthlyBase: 3_257_000, annualGross: 39_084_000, monthlyNetEstimate: 2_905_000 },
-  { step: 20, monthlyBase: 3_481_000, annualGross: 41_772_000, monthlyNetEstimate: 3_105_000 },
-  { step: 21, monthlyBase: 3_600_700, annualGross: 43_208_400, monthlyNetEstimate: 3_205_000, label: "21호봉" },
-  { step: 22, monthlyBase: 3_730_000, annualGross: 44_760_000, monthlyNetEstimate: 3_315_000 },
-  { step: 23, monthlyBase: 3_860_000, annualGross: 46_320_000, monthlyNetEstimate: 3_425_000 },
-  { step: 24, monthlyBase: 3_994_000, annualGross: 47_928_000, monthlyNetEstimate: 3_540_000 },
-  { step: 25, monthlyBase: 4_129_400, annualGross: 49_552_800, monthlyNetEstimate: 3_655_000 },
-  { step: 26, monthlyBase: 4_268_000, annualGross: 51_216_000, monthlyNetEstimate: 3_770_000 },
-  { step: 27, monthlyBase: 4_410_000, annualGross: 52_920_000, monthlyNetEstimate: 3_890_000 },
-  { step: 28, monthlyBase: 4_545_000, annualGross: 54_540_000, monthlyNetEstimate: 4_005_000 },
-  { step: 29, monthlyBase: 4_682_100, annualGross: 56_185_200, monthlyNetEstimate: 4_120_000 },
-  { step: 30, monthlyBase: 4_826_800, annualGross: 57_921_600, monthlyNetEstimate: 4_240_000, label: "30호봉" },
-  { step: 31, monthlyBase: 4_974_000, annualGross: 59_688_000, monthlyNetEstimate: 4_365_000 },
-  { step: 32, monthlyBase: 5_118_000, annualGross: 61_416_000, monthlyNetEstimate: 4_480_000 },
-  { step: 33, monthlyBase: 5_265_000, annualGross: 63_180_000, monthlyNetEstimate: 4_600_000 },
-  { step: 34, monthlyBase: 5_410_000, annualGross: 64_920_000, monthlyNetEstimate: 4_715_000 },
-  { step: 35, monthlyBase: 5_553_600, annualGross: 66_643_200, monthlyNetEstimate: 4_830_000 },
-  { step: 36, monthlyBase: 5_696_000, annualGross: 68_352_000, monthlyNetEstimate: 4_945_000 },
-  { step: 37, monthlyBase: 5_839_000, annualGross: 70_068_000, monthlyNetEstimate: 5_060_000 },
-  { step: 38, monthlyBase: 5_980_000, annualGross: 71_760_000, monthlyNetEstimate: 5_170_000 },
-  { step: 39, monthlyBase: 6_093_000, annualGross: 73_116_000, monthlyNetEstimate: 5_265_000 },
-  { step: 40, monthlyBase: 6_205_700, annualGross: 74_468_400, monthlyNetEstimate: 5_355_000, label: "40호봉" },
-];
+const STEP_LABELS: Record<number, string> = {"5":"5호봉","9":"신입(교대·사범대)","10":"10호봉","14":"14호봉","21":"21호봉","30":"30호봉","40":"40호봉"};
+
+export const TEACHER_STEPS: TeacherStep[] = TEACHER_PAY_STEPS.map((row) => ({ ...row, label: STEP_LABELS[row.step] }));
 
 // 대표 구간 (호봉표 요약 패널용)
 export const TEACHER_SUMMARY_STEPS = [5, 9, 10, 14, 21, 30, 40].map(
   (s) => TEACHER_STEPS.find((t) => t.step === s)!,
 );
+
+// 초임 세전 월급: 봉급 + 교직수당 25만 + 정액급식비 16만(+ 특수교사 12만) ~ 담임수당 20만 포함
+function entryMonthlyRange(step: number, extra = 0): [number, number] {
+  const base = TEACHER_STEPS[step - 1].monthlyBase + 250_000 + 160_000 + extra;
+  return [base, base + 200_000];
+}
 
 // ─── 학교급 비교 ───────────────────────────────────────────
 export const SCHOOL_LEVELS: SchoolLevel[] = [
@@ -148,7 +117,7 @@ export const SCHOOL_LEVELS: SchoolLevel[] = [
     overtimeNote: "시간외수당 상대적으로 적음",
     characteristics: ["전 과목 담당", "학부모 소통 비중 높음", "생활지도 중심"],
     badge: "담임 체감 큼",
-    estimatedEntryMonthly: [2_800_000, 3_100_000],
+    estimatedEntryMonthly: entryMonthlyRange(9),
     colorVar: "--ts-color-elementary",
   },
   {
@@ -162,7 +131,7 @@ export const SCHOOL_LEVELS: SchoolLevel[] = [
     overtimeNote: "방과후·자율학습 등 발생 가능",
     characteristics: ["표시과목 전담", "시험·평가 비중 높음", "진학지도 시작"],
     badge: "과목 차이 큼",
-    estimatedEntryMonthly: [2_650_000, 3_100_000],
+    estimatedEntryMonthly: entryMonthlyRange(9),
     colorVar: "--ts-color-middle",
   },
   {
@@ -176,7 +145,7 @@ export const SCHOOL_LEVELS: SchoolLevel[] = [
     overtimeNote: "야자 지도·입시 상담 등 시간외수당 증가 가능",
     characteristics: ["내신·수능 연계 높음", "입시 진학 부담 큼", "과목별 편차 큼"],
     badge: "입시 부담 큼",
-    estimatedEntryMonthly: [2_650_000, 3_300_000],
+    estimatedEntryMonthly: entryMonthlyRange(9),
     colorVar: "--ts-color-high",
   },
   {
@@ -190,7 +159,7 @@ export const SCHOOL_LEVELS: SchoolLevel[] = [
     overtimeNote: "특수교사 수당 월 12만원 추가",
     characteristics: ["특수학교·특수학급 배치", "+1호봉 가산 적용", "수당 추가 지급"],
     badge: "+1호봉 가산",
-    estimatedEntryMonthly: [2_900_000, 3_200_000],
+    estimatedEntryMonthly: entryMonthlyRange(10, 120_000),
     colorVar: "--ts-color-special",
   },
   {
@@ -204,7 +173,7 @@ export const SCHOOL_LEVELS: SchoolLevel[] = [
     overtimeNote: "시간제는 근무시간 비례 지급",
     characteristics: ["호봉 산정 후 고정급 원칙", "공무원연금 미적용", "계약 만료·갱신 구조"],
     badge: "고정급 원칙",
-    estimatedEntryMonthly: [2_400_000, 2_700_000],
+    estimatedEntryMonthly: entryMonthlyRange(8),
     colorVar: "--ts-color-fixed",
   },
 ];
@@ -212,13 +181,13 @@ export const SCHOOL_LEVELS: SchoolLevel[] = [
 // ─── 수당 ──────────────────────────────────────────────────
 export const TEACHER_ALLOWANCES: TeacherAllowance[] = [
   // 고정
-  { name: "교직수당",    amount: "월 250,000원",    condition: "전 교사 공통",             basis: "공무원수당규정",             type: "fixed" },
+  { name: "교직수당",    amount: "월 250,000원",    condition: "전 교사 공통",             basis: "공무원수당규정 별표 11",             type: "fixed" },
   { name: "정액급식비",  amount: "월 160,000원",    condition: "전 공무원 공통",            basis: "공무원수당규정 제18조",       type: "fixed" },
-  { name: "교원연구비",  amount: "월 60,000~70,000원", condition: "경력 5년 미만 7만원, 이상 6만원", basis: "공무원수당규정",         type: "fixed" },
+  { name: "교원연구비",  amount: "월 60,000~70,000원", condition: "경력 5년 미만 7만원, 이상 6만원 (참고: 학교급·교육청별로 다를 수 있음)", basis: "학교 회계 지급 항목",         type: "fixed" },
   // 역할
-  { name: "담임수당",    amount: "월 200,000원",    condition: "담임교사 배정 시",          basis: "공무원수당규정",             type: "role" },
-  { name: "보직수당",    amount: "월 150,000원",    condition: "교무·연구·학생부장 등",      basis: "공무원수당규정",             type: "role" },
-  { name: "특수교사 수당", amount: "월 120,000원",  condition: "특수학교·특수학급 배치 시",  basis: "공무원수당규정",             type: "role" },
+  { name: "담임수당",    amount: "월 200,000원",    condition: "담임교사 배정 시",          basis: "공무원수당규정 별표 11",             type: "role" },
+  { name: "보직수당",    amount: "월 150,000원",    condition: "교무·연구·학생부장 등",      basis: "공무원수당규정 별표 11",             type: "role" },
+  { name: "특수교사 수당", amount: "월 120,000원",  condition: "특수학교·특수학급 배치 시",  basis: "공무원수당규정 별표 11",             type: "role" },
   // 연간
   { name: "명절휴가비",  amount: "본봉의 60% (연 2회)", condition: "설·추석",            basis: "공무원수당규정",             type: "annual" },
   { name: "성과상여금",  amount: "S·A·B 등급제 차등",  condition: "연 1회",             basis: "공무원성과급규정",           type: "annual" },
@@ -290,12 +259,47 @@ export const ENTRY_PATHS: EntryPath[] = [
   },
 ];
 
+// ─── 경력별 빠른 답 (첫 화면) ─────────────────────────────
+const CLASS_TEACHER_TAXABLE = 450_000; // 교직수당 25만 + 담임수당 20만
+const MEAL = 160_000; // 정액급식비 (비과세)
+
+/** 매년 1호봉씩 오른다고 볼 때 경력별 담임교사 월급 */
+export const TEACHER_QUICK_ANSWERS = [
+  { label: "신규", step: 9 },
+  { label: "10년차", step: 19 },
+  { label: "20년차", step: 29 },
+  { label: "30년차", step: 39 },
+].map(({ label, step }) => {
+  const monthlyBase = TEACHER_STEPS[step - 1].monthlyBase;
+  return {
+    label,
+    step,
+    monthlyBase,
+    monthlyGross: monthlyBase + CLASS_TEACHER_TAXABLE + MEAL,
+    monthlyNet: estimateTeacherMonthlyNet(monthlyBase + CLASS_TEACHER_TAXABLE, MEAL),
+  };
+});
+
 // ─── 총보상 패키지 (추정) ─────────────────────────────────
+// 최소: 봉급 12개월 + 교직수당·정액급식비 12개월 + 명절휴가비(봉급 60% × 2회)
+// 최대: 최소 + 담임수당 20만·보직수당 15만 12개월
+function compRow(label: string, step: number): TotalCompRow {
+  const { monthlyBase, annualGross } = TEACHER_STEPS[step - 1];
+  const estimatedMin = annualGross + (250_000 + MEAL) * 12 + monthlyBase * 1.2;
+  return {
+    label: `${label} (${step}호봉)`,
+    annualBase: annualGross,
+    estimatedMin,
+    estimatedMax: estimatedMin + (200_000 + 150_000) * 12,
+    note: "정근수당·성과상여금·시간외수당 제외",
+  };
+}
+
 export const TOTAL_COMP: TotalCompRow[] = [
-  { label: "신규 (9호봉)",    annualBase: 29_947_200, estimatedMin: 35_000_000, estimatedMax: 38_000_000, note: "교직수당+담임+식대 포함 추정" },
-  { label: "10년차 (19호봉)", annualBase: 39_084_000, estimatedMin: 48_000_000, estimatedMax: 52_000_000, note: "보직·성과 여부에 따라 상이" },
-  { label: "20년차 (29호봉)", annualBase: 56_185_200, estimatedMin: 64_000_000, estimatedMax: 70_000_000, note: "명절휴가비 포함" },
-  { label: "30년차 (39호봉)", annualBase: 73_116_000, estimatedMin: 80_000_000, estimatedMax: 85_000_000, note: "고경력 보전수당 포함 추정" },
+  compRow("신규", 9),
+  compRow("10년차", 19),
+  compRow("20년차", 29),
+  compRow("30년차", 39),
 ];
 
 // ─── FAQ ──────────────────────────────────────────────────
@@ -306,11 +310,11 @@ export const TEACHER_FAQ: TeacherFAQ[] = [
   },
   {
     q: "임용고시 붙으면 첫 달 월급이 얼마예요?",
-    a: "교대·사범대 졸업 → 9호봉 시작 기준, 기본급 2,495,600원에 교직수당 250,000원 + 정액급식비 160,000원 + 담임수당 200,000원(담임 시) 합산 시 세전 약 310만원 내외. 공제 후 실수령은 약 260~280만원 수준입니다.",
+    a: "교대·사범대 졸업 → 9호봉 시작 기준, 기본급 2,495,600원에 교직수당 250,000원 + 정액급식비 160,000원 + 담임수당 200,000원(담임 시) 합산 시 세전 약 310만원 내외. 공무원연금 기여금 9%와 건강보험·세금을 빼면 실수령은 월 265만원 안팎으로 추정됩니다(부양가족 없음).",
   },
   {
     q: "10년 버티면 교사 연봉은 얼마나 되나요?",
-    a: "9호봉 시작 기준 매년 1호봉씩 상승하면 10년 후 19호봉. 기본급 월 3,257,000원, 세전 연봉 약 3,900만원. 수당 포함 실질 연봉은 4,800~5,200만원 수준으로 추정됩니다.",
+    a: "9호봉 시작 기준 매년 1호봉씩 상승하면 10년 후 19호봉. 기본급은 월 3,361,200원, 12개월이면 약 4,033만원입니다. 교직수당·정액급식비·명절휴가비를 더하면 약 4,929만원, 담임과 보직까지 맡으면 약 5,349만원으로 추정됩니다. 정근수당과 성과상여금은 제외한 값입니다.",
   },
   {
     q: "기간제교사도 호봉표 적용받나요?",

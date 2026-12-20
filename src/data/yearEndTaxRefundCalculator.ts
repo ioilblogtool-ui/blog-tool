@@ -22,8 +22,9 @@ export interface YetcField {
 export const YETC_META = {
   title: '연말정산 환급액 계산기 2026',
   seoTitle: '연말정산 환급액 계산기 2026 | 절세 여력 바로 계산',
-  seoDescription: '총급여와 기납부 소득세, 카드 사용액, 연금저축·IRP 납입액을 입력해 2026년 예상 연말정산 결과를 확인하세요. 카드 25% 문턱과 결제수단별 추가 공제, 연금계좌 잔여한도와 추가 납입의 세금 감소를 비교합니다. 월세·자녀 등 주요 공제를 반영한 시뮬레이션입니다.',
-  updatedAt: '2026-10-07',
+  seoDescription: '총급여와 카드 사용액, 연금저축·IRP 납입액을 입력하면 2027년 1월에 정산할 예상 환급액 바로 계산. 카드 25% 문턱과 추가 납입 절세액 비교 포함.',
+  lawCheckedAt: '2026-10-07',
+  updatedAt: '2026-12-20',
   dataNote: '2026년 귀속 근로소득자의 주요 공제를 반영한 시뮬레이션입니다. 실제 신고 결과는 회사 원천징수 내역과 공제요건에 따라 달라질 수 있습니다.',
 };
 export const YETC_DEFAULTS: YetcInput = {
@@ -36,7 +37,7 @@ export const YETC_DEFAULTS: YetcInput = {
   pensionSaving: 0, irpAmount: 0, monthlyRent: 0, isRenter: false, rentEligible: 'unknown',
   additionalSpend: 1_000_000, additionalPension: 1_000_000, pensionTarget: 'irp',
 };
-// 2026-10-07 법문·국세청 안내 대조. 모든 공제율은 소득세 기준.
+// 2026-10-07 법문·국세청 안내 대조, 2026-12-20 자녀·연금계좌·월세 국세청 안내 재확인. 모든 공제율은 소득세 기준.
 export const YETC_RULES = {
   taxYear: 2026, maxMoney: 10_000_000_000, maxPeople: 20,
   laborDeduction: [
@@ -119,9 +120,26 @@ export const YETC_FAQ: YetcFaq[] = [
   { question: 'IRP에 100만원을 더 넣으면 얼마를 돌려받나요?', answer: '한도 안에서 총급여 5,500만원 이하는 소득세 세액공제가 15만원, 초과는 12만원 늘어납니다. 결정세액이 충분하지 않으면 실제 세금 감소는 작거나 0일 수 있습니다. 지방소득세는 합산하지 않습니다.' },
   { question: '연금저축과 IRP는 각각 900만원까지 공제되나요?', answer: '연금저축의 공제대상은 최대 600만원, IRP 등과 합친 일반 한도는 900만원입니다. 잔여한도를 더하면 중복 계산됩니다. 실제 납입액은 유지하고 공제대상액에만 한도를 적용합니다.' },
   { question: '월세를 내면 모두 세액공제되나요?', answer: '총급여 8천만원 이하 등 소득요건과 무주택·세대주 또는 세대원 요건, 계약자·주택·주소·지급증빙을 충족해야 합니다. 요건을 확인하지 않은 입력은 적용을 보류합니다. 임대차계약서와 주민등록 주소, 월세 지급증빙을 대조한 뒤 요건 충족 여부를 선택하세요.' },
+  { question: '주말부부는 월세 공제를 각자 받을 수 있나요?', answer: '2026년에 낸 월세부터 세대주가 공제받을 때 배우자도 요건을 채우면 월세 세액공제를 추가로 받을 수 있습니다. 배우자의 총급여가 8천만원 이하이고, 세대주와 다른 시·군·구에 살며, 배우자와 함께 사는 직계존비속 등이 무주택이어야 합니다. 공제대상 월세는 부부를 합쳐 연 1천만원까지입니다. 이 계산기는 한 사람의 월세만 계산하므로, 1천만원에서 배우자가 공제받을 월세를 뺀 금액까지만 입력하세요.' },
   { question: '환급액이 많으면 절세를 잘한 건가요?', answer: '환급액은 이미 낸 소득세와 결정세액의 차이입니다. 같은 세부담이라도 원천징수 금액이 많으면 환급액이 커집니다. 추가 소비·납입 효과는 결정세액 감소로 비교하세요.' },
   { question: '국세청 연말정산 미리보기와 결과가 다른 이유는 무엇인가요?', answer: '직접 입력한 주요 공제만 반영합니다. 간소화자료 연동, 다른 소득, 출산·입양, 감면, ISA 전환 추가한도와 의료비 특례 등은 미반영입니다. 신고 전 회사 원천징수 내역과 국세청 자료를 최종 확인하세요.' },
   { question: '교육비와 기부금에는 무엇을 입력하나요?', answer: '교육비는 대상자별 공제요건과 한도를 적용한 공제대상 금액 합계입니다. 기부금은 지출액이 아닌 종류·한도를 반영해 산정한 소득세 세액공제액입니다. 구버전 링크의 기부금 지출액은 공제액으로 자동 변환하지 않습니다.' },
+];
+/** 예시표: 부양가족 없는 근로자, 카드 사용액은 25% 문턱 + 500만원(신용카드), 사회보험료는 2026년 요율로 근사 */
+export const YETC_EXAMPLE_SALARIES = [35_000_000, 50_000_000, 70_000_000];
+export function yetcExampleInput(grossSalary: number): YetcInput {
+  return {
+    ...YETC_DEFAULTS,
+    grossSalary,
+    creditCardAmount: grossSalary * 0.25 + 5_000_000,
+    pensionInsuranceDeduction: Math.floor(grossSalary * 0.0475),
+    socialInsuranceDeduction: Math.floor(grossSalary * (0.03595 * 1.1314 + 0.009)),
+  };
+}
+export const YETC_CHANGES_2026 = [
+  '월세: 세대주와 다른 시·군·구에 사는 배우자도 요건을 채우면 공제받을 수 있습니다. 한도는 부부 합산 연 1천만원입니다.',
+  '월세: 기본공제 대상 자녀 등이 3명 이상이면 전용면적 100㎡ 이하 주택까지 공제대상입니다.',
+  '카드: 총급여 7천만원 이하의 기본한도가 자녀 1명 350만원, 2명 이상 400만원으로 늘었습니다. 7천만원 초과는 275만원, 300만원입니다.',
 ];
 export const YETC_INTRO = [
   '총급여 5천만원인 가상의 근로자는 카드 공제대상 사용액 1,250만원이 문턱입니다. 사용액이 문턱에 못 미치면 추가 소비를 해도 바로 공제가 생기지는 않으며, 문턱을 넘긴 금액에는 결제수단별 공제율과 한도가 적용됩니다. 같은 100만원의 계획된 지출이라도 현재 사용액과 공제한도에 따라 세금 감소가 달라지므로, 결과의 소득공제 증가와 실제 세금 감소를 함께 비교하세요.',
@@ -142,6 +160,7 @@ export const YETC_SOURCES = [
   { label: '카드 한도 대상 자녀·체육시설 요건: 시행령 제121조의2', href: 'https://www.law.go.kr/법령/조세특례제한법시행령/제121조의2' },
   { label: '근로소득·자녀·연금계좌 세액공제: 국세청', href: 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7875&mi=6439' },
   { label: '월세액 세액공제 요건: 국세청', href: 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239025&mi=40613' },
+  { label: '배우자 월세 공제: 조세특례제한법 제95조의2', href: 'https://www.law.go.kr/법령/조세특례제한법/제95조의2' },
   { label: '의료·교육·보험료 세액공제: 국세청', href: 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7874&mi=6594' },
   { label: '표준세액공제: 소득세법 제59조의4', href: 'https://www.law.go.kr/법령/소득세법/제59조의4' },
   { label: '주택청약저축 소득공제: 조세특례제한법 제87조', href: 'https://www.law.go.kr/법령/조세특례제한법/제87조' },
