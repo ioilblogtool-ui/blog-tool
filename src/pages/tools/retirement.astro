@@ -2,7 +2,6 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
-import SummaryCards from "../../components/SummaryCards.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
@@ -62,10 +61,6 @@ const flat6 = e5k5.gross * 0.06;
       />
     </Fragment>
 
-    <Fragment slot="actions">
-      <ToolActionBar resetId="resetRetirementBtn" copyId="copyRetirementLinkBtn" />
-    </Fragment>
-
     <Fragment slot="aside">
       <article class="panel">
         <div class="panel-heading">
@@ -73,26 +68,24 @@ const flat6 = e5k5.gross * 0.06;
             <p class="panel-heading__eyebrow">입력</p>
             <h2 class="panel__title">퇴직금 계산 기준 입력</h2>
           </div>
-          <p class="panel-heading__summary">근속연수와 상여 반영 여부에 따라 평균임금과 퇴직금 규모가 얼마나 달라지는지 빠르게 확인합니다.</p>
         </div>
-        <div class="form-grid form-grid--compact">
-          <label class="field field-span-full">
+        <div class="form-grid tool-fields">
+          <label class="field">
             <span>현재 연봉</span>
             <input id="retirementAnnualSalary" type="number" value="50000000" />
             <small id="retirementAnnualSalaryHint"></small>
             <div class="calc-slider-row">
-              <input type="range" id="retirementAnnualSlider" class="calc-slider"
+              <input type="range" id="retirementAnnualSlider" class="calc-slider" aria-label="현재 연봉 조절"
                 min="20000000" max="300000000" step="1000000" value="50000000" />
-              <span id="retirementAnnualSliderVal" class="calc-slider-val">5,000만원</span>
             </div>
           </label>
-          <label class="field field-span-full">
+          <label class="field">
             <span>근속연수</span>
             <input id="yearsOfService" type="number" step="0.1" value="5" />
+            <small>년 단위, 소수 입력 가능</small>
             <div class="calc-slider-row">
-              <input type="range" id="yearsOfServiceSlider" class="calc-slider"
+              <input type="range" id="yearsOfServiceSlider" class="calc-slider" aria-label="근속연수 조절"
                 min="1" max="40" step="0.5" value="5" />
-              <span id="yearsOfServiceSliderVal" class="calc-slider-val">5.0년</span>
             </div>
           </label>
           <label class="field">
@@ -105,54 +98,33 @@ const flat6 = e5k5.gross * 0.06;
             <input id="retirementLeavePay" type="number" value="1000000" />
             <small id="retirementLeavePayHint"></small>
           </label>
-          <label class="check-field field-span-full">
+          <label class="check-field">
             <input id="retirementIncludeBonus" type="checkbox" checked />
             <span>평균임금에 보너스 반영</span>
           </label>
         </div>
-        <p class="panel-heading__summary">퇴직소득세는 근속연수공제·환산급여공제·연분연승법으로 자동 계산합니다.</p>
-        <button id="calcRetirementBtn" class="button button--primary" type="button">퇴직금 계산</button>
       </article>
     </Fragment>
 
-    <SummaryCards
-      columns={3}
-      items={[
-        { label: "평균임금 추정", id: "retirementAvgMonthlyWage" },
-        { label: "퇴직금 세전", id: "retirementGross" },
-        { label: "퇴직금 세후", id: "retirementNet" }
-      ]}
-    />
+    <article class="panel tool-result">
+      <h2 class="tool-result__label">퇴직할 때 받는 돈 (세후) <span class="tool-result__tag">추정</span></h2>
+      <p class="tool-result__amount" id="retirementNet">-</p>
+      <p class="tool-result__notice" id="retirementNotice" hidden></p>
 
-    <article class="panel">
-      <div class="panel-heading">
-        <div>
-          <p class="panel-heading__eyebrow">구성 비율</p>
-          <h2 class="panel__title">세전 대비 세후 비율</h2>
-        </div>
-        <p class="panel-heading__summary">퇴직금에서 세금이 차지하는 비중을 한눈에 확인합니다.</p>
-      </div>
-      <div class="retirement-donut-wrap">
-        <div class="retirement-donut-canvas-wrap">
-          <canvas id="retirement-donut-chart"></canvas>
-        </div>
-        <div class="retirement-donut-legend">
-          <div class="retirement-donut-legend__item">
-            <span class="retirement-donut-legend__dot retirement-donut-legend__dot--net"></span>
-            <div>
-              <div class="retirement-donut-legend__label">세후 실수령</div>
-              <div class="retirement-donut-legend__value" id="retirementNetLegend">-</div>
-            </div>
-          </div>
-          <div class="retirement-donut-legend__item">
-            <span class="retirement-donut-legend__dot retirement-donut-legend__dot--tax"></span>
-            <div>
-              <div class="retirement-donut-legend__label">세금 추정</div>
-              <div class="retirement-donut-legend__value" id="retirementTaxLegend">-</div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <div class="split-bar" aria-hidden="true"><i id="retirementNetBar" style="width:0"></i></div>
+      <ul class="split-legend">
+        <li>세후 실수령 <strong id="retirementNetLegend">-</strong></li>
+        <li>세금 추정 <strong id="retirementTaxLegend">-</strong></li>
+      </ul>
+
+      <dl class="tool-steps">
+        <div><dt>1개월분 평균임금 추정</dt><dd id="retirementAvgMonthlyWage">-</dd></div>
+        <div><dt>근속연수</dt><dd id="retirementYears">-</dd></div>
+        <div><dt>퇴직금 세전</dt><dd id="retirementGross">-</dd></div>
+        <div><dt>퇴직소득세 + 지방소득세</dt><dd id="retirementTax">-</dd></div>
+        <div class="is-total"><dt>퇴직금 세후</dt><dd id="retirementNetStep">-</dd></div>
+      </dl>
+      <ToolActionBar resetId="resetRetirementBtn" copyId="copyRetirementLinkBtn" />
     </article>
 
     <article class="panel">
@@ -161,6 +133,7 @@ const flat6 = e5k5.gross * 0.06;
           <p class="panel-heading__eyebrow">상세 계산</p>
           <h2 class="panel__title">계산 상세</h2>
         </div>
+        <p class="panel-heading__summary">근속연수와 상여 반영 여부에 따라 평균임금과 퇴직금 규모가 얼마나 달라지는지 빠르게 확인합니다. 퇴직소득세는 근속연수공제·환산급여공제·연분연승법으로 자동 계산합니다.</p>
       </div>
       <div class="table-wrap">
         <table class="result-table">
@@ -262,6 +235,5 @@ const flat6 = e5k5.gross * 0.06;
     </Fragment>
   </SimpleToolShell>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script type="module" src={withBase("/scripts/retirement.js")}></script>
+  <script type="module" src={withBase("/scripts/retirement.js?v=20261220")}></script>
 </BaseLayout>

@@ -1,8 +1,6 @@
 /**
  * retirement.js — 퇴직금 계산기 (전용 ES 모듈)
- * Chart.js 4.x UMD (window.Chart) 필요 — CDN <script> 먼저 로드 후 type="module".
  */
-import { CHART_COLORS, formatKRW, buildDefaultOptions } from "./chart-config.js";
 import { readParam, readBool, writeParams } from "./url-state.js";
 import { estimateRetirementPay } from "./payroll-estimate-2026-core.js?v=20261207";
 
@@ -23,96 +21,21 @@ function formatKoreanAmount(value) {
   return `${new Intl.NumberFormat("ko-KR").format(man)}만원`;
 }
 
-// ── 도넛 차트 중앙 텍스트 플러그인 ───────────────────────────────────────────
-let _centerLines = ["", "세후 추정"];
-
-const centerTextPlugin = {
-  id: "retirementCenterText",
-  afterDraw(chart) {
-    const { ctx, chartArea: { width, height, left, top } } = chart;
-    const cx = left + width / 2;
-    const cy = top + height / 2;
-
-    ctx.save();
-    ctx.textAlign    = "center";
-    ctx.textBaseline = "middle";
-
-    // 상단 줄: 금액 (굵게)
-    ctx.fillStyle = "#172033";
-    ctx.font      = `600 16px "Pretendard", system-ui, sans-serif`;
-    ctx.fillText(_centerLines[0], cx, cy - 10);
-
-    // 하단 줄: 레이블 (작게)
-    ctx.fillStyle = "#888780";
-    ctx.font      = `400 10px "Pretendard", system-ui, sans-serif`;
-    ctx.fillText(_centerLines[1], cx, cy + 10);
-    ctx.restore();
-  },
-};
-
-// ── 도넛 차트 ────────────────────────────────────────────────────────────────
-let retirementDonutChart = null;
-
-function renderDonutChart(netAmount, taxAmount) {
-  const canvas = $("retirement-donut-chart");
-  if (!canvas || !window.Chart) return;
-
-  _centerLines = [formatKRW(netAmount), "세후 추정"];
-  const baseOpts = buildDefaultOptions();
-
-  if (retirementDonutChart) {
-    retirementDonutChart.data.datasets[0].data = [netAmount, taxAmount];
-    retirementDonutChart.update("none");
-    return;
-  }
-
-  retirementDonutChart = new window.Chart(canvas, {
-    type: "doughnut",
-    data: {
-      labels: ["세후 실수령", "세금 추정"],
-      datasets: [{
-        data: [netAmount, taxAmount],
-        backgroundColor: ["rgba(15,110,86,0.88)", "rgba(186,117,23,0.70)"],
-        borderColor:     ["rgba(15,110,86,1)",    "rgba(186,117,23,1)"],
-        borderWidth: 1.5,
-        hoverOffset: 6,
-      }],
-    },
-    options: {
-      ...baseOpts,
-      cutout: "60%",
-      plugins: {
-        ...baseOpts.plugins,
-        legend: { display: false },
-        tooltip: {
-          ...baseOpts.plugins.tooltip,
-          callbacks: { label: (c) => ` ${c.label}: ${formatKRW(c.raw)}` },
-        },
-      },
-    },
-    plugins: [centerTextPlugin],
-  });
-}
-
 // ── 슬라이더 동기화 ───────────────────────────────────────────────────────────
 function syncAnnualSlider() {
   const input  = $("retirementAnnualSalary");
   const slider = $("retirementAnnualSlider");
-  const valEl  = $("retirementAnnualSliderVal");
   if (!input || !slider) return;
   const clamped = Math.min(Math.max(Math.round(Number(input.value) || 0), 20_000_000), 300_000_000);
   slider.value = clamped;
-  if (valEl) valEl.textContent = formatKoreanAmount(clamped);
 }
 
 function syncYearsSlider() {
   const input  = $("yearsOfService");
   const slider = $("yearsOfServiceSlider");
-  const valEl  = $("yearsOfServiceSliderVal");
   if (!input || !slider) return;
   const clamped = Math.min(Math.max(Number(input.value) || 0, 1), 40);
   slider.value = clamped;
-  if (valEl) valEl.textContent = `${Number(clamped).toFixed(1)}년`;
 }
 
 // ── 힌트 ─────────────────────────────────────────────────────────────────────
@@ -142,14 +65,31 @@ function renderRetirement() {
   const retirementNet   = result.net;
   const tax             = result.tax;
 
-  // SummaryCards
-  setText("retirementAvgMonthlyWage", formatWon(avgMonthlyWage));
-  setText("retirementGross",          formatWon(retirementGross));
-  setText("retirementNet",            formatWon(retirementNet));
+  // 핵심 결과
+  setText("retirementNet", formatWon(retirementNet));
+  const notice = $("retirementNotice");
+  if (notice) {
+    notice.hidden = Boolean(tax);
+    notice.textContent = tax ? "" : "근속 1년 미만은 법정 퇴직금 지급 대상이 아닐 수 있습니다.";
+  }
 
-  // 도넛 범례 값
-  setText("retirementNetLegend", formatWon(retirementNet));
-  setText("retirementTaxLegend", formatWon(estimatedTax));
+  // 구성 막대: 세전 퇴직금 가운데 실제로 받는 비율
+  const netShare = retirementGross > 0 ? (retirementNet / retirementGross) * 100 : 0;
+  const share = (pct) => (retirementGross > 0 ? ` (${pct.toFixed(1)}%)` : "");
+  const bar = $("retirementNetBar");
+  if (bar) {
+    bar.style.width = `${netShare}%`;
+    bar.parentElement.hidden = retirementGross <= 0;
+  }
+  setText("retirementNetLegend", formatWon(retirementNet) + share(netShare));
+  setText("retirementTaxLegend", formatWon(estimatedTax) + share(100 - netShare));
+
+  // 계산 과정
+  setText("retirementAvgMonthlyWage", formatWon(avgMonthlyWage));
+  setText("retirementYears",          `× ${yearsOfService}년`);
+  setText("retirementGross",          formatWon(retirementGross));
+  setText("retirementTax",            `− ${formatWon(estimatedTax)}`);
+  setText("retirementNetStep",        formatWon(retirementNet));
 
   // 상세 테이블
   const rows = [
@@ -186,9 +126,6 @@ function renderRetirement() {
     }).join("");
   }
 
-  // 도넛 차트
-  renderDonutChart(retirementNet, estimatedTax);
-
   // 슬라이더 반영
   syncAnnualSlider();
   syncYearsSlider();
@@ -212,9 +149,7 @@ $("retirementAnnualSalary")?.addEventListener("input", () => {
 $("retirementAnnualSlider")?.addEventListener("input", () => {
   const slider = $("retirementAnnualSlider");
   const input  = $("retirementAnnualSalary");
-  const valEl  = $("retirementAnnualSliderVal");
   if (input && slider) input.value = slider.value;
-  if (valEl  && slider) valEl.textContent = formatKoreanAmount(slider.value);
   updateHints(); renderRetirement();
 });
 
@@ -226,9 +161,7 @@ $("yearsOfService")?.addEventListener("input", () => {
 $("yearsOfServiceSlider")?.addEventListener("input", () => {
   const slider = $("yearsOfServiceSlider");
   const input  = $("yearsOfService");
-  const valEl  = $("yearsOfServiceSliderVal");
   if (input && slider) input.value = slider.value;
-  if (valEl  && slider) valEl.textContent = `${Number(slider.value).toFixed(1)}년`;
   renderRetirement();
 });
 
@@ -237,7 +170,6 @@ $("yearsOfServiceSlider")?.addEventListener("input", () => {
   $(id)?.addEventListener("input", () => { updateHints(); renderRetirement(); });
 });
 $("retirementIncludeBonus")?.addEventListener("change", renderRetirement);
-$("calcRetirementBtn")?.addEventListener("click", renderRetirement);
 
 // ── 리셋 / 링크 복사 ─────────────────────────────────────────────────────────
 function flashButton(btn, label) {

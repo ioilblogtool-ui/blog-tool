@@ -1,0 +1,176 @@
+// ── 계산기 공통: 나란한 입력칸과 핵심 결과 (이직, 퇴직금) ───────────────────
+.tool-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  .calc-slider-row {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 24px;
+  }
+
+  // 공통 입력창 스타일(.field input)이 슬라이더에 덧씌워지지 않게 한다.
+  .calc-slider {
+    min-height: 0;
+    height: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    background: var(--color-compare-base);
+    box-shadow: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-brand-mid);
+      outline-offset: 8px;
+    }
+  }
+}
+
+.tool-input-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  word-break: keep-all;
+}
+
+// ── 핵심 결과 ────────────────────────────────────────────────────────────────
+.tool-result__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.tool-result__tag {
+  padding: 1px 6px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-tag);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.tool-result__amount {
+  margin: 2px 0 18px;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-brand-primary);
+}
+
+@media (max-width: 768px) {
+  .tool-result__amount {
+    margin-bottom: 14px;
+    font-size: 32px;
+  }
+}
+
+.tool-result .action-bar {
+  margin: 20px 0 0;
+}
+
+// ── 구성 막대: 전체를 두 부분으로 나눈다 ─────────────────────────────────────
+.split-bar {
+  display: flex;
+  height: 20px;
+  background: var(--color-compare-base);
+
+  i {
+    display: block;
+    height: 100%;
+    background: var(--color-brand-primary);
+  }
+}
+
+.split-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text);
+
+  li::before {
+    content: "";
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 6px;
+    vertical-align: -1px;
+    background: var(--color-compare-base);
+  }
+
+  li:first-child::before {
+    background: var(--color-brand-primary);
+  }
+
+  strong {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// ── 계산 과정: 더하고 빼는 순서대로 ──────────────────────────────────────────
+.tool-steps {
+  margin: 20px 0 0;
+  border-top: 2px solid var(--color-text);
+  font-size: 15px;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  dt {
+    color: var(--color-text-muted);
+    word-break: keep-all;
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+    white-space: nowrap;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+  }
+
+  .is-total dt,
+  .is-total dd {
+    font-weight: 700;
+    color: var(--color-brand-primary);
+  }
+}
+
+.tool-result__notice {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text);
+  word-break: keep-all;
+}
+
+// 모바일 첫 화면에 입력과 결과 금액이 함께 들어오도록 입력칸 간격을 줄인다.
+@media (max-width: 768px) {
+  .panel:has(.tool-fields) .panel-heading {
+    margin-bottom: 4px;
+  }
+
+  .form-grid.tool-fields {
+    gap: 4px 12px;
+
+    .calc-slider-row {
+      margin-block: 0;
+    }
+  }
+}
