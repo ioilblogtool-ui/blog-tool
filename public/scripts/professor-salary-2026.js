@@ -1,7 +1,8 @@
 /* ============================================================
  * professor-salary-2026.js
- * 인터랙션: 대학유형 카드 accordion, 직급 차트, 대학 그룹 차트, FAQ
+ * 인터랙션: 기준 직급 선택, 대학유형 카드 accordion, 대학 그룹 순위, FAQ
  * ============================================================ */
+import { formatManwon, renderGapBar } from "./gap-bar.js";
 
 (function () {
   "use strict";
@@ -15,7 +16,7 @@
     if (!panel) return;
     panel.hidden = false;
     card.classList.add("is-active");
-    card.setAttribute("aria-expanded", "true");
+    card.querySelector(".pf-type-card__toggle")?.setAttribute("aria-expanded", "true");
     if (icon) icon.textContent = "▲";
   }
 
@@ -25,7 +26,7 @@
     if (!panel) return;
     panel.hidden = true;
     card.classList.remove("is-active");
-    card.setAttribute("aria-expanded", "false");
+    card.querySelector(".pf-type-card__toggle")?.setAttribute("aria-expanded", "false");
     if (icon) icon.textContent = "▼";
   }
 
@@ -51,123 +52,60 @@
         setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
       }
     });
+  }
 
-    grid.addEventListener("keydown", function (e) {
-      if (e.key !== "Enter" && e.key !== " ") return;
-      const card = e.target.closest(".pf-type-card");
-      if (!card) return;
-      e.preventDefault();
-      card.click();
+  // ── 기준 직급 선택 ───────────────────────────────────────
+  function initRankCompare() {
+    const wrap = document.getElementById("pf-rank-bars");
+    const buttons = document.querySelectorAll("[data-pf-base]");
+    if (!wrap || !buttons.length) return;
+    const ranks = JSON.parse(wrap.dataset.ranks || "[]");
+    const max = Math.max(...ranks.map((r) => r.value));
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const baseIndex = Number(btn.dataset.pfBase);
+        const base = ranks[baseIndex];
+        // 정교수를 기준으로 고르면 조교수와, 그 밖에는 정교수와 비교한다.
+        const other = ranks[baseIndex === ranks.length - 1 ? 0 : ranks.length - 1];
+        const diff = other.value - base.value;
+
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        document.getElementById("pf-finding-lead").textContent = `${other.name}는 ${base.name}보다 연봉이`;
+        document.getElementById("pf-finding-amount").textContent =
+          `${formatManwon(Math.abs(diff))} ${diff > 0 ? "많아요" : "적어요"}`;
+        ranks.forEach((r, i) =>
+          renderGapBar(document.getElementById(`pf-rank-bar-${i}`), {
+            label: `${r.name} 평균 연봉`,
+            value: r.value,
+            base: base.value,
+            max,
+            isBase: i === baseIndex,
+          }),
+        );
+      });
     });
   }
 
-  // ── 직급별 연봉 비교 차트 ────────────────────────────────
-  function initRankChart() {
-    const canvas = document.getElementById("pf-rank-chart");
-    if (!canvas || typeof Chart === "undefined") return;
-
-    canvas.height = 280;
-
-    const labels   = JSON.parse(canvas.dataset.labels   || "[]");
-    const national = JSON.parse(canvas.dataset.national || "[]");
-    const priv     = JSON.parse(canvas.dataset.private  || "[]");
-
-    new Chart(canvas, {
-      type: "bar",
-      data: {
-        labels: labels,
-        datasets: [
-          {
-            label: "국립대 (추정 평균, 만 원)",
-            data: national,
-            backgroundColor: "rgba(66, 133, 244, 0.7)",
-            borderColor: "rgba(30, 90, 200, 1)",
-            borderWidth: 1,
-            borderRadius: 6,
-          },
-          {
-            label: "사립 상위권 (추정 평균, 만 원)",
-            data: priv,
-            backgroundColor: "rgba(76, 175, 141, 0.7)",
-            borderColor: "rgba(46, 125, 114, 1)",
-            borderWidth: 1,
-            borderRadius: 6,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: true, position: "top" },
-          tooltip: {
-            callbacks: {
-              label: function (ctx) {
-                return " " + ctx.dataset.label.split("(")[0].trim() + ": 약 " + ctx.parsed.y.toLocaleString("ko-KR") + "만 원 (추정)";
-              },
-            },
-          },
-        },
-        scales: {
-          x: { ticks: { font: { size: 13 } } },
-          y: {
-            beginAtZero: true,
-            ticks: { callback: function (v) { return v + "만"; } },
-            title: { display: true, text: "추정 평균 연봉 (만 원)", font: { size: 11 } },
-          },
-        },
-      },
-    });
-  }
-
-  // ── 대학 그룹별 가로 차트 ────────────────────────────────
-  function initUniChart() {
-    const canvas = document.getElementById("pf-uni-chart");
-    if (!canvas || typeof Chart === "undefined") return;
-
-    canvas.height = 300;
-
-    const labels = JSON.parse(canvas.dataset.labels || "[]");
-    const values = JSON.parse(canvas.dataset.values || "[]");
-
-    new Chart(canvas, {
-      type: "bar",
-      data: {
-        labels: labels,
-        datasets: [
-          {
-            label: "평균 연봉 (만 원, 추정)",
-            data: values,
-            backgroundColor: "rgba(156, 124, 199, 0.75)",
-            borderColor: "rgba(100, 70, 160, 1)",
-            borderWidth: 1,
-            borderRadius: 6,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        indexAxis: "y",
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            callbacks: {
-              label: function (ctx) {
-                return " 평균 연봉 약 " + ctx.parsed.x.toLocaleString("ko-KR") + "만 원 (추정)";
-              },
-            },
-          },
-        },
-        scales: {
-          x: {
-            beginAtZero: true,
-            ticks: { callback: function (v) { return v + "만"; } },
-            title: { display: true, text: "평균 연봉 (만 원, 추정)", font: { size: 11 } },
-          },
-          y: { ticks: { font: { size: 12 } } },
-        },
-      },
+  // ── 대학 그룹 순위: 선택한 그룹과의 차이 ─────────────────
+  function initUniRank() {
+    const items = document.querySelectorAll(".pf-uni-rank__item");
+    const summary = document.getElementById("pf-uni-summary");
+    items.forEach((item) => {
+      item.addEventListener("click", () => {
+        const base = Number(item.dataset.uniValue);
+        items.forEach((other) => {
+          const diff = Number(other.dataset.uniValue) - base;
+          other.setAttribute("aria-pressed", String(other === item));
+          other.querySelector(".pf-uni-rank__diff").textContent =
+            other === item ? "선택" : diff === 0 ? "차이 없음" : `${diff > 0 ? "+" : "−"}${formatManwon(Math.abs(diff))}`;
+        });
+        if (summary) {
+          const name = document.createElement("strong");
+          name.textContent = item.dataset.uniName;
+          summary.replaceChildren(name, ` 평균 약 ${formatManwon(base)}, ${items.length}개 그룹 중 ${item.dataset.uniRank}위`);
+        }
+      });
     });
   }
 
@@ -189,21 +127,9 @@
   }
 
   // ── 초기화 ───────────────────────────────────────────────
-  document.addEventListener("DOMContentLoaded", function () {
-    initTypeCards();
-    initFaq();
-
-    if (typeof Chart !== "undefined") {
-      initRankChart();
-      initUniChart();
-    } else {
-      const chartScript = document.querySelector('script[src*="chart.js"]');
-      if (chartScript) {
-        chartScript.addEventListener("load", function () {
-          initRankChart();
-          initUniChart();
-        });
-      }
-    }
-  });
+  // type="module"은 문서를 다 읽은 뒤 실행된다.
+  initRankCompare();
+  initTypeCards();
+  initUniRank();
+  initFaq();
 })();

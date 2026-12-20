@@ -4,6 +4,8 @@ import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
+import GapBar from "../../components/GapBar.astro";
+import { formatManwon } from "../../../public/scripts/gap-bar.js";
 import {
   PF_META,
   PF_HERO_STATS,
@@ -19,23 +21,36 @@ const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   : `${import.meta.env.BASE_URL}/`;
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
 
-const fmt    = (n: number) => Math.round(n / 10_000).toLocaleString("ko-KR");
 const fmtWon = (n: number) => n.toLocaleString("ko-KR");
 
 const faqItems = PROFESSOR_FAQ.map((f) => ({ question: f.q, answer: f.a }));
 
-const rankChartLabels = RANK_ROWS.map((r) => r.rank);
-const rankChartNational = RANK_ROWS.map((r) => Math.round((r.nationalMin + r.nationalMax) / 2 / 10_000));
-const rankChartPrivate  = RANK_ROWS.map((r) => Math.round((r.privateTopMin + r.privateTopMax) / 2 / 10_000));
+// 핵심 차이: 직급별 평균. 기준 직급은 화면에서 바꿀 수 있다.
+const RANK_AVERAGES = [
+  { name: "조교수", value: PF_HERO_STATS.assistantProfAnnual },
+  { name: "부교수", value: PF_HERO_STATS.associateProfAnnual },
+  { name: "정교수", value: PF_HERO_STATS.fullProfAnnual },
+];
+const rankAverageMax = Math.max(...RANK_AVERAGES.map((r) => r.value));
+const baseRank = RANK_AVERAGES[0];
+const topRank = RANK_AVERAGES[RANK_AVERAGES.length - 1];
+const privateFullProf = RANK_ROWS.find((r) => r.rank === "교수")!;
 
-const uniChartLabels = UNIVERSITY_GROUPS.map((u) => u.group.split("(")[0].trim());
-const uniChartData   = UNIVERSITY_GROUPS.map((u) => Math.round(u.avgAnnual / 10_000));
+// 직급표 안의 범위 막대: 모든 칸이 같은 눈금을 쓴다.
+const rangeMax = Math.max(...RANK_ROWS.flatMap((r) => [r.nationalMax, r.privateTopMax]));
+const rangeStyle = (min: number, max: number) =>
+  `margin-left:${(min / rangeMax) * 100}%;width:${((max - min) / rangeMax) * 100}%`;
+
+// 대학 그룹 순위: 평균 연봉이 높은 순
+const uniRanking = [...UNIVERSITY_GROUPS].sort((a, b) => b.avgAnnual - a.avgAnnual);
+const uniMax = uniRanking[0].avgAnnual;
+const uniRank = (value: number) => uniRanking.filter((u) => u.avgAnnual > value).length + 1;
 ---
 
 <BaseLayout title={PF_META.title} description={PF_META.description}>
   <SiteHeader />
 
-  <main class="container page-shell report-page pf-page">
+  <main class="container page-shell report-page prof-page">
 
     <!-- A. Hero -->
     <CalculatorHero
@@ -44,7 +59,50 @@ const uniChartData   = UNIVERSITY_GROUPS.map((u) => Math.round(u.avgAnnual / 10_
       description="조교수·부교수·정교수 직급별 연봉 · 국립대 vs 사립대 차이 · 연구비·외부 수입까지 한눈에"
     />
 
-    <!-- B. InfoNotice -->
+    <!-- B. 핵심 차이 -->
+    <section class="content-section pf-finding" aria-label="직급별 평균 연봉 차이">
+      <div class="pf-finding__answer">
+        <div aria-live="polite">
+          <p class="pf-finding__lead" id="pf-finding-lead">{topRank.name}는 {baseRank.name}보다 연봉이</p>
+          <p class="pf-finding__amount" id="pf-finding-amount">{formatManwon(topRank.value - baseRank.value)} 많아요</p>
+        </div>
+        <p class="pf-finding__note"><span class="ts-badge ts-badge--estimate">추정</span> 직급별 평균 기준, 연구비 미포함</p>
+        <dl class="pf-facts">
+          <div>
+            <dt>사립 상위권 정교수 최고</dt>
+            <dd>{formatManwon(privateFullProf.privateTopMax)}</dd>
+          </div>
+          <div>
+            <dt>시간강사 학점당</dt>
+            <dd>약 {fmtWon(PF_HERO_STATS.adjunctPerCredit)}원</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="pf-finding__compare">
+        <p class="pf-finding__note" id="pf-base-label">비교 기준 직급</p>
+        <div class="pf-seg" role="group" aria-labelledby="pf-base-label">
+          {RANK_AVERAGES.map((r, index) => (
+            <button type="button" data-pf-base={index} aria-pressed={index === 0 ? "true" : "false"}>{r.name}</button>
+          ))}
+        </div>
+        <div class="gap-bars" id="pf-rank-bars" data-ranks={JSON.stringify(RANK_AVERAGES)}>
+          {RANK_AVERAGES.map((r, index) => (
+            <GapBar
+              id={`pf-rank-bar-${index}`}
+              label={`${r.name} 평균 연봉`}
+              value={r.value}
+              base={baseRank.value}
+              max={rankAverageMax}
+              isBase={index === 0}
+            />
+          ))}
+        </div>
+        <p class="pf-finding__note">조교수는 국립·주요사립 평균, 부교수는 테뉴어 취득 후 기준입니다. 시간강사 강의료는 대학별 편차가 큽니다.</p>
+      </div>
+    </section>
+
+    <!-- C. InfoNotice -->
     <InfoNotice
       title="데이터 기준 안내"
       lines={[
@@ -54,36 +112,6 @@ const uniChartData   = UNIVERSITY_GROUPS.map((u) => Math.round(u.avgAnnual / 10_
         "세후 실수령은 미혼·부양가족 없음 기준 추정치입니다.",
       ]}
     />
-
-    <!-- C. Hero KPI -->
-    <section class="content-section pf-kpi-section" aria-label="핵심 지표">
-      <div class="pf-kpi-grid">
-        <div class="pf-kpi-card">
-          <p class="pf-kpi-card__label">조교수 평균 연봉</p>
-          <p class="pf-kpi-card__value">약 {fmt(PF_HERO_STATS.assistantProfAnnual)}만 원</p>
-          <span class="ts-badge ts-badge--estimate">추정</span>
-          <p class="pf-kpi-card__sub">국립·주요사립 평균</p>
-        </div>
-        <div class="pf-kpi-card">
-          <p class="pf-kpi-card__label">부교수 평균 연봉</p>
-          <p class="pf-kpi-card__value">약 {fmt(PF_HERO_STATS.associateProfAnnual)}만 원</p>
-          <span class="ts-badge ts-badge--estimate">추정</span>
-          <p class="pf-kpi-card__sub">테뉴어 취득 후</p>
-        </div>
-        <div class="pf-kpi-card">
-          <p class="pf-kpi-card__label">정교수 평균 연봉</p>
-          <p class="pf-kpi-card__value">약 {fmt(PF_HERO_STATS.fullProfAnnual)}만 원</p>
-          <span class="ts-badge ts-badge--estimate">추정</span>
-          <p class="pf-kpi-card__sub">연구비 미포함</p>
-        </div>
-        <div class="pf-kpi-card">
-          <p class="pf-kpi-card__label">시간강사 학점당</p>
-          <p class="pf-kpi-card__value">약 {fmtWon(PF_HERO_STATS.adjunctPerCredit)}원</p>
-          <span class="ts-badge ts-badge--estimate">추정</span>
-          <p class="pf-kpi-card__sub">대학별 편차 큼</p>
-        </div>
-      </div>
-    </section>
 
     <!-- D. 대학 유형별 카드 -->
     <section class="content-section" aria-labelledby="pf-type-title">
@@ -98,11 +126,7 @@ const uniChartData   = UNIVERSITY_GROUPS.map((u) => Math.round(u.avgAnnual / 10_
           <div
             class="pf-type-card"
             data-type-id={pt.id}
-            role="button"
-            tabindex="0"
-            aria-expanded="false"
           >
-            <div class="pf-type-bar" style={`background: var(${pt.colorVar})`}></div>
             <div class="pf-type-card__body">
               <div class="pf-type-card__header">
                 <strong>{pt.name}</strong>
@@ -110,14 +134,14 @@ const uniChartData   = UNIVERSITY_GROUPS.map((u) => Math.round(u.avgAnnual / 10_
               </div>
               <p class="pf-type-card__desc">{pt.description}</p>
               <p class="pf-type-card__range">
-                연봉 <strong>{fmt(pt.annualMin)}~{fmt(pt.annualMax)}만 원</strong>
+                연봉 <strong>{formatManwon(pt.annualMin)}~{formatManwon(pt.annualMax)}</strong>
                 <span class="ts-badge ts-badge--estimate" style="margin-left:4px">추정</span>
               </p>
-              <button class="pf-type-card__toggle" aria-label={`${pt.name} 상세 보기`}>
-                장단점 보기 <span class="pf-toggle-icon">▼</span>
+              <button type="button" class="pf-type-card__toggle" aria-expanded="false" aria-controls={`pf-type-panel-${pt.id}`}>
+                장단점 보기<span class="sr-only"> — {pt.name}</span> <span class="pf-toggle-icon" aria-hidden="true">▼</span>
               </button>
             </div>
-            <div class="pf-type-panel" hidden>
+            <div class="pf-type-panel" id={`pf-type-panel-${pt.id}`} hidden>
               <div class="pf-type-panel__cols">
                 <div class="pf-type-panel__col pf-type-panel__col--pros">
                   <p class="pf-type-panel__col-title">장점</p>
@@ -143,46 +167,39 @@ const uniChartData   = UNIVERSITY_GROUPS.map((u) => Math.round(u.avgAnnual / 10_
       </div>
 
       <div class="pf-rank-table-wrap">
-        <table class="pf-rank-table">
+        <table class="pf-rank-table" role="table">
           <thead>
             <tr>
               <th>직급</th>
               <th>경력</th>
-              <th>국립대 연봉</th>
-              <th>사립 상위권 연봉</th>
+              <th>국립대 연봉(추정)</th>
+              <th>사립 상위권 연봉(추정)</th>
               <th>비고</th>
             </tr>
           </thead>
           <tbody>
             {RANK_ROWS.map((r) => (
-              <tr class={r.rank === "조교수" ? "pf-row--highlight" : ""}>
-                <td>
+              <tr role="row">
+                <td role="cell">
                   <strong>{r.rank}</strong>
                   <p class="pf-rank-en">{r.rankEn}</p>
                 </td>
-                <td>{r.yearsRange}</td>
-                <td>
-                  {fmt(r.nationalMin)}~{fmt(r.nationalMax)}만 원
-                  <span class="ts-badge ts-badge--estimate">추정</span>
+                <td role="cell">{r.yearsRange}</td>
+                <td role="cell" data-label="국립대">
+                  <span class="pf-range__text">{formatManwon(r.nationalMin)}~{formatManwon(r.nationalMax)}</span>
+                  <span class="pf-range" aria-hidden="true"><i class="pf-range__national" style={rangeStyle(r.nationalMin, r.nationalMax)}></i></span>
                 </td>
-                <td>
-                  {fmt(r.privateTopMin)}~{fmt(r.privateTopMax)}만 원
-                  <span class="ts-badge ts-badge--estimate">추정</span>
+                <td role="cell" data-label="사립 상위권">
+                  <span class="pf-range__text">{formatManwon(r.privateTopMin)}~{formatManwon(r.privateTopMax)}</span>
+                  <span class="pf-range" aria-hidden="true"><i class="pf-range__private" style={rangeStyle(r.privateTopMin, r.privateTopMax)}></i></span>
                 </td>
-                <td class="pf-rank-note">{r.note}</td>
+                <td role="cell" class="pf-rank-note">{r.note}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-
-      <div class="pf-chart-wrap">
-        <canvas id="pf-rank-chart"
-          data-labels={JSON.stringify(rankChartLabels)}
-          data-national={JSON.stringify(rankChartNational)}
-          data-private={JSON.stringify(rankChartPrivate)}
-        ></canvas>
-      </div>
+      <p class="pf-range-note">막대는 최저~최고 범위입니다. 오른쪽 끝은 {formatManwon(rangeMax)}입니다.</p>
     </section>
 
     <!-- F. 대학별 연봉 그룹 -->
@@ -193,38 +210,34 @@ const uniChartData   = UNIVERSITY_GROUPS.map((u) => Math.round(u.avgAnnual / 10_
         <p>전임교원(조교수~정교수) 평균 기준 추정치입니다.</p>
       </div>
 
-      <div class="pf-uni-table-wrap">
-        <table class="pf-uni-table">
-          <thead>
-            <tr>
-              <th>대학 그룹</th>
-              <th>해당 대학</th>
-              <th>평균 연봉</th>
-              <th>비고</th>
-            </tr>
-          </thead>
-          <tbody>
-            {UNIVERSITY_GROUPS.map((u) => (
-              <tr>
-                <td><strong>{u.group}</strong></td>
-                <td class="pf-uni-list">{u.universities}</td>
-                <td>
-                  약 {fmt(u.avgAnnual)}만 원
-                  <span class="ts-badge ts-badge--estimate">추정</span>
-                </td>
-                <td class="pf-uni-note">{u.note}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <p class="pf-uni-summary" id="pf-uni-summary" aria-live="polite">
+        <strong>{uniRanking[0].group}</strong> 평균 약 {formatManwon(uniMax)}, {uniRanking.length}개 그룹 중 1위
+      </p>
+      <p class="pf-uni-hint">그룹을 누르면 나머지와의 차이를 볼 수 있습니다.</p>
 
-      <div class="pf-uni-chart-wrap">
-        <canvas id="pf-uni-chart"
-          data-labels={JSON.stringify(uniChartLabels)}
-          data-values={JSON.stringify(uniChartData)}
-        ></canvas>
-      </div>
+      <ol class="pf-uni-rank" id="pf-uni-rank">
+        {uniRanking.map((u, index) => (
+          <li>
+            <button
+              type="button"
+              class="pf-uni-rank__item"
+              data-uni-value={u.avgAnnual}
+              data-uni-name={u.group}
+              data-uni-rank={uniRank(u.avgAnnual)}
+              aria-pressed={index === 0 ? "true" : "false"}
+            >
+              <span class="pf-uni-rank__no">{uniRank(u.avgAnnual)}</span>
+              <span class="pf-uni-rank__name">{u.group}</span>
+              <span class="pf-uni-rank__value">
+                약 {formatManwon(u.avgAnnual)}
+                <span class="pf-uni-rank__diff">{index === 0 ? "선택" : `−${formatManwon(uniMax - u.avgAnnual)}`}</span>
+              </span>
+              <span class="pf-uni-rank__track" aria-hidden="true"><i style={`width:${(u.avgAnnual / uniMax) * 100}%`}></i></span>
+            </button>
+            <p class="pf-uni-rank__meta">{u.universities} · {u.note}</p>
+          </li>
+        ))}
+      </ol>
     </section>
 
     <!-- G. 연구비·외부 수입 -->
@@ -339,6 +352,5 @@ const uniChartData   = UNIVERSITY_GROUPS.map((u) => Math.round(u.avgAnnual / 10_
     />
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="/scripts/professor-salary-2026.js" defer></script>
+  <script is:inline type="module" src="/scripts/professor-salary-2026.js?v=20261220"></script>
 </BaseLayout>
