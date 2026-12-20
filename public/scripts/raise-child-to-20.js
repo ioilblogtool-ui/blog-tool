@@ -115,11 +115,10 @@ function renderQuestion(q, index) {
   $("options").innerHTML = q.options.map((o, i) => {
     const cost = fullCost(q, o.value);
     const monthly = q.mode === "monthly" && o.value ? ` · 월 ${Math.round(o.value)}만원` : "";
-    const estimated = o.estimated ? ' <em class="rc-est">추정</em>' : "";
     return `<button type="button" class="rc-option" data-pick="${i}">
       <span class="rc-option__name"><i class="rc-tier">${["하", "중", "상"][i] ?? "+"}</i>${o.name}</span>
       <b>${cost ? periodLabel(q) : ""}${formatMan(cost)}</b>
-      <small>${o.quip}${monthly}${estimated}</small>
+      <small>${o.quip}${monthly}</small>
       <span class="rc-bar"><i class="rc-c1" style="width:${(cost / max) * 100}%"></i></span></button>`;
   }).join("");
 }
@@ -171,7 +170,7 @@ function renderEnd(r) {
   $("style").textContent = style.name;
   $("style-text").textContent = style.text;
   $("total").textContent = formatMan(r.total);
-  $("chicken").textContent = `20년 동안 쓴 돈(추정). 2만원짜리 치킨 ${Math.round(r.total / 2).toLocaleString("ko-KR")}마리 값입니다.`;
+  $("chicken").textContent = `20년 동안 쓴 돈이에요. 2만원짜리 치킨 ${Math.round(r.total / 2).toLocaleString("ko-KR")}마리 값입니다.`;
   renderYearChart(r.years);
   renderRange(r.total - r.eventCost);
 
@@ -267,7 +266,7 @@ async function copyText(text) {
 $("share").onclick = async () => {
   track("raise_child_share");
   const url = `${location.origin}${location.pathname}`;
-  const text = `아이 스무 살까지 키우기\n내 육아 스타일: ${$("style").textContent}\n${$("tiles").textContent}\n20년 육아비 ${$("total").textContent} (추정)`;
+  const text = `아이 스무 살까지 키우기\n내 육아 스타일: ${$("style").textContent}\n${$("tiles").textContent}\n20년 육아비 ${$("total").textContent}`;
   // 손가락으로 쓰는 기기만 공유 창을 연다. PC 는 바로 복사하는 편이 빠르다.
   if (navigator.share && matchMedia("(pointer: coarse)").matches) {
     try {
