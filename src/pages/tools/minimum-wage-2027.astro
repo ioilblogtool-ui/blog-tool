@@ -7,19 +7,28 @@ import SeoContent from "../../components/SeoContent.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
 import {
-  MW27_CURRENT, MW27_HISTORY, MW27_GLOBAL, MW27_ITEMS, MW27_DEFAULTS,
-  MW27_META, MW27_FAQ,
+  MW27_CURRENT, MW27_HISTORY, MW27_COUNTRIES, MW27_DEFAULTS, MW27_EXAMPLES,
+  MW27_META, MW27_FAQ, MW27_SOURCES,
 } from "../../data/minimumWage2027";
+import { SOCIAL_INSURANCE_RULES } from "../../data/socialInsuranceRules";
+import { calculateMinimumWagePay, compareCountries } from "../../../public/scripts/minimum-wage-2027-core.js";
 
 const config = {
   current: MW27_CURRENT,
-  history: MW27_HISTORY,
-  global: MW27_GLOBAL,
-  items: MW27_ITEMS,
+  wageHistory: MW27_HISTORY,
+  countries: MW27_COUNTRIES,
   defaults: MW27_DEFAULTS,
+  insuranceRules: SOCIAL_INSURANCE_RULES,
 };
 
-const itemEntries = Object.entries(MW27_ITEMS);
+const won = (value: number | null) => (value == null ? "—" : `${Math.round(value).toLocaleString("ko-KR")}원`);
+const calc = (hoursPerDay: number, daysPerWeek: number) =>
+  calculateMinimumWagePay({ hourly: MW27_CURRENT.hourly, hoursPerDay, daysPerWeek, includeWeeklyHoliday: true }, SOCIAL_INSURANCE_RULES);
+const fullTime = calc(8, 5);
+const examples = MW27_EXAMPLES.map((e) => ({ ...e, ...calc(e.hoursPerDay, e.daysPerWeek) }));
+const { byUsd, byBigmac } = compareCountries(MW27_COUNTRIES);
+const rankOf = (rows: Array<{ country: string }>) => rows.findIndex((row) => row.country === "한국") + 1;
+const koreaBigmacs = byBigmac.find((row: { country: string }) => row.country === "한국")!.bigmacs;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -39,16 +48,14 @@ const jsonLd = {
     <Fragment slot="hero">
       <CalculatorHero
         eyebrow="2027 최저임금"
-        title="내 시급, 세계에서 얼마짜리?"
-        description="2027년 최저임금으로 세후 월급을 계산하고, OECD 국가별 순위와 빅맥으로 보는 구매력을 비교합니다."
+        title="2027년 최저임금 월급 계산기"
+        description={`시급 10,700원으로 주 40시간 일하면 세전 월 ${won(fullTime.gross)}, 세후 약 ${won(fullTime.net)}(추정)입니다.`}
       />
-      {!MW27_CURRENT.announced && (
-        <div class="mw27-announce-banner">
-          <span class="mw27-announce-banner__icon">📢</span>
-          <span>2027년 최저임금은 2026년 7월 발표 예정입니다. 현재 2026년 시급(10,320원)으로 계산 중이며, 발표 즉시 반영됩니다.</span>
-        </div>
-      )}
-      <InfoNotice title="추정 계산 안내" lines={[MW27_META.caution, `업데이트 기준: ${MW27_META.updatedAt}`]} />
+      <InfoNotice title="추정 계산 안내" lines={[
+        "세후 금액은 부양가족과 비과세 식대가 없다고 본 추정치입니다. 실제 공제액은 회사의 원천징수 방식과 보험 가입 조건에 따라 다릅니다.",
+        "고용보험은 2027년 인상안이 확정됐는지 확인하지 못해 현행 0.9%를 적용했습니다.",
+        `기준 확인일: ${MW27_META.updatedAt}`,
+      ]} />
     </Fragment>
 
     <Fragment slot="actions">
@@ -56,28 +63,28 @@ const jsonLd = {
     </Fragment>
 
     <Fragment slot="aside">
-      <script id="mw27Config" type="application/json" set:html={JSON.stringify(config)} />
+      <script is:inline id="mw27Config" type="application/json" set:html={JSON.stringify(config).replace(/</g, "\\u003c")} />
 
       <section class="mw27-section">
         <h3>시급 설정</h3>
         <div class="mw27-field">
-          <label>시급</label>
+          <label for="mw27Hourly">시급</label>
           <div class="mw27-input-row">
-            <input data-mw27="hourly" type="number" min="9000" max="30000" step="10" />
+            <input id="mw27Hourly" data-mw27="hourly" type="number" min="1000" max="100000" step="10" />
             <span>원</span>
           </div>
         </div>
         <div class="mw27-field">
-          <label>하루 근무시간</label>
+          <label for="mw27Hours">하루 근무시간</label>
           <div class="mw27-input-row">
-            <input data-mw27="hoursPerDay" type="number" min="1" max="12" step="0.5" />
+            <input id="mw27Hours" data-mw27="hoursPerDay" type="number" min="0.5" max="12" step="0.5" />
             <span>시간</span>
           </div>
         </div>
         <div class="mw27-field">
-          <label>주 근무일수</label>
+          <label for="mw27Days">주 근무일수</label>
           <div class="mw27-input-row">
-            <input data-mw27="daysPerWeek" type="number" min="1" max="7" step="1" />
+            <input id="mw27Days" data-mw27="daysPerWeek" type="number" min="1" max="7" step="1" />
             <span>일</span>
           </div>
         </div>
@@ -87,25 +94,6 @@ const jsonLd = {
         </label>
       </section>
 
-      <section class="mw27-section">
-        <h3>글로벌 비교 설정</h3>
-        <p style="font-size:0.78rem;color:#6b7280;margin:0 0 0.5rem;">비교 기준</p>
-        <div class="mw27-mode-tabs">
-          <button class="mw27-mode-tab is-active" data-mode="ppp">PPP 구매력 기준</button>
-          <button class="mw27-mode-tab" data-mode="usd">달러 환산 기준</button>
-        </div>
-        <p style="font-size:0.78rem;color:#6b7280;margin:0 0 0.5rem;">비교 품목</p>
-        <div class="mw27-item-btns">
-          {itemEntries.map(([key, item]) => (
-            <button
-              class={`mw27-item-btn${key === MW27_DEFAULTS.compareItem ? ' is-active' : ''}`}
-              data-item={key}
-            >
-              {item.icon} {item.label}
-            </button>
-          ))}
-        </div>
-      </section>
     </Fragment>
 
     <!-- KPI 카드 -->
@@ -113,29 +101,33 @@ const jsonLd = {
       <div class="mw27-kpi-card mw27-kpi-card--gross">
         <span class="mw27-kpi__label">세전 월급</span>
         <span class="mw27-kpi__value" id="mw27GrossVal">—</span>
-        <span class="mw27-kpi__sub">주휴수당 포함</span>
+        <span class="mw27-kpi__sub" id="mw27HoursVal">월 209시간 기준</span>
       </div>
       <div class="mw27-kpi-card mw27-kpi-card--net">
-        <span class="mw27-kpi__label">세후 실수령</span>
+        <span class="mw27-kpi__label">세후 실수령 (추정)</span>
         <span class="mw27-kpi__value" id="mw27NetVal">—</span>
         <span class="mw27-kpi__sub">4대보험 + 소득세 공제</span>
       </div>
       <div class="mw27-kpi-card mw27-kpi-card--annual">
-        <span class="mw27-kpi__label">연봉 환산</span>
+        <span class="mw27-kpi__label">세후 연 환산 (추정)</span>
         <span class="mw27-kpi__value" id="mw27AnnualVal">—</span>
         <span class="mw27-kpi__sub">세후 × 12개월</span>
       </div>
     </div>
 
-    <div class="mw27-raise-badge" id="mw27RaiseBadge" style="display:none"></div>
+    <p class="mw27-notice" id="mw27Notice" role="status" hidden></p>
+    <div class="mw27-raise-badge">2026년보다 시급 +380원(3.7%), 주 40시간 세전 월급 +{won(fullTime.gross - MW27_CURRENT.prevMonthly)}</div>
 
     <!-- 세후 공제 내역 -->
     <div class="mw27-net-breakdown">
-      <h4>세후 공제 내역</h4>
+      <h2 class="mw27-section-title">세후 공제 내역 (추정)</h2>
       <table>
         <tbody>
           <tr><td>세전 월급</td><td id="mw27GrossRow">—</td></tr>
-          <tr><td>4대보험 (약 9.4%)</td><td id="mw27InsRow">—</td></tr>
+          <tr><td>국민연금 5%</td><td id="mw27PensionRow">—</td></tr>
+          <tr><td>건강보험 3.595%</td><td id="mw27HealthRow">—</td></tr>
+          <tr><td>장기요양 (건강보험료의 13.90%)</td><td id="mw27CareRow">—</td></tr>
+          <tr><td>고용보험 0.9%</td><td id="mw27EmploymentRow">—</td></tr>
           <tr><td>소득세 + 지방소득세</td><td id="mw27TaxRow">—</td></tr>
         </tbody>
         <tfoot>
@@ -144,30 +136,44 @@ const jsonLd = {
       </table>
     </div>
 
-    <!-- 글로벌 순위 -->
+    <!-- 근무시간별 예시 -->
     <div class="mw27-global-section">
-      <p class="mw27-section-title">한국 최저임금, OECD에서 몇 위?</p>
-      <p class="mw27-section-sub" id="mw27KoreaRank"></p>
-      <div class="mw27-chart-wrap">
-        <canvas id="mw27GlobalChart"></canvas>
+      <h2 class="mw27-section-title">근무시간별 2027년 최저임금 월급</h2>
+      <p class="mw27-section-sub">주휴수당 포함. 세후는 4대보험에 모두 가입한다고 본 추정치입니다.</p>
+      <div class="mw27-table-wrap">
+        <table class="mw27-table">
+          <thead><tr><th scope="col">근무 조건</th><th scope="col">월 유급시간</th><th scope="col">세전 월급</th><th scope="col">세후 (추정)</th></tr></thead>
+          <tbody>
+            {examples.map((e) => (
+              <tr><th scope="row">{e.label} (주 {e.weeklyHours}시간)</th><td>{e.hours}시간</td><td>{won(e.gross)}</td><td>{won(e.net)}</td></tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-      <p class="mw27-korea-note">
-        <span>■ 파란색</span>이 한국 | PPP 기준은 물가를 반영한 실질 구매력 비교
-      </p>
     </div>
 
-    <!-- 빅맥 구매력 -->
+    <!-- 해외 비교 -->
     <div class="mw27-global-section">
-      <p class="mw27-section-title" id="mw27PurchaseTitle">1시간 일하면 🍔 빅맥 몇 개 살 수 있나?</p>
-      <p class="mw27-section-sub" id="mw27KoreaPower"></p>
-      <div class="mw27-chart-wrap">
-        <canvas id="mw27PurchaseChart"></canvas>
+      <h2 class="mw27-section-title">주요 6개국 최저임금과 비교하면</h2>
+      <p class="mw27-section-sub">달러로 바꾸면 6개국 중 {rankOf(byUsd)}위, 빅맥 개수로는 {rankOf(byBigmac)}위입니다. 환율과 빅맥 가격은 2026년 7월 기준 참고값입니다.</p>
+      <div class="mw27-chart-wrap"><canvas id="mw27GlobalChart" role="img" aria-label="6개국 시급 달러 환산 비교. 값은 아래 표와 같습니다."></canvas></div>
+      <p class="mw27-section-sub">1시간 시급으로 살 수 있는 빅맥은 한국이 {koreaBigmacs.toFixed(2)}개입니다.</p>
+      <div class="mw27-chart-wrap"><canvas id="mw27PurchaseChart" role="img" aria-label="6개국 시급으로 살 수 있는 빅맥 수 비교. 값은 아래 표와 같습니다."></canvas></div>
+      <div class="mw27-table-wrap">
+        <table class="mw27-table">
+          <thead><tr><th scope="col">나라</th><th scope="col">현지 시급</th><th scope="col">달러 환산</th><th scope="col">빅맥</th></tr></thead>
+          <tbody>
+            {byUsd.map((c: typeof byUsd[number]) => (
+              <tr><th scope="row">{c.country}<small>{c.note}</small></th><td>{c.hourly.toLocaleString("ko-KR")}{c.unit}</td><td>${c.usd.toFixed(2)}</td><td>{c.bigmacs.toFixed(2)}개</td></tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
 
     <!-- 인상 히스토리 -->
     <div class="mw27-global-section">
-      <p class="mw27-section-title">최저임금 인상 추이 (2020~2027)</p>
+      <h2 class="mw27-section-title">최저임금 인상 추이 (2020~2027)</h2>
       <p class="mw27-section-sub">2027년 확정 시급 10,700원 (빨간 점)</p>
       <div class="mw27-history-chart-wrap">
         <canvas id="mw27HistoryChart"></canvas>
@@ -179,9 +185,9 @@ const jsonLd = {
       <p class="evi-related__eyebrow">급여 관련 계산기</p>
       <h2 class="evi-related__title">이어서 확인하면 좋은 계산기</h2>
       <div class="evi-related-grid">
-        <a href="/tools/minimum-wage-2026/" class="evi-related-card">
-          <strong>2026 최저임금 계산기</strong>
-          <span>시급·월급·연봉 세후 실수령 계산</span>
+        <a href="/tools/four-insurance-calculator/" class="evi-related-card">
+          <strong>4대보험 계산기</strong>
+          <span>2026년과 2027년 공제액 비교</span>
         </a>
         <a href="/tools/salary/" class="evi-related-card">
           <strong>연봉 실수령액 계산기</strong>
@@ -194,37 +200,42 @@ const jsonLd = {
       </div>
     </section>
 
-    <SeoContent
-      introTitle="2027 최저임금, 숫자 하나가 아닙니다"
-      intro={[
-        "매년 7~8월, 최저임금위원회가 다음 해 최저임금을 결정합니다. 2027년 적용 최저임금은 시간당 10,700원으로 확정됐습니다. 2026년 시급 10,320원 대비 3.7% 인상된 금액으로, 주 40시간 근로자 기준 월급은 약 8만원 가까이 늘어납니다.",
-        "그런데 '시급 10,700원'이라는 숫자만으로는 한국 노동자의 실질 생활 수준을 가늠하기 어렵습니다. 같은 10달러라도 뉴욕에서는 커피 한 잔이지만, 서울에서는 두 잔을 살 수 있기 때문입니다. 이를 구매력 평가(PPP)라고 하며, PPP 기준으로 환산하면 한국 최저임금의 실질 가치는 단순 달러 환산보다 훨씬 높아집니다.",
-        "OECD 기준 달러 환산 시 한국은 20위권이지만, PPP 기준으로는 14~15위 수준입니다. 일본(시급 약 1,055엔, PPP 환산 약 8.9달러)보다 실질 구매력이 높으며, 스페인·폴란드와 비슷한 수준입니다. 호주(PPP 12.1달러)·영국(PPP 11.8달러)과는 아직 격차가 있습니다.",
-        "빅맥 지수로 보면 더 직관적입니다. 한국에서 1시간 최저임금으로 빅맥을 약 1.4개 살 수 있습니다. 반면 호주는 2.1개, 영국은 2.6개를 살 수 있습니다. 이 차이는 단순 임금 격차가 아니라 물가·생산성·사회보장 수준의 종합적인 결과입니다.",
-        "주휴수당도 꼭 확인하세요. 주 15시간 이상 근무 시 유급 주휴일이 주어지기 때문에 실질 시급은 명목 시급보다 약 20% 높아집니다. 주 5일 8시간 기준으로 계산하면 월 소정근로시간은 약 209시간으로, 시급 10,700원 기준 세전 월급은 2,236,300원입니다. 아래 계산기에서 내 근무 조건을 입력해 실제 세후 월급을 확인하세요.",
-      ]}
-      inputPoints={[
-        "시급 — 2027년 확정 최저임금 10,700원 기본 적용",
-        "근무시간·주 근무일 — 파트타임·단시간 근로자도 정확히 계산",
-        "주휴수당 포함 여부 — 주 15시간 이상 근무 시 월급 약 20% 차이",
-        "비교 기준 — PPP vs 달러 환산에 따라 국가 순위 달라짐",
-        "비교 품목 — 빅맥·아메리카노·지하철·도시락으로 구매력 직관화",
-      ]}
-      criteria={[
-        "세전 월급: 시급 × 월 소정근로시간 (주휴수당 포함 시 약 209시간 기준)",
-        "4대보험 공제: 국민연금 4.5% + 건강보험 3.545% + 장기요양 0.459% + 고용보험 0.9%",
-        "소득세: 근로소득 간이세액표 기준 (지방소득세 10% 포함)",
-        "PPP 환산: OECD 구매력 평가 기준 (달러 환산과 별도)",
-        "빅맥 구매력: 시급 ÷ 해당국 빅맥 가격 (이코노미스트 빅맥지수 기준)",
-      ]}
-      faq={MW27_FAQ}
-      related={[
-        { href: "/tools/minimum-wage-2026/", label: "2026 최저임금 계산기" },
-        { href: "/tools/salary/", label: "연봉 실수령액 계산기" },
-        { href: "/tools/overtime-pay-calculator/", label: "야간·연장수당 계산기" },
-      ]}
-    />
+    <Fragment slot="seo">
+      <section class="panel">
+        <h2 class="panel__title">확인한 자료</h2>
+        <ul>{MW27_SOURCES.map((s) => <li><a href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a></li>)}</ul>
+      </section>
+      <SeoContent
+        introTitle="2027년 최저임금 월급, 이렇게 계산합니다"
+        intro={[
+          `2027년 최저임금은 시간당 10,700원입니다. 주 40시간 일하는 사람은 실제 근무 40시간에 유급주휴 8시간을 더해 1주 48시간분을 받습니다. 한 달 평균으로 바꾸면 209시간이고, 세전 월급은 2,236,300원입니다. 2026년 최저임금 월급 2,156,880원보다 79,420원 많습니다.`,
+          `월급에서 먼저 빠지는 돈은 4대보험입니다. 2027년 국민연금 근로자 부담은 4.75%에서 5%로 오르고, 장기요양보험료는 건강보험료의 13.14%에서 13.90%로 오릅니다. 건강보험료율은 그대로입니다. 주 40시간 최저임금 월급이라면 보험료는 ${won(fullTime.insurance)}, 소득세와 지방소득세는 ${won(fullTime.tax)} 정도로 추정됩니다.`,
+          "주 40시간보다 짧게 일하면 주휴시간도 같은 비율로 줄어듭니다. 하루 8시간씩 주 3일 일하는 사람의 주휴시간은 8시간이 아니라 4.8시간입니다(24 ÷ 40 × 8). 주 15시간 미만이면 주휴수당이 없으므로, 주 14시간과 15시간의 월급 차이는 근무 1시간 차이보다 큽니다.",
+          "급여명세서를 확인할 때는 기본급만 보지 말고 주휴수당이 들어 있는지 살펴보세요. 월급제라면 기본급을 월 유급시간으로 나눈 값이 10,700원 이상이어야 합니다. 주 40시간 근무자는 209로 나누면 됩니다. 상여금이나 식대가 있다면 최저임금 계산에 들어가는지 따로 확인해야 합니다.",
+          `해외와 비교할 때는 환율만 보면 실제 구매력을 놓치기 쉽습니다. 한국의 시급은 달러로 약 7.20달러여서 일본 전국 평균(약 7.26달러)과 비슷합니다. 하지만 1시간 시급으로 살 수 있는 빅맥은 한국이 ${koreaBigmacs.toFixed(2)}개, 일본이 2.35개입니다. 미국은 연방 최저임금 7.25달러로 계산했으며, 더 높은 시급을 정한 주가 많습니다.`,
+        ]}
+        inputPoints={[
+          "시급: 2027년 최저임금 10,700원이 기본값이며 내 시급으로 바꿀 수 있습니다",
+          "하루 근무시간과 주 근무일: 휴게시간을 뺀 시간을 입력하세요",
+          "주휴수당: 주 15시간 이상일 때 자동으로 비례 계산합니다",
+        ]}
+        criteria={[
+          "월 유급시간 = (주 근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12, 시간 단위 반올림",
+          "주휴시간 = 주 근로시간(최대 40시간) ÷ 40 × 8",
+          "2027년 근로자 부담: 국민연금 5%, 건강보험 3.595%, 장기요양은 건강보험료의 13.90%, 고용보험 0.9%(현행률 가정)",
+          "소득세는 본인 1인 기준 연간 예상 세액을 12로 나눈 추정치이며 간이세액표와 다를 수 있습니다",
+          "주 15시간 미만은 4대보험 가입 여부가 달라질 수 있어 세전 금액만 보여줍니다",
+          "연장·야간·휴일근로 가산수당은 포함하지 않습니다",
+        ]}
+        faq={MW27_FAQ}
+        related={[
+          { href: "/reports/employee-tax-insurance-rates-2027/", label: "2027 직장인 세금·4대보험 요율표" },
+          { href: "/tools/minimum-wage-2026/", label: "2026 최저임금 계산기" },
+          { href: "/tools/salary/", label: "연봉 실수령액 계산기" },
+          { href: "/tools/overtime-pay-calculator/", label: "야간·연장수당 계산기" },
+        ]}
+      />
+    </Fragment>
   </SimpleToolShell>
+  <script is:inline type="module" src="/scripts/minimum-wage-2027.js?v=20261220"></script>
 </BaseLayout>
-
-<script src="/scripts/minimum-wage-2027.js" defer></script>
