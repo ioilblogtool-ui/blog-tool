@@ -1,0 +1,161 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SeoContent from "../../components/SeoContent.astro";
+import { JOBS, QUIZ_CONFIG, SOURCE, SQ_META } from "../../data/salaryQuiz";
+import { ROUNDS, annualOf, formatMan } from "../../../public/scripts/salary-quiz-core.js";
+import { withBase } from "../../utils/base";
+
+const corners = [
+  { key: "red", label: "홍코너" },
+  { key: "blue", label: "청코너" },
+];
+
+const intro = [
+  `연봉 맞히기는 직업 두 개를 보고 평균 연봉이 더 높은 쪽을 고르는 게임입니다. 맞히면 다음 문제로 넘어가고, 한 번 틀리면 끝납니다. 처음에는 차이가 큰 직업끼리 나오고, 다섯 문제마다 두 연봉이 점점 비슷해집니다. ${ROUNDS}문제를 모두 맞히면 완주입니다. 시간제한이 없으니 친구와 상의하며 골라도 됩니다.`,
+  `문제에 나오는 ${JOBS.length}개 직업의 금액은 모두 고용노동부의 ${SOURCE.year}년 고용형태별노동실태조사 한 표에서 가져왔습니다. 어떤 직업은 초봉, 어떤 직업은 업계 평균으로 비교하면 공정하지 않기 때문에 조사와 기준이 같은 값만 썼습니다. 사업체가 실제로 지급한 급여를 조사한 자료라 채용 공고에 적힌 금액과도 다릅니다.`,
+  "연봉은 조사표의 월임금총액에 12를 곱한 세전 금액입니다. 월임금총액에는 기본급과 수당, 초과근무 수당이 들어 있고, 지난해 받은 상여금과 성과급도 12로 나눠 더해져 있습니다. 그래서 성과급이 큰 업종의 직업은 기본급만 떠올렸을 때보다 순위가 높게 나옵니다. 세금과 4대 보험료를 뺀 실제 입금액은 이보다 적습니다.",
+  "이 표는 5인 이상 사업체에서 일하는 상용근로자의 평균입니다. 병원을 직접 운영하는 의사, 가게를 차린 미용사, 건별로 일하는 배달원처럼 자영업이나 특수고용으로 버는 소득은 들어 있지 않습니다. 나이와 경력, 회사 규모, 근로시간도 직업마다 달라서 같은 조건의 두 사람을 비교한 결과는 아닙니다.",
+  "비슷한 직업은 공식 분류에서 하나로 묶여 있습니다. 예를 들어 조종사의 금액에는 선장과 관제사가, 사회복지사의 금액에는 보육교사와 직업상담사가 함께 들어 있습니다. 학교 교사와 경찰, 소방관처럼 공무원이 많은 직업과 시간제 근무가 많은 직업은 이름에서 떠올리는 급여와 달라질 수 있어 문제에서 뺐습니다.",
+  "평균은 참고하는 숫자일 뿐 직업의 가치를 말해 주지 않습니다. 같은 직업 안에서도 회사와 경력에 따라 차이가 크고, 평균보다 적게 받는 사람이 더 많을 수 있습니다. 관심 있는 직업이 생겼다면 게임이 끝난 뒤 나오는 연봉 페이지에서 경력별 금액을 보고, 내 연봉은 실수령액 계산기로 확인해 보세요.",
+];
+
+const criteria = [
+  `${SOURCE.name} ${SOURCE.year}년, ${SOURCE.updated} 갱신 자료입니다.`,
+  "상용근로자 5인 이상 사업체의 상용근로자 평균이며, 월임금총액 × 12로 계산한 세전 금액입니다.",
+  "근로자 5,000명 이상, 월 총근로시간 130시간 이상인 분류에서 골랐습니다.",
+  "두 연봉의 차이가 5%보다 작은 쌍은 문제로 내지 않습니다.",
+];
+
+const faq = [
+  { question: "생각한 연봉과 많이 다른데 맞나요?", answer: "조사 결과의 평균이라 다르게 느껴질 수 있습니다. 5인 이상 사업체의 상용근로자만 조사하고, 상여금과 초과근무 수당까지 더한 금액입니다. 신입 연봉이나 유명 회사의 연봉과는 기준이 다릅니다." },
+  { question: "의사 연봉이 다른 자료보다 낮지 않나요?", answer: "여기에는 병원에 고용된 의사만 들어 있고, 직접 병원을 운영하는 의사의 소득은 빠져 있습니다. 치과의사와 한의사, 월급이 적은 수련 과정의 의사도 같은 분류에 포함될 수 있습니다. 진료과별 금액은 의사 연봉 페이지에서 확인할 수 있습니다." },
+  { question: "교사나 경찰, 소방관은 왜 안 나오나요?", answer: "공무원이 많은 직업은 이 표만으로 실제 급여를 대표하기 어렵다고 봤기 때문입니다. 공무원 급여는 호봉표로 따로 정해집니다. 사이트의 교사, 경찰, 소방관 연봉 페이지에서 호봉별로 볼 수 있습니다." },
+  { question: "최고 기록은 어디에 저장되나요?", answer: "지금 쓰는 브라우저에만 숫자 하나로 남습니다. 서버로 보내지 않으므로 다른 기기에서는 보이지 않습니다. 브라우저의 방문 기록과 사이트 데이터를 지우면 기록도 함께 사라집니다." },
+  { question: "세후 연봉으로 보면 순위가 바뀌나요?", answer: "순서는 거의 그대로지만 차이는 줄어듭니다. 연봉이 높을수록 세율이 올라가기 때문입니다. 같은 연봉이라도 부양가족 수와 비과세 수당에 따라 실수령액이 달라지니 계산기로 확인해 보세요." },
+];
+
+const related = [
+  { href: "/tools/salary/", label: "연봉 실수령액 계산기" },
+  { href: "/reports/overtime-pay-by-job-2026/", label: "직업별 야근수당 비교" },
+  { href: "/reports/new-employee-salary-2026/", label: "신입 연봉 비교" },
+  { href: "/reports/public-servant-salary-2026/", label: "공무원 봉급표" },
+  { href: "/play/money-personality/", label: "돈 성격 테스트" },
+];
+
+const siteBase = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/, "");
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      name: SQ_META.h1,
+      applicationCategory: "GameApplication",
+      operatingSystem: "All",
+      description: SQ_META.description,
+      url: `${siteBase}/play/${SQ_META.slug}/`,
+      inLanguage: "ko-KR",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" },
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: faq.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })),
+    },
+  ],
+};
+---
+
+<BaseLayout title={SQ_META.title} description={SQ_META.description} ogImage={SQ_META.ogImage} jsonLd={jsonLd}>
+  <SiteHeader />
+  <main class="container page-shell salary-quiz-page">
+    <header class="sq-head">
+      <h1>{SQ_META.h1}</h1>
+      <p>{SQ_META.lead}</p>
+    </header>
+
+    <section class="sq-game" id="sq-game" aria-label="연봉 맞히기" data-ad-layout="no-ad">
+      <div class="sq-start" id="sq-start">
+        <p class="sq-poster" aria-hidden="true"><span>🩺</span><b>VS</b><span>✈️</span></p>
+        <button class="button button--primary sq-go" id="sq-go" type="button">게임 시작</button>
+        <p id="sq-ready-best"></p>
+        <noscript><p>게임을 하려면 자바스크립트를 켜야 합니다. 직업별 연봉은 아래 표에서 볼 수 있습니다.</p></noscript>
+      </div>
+
+      <div id="sq-play" hidden>
+        <div class="sq-step">
+          <progress id="sq-progress" max={ROUNDS} value="0" aria-label="연속 정답"></progress>
+          <span id="sq-count"></span>
+        </div>
+        <h2 id="sq-question" tabindex="-1">누가 더 많이 벌까요?</h2>
+        <div class="sq-answer" id="sq-answer" hidden>
+          <h2 id="sq-verdict" tabindex="-1"></h2>
+          <p id="sq-gap"></p>
+        </div>
+        <div class="sq-ring">
+          {corners.map(({ key, label }) => (
+            <button type="button" class={`sq-corner is-${key}`} data-corner={key}>
+              <span class="sq-label">{label}</span>
+              <span class="sq-icon" aria-hidden="true"></span>
+              <span class="sq-job"></span>
+              <span class="sq-pay"></span>
+              <span class="sq-mine"></span>
+              <span class="sq-stack" aria-hidden="true"></span>
+            </button>
+          ))}
+        </div>
+        <button class="button button--primary sq-go" id="sq-next" type="button" aria-describedby="sq-verdict sq-gap" hidden>다음 문제</button>
+      </div>
+
+      <div class="sq-end" id="sq-end" hidden>
+        <p class="sq-score"><strong id="sq-score"></strong>연속 정답</p>
+        <h3 id="sq-rank"></h3>
+        <p id="sq-line"></p>
+        <p class="sq-small" id="sq-best"></p>
+        <div class="sq-actions">
+          <button class="button button--primary" id="sq-again" type="button">다시 하기</button>
+          <button class="button button--secondary" id="sq-share" type="button">결과 공유</button>
+        </div>
+        <textarea id="sq-share-text" rows="5" readonly aria-label="공유할 결과" hidden></textarea>
+        <p id="sq-said" aria-live="polite"></p>
+        <div id="sq-more">
+          <h3>방금 나온 직업 더 보기</h3>
+          <div class="sq-links" id="sq-links"></div>
+        </div>
+      </div>
+    </section>
+    <p class="sq-small">고용노동부 {SOURCE.year}년 조사, 5인 이상 사업체 상용근로자의 세전 평균입니다.</p>
+
+    <details class="sq-table">
+      <summary><h2>직업 {JOBS.length}개 연봉 순위</h2><span>정답이 들어 있어요</span></summary>
+      <div class="sq-scroll">
+        <table>
+          <thead><tr><th scope="col">순위</th><th scope="col">직업</th><th scope="col">세전 연봉</th></tr></thead>
+          <tbody>
+            {JOBS.map((job, i) => (
+              <tr>
+                <td>{i + 1}</td>
+                <th scope="row">{job.link ? <a href={withBase(job.link.href)}>{job.name}</a> : job.name}<small>{job.official}</small></th>
+                <td>{formatMan(annualOf(job.monthly))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="sq-small">작은 글씨는 조사표의 공식 분류 이름입니다. 출처: <a href={SOURCE.url} rel="noopener" target="_blank">{SOURCE.name}</a></p>
+    </details>
+
+    <SeoContent
+      introTitle="연봉 맞히기는 이렇게 만들었습니다"
+      introSummary="문제를 내는 방법과 금액의 기준, 결과를 볼 때 알아 둘 점을 정리했습니다."
+      intro={intro}
+      criteria={criteria}
+      criteriaTitle="금액 기준"
+      criteriaLinkLabel="금액 기준"
+      faq={faq}
+      related={related}
+    />
+  </main>
+
+  <script id="sqConfig" type="application/json" set:html={JSON.stringify(QUIZ_CONFIG)}></script>
+  <script is:inline type="module" src={withBase("/scripts/salary-quiz.js?v=20261221")}></script>
+</BaseLayout>

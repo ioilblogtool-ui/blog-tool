@@ -1,0 +1,350 @@
+// 연봉 맞히기 (/play/salary-quiz/). 권투 경기의 홍코너와 청코너.
+.salary-quiz-page {
+  --sq-red: #c8322b;
+  --sq-blue: #1f56b3;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  max-width: 760px;
+  word-break: keep-all;
+
+  .sq-head {
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 6vw, 42px);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      margin: 8px 0 0;
+      color: var(--color-text-muted);
+    }
+  }
+
+  .sq-game {
+    padding: 20px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: #fff;
+    scroll-margin-top: 76px;
+
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h2 {
+      font-size: 24px;
+      line-height: 1.35;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+    }
+
+    h3 {
+      font-size: 19px;
+      line-height: 1.4;
+      font-weight: 800;
+    }
+  }
+
+  .sq-go {
+    width: 100%;
+    min-height: 54px;
+    margin-top: 16px;
+    font-size: 18px;
+  }
+
+  // ── 시작 ──
+  .sq-start {
+    text-align: center;
+
+    #sq-ready-best:not(:empty) {
+      margin-top: 12px;
+    }
+  }
+
+  .sq-poster {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    overflow: hidden;
+    border-radius: 14px;
+    background: linear-gradient(100deg, var(--sq-red) 50%, var(--sq-blue) 50.2%);
+
+    span {
+      font-size: clamp(64px, 18vw, 110px);
+      line-height: 1.7;
+    }
+
+    b {
+      color: #fff;
+      font-size: clamp(34px, 9vw, 56px);
+      font-weight: 900;
+    }
+  }
+
+  // ── 문제 ──
+  .sq-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  progress {
+    flex: 1;
+    min-width: 0;
+    height: 10px;
+    border: 0;
+    border-radius: 5px;
+    background: var(--color-surface-footer);
+    overflow: hidden;
+    appearance: none;
+
+    &::-webkit-progress-bar {
+      background: var(--color-surface-footer);
+    }
+
+    &::-webkit-progress-value {
+      background: var(--color-brand-primary);
+    }
+
+    &::-moz-progress-bar {
+      background: var(--color-brand-primary);
+    }
+  }
+
+  .sq-answer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0 10px;
+  }
+
+  .sq-ring {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .sq-corner {
+    --corner: var(--sq-red);
+
+    display: grid;
+    grid-template-rows: auto auto minmax(2.7em, auto) auto 1.5em 120px;
+    justify-items: center;
+    align-items: center;
+    padding: 12px 8px 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 14px;
+    background: var(--corner);
+    color: #fff;
+    font: inherit;
+    font-size: 18px;
+    line-height: 1.35;
+    text-align: center;
+    cursor: pointer;
+
+    &.is-blue {
+      --corner: var(--sq-blue);
+    }
+
+    &:hover:enabled {
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--corner) 35%, #fff);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--color-text);
+      outline-offset: 3px;
+    }
+
+    &:disabled {
+      color: #fff;
+      opacity: 1;
+      cursor: default;
+    }
+
+    // 진 쪽은 색을 빼서 이긴 쪽이 먼저 보이게 한다
+    &.is-loser {
+      background: #5d646d;
+    }
+  }
+
+  .sq-label {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .sq-icon {
+    font-size: 56px;
+    line-height: 1.3;
+  }
+
+  .sq-job {
+    font-weight: 800;
+  }
+
+  .sq-pay {
+    font-size: clamp(18px, 4.6vw, 24px);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sq-mine {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  // 돈다발 한 묶음이 15px. 금액에 맞춰 아래에서 위로 쌓인다.
+  .sq-stack {
+    align-self: end;
+    width: 64%;
+    height: calc(120px * var(--fill, 0));
+    border-radius: 3px 3px 0 0;
+    background:
+      linear-gradient(90deg, transparent 42%, #f6d56b 42% 58%, transparent 58%),
+      repeating-linear-gradient(0deg, #8fd0a5 0 13px, #2f7d4c 13px 15px);
+    transition: height 0.6s ease-out;
+  }
+
+  // ── 결과 ──
+  .sq-end {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-line);
+    text-align: center;
+
+    #sq-rank {
+      font-size: 26px;
+    }
+
+    #sq-more {
+      margin-top: 22px;
+    }
+  }
+
+  .sq-score {
+    font-size: 20px;
+    font-weight: 700;
+
+    strong {
+      margin-right: 6px;
+      font-size: clamp(56px, 15vw, 84px);
+      line-height: 1.1;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+    }
+  }
+
+  .sq-actions,
+  .sq-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 14px 0 8px;
+  }
+
+  textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-btn);
+    font: inherit;
+    font-size: 16px;
+    resize: vertical;
+  }
+
+  .sq-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 14px;
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-btn);
+    color: var(--color-brand-primary);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--color-brand-tint);
+    }
+  }
+
+  .sq-small {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 15px;
+  }
+
+  // ── 전체 순위표 ──
+  .sq-table {
+    summary {
+      padding: 12px 0;
+      cursor: pointer;
+
+      h2 {
+        display: inline;
+        margin: 0 10px 0 4px;
+        font-size: 22px;
+        line-height: 1.35;
+      }
+
+      span {
+        color: var(--color-text-muted);
+        font-size: 15px;
+      }
+    }
+
+    table {
+      width: 100%;
+      min-width: 0;
+      margin-bottom: 12px;
+      border-collapse: collapse;
+      font-size: 16px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th,
+    td {
+      padding: 9px 8px 9px 0;
+      border-bottom: 1px solid var(--color-line);
+      text-align: left;
+      vertical-align: top;
+
+      &:last-child {
+        padding-right: 0;
+        text-align: right;
+        white-space: nowrap;
+      }
+    }
+
+    small {
+      display: block;
+      color: var(--color-text-muted);
+      font-size: 14px;
+      font-weight: 400;
+    }
+  }
+
+  .sq-scroll {
+    overflow-x: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sq-stack {
+      transition: none;
+    }
+  }
+}
