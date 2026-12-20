@@ -1,495 +1,8 @@
-﻿// ── Hero 데이터 카드 ─────────────────────────────────────────────────────────
-// 모바일: 1열 3행 / 태블릿 이상(560px+): 3열 1행
-.hero-stats {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-  margin: 20px 0 24px;
-}
-
-.hero-stat-card {
-  background: var(--color-background-secondary, var(--surface-soft, #f7f9fc));
-  border: 0.5px solid var(--color-border-tertiary, var(--line, rgba(34, 56, 101, 0.10)));
-  border-radius: 10px;
-  padding: 16px;
-  display: grid;
-  gap: 3px;
-}
-
-// 숫자: 24px / weight 500
-.hero-stat-card__number {
-  display: block;
-  font-size: 24px;
-  font-weight: 500;
-  color: var(--text);
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-}
-
-// 레이블: 11px / secondary
-.hero-stat-card__label {
-  margin: 0;
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--muted);
-  line-height: 1.4;
-}
-
-// 출처: 10px / tertiary
-.hero-stat-card__source {
-  display: block;
-  font-size: 10px;
-  color: var(--muted);
-  opacity: 0.72;
-  line-height: 1.4;
-}
-
-@media (min-width: 560px) {
-  .hero-stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-.home-featured {
-  gap: 18px;
-}
-
-.home-featured .section-header {
-  margin-bottom: 0;
-}
-
-.home-featured__panel {
-  position: relative;
-  overflow: hidden;
-  padding: 20px;
-  border-radius: 28px;
-  background: linear-gradient(135deg, rgba(232, 247, 241, 0.94) 0%, rgba(255, 255, 255, 0.96) 48%, rgba(242, 251, 246, 0.94) 100%);
-  border: 1px solid rgba(15, 110, 86, 0.18);
-  box-shadow: 0 20px 48px rgba(15, 110, 86, 0.08);
-}
-
-.home-featured__panel::before {
-  content: "";
-  position: absolute;
-  inset: -30% auto auto -10%;
-  width: 260px;
-  height: 260px;
-  border-radius: 999px;
-  background: radial-gradient(circle, rgba(15, 110, 86, 0.10) 0%, rgba(15, 110, 86, 0) 70%);
-  pointer-events: none;
-}
-
-.home-featured__panel::after {
-  content: "";
-  position: absolute;
-  inset: auto -6% -18% auto;
-  width: 220px;
-  height: 220px;
-  border-radius: 999px;
-  background: radial-gradient(circle, rgba(29, 158, 117, 0.08) 0%, rgba(29, 158, 117, 0) 72%);
-  pointer-events: none;
-}
-
-.home-featured__layout {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  gap: 14px;
-}
-
-.recommended-calculator-list {
-  display: grid;
-  gap: 14px;
-}
-
-.home-trust__grid {
-  display: grid;
-}
-
-.featured-calculator-card,
-.recommended-calculator-card {
-  text-decoration: none;
-}
-
-.featured-calculator-card {
-  position: relative;
-  overflow: hidden;
-  min-height: 100%;
-  padding: 24px;
-  border-radius: 24px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(232,246,240,0.96));
-  border: 1px solid rgba(15, 110, 86, 0.18);
-  box-shadow: 0 14px 32px rgba(15, 110, 86, 0.08);
-}
-
-.featured-calculator-card::before {
-  content: "";
-  position: absolute;
-  inset: auto -16px -16px auto;
-  width: 96px;
-  height: 96px;
-  border-radius: 999px;
-  background: radial-gradient(circle, rgba(15, 110, 86, 0.10) 0%, rgba(15, 110, 86, 0) 72%);
-  pointer-events: none;
-}
-
-.featured-calculator-card__header,
-.recommended-calculator-card__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-
-.featured-calculator-card__body {
-  display: grid;
-  gap: 16px;
-}
-
-.featured-calculator-card__content {
-  display: grid;
-  gap: 10px;
-}
-
-.featured-calculator-card h2 {
-  margin-bottom: 0;
-  font-size: clamp(1.45rem, 2.8vw, 1.92rem);
-  line-height: 1.2;
-}
-
-.featured-calculator-card p {
-  margin: 0;
-  max-width: 28rem;
-  color: var(--muted);
-  font-size: 0.96rem;
-  line-height: 1.72;
-}
-
-.featured-calculator-card__summary {
-  display: grid;
-  gap: 12px;
-  padding: 14px;
-  border-radius: 18px;
-  border: 1px solid rgba(15, 110, 86, 0.12);
-  background: rgba(255,255,255,0.72);
-}
-
-.featured-calculator-card__summary-label {
-  color: var(--accent-strong);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.featured-calculator-card__keywords,
-.recommended-calculator-card__keywords {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.featured-calculator-card__keywords {
-  gap: 8px;
-  margin-top: 0;
-}
-
-.featured-calculator-card__keywords span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 38px;
-  padding: 8px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(15, 110, 86, 0.12);
-  background: rgba(255,255,255,0.92);
-  color: var(--text);
-  font-size: 0.86rem;
-  font-weight: 800;
-  text-align: center;
-}
-
-.featured-calculator-card__cta.button,
-.recommended-calculator-card__cta.button {
-  display: inline-flex;
-  width: fit-content;
-}
-
-.featured-calculator-card__cta.button {
-  position: relative;
-  z-index: 1;
-  margin-top: 18px;
-  min-height: 42px;
-  box-shadow: none;
-}
-
-.recommended-calculator-card {
-  position: relative;
-  overflow: hidden;
-  display: grid;
-  gap: 12px;
-  align-content: start;
-  padding: 20px;
-  border-radius: 24px;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.06);
-}
-
-.recommended-calculator-card::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 5px;
-  height: 100%;
-  border-radius: 0 999px 999px 0;
-  background: rgba(15, 110, 86, 0.28);
-}
-
-.recommended-calculator-card::after {
-  content: "";
-  position: absolute;
-  inset: auto -18px -18px auto;
-  width: 86px;
-  height: 86px;
-  border-radius: 999px;
-  background: rgba(255,255,255,0.42);
-  pointer-events: none;
-}
-
-.recommended-calculator-card__header,
-.recommended-calculator-card__body,
-.recommended-calculator-card__cta {
-  position: relative;
-  z-index: 1;
-}
-
-.recommended-calculator-card .tool-card__eyebrow {
-  color: rgba(15, 23, 42, 0.62);
-}
-
-.recommended-calculator-card__body {
-  display: grid;
-  gap: 10px;
-}
-
-.recommended-calculator-card h2 {
-  margin-bottom: 0;
-  font-size: 1.08rem;
-  line-height: 1.35;
-  letter-spacing: -0.03em;
-}
-
-.recommended-calculator-card__keywords {
-  gap: 0;
-  margin-top: 0;
-}
-
-.recommended-calculator-card__keywords span {
-  display: inline-flex;
-  align-items: center;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--accent-strong);
-  font-size: 0.82rem;
-  font-weight: 800;
-}
-
-.recommended-calculator-card__keywords span + span::before {
-  content: '·';
-  margin: 0 6px 0 2px;
-  color: rgba(30, 41, 59, 0.35);
-}
-
-.recommended-calculator-card p {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  margin: 0;
-  color: rgba(39, 54, 85, 0.86);
-  font-size: 0.9rem;
-  line-height: 1.62;
-}
-
-.recommended-calculator-card__cta.button {
-  min-height: 40px;
-  padding: 0 14px;
-  border-color: rgba(15, 23, 42, 0.08);
-  background: rgba(255,255,255,0.84);
-}
-
-.recommended-calculator-card.is-navy {
-  background: linear-gradient(135deg, rgba(248, 250, 255, 0.98), rgba(239, 245, 255, 0.98));
-}
-
-.recommended-calculator-card.is-navy::before {
-  background: linear-gradient(180deg, rgba(30, 64, 175, 0.78), rgba(59, 130, 246, 0.42));
-}
-
-.recommended-calculator-card.is-peach {
-  background: linear-gradient(135deg, rgba(255, 249, 245, 0.98), rgba(255, 239, 229, 0.98));
-}
-
-.recommended-calculator-card.is-peach::before {
-  background: linear-gradient(180deg, rgba(234, 88, 12, 0.72), rgba(251, 146, 60, 0.36));
-}
-
-.recommended-calculator-card.is-mint {
-  background: linear-gradient(135deg, rgba(245, 255, 250, 0.98), rgba(234, 250, 244, 0.98));
-}
-
-.recommended-calculator-card.is-mint::before {
-  background: linear-gradient(180deg, rgba(5, 150, 105, 0.72), rgba(45, 212, 191, 0.34));
-}
-
-.home-trust--boxed {
-  padding: 22px;
-  gap: 18px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(232,245,240,0.92));
-}
-
-.home-trust__grid {
-  gap: 14px;
-}
-
-.home-trust__card {
-  padding: 18px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--line);
-  background: rgba(255,255,255,0.78);
-}
-
-.home-trust__card strong {
-  display: block;
-  font-size: 1rem;
-  letter-spacing: -0.02em;
-}
-
-.home-trust__card p {
-  margin: 10px 0 0;
-  color: var(--muted);
-  line-height: 1.7;
-}
-
-@media (max-width: 767px) {
-  .featured-calculator-card,
-  .recommended-calculator-card {
-    padding: 20px;
-  }
-}
-
-@media (min-width: 768px) {
-  .home-featured__layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .recommended-calculator-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .home-trust__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1180px) {
-  .home-featured__layout {
-    grid-template-columns: minmax(280px, 1.15fr) minmax(0, 0.95fr) minmax(0, 0.95fr) minmax(0, 0.95fr);
-    align-items: stretch;
-  }
-
-  .recommended-calculator-list {
-    display: contents;
-  }
-}
-
-@media (min-width: 1024px) {
-  .home-trust__grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.home-page .section-header p {
-  font-size: 0.95rem;
-  line-height: 1.65;
-  max-width: 56ch;
-}
-
-.home-page .library-toolbar .section-header h2 {
-  font-size: clamp(1.2rem, 2.2vw, 1.5rem);
-}
-
-.home-page .tool-showcase .tool-card h2 {
-  font-size: 1.02rem;
-}
-
-.home-page .tool-showcase .tool-card p {
-  font-size: 0.93rem;
-  line-height: 1.6;
-}
-
-.home-page .tool-showcase .tool-card__meta {
-  font-size: 0.86rem;
-  line-height: 1.55;
-}
-
-.featured-calculator-card h2 {
-  font-size: clamp(1.34rem, 2.4vw, 1.72rem);
-}
-
-.featured-calculator-card p {
-  font-size: 0.92rem;
-  line-height: 1.64;
-}
-
-.featured-calculator-card__summary-label {
-  font-size: 0.68rem;
-}
-
-.featured-calculator-card__keywords span {
-  min-height: 34px;
-  padding: 7px 11px;
-  font-size: 0.8rem;
-}
-
-.featured-calculator-card__cta.button {
-  min-height: 40px;
-  padding-inline: 14px;
-}
-
-.recommended-calculator-card h2 {
-  font-size: 1rem;
-}
-
-.recommended-calculator-card p {
-  font-size: 0.86rem;
-  line-height: 1.55;
-}
-
-.recommended-calculator-card__keywords span {
-  font-size: 0.78rem;
-}
-
-.recommended-calculator-card__cta.button {
-  min-height: 38px;
-  font-size: 0.9rem;
-}
-
-.home-trust__card strong {
-  font-size: 0.94rem;
-}
-
-.home-trust__card p {
-  font-size: 0.88rem;
-  line-height: 1.58;
-}
-
-// ── hero (고정 색상) ──────────────────────────────────────────────────────────
+// ── 첫 화면 (404 페이지도 .hero--home, .home-actions를 쓴다) ─────────────────
 .hero--home {
-  padding: 52px 0 48px;
-  border-bottom: 1px solid #E8E7E4;
-  margin-bottom: 44px;
+  padding: 32px 0;
+  margin-bottom: 40px;
+  border-bottom: 1px solid var(--color-line);
 }
 
 .hero--home .hero__title {
@@ -497,179 +10,230 @@
   line-height: 1.25;
 }
 
-// ── hero stat counters ─────────────────────────────────────────────────────────
-.hero-counters {
+.home-hero {
   display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-content: start;
-  gap: 0;
-  margin: 28px 0 26px;
-  border: 1px solid #E8E7E4;
-  border-radius: 10px;
-  overflow: hidden;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 24px 64px;
+  align-items: center;
 }
 
-.hero-counter {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 16px 22px;
-
-  & + & {
-    border-left: 1px solid #E8E7E4;
-  }
+.home-hero > * {
+  min-width: 0;
 }
 
-.hero-counter__num {
-  font-size: 26px;
-  font-weight: 500;
-  color: #1A1A18;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-
-.hero-counter__unit {
-  font-size: 15px;
-  font-weight: 400;
-  color: var(--color-text-muted);
-  letter-spacing: 0;
-}
-
-.hero-counter__label {
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--color-text-muted);
-  line-height: 1.4;
-}
-
-// ── hero search ───────────────────────────────────────────────────────────────
 .hero-search {
-  margin: 22px 0 0;
+  margin-top: 24px;
 }
 
 .hero-search__input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   width: 100%;
-  padding: 13px 18px;
-  border: 1px solid #E8E7E4;
-  border-radius: 10px;
-  font-size: 15px;
-  font-family: inherit;
+  min-height: 60px;
+  padding: 4px 4px 4px 16px;
+  border: 2px solid var(--color-brand-primary);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 17px;
   text-align: left;
   cursor: pointer;
-  color: #6B6A65;
-  background: #FFFFFF;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
-  outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
-  box-sizing: border-box;
-  appearance: none;
-  -webkit-appearance: none;
 
   &:focus-visible {
-    border-color: #1D9E75;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07), 0 0 0 3px rgba(29, 158, 117, 0.12);
+    outline: 3px solid var(--color-brand-mid);
+    outline-offset: 2px;
   }
+}
+
+.hero-search__go {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: var(--radius-btn);
+  background: var(--color-brand-primary);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.hero-search__input:hover .hero-search__go {
+  background: var(--color-brand-dark);
+}
+
+.hero-search__chips,
+.home-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .hero-search__chips {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
-.hero-search__chip {
-  font-size: 12px;
-  padding: 5px 13px;
-  border-radius: 20px;
-  border: 1px solid #E8E7E4;
-  color: #5F5E5A;
+.hero-search__chip,
+.home-topics button,
+.home-filter__chip {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-btn);
+  background: #ffffff;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
   cursor: pointer;
-  background: #FFFFFF;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
-  line-height: 1.5;
 
   &:hover {
-    border-color: #1D9E75;
-    color: #0F6E56;
-    background: #F0FAF6;
+    border-color: var(--color-brand-primary);
+    color: var(--color-brand-primary);
   }
 
-  &.is-active {
-    border-color: #0F6E56;
-    color: #0F6E56;
-    background: #E1F5EE;
+  &:focus-visible {
+    outline: 3px solid var(--color-brand-mid);
+    outline-offset: 2px;
   }
 }
 
-// ── hero CTAs ──────────────────────────────────────────────────────────────────
+.home-topics button {
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 15px;
+}
+
+// ── 많이 찾는 계산기 ─────────────────────────────────────────────────────────
+.home-popular {
+  h2 {
+    margin: 0;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--color-text);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li a {
+    display: grid;
+    padding: 10px 24px 10px 0;
+    border-bottom: 1px solid var(--color-line);
+    position: relative;
+    line-height: 1.5;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 6px;
+      width: 7px;
+      height: 7px;
+      border: solid var(--color-text-muted);
+      border-width: 1.5px 1.5px 0 0;
+      transform: translateY(-50%) rotate(45deg);
+    }
+  }
+
+  strong {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  li a:hover strong {
+    color: var(--color-brand-primary);
+  }
+
+  li span {
+    font-size: 14px;
+    color: var(--color-text-muted);
+  }
+
+  .home-actions {
+    margin-top: 8px;
+  }
+}
+
 .home-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 20px;
+  gap: 8px 20px;
 }
 
 .home-actions__link {
-  font-size: 14px;
-  color: #5F5E5A;
-  text-decoration: none;
-  border-bottom: 1px solid #CECDCA;
-  padding-bottom: 1px;
-  transition: color 0.15s, border-color 0.15s;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-brand-primary);
 
   &:hover {
-    color: #0F6E56;
-    border-color: #0F6E56;
+    text-decoration: underline;
   }
 }
 
-// ── 섹션 공통 ─────────────────────────────────────────────────────────────────
+// ── 섹션 공통 ────────────────────────────────────────────────────────────────
 .home-section {
-  margin-bottom: 48px;
+  margin-bottom: 56px;
 }
 
 .home-section__head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: 12px;
   margin-bottom: 16px;
 
   h2 {
-    font-size: 18px;
-    font-weight: 500;
-    color: #1A1A18;
     margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--color-text);
+    word-break: keep-all;
   }
 
   a {
-    font-size: 12px;
-    color: #0F6E56;
-    text-decoration: none;
+    flex: none;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-brand-primary);
   }
 }
 
 .home-section__head--stack {
   display: grid;
   gap: 8px;
-  align-items: start;
+  justify-content: stretch;
 }
 
 .home-section__eyebrow {
-  margin: 0 0 6px;
-  font-size: 10px;
+  margin: 0 0 4px;
+  font-size: 13px;
   font-weight: 600;
-  color: #0F6E56;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: var(--color-brand-primary);
 }
 
 .home-section__summary,
 .home-section__copy p {
   margin: 0;
-  max-width: 68ch;
-  font-size: 13px;
-  color: #5F5E5A;
-  line-height: 1.75;
+  max-width: 44em;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+  word-break: keep-all;
 }
 
 .home-section__copy {
@@ -678,518 +242,294 @@
 }
 
 .home-section__count {
-  font-size: 13px;
-  color: var(--color-text-muted);
-  font-weight: 400;
   margin-left: 4px;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--color-text-muted);
 }
 
-.home-intro {
-  padding: 24px;
-  border: 1px solid #D8D8D2;
-  border-radius: 12px;
+// ── 차이로 보는 숫자 ─────────────────────────────────────────────────────────
+.home-gaps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    padding-top: 14px;
+    border-top: 2px solid var(--color-text);
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--color-text);
+    word-break: keep-all;
+
+    a:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.home-gaps__amount {
+  margin: 4px 0 12px;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  color: var(--color-brand-primary);
+}
+
+.home-gaps__note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.home-gaps__tag {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 6px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-tag);
   background: #ffffff;
+}
+
+// ── 글 카드: 안내, 기준, 예시, 비교표, 이어 보기 ─────────────────────────────
+.home-intro-grid,
+.home-basis-grid,
+.home-example-grid,
+.home-compare-grid,
+.home-journey-grid,
+.home-feat-grid,
+.home-reports {
+  display: grid;
+  gap: 12px;
 }
 
 .home-intro-grid,
 .home-basis-grid,
-.home-example-grid {
-  display: grid;
-  gap: 10px;
-}
-
-.home-intro-grid,
-.home-basis-grid {
+.home-journey-grid,
+.home-reports {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.home-example-grid {
+.home-example-grid,
+.home-feat-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.home-info-card,
-.home-example-card {
-  border: 1px solid #E0DFDB;
-  border-radius: 10px;
-  background: #FFFFFF;
-  padding: 16px;
+.home-compare-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.home-info-card strong {
+.home-info-card,
+.home-example-card,
+.home-compare-card,
+.home-journey-card,
+.home-feat-card,
+.home-report-card,
+.home-trust-card {
+  padding: 18px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: #ffffff;
+  color: var(--color-text);
+  word-break: keep-all;
+}
+
+.home-info-card strong,
+.home-compare-card strong,
+.home-journey-card__head strong,
+.home-example-card h3,
+.home-feat-card__title,
+.home-report-card__title,
+.home-trust-card__title {
   display: block;
-  margin-bottom: 8px;
-  font-size: 14px;
+  margin: 0 0 6px;
+  font-size: 16px;
   font-weight: 600;
-  color: #1A1A18;
   line-height: 1.45;
+  color: var(--color-text);
 }
 
 .home-info-card p,
 .home-example-card p,
-.home-faq-item p {
+.home-faq-item p,
+.home-compare-card p,
+.home-feat-card__sub,
+.home-trust-card__desc {
   margin: 0;
-  font-size: 12px;
-  color: #6F6D67;
+  font-size: 14px;
   line-height: 1.7;
+  color: var(--color-text-muted);
 }
 
-.home-compare {
-  padding: 24px;
-  border: 1px solid #D8D8D2;
-  border-radius: 12px;
-  background: #F7FBF9;
+a.home-compare-card,
+a.home-feat-card,
+a.home-report-card,
+a.home-trust-card,
+a.home-tool-row {
+  &:hover {
+    border-color: var(--color-brand-primary);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-brand-mid);
+    outline-offset: 2px;
+  }
 }
 
-.home-compare-grid {
-  display: grid;
-  grid-template-columns: 1.2fr repeat(3, minmax(0, 1fr));
-  gap: 10px;
+.home-compare-card__label,
+.home-journey-card__head span,
+.home-feat-card__cat,
+.home-report-card__cat-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-brand-primary);
 }
 
 .home-compare-card {
-  display: grid;
-  gap: 10px;
-  min-height: 210px;
-  padding: 18px;
-  border: 1px solid #DCE9E3;
-  border-radius: 10px;
-  background: #FFFFFF;
-  color: #1A1A18;
-  text-decoration: none;
-  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
-}
+  display: flex;
+  flex-direction: column;
 
-.home-compare-card:hover {
-  border-color: #98C9B8;
-  box-shadow: 0 12px 28px rgba(15, 110, 86, 0.08);
-  transform: translateY(-2px);
-}
-
-.home-compare-card--featured {
-  background: linear-gradient(135deg, #0F6E56 0%, #17324D 100%);
-  border-color: transparent;
-  color: #FFFFFF;
-}
-
-.home-compare-card__label {
-  width: fit-content;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: rgba(15, 110, 86, 0.08);
-  color: #0F6E56;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.home-compare-card--featured .home-compare-card__label {
-  background: rgba(255, 255, 255, 0.14);
-  color: #FFFFFF;
-}
-
-.home-compare-card strong {
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.45;
-}
-
-.home-compare-card p {
-  margin: 0;
-  color: #5F5E5A;
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-.home-compare-card--featured p {
-  color: rgba(255, 255, 255, 0.78);
+  em {
+    margin-top: 10px;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 600;
+    color: var(--color-brand-primary);
+  }
 }
 
 .home-compare-card__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 2px 10px;
   margin-top: auto;
-}
-
-.home-compare-card__meta span {
-  padding: 5px 8px;
-  border-radius: 999px;
-  background: #F0F7F4;
-  color: #0F6E56;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.home-compare-card--featured .home-compare-card__meta span {
-  background: rgba(255, 255, 255, 0.13);
-  color: #FFFFFF;
-}
-
-.home-compare-card em {
-  color: #0F6E56;
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 700;
-}
-
-.home-compare-card--featured em {
-  color: #FFFFFF;
-}
-
-.home-journey {
-  padding: 24px;
-  border: 1px solid #D8D8D2;
-  border-radius: 12px;
-  background: #ffffff;
-}
-
-.home-journey-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.home-journey-card {
-  display: grid;
-  gap: 16px;
-  padding: 18px;
-  border: 1px solid #E0DFDB;
-  border-radius: 10px;
-  background: #FFFFFF;
-}
-
-.home-journey-card__head {
-  display: grid;
-  gap: 8px;
-}
-
-.home-journey-card__head span {
-  width: fit-content;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: #F2F1EF;
-  color: #5F5E5A;
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.home-journey-card__head strong {
-  font-size: 15px;
-  font-weight: 600;
-  color: #1A1A18;
-  line-height: 1.45;
+  padding-top: 12px;
+  font-size: 13px;
+  color: var(--color-text-muted);
 }
 
 .home-journey-card__steps {
-  display: grid;
-  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
-}
 
-.home-journey-card__steps a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 42px;
-  padding: 9px 11px;
-  border: 1px solid #ECEBE8;
-  border-radius: 8px;
-  color: #1A1A18;
-  background: #FBFAF7;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.45;
-  text-decoration: none;
-  transition: border-color 0.15s, background 0.15s;
-}
+  a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 0;
+    border-top: 1px solid var(--color-line);
+    font-size: 15px;
+    line-height: 1.45;
 
-.home-journey-card__steps a:hover {
-  border-color: #B4B2A9;
-  background: #FFFFFF;
-}
+    &:hover {
+      color: var(--color-brand-primary);
+    }
+  }
 
-.home-journey-card__steps span {
-  flex: 0 0 auto;
-  color: #0F6E56;
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.home-journey-card--bonus .home-journey-card__head span,
-.home-journey-card--bonus .home-journey-card__steps span {
-  color: #854F0B;
-}
-
-.home-journey-card--salary .home-journey-card__head span,
-.home-journey-card--salary .home-journey-card__steps span {
-  color: #1E3A8A;
-}
-
-.home-example-card {
-  background: #FBFAF7;
-}
-
-.home-example-card h3 {
-  margin: 0 0 8px;
-  font-size: 15px;
-  font-weight: 600;
-  color: #1A1A18;
-  line-height: 1.45;
+  span {
+    flex: none;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-brand-primary);
+  }
 }
 
 .home-example-card__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 14px;
-}
+  gap: 0 16px;
+  margin-top: 8px;
 
-.home-example-card__links a {
-  display: inline-flex;
-  align-items: center;
-  padding: 7px 11px;
-  border: 1px solid rgba(15, 110, 86, 0.14);
-  border-radius: 999px;
-  background: #FFFFFF;
-  color: #0F6E56;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.45;
-  text-decoration: none;
-}
-
-.home-faq-list {
-  display: grid;
-  gap: 10px;
-}
-
-.home-faq-item {
-  border: 1px solid #E0DFDB;
-  border-radius: 10px;
-  background: #FFFFFF;
-  padding: 0 16px;
-}
-
-.home-faq-item summary {
-  cursor: pointer;
-  padding: 14px 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: #1A1A18;
-  line-height: 1.5;
-}
-
-.home-faq-item p {
-  padding-bottom: 14px;
-}
-
-// ── 추천 계산기 피처 카드 2×2 ─────────────────────────────────────────────────
-.home-feat-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-brand-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .home-feat-card {
-  display: flex;
-  flex-direction: column;
-  padding: 24px;
-  background: #FFFFFF;
-  border: 1.5px solid #E4E3E0;
-  border-radius: 12px;
-  text-decoration: none;
-  transition: border-color 0.15s;
-
-  &:hover {
-    border-color: #1D9E75;
-
-    .home-feat-card__link {
-      color: #0a5542;
-    }
-  }
-}
-
-.home-feat-card__header {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
-}
+  column-gap: 12px;
 
-.home-feat-card__icon {
-  font-size: 24px;
-  line-height: 1;
-  display: block;
-}
-
-.home-feat-card__cat {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-
-  &--salary { color: #0F6E56; }
-  &--bonus  { color: #854F0B; }
-  &--invest { color: #2563EB; }
-}
-
-.home-feat-card__body-wrap {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.home-feat-card__title {
-  font-size: 17px;
-  font-weight: 600;
-  color: #1A1A18;
-  margin: 0 0 8px;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-}
-
-.home-feat-card__sub {
-  font-size: 13px;
-  color: var(--color-text-muted);
-  line-height: 1.55;
-  margin: 0;
-  flex: 1;
+  > :not(.home-feat-card__link) {
+    grid-column: 1;
+  }
 }
 
 .home-feat-card__link {
-  display: block;
-  font-size: 13px;
-  font-weight: 500;
-  color: #0F6E56;
-  margin-top: 20px;
-  transition: color 0.15s;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--color-brand-primary);
 }
 
-// ── 추천 계산기 카드 (legacy — 하위 호환) ──────────────────────────────────────
-.home-showcase {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+.home-faq-list {
+  border-top: 2px solid var(--color-text);
 }
 
-.home-tool-card {
-  border: 1px solid #CECDCA;
-  border-radius: 10px;
-  padding: 16px;
-  text-decoration: none;
-  display: block;
-  transition: border-color 0.15s;
-  background: #FFFFFF;
+.home-faq-item {
+  border-bottom: 1px solid var(--color-line);
 
-  &:hover {
-    border-color: #1D9E75;
+  summary {
+    padding: 14px 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--color-text);
+    cursor: pointer;
   }
 
-  &--feat {
-    border-color: #1D9E75;
-    border-width: 1.5px;
+  p {
+    max-width: 44em;
+    padding-bottom: 16px;
+    font-size: 15px;
   }
 }
 
-.home-tool-card__cat {
-  font-size: 10px;
-  font-weight: 500;
-  color: #0F6E56;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin: 0 0 6px;
-}
-
-// ── 성과급 비교 — Amber 카테고리 ─────────────────────────────────────────────
-[data-category="성과급 비교"] .home-tool-card__cat {
-  color: #854F0B;
-}
-
-[data-category="성과급 비교"].home-tool-card:hover {
-  border-color: #BA7517;
-}
-
-.home-filter__chip[data-filter="성과급 비교"].is-active {
-  background: #BA7517;
-  border-color: #BA7517;
-}
-
-.home-tool-card__title {
-  font-size: 14px;
-  font-weight: 500;
-  color: #1A1A18;
-  margin: 0 0 6px;
-  line-height: 1.35;
-}
-
-.home-tool-card__chips {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
-}
-
-.home-tool-card__chip {
-  font-size: 9px;
-  color: var(--color-text-muted);
-  background: #F0EFED;
-  padding: 2px 7px;
-  border-radius: 10px;
-}
-
-.home-tool-card__desc {
-  font-size: 11px;
-  color: var(--color-text-muted);
-  line-height: 1.5;
-  margin: 0;
-}
-
-// ── 필터 ──────────────────────────────────────────────────────────────────────
+// ── 전체 목록 ────────────────────────────────────────────────────────────────
 .home-filter {
   display: flex;
-  gap: 6px;
   flex-wrap: wrap;
-  align-items: center;
+  gap: 8px;
   margin-bottom: 12px;
   padding: 8px 0;
   position: sticky;
   top: 56px;
   z-index: 40;
-  background: #fff;
+  background: var(--color-surface-soft);
 }
 
-.home-filter__chip {
-  font-size: 12px;
-  padding: 5px 13px;
-  border-radius: 20px;
-  border: 1px solid #E0DFDB;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  background: #FFFFFF;
-  transition: all 0.15s;
-
-  &.is-active {
-    background: #0F6E56;
-    border-color: #0F6E56;
-    color: #FFFFFF;
-  }
-
-  &:hover:not(.is-active) {
-    border-color: #B4B2A9;
-    color: #1A1A18;
-  }
+.home-filter__chip.is-active {
+  border-color: var(--color-brand-primary);
+  background: var(--color-brand-primary);
+  color: #ffffff;
 }
 
-// ── 전체 계산기 리스트 ─────────────────────────────────────────────────────────
 .home-tools-list {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
   scroll-margin-top: 110px;
 }
 
@@ -1197,440 +537,156 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border: 1px solid #CECDCA;
-  border-radius: 8px;
-  padding: 12px 14px;
-  text-decoration: none;
-  background: #FFFFFF;
-  transition: border-color 0.15s;
-
-  &:hover {
-    border-color: #B4B2A9;
-  }
-}
-
-.home-tool-row__info {
-  display: flex;
-  flex-direction: column;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-btn);
+  background: #ffffff;
 }
 
 .home-tool-row__title {
   display: block;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
-  color: #1A1A18;
+  color: var(--color-text);
+  word-break: keep-all;
 }
 
 .home-tool-row__cat {
   display: block;
-  font-size: 10px;
+  font-size: 13px;
   color: var(--color-text-muted);
-  margin-top: 2px;
 }
 
 .home-tool-row__arrow {
-  font-size: 13px;
+  flex: none;
   color: var(--color-text-muted);
-  flex-shrink: 0;
 }
 
-// ── 리포트 카드 ───────────────────────────────────────────────────────────────
 .home-reports {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
   scroll-margin-top: 110px;
 }
 
 .home-report-card {
-  display: flex;
-  flex-direction: column;
-  border: 0.5px solid #CECDCA;
-  border-radius: 12px;
-  overflow: hidden;
-  text-decoration: none;
-  background: #FFFFFF;
-  transition: border-color 0.15s;
-
-  &:hover {
-    border-color: #B4B2A9;
-
-    .home-report-card__link {
-      color: #1A1A18;
-    }
-  }
-}
-
-// ── 헤더 (컬러 바) ─────────────────────────────────────────────────────────────
-.home-report-card__head {
-  height: 120px;
-  padding: 14px 16px 12px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
-  background: #6B6A64; // fallback
-
-  .home-report-card[data-report-category="salary"]  & { background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%); }
-  .home-report-card[data-report-category="estate"]  & { background: linear-gradient(135deg, #0F4E3A 0%, #0F6E56 100%); }
-  .home-report-card[data-report-category="life"]    & { background: linear-gradient(135deg, #92400E 0%, #D97706 100%); }
-  .home-report-card[data-report-category="asset"]   & { background: linear-gradient(135deg, #4C1D95 0%, #7C3AED 100%); }
-  .home-report-card[data-report-category="culture"] & { background: linear-gradient(135deg, #9F1239 0%, #E11D48 100%); }
-}
-
-.home-report-card__cat-label {
-  font-size: 9px;
-  font-weight: 600;
-  color: #ffffff;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.home-report-card__chart {
-  align-self: flex-end;
-}
-
-// ── 바디 ──────────────────────────────────────────────────────────────────────
-.home-report-card__body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: 14px 16px 16px;
+  padding: 14px 16px;
 }
 
 .home-report-card__title {
-  font-size: 16px;
-  font-weight: 500;
-  color: #1A1A18;
-  line-height: 1.4;
-  margin: 0 0 7px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  letter-spacing: -0.01em;
+  margin-bottom: 4px;
 }
 
 .home-report-card__desc {
-  font-size: 12px;
-  color: var(--color-text-muted);
-  line-height: 1.55;
-  margin: 0;
-  flex: 1;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-.home-report-card__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 14px;
-}
-
-.home-report-card__badge {
-  font-size: 9px;
-  font-weight: 500;
-  color: #534AB7;
-  background: #EEEDFE;
-  padding: 2px 7px;
-  border-radius: 10px;
-  white-space: nowrap;
-}
-
-.home-report-card__link {
-  font-size: 12px;
-  font-weight: 500;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
   color: var(--color-text-muted);
-  transition: color 0.15s;
-  white-space: nowrap;
 }
 
-// ── 이용안내 ──────────────────────────────────────────────────────────────────
+// ── 이용 안내 ────────────────────────────────────────────────────────────────
 .home-trust {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
   margin-bottom: 14px;
 }
 
-.home-trust-card {
-  border: 1px solid #CECDCA;
-  border-radius: 8px;
-  padding: 14px;
-  text-decoration: none;
-  background: #FFFFFF;
-  display: block;
-  transition: border-color 0.15s;
-
-  &:hover {
-    border-color: #B4B2A9;
-  }
-}
-
-.home-trust-card__title {
-  font-size: 13px;
-  font-weight: 500;
-  color: #1A1A18;
-  margin: 0 0 4px;
-}
-
-.home-trust-card__desc {
-  font-size: 11px;
-  color: var(--color-text-muted);
-  line-height: 1.5;
-  margin: 0;
-}
-
 .home-trust__notice {
-  font-size: 11px;
-  color: var(--color-text-muted);
-  line-height: 1.8;
-  padding: 12px 14px;
-  background: #ffffff;
-  border: 1px solid var(--color-line);
-  border-radius: 8px;
   margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--color-text-muted);
 }
 
-// ── 태블릿 ───────────────────────────────────────────────────────────────────
-@media (min-width: 560px) and (max-width: 899px) {
-  .home-reports {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-// ── 모바일 (768px 이하) ────────────────────────────────────────────────────────
-@media (max-width: 768px) {
-  .hero-counter {
-    padding: 14px 16px;
+// ── 좁은 화면 ────────────────────────────────────────────────────────────────
+@media (max-width: 1023px) {
+  .home-hero {
+    gap: 24px 32px;
   }
 
-  .hero-counter__num {
-    font-size: 22px;
+  .home-gaps {
+    gap: 24px;
   }
 
-  .home-feat-grid {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  .home-feat-card {
-    padding: 20px;
-  }
-
-  .home-showcase {
-    grid-template-columns: 1fr;
-  }
-
-  .home-tools-list {
-    grid-template-columns: 1fr;
-  }
-
-  .home-intro-grid,
-  .home-basis-grid,
-  .home-example-grid,
   .home-compare-grid,
-  .home-journey-grid {
-    grid-template-columns: 1fr;
-  }
-
   .home-reports {
-    grid-template-columns: 1fr;
-  }
-
-  .home-report-card__head {
-    height: 100px;
-  }
-
-  .home-report-card__title {
-    font-size: 15px;
-  }
-
-  .home-trust {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-// ── 모바일 375px — 최적화 레이아웃 ───────────────────────────────────────────
-@media (max-width: 480px) {
-  // Hero: 검색창·카운터 숨김, 컴팩트하게
+@media (max-width: 768px) {
   .hero--home {
-    padding: 28px 0 24px;
-    margin-bottom: 28px;
+    padding: 20px 0;
+    margin-bottom: 32px;
   }
 
   .hero--home .hero__title {
     font-size: 30px;
   }
 
-  .hero-counters {
-    display: none;
+  .home-hero,
+  .home-gaps,
+  .home-intro-grid,
+  .home-basis-grid,
+  .home-example-grid,
+  .home-compare-grid,
+  .home-journey-grid,
+  .home-feat-grid,
+  .home-tools-list,
+  .home-reports,
+  .home-trust {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  // CTA: 두 버튼 나란히, 44px 탭 영역
-  .home-actions {
-    flex-direction: row;
-    gap: 10px;
-    margin-top: 24px;
+  .hero-search {
+    margin-top: 16px;
   }
 
-  .home-actions .button--primary {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .hero-search__input {
+    min-height: 56px;
+    font-size: 16px;
+  }
+
+  .hero-search__go {
     min-height: 44px;
-    font-size: 15px;
-    border-radius: 10px;
-    text-align: center;
   }
 
-  .home-actions__link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 0 18px;
-    border: 1px solid #CECDCA;
-    border-radius: 10px;
-    font-size: 14px;
-    white-space: nowrap;
-    border-bottom: 1px solid #CECDCA;
-    padding-bottom: 0;
+  .home-popular li a {
+    padding-block: 8px;
   }
 
-  // 카테고리 칩: 가로 스크롤
+  .home-section {
+    margin-bottom: 44px;
+  }
+
+  .home-section__head h2 {
+    font-size: 20px;
+  }
+
+  // 검색 추천어와 분류는 한 줄로 두고 옆으로 넘긴다.
+  .hero-search__chips,
   .home-filter {
     flex-wrap: nowrap;
     overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    padding-bottom: 4px;
-    margin-left: -16px;
-    margin-right: -16px;
-    padding-left: 16px;
-    padding-right: 16px;
 
     &::-webkit-scrollbar {
       display: none;
     }
   }
 
+  .hero-search__chips {
+    padding: 4px;
+    margin: 8px -4px 0;
+  }
+
+  .hero-search__chip,
   .home-filter__chip {
-    flex-shrink: 0;
-    min-height: 36px;
+    flex: none;
+    min-height: 40px;
     white-space: nowrap;
-    padding: 6px 16px;
-    font-size: 13px;
-  }
-
-  // 섹션 헤드
-  .home-section {
-    margin-bottom: 36px;
-  }
-
-  .home-section__head {
-    margin-bottom: 14px;
-  }
-
-  // 추천 계산기 카드: 리스트 스타일
-  .home-feat-grid {
-    gap: 10px;
-  }
-
-  .home-feat-card {
-    flex-direction: row;
-    align-items: center;
-    padding: 16px 18px;
-    min-height: 72px;
-    gap: 14px;
-    border-radius: 10px;
-  }
-
-  .home-feat-card__header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-    margin-bottom: 0;
-    flex-shrink: 0;
-    width: 56px;
-  }
-
-  .home-feat-card__icon {
-    font-size: 22px;
-  }
-
-  .home-feat-card__cat {
-    font-size: 9px;
-    white-space: nowrap;
-  }
-
-  .home-feat-card__body-wrap {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  .home-feat-card__title {
-    font-size: 15px;
-    margin: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .home-feat-card__sub {
-    font-size: 12px;
-    color: var(--color-text-muted);
-    flex: unset;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .home-feat-card__link {
-    display: flex;
-    align-items: center;
-    margin-top: 0;
-    font-size: 16px;
-    color: var(--color-text-muted);
-    flex-shrink: 0;
-  }
-
-  .home-compare {
-    padding: 18px;
-  }
-
-  .home-compare-card {
-    min-height: auto;
-    padding: 16px;
-  }
-
-  // 전체 계산기 리스트 행: 44px 탭 영역
-  .home-tool-row {
-    min-height: 56px;
-    padding: 14px 16px;
-    border-radius: 10px;
-  }
-
-  .home-tool-row__title {
-    font-size: 14px;
-  }
-
-  // 리포트 카드: 풀 width
-  .home-reports {
-    gap: 10px;
-  }
-
-  // 이용안내 카드
-  .home-trust-card {
-    padding: 16px;
-    min-height: 60px;
   }
 }
-
