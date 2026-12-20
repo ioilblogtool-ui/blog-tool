@@ -20,3 +20,120 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+// ── 핵심 결과 ────────────────────────────────────────────────────────────────
+// 브랜드 색은 늘어난 금액에만 쓴다. 줄어든 금액은 제목 문구와 점선 막대로 알린다.
+.negotiation-page {
+  .tool-result__amount:not(.is-gain) {
+    color: var(--color-text);
+  }
+
+  .tool-result__notice:empty {
+    margin: 0;
+  }
+
+  .tool-result,
+  .metrics--three {
+    overflow-wrap: anywhere;
+  }
+}
+
+// ── 상세 비교 표 ─────────────────────────────────────────────────────────────
+.negotiation-page .neg-compare {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+
+  tbody th,
+  td {
+    padding: 12px;
+    border-bottom: 1px solid var(--color-line);
+    line-height: 1.5;
+    vertical-align: top;
+    white-space: nowrap;
+  }
+
+  tbody th {
+    font-weight: 600;
+  }
+
+  tbody tr:last-child th {
+    border-bottom: 0;
+  }
+
+  td {
+    text-align: right;
+    color: var(--color-text);
+
+    &:last-child {
+      font-weight: 700;
+    }
+  }
+
+  small {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+}
+
+// 좁은 화면에서는 항목 이름을 윗줄로 올려 금액 세 개가 가로 스크롤 없이 들어가게 한다.
+@media (max-width: 640px) {
+  .negotiation-page .table-wrap {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .negotiation-page .neg-compare {
+    display: block;
+    min-width: 0;
+    font-size: 13px;
+
+    thead,
+    tbody {
+      display: block;
+    }
+
+    tr {
+      display: grid;
+      // 차이 칸은 부호와 굵은 글씨만큼 넓게 잡는다.
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.14fr);
+      gap: 4px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    thead tr {
+      position: relative;
+      padding: 8px 0;
+      border-bottom: 2px solid var(--color-text);
+    }
+
+    thead th,
+    tbody th,
+    td {
+      padding: 0;
+      border: 0;
+    }
+
+    thead th:first-child {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    tbody th {
+      grid-column: 1 / -1;
+    }
+
+    td {
+      text-align: right;
+      white-space: normal;
+      letter-spacing: -0.04em;
+      overflow-wrap: anywhere;
+    }
+  }
+}
