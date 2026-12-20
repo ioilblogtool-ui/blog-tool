@@ -188,6 +188,7 @@ function renderEnd(r) {
   renderBank(r);
   $("tiles").textContent = state.picks.map((k) => ["🟩", "🟨", "🟥", "⬜"][k]).join("");
   $("said").textContent = "";
+  $("share-text").hidden = true;
 }
 
 // ── 진행 ───────────────────────────────────────────
@@ -246,6 +247,23 @@ $("undo").onclick = undo;
 $("undo-last").onclick = undo;
 $("again").onclick = () => act(() => Object.assign(state, { started: false, picks: [], seen: 0, gameId: newGameId() }));
 
+/** 클립보드 권한이 막힌 앱 안 브라우저를 위해 예비 방식까지 시도한다. 안 되면 글상자를 남겨 직접 복사하게 한다. */
+async function copyText(text) {
+  const box = $("share-text");
+  box.value = text;
+  box.hidden = true;
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    box.hidden = false;
+    box.select();
+    const copied = document.execCommand("copy");
+    box.hidden = copied;
+    return copied;
+  }
+}
+
 $("share").onclick = async () => {
   track("raise_child_share");
   const url = `${location.origin}${location.pathname}`;
@@ -259,12 +277,9 @@ $("share").onclick = async () => {
       if (error.name === "AbortError") return;
     }
   }
-  try {
-    await navigator.clipboard.writeText(`${text}\n${url}`);
-    $("said").textContent = "결과를 복사했습니다. 붙여넣어 공유해 보세요.";
-  } catch {
-    $("said").textContent = "복사가 막혀 있습니다. 주소창의 주소를 공유해 주세요.";
-  }
+  $("said").textContent = (await copyText(`${text}\n${url}`))
+    ? "결과를 복사했습니다. 붙여넣어 공유해 보세요."
+    : "자동 복사가 막혀 있습니다. 위 글상자의 내용을 직접 복사해 주세요.";
 };
 
 document.querySelectorAll('input[name="rc-budget"], input[name="rc-savings"]').forEach((input) => {
