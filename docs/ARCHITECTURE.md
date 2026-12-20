@@ -88,6 +88,7 @@ blog-tool/
 │
 └── scripts/
     ├── generate-og-tools.py    ← OG 이미지 생성 (Python Pillow)
+    ├── generate-brand-assets.mjs ← 파비콘·앱 아이콘·기본 OG 생성
     ├── generate-og.mjs         ← OG 생성 진입점
     ├── check-seo.mjs           ← dist SEO 검사 (CI 자동 실행)
     └── check-*.mjs             ← 페이지별 검증 스크립트 (이름 패턴으로 CI 자동 실행)

@@ -211,7 +211,7 @@ if (disable && actualInput.checked) { scenarioInput.checked = true; }
 비교계산소는 OG 이미지를 `public/og/` 아래 PNG로 관리한다.
 
 ### 스크립트
-- 홈: `scripts/generate-og-home.py`
+- 홈·기본 이미지·파비콘·앱 아이콘: `scripts/generate-brand-assets.mjs` (Pretendard 글꼴 설치 필요)
 - 계산기/리포트: `scripts/generate-og-tools.py`
 
 ### 출력 경로
@@ -221,7 +221,7 @@ if (disable && actualInput.checked) { scenarioInput.checked = true; }
 
 ### 실행
 ```bash
-python scripts/generate-og-home.py
+node scripts/generate-brand-assets.mjs
 python scripts/generate-og-tools.py
 ```
 
