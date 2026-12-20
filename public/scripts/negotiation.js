@@ -1,8 +1,7 @@
 /**
  * negotiation.js — 이직 계산기 (전용 ES 모듈)
- * Chart.js 4.x UMD (window.Chart) 필요 — CDN <script> 먼저 로드 후 type="module".
  */
-import { CHART_COLORS, formatKRW, buildDefaultOptions, makeLabelPlugin } from "./chart-config.js";
+import { renderGapBar } from "./gap-bar.js";
 import { readParam, writeParams } from "./url-state.js";
 
 const $ = (id) => document.getElementById(id);
@@ -48,65 +47,13 @@ function estimateNetFromAnnual(annual) {
   return { monthlyGross, monthlyNet, netRate };
 }
 
-// ── 가로 바 차트 ─────────────────────────────────────────────────────────────
-let negCompareChart = null;
-
-function renderCompareChart(currentNet, targetNet) {
-  const canvas = $("negotiation-compare-chart");
-  if (!canvas || !window.Chart) return;
-
-  const data     = [currentNet, targetNet];
-  const baseOpts = buildDefaultOptions();
-
-  if (negCompareChart) {
-    negCompareChart.data.datasets[0].data = data;
-    negCompareChart.update("none");
-    return;
-  }
-
-  negCompareChart = new window.Chart(canvas, {
-    type: "bar",
-    data: {
-      labels: ["현재 월 실수령", "목표 월 실수령"],
-      datasets: [{
-        data,
-        backgroundColor: [CHART_COLORS.gray, "rgba(15,110,86,0.92)"],
-        borderRadius: 4,
-        barThickness: 28,
-      }],
-    },
-    options: {
-      ...baseOpts,
-      indexAxis: "y",
-      scales: {
-        x: {
-          beginAtZero: true,
-          ticks: { callback: (v) => formatKRW(v), font: { size: 10 }, maxTicksLimit: 5 },
-          grid: { color: "rgba(0,0,0,0.06)" },
-        },
-        y: { ticks: { font: { size: 11 } }, grid: { display: false } },
-      },
-      plugins: {
-        ...baseOpts.plugins,
-        tooltip: {
-          ...baseOpts.plugins.tooltip,
-          callbacks: { label: (c) => ` 월 실수령 ${formatKRW(c.raw)}` },
-        },
-      },
-    },
-    plugins: [makeLabelPlugin(formatKRW)],
-  });
-}
-
 // ── 슬라이더 동기화 ───────────────────────────────────────────────────────────
-function syncSlider(inputId, sliderId, valElId) {
+function syncSlider(inputId, sliderId) {
   const input  = $(inputId);
   const slider = $(sliderId);
-  const valEl  = $(valElId);
   if (!input || !slider) return;
   const clamped = Math.min(Math.max(Math.round(Number(input.value) || 0), 20_000_000), 300_000_000);
   slider.value = clamped;
-  if (valEl) valEl.textContent = formatKoreanAmount(clamped);
 }
 
 // ── 힌트 ─────────────────────────────────────────────────────────────────────
@@ -135,17 +82,16 @@ function renderNegotiation() {
   setText("negRaiseAmount",          formatWon(raiseAmount));
   setText("negRaisePct",             `${raisePct.toFixed(1)}%`);
   setText("negMonthlyGrossIncrease", formatWon(grossIncrease));
-  setText("negMonthlyNetIncrease",   formatWon(netIncrease));
 
-  // KPI 비교 카드 (신규 ID)
-  setText("negCurrentNet", formatWon(currentInfo.monthlyNet));
-  setText("negTargetNet",  formatWon(targetInfo.monthlyNet));
+  // 핵심 결과: 방향은 제목에, 금액은 크게
+  const netDiff = Math.round(netIncrease);
+  setText("negNetLabel", netDiff > 0 ? "매달 더 들어오는 돈" : netDiff < 0 ? "매달 덜 들어오는 돈" : "월 실수령 차이");
+  setText("negMonthlyNetIncrease", netDiff === 0 ? "차이 없음" : formatWon(Math.abs(netDiff)));
 
-  const subEl = $("negNetIncreaseSub");
-  if (subEl) {
-    const manwon = Math.round(netIncrease / 10_000);
-    subEl.textContent = manwon >= 0 ? `+${manwon}만원 / 월` : `${manwon}만원 / 월`;
-  }
+  const bar = { base: currentInfo.monthlyNet, format: formatWon };
+  bar.max = Math.max(bar.base, targetInfo.monthlyNet);
+  renderGapBar($("negCurrentBar"), { ...bar, label: "현재 월 실수령", value: bar.base, isBase: true });
+  renderGapBar($("negTargetBar"), { ...bar, label: "목표 월 실수령", value: targetInfo.monthlyNet });
 
   // 상세 테이블
   const rows = [
@@ -166,12 +112,9 @@ function renderNegotiation() {
       .join("");
   }
 
-  // 차트
-  renderCompareChart(currentInfo.monthlyNet, targetInfo.monthlyNet);
-
   // 슬라이더 반영
-  syncSlider("negCurrentAnnual", "negCurrentAnnualSlider", "negCurrentAnnualSliderVal");
-  syncSlider("negTargetAnnual",  "negTargetAnnualSlider",  "negTargetAnnualSliderVal");
+  syncSlider("negCurrentAnnual", "negCurrentAnnualSlider");
+  syncSlider("negTargetAnnual",  "negTargetAnnualSlider");
 
   // URL 상태 저장
   writeParams({ cur: currentAnnual, tgt: targetAnnual });
@@ -181,7 +124,7 @@ function renderNegotiation() {
 // 텍스트 input → slider
 ["negCurrentAnnual", "negTargetAnnual"].forEach((id) => {
   $(id)?.addEventListener("input", () => {
-    syncSlider(id, `${id}Slider`, `${id}SliderVal`);
+    syncSlider(id, `${id}Slider`);
     updateHints();
     renderNegotiation();
   });
@@ -189,21 +132,29 @@ function renderNegotiation() {
 
 // slider → 텍스트 input
 [
-  ["negCurrentAnnualSlider", "negCurrentAnnual", "negCurrentAnnualSliderVal"],
-  ["negTargetAnnualSlider",  "negTargetAnnual",  "negTargetAnnualSliderVal"],
-].forEach(([sliderId, inputId, valElId]) => {
+  ["negCurrentAnnualSlider", "negCurrentAnnual"],
+  ["negTargetAnnualSlider",  "negTargetAnnual"],
+].forEach(([sliderId, inputId]) => {
   $(sliderId)?.addEventListener("input", () => {
     const slider = $(sliderId);
     const input  = $(inputId);
-    const valEl  = $(valElId);
     if (input  && slider) input.value   = slider.value;
-    if (valEl  && slider) valEl.textContent = formatKoreanAmount(slider.value);
     updateHints();
     renderNegotiation();
   });
 });
 
-$("calcNegotiationBtn")?.addEventListener("click", renderNegotiation);
+// 빠른 선택: 현재 연봉에 인상률을 더해 목표 연봉을 채운다 (만원 단위)
+document.querySelectorAll("[data-neg-raise]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const current = Number($("negCurrentAnnual")?.value || 0);
+    const target = $("negTargetAnnual");
+    if (!target || current <= 0) return;
+    target.value = Math.round((current * (1 + Number(btn.dataset.negRaise) / 100)) / 10_000) * 10_000;
+    updateHints();
+    renderNegotiation();
+  });
+});
 
 // ── 리셋 / 링크 복사 ─────────────────────────────────────────────────────────
 function flashButton(btn, label) {

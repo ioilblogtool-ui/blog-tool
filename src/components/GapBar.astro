@@ -1,0 +1,22 @@
+---
+// 차이 막대: 회색은 두 값이 겹치는 만큼, 초록은 늘어난 만큼, 점선은 줄어든 만큼.
+// 규칙은 public/scripts/gap-bar.js 한 곳에만 둔다. 0 이상의 금액에만 쓴다.
+import { gapBarHtml } from "../../public/scripts/gap-bar.js";
+
+interface Props {
+  label: string;
+  /** 자료가 없으면 null. 0으로 바꿔 넣지 않는다. 생략하면 계산 전 빈 자리만 잡는다. */
+  value?: number | null;
+  base?: number | null;
+  /** 여러 막대를 같은 눈금으로 그릴 때 지정한다. 생략하면 두 값 중 큰 값. */
+  max?: number;
+  /** 기준이 되는 줄이면 차이 글자를 적지 않는다. */
+  isBase?: boolean;
+  /** 계산기에서 renderGapBar로 갱신할 때 쓴다. */
+  id?: string;
+}
+
+const { id, ...options } = Astro.props;
+---
+
+<div class="gap-bar" id={id} set:html={options.value === undefined ? "" : gapBarHtml(options)} />

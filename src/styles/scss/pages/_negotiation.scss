@@ -1,44 +1,97 @@
-// ── 기존 SummaryCards 반응형 ──────────────────────────────────────────────────
-.negotiation-page .metrics--four {
+// ── 입력: 현재·목표 두 칸 나란히 ─────────────────────────────────────────────
+.neg-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  .calc-slider-row {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 24px;
+  }
+
+  // 공통 입력창 스타일(.field input)이 슬라이더에 덧씌워지지 않게 한다.
+  .calc-slider {
+    min-height: 0;
+    height: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    background: var(--color-compare-base);
+    box-shadow: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-brand-mid);
+      outline-offset: 8px;
+    }
+  }
+}
+
+.neg-quick {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+
+  .button {
+    padding-inline: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.neg-input-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  word-break: keep-all;
+}
+
+// ── 핵심 결과 ────────────────────────────────────────────────────────────────
+.neg-result__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.neg-result__tag {
+  padding: 1px 6px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-tag);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.neg-result__amount {
+  margin: 2px 0 18px;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-brand-primary);
+}
+
+@media (max-width: 768px) {
+  .neg-result__amount {
+    margin-bottom: 14px;
+    font-size: 32px;
+  }
+}
+
+.neg-result .action-bar {
+  margin: 20px 0 0;
+}
+
+// ── 요약 카드 ────────────────────────────────────────────────────────────────
+.negotiation-page .metrics--three {
   grid-template-columns: 1fr;
 }
 
 @media (min-width: 560px) {
-  .negotiation-page .metrics--four {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .negotiation-page .metrics--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-}
-
-// ── 현재 vs 목표 가로 바 차트 래퍼 ──────────────────────────────────────────
-.neg-compare-chart-wrap {
-  position: relative;
-  height: 100px;
-  margin-bottom: 16px;
-}
-
-// ── KPI 비교 카드 그리드 (현재 / 목표 나란히) ─────────────────────────────────
-.neg-kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-// ── 목표 월 실수령 카드 하이라이트 ───────────────────────────────────────────
-.negotiation-page .result-summary-card--highlight {
-  background: var(--color-brand-tint, #e1f5ee);
-  border: 1px solid rgba(15, 110, 86, 0.18);
-}
-
-.negotiation-page .result-summary-card--highlight strong {
-  color: var(--color-brand-primary, #0f6e56);
-}
-
-// ── 월 증가액 sub 텍스트 ─────────────────────────────────────────────────────
-.negotiation-page .result-card-sub {
-  display: block;
-  margin-top: 5px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--color-brand-primary);
-  letter-spacing: 0.01em;
 }

@@ -7,6 +7,7 @@ import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
+import GapBar from "../../components/GapBar.astro";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
@@ -42,10 +43,6 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
       />
     </Fragment>
 
-    <Fragment slot="actions">
-      <ToolActionBar resetId="resetNegotiationBtn" copyId="copyNegotiationLinkBtn" />
-    </Fragment>
-
     <Fragment slot="aside">
       <article class="panel">
         <div class="panel-heading">
@@ -53,67 +50,55 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
             <p class="panel-heading__eyebrow">입력</p>
             <h2 class="panel__title">현재 조건과 목표 조건 입력</h2>
           </div>
-          <p class="panel-heading__summary">현재 연봉과 목표 연봉만 넣으면 이직 전후의 연봉 증가액과 월 체감 차이를 바로 비교할 수 있습니다.</p>
         </div>
-        <div class="form-grid form-grid--compact">
-          <label class="field field-span-full">
+        <div class="form-grid neg-fields">
+          <label class="field">
             <span>현재 연봉</span>
             <input id="negCurrentAnnual" type="number" value="50000000" />
             <small id="negCurrentAnnualHint"></small>
             <div class="calc-slider-row">
-              <input type="range" id="negCurrentAnnualSlider" class="calc-slider"
+              <input type="range" id="negCurrentAnnualSlider" class="calc-slider" aria-label="현재 연봉 조절"
                 min="20000000" max="300000000" step="1000000" value="50000000" />
-              <span id="negCurrentAnnualSliderVal" class="calc-slider-val">5,000만원</span>
             </div>
           </label>
-          <label class="field field-span-full">
+          <label class="field">
             <span>목표 연봉</span>
             <input id="negTargetAnnual" type="number" value="65000000" />
             <small id="negTargetAnnualHint"></small>
             <div class="calc-slider-row">
-              <input type="range" id="negTargetAnnualSlider" class="calc-slider"
+              <input type="range" id="negTargetAnnualSlider" class="calc-slider" aria-label="목표 연봉 조절"
                 min="20000000" max="300000000" step="1000000" value="65000000" />
-              <span id="negTargetAnnualSliderVal" class="calc-slider-val">6,500만원</span>
             </div>
           </label>
         </div>
-        <button id="calcNegotiationBtn" class="button button--primary" type="button">비교하기</button>
+        <div class="neg-quick" role="group" aria-label="현재 연봉 대비 목표 인상률 빠른 선택">
+          <button class="button button--secondary" type="button" data-neg-raise="5">+5%</button>
+          <button class="button button--secondary" type="button" data-neg-raise="10">+10%</button>
+          <button class="button button--secondary" type="button" data-neg-raise="20">+20%</button>
+          <button class="button button--secondary" type="button" data-neg-raise="30">+30%</button>
+        </div>
+        <p class="neg-input-note">현재 연봉과 목표 연봉만 넣으면 이직 전후의 연봉 증가액과 월 체감 차이를 바로 비교할 수 있습니다.</p>
       </article>
     </Fragment>
 
+    <article class="panel neg-result">
+      <h2 class="neg-result__label"><span id="negNetLabel">월 실수령 차이</span> <span class="neg-result__tag">추정</span></h2>
+      <p class="neg-result__amount" id="negMonthlyNetIncrease">-</p>
+      <div class="gap-bars">
+        <GapBar id="negCurrentBar" label="현재 월 실수령" />
+        <GapBar id="negTargetBar" label="목표 월 실수령" />
+      </div>
+      <ToolActionBar resetId="resetNegotiationBtn" copyId="copyNegotiationLinkBtn" />
+    </article>
+
     <SummaryCards
-      columns={4}
+      columns={3}
       items={[
         { label: "연봉 인상액", id: "negRaiseAmount" },
         { label: "연봉 인상률", id: "negRaisePct" },
-        { label: "월 세전 증가", id: "negMonthlyGrossIncrease" },
-        { label: "월 실수령 증가", id: "negMonthlyNetIncrease" }
+        { label: "월 세전 증가", id: "negMonthlyGrossIncrease" }
       ]}
     />
-
-    <article class="panel">
-      <div class="panel-heading">
-        <div>
-          <p class="panel-heading__eyebrow">핵심 비교</p>
-          <h2 class="panel__title">현재 vs 목표 월 실수령</h2>
-        </div>
-        <p class="panel-heading__summary">이직 전후 월 실수령 변화를 가로 바로 즉시 비교합니다.</p>
-      </div>
-      <div class="neg-compare-chart-wrap">
-        <canvas id="negotiation-compare-chart"></canvas>
-      </div>
-      <div class="neg-kpi-grid">
-        <article class="result-summary-card">
-          <p>현재 월 실수령</p>
-          <strong id="negCurrentNet">-</strong>
-        </article>
-        <article class="result-summary-card result-summary-card--highlight">
-          <p>목표 월 실수령</p>
-          <strong id="negTargetNet">-</strong>
-          <span class="result-card-sub" id="negNetIncreaseSub">-</span>
-        </article>
-      </div>
-    </article>
 
     <InfoNotice
       title="안내"
@@ -184,6 +169,5 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
     </Fragment>
   </SimpleToolShell>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script type="module" src={withBase("/scripts/negotiation.js")}></script>
 </BaseLayout>

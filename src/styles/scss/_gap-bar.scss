@@ -1,0 +1,65 @@
+// ── 차이 막대 (GapBar.astro / gap-bar.js) ───────────────────────────────────
+.gap-bars {
+  display: grid;
+  gap: 14px;
+}
+
+.gap-bar:empty {
+  min-height: 49px; // 계산 전에도 같은 높이를 잡아 화면이 밀리지 않게 한다.
+}
+
+.gap-bar__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin-bottom: 6px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.gap-bar__value,
+.gap-bar__diff {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.gap-bar__diff {
+  margin-left: 6px;
+  color: var(--color-text-muted);
+}
+
+.gap-bar__diff--gain {
+  color: var(--color-brand-primary);
+}
+
+.gap-bar__track {
+  display: flex;
+  height: 20px;
+
+  i {
+    display: block;
+    box-sizing: border-box;
+    height: 100%;
+    transition: width 180ms ease;
+  }
+}
+
+.gap-bar__base {
+  background: var(--color-compare-base);
+}
+
+.gap-bar__gain {
+  background: var(--color-brand-primary);
+}
+
+.gap-bar__loss {
+  border: 1.5px dashed var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gap-bar__track i {
+    transition: none;
+  }
+}
