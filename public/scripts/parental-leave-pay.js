@@ -1,79 +1,48 @@
-import { allowedLeaveMonths, estimateLeavePay, leavePayForMonth } from "./parental-leave-pay-core.js?v=20261207";
+import { LEAVE_PAY_PHASES, allowedLeaveMonths, estimateLeavePay, leavePayForMonth } from "./parental-leave-pay-core.js?v=20261207";
 
 const $ = (id) => document.getElementById(id);
 
-// ── 월별 차트 ─────────────────────────────────────────────────────────────────
-function initOrUpdateChart(monthlyData) {
-  const ctx = document.getElementById('plp-monthly-chart');
-  if (!ctx || !window.Chart) return;
+// ── 월별 막대: 초록은 받는 급여, 점선은 평소 월급보다 줄어든 만큼 ─────────────
+function renderMonths(wage, rows) {
+  const list = $("leavePayMonthsChart");
+  if (!list) return;
+  const max = Math.max(1, wage, ...rows.map((r) => r.pay));
+  list.innerHTML = rows
+    .map((r) => {
+      const loss = Math.max(0, wage - r.pay);
+      return `<li>
+        <span class="plp-months__col" aria-hidden="true">${loss > 0 ? `<i class="plp-months__loss" style="height:${(loss / max) * 100}%"></i>` : ""}<i class="plp-months__pay" style="height:${(r.pay / max) * 100}%"></i></span>
+        <span aria-hidden="true">${r.month}</span><span class="sr-only">${r.month}개월차 ${formatKoreanAmount(r.pay)}</span>
+      </li>`;
+    })
+    .join("");
 
-  const colors = monthlyData.map((_, i) => {
-    if (i < 3) return '#1D9E75';
-    if (i < 6) return '#5DCAA5';
-    return '#9FE1CB';
-  });
-  const labels = monthlyData.map((_, i) => `${i + 1}개월`);
-  const values = monthlyData.map(d => Math.round(d / 10000));
-
-  if (window.plpChart) {
-    window.plpChart.data.labels = labels;
-    window.plpChart.data.datasets[0].data = values;
-    window.plpChart.data.datasets[0].backgroundColor = colors;
-    window.plpChart.update();
-    return;
-  }
-
-  window.plpChart = new window.Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [{
-        data: values,
-        backgroundColor: colors,
-        borderRadius: 4,
-        borderSkipped: false,
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          callbacks: { label: (c) => `${c.parsed.y}만원` }
-        }
-      },
-      scales: {
-        x: {
-          grid: { display: false },
-          ticks: { color: '#888780', font: { size: 10 } }
-        },
-        y: {
-          grid: { color: '#F0EFED' },
-          ticks: { color: '#888780', font: { size: 10 }, callback: (v) => v + '만' }
-        }
-      },
-      animation: { duration: 400 }
-    }
-  });
+  // 12개월을 넘으면 좁은 화면에서 옆으로 넘겨 본다.
+  const scroll = $("leavePayMonthsScroll");
+  scroll.classList.toggle("is-long", rows.length > 12);
+  if (rows.length > 12) scroll.tabIndex = 0;
+  else scroll.removeAttribute("tabindex");
+  $("leavePayLossLegend").hidden = !rows.some((r) => r.pay < wage);
 }
 
-// ── 상한·하한 뱃지 ─────────────────────────────────────────────────────────────
-function updateLimitBadges(wage) {
-  [1, 4, 7].forEach((month, i) => {
-    const n = i + 1;
-    const badge = $(`limitBadge${n}`);
-    const note  = $(`limitNote${n}`);
-    if (!badge || !note) return;
-
-    const r = leavePayForMonth(wage, month);
-    const label = r.status === "cap" ? `상한 ${r.cap / 10000}만 적용` : r.status === "min" ? "하한 70만 적용" : "상한 미적용";
-    badge.textContent = label;
-    badge.className = `plp-limit-badge ${r.status === "none" ? "is-ok" : "is-hit"}`;
-    note.textContent = r.status === "none"
-      ? `월 ${Math.round(r.pay / 10000)}만 그대로 수령`
-      : `월 ${Math.round(wage / 10000)}만 → ${Math.round(r.pay / 10000)}만 수령`;
-  });
+// ── 구간별 급여: 같은 금액이 이어지는 기간을 한 줄로 묶는다 ───────────────────
+function renderPhases(wage, months) {
+  const body = $("leavePayPhases");
+  if (!body) return;
+  let from = 1;
+  body.innerHTML = LEAVE_PAY_PHASES.map((phase) => {
+    const start = from;
+    const end = Math.min(phase.untilMonth, months);
+    from = phase.untilMonth + 1;
+    if (start > months) return "";
+    const r = leavePayForMonth(wage, start);
+    const status =
+      r.status === "cap" ? `상한 적용, 월급 ${formatKoreanAmount(wage)}` : r.status === "min" ? "하한 70만원 적용" : "상한 미적용";
+    return `<tr>
+        <th scope="row">${start === end ? start : `${start}~${end}`}개월<span>통상임금 ${r.ratio}, 상한 ${r.cap / 10000}만원</span></th>
+        <td><strong>${formatKoreanAmount(r.pay)}</strong><span>${status}</span></td>
+      </tr>`;
+  }).join("");
 }
 
 function formatWon(value) {
@@ -135,8 +104,9 @@ function renderParentalLeavePay() {
   const minNote = result.minCount > 0 ? ` · 하한 적용 ${result.minCount}개월` : "";
   $("leavePaySummaryNote").textContent = `${leaveUser === "MOTHER" ? "엄마" : "아빠"} 기준 · 요청 ${requestedLeaveMonths}개월 / 반영 ${effectiveMonths}개월 · 상한 적용 ${result.cappedCount}개월${minNote}`;
 
-  initOrUpdateChart(result.rows.map((r) => r.pay));
-  updateLimitBadges(monthlyWage);
+  $("leavePayTotalLabel").textContent = `${effectiveMonths}개월 동안 받는 돈`;
+  renderMonths(monthlyWage, result.rows);
+  renderPhases(monthlyWage, effectiveMonths);
 
   $("leavePayTable").innerHTML = result.rows
     .map((row) => `
@@ -160,7 +130,6 @@ if (page === "parental-leave-pay") {
     element?.addEventListener("change", renderParentalLeavePay);
   });
 
-  $("calcLeavePayBtn")?.addEventListener("click", renderParentalLeavePay);
   $("resetLeavePayBtn")?.addEventListener("click", () => {
     resetLeavePayForm();
     flashButton($("resetLeavePayBtn"), "초기화됨");
@@ -176,15 +145,4 @@ if (page === "parental-leave-pay") {
   });
 
   renderParentalLeavePay();
-
-  // URL 파라미터 있으면 자동 계산
-  const urlParams = new URLSearchParams(window.location.search);
-  const hasParams = urlParams.has('wage') || urlParams.has('months') || urlParams.has('w');
-  if (hasParams) {
-    setTimeout(() => {
-      const calcBtn = $("calcLeavePayBtn") ||
-                      document.querySelector('.button--primary[type="button"]');
-      if (calcBtn) calcBtn.click();
-    }, 150);
-  }
 }

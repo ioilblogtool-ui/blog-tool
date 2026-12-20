@@ -2,7 +2,6 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
-import SummaryCards from "../../components/SummaryCards.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
@@ -44,10 +43,6 @@ const w400y = estimateLeavePay(4_000_000, 18);
       />
     </Fragment>
 
-    <Fragment slot="actions">
-      <ToolActionBar resetId="resetLeavePayBtn" copyId="copyLeavePayLinkBtn" />
-    </Fragment>
-
     <Fragment slot="aside">
       <article class="panel">
         <div class="panel-heading">
@@ -55,9 +50,8 @@ const w400y = estimateLeavePay(4_000_000, 18);
             <p class="panel-heading__eyebrow">입력</p>
             <h2 class="panel__title">육아휴직 정보 입력</h2>
           </div>
-          <p class="panel-heading__summary">월 통상임금과 사용 개월 수를 넣으면 월별 급여 구간과 상한 적용 여부를 바로 확인할 수 있습니다.</p>
         </div>
-        <div class="form-grid form-grid--compact">
+        <div class="form-grid tool-fields">
           <label class="field">
             <span>월 통상임금</span>
             <input id="leavePayMonthlyWage" type="number" value="2500000" />
@@ -74,9 +68,8 @@ const w400y = estimateLeavePay(4_000_000, 18);
               <option value="15">15개월</option>
               <option value="18">18개월</option>
             </select>
-            <small class="is-placeholder">d</small>
           </label>
-          <label class="field">
+          <label class="field plp-field--wide">
             <span>18개월 연장 조건</span>
             <select id="leavePayExtensionType">
               <option value="NONE" selected>기본 12개월</option>
@@ -92,7 +85,7 @@ const w400y = estimateLeavePay(4_000_000, 18);
               <option value="FATHER">아빠</option>
             </select>
           </label>
-          <label class="field field-span-full">
+          <label class="field">
             <span>시작 시점</span>
             <select id="leavePayStartMonth">
               <option value="0" selected>출생 직후</option>
@@ -103,67 +96,40 @@ const w400y = estimateLeavePay(4_000_000, 18);
             </select>
           </label>
         </div>
-        <button id="calcLeavePayBtn" class="button button--primary" type="button">육아휴직 급여 계산하기</button>
       </article>
     </Fragment>
 
-    <SummaryCards
-      columns={4}
-      items={[
-        { label: "총 육아휴직 급여", id: "leavePayTotalSummary" },
-        { label: "월 평균 급여", id: "leavePayAverageSummary" },
-        { label: "월급 대비 보전율", id: "leavePayReplacementSummary" },
-        { label: "허용 한도", id: "leavePayAllowanceSummary" }
-      ]}
-    />
+    <article class="panel tool-result">
+      <h2 class="tool-result__label"><span id="leavePayTotalLabel">육아휴직 동안 받는 돈</span> <span class="tool-result__tag">추정</span></h2>
+      <p class="tool-result__amount" id="leavePayTotalSummary">-</p>
 
-    <!-- ④ 구간별 급여 구조 바 -->
-    <div class="plp-phase-bar">
-      <p class="plp-phase-bar__title">구간별 급여 구조</p>
-      <div class="plp-phase-bar__track">
-        <div class="plp-phase plp-phase--1" id="phase1Bar">
-          <span>1~3개월</span>
-          <strong id="phase1Label">100% · 상한 250만</strong>
-        </div>
-        <div class="plp-phase plp-phase--2" id="phase2Bar">
-          <span>4~6개월</span>
-          <strong id="phase2Label">100% · 상한 200만</strong>
-        </div>
-        <div class="plp-phase plp-phase--3" id="phase3Bar">
-          <span>7개월~</span>
-          <strong id="phase3Label">80% · 상한 160만</strong>
-        </div>
-      </div>
-      <div class="plp-phase-bar__legend">
-        <span class="plp-legend-item plp-legend-item--1">1~3개월 (100%, 상한 250만)</span>
-        <span class="plp-legend-item plp-legend-item--2">4~6개월 (100%, 상한 200만)</span>
-        <span class="plp-legend-item plp-legend-item--3">7개월~ (80%, 상한 160만)</span>
-      </div>
-    </div>
+      <dl class="plp-facts">
+        <div><dt>월 평균 급여</dt><dd id="leavePayAverageSummary">-</dd></div>
+        <div><dt>월급 대비 보전율</dt><dd id="leavePayReplacementSummary">-</dd></div>
+        <div><dt>허용 한도</dt><dd id="leavePayAllowanceSummary">-</dd></div>
+      </dl>
 
-    <!-- ⑤ 월별 급여 바 차트 -->
-    <div class="plp-chart-wrap">
-      <canvas id="plp-monthly-chart"></canvas>
-    </div>
+      <div class="plp-months" id="leavePayMonthsScroll" role="region" aria-label="월별 육아휴직 급여 막대">
+        <ol id="leavePayMonthsChart"></ol>
+      </div>
+      <ul class="plp-legend">
+        <li>받는 급여</li>
+        <li id="leavePayLossLegend">평소 월급보다 줄어든 금액</li>
+      </ul>
 
-    <!-- ⑥ 상한 적용 뱃지 -->
-    <div class="plp-limit-summary" id="plpLimitSummary">
-      <div class="plp-limit-row" id="limitRow1">
-        <span class="plp-limit-label">1~3개월</span>
-        <span class="plp-limit-badge" id="limitBadge1">—</span>
-        <span class="plp-limit-note" id="limitNote1"></span>
-      </div>
-      <div class="plp-limit-row" id="limitRow2">
-        <span class="plp-limit-label">4~6개월</span>
-        <span class="plp-limit-badge" id="limitBadge2">—</span>
-        <span class="plp-limit-note" id="limitNote2"></span>
-      </div>
-      <div class="plp-limit-row" id="limitRow3">
-        <span class="plp-limit-label">7개월~</span>
-        <span class="plp-limit-badge" id="limitBadge3">—</span>
-        <span class="plp-limit-note" id="limitNote3"></span>
-      </div>
-    </div>
+      <table class="plp-phases">
+        <caption class="sr-only">구간별 급여 구조</caption>
+        <thead>
+          <tr>
+            <th scope="col">휴직 기간</th>
+            <th scope="col">매달 받는 돈</th>
+          </tr>
+        </thead>
+        <tbody id="leavePayPhases"></tbody>
+      </table>
+      <ToolActionBar resetId="resetLeavePayBtn" copyId="copyLeavePayLinkBtn" />
+      <p class="tool-input-note">월 통상임금과 사용 개월 수를 넣으면 월별 급여 구간과 상한 적용 여부를 바로 확인할 수 있습니다.</p>
+    </article>
 
     <InfoNotice
       title="안내"
@@ -267,6 +233,5 @@ const w400y = estimateLeavePay(4_000_000, 18);
     </Fragment>
   </TimelineToolShell>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script type="module" src={withBase("/scripts/parental-leave-pay.js")}></script>
+  <script type="module" src={withBase("/scripts/parental-leave-pay.js?v=20261220")}></script>
 </BaseLayout>
