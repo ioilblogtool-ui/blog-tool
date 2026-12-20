@@ -262,26 +262,6 @@ const defaultDb     = calcDbRetirement(defaultSalary, defaultYears, defaultGrowt
       </div>
     </section>
 
-    <!-- FAQ -->
-    <section class="rddc-faq content-section">
-      <div class="section-header--compact">
-        <p class="section-header__eyebrow">자주 묻는 질문</p>
-        <h2>DB·DC 퇴직연금 전환 FAQ</h2>
-      </div>
-      <div class="rddc-faq-list" itemscope itemtype="https://schema.org/FAQPage">
-        {FAQ.map(item => (
-          <div class="rddc-faq-item" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-            <button class="rddc-faq-q" itemprop="name" aria-expanded="false">
-              {item.q}<span class="rddc-faq-icon">▼</span>
-            </button>
-            <div class="rddc-faq-a" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer" hidden>
-              <p itemprop="text">{item.a}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-
     <!-- 관련 계산기 -->
     <section class="rddc-related content-section">
       <div class="section-header--compact">
@@ -336,6 +316,7 @@ const defaultDb     = calcDbRetirement(defaultSalary, defaultYears, defaultGrowt
         "이 계산기는 참고용이며 실제 퇴직금은 회사 규정에 따라 다를 수 있음",
         "ETF 수익률은 과거 실적 기반 추정치 — 미래 수익 보장 없음",
       ]}
+      faqMicrodata
       faq={FAQ.map(f => ({ question: f.q, answer: f.a }))}
       related={[
         { href: "/tools/monthly-dividend-etf-calculator/", label: "월배당 ETF 배당금 계산기" },
