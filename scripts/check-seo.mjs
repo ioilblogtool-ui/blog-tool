@@ -18,7 +18,7 @@ const DESC_MIN = 80;
 const DESC_MAX = 120;
 const PLACEHOLDER_OG = ['/og/sample-tool.png', '/og/sample-report.png'];
 // 연도 표기를 요구하는 콘텐츠 경로
-const CONTENT_PREFIXES = ['/tools/', '/reports/', '/compare/'];
+const CONTENT_PREFIXES = ['/tools/', '/reports/', '/compare/', '/play/'];
 const EXAMPLES_PER_RULE = 8;
 
 // 규칙 정의: level 은 'error'(CI 실패) 또는 'warn'(경고만)

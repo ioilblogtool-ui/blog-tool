@@ -228,6 +228,7 @@ export const NEXT_CALCULATOR = {
 };
 
 export const relatedLinks = [
+  { href: "/play/raise-child-to-20/", label: "아이 스무 살까지 키우기 (육아비 시뮬레이션)" },
   { href: "/tools/formula-cost/", label: "아기 분유값 계산기" },
   { href: "/tools/birth-support-total/", label: "출산~2세 총지원금 계산기" },
   { href: "/tools/single-parental-leave-total/", label: "엄마만 육아휴직 총수령액 계산기" },

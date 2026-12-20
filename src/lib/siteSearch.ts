@@ -1,7 +1,7 @@
 // 사이트 내 검색 로직. 검색창과 /tools/ 목록이 함께 쓴다.
 // 규칙 설명: docs/design/202612/site-search-design.md
 
-export type SearchDocType = "tool" | "report" | "compare";
+export type SearchDocType = "tool" | "report" | "compare" | "play";
 
 export type SearchDoc = {
   type: SearchDocType;
