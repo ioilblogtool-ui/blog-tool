@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { tools } from "../data/tools";
 import { reports } from "../data/reports";
 import { isNoindexPath } from "../data/noindexPaths";
+import { RC_META } from "../data/raiseChildTo20";
 import type { SearchDoc } from "./siteSearch";
 
 // tools.ts 의 category 에는 내부 분류용 영문 코드가 섞여 있어 한글 라벨만 쓴다.
@@ -18,6 +19,10 @@ const comparePages: SearchDoc[] = [
   { type: "compare", title: "지원제도 비교표", description: "복지·지원금 제도를 한눈에 비교", category: "복지·지원금", keywords: "청년 지원금", href: "/compare/welfare/" },
 ];
 
+const playPages: SearchDoc[] = [
+  { type: "play", title: RC_META.h1, description: RC_META.description, category: "육아·출산", keywords: "육아비 양육비 시뮬레이션 게임", href: `/play/${RC_META.slug}/` },
+];
+
 const markStale = (doc: SearchDoc): SearchDoc => (isNoindexPath(doc.href) ? { ...doc, stale: true } : doc);
 
 const searchIndex: SearchDoc[] = [
@@ -30,6 +35,7 @@ const searchIndex: SearchDoc[] = [
     href: `/tools/${tool.slug}/`,
   })),
   ...comparePages,
+  ...playPages,
   ...reports.map((report) => markStale({
     type: "report",
     title: report.title,
