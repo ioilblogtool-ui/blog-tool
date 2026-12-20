@@ -1,202 +1,166 @@
-// ── KPI 카드 — 첫 두 개 브랜드 그린 (③) ─────────────────────────────────────
-.parental-leave-pay-page .timeline-tool-shell__summary .metrics--four {
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-}
+// 입력칸과 핵심 결과는 scss/_tool-result.scss
+.parental-leave-pay-page {
+  .plp-field--wide {
+    grid-column: 1 / -1;
+  }
 
-@media (min-width: 1024px) {
-  .parental-leave-pay-page .timeline-tool-shell__summary .metrics--four {
-    grid-template-columns: repeat(4, 1fr);
+  .tool-input-note {
+    margin-top: 14px;
   }
 }
 
-.parental-leave-pay-page .timeline-tool-shell__summary .metric-card.summary-card:nth-child(1),
-.parental-leave-pay-page .timeline-tool-shell__summary .metric-card.summary-card:nth-child(2) {
-  background: #E1F5EE;
-  border: none;
-}
-
-.parental-leave-pay-page .timeline-tool-shell__summary .metric-card.summary-card:nth-child(1) strong,
-.parental-leave-pay-page .timeline-tool-shell__summary .metric-card.summary-card:nth-child(2) strong {
-  color: #0F6E56;
-}
-
-// ── 구간별 급여 구조 바 (④) ──────────────────────────────────────────────────
-.plp-phase-bar {
-  background: #F7F6F4;
-  border-radius: 8px;
-  padding: 14px;
-  margin-bottom: 14px;
-}
-
-.plp-phase-bar__title {
-  font-size: 11px;
-  font-weight: 500;
-  color: #5F5E5A;
-  margin: 0 0 10px;
-}
-
-.plp-phase-bar__track {
+.plp-facts {
   display: flex;
-  border-radius: 6px;
-  overflow: hidden;
-  height: 32px;
-  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 0 0 20px;
+
+  dt {
+    font-size: 13px;
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+  }
 }
 
-.plp-phase {
+// ── 월별 막대 ────────────────────────────────────────────────────────────────
+.plp-months {
+  overflow-x: auto;
+
+  ol {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.9;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &.is-long ol {
+    grid-auto-columns: minmax(24px, 1fr);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-brand-mid);
+    outline-offset: 2px;
+  }
+}
+
+.plp-months__col {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 0 8px;
+  justify-content: flex-end;
+  height: 150px;
 
-  span {
-    font-size: 8px;
-    color: rgba(255, 255, 255, 0.85);
+  i {
+    display: block;
+    box-sizing: border-box;
+  }
+}
+
+.plp-months__pay {
+  background: var(--color-brand-primary);
+}
+
+.plp-months__loss {
+  border: 1.5px dashed var(--color-control-border);
+  border-bottom: 0;
+}
+
+.plp-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--color-text-muted);
+
+  li::before {
+    content: "";
+    display: inline-block;
+    box-sizing: border-box;
+    width: 14px;
+    height: 10px;
+    margin-right: 6px;
+    background: var(--color-brand-primary);
+  }
+
+  li:last-child::before {
+    border: 1.5px dashed var(--color-control-border);
+    background: none;
+  }
+}
+
+// ── 구간별 급여 ──────────────────────────────────────────────────────────────
+.plp-phases {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+  font-size: 15px;
+  color: var(--color-text);
+
+  th,
+  td {
+    padding: 11px 0;
+    border-bottom: 1px solid var(--color-line);
+    text-align: left;
+    vertical-align: top;
+    word-break: keep-all;
+  }
+
+  thead th {
+    padding-top: 0;
+    border-bottom: 2px solid var(--color-text);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  th:last-child,
+  td {
+    padding-left: 12px;
+    text-align: right;
+  }
+
+  tbody span {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--color-text-muted);
   }
 
   strong {
-    font-size: 9px;
-    color: white;
-    font-weight: 500;
-  }
-
-  &--1 {
-    background: #1D9E75;
-    flex: 3;
-  }
-
-  &--2 {
-    background: #5DCAA5;
-    flex: 3;
-  }
-
-  &--3 {
-    background: #9FE1CB;
-    flex: 6;
-
-    span,
-    strong {
-      color: #085041;
-    }
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
 }
 
-.plp-phase-bar__legend {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.plp-legend-item {
-  font-size: 9px;
-  color: #888780;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-
-  &::before {
-    content: "";
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 2px;
-    margin-right: 2px;
-  }
-
-  &--1::before { background: #1D9E75; }
-  &--2::before { background: #5DCAA5; }
-  &--3::before { background: #9FE1CB; }
-}
-
-// ── 월별 급여 바 차트 (⑤) ────────────────────────────────────────────────────
-.plp-chart-wrap {
-  background: #F7F6F4;
-  border-radius: 8px;
-  padding: 14px;
-  margin-bottom: 14px;
-  height: 180px;
-}
-
-// ── 상한 적용 뱃지 (⑥) ───────────────────────────────────────────────────────
-.plp-limit-summary {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin-bottom: 14px;
-}
-
-.plp-limit-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.plp-limit-label {
-  font-size: 11px;
-  color: #888780;
-  min-width: 60px;
-}
-
-.plp-limit-badge {
-  font-size: 10px;
-  font-weight: 500;
-  padding: 3px 9px;
-  border-radius: 10px;
-
-  &.is-hit {
-    background: #FAEEDA;
-    color: #854F0B;
-  }
-
-  &.is-ok {
-    background: #E1F5EE;
-    color: #0F6E56;
-  }
-}
-
-.plp-limit-note {
-  font-size: 11px;
-  color: #888780;
-}
-
-// ── 월별 상세 표 (⑦) ─────────────────────────────────────────────────────────
-.parental-leave-pay-page .result-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-
-  th {
-    background: #F2F1EF;
-    color: #5F5E5A;
-    font-weight: 500;
-    padding: 9px 11px;
-    border-bottom: 1px solid #E8E7E4;
-    text-align: left;
-  }
-
-  td {
-    padding: 9px 11px;
-    border-bottom: 1px solid #F0EFED;
-    color: #1A1A18;
-
-    strong {
-      color: #0F6E56;
-      font-weight: 500;
+@media (max-width: 768px) {
+  .plp-months {
+    ol {
+      gap: 2px;
     }
 
-    .hit {
-      font-size: 9px;
-      background: #FAEEDA;
-      color: #854F0B;
-      padding: 1px 5px;
-      border-radius: 6px;
+    .plp-months__col {
+      height: 110px;
     }
-  }
-
-  tr:last-child td {
-    border-bottom: none;
   }
 }
