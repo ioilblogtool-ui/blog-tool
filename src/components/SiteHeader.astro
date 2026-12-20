@@ -1,38 +1,16 @@
 ---
 import { tools, MOBILE_POPULAR_SLUGS } from "../data/tools";
-import { reports } from "../data/reports";
+import SiteSearch from "./SiteSearch.astro";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
 
-// tools.ts의 category 값은 내부 분류용 영문 코드("support", "calculator" 등)와
-// 표시용 한글 라벨("투자·재테크" 등)이 혼재되어 있어, 한글 라벨만 검색 결과 배지로 노출한다.
-const isDisplayCategory = (value: string) => /[가-힣]/.test(value);
-
-const searchIndex = [
-  ...tools.map((t) => ({
-    type: "tool" as const,
-    title: t.title,
-    description: t.description,
-    category: t.category && isDisplayCategory(t.category) ? t.category : "",
-    href: withBase(`/tools/${t.slug}/`),
-  })),
-  ...reports.map((r) => ({
-    type: "report" as const,
-    title: r.title,
-    description: r.description,
-    category: "",
-    href: withBase(`/reports/${r.slug}/`),
-  })),
-];
 // 현재 메뉴 표시. 하위 페이지도 속한 메뉴를 강조한다.
 const currentPath = `${Astro.url.pathname.replace(/\/$/, "")}/`;
 const isCurrent = (path: string) => currentPath === withBase(path);
 const isInSection = (path: string) => currentPath.startsWith(withBase(path));
-
-const searchIndexJson = JSON.stringify(searchIndex).replace(/<\/script/gi, "<\\/script");
 
 const popularTools = MOBILE_POPULAR_SLUGS
   .map((slug) => tools.find((t) => t.slug === slug))
@@ -188,6 +166,14 @@ const popularTools = MOBILE_POPULAR_SLUGS
       <a class="site-nav__link site-nav__link--all" href={withBase("/tools/")} aria-current={isCurrent("/tools/") ? "page" : undefined}>전체 보기</a>
     </nav>
 
+    <button class="site-header__search" type="button" data-search-open aria-label="사이트 검색" aria-haspopup="dialog">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.6"></circle>
+        <line x1="12.2" y1="12.2" x2="16" y2="16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></line>
+      </svg>
+      <span>검색</span>
+    </button>
+
     <button class="site-header__hamburger" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-menu">
       <span></span><span></span><span></span>
     </button>
@@ -195,32 +181,7 @@ const popularTools = MOBILE_POPULAR_SLUGS
 
   <div class="site-header__mobile-menu" id="mobile-menu" aria-hidden="true" data-ad-layout="no-ad">
     <div class="site-header__mobile-inner">
-      <div class="site-header__mobile-search" role="search">
-        <input
-          type="search"
-          id="mobile-search-input"
-          class="site-header__mobile-search-input"
-          placeholder="계산기·리포트 검색 (예: 연봉, 보유세)"
-          autocomplete="off"
-        />
-      </div>
-
-      <div class="site-header__mobile-search-results" id="mobile-search-results" aria-live="polite" hidden>
-        <div class="site-header__mobile-section" id="mobile-search-tools" hidden>
-          <p class="site-header__mobile-label">계산기</p>
-          <div class="site-header__mobile-links"></div>
-        </div>
-        <div class="site-header__mobile-section" id="mobile-search-reports" hidden>
-          <p class="site-header__mobile-label">리포트</p>
-          <div class="site-header__mobile-links"></div>
-        </div>
-        <p class="site-header__mobile-empty" id="mobile-search-empty" hidden>검색 결과가 없습니다.</p>
-        <a class="site-header__mobile-cta" id="mobile-search-all" data-base-href={withBase("/tools/")} href={withBase("/tools/")}>
-          전체 계산기 보기 →
-        </a>
-      </div>
-
-      <div class="site-header__mobile-default" id="mobile-menu-default">
+      <button class="site-header__mobile-search-open" type="button" data-search-open aria-haspopup="dialog">계산기·리포트 검색</button>
 
       <div class="site-header__mobile-section site-header__mobile-section--popular">
         <p class="site-header__mobile-label">인기 계산기</p>
@@ -409,12 +370,11 @@ const popularTools = MOBILE_POPULAR_SLUGS
       </div>
 
       <a class="site-header__mobile-cta" href={withBase("/tools/")}>전체 계산기 보기 →</a>
-      </div>
     </div>
   </div>
 </header>
 
-<script type="application/json" id="mobile-search-data" set:html={searchIndexJson} />
+<SiteSearch />
 
 <div class="site-header__overlay" id="menu-overlay" aria-hidden="true"></div>
 
@@ -430,13 +390,7 @@ const popularTools = MOBILE_POPULAR_SLUGS
   const mobileMenu = document.querySelector<HTMLElement>('.site-header__mobile-menu')
   const overlay = document.getElementById('menu-overlay')
 
-  const mobileSearchInput = document.getElementById('mobile-search-input')
-
-  function resetMobileSearch() {
-    if (mobileSearchInput instanceof HTMLInputElement) mobileSearchInput.value = ''
-    document.getElementById('mobile-search-results')?.setAttribute('hidden', '')
-    document.getElementById('mobile-menu-default')?.removeAttribute('hidden')
-  }
+  const mobileSearchButton = document.querySelector<HTMLElement>('.site-header__mobile-search-open')
 
   function openMobileMenu() {
     hamburger?.classList.add('is-open')
@@ -445,7 +399,7 @@ const popularTools = MOBILE_POPULAR_SLUGS
     mobileMenu?.setAttribute('aria-hidden', 'false')
     overlay?.classList.add('is-open')
     document.body.style.overflow = 'hidden'
-    if (mobileSearchInput instanceof HTMLInputElement) mobileSearchInput.focus()
+    mobileSearchButton?.focus()
   }
 
   function closeMobileMenu() {
@@ -455,7 +409,6 @@ const popularTools = MOBILE_POPULAR_SLUGS
     mobileMenu?.setAttribute('aria-hidden', 'true')
     overlay?.classList.remove('is-open')
     document.body.style.overflow = ''
-    resetMobileSearch()
     if (hamburger instanceof HTMLElement) hamburger.focus()
   }
 
@@ -464,6 +417,9 @@ const popularTools = MOBILE_POPULAR_SLUGS
     if (isOpen) closeMobileMenu()
     else openMobileMenu()
   })
+
+  // 검색창이 열리기 전에 메뉴를 닫는다
+  mobileSearchButton?.addEventListener('click', () => closeMobileMenu(), { capture: true })
 
   overlay?.addEventListener('click', () => {
     closeMobileMenu()
@@ -516,85 +472,5 @@ const popularTools = MOBILE_POPULAR_SLUGS
       if (expanded) panel?.setAttribute('hidden', '')
       else panel?.removeAttribute('hidden')
     })
-  })
-
-  // 모바일 메뉴 검색
-  const searchDataEl = document.getElementById('mobile-search-data')
-  type SearchItem = { type: 'tool' | 'report'; title: string; description: string; category: string; href: string }
-  const searchIndex: SearchItem[] = searchDataEl?.textContent ? JSON.parse(searchDataEl.textContent) : []
-
-  const resultsEl = document.getElementById('mobile-search-results')
-  const defaultEl = document.getElementById('mobile-menu-default')
-  const toolsSection = document.getElementById('mobile-search-tools')
-  const reportsSection = document.getElementById('mobile-search-reports')
-  const emptyEl = document.getElementById('mobile-search-empty')
-  const allLink = document.getElementById('mobile-search-all')
-
-  const MAX_RESULTS = 6
-
-  function renderGroup(sectionEl: HTMLElement | null, items: SearchItem[]) {
-    if (!sectionEl) return
-    const linksEl = sectionEl.querySelector('.site-header__mobile-links')
-    if (!linksEl) return
-    linksEl.innerHTML = ''
-    items.slice(0, MAX_RESULTS).forEach((item) => {
-      const a = document.createElement('a')
-      a.href = item.href
-      const titleSpan = document.createElement('span')
-      titleSpan.textContent = item.title
-      a.appendChild(titleSpan)
-      if (item.category) {
-        const catSpan = document.createElement('span')
-        catSpan.className = 'site-header__mobile-cat'
-        catSpan.textContent = item.category
-        a.appendChild(catSpan)
-      }
-      linksEl.appendChild(a)
-    })
-    if (items.length === 0) sectionEl.setAttribute('hidden', '')
-    else sectionEl.removeAttribute('hidden')
-  }
-
-  function runSearch(query: string) {
-    const q = query.trim().toLowerCase()
-
-    if (!q) {
-      resultsEl?.setAttribute('hidden', '')
-      defaultEl?.removeAttribute('hidden')
-      return
-    }
-
-    defaultEl?.setAttribute('hidden', '')
-    resultsEl?.removeAttribute('hidden')
-
-    const matches = searchIndex.filter((item) =>
-      item.title.toLowerCase().includes(q) || item.description.toLowerCase().includes(q)
-    )
-    const toolMatches = matches.filter((m) => m.type === 'tool')
-    const reportMatches = matches.filter((m) => m.type === 'report')
-
-    renderGroup(toolsSection, toolMatches)
-    renderGroup(reportsSection, reportMatches)
-
-    if (emptyEl) {
-      if (matches.length > 0) emptyEl.setAttribute('hidden', '')
-      else emptyEl.removeAttribute('hidden')
-    }
-
-    if (allLink instanceof HTMLAnchorElement) {
-      const baseHref = allLink.dataset.baseHref || allLink.getAttribute('href') || ''
-      allLink.href = matches.length > 0
-        ? `${baseHref}?q=${encodeURIComponent(query.trim())}`
-        : baseHref
-    }
-  }
-
-  let searchDebounce: ReturnType<typeof setTimeout> | undefined
-  mobileSearchInput?.addEventListener('input', (e) => {
-    clearTimeout(searchDebounce)
-    const target = e.target
-    if (!(target instanceof HTMLInputElement)) return
-    const value = target.value
-    searchDebounce = setTimeout(() => runSearch(value), 150)
   })
 </script>
