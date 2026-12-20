@@ -26,6 +26,8 @@
   const detailMyAfter2 = document.getElementById("semb-detail-my-after2");
   const detailRatio    = document.getElementById("semb-detail-ratio");
 
+  const nextTaxLink = document.getElementById("semb-next-tax");
+
   function fmt(n) {
     return n.toLocaleString("ko-KR");
   }
@@ -57,7 +59,18 @@
     if (detailMyAfter2) detailMyAfter2.textContent = fmt(myAfterTax) + "만원";
     if (detailRatio)    detailRatio.textContent    = ratio + "%";
 
+    updateNextTaxLink(myPreTax, salary);
     highlightScenario(profit, parseFloat(sliderRate.value));
+  }
+
+  // 세후 계산기로 넘어갈 때 예상 세전 성과급과 연봉(원)을 함께 넘긴다.
+  function updateNextTaxLink(bonusManwon, salaryManwon) {
+    if (!nextTaxLink) return;
+    const params = new URLSearchParams({
+      bonus: String(bonusManwon * 1e4),
+      salary: String(salaryManwon * 1e4),
+    });
+    nextTaxLink.search = params.toString();
   }
 
   function highlightScenario(profit, rate) {
