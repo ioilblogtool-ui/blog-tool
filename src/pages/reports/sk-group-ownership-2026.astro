@@ -129,63 +129,67 @@ function confidenceClass(c: SourceConfidence): string {
 
     <section class="content-section" aria-labelledby="square-title">
       <h2 id="square-title">SK㈜와 SK스퀘어는 무엇이 다른가?</h2>
-      <table class="sko-comparison-table">
-        <thead>
-          <tr>
-            <th>항목</th>
-            <th>SK㈜</th>
-            <th>SK스퀘어</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            SK_HOLDING_VS_SQUARE.map((row) => (
-              <tr>
-                <td>{row.metric}</td>
-                <td>{row.skHoldings}</td>
-                <td>{row.skSquare}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="sko-comparison-table">
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th>SK㈜</th>
+              <th>SK스퀘어</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SK_HOLDING_VS_SQUARE.map((row) => (
+                <tr>
+                  <td>{row.metric}</td>
+                  <td>{row.skHoldings}</td>
+                  <td>{row.skSquare}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- 섹션 3: 오너·핵심 연결 표 -->
     <section class="content-section" aria-labelledby="facts-title">
       <h2 id="facts-title">오너 및 핵심 지분 연결</h2>
-      <table class="sko-fact-table">
-        <thead>
-          <tr>
-            <th>연결</th>
-            <th>지분율</th>
-            <th>기준일</th>
-            <th>신뢰도</th>
-            <th>출처</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            SK_OWNERSHIP_FACTS.map((f) => (
-              <tr>
-                <td>{f.label}</td>
-                <td>{f.ratePercent}%</td>
-                <td>{f.baseDate}</td>
-                <td>
-                  <span class={`sko-confidence-badge sko-confidence-badge--${confidenceClass(f.confidence)}`}>
-                    {confidenceLabel(f.confidence)}
-                  </span>
-                </td>
-                <td>
-                  <a href={f.sourceUrl} target="_blank" rel="noopener noreferrer">
-                    {f.sourceLabel}
-                  </a>
-                </td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="sko-fact-table">
+          <thead>
+            <tr>
+              <th>연결</th>
+              <th>지분율</th>
+              <th>기준일</th>
+              <th>신뢰도</th>
+              <th>출처</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SK_OWNERSHIP_FACTS.map((f) => (
+                <tr>
+                  <td>{f.label}</td>
+                  <td>{f.ratePercent}%</td>
+                  <td>{f.baseDate}</td>
+                  <td>
+                    <span class={`sko-confidence-badge sko-confidence-badge--${confidenceClass(f.confidence)}`}>
+                      {confidenceLabel(f.confidence)}
+                    </span>
+                  </td>
+                  <td>
+                    <a href={f.sourceUrl} target="_blank" rel="noopener noreferrer">
+                      {f.sourceLabel}
+                    </a>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="hynix-title">
@@ -203,26 +207,28 @@ function confidenceClass(c: SourceConfidence): string {
           SK㈜가 SK하이닉스 지분 6.59%를 직접 보유하거나 동일한 의결권을 행사한다는 의미는 아닙니다.
         </p>
       </div>
-      <table class="sko-fact-table">
-        <thead>
-          <tr>
-            <th>연결 경로</th>
-            <th>지분율</th>
-            <th>해석</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            SK_HYNIX_CONNECTIONS.map((row) => (
-              <tr>
-                <td>{row.label}</td>
-                <td>{row.rate}</td>
-                <td>{row.description}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="sko-fact-table">
+          <thead>
+            <tr>
+              <th>연결 경로</th>
+              <th>지분율</th>
+              <th>해석</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SK_HYNIX_CONNECTIONS.map((row) => (
+                <tr>
+                  <td>{row.label}</td>
+                  <td>{row.rate}</td>
+                  <td>{row.description}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="owner-hynix-title">
@@ -231,57 +237,61 @@ function confidenceClass(c: SourceConfidence): string {
         아래 값은 최태원 회장 또는 특수관계인 지분이 SK㈜와 SK스퀘어를 거쳐 SK하이닉스에 닿는 정도를
         단순 곱셈으로 본 참고값입니다. 직접 지분·법적 의결권·실질 지배력을 의미하지 않습니다.
       </p>
-      <table class="sko-fact-table">
-        <thead>
-          <tr>
-            <th>구분</th>
-            <th>계산식</th>
-            <th>단순 간접 연결값</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            SK_OWNER_TO_HYNIX_CONNECTIONS.map((row) => (
-              <tr>
-                <td>{row.label}</td>
-                <td>{row.formula}</td>
-                <td>{row.value}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="sko-fact-table">
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>계산식</th>
+              <th>단순 간접 연결값</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SK_OWNER_TO_HYNIX_CONNECTIONS.map((row) => (
+                <tr>
+                  <td>{row.label}</td>
+                  <td>{row.formula}</td>
+                  <td>{row.value}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- 섹션 4: 상장 계열사 목록 -->
     <section class="content-section" aria-labelledby="listed-title">
       <h2 id="listed-title">상장 계열사 목록 ({SK_META.listedAffiliateCount}개 확인)</h2>
-      <table class="sko-listed-table">
-        <thead>
-          <tr>
-            <th>회사명</th>
-            <th>종목코드</th>
-            <th>시장</th>
-            <th>구분</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            SK_LISTED_AFFILIATES.map((c) => (
-              <tr>
-                <td>{c.name}</td>
-                <td>{c.stockCode}</td>
-                <td>{c.market}</td>
-                <td>
-                  <span class={`sko-sector-tag sko-sector-tag--${c.sector === "FINANCIAL" ? "financial" : "non-financial"}`}>
-                    {c.sector === "FINANCIAL" ? "금융" : "비금융"}
-                  </span>
-                </td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="sko-listed-table">
+          <thead>
+            <tr>
+              <th>회사명</th>
+              <th>종목코드</th>
+              <th>시장</th>
+              <th>구분</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SK_LISTED_AFFILIATES.map((c) => (
+                <tr>
+                  <td>{c.name}</td>
+                  <td>{c.stockCode}</td>
+                  <td>{c.market}</td>
+                  <td>
+                    <span class={`sko-sector-tag sko-sector-tag--${c.sector === "FINANCIAL" ? "financial" : "non-financial"}`}>
+                      {c.sector === "FINANCIAL" ? "금융" : "비금융"}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="listed-stage-title">
@@ -290,32 +300,34 @@ function confidenceClass(c: SourceConfidence): string {
         SK의 특징은 상장 지주회사 아래 상장 중간지주회사, 다시 그 아래 상장 핵심 자회사가 놓이는 구조입니다.
         그래서 단순히 상장사 수보다 “몇 단계 아래에 있는 상장사인가”가 더 중요합니다.
       </p>
-      <table class="sko-stage-table">
-        <thead>
-          <tr>
-            <th>회사명</th>
-            <th>종목코드</th>
-            <th>핵심 주주</th>
-            <th>연결 상위사</th>
-            <th>상장 단계</th>
-            <th>사업 분야</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            SK_LISTED_STAGE_ROWS.map((row) => (
-              <tr>
-                <td>{row.company}</td>
-                <td>{row.stockCode}</td>
-                <td>{row.shareholder}</td>
-                <td>{row.upperPath}</td>
-                <td>{row.stage}</td>
-                <td>{row.business}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="sko-stage-table">
+          <thead>
+            <tr>
+              <th>회사명</th>
+              <th>종목코드</th>
+              <th>핵심 주주</th>
+              <th>연결 상위사</th>
+              <th>상장 단계</th>
+              <th>사업 분야</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SK_LISTED_STAGE_ROWS.map((row) => (
+                <tr>
+                  <td>{row.company}</td>
+                  <td>{row.stockCode}</td>
+                  <td>{row.shareholder}</td>
+                  <td>{row.upperPath}</td>
+                  <td>{row.stage}</td>
+                  <td>{row.business}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="treasury-title">
@@ -324,24 +336,26 @@ function confidenceClass(c: SourceConfidence): string {
         자사주는 최대주주·특수관계인 지분과 다릅니다. 회사가 자기 주식을 보유한 것이며,
         일반적으로 의결권이 제한되므로 오너 지분과 단순 합산하면 안 됩니다.
       </p>
-      <table class="sko-fact-table">
-        <thead>
-          <tr>
-            <th>구분</th>
-            <th>의미</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            SK_TREASURY_STOCK_NOTES.map((row) => (
-              <tr>
-                <td>{row.label}</td>
-                <td>{row.meaning}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="sko-fact-table">
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>의미</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SK_TREASURY_STOCK_NOTES.map((row) => (
+                <tr>
+                  <td>{row.label}</td>
+                  <td>{row.meaning}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="discount-title">
@@ -375,30 +389,32 @@ function confidenceClass(c: SourceConfidence): string {
 
     <section class="content-section" aria-labelledby="comparison-title">
       <h2 id="comparison-title">삼성·LG·현대차와 비교하면</h2>
-      <table class="sko-comparison-table">
-        <thead>
-          <tr>
-            <th>항목</th>
-            <th>삼성</th>
-            <th>SK</th>
-            <th>LG</th>
-            <th>현대차</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            SK_GROUP_COMPARISON.map((row) => (
-              <tr>
-                <td>{row.metric}</td>
-                <td>{row.samsung}</td>
-                <td>{row.sk}</td>
-                <td>{row.lg}</td>
-                <td>{row.hyundai}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="sko-comparison-table">
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th>삼성</th>
+              <th>SK</th>
+              <th>LG</th>
+              <th>현대차</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SK_GROUP_COMPARISON.map((row) => (
+                <tr>
+                  <td>{row.metric}</td>
+                  <td>{row.samsung}</td>
+                  <td>{row.sk}</td>
+                  <td>{row.lg}</td>
+                  <td>{row.hyundai}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="investor-title">

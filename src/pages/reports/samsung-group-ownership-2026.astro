@@ -106,38 +106,40 @@ function confidenceClass(c: SourceConfidence): string {
     <!-- 섹션 3: 오너·핵심 연결 표 -->
     <section class="content-section" aria-labelledby="facts-title">
       <h2 id="facts-title">오너 및 핵심 지분 연결</h2>
-      <table class="sgo-fact-table">
-        <thead>
-          <tr>
-            <th>연결</th>
-            <th>지분율</th>
-            <th>기준일</th>
-            <th>신뢰도</th>
-            <th>출처</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            SAMSUNG_OWNERSHIP_FACTS.map((f) => (
-              <tr>
-                <td>{f.label}</td>
-                <td>{f.ratePercent}%</td>
-                <td>{f.baseDate}</td>
-                <td>
-                  <span class={`sgo-confidence-badge sgo-confidence-badge--${confidenceClass(f.confidence)}`}>
-                    {confidenceLabel(f.confidence)}
-                  </span>
-                </td>
-                <td>
-                  <a href={f.sourceUrl} target="_blank" rel="noopener noreferrer">
-                    {f.sourceLabel}
-                  </a>
-                </td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="sgo-fact-table">
+          <thead>
+            <tr>
+              <th>연결</th>
+              <th>지분율</th>
+              <th>기준일</th>
+              <th>신뢰도</th>
+              <th>출처</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SAMSUNG_OWNERSHIP_FACTS.map((f) => (
+                <tr>
+                  <td>{f.label}</td>
+                  <td>{f.ratePercent}%</td>
+                  <td>{f.baseDate}</td>
+                  <td>
+                    <span class={`sgo-confidence-badge sgo-confidence-badge--${confidenceClass(f.confidence)}`}>
+                      {confidenceLabel(f.confidence)}
+                    </span>
+                  </td>
+                  <td>
+                    <a href={f.sourceUrl} target="_blank" rel="noopener noreferrer">
+                      {f.sourceLabel}
+                    </a>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="electronics-title">
@@ -156,57 +158,61 @@ function confidenceClass(c: SourceConfidence): string {
           직접 보유 지분이나 법적 의결권을 의미하지 않습니다.
         </p>
       </div>
-      <table class="sgo-fact-table">
-        <thead>
-          <tr>
-            <th>연결 방식</th>
-            <th>지분율</th>
-            <th>해석</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            SAMSUNG_ELECTRONICS_CONNECTIONS.map((row) => (
-              <tr>
-                <td>{row.label}</td>
-                <td>{row.rate}</td>
-                <td>{row.description}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="sgo-fact-table">
+          <thead>
+            <tr>
+              <th>연결 방식</th>
+              <th>지분율</th>
+              <th>해석</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SAMSUNG_ELECTRONICS_CONNECTIONS.map((row) => (
+                <tr>
+                  <td>{row.label}</td>
+                  <td>{row.rate}</td>
+                  <td>{row.description}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- 섹션 4: 상장 계열사 목록 -->
     <section class="content-section" aria-labelledby="listed-title">
       <h2 id="listed-title">상장 계열사 전체 목록 ({SAMSUNG_META.listedAffiliateCount}개)</h2>
-      <table class="sgo-listed-table">
-        <thead>
-          <tr>
-            <th>회사명</th>
-            <th>종목코드</th>
-            <th>시장</th>
-            <th>구분</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            SAMSUNG_LISTED_AFFILIATES.map((c) => (
-              <tr>
-                <td>{c.name}</td>
-                <td>{c.stockCode}</td>
-                <td>{c.market}</td>
-                <td>
-                  <span class={`sgo-sector-tag sgo-sector-tag--${c.sector === "FINANCIAL" ? "financial" : "non-financial"}`}>
-                    {c.sector === "FINANCIAL" ? "금융" : "비금융"}
-                  </span>
-                </td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="sgo-listed-table">
+          <thead>
+            <tr>
+              <th>회사명</th>
+              <th>종목코드</th>
+              <th>시장</th>
+              <th>구분</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SAMSUNG_LISTED_AFFILIATES.map((c) => (
+                <tr>
+                  <td>{c.name}</td>
+                  <td>{c.stockCode}</td>
+                  <td>{c.market}</td>
+                  <td>
+                    <span class={`sgo-sector-tag sgo-sector-tag--${c.sector === "FINANCIAL" ? "financial" : "non-financial"}`}>
+                      {c.sector === "FINANCIAL" ? "금융" : "비금융"}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="listed-stage-title">
@@ -215,65 +221,69 @@ function confidenceClass(c: SourceConfidence): string {
         같은 상장사라도 그룹 안에서 하는 역할은 다릅니다. 핵심 지배구조 회사인지, 금융 연결축인지,
         상장 자회사인지 구분해서 보면 삼성그룹 상장 구조가 더 선명해집니다.
       </p>
-      <table class="sgo-stage-table">
-        <thead>
-          <tr>
-            <th>회사</th>
-            <th>코드</th>
-            <th>핵심 주주</th>
-            <th>그룹 내 역할</th>
-            <th>상장 단계</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            SAMSUNG_LISTED_STAGE_ROWS.map((row) => (
-              <tr>
-                <td>
-                  <strong>{row.company}</strong>
-                  <span class="sgo-tag-row">
-                    {row.tags.map((tag) => (
-                      <span>{tag}</span>
-                    ))}
-                  </span>
-                </td>
-                <td>{row.stockCode}</td>
-                <td>{row.shareholder}</td>
-                <td>{row.role}</td>
-                <td>{row.stage}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="sgo-stage-table">
+          <thead>
+            <tr>
+              <th>회사</th>
+              <th>코드</th>
+              <th>핵심 주주</th>
+              <th>그룹 내 역할</th>
+              <th>상장 단계</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SAMSUNG_LISTED_STAGE_ROWS.map((row) => (
+                <tr>
+                  <td>
+                    <strong>{row.company}</strong>
+                    <span class="sgo-tag-row">
+                      {row.tags.map((tag) => (
+                        <span>{tag}</span>
+                      ))}
+                    </span>
+                  </td>
+                  <td>{row.stockCode}</td>
+                  <td>{row.shareholder}</td>
+                  <td>{row.role}</td>
+                  <td>{row.stage}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="comparison-title">
       <h2 id="comparison-title">삼성 vs SK·LG·현대차 지배구조 비교</h2>
-      <table class="sgo-comparison-table">
-        <thead>
-          <tr>
-            <th>항목</th>
-            <th>삼성</th>
-            <th>SK</th>
-            <th>LG</th>
-            <th>현대차</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            SAMSUNG_GROUP_COMPARISON.map((row) => (
-              <tr>
-                <td>{row.metric}</td>
-                <td>{row.samsung}</td>
-                <td>{row.sk}</td>
-                <td>{row.lg}</td>
-                <td>{row.hyundai}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="sgo-comparison-table">
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th>삼성</th>
+              <th>SK</th>
+              <th>LG</th>
+              <th>현대차</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SAMSUNG_GROUP_COMPARISON.map((row) => (
+                <tr>
+                  <td>{row.metric}</td>
+                  <td>{row.samsung}</td>
+                  <td>{row.sk}</td>
+                  <td>{row.lg}</td>
+                  <td>{row.hyundai}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="investor-title">
