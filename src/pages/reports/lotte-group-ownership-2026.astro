@@ -135,26 +135,28 @@ function confidenceClass(c: SourceConfidence): string {
         롯데는 한국과 일본에 각각 법인과 사업 기반을 둔 기업집단으로 봐야 합니다. 국내 주요 상장 계열사는 한국 법인이며
         롯데지주를 중심으로 정리돼 있지만, 비상장 핵심회사인 호텔롯데의 주주 구조에는 일본 롯데홀딩스와 L투자회사들이 연결돼 있습니다.
       </p>
-      <table class="lto-fact-table">
-        <thead>
-          <tr>
-            <th>항목</th>
-            <th>한국 롯데</th>
-            <th>일본 롯데</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            LOTTE_KOREA_JAPAN_COMPARISON.map((row) => (
-              <tr>
-                <td>{row.label}</td>
-                <td>{row.korea}</td>
-                <td>{row.japan}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="lto-fact-table">
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th>한국 롯데</th>
+              <th>일본 롯데</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LOTTE_KOREA_JAPAN_COMPARISON.map((row) => (
+                <tr>
+                  <td>{row.label}</td>
+                  <td>{row.korea}</td>
+                  <td>{row.japan}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
       <p class="lto-small-note">
         “전적으로 일본 기업이다”와 “일본과 아무 관계 없는 국내 기업이다”는 둘 다 과도한 단순화입니다.
       </p>
@@ -190,59 +192,63 @@ function confidenceClass(c: SourceConfidence): string {
 
     <section class="content-section" aria-labelledby="owner-guide-title">
       <h2 id="owner-guide-title">신동빈 회장 지분은 이렇게 구분해야 합니다</h2>
-      <table class="lto-fact-table">
-        <thead>
-          <tr>
-            <th>구분</th>
-            <th>표시값</th>
-            <th>주의점</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            LOTTE_OWNER_STAKE_GUIDE.map((row) => (
-              <tr>
-                <td>{row.type}</td>
-                <td>{row.value}</td>
-                <td>{row.caution}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="lto-fact-table">
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>표시값</th>
+              <th>주의점</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LOTTE_OWNER_STAKE_GUIDE.map((row) => (
+                <tr>
+                  <td>{row.type}</td>
+                  <td>{row.value}</td>
+                  <td>{row.caution}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- 섹션 3: 오너·핵심 연결 표 -->
     <section class="content-section" aria-labelledby="facts-title">
       <h2 id="facts-title">오너 및 핵심 지분 연결</h2>
-      <table class="lto-fact-table">
-        <thead>
-          <tr>
-            <th>연결</th>
-            <th>지분율</th>
-            <th>기준일</th>
-            <th>출처</th>
-            <th>신뢰도</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            LOTTE_OWNERSHIP_FACTS.map((f) => (
-              <tr>
-                <td>{f.label}</td>
-                <td>{f.ratePercent}%</td>
-                <td>{f.baseDate}</td>
-                <td><a href={f.sourceUrl} target="_blank" rel="noopener noreferrer">{f.sourceLabel}</a></td>
-                <td>
-                  <span class={`lto-confidence-badge lto-confidence-badge--${confidenceClass(f.confidence)}`}>
-                    {confidenceLabel(f.confidence)}
-                  </span>
-                </td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="lto-fact-table">
+          <thead>
+            <tr>
+              <th>연결</th>
+              <th>지분율</th>
+              <th>기준일</th>
+              <th>출처</th>
+              <th>신뢰도</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LOTTE_OWNERSHIP_FACTS.map((f) => (
+                <tr>
+                  <td>{f.label}</td>
+                  <td>{f.ratePercent}%</td>
+                  <td>{f.baseDate}</td>
+                  <td><a href={f.sourceUrl} target="_blank" rel="noopener noreferrer">{f.sourceLabel}</a></td>
+                  <td>
+                    <span class={`lto-confidence-badge lto-confidence-badge--${confidenceClass(f.confidence)}`}>
+                      {confidenceLabel(f.confidence)}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="timeline-title">
@@ -294,24 +300,26 @@ function confidenceClass(c: SourceConfidence): string {
       <p class="lto-section-lead">
         실제 호텔롯데 상장 계획, 기업가치, 신주 발행 조건을 예측하는 것이 아니라 사용자가 가정값을 넣어 지분 희석과 유통비중 변화를 보는 방식이 적절합니다.
       </p>
-      <table class="lto-fact-table">
-        <thead>
-          <tr>
-            <th>입력값</th>
-            <th>확인 결과</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            LOTTE_HOTEL_IPO_SIMULATION_ROWS.map((row) => (
-              <tr>
-                <td>{row.input}</td>
-                <td>{row.result}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="lto-fact-table">
+          <thead>
+            <tr>
+              <th>입력값</th>
+              <th>확인 결과</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LOTTE_HOTEL_IPO_SIMULATION_ROWS.map((row) => (
+                <tr>
+                  <td>{row.input}</td>
+                  <td>{row.result}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
       <div class="lto-formula-card lto-formula-card--plain">
         <strong>상장 후 기존 주주 지분율 = 상장 전 지분율 × 기존 주식 수 ÷ 상장 후 전체 주식 수</strong>
       </div>
@@ -319,53 +327,57 @@ function confidenceClass(c: SourceConfidence): string {
 
     <section class="content-section" aria-labelledby="driver-title">
       <h2 id="driver-title">롯데지주와 자회사 주가는 왜 따로 움직이나?</h2>
-      <table class="lto-fact-table">
-        <thead>
-          <tr>
-            <th>종목</th>
-            <th>주가 핵심 변수</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            LOTTE_STOCK_DRIVER_ROWS.map((row) => (
-              <tr>
-                <td>{row.stock}</td>
-                <td>{row.driver}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="lto-fact-table">
+          <thead>
+            <tr>
+              <th>종목</th>
+              <th>주가 핵심 변수</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LOTTE_STOCK_DRIVER_ROWS.map((row) => (
+                <tr>
+                  <td>{row.stock}</td>
+                  <td>{row.driver}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- 섹션 4: 상장 계열사 목록 -->
     <section class="content-section" aria-labelledby="listed-title">
       <h2 id="listed-title">상장 계열사 목록 ({LOTTE_META.listedAffiliateCount}개 확인)</h2>
-      <table class="lto-listed-table">
-        <thead>
-          <tr>
-            <th>회사명</th>
-            <th>종목코드</th>
-            <th>사업 분야</th>
-            <th>연결 상위사</th>
-            <th>구조상 역할</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            LOTTE_LISTED_DETAIL_ROWS.map((c) => (
-              <tr>
-                <td>{c.name}</td>
-                <td>{c.code}</td>
-                <td>{c.business}</td>
-                <td>{c.parent}</td>
-                <td>{c.role}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="lto-listed-table">
+          <thead>
+            <tr>
+              <th>회사명</th>
+              <th>종목코드</th>
+              <th>사업 분야</th>
+              <th>연결 상위사</th>
+              <th>구조상 역할</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LOTTE_LISTED_DETAIL_ROWS.map((c) => (
+                <tr>
+                  <td>{c.name}</td>
+                  <td>{c.code}</td>
+                  <td>{c.business}</td>
+                  <td>{c.parent}</td>
+                  <td>{c.role}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
       <p class="lto-small-note">
         롯데렌탈처럼 거래소 상장 여부와 롯데 기업집단 편입 상태를 동일 기준일로 재확인해야 하는 항목은 확정 목록에서 제외했습니다.
       </p>
@@ -373,28 +385,30 @@ function confidenceClass(c: SourceConfidence): string {
 
     <section class="content-section" aria-labelledby="compare-title">
       <h2 id="compare-title">삼성·SK·LG·현대차·한화와 비교</h2>
-      <table class="lto-fact-table">
-        <thead>
-          <tr>
-            <th>그룹</th>
-            <th>법적 지주회사</th>
-            <th>핵심 특징</th>
-            <th>대표 투자 이슈</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            LOTTE_GROUP_COMPARISON.map((row) => (
-              <tr>
-                <td>{row.group}</td>
-                <td>{row.legalHolding}</td>
-                <td>{row.keyword}</td>
-                <td>{row.issue}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="lto-fact-table">
+          <thead>
+            <tr>
+              <th>그룹</th>
+              <th>법적 지주회사</th>
+              <th>핵심 특징</th>
+              <th>대표 투자 이슈</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LOTTE_GROUP_COMPARISON.map((row) => (
+                <tr>
+                  <td>{row.group}</td>
+                  <td>{row.legalHolding}</td>
+                  <td>{row.keyword}</td>
+                  <td>{row.issue}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- 섹션 5: CTA -->
