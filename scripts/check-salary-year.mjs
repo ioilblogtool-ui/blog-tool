@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { SOCIAL_INSURANCE_RULES as rules } from "../src/data/socialInsuranceRules.ts";
 import { calculatePeriod } from "../public/scripts/four-insurance-core.js";
 import { estimateSalaryForYear, salaryYearFromUrl } from "../public/scripts/salary-year-core.js";
@@ -32,4 +33,19 @@ for (const grossPayWon of [2500000, 4166667, 12500000]) {
   assert.equal(estimate.employment, Math.floor((grossPayWon - 200000) * 9 / 10000) * 10);
   assert.equal(estimate.insuranceTotal - estimate.employment, insurance.verifiedSubtotalWon);
 }
+// 연봉이 오르면 월 실수령도 올라야 한다 (구간별 세율을 월급 전체에 곱하던 오류 방지).
+for (const year of ["2026", "2027"]) {
+  let previous = 0;
+  for (let annual = 10e6; annual <= 500e6; annual += 100_000) {
+    const { monthlyNet } = estimateSalaryForYear(annual, year, rules);
+    assert.ok(monthlyNet > previous, `${year}년 연봉 ${annual}원에서 실수령이 줄어듦`);
+    previous = monthlyNet;
+  }
+}
+
+// 이직 계산기는 연봉 실수령액 계산기와 같은 계산식을 써야 한다.
+const negotiation = readFileSync(new URL("../public/scripts/negotiation.js", import.meta.url), "utf8");
+assert.match(negotiation, /import \{ estimateSalaryForYear \} from "\.\/salary-year-core\.js/);
+assert.doesNotMatch(negotiation, /0\.03545|0\.045/);
+
 console.log("Salary years, legacy links, pension boundaries, insurance comparison, and 2026 payroll regression passed.");

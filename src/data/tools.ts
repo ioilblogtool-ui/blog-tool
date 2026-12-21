@@ -615,7 +615,7 @@ export const tools: ToolMeta[] = [
     iframeReady: true,
     badges: ["추천"],
     previewStats: [
-      { label: "월 실수령 차이", value: "+52만", context: "5→6천만 이직" },
+      { label: "월 실수령 차이", value: "+63만", context: "5→6천만 이직" },
       { label: "인상률", value: "20%" }
     ]
   },

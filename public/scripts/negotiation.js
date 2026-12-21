@@ -3,6 +3,7 @@
  */
 import { renderGapBar } from "./gap-bar.js";
 import { readParam, writeParams } from "./url-state.js";
+import { estimateSalaryForYear } from "./salary-year-core.js?v=20261207";
 
 const $ = (id) => document.getElementById(id);
 const setText = (id, val) => { const el = $(id); if (el) el.textContent = val; };
@@ -22,30 +23,12 @@ function formatKoreanAmount(value) {
 }
 
 // ── 세후 추정 ─────────────────────────────────────────────────────────────────
-function estimateNetFromAnnual(annual) {
-  const monthlyGross   = annual / 12;
-  const mealNonTaxable = Math.min(200_000, monthlyGross * 0.04);
-  const taxable        = Math.max(0, monthlyGross - mealNonTaxable);
-  const pension        = Math.min(taxable * 0.045, 280_000);
-  const health         = taxable * 0.03545;
-  const ltc            = health * 0.1295;
-  const employment     = taxable * 0.009;
-  const annualTaxable  = Math.max(0, taxable * 12 - 1_500_000);
+// 연봉 실수령액 계산기(salary.js)와 같은 계산식·기준 연도를 쓴다. 두 계산기의 금액이 어긋나지 않게 여기서 따로 계산하지 않는다.
+const { rules } = JSON.parse($("salaryYearConfig").textContent);
+const thisYear = new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "Asia/Seoul" }).format() === "2026" ? "2026" : "2027";
 
-  let rate = 0.06;
-  if      (annualTaxable >= 140_000_000) rate = 0.24;
-  else if (annualTaxable >= 100_000_000) rate = 0.20;
-  else if (annualTaxable >=  70_000_000) rate = 0.17;
-  else if (annualTaxable >=  50_000_000) rate = 0.14;
-  else if (annualTaxable >=  30_000_000) rate = 0.10;
-
-  const incomeTax  = taxable * rate;
-  const localTax   = incomeTax * 0.1;
-  const deductions = pension + health + ltc + employment + incomeTax + localTax;
-  const monthlyNet = Math.max(0, monthlyGross - deductions);
-  const netRate    = monthlyGross > 0 ? (monthlyNet / monthlyGross) * 100 : 0;
-  return { monthlyGross, monthlyNet, netRate };
-}
+/** 2027년 보험료 규칙으로 계산할 수 없는 아주 적은 연봉은 2026년 식으로 추정한다. */
+const estimateNet = (annual) => estimateSalaryForYear(annual, thisYear, rules) ?? estimateSalaryForYear(annual, "2026", rules);
 
 // ── 슬라이더 동기화 ───────────────────────────────────────────────────────────
 function syncSlider(inputId, sliderId) {
@@ -92,20 +75,18 @@ function setCard(id, label, value) {
   if (el.previousElementSibling) el.previousElementSibling.textContent = label;
 }
 
-/** 0원·빈 칸이거나, 연봉과 실수령의 방향이 엇갈릴 때만 안내한다. */
-function getNotice(currentAnnual, targetAnnual, raise, netDiff) {
+/** 0원이거나 빈 칸일 때만 안내한다. */
+function getNotice(currentAnnual, targetAnnual) {
   const missing = [currentAnnual === null && "현재 연봉", targetAnnual === null && "목표 연봉"].filter(Boolean);
-  if (missing.length) return `${missing.join("과 ")}을 0원보다 크게 입력하면 차이를 계산합니다.`;
-  if (raise * netDiff >= 0) return "";
-  return `연봉은 ${raise > 0 ? "오르지만" : "낮아지지만"} 추정 월 실수령은 ${netDiff > 0 ? "늘어나는" : "줄어드는"} 결과입니다. 간이 세율 구간이 바뀌는 경계라 실제 실수령과 다를 수 있습니다.`;
+  return missing.length ? `${missing.join("과 ")}을 0원보다 크게 입력하면 차이를 계산합니다.` : "";
 }
 
 // ── 렌더 ─────────────────────────────────────────────────────────────────────
 function renderNegotiation() {
   const currentAnnual = readAnnual("negCurrentAnnual");
   const targetAnnual  = readAnnual("negTargetAnnual");
-  const currentInfo   = currentAnnual === null ? null : estimateNetFromAnnual(currentAnnual);
-  const targetInfo    = targetAnnual  === null ? null : estimateNetFromAnnual(targetAnnual);
+  const currentInfo   = currentAnnual === null ? null : estimateNet(currentAnnual);
+  const targetInfo    = targetAnnual  === null ? null : estimateNet(targetAnnual);
   const ready         = Boolean(currentInfo && targetInfo);
 
   const raise     = ready ? targetAnnual - currentAnnual : 0;
@@ -124,7 +105,7 @@ function renderNegotiation() {
   setText("negNetLabel", byDirection(netDiff, "매달 더 들어오는 돈", "매달 덜 들어오는 돈", "월 실수령 차이"));
   setText("negMonthlyNetIncrease", cardValue(netDiff, formatWon));
   $("negMonthlyNetIncrease")?.classList.toggle("is-gain", netDiff > 0);
-  setText("negNotice", getNotice(currentAnnual, targetAnnual, raise, netDiff));
+  setText("negNotice", getNotice(currentAnnual, targetAnnual));
 
   // 입력이 없는 쪽은 null로 넘겨 막대 대신 "자료 없음"이 나오게 한다
   const currentNet = currentInfo?.monthlyNet ?? null;
