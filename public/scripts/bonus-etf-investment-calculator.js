@@ -2,6 +2,8 @@
  * bonus-etf-investment-calculator.js
  * 성과급으로 ETF 투자하면 월 배당금 얼마?
  * ============================================================ */
+import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261221";
+
 (function () {
   "use strict";
 
@@ -25,29 +27,13 @@
     return v.toLocaleString("ko-KR") + "만";
   }
 
-  // ── 성과급 세후 계산 (간이세율) ──────────────────────────
-  // 총소득 = 연봉 + 성과급
-  // 간이 근로소득세율 (누진세 단순화)
+  // ── 성과급 세후 계산 (만원 단위) ──────────────────────────
+  // 연봉에 성과급을 더했을 때 늘어나는 세금·4대보험만 성과급에서 뺀다
   function calcBonusTax(bonusManwon, salaryManwon) {
-    var total = salaryManwon + bonusManwon;
-    // 근로소득세 간이 적용
-    var incomeTaxRate;
-    if (total <= 1400)       incomeTaxRate = 0.06;
-    else if (total <= 5000)  incomeTaxRate = 0.15;
-    else if (total <= 8800)  incomeTaxRate = 0.24;
-    else if (total <= 15000) incomeTaxRate = 0.35;
-    else if (total <= 30000) incomeTaxRate = 0.38;
-    else                      incomeTaxRate = 0.40;
-
-    // 성과급에 해당하는 세금 (한계세율 적용)
-    var incomeTax   = bonusManwon * incomeTaxRate;
-    var localTax    = incomeTax * 0.1;
-    // 4대보험 (근로자 부담): 국민연금4.5% + 건강3.545% + 고용0.9% ≈ 8.945%
-    var insurance   = bonusManwon * 0.08945;
-    var totalTax    = incomeTax + localTax + insurance;
+    var result = estimateBonusNet({ annualSalary: salaryManwon * 10000, bonus: bonusManwon * 10000 });
     return {
-      tax: Math.round(totalTax),
-      net: Math.round(bonusManwon - totalTax),
+      tax: Math.round(result.totalDeduction / 10000),
+      net: Math.round(result.net / 10000),
     };
   }
 

@@ -2,6 +2,7 @@
  * posco-bonus-calculator.js — 포스코 성과급 계산기 (ES 모듈)
  * Chart.js 4.x UMD (window.Chart) 필요 — CDN <script> 먼저 로드 후 type="module".
  */
+import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261221";
 import { buildDefaultOptions, makeLabelPlugin } from "./chart-config.js";
 
 const $ = (id) => document.getElementById(id);
@@ -46,12 +47,10 @@ function toNumber(input) {
   return Number(input?.value || 0);
 }
 
-// ── 세후 추정 세율 ─────────────────────────────────────────────────────────────
-function estimateTaxRate(bonusAmount) {
-  if (bonusAmount < 10000000)  return 0.165;
-  if (bonusAmount < 30000000)  return 0.264;
-  if (bonusAmount < 50000000)  return 0.374;
-  return 0.418;
+// ── 세후 추정 ─────────────────────────────────────────────────────────────────
+/** 연봉에 성과급을 더했을 때 늘어나는 세금·4대보험만 성과급에서 뺀다. */
+function estimateNet(bonus, annualSalary) {
+  return estimateBonusNet({ annualSalary, bonus }).net;
 }
 
 // ── 상태 읽기 ─────────────────────────────────────────────────────────────────
@@ -79,12 +78,11 @@ function calculate() {
   const rate = getRate();
 
   const totalGross = monthlyBase * rate / 100;
-  const taxRate = estimateTaxRate(totalGross);
-  const totalNet = Math.max(0, totalGross * (1 - taxRate));
   const monthlyRatio = monthlyBase > 0 ? totalGross / monthlyBase : 0;
 
   const rankPreset = rankMap[poscoRankSelect?.value] || poscoRankPresets[1];
   const annualSalary = rankPreset.defaultAnnualSalary;
+  const totalNet = estimateNet(totalGross, annualSalary);
   const annualRatio = annualSalary > 0 ? totalGross / annualSalary * 100 : 0;
 
   return {
@@ -92,7 +90,6 @@ function calculate() {
     rate,
     totalGross,
     totalNet,
-    taxRate,
     monthlyRatio,
     annualSalary,
     annualRatio,
@@ -147,7 +144,7 @@ function renderKpiCards(result) {
   setText("poscoTotalGross", formatKoreanAmount(result.totalGross));
   setText("poscoTotalGrossNote", `연간 합계 (월 기본급 × ${result.rate}%) 시뮬레이션`);
   setText("poscoTotalNet", formatKoreanAmount(result.totalNet));
-  setText("poscoTotalNetNote", `세율 약 ${(result.taxRate * 100).toFixed(1)}% 추정 기준 참고값`);
+  setText("poscoTotalNetNote", `연봉 ${formatKoreanAmount(result.annualSalary)}에 더해 받을 때 추정`);
   setText("poscoMonthlyRatio", `${result.monthlyRatio.toFixed(1)}개월`);
   setText("poscoMonthlyRatioNote", `월 기본급 ${formatKoreanAmount(result.monthlyBase)} 기준`);
   setText("poscoAnnualRatio", `${result.annualRatio.toFixed(1)}%`);
@@ -180,7 +177,7 @@ function renderRankTable() {
 
   tbody.innerHTML = poscoRankPresets.map((rank) => {
     const gross = rank.defaultMonthlyBase * rate / 100;
-    const net   = gross * (1 - estimateTaxRate(gross));
+    const net   = estimateNet(gross, rank.defaultAnnualSalary);
     const months = rank.defaultMonthlyBase > 0 ? (gross / rank.defaultMonthlyBase).toFixed(1) : "0.0";
     return `
       <tr>

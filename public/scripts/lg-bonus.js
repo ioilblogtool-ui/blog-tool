@@ -2,6 +2,7 @@
  * lg-bonus.js — LG전자 성과급 계산기 (ES 모듈)
  * Chart.js 4.x UMD (window.Chart) 필요 — CDN <script> 먼저 로드 후 type="module".
  */
+import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261221";
 import { formatKRW, buildDefaultOptions, makeLabelPlugin } from "./chart-config.js";
 
 const $ = (id) => document.getElementById(id);
@@ -54,12 +55,10 @@ function toNumber(input) {
   return Number(input?.value || 0);
 }
 
-// ── 세후 추정 세율 ─────────────────────────────────────────────────────────────
-function estimateTaxRate(bonusAmount) {
-  if (bonusAmount < 10000000)  return 0.165;
-  if (bonusAmount < 30000000)  return 0.264;
-  if (bonusAmount < 50000000)  return 0.374;
-  return 0.418;
+// ── 세후 추정 ─────────────────────────────────────────────────────────────────
+/** 연봉에 성과급을 더했을 때 늘어나는 세금·4대보험만 성과급에서 뺀다. */
+function estimateNet(bonus, annualSalary) {
+  return estimateBonusNet({ annualSalary, bonus }).net;
 }
 
 // ── 상태 읽기 ─────────────────────────────────────────────────────────────────
@@ -93,12 +92,11 @@ function calculate() {
   const piH1Amount = monthlyBase * h1 / 100;
   const piH2Amount = monthlyBase * h2 / 100;
   const totalPiGross = piH1Amount + piH2Amount + unionBonus;
-  const taxRate = estimateTaxRate(totalPiGross);
-  const totalPiNet  = Math.max(0, totalPiGross * (1 - taxRate));
   const monthlyRatio = monthlyBase > 0 ? totalPiGross / monthlyBase : 0;
 
   const rankPreset = rankMap[lgRankSelect?.value] || lgRankPresets[1];
   const annualSalary = rankPreset.defaultAnnualSalary;
+  const totalPiNet = estimateNet(totalPiGross, annualSalary);
   const annualRatio  = annualSalary > 0 ? totalPiGross / annualSalary * 100 : 0;
 
   return {
@@ -110,7 +108,6 @@ function calculate() {
     unionBonus,
     totalPiGross,
     totalPiNet,
-    taxRate,
     monthlyRatio,
     annualSalary,
     annualRatio,
@@ -169,7 +166,7 @@ function renderKpiCards(result) {
   setText("lgTotalPiGross", formatKoreanAmount(result.totalPiGross));
   setText("lgTotalPiGrossNote", `상반기 ${formatKoreanAmount(result.piH1Amount)} + 하반기 ${formatKoreanAmount(result.piH2Amount)}`);
   setText("lgTotalPiNet", formatKoreanAmount(result.totalPiNet));
-  setText("lgTotalPiNetNote", `세율 약 ${(result.taxRate * 100).toFixed(1)}% 추정 기준 참고값`);
+  setText("lgTotalPiNetNote", `연봉 ${formatKoreanAmount(result.annualSalary)}에 더해 받을 때 추정`);
   setText("lgMonthlyRatio", `${result.monthlyRatio.toFixed(1)}개월`);
   setText("lgMonthlyRatioNote", `월 기본급 ${formatKoreanAmount(result.monthlyBase)} 기준`);
   setText("lgAnnualRatio", `${result.annualRatio.toFixed(1)}%`);
@@ -202,7 +199,7 @@ function renderRankTable() {
 
   tbody.innerHTML = lgRankPresets.map((rank) => {
     const piGross = rank.defaultMonthlyBase * (h1 + h2) / 100;
-    const piNet   = piGross * (1 - estimateTaxRate(piGross));
+    const piNet   = estimateNet(piGross, rank.defaultAnnualSalary);
     const months  = rank.defaultMonthlyBase > 0 ? (piGross / rank.defaultMonthlyBase).toFixed(1) : "0.0";
     return `
       <tr>

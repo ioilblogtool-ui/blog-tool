@@ -1,3 +1,5 @@
+import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261221";
+
 (() => {
   const root = document.querySelector(".cbc-page");
   const dataEl = document.getElementById("cbc-data");
@@ -136,11 +138,9 @@
     return { "strong-up": 1.15, up: 1.08, flat: 1.0, down: 0.85, weak: 0.65 }[outlook] ?? 1.0;
   }
 
-  function netRateFor(grossManwon) {
-    if (grossManwon <= 500) return 0.88;
-    if (grossManwon <= 1500) return 0.82;
-    if (grossManwon <= 3000) return 0.76;
-    return 0.7;
+  // 연봉에 성과급을 더했을 때 늘어나는 세금·4대보험만 성과급에서 뺀다 (만원 단위)
+  function netBonusFor(grossManwon, annualSalaryManwon) {
+    return estimateBonusNet({ annualSalary: annualSalaryManwon * 10_000, bonus: grossManwon * 10_000 }).net / 10_000;
   }
 
   function calculate(s) {
@@ -177,7 +177,7 @@
 
     const baseSalaryManwon = (s.annualSalary * s.baseSalaryRatio) / 100;
     const grossBonusManwon = (baseSalaryManwon * expectedBonusRate) / 100;
-    const netBonusManwon = grossBonusManwon * netRateFor(grossBonusManwon);
+    const netBonusManwon = netBonusFor(grossBonusManwon, s.annualSalary);
     const monthlyEquivalentManwon = netBonusManwon / 12;
 
     const insights = [];
