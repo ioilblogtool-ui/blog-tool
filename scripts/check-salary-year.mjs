@@ -48,4 +48,12 @@ const negotiation = readFileSync(new URL("../public/scripts/negotiation.js", imp
 assert.match(negotiation, /import \{ estimateSalaryForYear \} from "\.\/salary-year-core\.js/);
 assert.doesNotMatch(negotiation, /0\.03545|0\.045/);
 
+// 성과급 계산기 3종은 공용 식으로 한 사람씩 계산한다 (부부 합산액에 한 번에 세금을 매기던 오류 방지).
+for (const slug of ["samsung-bonus", "sk-hynix-bonus", "hyundai-bonus"]) {
+  const source = readFileSync(new URL(`../public/scripts/${slug}.js`, import.meta.url), "utf8");
+  assert.match(source, /import \{ estimateSalaryNet \} from "\.\/payroll-estimate-2026-core\.js/, slug);
+  assert.doesNotMatch(source, /0\.03545|estimateSalaryNet\([^)]*totals/, slug);
+  assert.match(source, /sumMonthlyNet\(\[[^\]]*self, [^\]]*spouse\], "totalComp"\)/, slug);
+}
+
 console.log("Salary years, legacy links, pension boundaries, insurance comparison, and 2026 payroll regression passed.");

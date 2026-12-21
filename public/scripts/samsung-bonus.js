@@ -2,6 +2,7 @@
  * samsung-bonus.js - 삼성전자 성과급 계산기
  */
 import { formatKRW, buildDefaultOptions, makeLabelPlugin } from "./chart-config.js";
+import { estimateSalaryNet } from "./payroll-estimate-2026-core.js?v=20261221";
 
 const $ = (id) => document.getElementById(id);
 const configNode = $("samsungCompensationConfig");
@@ -113,27 +114,9 @@ function getEligibleEmployees() {
   return Math.max(1, toNumber(controls.eligibleEmployees) || 120_000);
 }
 
-function estimateNetFromAnnual(annual) {
-  const monthlyGross = annual / 12;
-  const mealNonTaxable = Math.min(200_000, monthlyGross * 0.04);
-  const taxableMonthly = Math.max(0, monthlyGross - mealNonTaxable);
-  const pension = Math.min(taxableMonthly * 0.045, 280_000);
-  const health = taxableMonthly * 0.03545;
-  const longTermCare = health * 0.1295;
-  const employment = taxableMonthly * 0.009;
-  const annualTaxableApprox = Math.max(0, taxableMonthly * 12 - 1_500_000);
-
-  let incomeTaxRate = 0.06;
-  if (annualTaxableApprox >= 30_000_000 && annualTaxableApprox < 50_000_000) incomeTaxRate = 0.1;
-  else if (annualTaxableApprox >= 50_000_000 && annualTaxableApprox < 70_000_000) incomeTaxRate = 0.14;
-  else if (annualTaxableApprox >= 70_000_000 && annualTaxableApprox < 100_000_000) incomeTaxRate = 0.17;
-  else if (annualTaxableApprox >= 100_000_000 && annualTaxableApprox < 140_000_000) incomeTaxRate = 0.2;
-  else if (annualTaxableApprox >= 140_000_000) incomeTaxRate = 0.24;
-
-  const incomeTax = taxableMonthly * incomeTaxRate;
-  const localIncomeTax = incomeTax * 0.1;
-  const deductions = pension + health + longTermCare + employment + incomeTax + localIncomeTax;
-  return Math.max(0, monthlyGross - deductions);
+/** 월 실수령 추정. 세금은 각자 내므로 부부는 한 사람씩 계산해 더한다. */
+function sumMonthlyNet(people, key) {
+  return people.filter(Boolean).reduce((sum, person) => sum + estimateSalaryNet(person[key]).monthlyNet, 0);
 }
 
 function syncRecommendedSalary(select, input, hintId) {
@@ -358,8 +341,8 @@ function renderNetReport(result) {
     return;
   }
 
-  const baseNet = estimateNetFromAnnual(result.totals.annualSalary);
-  const totalNet = estimateNetFromAnnual(result.totals.totalComp);
+  const baseNet = sumMonthlyNet([result.self, result.spouse], "annualSalary");
+  const totalNet = sumMonthlyNet([result.self, result.spouse], "totalComp");
   const rows = [
     [result.mode === "COUPLE" ? "부부 월 기본 실수령 추정" : "월 기본 실수령 추정", formatWon(baseNet)],
     [result.mode === "COUPLE" ? "부부 월 총보상 실수령 추정" : "월 총보상 실수령 추정", formatWon(totalNet)],
