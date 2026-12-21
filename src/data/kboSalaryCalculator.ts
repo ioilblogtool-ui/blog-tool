@@ -1,5 +1,6 @@
 // KBO 선수 연봉 계산기 데이터
 // slug: kbo-salary-calculator
+import { countAtOrAbove, formatTopPercent, leagueTopPercent } from "../../public/scripts/kbo-league-rank-core.js";
 
 export const KSC_META = {
   slug: "kbo-salary-calculator",
@@ -16,16 +17,6 @@ export const KSC_DEFAULTS = {
   salary: 140_000_000, // 리그 평균 수준
 };
 
-// 빠른 선택 버튼 (유명 선수 연봉 기준)
-export const KSC_QUICK_SALARIES = [
-  { label: "최저연봉", value: 36_000_000, note: "2026 KBO 최저" },
-  { label: "리그 평균", value: 140_000_000, note: "약 1.4억" },
-  { label: "1억", value: 100_000_000, note: "상위 45% 수준" },
-  { label: "3억", value: 300_000_000, note: "상위 10% 수준" },
-  { label: "원태인 수준", value: 1_000_000_000, note: "10억" },
-  { label: "류현진 수준", value: 2_500_000_000, note: "25억" },
-];
-
 // 리그 연봉 구간 분포 (추정, 공시 선수 약 600명 기준)
 export const KSC_DISTRIBUTION = [
   { label: "최저~5,000만", min: 0, max: 50_000_000, count: 148, pct: 24.7 },
@@ -36,13 +27,36 @@ export const KSC_DISTRIBUTION = [
   { label: "10억 초과", min: 1_000_000_000, max: Infinity, count: 20, pct: 3.3 },
 ];
 
-// 포지션별 리그 평균
+// 분포표의 양 끝: 최저 연봉과 최고 연봉
+export const KSC_SALARY_RANGE = { lowest: 36_000_000, highest: 2_500_000_000 };
+
+const topPercent = (salary: number) =>
+  formatTopPercent(leagueTopPercent(salary, KSC_DISTRIBUTION, KSC_SALARY_RANGE.lowest, KSC_SALARY_RANGE.highest));
+
+// 본문·FAQ 예시: 연봉 1억 원의 위치
+export const KSC_RANK_100M = {
+  top: topPercent(100_000_000),
+  count: Math.round(countAtOrAbove(100_000_000, KSC_DISTRIBUTION, KSC_SALARY_RANGE.lowest, KSC_SALARY_RANGE.highest)),
+  total: KSC_DISTRIBUTION.reduce((sum, d) => sum + d.count, 0),
+};
+
+// 빠른 선택 버튼 (유명 선수 연봉 기준)
+export const KSC_QUICK_SALARIES = [
+  { label: "최저연봉", value: 36_000_000, note: "2026 KBO 최저" },
+  { label: "리그 평균", value: 140_000_000, note: "약 1.4억" },
+  { label: "1억", value: 100_000_000, note: `추정 ${topPercent(100_000_000)}` },
+  { label: "3억", value: 300_000_000, note: `추정 ${topPercent(300_000_000)}` },
+  { label: "원태인 수준", value: 1_000_000_000, note: "10억" },
+  { label: "류현진 수준", value: 2_500_000_000, note: "25억" },
+];
+
+// 포지션별 평균 (원, 추정). KBO의 2026년 연봉 발표에는 포지션별 평균이 없다
 export const KSC_POSITION_AVG = [
-  { position: "선발투수", icon: "⚾", avgMillion: 155000, topSalary: 2_500_000_000 },
-  { position: "마무리·중간계투", icon: "💪", avgMillion: 110000, topSalary: 900_000_000 },
-  { position: "포수", icon: "🧤", avgMillion: 90000, topSalary: 700_000_000 },
-  { position: "내야수", icon: "🏃", avgMillion: 108000, topSalary: 1_500_000_000 },
-  { position: "외야수", icon: "🎯", avgMillion: 116000, topSalary: 1_200_000_000 },
+  { position: "선발투수", icon: "⚾", avgWon: 155_000_000, topSalary: 2_500_000_000 },
+  { position: "마무리·중간계투", icon: "💪", avgWon: 110_000_000, topSalary: 900_000_000 },
+  { position: "포수", icon: "🧤", avgWon: 90_000_000, topSalary: 700_000_000 },
+  { position: "내야수", icon: "🏃", avgWon: 108_000_000, topSalary: 1_500_000_000 },
+  { position: "외야수", icon: "🎯", avgWon: 116_000_000, topSalary: 1_200_000_000 },
 ];
 
 // 대표 연봉 레퍼런스
@@ -79,7 +93,7 @@ export const KSC_FAQ = [
   {
     question: "KBO 연봉 1억은 리그 내 어느 수준인가요?",
     answer:
-      "연봉 1억 원은 KBO 리그 내 상위 약 35~40% 수준입니다. 전체 공시 선수 600여 명 중 약 240~250명이 1억 원 이상을 받는 것으로 추정됩니다.",
+      `연봉 1억 원은 KBO 리그 내 ${KSC_RANK_100M.top} 수준으로 추정됩니다. 선수 약 ${KSC_RANK_100M.total}명의 추정 분포에서 약 ${KSC_RANK_100M.count}명이 1억 원 이상을 받는 것으로 봤습니다.`,
   },
   {
     question: "FA 계약은 연봉 계산에 어떤 영향을 주나요?",

@@ -12,6 +12,8 @@ import {
   KSC_DEFAULTS,
   KSC_QUICK_SALARIES,
   KSC_DISTRIBUTION,
+  KSC_SALARY_RANGE,
+  KSC_RANK_100M,
   KSC_POSITION_AVG,
   KSC_BENCHMARKS,
   KSC_FAQ,
@@ -154,15 +156,15 @@ const maxDistCount = Math.max(...KSC_DISTRIBUTION.map((d) => d.count));
       <section class="op-panel ksc-pos-panel">
         <div class="op-panel__head">
           <p>참고</p>
-          <h2>포지션별 리그 평균</h2>
+          <h2>포지션별 리그 평균 (추정)</h2>
         </div>
         <div class="ksc-pos-list">
           {KSC_POSITION_AVG.map((pos) => (
-            <div class="ksc-pos-row" data-ksc-pos-avg={pos.avgMillion}>
+            <div class="ksc-pos-row" data-ksc-pos-avg={pos.avgWon}>
               <span class="ksc-pos-icon">{pos.icon}</span>
               <span class="ksc-pos-name">{pos.position}</span>
               <strong class="ksc-pos-avg" data-ksc-pos-name={pos.position}>
-                {(pos.avgMillion / 10000).toFixed(2)}억
+                {(pos.avgWon / 100_000_000).toFixed(2)}억
               </strong>
             </div>
           ))}
@@ -196,7 +198,7 @@ const maxDistCount = Math.max(...KSC_DISTRIBUTION.map((d) => d.count));
         <article class="op-result-card">
           <p>리그 내 상위</p>
           <strong data-ksc-output="leagueRank">-</strong>
-          <span data-ksc-output="leagueRankNote">약 600명 기준</span>
+          <span data-ksc-output="leagueRankNote">추정 분포 기준</span>
         </article>
         <article class="op-result-card">
           <p>리그 평균 대비</p>
@@ -207,7 +209,7 @@ const maxDistCount = Math.max(...KSC_DISTRIBUTION.map((d) => d.count));
 
       <!-- FA 계약금 결과 (조건부) -->
       <div class="ksc-signing-result" data-ksc-output="signingResult" hidden>
-        <p>계약금 포함 실질 연봉</p>
+        <p>계약금 포함 연평균 금액 (세전)</p>
         <strong data-ksc-output="totalWithSigning">-</strong>
         <span data-ksc-output="signingNote">연봉 + 계약금 연할</span>
       </div>
@@ -299,19 +301,20 @@ const maxDistCount = Math.max(...KSC_DISTRIBUTION.map((d) => d.count));
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">포지션 비교</p>
         <h2>포지션별 리그 평균 대비 내 연봉</h2>
+        <p>포지션 평균은 추정값입니다. KBO의 2026년 연봉 발표에는 포지션별 평균이 없습니다.</p>
       </div>
       <div class="ksc-pos-compare-grid">
         {KSC_POSITION_AVG.map((pos) => (
-          <article class="ksc-pos-compare-card" data-pos-avg={pos.avgMillion}>
+          <article class="ksc-pos-compare-card" data-pos-avg={pos.avgWon}>
             <span class="ksc-poc-icon">{pos.icon}</span>
             <strong class="ksc-poc-name">{pos.position}</strong>
             <div class="ksc-poc-row">
-              <span>포지션 평균</span>
-              <strong>{(pos.avgMillion / 10000).toFixed(2)}억</strong>
+              <span>포지션 평균(추정)</span>
+              <strong>{(pos.avgWon / 100_000_000).toFixed(2)}억</strong>
             </div>
             <div class="ksc-poc-row ksc-poc-row--mine">
               <span>내 연봉 대비</span>
-              <strong class="ksc-poc-ratio" data-poc-avg={pos.avgMillion}>-</strong>
+              <strong class="ksc-poc-ratio" data-poc-avg={pos.avgWon}>-</strong>
             </div>
           </article>
         ))}
@@ -350,9 +353,9 @@ const maxDistCount = Math.max(...KSC_DISTRIBUTION.map((d) => d.count));
         intro={[
           "프로야구 선수 연봉이 발표될 때마다 그 큰 숫자가 실제로 통장에 얼마나 들어오는지, 또 리그 안에서 어느 정도 위치인지 궁금해지기 마련입니다. KBO 선수 연봉 계산기는 야구 선수의 연봉을 입력하면 세후 월 실수령액, 4대보험·소득세 공제 내역, 리그 내 상위 몇% 수준인지를 즉시 계산해주는 도구입니다.",
           "2026년 KBO 리그 평균 연봉은 약 1억 4,000만 원입니다. 최저 연봉은 3,600만 원이며, 류현진(한화)이 25억으로 리그 최고 연봉을 받고 있어, 같은 프로야구 선수라도 연봉 격차가 매우 크다는 것을 확인할 수 있습니다.",
-          `연봉 1억 원을 근로소득으로 보면 세후 월 실수령은 약 ${net100mMan}만 원으로 추정되며, 리그 내 상위 35~40% 수준에 해당합니다. 이렇게 연봉 구간별로 세후 실수령과 리그 내 위치를 함께 보여줘서, 단순히 연봉 액수만 보는 것보다 더 구체적인 체감을 가질 수 있게 했습니다.`,
-          "FA(자유계약선수) 계약금을 별도로 입력하면 계약 연수로 나눈 실질 연평균 연봉과 월 실수령도 함께 확인할 수 있습니다. 다년 계약의 총액이 크게 보여도 연도별로 나누면 실제 연봉은 생각보다 적을 수 있어, 계약 규모를 정확히 파악하는 데 참고할 수 있습니다.",
-          "결과 화면에서는 포지션별 리그 평균 대비 내 연봉의 위치도 함께 보여줍니다. 투수·포수·내야수·외야수 등 포지션마다 평균 연봉 수준이 다르기 때문에, 같은 리그 상위 %라도 포지션 평균과 비교하면 다른 인상을 받을 수 있습니다. 대표 선수 비교 섹션에서는 입력한 연봉이 주요 선수 연봉과 비교해 몇 배 수준인지 배율로 확인할 수 있어, 숫자만으로는 감이 잡히지 않는 연봉 격차를 직관적으로 파악하는 데 도움이 됩니다.",
+          `연봉 1억 원을 근로소득으로 보면 세후 월 실수령은 약 ${net100mMan}만 원으로 추정되며, 추정 분포로는 리그 내 ${KSC_RANK_100M.top}(약 ${KSC_RANK_100M.total}명 중 ${KSC_RANK_100M.count}명이 1억 원 이상)에 해당합니다. 이렇게 연봉 구간별로 세후 실수령과 리그 내 위치를 함께 보여줘서, 단순히 연봉 액수만 보는 것보다 더 구체적인 체감을 가질 수 있게 했습니다.`,
+          "FA(자유계약선수) 계약금을 별도로 입력하면 계약 연수로 나눈 금액을 연봉에 더한 세전 연평균 금액을 확인할 수 있습니다. 월 실수령과 리그 내 위치는 계약금을 빼고 연봉만으로 계산합니다. 다년 계약의 총액이 크게 보여도 연도별로 나누면 실제 연봉은 생각보다 적을 수 있어, 계약 규모를 정확히 파악하는 데 참고할 수 있습니다.",
+          "결과 화면에서는 포지션별 평균(추정) 대비 내 연봉의 위치도 함께 보여줍니다. 투수·포수·내야수·외야수 등 포지션마다 평균 연봉 수준이 다르기 때문에, 같은 리그 상위 %라도 포지션 평균과 비교하면 다른 인상을 받을 수 있습니다. 대표 선수 비교 섹션에서는 입력한 연봉이 주요 선수 연봉과 비교해 몇 배 수준인지 배율로 확인할 수 있어, 숫자만으로는 감이 잡히지 않는 연봉 격차를 직관적으로 파악하는 데 도움이 됩니다.",
         ]}
         criteria={[
           "세금·보험료는 2026년 4대보험 요율과 근로소득세 기준 추정입니다. 식대 비과세 월 20만 원과 본인 공제만 반영합니다. 실제 선수 계약 구조(사업소득·원천징수 등)와 다를 수 있습니다.",
@@ -368,9 +371,9 @@ const maxDistCount = Math.max(...KSC_DISTRIBUTION.map((d) => d.count));
   <script id="kscConfig" type="application/json" set:html={JSON.stringify({
     defaults: KSC_DEFAULTS,
     leagueAvg: 140_000_000,
-    totalPlayers: 600,
+    salaryRange: KSC_SALARY_RANGE,
     distribution: KSC_DISTRIBUTION.map(d => ({ ...d, max: d.max === Infinity ? null : d.max })),
     benchmarks: KSC_BENCHMARKS,
   })}></script>
-  <script type="module" src={withBase("/scripts/kbo-salary-calculator.js?v=20261221")}></script>
+  <script type="module" src={withBase("/scripts/kbo-salary-calculator.js?v=20261221b")}></script>
 </BaseLayout>

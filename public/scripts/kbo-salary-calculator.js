@@ -1,4 +1,5 @@
 import { estimateSalaryNet, PAYROLL_2026 } from "./payroll-estimate-2026-core.js?v=20261221";
+import { formatTopPercent, leagueTopPercent } from "./kbo-league-rank-core.js?v=20261221";
 
 (() => {
   const root = document.querySelector("[data-ksc-root]");
@@ -7,11 +8,8 @@ import { estimateSalaryNet, PAYROLL_2026 } from "./payroll-estimate-2026-core.js
   const configEl = document.getElementById("kscConfig");
   const config = JSON.parse(configEl?.textContent || "{}");
   const leagueAvg = config.leagueAvg ?? 140_000_000;
-  const totalPlayers = config.totalPlayers ?? 600;
-  const distribution = (config.distribution || []).map((d) => ({
-    ...d,
-    max: d.max === null ? Infinity : d.max,
-  }));
+  const distribution = config.distribution || [];
+  const { lowest = 0, highest = Infinity } = config.salaryRange || {};
   const benchmarks = config.benchmarks || [];
   const won = new Intl.NumberFormat("ko-KR");
 
@@ -63,20 +61,6 @@ import { estimateSalaryNet, PAYROLL_2026 } from "./payroll-estimate-2026-core.js
     };
   }
 
-  function getLeagueRank(salary) {
-    let cumCount = 0;
-    for (const d of distribution) {
-      if (salary >= d.min && (d.max === Infinity || salary < d.max)) {
-        // 구간 내 추정 위치
-        const inBracketRatio = d.max === Infinity ? 0.5 : (salary - d.min) / (d.max - d.min);
-        const aboveCount = totalPlayers - cumCount - d.count + Math.floor(d.count * inBracketRatio);
-        return Math.round((aboveCount / totalPlayers) * 100);
-      }
-      cumCount += d.count;
-    }
-    return 0;
-  }
-
   function read() {
     const get = (key) => root.querySelector(`[data-ksc-input="${key}"]`);
     return {
@@ -100,9 +84,9 @@ import { estimateSalaryNet, PAYROLL_2026 } from "./payroll-estimate-2026-core.js
     set("annualDeduction", fmt(result.totalMonthlyDeduction * 12));
     set("annualDeductionNote", "연간 세금·보험 합계");
 
-    const rank = getLeagueRank(salary);
-    set("leagueRank", rank <= 3 ? `상위 ${rank}%` : `상위 ${rank}%`);
-    set("leagueRankNote", rank <= 10 ? "⭐ 리그 최상위" : rank <= 30 ? "상위권" : "");
+    const rank = leagueTopPercent(salary, distribution, lowest, highest);
+    set("leagueRank", formatTopPercent(rank));
+    set("leagueRankNote", `${rank <= 10 ? "⭐ 리그 최상위 · " : rank <= 30 ? "상위권 · " : ""}추정 분포 기준`);
 
     const vsAvgRatio = salary / leagueAvg;
     set("vsAvg", vsAvgRatio >= 1 ? `${vsAvgRatio.toFixed(1)}배` : `평균의 ${fmtPct(vsAvgRatio * 100)}`);

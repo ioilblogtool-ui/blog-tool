@@ -1,0 +1,83 @@
+// KBO 선수 연봉 계산기의 비교 수치를 확인한다: 상위 %의 단조성, 포지션 평균의 단위와 비율, 본문 문구.
+// 빌드된 페이지의 값으로 브라우저 스크립트를 가짜 화면에서 그대로 실행한다.
+//   npm run build && node scripts/check-kbo-salary-calculator.mjs
+import { existsSync, readFileSync } from 'node:fs';
+import { KSC_DISTRIBUTION, KSC_POSITION_AVG, KSC_QUICK_SALARIES } from '../src/data/kboSalaryCalculator.ts';
+
+const path = 'dist/tools/kbo-salary-calculator/index.html';
+if (!existsSync(path)) { console.error(`${path} 없음. 먼저 npm run build 를 실행하세요.`); process.exit(1); }
+const html = readFileSync(path, 'utf8');
+const errors = [];
+const expect = (ok, message) => { if (!ok) errors.push(message); };
+
+const config = html.match(/id="kscConfig"[^>]*>([^<]+)</)[1];
+const cards = [...html.matchAll(/data-pos-avg="(\d+)"[\s\S]*?<\/article>/g)].map((m) => ({ avg: Number(m[1]), shown: Number(m[0].match(/([\d.]+)억/)?.[1]) }));
+
+let run = 0;
+async function screen(salary) {
+  const elements = new Map();
+  const element = (key) => {
+    if (!elements.has(key)) {
+      elements.set(key, {
+        value: '', textContent: '', innerHTML: '', className: '', style: {}, dataset: {}, checked: false, addEventListener() {},
+        querySelector: element, querySelectorAll: () => [],
+      });
+    }
+    return elements.get(key);
+  };
+  element('#kscConfig').textContent = config;
+  element('[data-ksc-input="salary"]').value = String(salary);
+  const positions = cards.map(({ avg }, i) => ({ dataset: { posAvg: String(avg) }, querySelector: () => element(`pos${i}`) }));
+  globalThis.document = { querySelector: element, querySelectorAll: (s) => (s === '[data-pos-avg]' ? positions : []), getElementById: (id) => element(`#${id}`) };
+  globalThis.location = { search: '', href: 'http://localhost/' };
+  await import(`../public/scripts/kbo-salary-calculator.js?kbo=${run += 1}`);
+  return { rank: element('[data-ksc-output="leagueRank"]').textContent, ratios: cards.map((_, i) => element(`pos${i}`).textContent) };
+}
+const percent = (text) => (text === '상위 1% 이내' ? 0 : Number(text.match(/^상위 (\d+)%$/)?.[1] ?? NaN));
+
+// 1. 상위 %: 연봉이 오르면 커지지 않고, 구간 경계에서는 분포표의 인원과 같다
+const total = KSC_DISTRIBUTION.reduce((sum, d) => sum + d.count, 0);
+let previous = 100;
+for (let salary = 0; salary <= 3_000_000_000; salary += salary < 500_000_000 ? 5_000_000 : 50_000_000) {
+  const { rank } = await screen(salary);
+  const now = percent(rank);
+  expect(now <= previous, `연봉 ${salary}: "${rank}"가 바로 아래 연봉의 ${previous}%보다 큼`);
+  previous = now;
+}
+for (const d of KSC_DISTRIBUTION) {
+  const above = KSC_DISTRIBUTION.filter((x) => x.min >= d.min).reduce((sum, x) => sum + x.count, 0);
+  const { rank } = await screen(d.min);
+  expect(percent(rank) === Math.round((above / total) * 100), `연봉 ${d.min}: "${rank}", 분포표로는 ${above}/${total}명`);
+  expect(Math.abs(d.pct - (d.count / total) * 100) < 0.06, `${d.label}: 비율 ${d.pct}%가 인원 ${d.count}명과 다름`);
+}
+
+// 2. 포지션 평균: 화면 금액이 원 단위 값과 같고, 비율은 연봉 ÷ 평균이다
+expect(cards.length === KSC_POSITION_AVG.length, `포지션 카드 ${cards.length}개`);
+KSC_POSITION_AVG.forEach(({ position, avgWon }, i) => {
+  expect(cards[i]?.avg === avgWon && cards[i]?.shown === Number((avgWon / 1e8).toFixed(2)), `${position}: 화면 ${cards[i]?.shown}억, 데이터 ${avgWon}원`);
+  expect(avgWon >= 36_000_000 && avgWon <= 1_000_000_000, `${position}: 평균 ${avgWon}원은 단위가 잘못된 값`);
+});
+for (const salary of [80_000_000, 155_000_000, 1_000_000_000]) {
+  const { ratios } = await screen(salary);
+  ratios.forEach((text, i) => {
+    const ratio = salary / KSC_POSITION_AVG[i].avgWon;
+    const want = ratio >= 1 ? `평균의 ${ratio.toFixed(1)}배 ↑` : `평균의 ${(ratio * 100).toFixed(1)}% ↓`;
+    expect(text === want, `${KSC_POSITION_AVG[i].position} ${salary}: "${text}", 기대 "${want}"`);
+  });
+}
+
+// 3. 본문, FAQ, 빠른 선택 설명
+const at100m = (await screen(100_000_000)).rank;
+const count100m = KSC_DISTRIBUTION.filter((d) => d.min >= 100_000_000).reduce((sum, d) => sum + d.count, 0);
+expect(html.split(at100m).length > 2 && html.includes(`${count100m}명이 1억 원 이상`), `본문·FAQ에 1억 원의 위치(${at100m}, ${count100m}명) 없음`);
+for (const { value, note } of KSC_QUICK_SALARIES.filter((q) => q.note.includes('상위'))) {
+  expect(note.includes((await screen(value)).rank), `빠른 선택 ${value}: "${note}"가 계산 결과와 다름`);
+}
+expect(!/35~40%|240~250명|연평균 연봉과 월 실수령도/.test(html), '옛 설명이 남아 있음');
+
+if (errors.length > 0) {
+  console.error(`KBO 연봉 계산기 검사 실패 ${errors.length}건`);
+  errors.slice(0, 20).forEach((error) => console.error(`- ${error}`));
+  process.exit(1);
+}
+console.log('KBO 연봉 계산기 검사 통과 (상위 % 단조성, 포지션 비율, 본문 문구)');
