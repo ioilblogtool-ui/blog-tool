@@ -18,6 +18,7 @@ import {
   estimateHynixBonus,
   estimateSamsungBonus,
 } from "../../data/samsungVsSkhynixEarningsBonus2026";
+import { formatMargin, formatNativeCurrency } from "../../data/semiconductorStocksForecast2026_2028";
 import { withBase } from "../../utils/base";
 
 const siteBase = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/, "");
@@ -103,17 +104,17 @@ const jsonLd = [
             {earningsRows.map((row) => (
               <tr>
                 <td>{row.year}E</td>
-                <td>{row.samsung.revenue}조원</td>
-                <td>{row.samsung.operatingProfit}조원 ({row.samsung.operatingMargin}%)</td>
-                <td>{row.hynix.revenue}조원</td>
-                <td>{row.hynix.operatingProfit}조원 ({row.hynix.operatingMargin}%)</td>
+                <td>{formatNativeCurrency(row.samsung.revenue, "KRW")}</td>
+                <td>{formatNativeCurrency(row.samsung.operatingProfit, "KRW")}{row.samsung.operatingMargin !== undefined && ` (${formatMargin(row.samsung.operatingMargin)})`}</td>
+                <td>{formatNativeCurrency(row.hynix.revenue, "KRW")}</td>
+                <td>{formatNativeCurrency(row.hynix.operatingProfit, "KRW")}{row.hynix.operatingMargin !== undefined && ` (${formatMargin(row.hynix.operatingMargin)})`}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <p class="op-message">
-        출처: <a href={withBase("/reports/semiconductor-stocks-forecast-2026-2028/")}>반도체 4대장 2026~2028 실적 전망 비교</a> (2026-05-31 기준 컨센서스·시나리오 재구성)
+        출처: <a href={withBase("/reports/semiconductor-stocks-forecast-2026-2028/")}>반도체 4대장 2026~2028 실적 전망 비교</a> (2026·2027년 컨센서스, 2028년 NH투자증권 전망). 모두 추정입니다. 2028년 전망은 증권사별로 삼성전자 122.2조~807.8조 원, SK하이닉스 34.6조~611.4조 원까지 갈립니다.
       </p>
     </section>
 
@@ -192,8 +193,8 @@ const jsonLd = [
     <section class="op-section">
       <h2>매출은 삼성, 이익률은 하이닉스</h2>
       <div class="sevb-insight-grid">
-        <article><h3>규모</h3><p>삼성전자는 메모리·파운드리·모바일·가전이 섞인 종합 기업이라 매출 규모가 훨씬 큽니다.</p></article>
-        <article><h3>이익률</h3><p>SK하이닉스는 메모리·HBM에 집중해 영업이익률이 70%대로 삼성전자(20%대)보다 높게 나타납니다.</p></article>
+        <article><h3>규모</h3><p>삼성전자는 메모리·파운드리·모바일·가전이 섞인 종합 기업입니다. 2026년 매출 전망은 719.6조 원으로 SK하이닉스(364.2조 원)의 약 2배입니다.</p></article>
+        <article><h3>이익률</h3><p>SK하이닉스는 메모리·HBM에 집중해 2026년 영업이익률 전망이 78.2%로 삼성전자(53.0%)보다 높습니다.</p></article>
         <article><h3>성과급 체감</h3><p>이익률이 높은 SK하이닉스가 PS 비율도 높게 형성되는 경향이 있어, 같은 기준급이라면 시나리오에 따라 체감 차이가 커질 수 있습니다.</p></article>
       </div>
     </section>
