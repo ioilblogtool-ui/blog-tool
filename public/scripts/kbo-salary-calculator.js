@@ -7,7 +7,7 @@ import { formatTopPercent, leagueTopPercent } from "./kbo-league-rank-core.js?v=
 
   const configEl = document.getElementById("kscConfig");
   const config = JSON.parse(configEl?.textContent || "{}");
-  const leagueAvg = config.leagueAvg ?? 140_000_000;
+  const leagueAvg = config.leagueAvg ?? 175_360_000;
   const distribution = config.distribution || [];
   const { lowest = 0, highest = Infinity } = config.salaryRange || {};
   const benchmarks = config.benchmarks || [];
@@ -64,7 +64,7 @@ import { formatTopPercent, leagueTopPercent } from "./kbo-league-rank-core.js?v=
   function read() {
     const get = (key) => root.querySelector(`[data-ksc-input="${key}"]`);
     return {
-      salary: numeric(get("salary")?.value, config.defaults?.salary ?? 140_000_000),
+      salary: numeric(get("salary")?.value, config.defaults?.salary ?? 175_360_000),
       includeSigning: Boolean(get("includeSigning")?.checked),
       signing: numeric(get("signing")?.value, 0),
       signingYears: Number(get("signingYears")?.value || 3),
@@ -224,7 +224,7 @@ import { formatTopPercent, leagueTopPercent } from "./kbo-league-rank-core.js?v=
 
   // 리셋
   document.getElementById("resetKscBtn")?.addEventListener("click", () => {
-    const def = config.defaults?.salary ?? 140_000_000;
+    const def = config.defaults?.salary ?? 175_360_000;
     if (salaryInput) salaryInput.value = def.toLocaleString("ko-KR");
     if (salarySlider) salarySlider.value = def;
     if (includeSigningEl) includeSigningEl.checked = false;
@@ -249,7 +249,7 @@ import { formatTopPercent, leagueTopPercent } from "./kbo-league-rank-core.js?v=
   if (params.has("salary")) {
     const v = Number(params.get("salary"));
     if (salaryInput) salaryInput.value = v.toLocaleString("ko-KR");
-    if (salarySlider) salarySlider.value = Math.min(v, Number(salarySlider?.max ?? 2_500_000_000));
+    if (salarySlider) salarySlider.value = Math.min(v, Number(salarySlider?.max ?? 4_200_000_000));
   }
   if (params.has("signing")) {
     if (includeSigningEl) includeSigningEl.checked = true;

@@ -52,8 +52,8 @@ export const tools: ToolMeta[] = [
     category: "스포츠",
     badges: ["신규", "추천"],
     previewStats: [
-      { label: "리그 평균", value: "1.4억" },
-      { label: "류현진", value: "25억 (1위)" },
+      { label: "리그 평균", value: "1.75억" },
+      { label: "양의지", value: "42억 (1위)" },
     ],
   },
   {

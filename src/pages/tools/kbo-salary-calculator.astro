@@ -10,12 +10,13 @@ import SeoContent from "../../components/SeoContent.astro";
 import {
   KSC_META,
   KSC_DEFAULTS,
+  KSC_LEAGUE_AVG,
   KSC_QUICK_SALARIES,
   KSC_DISTRIBUTION,
   KSC_SALARY_RANGE,
   KSC_RANK_100M,
   KSC_TEAM_AVG,
-  formatTeamAvg,
+  formatEokMan,
   KSC_BENCHMARKS,
   KSC_FAQ,
   KSC_RELATED_LINKS,
@@ -108,15 +109,15 @@ const maxDistCount = Math.max(...KSC_DISTRIBUTION.map((d) => d.count));
           <input
             data-ksc-input="salarySlider"
             type="range"
-            min="36000000"
-            max="2500000000"
+            min={KSC_SALARY_RANGE.lowest}
+            max={KSC_SALARY_RANGE.highest}
             step="10000000"
             value={KSC_DEFAULTS.salary}
             class="ksc-slider"
           />
           <div class="ksc-slider-labels">
-            <span>최저 3,600만</span>
-            <span>25억 (류현진)</span>
+            <span>최저 3,000만</span>
+            <span>42억 (양의지)</span>
           </div>
         </div>
 
@@ -185,7 +186,7 @@ const maxDistCount = Math.max(...KSC_DISTRIBUTION.map((d) => d.count));
         <article class="op-result-card">
           <p>리그 평균 대비</p>
           <strong data-ksc-output="vsAvg">-</strong>
-          <span>리그 평균 1.4억 기준</span>
+          <span>리그 평균 {formatEokMan(KSC_LEAGUE_AVG)} 원 기준</span>
         </article>
       </div>
 
@@ -256,7 +257,7 @@ const maxDistCount = Math.max(...KSC_DISTRIBUTION.map((d) => d.count));
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">선수 비교</p>
         <h2>KBO 대표 선수 연봉과 비교</h2>
-        <p>내 입력 연봉 대비 주요 선수의 연봉 배수를 비교합니다.</p>
+        <p>내 입력 연봉 대비 주요 선수의 2026년 연봉 배수를 비교합니다.</p>
       </div>
       <div class="ksc-benchmark-list">
         {KSC_BENCHMARKS.map((b) => (
@@ -291,7 +292,7 @@ const maxDistCount = Math.max(...KSC_DISTRIBUTION.map((d) => d.count));
             <strong class="ksc-tmc-name">{team.team}</strong>
             <div class="ksc-tmc-row">
               <span>구단 평균</span>
-              <strong>{formatTeamAvg(team.avgWon)}</strong>
+              <strong>{formatEokMan(team.avgWon)}</strong>
             </div>
             <div class="ksc-tmc-row ksc-tmc-row--mine">
               <span>내 연봉 대비</span>
@@ -313,7 +314,7 @@ const maxDistCount = Math.max(...KSC_DISTRIBUTION.map((d) => d.count));
           <span class="ksc-cta-icon">⚾</span>
           <div>
             <strong>KBO 10구단 연봉 비교 2026</strong>
-            <span>한화 168억 1위 — 구단별 총액·에이스 완전 분석</span>
+            <span>구단별 연봉 총액·에이스 비교</span>
           </div>
           <span class="ksc-cta-arrow">→</span>
         </a>
@@ -333,7 +334,7 @@ const maxDistCount = Math.max(...KSC_DISTRIBUTION.map((d) => d.count));
         introTitle="KBO 선수 연봉 계산기 — 자주 묻는 질문"
         intro={[
           "프로야구 선수 연봉이 발표될 때마다 그 큰 숫자가 실제로 통장에 얼마나 들어오는지, 또 리그 안에서 어느 정도 위치인지 궁금해지기 마련입니다. KBO 선수 연봉 계산기는 야구 선수의 연봉을 입력하면 세후 월 실수령액, 4대보험·소득세 공제 내역, 리그 내 상위 몇% 수준인지를 즉시 계산해주는 도구입니다.",
-          "2026년 KBO 리그 평균 연봉은 약 1억 4,000만 원입니다. 최저 연봉은 3,600만 원이며, 류현진(한화)이 25억으로 리그 최고 연봉을 받고 있어, 같은 프로야구 선수라도 연봉 격차가 매우 크다는 것을 확인할 수 있습니다.",
+          "2026년 KBO 리그 평균 연봉은 1억 7,536만 원입니다. 최저 연봉은 3,000만 원(2027년부터 3,300만 원)이고 최고 연봉은 양의지(두산)의 42억 원이어서, 같은 프로야구 선수라도 연봉 격차가 매우 크다는 것을 확인할 수 있습니다.",
           `연봉 1억 원을 근로소득으로 보면 세후 월 실수령은 약 ${net100mMan}만 원으로 추정되며, 추정 분포로는 리그 내 ${KSC_RANK_100M.top}(약 ${KSC_RANK_100M.total}명 중 ${KSC_RANK_100M.count}명이 1억 원 이상)에 해당합니다. 이렇게 연봉 구간별로 세후 실수령과 리그 내 위치를 함께 보여줘서, 단순히 연봉 액수만 보는 것보다 더 구체적인 체감을 가질 수 있게 했습니다.`,
           "FA(자유계약선수) 계약금을 별도로 입력하면 계약 연수로 나눈 금액을 연봉에 더한 세전 연평균 금액을 확인할 수 있습니다. 월 실수령과 리그 내 위치는 계약금을 빼고 연봉만으로 계산합니다. 다년 계약의 총액이 크게 보여도 연도별로 나누면 실제 연봉은 생각보다 적을 수 있어, 계약 규모를 정확히 파악하는 데 참고할 수 있습니다.",
           "결과 화면에서는 KBO가 발표한 2026년 구단별 평균 연봉과 내 연봉도 비교합니다. 평균이 가장 높은 SSG는 2억 783만 원, 가장 낮은 키움은 1억 22만 원으로 두 배 넘게 차이 나기 때문에, 같은 연봉이라도 어느 구단에 있느냐에 따라 팀 안에서의 위치가 달라집니다. 대표 선수 비교 섹션에서는 입력한 연봉이 주요 선수 연봉과 비교해 몇 배 수준인지 배율로 확인할 수 있어, 숫자만으로는 감이 잡히지 않는 연봉 격차를 직관적으로 파악하는 데 도움이 됩니다.",
@@ -342,7 +343,7 @@ const maxDistCount = Math.max(...KSC_DISTRIBUTION.map((d) => d.count));
           "구단별 평균 연봉은 KBO가 2026년 3월 18일 발표한 값이며 신인·외국인·아시아쿼터 선수를 뺀 529명 기준입니다.",
           "세금·보험료는 2026년 4대보험 요율과 근로소득세 기준 추정입니다. 식대 비과세 월 20만 원과 본인 공제만 반영합니다. 실제 선수 계약 구조(사업소득·원천징수 등)와 다를 수 있습니다.",
           "리그 분포는 KBO 공시 선수 약 600명 기준 추정이며 외국인 선수는 제외됩니다.",
-          "리그 평균 연봉(1.4억)은 2026년 KBO 공시 기준 전체 평균입니다.",
+          "리그 평균 연봉(1억 7,536만 원)과 최고 연봉은 KBO가 2026년 3월 18일 발표한 값입니다.",
         ]}
         faq={KSC_FAQ}
         related={KSC_RELATED_LINKS}
@@ -352,7 +353,7 @@ const maxDistCount = Math.max(...KSC_DISTRIBUTION.map((d) => d.count));
 
   <script id="kscConfig" type="application/json" set:html={JSON.stringify({
     defaults: KSC_DEFAULTS,
-    leagueAvg: 140_000_000,
+    leagueAvg: KSC_LEAGUE_AVG,
     salaryRange: KSC_SALARY_RANGE,
     distribution: KSC_DISTRIBUTION.map(d => ({ ...d, max: d.max === Infinity ? null : d.max })),
     benchmarks: KSC_BENCHMARKS,

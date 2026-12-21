@@ -2,7 +2,7 @@
 // 빌드된 페이지의 값으로 브라우저 스크립트를 가짜 화면에서 그대로 실행한다.
 //   npm run build && node scripts/check-kbo-salary-calculator.mjs
 import { existsSync, readFileSync } from 'node:fs';
-import { KSC_DISTRIBUTION, KSC_TEAM_AVG, KSC_QUICK_SALARIES } from '../src/data/kboSalaryCalculator.ts';
+import { KSC_BENCHMARKS, KSC_DISTRIBUTION, KSC_LEAGUE_AVG, KSC_TEAM_AVG, KSC_QUICK_SALARIES, KSC_SALARY_RANGE } from '../src/data/kboSalaryCalculator.ts';
 
 const path = 'dist/tools/kbo-salary-calculator/index.html';
 if (!existsSync(path)) { console.error(`${path} 없음. 먼저 npm run build 를 실행하세요.`); process.exit(1); }
@@ -38,7 +38,7 @@ const percent = (text) => (text === '상위 1% 이내' ? 0 : Number(text.match(/
 // 1. 상위 %: 연봉이 오르면 커지지 않고, 구간 경계에서는 분포표의 인원과 같다
 const total = KSC_DISTRIBUTION.reduce((sum, d) => sum + d.count, 0);
 let previous = 100;
-for (let salary = 0; salary <= 3_000_000_000; salary += salary < 500_000_000 ? 5_000_000 : 50_000_000) {
+for (let salary = 0; salary <= 5_000_000_000; salary += salary < 500_000_000 ? 5_000_000 : 50_000_000) {
   const { rank } = await screen(salary);
   const now = percent(rank);
   expect(now <= previous, `연봉 ${salary}: "${rank}"가 바로 아래 연봉의 ${previous}%보다 큼`);
@@ -56,7 +56,7 @@ const won = (m) => (m ? Number(m[1]) * 1e8 + Number(m[2].replace(",", "")) * 1e4
 expect(cards.length === KSC_TEAM_AVG.length, `구단 카드 ${cards.length}개`);
 KSC_TEAM_AVG.forEach(({ team, avgWon }, i) => {
   expect(cards[i]?.avg === avgWon && won(cards[i]?.shown) === avgWon, `${team}: 화면 ${cards[i]?.shown?.[0]}, 데이터 ${avgWon}원`);
-  expect(avgWon >= 36_000_000 && avgWon <= 1_000_000_000, `${team}: 평균 ${avgWon}원은 단위가 잘못된 값`);
+  expect(avgWon >= KSC_SALARY_RANGE.lowest && avgWon <= 1_000_000_000, `${team}: 평균 ${avgWon}원은 단위가 잘못된 값`);
 });
 for (const salary of [80_000_000, 176_540_000, 1_000_000_000]) {
   const { ratios } = await screen(salary);
@@ -67,7 +67,13 @@ for (const salary of [80_000_000, 176_540_000, 1_000_000_000]) {
   });
 }
 
-// 3. 본문, FAQ, 빠른 선택 설명
+// 3. 리그 평균은 구단 평균의 범위 안, 최고 연봉은 선수 비교표의 최댓값, 화면 설정값과 같음
+const averages = KSC_TEAM_AVG.map((t) => t.avgWon);
+expect(KSC_LEAGUE_AVG > Math.min(...averages) && KSC_LEAGUE_AVG < Math.max(...averages), `리그 평균 ${KSC_LEAGUE_AVG}원이 구단 평균 범위 밖`);
+expect(Math.max(...KSC_BENCHMARKS.map((b) => b.salary)) === KSC_SALARY_RANGE.highest, '최고 연봉이 선수 비교표와 다름');
+expect(JSON.parse(config).leagueAvg === KSC_LEAGUE_AVG, '화면의 리그 평균이 데이터와 다름');
+
+// 4. 본문, FAQ, 빠른 선택 설명
 const at100m = (await screen(100_000_000)).rank;
 const count100m = KSC_DISTRIBUTION.filter((d) => d.min >= 100_000_000).reduce((sum, d) => sum + d.count, 0);
 expect(html.split(at100m).length > 2 && html.includes(`${count100m}명이 1억 원 이상`), `본문·FAQ에 1억 원의 위치(${at100m}, ${count100m}명) 없음`);
@@ -75,6 +81,7 @@ for (const { value, note } of KSC_QUICK_SALARIES.filter((q) => q.note.includes('
   expect(note.includes((await screen(value)).rank), `빠른 선택 ${value}: "${note}"가 계산 결과와 다름`);
 }
 expect(!/35~40%|240~250명|연평균 연봉과 월 실수령도/.test(html), '옛 설명이 남아 있음');
+expect(!/1\.4억|1억 4,000만|3,600만|25억|168억/.test(html), '공식 발표와 다른 옛 연봉이 남아 있음');
 expect(!html.includes('포지션별') && !html.includes('포지션 평균'), '출처 없는 포지션 평균이 남아 있음');
 
 if (errors.length > 0) {
