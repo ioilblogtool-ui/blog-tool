@@ -226,8 +226,8 @@ export const EMPLOYMENT_RULES: EmploymentRule[] = [
     to: "2027-12",
     employee: { num: 10, den: 1000 },
     employerUnemployment: { num: 10, den: 1000 },
-    sources: [{ label: "고용노동부 제도개편 방안", url: "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19866" }],
-    note: "2026년 9월 고용보험위원회 보고 정부안(실업급여 1.8%→2.0%). 법령 개정·시행일 미확정.",
+    sources: [{ label: "고용노동부 제도개편 방안", url: "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19866" }, { label: "시행령 일부개정령안 입법예고(고용노동부 공고 제2026-450호)", url: "https://www.nhis.or.kr/lm/lmxsrv/data/ogLmPpView.do?seqn=88792" }],
+    note: "2026년 9월 고용보험위원회 보고 정부안(실업급여 1.8%→2.0%). 2026-09-22 입법예고, 2026-12-21 확인 기준 공포 전.",
   },
 ];
 
@@ -238,7 +238,7 @@ export const SOCIAL_INSURANCE_RULES = {
   longTermCare: LONG_TERM_CARE_RULES,
   employment: EMPLOYMENT_RULES,
   rounding: ROUNDING_RULES,
-  checkedAt: "2026-11-10",
+  checkedAt: "2026-12-21",
 };
 
 export type SocialInsuranceRules = typeof SOCIAL_INSURANCE_RULES;
