@@ -237,7 +237,7 @@ function calculate() {
     return `<tr>
       <td>${r.label}</td>
       <td>${display}</td>
-      <td style="color:#888780;font-size:11px">${r.note}</td>
+      <td style="color:#888780;font-size:12px">${r.note}</td>
     </tr>`;
   }).join("");
 
@@ -245,7 +245,7 @@ function calculate() {
   html += `<tr class="hpf-row--total">
     <td><strong>합계 필요 현금</strong></td>
     <td><strong>${fmtBig(minCashNeeded)}</strong></td>
-    <td style="color:#0F6E56;font-size:11px">자기자본 + 부대비용</td>
+    <td style="color:#0F6E56;font-size:12px">자기자본 + 부대비용</td>
   </tr>`;
 
   elBreakdown.innerHTML = html;
