@@ -1,7 +1,6 @@
 import type {
   GroupCompany,
   OwnershipFact,
-  ListedAffiliateRow,
   GroupOwnershipMeta,
   GroupOwnershipFaqItem,
 } from "./groupOwnershipTypes";
@@ -111,23 +110,6 @@ export const DOOSAN_LISTED_DETAIL_ROWS = [
   { name: "오리콤", code: "010470", market: "KOSDAQ", business: "광고·매거진", parent: "㈜두산", exposure: "광고 경기·콘텐츠" },
 ];
 
-export const DOOSAN_GROUP_COMPARISON = [
-  { group: "두산", structure: "복합기업형 핵심회사 + 다단 지분", issue: "현재 구조와 과거 재편안을 구분해야 함" },
-  { group: "한화", structure: "방산·조선·에너지 재편형", issue: "3형제 축과 사업 재편이 핵심" },
-  { group: "HD현대", structure: "지주사-중간지주-사업회사", issue: "조선·에너지 중간지주 해석" },
-  { group: "LS", structure: "사촌경영 병렬축", issue: "㈜LS·E1·인베니를 단일 지배구조로 보면 안 됨" },
-];
-
-export const DOOSAN_LISTED_AFFILIATES: ListedAffiliateRow[] = [
-  { name: "㈜두산", stockCode: "000150", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "두산에너빌리티", stockCode: "034020", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "두산로보틱스", stockCode: "454910", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "두산밥캣", stockCode: "241560", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "두산퓨얼셀", stockCode: "336260", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "두산테스나", stockCode: "131970", market: "KOSDAQ", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "오리콤", stockCode: "010470", market: "KOSDAQ", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-];
-
 export const DOOSAN_FAQ: GroupOwnershipFaqItem[] = [
   { question: "두산로보틱스의 최대주주는 누구인가요?", answer: "2026년 6월 KIND 대량보유보고서 기준 ㈜두산입니다. 보유비율은 49.98%로 공시되어 있으며, 2025년 말 기준 68.11%와는 기준일이 다릅니다." },
   { question: "두산밥캣은 두산로보틱스 자회사인가요?", answer: "현재 공시 기준으로는 아닙니다. 두산밥캣의 최대주주는 두산에너빌리티이며, 2026년 3월 공시 기준 두산에너빌리티 보유지분은 48.17%입니다. 과거 두산로보틱스 아래로 옮기는 재편안은 현재 완료 구조와 구분해야 합니다." },
@@ -137,13 +119,13 @@ export const DOOSAN_FAQ: GroupOwnershipFaqItem[] = [
   { question: "㈜두산 NAV는 어떻게 볼 수 있나요?", answer: "상장 자회사 지분가치, 자체 사업가치, 비상장 자산, 순차입금을 합산·차감해 추정할 수 있습니다. 다만 ㈜두산은 순수 지주사가 아니므로 '지주회사 할인'보다 '복합기업 NAV 할인'이라는 표현이 더 적절합니다." },
 ];
 
-export const DOOSAN_SEO_INTRO = [
+export const DOOSAN_INTRO = [
   "두산그룹 지분구조는 단순히 ㈜두산 아래에 모든 회사가 일렬로 붙어 있는 형태가 아닙니다. 2026년 공시 기준으로는 ㈜두산이 두산에너빌리티와 두산로보틱스를 직접 보유하고, 두산에너빌리티 아래에 두산밥캣과 두산퓨얼셀이 연결되는 구조로 보는 것이 안전합니다.",
-  "특히 기존 페이지처럼 두산에너빌리티가 두산로보틱스를 보유하고, 두산로보틱스가 두산밥캣을 지배하는 구조로 표시하면 현재 공시와 어긋날 수 있습니다. 2024년에 두산밥캣을 로봇 축과 결합하려는 재편안이 추진됐지만, 투자 콘텐츠에서는 현재 완료된 공시 구조와 과거 추진안을 반드시 분리해야 합니다.",
+  "두산로보틱스와 두산밥캣은 특히 헷갈리기 쉽습니다. 2024년에 두산밥캣을 로봇 축과 결합하려는 재편안이 추진됐지만, 현재 두산밥캣의 최대주주는 두산로보틱스가 아니라 두산에너빌리티입니다. 과거 추진안과 현재 공시 구조를 나눠서 봐야 합니다.",
   "투자자 관점에서는 ㈜두산, 두산에너빌리티, 두산로보틱스, 두산밥캣의 역할이 서로 다릅니다. ㈜두산은 전자소재와 자회사 지분가치가 섞인 복합기업이고, 두산에너빌리티는 원전·SMR·가스터빈, 두산로보틱스는 협동로봇 성장성, 두산밥캣은 북미 건설기계와 현금창출력이 핵심입니다.",
 ];
 
-export const DOOSAN_SEO_CRITERIA = [
+export const DOOSAN_CRITERIA = [
   "두산로보틱스 지분율은 2025년 말 68.11%와 2026년 6월 49.98%가 기준일별로 다르므로, 본문에서는 최신 대량보유보고서 기준을 우선 표시했습니다.",
   "두산밥캣은 2026년 공시 기준 두산에너빌리티가 최대주주입니다. 두산로보틱스 아래로 이동하는 재편안은 현재 완료 구조로 표시하지 않았습니다.",
   "㈜두산은 자체 사업과 계열 지분을 함께 보유하므로 순수 지주회사 할인보다 복합기업 NAV 할인 관점으로 설명했습니다.",

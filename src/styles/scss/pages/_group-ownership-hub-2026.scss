@@ -294,3 +294,156 @@
     grid-template-columns: 1fr;
   }
 }
+
+.gho-detail-list {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.gho-detail {
+  min-width: 0;
+  border: 1px solid var(--gho-line);
+  border-radius: 8px;
+  background: #ffffff;
+  scroll-margin-top: 90px;
+
+  > summary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.2rem 0.75rem;
+    padding: 0.95rem 1.1rem;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: "+";
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+      color: var(--gho-muted);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+  }
+
+  &[open] > summary {
+    border-bottom: 1px solid var(--gho-line);
+
+    &::after {
+      content: "−";
+    }
+  }
+}
+
+.gho-detail__name {
+  color: var(--gho-ink);
+  font-weight: 800;
+}
+
+.gho-detail__headline {
+  grid-column: 1;
+  color: var(--gho-muted);
+  font-size: 0.85rem;
+}
+
+.gho-detail__body {
+  min-width: 0;
+  padding: 0.5rem 1.1rem 1.25rem;
+  color: #334155;
+  font-size: 0.92rem;
+  line-height: 1.7;
+
+  h3 {
+    margin: 1.75rem 0 0.5rem;
+    color: var(--gho-ink);
+    font-size: 1.05rem;
+  }
+
+  > p {
+    margin: 0.6rem 0;
+  }
+
+  > ul {
+    margin: 0.5rem 0;
+    padding-left: 1.2rem;
+  }
+
+  dt {
+    margin-top: 0.85rem;
+    color: var(--gho-ink);
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0.2rem 0 0;
+  }
+}
+
+.gho-detail__kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.gho-detail__table {
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+
+  th,
+  td {
+    padding: 0.55rem 0.65rem;
+    border-bottom: 1px solid var(--gho-line);
+    text-align: left;
+    vertical-align: top;
+    word-break: keep-all;
+  }
+
+  th {
+    background: #f8fafc;
+    color: var(--gho-muted);
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  td:first-child {
+    color: var(--gho-ink);
+    font-weight: 700;
+  }
+
+  a {
+    color: #1a56db;
+  }
+}
+
+.gho-detail__date {
+  white-space: nowrap;
+}
+
+.gho-detail__rate {
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .gho-detail__kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gho-detail__body,
+  .gho-detail > summary {
+    padding-inline: 0.9rem;
+  }
+}

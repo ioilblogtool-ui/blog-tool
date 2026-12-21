@@ -82,6 +82,8 @@ function buildLayout(companies: GroupCompany[]): { flat: LayoutNode[]; width: nu
 
 const { flat, width, height } = buildLayout(nodes);
 const byId = new Map(flat.map((n) => [n.id, n]));
+// 한 페이지에 연결도가 여러 개 있어도 id가 겹치지 않게 한다
+const markerId = `ownershipTreeArrow-${nodes[nodes.length - 1]?.id ?? "tree"}`;
 const PAD = 16;
 const viewBox = `${-PAD} ${-PAD} ${width + PAD * 2} ${height + PAD * 2}`;
 
@@ -93,7 +95,7 @@ function roleClass(role: GroupCompany["role"]): string {
 <div class="ownership-tree-wrap">
   <svg viewBox={viewBox} class="ownership-tree" role="img" aria-label={ariaLabel} style={`min-width:${Math.min(width, 960)}px`}>
     <defs>
-      <marker id="ownershipTreeArrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <marker id={markerId} markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
         <path d="M0,0 L8,4 L0,8 z" class="ownership-tree__arrow-head" />
       </marker>
     </defs>
@@ -115,7 +117,7 @@ function roleClass(role: GroupCompany["role"]): string {
                 <path
                   d={`M ${x1} ${y1} V ${midY} H ${x2} V ${y2}`}
                   class="ownership-tree__edge"
-                  marker-end="url(#ownershipTreeArrow)"
+                  marker-end={`url(#${markerId})`}
                 />
                 <text x={x2} y={midY - 6} class="ownership-tree__edge-label">
                   {n.primaryRatePercent}%

@@ -62,12 +62,12 @@ export const IOC_PRESETS: OwnershipCalcPreset[] = [
     label: "HD현대 → HD한국조선해양 → HD현대중공업",
     mode: "single",
     structureType: "상장 중간지주",
-    baseDate: "2026-07-20",
-    reportHref: "/reports/hd-hyundai-group-ownership-2026/",
+    baseDate: "2026-03-20",
+    reportHref: "/reports/group-ownership-hub-2026/#hd-hyundai",
     companies: ["HD현대", "HD한국조선해양", "HD현대중공업"],
     steps: [
-      { label: "HD현대 → HD한국조선해양", rate: 37.9 },
-      { label: "HD한국조선해양 → HD현대중공업", rate: 69.3 },
+      { label: "HD현대 → HD한국조선해양", rate: 35.05 },
+      { label: "HD한국조선해양 → HD현대중공업", rate: 69.23 },
     ],
   },
   {
