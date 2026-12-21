@@ -243,9 +243,9 @@
       const min = allSals.length ? Math.min(...allSals) : 0;
       sbar.innerHTML = `
         <div class="sal-sum-cell"><div class="sal-sum-num">${filtered.length}<span style="font-size:13px">개</span></div><div class="sal-sum-label">표시 기업</div></div>
-        <div class="sal-sum-cell"><div class="sal-sum-num" style="color:#1D9E75;">${max.toLocaleString()}<span style="font-size:11px">만</span></div><div class="sal-sum-label">최고 영끌</div></div>
-        <div class="sal-sum-cell"><div class="sal-sum-num">${avg.toLocaleString()}<span style="font-size:11px">만</span></div><div class="sal-sum-label">필터 평균</div></div>
-        <div class="sal-sum-cell"><div class="sal-sum-num" style="color:#BA7517;">${min.toLocaleString()}<span style="font-size:11px">만</span></div><div class="sal-sum-label">최저 영끌</div></div>
+        <div class="sal-sum-cell"><div class="sal-sum-num" style="color:#1D9E75;">${max.toLocaleString()}<span style="font-size:12px">만</span></div><div class="sal-sum-label">최고 영끌</div></div>
+        <div class="sal-sum-cell"><div class="sal-sum-num">${avg.toLocaleString()}<span style="font-size:12px">만</span></div><div class="sal-sum-label">필터 평균</div></div>
+        <div class="sal-sum-cell"><div class="sal-sum-num" style="color:#BA7517;">${min.toLocaleString()}<span style="font-size:12px">만</span></div><div class="sal-sum-label">최저 영끌</div></div>
       `;
     }
 
