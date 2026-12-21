@@ -1,6 +1,7 @@
 import {
   averageCompensation,
   futurePiRatioByYear,
+  psRangeLabel,
   psMultipliersByYear,
   rankPresets,
 } from "./skHynixCompensation";
@@ -37,6 +38,10 @@ const calculateBonus = (annualSalary: number, multiplier: number) => {
   return Math.round(baseSalary * multiplier + baseSalary * piRatio2027);
 };
 
+const psPercent = (multiplier: number) => `${Math.round(multiplier * 100).toLocaleString("ko-KR")}%`;
+
+export const SK_HYNIX_PS_RANGE_2027 = psRangeLabel("2027");
+
 const formatNumber = new Intl.NumberFormat("ko-KR");
 
 export const SK_HYNIX_BONUS_2027_META = {
@@ -44,13 +49,13 @@ export const SK_HYNIX_BONUS_2027_META = {
   title: "하이닉스 2027 성과급 전망",
   description:
     "SK하이닉스 PS·PI 구조를 기준으로 2027 성과급 전망을 영업이익별 시나리오와 직급별 예상 금액으로 정리했습니다.",
-  dateModified: "2026-05-24",
+  dateModified: "2026-12-21",
 };
 
 export const SK_HYNIX_BONUS_2027_KPIS = [
   {
     label: "2027 PS 전망",
-    value: "기준급 5,400~6,600%",
+    value: `기준급 ${SK_HYNIX_PS_RANGE_2027}`,
     description: "보수·기준·낙관 시나리오 범위",
   },
   {
@@ -87,31 +92,31 @@ export const SK_HYNIX_BONUS_2027_SCENARIOS: ScenarioRow[] = [
   {
     id: "conservative",
     label: "보수적",
-    subtitle: "컨센서스 하회",
-    operatingProfitLabel: "업황 둔화 또는 가격 조정",
+    subtitle: "4분기 제자리",
+    operatingProfitLabel: "2026년 영업이익 264.8조 원 가정 (4분기가 3분기와 같을 때)",
     psMultiplier: multipliers2027.conservative,
     piRatio: piRatio2027,
-    summary: "PS 기준급 5,400% + PI 150%",
-    interpretation: "높은 성과급은 유지하지만 기대치를 낮춰 보는 방어적 가정입니다.",
+    summary: `PS 기준급 ${psPercent(multipliers2027.conservative)} + PI 150%`,
+    interpretation: "1~3분기 실적 181.5조 원에 4분기를 3분기만큼만 더한 가정입니다.",
   },
   {
     id: "base",
     label: "기준",
-    subtitle: "강한 실적 지속",
-    operatingProfitLabel: "AI 메모리 수요와 수익성 유지",
+    subtitle: "증권사 전망",
+    operatingProfitLabel: "2026년 영업이익 283.5조 원 가정 (LS증권 전망)",
     psMultiplier: multipliers2027.base,
     piRatio: piRatio2027,
-    summary: "PS 기준급 6,000% + PI 150%",
-    interpretation: "현재 하이닉스 성과급 검색 수요에 가장 잘 맞는 중심 시나리오입니다.",
+    summary: `PS 기준급 ${psPercent(multipliers2027.base)} + PI 150%`,
+    interpretation: "2026년 11월 증권사 전망을 그대로 쓴 중심 시나리오입니다.",
   },
   {
     id: "aggressive",
     label: "낙관",
-    subtitle: "업황 추가 개선",
-    operatingProfitLabel: "HBM·고부가 제품 기여 확대",
+    subtitle: "증가세 유지",
+    operatingProfitLabel: "2026년 영업이익 296.5조 원 가정 (4분기도 38% 늘 때)",
     psMultiplier: multipliers2027.aggressive,
     piRatio: piRatio2027,
-    summary: "PS 기준급 6,600% + PI 150%",
+    summary: `PS 기준급 ${psPercent(multipliers2027.aggressive)} + PI 150%`,
     interpretation: "실적과 배분 기대가 동시에 높아지는 경우의 상단 참고값입니다.",
   },
 ];
@@ -167,9 +172,9 @@ export const SK_HYNIX_BONUS_2027_FAQ = [
       "아닙니다. 이 페이지의 금액은 PS·PI 구조를 단순화한 전망 시나리오입니다. 실제 지급액은 회사 확정안, 개인 기준급, 직급, 재직 조건에 따라 달라질 수 있습니다.",
   },
   {
-    question: "PS 기준급 6,000%는 무슨 뜻인가요?",
+    question: `PS 기준급 ${psPercent(multipliers2027.base)}는 무슨 뜻인가요?`,
     answer:
-      "기준급을 1로 봤을 때 PS가 60배라는 뜻입니다. 이 리포트에서는 이해를 돕기 위해 기준급을 연봉의 20분의 1로 단순 가정했습니다.",
+      `기준급을 1로 봤을 때 PS가 ${multipliers2027.base}배라는 뜻입니다. 2026년 초 PS 29.64배에 영업이익 증가 배율(283.5조 ÷ 47.2조)을 곱해 추정했습니다. 이 리포트에서는 이해를 돕기 위해 기준급을 연봉의 20분의 1로 단순 가정했습니다.`,
   },
   {
     question: "PI까지 포함한 금액인가요?",
@@ -201,7 +206,7 @@ export const SK_HYNIX_BONUS_2027_SEO_INTRO = [
   "특히 2027년 전망은 AI 메모리 수요, 영업이익 흐름, 회사 확정 기준에 따라 크게 달라질 수 있어 단일 금액보다 시나리오 범위로 보는 편이 현실적입니다. HBM 수요가 계속 늘어날지에 따라 2027년 성과급 규모도 함께 출렁일 수 있습니다.",
   "2026년 실제 지급 사례를 먼저 확인하면 2027년 전망을 가늠하는 기준점이 됩니다. 영업이익 재원 배분 방식이 바뀌지 않는다면 실적 흐름에 따라 2027년 PS도 비슷한 패턴으로 움직일 가능성이 있습니다.",
   "이 페이지는 검색에서 바로 들어온 사용자가 2026 지급 구조를 빠르게 이해하고, 2027년 PS 전망을 직급별 금액으로 확인한 뒤 계산기에서 본인 조건으로 이어가도록 구성했습니다. 정확한 지급률은 회사의 공식 발표를 통해 확인하시기 바랍니다.",
-  "이 리포트는 PS 지급률을 보수적 기준급 5,400%, 기준 시나리오 6,000%, 낙관 시나리오 6,600%의 세 구간으로 나눠 제시합니다. 여기에 반기 성과급 PI 150%를 더해 합산하는데, 기준급을 연봉의 20분의 1로 단순 가정하기 때문에 개인의 실제 기준급과는 차이가 있을 수 있어 계산기에서 본인 조건으로 직접 조정해보는 것이 중요합니다. 2026년 실제 지급 사례와 비교해보면 시나리오별 전망치가 과도하게 부풀려진 것은 아닌지 스스로 검증해볼 수 있습니다. 직급별 표에서는 PS와 PI를 합산한 세전 예상 성과급을 기준으로 정리했습니다.",
+  `이 리포트는 PS 지급률을 보수적 기준급 ${psPercent(multipliers2027.conservative)}, 기준 시나리오 ${psPercent(multipliers2027.base)}, 낙관 시나리오 ${psPercent(multipliers2027.aggressive)}의 세 구간으로 나눠 제시합니다. PS 재원이 영업이익의 10%이므로 2026년 초 지급률에 영업이익 증가 배율을 곱한 값이며, 직원 수와 기준급이 늘면 실제 지급률은 더 낮아집니다. 여기에 반기 성과급 PI 150%를 더해 합산하는데, 기준급을 연봉의 20분의 1로 단순 가정하기 때문에 개인의 실제 기준급과는 차이가 있을 수 있어 계산기에서 본인 조건으로 직접 조정해보는 것이 중요합니다. 2026년 실제 지급 사례와 비교해보면 시나리오별 전망치가 과도하게 부풀려진 것은 아닌지 스스로 검증해볼 수 있습니다. 직급별 표에서는 PS와 PI를 합산한 세전 예상 성과급을 기준으로 정리했습니다.`,
 ];
 
 export const SK_HYNIX_BONUS_2027_CRITERIA = [

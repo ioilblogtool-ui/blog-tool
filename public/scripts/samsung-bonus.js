@@ -17,8 +17,9 @@ const {
   yearOptions,
   opiModes,
   scenarioPresets,
-  operatingProfitScenarios,
-  unionDemandScenarios,
+  dsBonusRule,
+  dsBonusUnits,
+  dsProfitScenarios,
   comparisonCards,
   defaultBenefits,
   averageCompensation,
@@ -27,21 +28,22 @@ const {
 const rankMap = Object.fromEntries(rankPresets.map((item) => [item.code, item]));
 const divisionMap = Object.fromEntries(divisions.map((item) => [item.code, item]));
 const scenarioMap = Object.fromEntries(scenarioPresets.map((item) => [item.code, item]));
-const operatingProfitMap = Object.fromEntries(operatingProfitScenarios.map((item) => [item.code, item]));
-const unionDemandMap = Object.fromEntries(unionDemandScenarios.map((item) => [item.code, item]));
+const operatingProfitMap = Object.fromEntries(dsProfitScenarios.map((item) => [item.code, item]));
+const dsUnitMap = Object.fromEntries(dsBonusUnits.map((item) => [item.code, item]));
 
 const controls = {
   selfRank: $("selfRankSelect"),
   spouseRank: $("spouseRankSelect"),
   selfDivision: $("selfDivisionSelect"),
   spouseDivision: $("spouseDivisionSelect"),
+  selfDsUnit: $("selfDsUnitSelect"),
+  spouseDsUnit: $("spouseDsUnitSelect"),
   selfSalary: $("selfSalaryInput"),
   spouseSalary: $("spouseSalaryInput"),
   targetYear: $("targetYearSelect"),
   scenario: $("scenarioSelect"),
   benefits: $("benefitsInput"),
   operatingProfitScenario: $("operatingProfitScenarioSelect"),
-  unionDemandScenario: $("unionDemandScenarioSelect"),
   eligibleEmployees: $("eligibleEmployeesInput"),
   customOperatingProfit: $("customOperatingProfitInput"),
   includeOpi: $("includeOpiToggle"),
@@ -98,11 +100,7 @@ function getOpiMode() {
 }
 
 function getOperatingProfitScenario() {
-  return operatingProfitMap[controls.operatingProfitScenario?.value] || operatingProfitScenarios[0];
-}
-
-function getUnionDemandScenario() {
-  return unionDemandMap[controls.unionDemandScenario?.value] || unionDemandScenarios[0];
+  return operatingProfitMap[controls.operatingProfitScenario?.value] || dsProfitScenarios[0];
 }
 
 function getOperatingProfit() {
@@ -111,7 +109,7 @@ function getOperatingProfit() {
 }
 
 function getEligibleEmployees() {
-  return Math.max(1, toNumber(controls.eligibleEmployees) || 120_000);
+  return Math.max(1, toNumber(controls.eligibleEmployees) || dsBonusRule.employees);
 }
 
 /** 월 실수령 추정. 세금은 각자 내므로 부부는 한 사람씩 계산해 더한다. */
@@ -148,13 +146,14 @@ function updateHints() {
 
   const profitScenario = getOperatingProfitScenario();
   setText("operatingProfitHint", `${profitScenario.sourceLabel}: ${profitScenario.note}`);
-
-  const unionScenario = getUnionDemandScenario();
-  setText("unionDemandHint", `${Math.round(unionScenario.payoutRatio * 100)}% 기준 · ${unionScenario.note}`);
 }
 
 function normalizeControls() {
   if (controls.spouseBlock) controls.spouseBlock.hidden = getMode() !== "COUPLE";
+  const selfUnitField = $("selfDsUnitField");
+  const spouseUnitField = $("spouseDsUnitField");
+  if (selfUnitField) selfUnitField.hidden = controls.selfDivision?.value !== "DS";
+  if (spouseUnitField) spouseUnitField.hidden = controls.spouseDivision?.value !== "DS";
 
   const actualInput = document.querySelector('input[name="opiMode"][value="ACTUAL"]');
   const scenarioInput = document.querySelector('input[name="opiMode"][value="SCENARIO"]');
@@ -175,21 +174,27 @@ function normalizeControls() {
   updateHints();
 }
 
-function calculateUnionOpi(annualSalary) {
+/**
+ * DS 특별경영성과급(세전 추정). 재원의 40%는 DS 전원, 60%는 메모리·공통조직이 1:0.7로 나눈다.
+ * 개인 금액은 '기초금액 × 지급률'이라 연봉에 비례하게 조정한다.
+ */
+function calculateSpecialBonus(annualSalary, divisionCode, unitCode) {
+  const rule = dsBonusRule;
   const operatingProfit = getOperatingProfit();
-  const unionScenario = getUnionDemandScenario();
-  const pool = operatingProfit * unionScenario.payoutRatio;
-  const perHead = pool / getEligibleEmployees();
-  const salaryWeight = averageCompensation > 0 ? annualSalary / averageCompensation : 1;
-  const weightedAmount = perHead * salaryWeight;
+  const pool = operatingProfit >= rule.profitThreshold ? operatingProfit * rule.poolRate : 0;
+  const unit = dsUnitMap[unitCode] || dsBonusUnits[0];
+  const isDs = divisionCode === "DS";
+  const employees = getEligibleEmployees();
+  const sharers = (rule.memoryEmployees + rule.commonOrgEmployees * dsUnitMap.COMMON.unitWeight) * (employees / rule.employees);
+  const perHead = isDs ? (pool * rule.commonShare) / employees + (pool * rule.unitShare / sharers) * unit.unitWeight : 0;
 
   return {
+    isDs,
+    unitLabel: unit.label,
     operatingProfit,
     pool,
     perHead,
-    weightedAmount,
-    payoutRatio: unionScenario.payoutRatio,
-    stockCompensation: unionScenario.stockCompensation,
+    amount: isDs ? perHead * (annualSalary / rule.referenceSalary) : rule.otherDivisionStock,
   };
 }
 
@@ -197,19 +202,20 @@ function resolveOpiRate(divisionCode) {
   const division = divisionMap[divisionCode] || divisions[0];
   const customRate = toNumber(controls.customOpiRate);
   if (customRate > 0) return customRate;
+  if (getOpiMode() === "UNION_DEMAND" && division.code === "DS") return dsBonusRule.opiRate;
   if (controls.targetYear?.value === "2026" && getOpiMode() === "ACTUAL") return division.actual2026Rate;
   return division.scenarioRates[controls.scenario?.value] || division.scenarioRates.BASE;
 }
 
-function calculatePerson(annualSalary, divisionCode) {
+function calculatePerson(annualSalary, divisionCode, unitCode) {
   const monthlyBase = annualSalary / 12;
   const taiFirst = toNumber(controls.taiFirstHalf);
   const taiSecond = toNumber(controls.taiSecondHalf);
-  const union = calculateUnionOpi(annualSalary);
+  const special = calculateSpecialBonus(annualSalary, divisionCode, unitCode);
   const opiRate = resolveOpiRate(divisionCode);
   const useUnionMode = getOpiMode() === "UNION_DEMAND";
   const opiAmount = isChecked(controls.includeOpi)
-    ? useUnionMode ? union.weightedAmount : annualSalary * opiRate
+    ? annualSalary * opiRate + (useUnionMode ? special.amount : 0)
     : 0;
   const taiAmount = isChecked(controls.includeTai) ? monthlyBase * (taiFirst + taiSecond) : 0;
   const benefitsAmount = isChecked(controls.includeBenefits) ? toNumber(controls.benefits) : 0;
@@ -217,7 +223,7 @@ function calculatePerson(annualSalary, divisionCode) {
 
   return {
     annualSalary,
-    opiRate: useUnionMode ? null : opiRate,
+    opiRate,
     opiAmount,
     taiAmount,
     benefitsAmount,
@@ -225,14 +231,14 @@ function calculatePerson(annualSalary, divisionCode) {
     monthlyBase,
     monthlyCompView: totalComp / 12,
     monthlyBonusLift: (totalComp - annualSalary) / 12,
-    union,
+    special,
   };
 }
 
 function aggregateResults() {
   const mode = getMode();
-  const self = calculatePerson(toNumber(controls.selfSalary), controls.selfDivision?.value);
-  const spouse = mode === "COUPLE" ? calculatePerson(toNumber(controls.spouseSalary), controls.spouseDivision?.value) : null;
+  const self = calculatePerson(toNumber(controls.selfSalary), controls.selfDivision?.value, controls.selfDsUnit?.value);
+  const spouse = mode === "COUPLE" ? calculatePerson(toNumber(controls.spouseSalary), controls.spouseDivision?.value, controls.spouseDsUnit?.value) : null;
   const totals = {
     annualSalary: self.annualSalary + (spouse ? spouse.annualSalary : 0),
     opiAmount: self.opiAmount + (spouse ? spouse.opiAmount : 0),
@@ -255,7 +261,7 @@ function renderSummary(result) {
   const isCouple = result.mode === "COUPLE";
   const opiMode = getOpiMode();
   const subtitle = opiMode === "UNION_DEMAND"
-    ? `${getOperatingProfitScenario().label} · ${getUnionDemandScenario().label} 추정`
+    ? `2026 합의 기준, 2027년 초 지급분 추정 (DS 영업이익 ${formatKoreanAmount(getOperatingProfit())})`
     : controls.targetYear?.value === "2026" && opiMode === "ACTUAL"
       ? "기존 OPI 기준 모드"
       : `${controls.targetYear?.value} ${scenarioMap[controls.scenario?.value].label} 시나리오`;
@@ -265,8 +271,10 @@ function renderSummary(result) {
   setText("salaryCardLabel", isCouple ? "부부 연봉 합산" : "연봉");
   setText("salarySummary", formatKoreanAmount(result.totals.annualSalary));
   setText("salarySummaryNote", isCouple ? `1인당 평균 ${formatKoreanAmount(result.totals.annualSalary / 2)}` : `평균 직원 보수 ${formatKoreanAmount(averageCompensation)}`);
+  setText("rankMatrixOpiHead", opiMode === "UNION_DEMAND" ? "OPI·특별성과급" : "OPI");
+  setText("opiSummaryLabel", opiMode === "UNION_DEMAND" ? "OPI·특별성과급" : "OPI");
   setText("opiSummary", formatKoreanAmount(result.totals.opiAmount));
-  setText("opiSummaryNote", opiMode === "UNION_DEMAND" ? "협의안 환산" : `${isCouple ? "합산" : divisionMap[controls.selfDivision?.value].actualLabel}`);
+  setText("opiSummaryNote", opiMode === "UNION_DEMAND" ? "특별성과급 포함 추정" : `${isCouple ? "합산" : divisionMap[controls.selfDivision?.value].actualLabel}`);
   setText("taiSummary", formatKoreanAmount(result.totals.taiAmount));
   setText("taiSummaryNote", `상반기 ${controls.taiFirstHalf?.value} / 하반기 ${controls.taiSecondHalf?.value}`);
   setText("totalSummary", formatKoreanAmount(result.totals.totalComp));
@@ -293,30 +301,28 @@ function updateNextStepLinks(result) {
 }
 
 function renderUnionSummary(result) {
-  const union = calculateUnionOpi(result.totals.annualSalary / (result.mode === "COUPLE" ? 2 : 1));
-  const totalWeighted = result.mode === "COUPLE" && result.spouse
-    ? result.self.union.weightedAmount + result.spouse.union.weightedAmount
-    : result.self.union.weightedAmount;
+  const people = [result.self, result.spouse].filter(Boolean);
+  const { special } = result.self;
+  const total = people.reduce((sum, person) => sum + person.special.amount, 0);
   const cap = getCurrentOpiCap(result);
-  const gap = totalWeighted - cap;
-  const gapCopy = gap >= 0
-    ? `협의안 환산액이 기존 연봉 50% 상한보다 ${formatKoreanAmount(gap)} 높습니다.`
-    : `협의안 환산액이 기존 연봉 50% 상한보다 ${formatKoreanAmount(Math.abs(gap))} 낮습니다.`;
+  const gap = total - cap;
 
-  setText("unionPoolSummary", formatKoreanAmount(union.pool));
-  setText("unionPoolNote", `${formatKoreanAmount(union.operatingProfit)} × ${Math.round(union.payoutRatio * 100)}%`);
-  setText("unionPerHeadSummary", formatKoreanAmount(union.perHead));
-  setText("unionPerHeadNote", `${new Intl.NumberFormat("ko-KR").format(getEligibleEmployees())}명 단순 나눔`);
-  setText("unionWeightedSummary", formatKoreanAmount(totalWeighted));
-  setText("unionWeightedNote", result.mode === "COUPLE" ? "부부 연봉 가중 합산" : "내 연봉 가중 환산");
-  setText("unionVsCurrentCopy", `${gapCopy} 실제 배분 방식, 사업부별 재원, 직급별 평가, 자사주 가격에 따라 달라질 수 있습니다.`);
+  setText("unionPoolSummary", formatKoreanAmount(special.pool));
+  setText("unionPoolNote", special.pool > 0
+    ? `DS 영업이익 ${formatKoreanAmount(special.operatingProfit)} × 10.5%`
+    : "DS 영업이익이 200조 원보다 적으면 지급하지 않습니다");
+  setText("unionPerHeadSummary", special.isDs ? formatKoreanAmount(special.perHead) : "대상 아님");
+  setText("unionPerHeadNote", special.isDs ? `${special.unitLabel} · 연봉 8,200만 원 기준` : "DS 부문만 받습니다");
+  setText("unionWeightedSummary", formatKoreanAmount(total));
+  setText("unionWeightedNote", result.mode === "COUPLE" ? "부부 합산, 세전 추정" : special.isDs ? "내 연봉에 맞춘 세전 추정" : "DX·CSS 자사주 1회 지급");
+  setText("unionVsCurrentCopy", `OPI 상한(연봉의 50%) ${formatKoreanAmount(cap)}보다 ${formatKoreanAmount(Math.abs(gap))} ${gap >= 0 ? "많습니다" : "적습니다"}. 실제 금액은 사업부별 지급률, 근무 기간, 평가에 따라 달라집니다.`);
 }
 
 function renderSummaryReport(result) {
   const isCouple = result.mode === "COUPLE";
   const rows = [
     [isCouple ? "부부 연봉 합산" : "연봉", formatWon(result.totals.annualSalary), false],
-    [isCouple ? "부부 OPI 합산" : "OPI", formatWon(result.totals.opiAmount), false],
+    [`${isCouple ? "부부 " : ""}${getOpiMode() === "UNION_DEMAND" ? "OPI·특별성과급" : "OPI"}${isCouple ? " 합산" : ""}`, formatWon(result.totals.opiAmount), false],
     [isCouple ? "부부 TAI 합산" : "TAI", formatWon(result.totals.taiAmount), false],
     [isCouple ? "부부 복지 합산" : "복지", formatWon(result.totals.benefitsAmount), false],
     [isCouple ? "부부 총보상" : "총보상", formatWon(result.totals.totalComp), true],
@@ -361,7 +367,7 @@ function renderNetReport(result) {
 function renderRankMatrix() {
   const sampleDivision = controls.selfDivision?.value;
   $("rankMatrixList").innerHTML = rankPresets.map((rank) => {
-    const row = calculatePerson(rank.defaultSalary, sampleDivision);
+    const row = calculatePerson(rank.defaultSalary, sampleDivision, controls.selfDsUnit?.value);
     return `
       <div class="matrix-row">
         <span class="matrix-row__cell matrix-row__cell--label">${rank.label}</span>
@@ -398,7 +404,7 @@ function renderScenarioYears() {
   const currentYear = controls.targetYear?.value;
   $("scenarioYearGrid").innerHTML = yearOptions.map((year) => {
     const total = withTemporaryYear(year.code, () => aggregateResults().totals.totalComp);
-    const note = getOpiMode() === "UNION_DEMAND" ? "협의안 환산" : year.code === "2026" ? "기존 기준 또는 시나리오" : "시뮬레이션";
+    const note = getOpiMode() === "UNION_DEMAND" ? "2026 합의 추정" : year.code === "2026" ? "기존 기준 또는 시나리오" : "시뮬레이션";
     return `
       <article class="scenario-year-card${currentYear === year.code ? " is-active" : ""}">
         <p>${year.label}</p>
@@ -414,7 +420,7 @@ function renderDonutChart(totals) {
   const canvas = $("samsung-donut-chart");
   if (!canvas || !window.Chart) return;
   const data = [totals.annualSalary, totals.opiAmount, totals.taiAmount, totals.benefitsAmount];
-  const labels = ["연봉", "OPI", "TAI", "복지"];
+  const labels = ["연봉", getOpiMode() === "UNION_DEMAND" ? "OPI·특별성과급" : "OPI", "TAI", "복지"];
   const colors = ["rgba(148,163,184,0.80)", "rgba(15,110,86,0.82)", "rgba(186,117,23,0.78)", "rgba(83,74,183,0.65)"];
   if (samsungDonutChart) samsungDonutChart.destroy();
   const total = data.reduce((a, b) => a + b, 0);
@@ -451,7 +457,7 @@ function renderRankChart() {
   const sampleDivision = controls.selfDivision?.value;
   const currentSalary = Number(controls.selfSalary?.value || 0);
   const items = rankPresets.map((rank) => {
-    const row = calculatePerson(rank.defaultSalary, sampleDivision);
+    const row = calculatePerson(rank.defaultSalary, sampleDivision, controls.selfDsUnit?.value);
     return {
       label: rank.label,
       total: row.totalComp,
@@ -572,10 +578,11 @@ function resetPage() {
   const opiActual = document.querySelector('input[name="opiMode"][value="ACTUAL"]');
   if (opiActual) opiActual.checked = true;
   if (controls.scenario) controls.scenario.value = "BASE";
-  if (controls.operatingProfitScenario) controls.operatingProfitScenario.value = operatingProfitScenarios[0].code;
-  if (controls.unionDemandScenario) controls.unionDemandScenario.value = unionDemandScenarios[0].code;
+  if (controls.operatingProfitScenario) controls.operatingProfitScenario.value = dsProfitScenarios[0].code;
+  if (controls.selfDsUnit) controls.selfDsUnit.value = dsBonusUnits[0].code;
+  if (controls.spouseDsUnit) controls.spouseDsUnit.value = dsBonusUnits[0].code;
   if (controls.benefits) controls.benefits.value = String(defaultBenefits);
-  if (controls.eligibleEmployees) controls.eligibleEmployees.value = "120000";
+  if (controls.eligibleEmployees) controls.eligibleEmployees.value = String(dsBonusRule.employees);
   if (controls.customOperatingProfit) controls.customOperatingProfit.value = "0";
   if (controls.includeOpi) controls.includeOpi.checked = true;
   if (controls.includeTai) controls.includeTai.checked = true;
@@ -604,7 +611,8 @@ function resetPage() {
   controls.scenario,
   controls.benefits,
   controls.operatingProfitScenario,
-  controls.unionDemandScenario,
+  controls.selfDsUnit,
+  controls.spouseDsUnit,
   controls.eligibleEmployees,
   controls.customOperatingProfit,
   controls.includeOpi,

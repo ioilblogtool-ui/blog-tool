@@ -230,7 +230,7 @@ function renderSummary(result) {
   const isCouple = result.mode === "COUPLE";
   const scenario = scenarioMap[scenarioSelect.value] || scenarioPresets[1];
   const subtitle = targetYearSelect.value === "2026" && getPackageMode() === "ACTUAL"
-    ? "2026 실제 패키지 기준"
+    ? "2026 합의 기준"
     : `${targetYearSelect.value} ${scenarioMap[scenarioSelect.value]?.label || ""} 시나리오`;
 
   setText("resultHeadline", isCouple ? "부부 총보상 핵심 카드" : "개인 총보상 핵심 카드");
@@ -241,7 +241,7 @@ function renderSummary(result) {
   setText("bonusSummary", formatKoreanAmount(result.totals.bonus));
   setText("bonusSummaryNote", `${toNumber(bonusMultiplierInput).toFixed(1)}배 기준`);
   setText("fixedCashSummary", formatKoreanAmount(result.totals.cash));
-  setText("fixedCashSummaryNote", `상품권 ${formatKoreanAmount(result.totals.giftValue)} 포함`);
+  setText("fixedCashSummaryNote", `복지 포인트 ${formatKoreanAmount(result.totals.giftValue)} 포함`);
   setText("stockSummary", formatKoreanAmount(result.totals.stockValue));
   setText("stockSummaryNote", `${toNumber(stockSharesInput)}주 × ${formatWon(toNumber(stockPriceInput))}`);
   setText("totalSummary", formatKoreanAmount(result.totals.totalComp));
@@ -276,7 +276,7 @@ function renderSummaryReport(result) {
     [isCouple ? "부부 월 기본급 합산" : "월 기본급", formatWon(result.totals.monthlyBaseWage), false],
     [isCouple ? "부부 성과급 합산" : "성과급", formatWon(result.totals.bonus), false],
     [isCouple ? "부부 정액 현금 합산" : "정액 현금", formatWon(result.totals.cash), false],
-    [isCouple ? "부부 상품권 합산" : "상품권", formatWon(result.totals.giftValue), false],
+    [isCouple ? "부부 복지 포인트 합산" : "복지 포인트", formatWon(result.totals.giftValue), false],
     [isCouple ? "부부 자사주 가치 합산" : "자사주 가치", formatWon(result.totals.stockValue), false],
     [isCouple ? "부부 복지 합산" : "복지", formatWon(result.totals.benefitsAmount), false],
     [isCouple ? "부부 연 총보상" : "연 총보상", formatWon(result.totals.totalComp), true],
@@ -347,7 +347,7 @@ function renderScenarioYears() {
     }
     const r = aggregateResults();
     const total = r.totals.totalComp;
-    const note = year.code === "2026" && getPackageMode() === "ACTUAL" ? "실제 기준" : "시뮬레이션";
+    const note = year.code === "2026" && getPackageMode() === "ACTUAL" ? "합의 기준" : "시뮬레이션";
     targetYearSelect.value = savedYear;
     if (wasActualChecked && actualInput2 && scenarioInput2) {
       actualInput2.checked = true;
@@ -373,7 +373,7 @@ function renderDonutChart(totals) {
     totals.stockValue,
     totals.benefitsAmount,
   ];
-  const labels = ["연봉", "성과급", "정액현금·상품권", "자사주", "복지"];
+  const labels = ["연봉", "성과급", "정액현금·포인트", "자사주", "복지"];
   const colors = ["#B4B2A9", "#1D9E75", "#5DCAA5", "#9FE1CB", "#E1F5EE"];
   if (_hyundaiDonutChart) { _hyundaiDonutChart.destroy(); _hyundaiDonutChart = null; }
   const total = data.reduce((a, b) => a + b, 0);
@@ -466,7 +466,7 @@ function renderScenarioChart(result) {
       datasets: [
         { label: "연봉",        data: years.map((y) => y.salary),   backgroundColor: "#B4B2A9", stack: "s" },
         { label: "성과급",      data: years.map((y) => y.bonus),    backgroundColor: "#0F6E56", stack: "s" },
-        { label: "현금·상품권", data: years.map((y) => y.cash),     backgroundColor: "#5DCAA5", stack: "s" },
+        { label: "현금·포인트", data: years.map((y) => y.cash),     backgroundColor: "#5DCAA5", stack: "s" },
         { label: "자사주",      data: years.map((y) => y.stock),    backgroundColor: "#9FE1CB", stack: "s" },
         { label: "복지",        data: years.map((y) => y.benefits), backgroundColor: "#E1F5EE", stack: "s" },
       ],

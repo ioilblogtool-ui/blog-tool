@@ -156,13 +156,13 @@ export const companyConfigs: CompanyConfig[] = [
     },
     bonusRatioByYear: {
       "2026": { conservative: 1.23, base: 1.56, aggressive: 1.8 },
-      "2027": { conservative: 2.78, base: 3.08, aggressive: 3.45 },
-      "2028": { conservative: 2.98, base: 3.28, aggressive: 3.65 }
+      "2027": { conservative: 8.39, base: 8.98, aggressive: 9.39 },
+      "2028": { conservative: 11.98, base: 14.33, aggressive: 16.66 }
     },
     notes: [
       "SK하이닉스는 PI와 PS를 업황 프리셋 중심으로 단순화했습니다.",
-      "개별 SK하이닉스 계산기와 동일하게 2026 실제 참고 PS 2,964%, 2027년 기준 6,000%, 2028년 기준 6,400% 시나리오 흐름을 상위 비교에 반영했습니다.",
-      "2026·2027 영업이익 컨센서스 업데이트 이후 하이닉스는 3사 중 업황 민감도가 가장 크게 보이도록 조정했습니다."
+      "개별 SK하이닉스 계산기와 동일하게 2026 실제 참고 PS 2,964%, 2027년 기준 17,800%, 2028년 기준 28,510% 추정 시나리오를 상위 비교에 반영했습니다.",
+      "2027년은 2026년 영업이익 283.5조 원, 2028년은 2027년 영업이익 454조 원 전망에 비례해 계산한 추정값입니다."
     ],
     payoutLabels: ["PI 추정", "PS 추정"]
   },
@@ -186,9 +186,9 @@ export const companyConfigs: CompanyConfig[] = [
       AGGRESSIVE: 1.06
     },
     presets: [
-      { key: "PACKAGE", label: "기존 합의 패키지", description: "성과급 450% + 정액 1,580만 원 + 자사주 30주 기준", bonusRatio: 1 },
-      { key: "STEADY", label: "보수 패키지", description: "기존 합의 패키지를 보수적으로 반영한 가정", bonusRatio: 0.92 },
-      { key: "UPSIDE", label: "요구안 참고", description: "2026 임협 요구안 이슈를 반영한 참고 상단 시나리오", bonusRatio: 1.12 }
+      { key: "PACKAGE", label: "2026 합의 패키지", description: "성과금 400% + 정액 1,270만 원 + 주식 15주 기준", bonusRatio: 1 },
+      { key: "STEADY", label: "보수 패키지", description: "2026 합의 패키지를 보수적으로 반영한 가정", bonusRatio: 0.92 },
+      { key: "UPSIDE", label: "상단 가정", description: "2026 합의보다 12% 높게 잡은 참고 시나리오", bonusRatio: 1.12 }
     ],
     presetHeading: "패키지 프리셋",
     futureProjection: {
@@ -198,18 +198,18 @@ export const companyConfigs: CompanyConfig[] = [
     },
     notes: [
       "현대자동차는 임단협형 패키지 보상을 단순화해 월 기준급과 정액 보상을 합산합니다.",
-      "개별 현대자동차 계산기와 동일하게 성과급 450%, 정액 1,580만 원, 자사주 30주, 상품권 20만 원을 기존 패키지 기준으로 둡니다.",
-      "2026년 임협 요구안의 2025년 순이익 30% 성과급 요구와 2026·2027 영업이익 컨센서스는 개별 현대차 계산기에서 상세 확인하도록 분리했습니다.",
-      "상위 시뮬레이터에서는 요구안 참고 프리셋을 제공하되, 확정 지급안처럼 보이지 않도록 시나리오로만 계산합니다."
+      "개별 현대자동차 계산기와 동일하게 2026년 9월 가결된 성과금 400%, 정액 1,270만 원, 주식 15주, 복지 포인트 50만 원을 기준으로 둡니다.",
+      "노조 요구안과 합의 결과 비교, 영업이익 전망은 개별 현대차 계산기에서 확인할 수 있습니다.",
+      "상단 가정은 합의 내용이 아니라 비교를 위한 시나리오입니다."
     ],
     payoutLabels: ["현금 성과급", "기타 보상"],
     hyundaiPackage: {
       monthlyBaseRatio: 0.76,
-      packageRate: 4.5,
-      fixedCashBonus: 15800000,
-      giftValue: 200000,
-      stockShares: 30,
-      stockReferencePrice: 210000
+      packageRate: 4,
+      fixedCashBonus: 12700000,
+      giftValue: 500000,
+      stockShares: 15,
+      stockReferencePrice: 270000
     }
   }
 ];

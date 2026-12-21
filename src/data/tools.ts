@@ -642,8 +642,8 @@ export const tools: ToolMeta[] = [
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
-      { label: "잠정합의안", value: "12%", context: "OPI 포함" },
-      { label: "DS 특별", value: "10.5%" }
+      { label: "DS 특별성과급", value: "10.5%", context: "2026 합의" },
+      { label: "지급 예정", value: "2027.3~4월" }
     ]
   },
   {
@@ -683,8 +683,8 @@ export const tools: ToolMeta[] = [
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
-      { label: "PS+PI", value: "6,000만", context: "사원 기준" },
-      { label: "월 체감", value: "+500만" }
+      { label: "PS+PI", value: "1.2억", context: "사원 기준" },
+      { label: "월 체감", value: "+1,038만" }
     ]
   },
   {
@@ -711,8 +711,8 @@ export const tools: ToolMeta[] = [
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
-      { label: "성과급 총액", value: "2,800만", context: "책임 기준" },
-      { label: "월 체감", value: "+233만" }
+      { label: "성과급 총액", value: "4,205만", context: "과장 기준" },
+      { label: "월 체감", value: "+350만" }
     ]
   },
   {
