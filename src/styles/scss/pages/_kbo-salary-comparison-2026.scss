@@ -5,7 +5,6 @@ $kbo-green: #1a6b3a;
 $kbo-green-light: #e8f5ee;
 $kbo-green-border: #b8dfc9;
 $kbo-navy: #0f1f3d;
-$kbo-bg: #fafafa;
 $kbo-card-bg: #ffffff;
 $kbo-border: #e5e7eb;
 $kbo-text: #111827;
@@ -156,13 +155,8 @@ $kbo-gold: #d97706;
   font-weight: 800;
 }
 
-.kbo-rank-stadium {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-  flex: 1;
-}
-
 .kbo-yoy-badge {
+  margin-left: auto;
   font-size: 0.75rem;
   font-weight: 700;
   padding: 0.15rem 0.5rem;
@@ -195,17 +189,6 @@ $kbo-gold: #d97706;
   height: 100%;
   border-radius: 4px;
   transition: width 0.4s ease;
-}
-
-.kbo-rank-total {
-  position: absolute;
-  right: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: $kbo-navy;
-  background: rgba(255,255,255,0.9);
-  padding: 0 0.25rem;
-  border-radius: 3px;
 }
 
 .kbo-rank-stats {
@@ -252,8 +235,7 @@ $kbo-gold: #d97706;
   border: 1px solid $kbo-border;
 }
 
-.kbo-top3-table,
-.kbo-poscompare-table {
+.kbo-average-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.82rem;
@@ -294,9 +276,6 @@ $kbo-gold: #d97706;
 }
 
 .kbo-tbl-team {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -306,36 +285,16 @@ $kbo-gold: #d97706;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.kbo-tbl-player {
-  strong {
-    display: block;
-    font-weight: 700;
-    font-size: 0.82rem;
-  }
-
-  small {
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
-  }
+  margin-right: 0.4rem;
 }
 
 .kbo-tbl-salary {
   font-weight: 700;
-  text-align: right;
   white-space: nowrap;
 
-  &--top {
-    font-size: 0.9rem;
-    font-weight: 800;
+  .kbo-average-table & {
+    text-align: right;
   }
-}
-
-.kbo-pos-cell {
-  text-align: right;
-  font-weight: 600;
 }
 
 // ─── TOP 10 계약 ─────────────────────────────────────────────
@@ -415,7 +374,7 @@ $kbo-gold: #d97706;
   border: 1px solid #fde68a;
   border-radius: 4px;
   padding: 0.1rem 0.4rem;
-  display: inline-block;
+  align-self: flex-start;
   margin-top: 0.15rem;
 }
 
@@ -444,79 +403,6 @@ $kbo-gold: #d97706;
   color: var(--color-text-muted);
 }
 
-// ─── 포지션별 평균 ───────────────────────────────────────────
-.kbo-position-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
-
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  @media (max-width: 480px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.kbo-position-card {
-  background: $kbo-card-bg;
-  border: 1px solid $kbo-border;
-  border-radius: 10px;
-  padding: 1rem 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.kbo-pos-header {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.kbo-pos-icon {
-  font-size: 1.4rem;
-}
-
-.kbo-pos-name {
-  font-size: 0.9rem;
-  font-weight: 800;
-  color: $kbo-navy;
-  flex: 1;
-}
-
-.kbo-pos-count {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-}
-
-.kbo-pos-bar-wrap {
-  background: #f3f4f6;
-  border-radius: 4px;
-  height: 8px;
-  overflow: hidden;
-}
-
-.kbo-pos-bar {
-  height: 100%;
-  background: $kbo-green;
-  border-radius: 4px;
-}
-
-.kbo-pos-nums {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: $kbo-navy;
-}
-
-.kbo-pos-top {
-  color: var(--color-text-muted);
-  font-weight: 400;
-}
-
 // ─── 연도별 추이 ──────────────────────────────────────────────
 .kbo-trend-list {
   display: flex;
@@ -526,7 +412,7 @@ $kbo-gold: #d97706;
 
 .kbo-trend-row {
   display: grid;
-  grid-template-columns: 6rem 1fr 5rem 10rem;
+  grid-template-columns: 4rem 1fr 7rem 10rem;
   align-items: center;
   gap: 1rem;
   padding: 0.65rem 1rem;
@@ -545,7 +431,7 @@ $kbo-gold: #d97706;
   }
 
   @media (max-width: 600px) {
-    grid-template-columns: 5rem 1fr 4.5rem;
+    grid-template-columns: 3rem 1fr 6.5rem;
 
     .kbo-trend-note {
       display: none;
@@ -560,15 +446,6 @@ $kbo-gold: #d97706;
   display: flex;
   align-items: center;
   gap: 0.4rem;
-}
-
-.kbo-now-badge {
-  font-size: 0.75rem;
-  font-weight: 700;
-  background: $kbo-green;
-  color: #ffffff;
-  border-radius: 4px;
-  padding: 0.1rem 0.35rem;
 }
 
 .kbo-trend-bar-wrap {
@@ -597,154 +474,24 @@ $kbo-gold: #d97706;
   color: var(--color-text-muted);
 }
 
-// ─── MLB 진출 ─────────────────────────────────────────────────
-.kbo-mlb-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
-
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.kbo-mlb-card {
-  background: #f0f4ff;
-  border: 1px solid #c7d4f5;
-  border-radius: 12px;
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.kbo-mlb-header {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.kbo-mlb-name {
-  font-size: 1.1rem;
-  font-weight: 800;
-  color: $kbo-navy;
-}
-
-.kbo-mlb-team {
-  font-size: 0.78rem;
-  color: #4b5563;
-}
-
-.kbo-mlb-compare {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.kbo-mlb-kbo,
-.kbo-mlb-mlb {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  flex: 1;
-
-  span {
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
-  }
-
-  strong {
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: $kbo-navy;
-  }
-}
-
-.kbo-mlb-contract {
-  color: #1d4ed8 !important;
-  font-size: 0.95rem !important;
-}
-
-.kbo-mlb-arrow {
-  font-size: 1.2rem;
+// ─── 안내·출처 ────────────────────────────────────────────────
+.kbo-section-note {
+  margin: 1rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.6;
   color: var(--color-text-muted);
-  flex-shrink: 0;
 }
 
-.kbo-mlb-note {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-  line-height: 1.4;
-}
+.kbo-source-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.85rem;
+  line-height: 1.8;
 
-// ─── FA 계약 ─────────────────────────────────────────────────
-.kbo-fa-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.kbo-fa-row {
-  display: grid;
-  grid-template-columns: 6rem 12rem auto 4rem 6rem;
-  align-items: center;
-  gap: 0.75rem;
-  background: $kbo-card-bg;
-  border: 1px solid $kbo-border;
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-
-  @media (max-width: 600px) {
-    grid-template-columns: 1fr 1fr auto;
-    grid-template-rows: auto auto;
-
-    .kbo-fa-years,
-    .kbo-fa-total {
-      text-align: right;
-    }
+  a {
+    color: $kbo-green;
+    overflow-wrap: anywhere;
   }
-}
-
-.kbo-fa-player {
-  font-size: 0.9rem;
-  font-weight: 800;
-  color: $kbo-navy;
-}
-
-.kbo-fa-teams {
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.kbo-fa-type {
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
-  text-align: center;
-
-  &--stay {
-    background: #dcfce7;
-    color: #166534;
-  }
-
-  &--move {
-    background: #dbeafe;
-    color: #1d4ed8;
-  }
-}
-
-.kbo-fa-years {
-  font-size: 0.8rem;
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
-.kbo-fa-total {
-  font-size: 0.92rem;
-  font-weight: 800;
-  color: $kbo-navy;
-  text-align: right;
 }
 
 // ─── 관련 리포트 ──────────────────────────────────────────────

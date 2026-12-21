@@ -494,14 +494,14 @@ export const KLE_TRANSFERS_2026 = [
 // ─── KBO vs K리그 비교 ────────────────────────────────────────
 export const KLE_VS_KBO = {
   kleagueTotalPayroll: 832,    // 억원
-  kboTotalPayroll: 1395,       // 억원
+  kboTotalPayroll: 927.7,      // 억원. KBO 2026-03-18 발표 기준 529명(신인·외국인·아시아쿼터 제외)
   kleagueAvgTeam: 69,          // 억원
-  kboAvgTeam: 140,
+  kboAvgTeam: 92.8,
   kleagueTopPlayer: { name: "구스타보", salary: 4.8 }, // 억원
-  kboTopPlayer: { name: "류현진", salary: 25 },
+  kboTopPlayer: { name: "양의지", salary: 42 },
   kleagueAvgPlayer: 0.83,      // 억원
-  kboAvgPlayer: 1.4,
-  note: "K리그는 KBO 대비 리그 총액이 약 60% 수준이지만, 외국인 선수 비중이 높고 리그 규모(12팀 vs 10팀) 차이를 고려해야 합니다.",
+  kboAvgPlayer: 1.75,
+  note: "KBO는 신인·외국인·아시아쿼터 선수를 뺀 529명의 2026년 공식 발표이고, K리그는 이 페이지의 추정치입니다. 집계 범위가 달라 두 리그의 총액을 그대로 견주기는 어렵습니다.",
 };
 
 // ─── FAQ ─────────────────────────────────────────────────────
@@ -519,7 +519,7 @@ export const KLE_FAQ = [
   {
     question: "K리그와 KBO 중 어느 리그가 선수 연봉이 더 높나요?",
     answer:
-      "전체 리그 총액 기준으로 KBO(약 1,395억)가 K리그(약 832억)보다 약 1.7배 높습니다. 구단당 평균도 KBO 140억 vs K리그 69억으로 KBO가 2배 수준입니다. 최고 연봉 선수도 류현진(KBO, 25억) vs 구스타보(K리그, 4.8억)로 큰 차이가 있습니다.",
+      "KBO가 발표한 2026년 선수 평균 연봉은 1억 7,536만 원, 연봉 총액은 약 927.7억 원(신인·외국인·아시아쿼터 제외 529명)이며 최고 연봉은 양의지 42억 원입니다. 이 페이지의 K리그 총액 약 832억 원은 공식 발표가 아닌 추정치이고 집계 범위도 다릅니다. 두 금액은 참고로만 비교하세요.",
   },
   {
     question: "K리그 선수들이 해외 리그로 이적하면 연봉이 얼마나 오르나요?",
@@ -548,7 +548,7 @@ export const KLE_RELATED_LINKS = [
   {
     href: "/reports/kbo-salary-comparison-2026/",
     label: "KBO 10구단 연봉 비교 2026",
-    desc: "한화 168억 1위 — KBO 10개 구단 연봉 총액 완전 비교",
+    desc: "상위 40명 합계 LG 137.3억 1위 — KBO 10개 구단 비교",
   },
   {
     href: "/tools/salary/",
