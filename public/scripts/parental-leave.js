@@ -4,6 +4,7 @@
  */
 import { formatKRW, buildDefaultOptions } from "./chart-config.js";
 import { readParam, readBool, writeParams } from "./url-state.js";
+import { estimateSalaryNet } from "./payroll-estimate-2026-core.js?v=20261221";
 
 const $ = (id) => document.getElementById(id);
 const setText = (id, val) => { const el = $(id); if (el) el.textContent = val; };
@@ -27,28 +28,11 @@ function formatPct(value) {
 }
 
 // ── 실수령 추정 ───────────────────────────────────────────────────────────────
+// 연봉 실수령 모듈과 같은 식(2026년 요율, 식대 비과세 월 20만원, 본인 공제만)
 function estimateNetFromAnnual(annual) {
-  const monthlyGross   = annual / 12;
-  const mealNonTaxable = Math.min(200_000, monthlyGross * 0.04);
-  const taxableMonthly = Math.max(0, monthlyGross - mealNonTaxable);
-  const pension        = Math.min(taxableMonthly * 0.045, 280_000);
-  const health         = taxableMonthly * 0.03545;
-  const ltc            = health * 0.1295;
-  const employment     = taxableMonthly * 0.009;
-  const annualTaxable  = Math.max(0, taxableMonthly * 12 - 1_500_000);
-
-  let rate = 0.06;
-  if      (annualTaxable >= 140_000_000) rate = 0.24;
-  else if (annualTaxable >= 100_000_000) rate = 0.20;
-  else if (annualTaxable >=  70_000_000) rate = 0.17;
-  else if (annualTaxable >=  50_000_000) rate = 0.14;
-  else if (annualTaxable >=  30_000_000) rate = 0.10;
-
-  const incomeTax  = taxableMonthly * rate;
-  const localTax   = incomeTax * 0.1;
-  const deductions = pension + health + ltc + employment + incomeTax + localTax;
-  const monthlyNet = Math.max(0, monthlyGross - deductions);
-  return { monthlyGross, monthlyNet, netRate: monthlyGross > 0 ? (monthlyNet / monthlyGross) * 100 : 0 };
+  const { monthlyNet, netRate } = estimateSalaryNet(annual);
+  // 연봉이 아주 적으면 국민연금 하한액이 월급보다 커질 수 있어 0원 아래로는 내리지 않는다
+  return { monthlyNet: Math.max(0, monthlyNet), netRate: Math.max(0, netRate) };
 }
 
 // ── 월별 현금흐름 라인 차트 ───────────────────────────────────────────────────

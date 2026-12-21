@@ -1,3 +1,5 @@
+import { estimateSalaryNet, PAYROLL_2026 } from "./payroll-estimate-2026-core.js?v=20261221";
+
 (() => {
   const root = document.querySelector("[data-ksc-root]");
   if (!root) return;
@@ -38,65 +40,26 @@
     return `${v.toFixed(1)}%`;
   }
 
-  // 세후 계산 (근로소득 기준)
+  // 세후 계산: 선수 연봉을 근로소득으로 보고 연봉 실수령 모듈과 같은 식을 쓴다
   function calcNet(annual) {
-    const monthlyGross = annual / 12;
-    const mealNonTaxable = Math.min(200_000, monthlyGross * 0.04);
-    const taxable = Math.max(0, monthlyGross - mealNonTaxable);
-
-    const pension = Math.min(taxable * 0.045, 280_000);
-    const health = taxable * 0.03545;
-    const ltc = health * 0.1295;
-    const employment = taxable * 0.009;
-
-    const annualTaxable = Math.max(0, taxable * 12 - 1_500_000);
-    let rate = 0.06;
-    if (annualTaxable >= 300_000_000) rate = 0.38;
-    else if (annualTaxable >= 150_000_000) rate = 0.35;
-    else if (annualTaxable >= 88_000_000) rate = 0.28;
-    else if (annualTaxable >= 50_000_000) rate = 0.24;
-    else if (annualTaxable >= 14_000_000) rate = 0.15;
-    else if (annualTaxable >= 8_000_000) rate = 0.15;
-    else if (annualTaxable >= 1_400_000) rate = 0.06;
-
-    // 정확한 누진세 계산
-    let incomeTax = 0;
-    const brackets = [
-      { limit: 14_000_000, rate: 0.06, deduction: 0 },
-      { limit: 50_000_000, rate: 0.15, deduction: 1_260_000 },
-      { limit: 88_000_000, rate: 0.24, deduction: 5_760_000 },
-      { limit: 150_000_000, rate: 0.35, deduction: 15_440_000 },
-      { limit: 300_000_000, rate: 0.38, deduction: 19_940_000 },
-      { limit: 500_000_000, rate: 0.40, deduction: 25_940_000 },
-      { limit: 1_000_000_000, rate: 0.42, deduction: 35_940_000 },
-      { limit: Infinity, rate: 0.45, deduction: 65_940_000 },
+    const P = PAYROLL_2026;
+    const pct = (rate) => `${+(rate * 100).toFixed(4)}%`;
+    const net = estimateSalaryNet(annual);
+    const rows = [
+      ["국민연금", `과세 급여(월 ${won.format(P.pensionMaxBase / 10_000)}만원까지) × ${pct(P.pensionRate)}`, net.pension],
+      ["건강보험", `과세 급여 × ${pct(P.healthRate)}`, net.health],
+      ["장기요양보험", `건강보험 × ${pct(P.longTermCareOnHealth)}`, net.longTermCare],
+      ["고용보험", `과세 급여 × ${pct(P.employmentRate)}`, net.employment],
+      ["근로소득세", "소득·세액공제 후 누진세율 (6~45%)", net.incomeTax],
+      ["지방소득세", `소득세 × ${pct(P.localTaxRate)}`, net.localTax],
     ];
-
-    for (const b of brackets) {
-      if (annualTaxable <= b.limit) {
-        incomeTax = (annualTaxable * b.rate - b.deduction) / 12;
-        break;
-      }
-    }
-    incomeTax = Math.max(0, incomeTax);
-    const localTax = incomeTax * 0.1;
-
-    const totalDeduction = pension + health + ltc + employment + incomeTax + localTax;
-    const monthlyNet = Math.max(0, monthlyGross - totalDeduction);
-
     return {
-      monthlyGross,
-      monthlyNet,
-      netRate: monthlyGross > 0 ? (monthlyNet / monthlyGross) * 100 : 0,
-      breakdown: [
-        { label: "국민연금", basis: "과세 급여 × 4.5%", monthly: pension, annual: pension * 12 },
-        { label: "건강보험", basis: "과세 급여 × 3.545%", monthly: health, annual: health * 12 },
-        { label: "장기요양보험", basis: "건강보험 × 12.95%", monthly: ltc, annual: ltc * 12 },
-        { label: "고용보험", basis: "과세 급여 × 0.9%", monthly: employment, annual: employment * 12 },
-        { label: "근로소득세", basis: "누진세율 (6~45%)", monthly: incomeTax, annual: incomeTax * 12 },
-        { label: "지방소득세", basis: "소득세 × 10%", monthly: localTax, annual: localTax * 12 },
-      ],
-      totalMonthlyDeduction: totalDeduction,
+      monthlyGross: net.monthlyGross,
+      // 연봉이 아주 적으면 국민연금 하한액이 월급보다 커질 수 있어 0원 아래로는 내리지 않는다
+      monthlyNet: Math.max(0, net.monthlyNet),
+      netRate: Math.max(0, net.netRate),
+      breakdown: rows.map(([label, basis, monthly]) => ({ label, basis, monthly, annual: monthly * 12 })),
+      totalMonthlyDeduction: net.deductions,
     };
   }
 

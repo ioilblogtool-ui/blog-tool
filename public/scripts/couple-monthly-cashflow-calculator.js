@@ -1,3 +1,5 @@
+import { estimateSalaryNet } from "./payroll-estimate-2026-core.js?v=20261221";
+
 (() => {
   const root = document.querySelector(".cmc-page");
   const dataEl = document.getElementById("cmc-data");
@@ -69,36 +71,10 @@
     return `${Number((value || 0).toFixed(1)).toLocaleString("ko-KR")}%`;
   }
 
-  function estimateIncomeTax(taxable) {
-    const brackets = [
-      { limit: 14000000, rate: 0.06, quick: 0 },
-      { limit: 50000000, rate: 0.15, quick: 1260000 },
-      { limit: 88000000, rate: 0.24, quick: 5760000 },
-      { limit: 150000000, rate: 0.35, quick: 15440000 },
-      { limit: 300000000, rate: 0.38, quick: 19940000 },
-      { limit: 500000000, rate: 0.40, quick: 25940000 },
-      { limit: 1000000000, rate: 0.42, quick: 35940000 },
-      { limit: Infinity, rate: 0.45, quick: 65940000 },
-    ];
-    const bracket = brackets.find((item) => taxable <= item.limit) || brackets[0];
-    return Math.max(taxable * bracket.rate - bracket.quick, 0);
-  }
-
-  function estimateAnnualNetIncome(grossAnnual) {
-    if (!grossAnnual) return 0;
-    const pension = Math.min(grossAnnual * 0.045, 2817000);
-    const health = grossAnnual * 0.03545;
-    const longTermCare = health * 0.1295;
-    const employment = grossAnnual * 0.009;
-    const earnedIncomeDeduction = Math.min(Math.max(grossAnnual * 0.18, 1500000), 20000000);
-    const taxable = Math.max(grossAnnual - pension - health - longTermCare - employment - earnedIncomeDeduction, 0);
-    const incomeTax = estimateIncomeTax(taxable);
-    const localTax = incomeTax * 0.1;
-    return Math.max(grossAnnual - pension - health - longTermCare - employment - incomeTax - localTax, 0);
-  }
-
+  // 한 사람의 연봉과 성과급을 합쳐 연봉 실수령 모듈로 계산한다. 부부는 각자 계산한 뒤 더한다.
+  // 소득이 아주 적으면 국민연금 하한액이 월급보다 커질 수 있어 0원 아래로는 내리지 않는다.
   function monthlyNet(salary, bonus) {
-    return estimateAnnualNetIncome(salary + bonus) / 12;
+    return Math.max(0, estimateSalaryNet(salary + bonus).monthlyNet);
   }
 
   function housingCost(s) {
