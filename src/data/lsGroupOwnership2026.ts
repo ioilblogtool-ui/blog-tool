@@ -1,7 +1,6 @@
 import type {
   GroupCompany,
   OwnershipFact,
-  ListedAffiliateRow,
   GroupOwnershipMeta,
   GroupOwnershipFaqItem,
 } from "./groupOwnershipTypes";
@@ -54,6 +53,15 @@ export const LS_TREE_NODES: GroupCompany[] = [
     role: "AFFILIATE",
     primaryParentId: "ls-corp",
     primaryRatePercent: 48.47,
+  },
+  {
+    id: "ls-cable",
+    name: "LS전선",
+    listed: false,
+    sector: "NON_FINANCIAL",
+    role: "AFFILIATE",
+    primaryParentId: "ls-corp",
+    primaryRatePercent: 92.6,
   },
   {
     id: "owner-e1",
@@ -184,12 +192,6 @@ export const LS_NAV_FORMULA_ROWS = [
   "= ㈜LS 추정 NAV",
 ];
 
-export const LS_CABLE_VALUATION_ROWS = [
-  "추정 기업가치 = EBITDA × 비교기업 배수",
-  "추정 지분가치 = (기업가치 - 순차입금) × ㈜LS 보유지분율 × (1 - 비상장 할인율)",
-  "㈜LS 주당 가치 기여 = 추정 지분가치 ÷ ㈜LS 발행주식 수",
-];
-
 export const LS_LISTED_DETAIL_ROWS = [
   { name: "㈜LS", code: "006260", axis: "㈜LS 축", business: "지주", parent: "오너 일가", exposure: "그룹 핵심사업" },
   { name: "LS ELECTRIC", code: "010120", axis: "㈜LS 축", business: "전력·자동화", parent: "㈜LS", exposure: "전력망 직접" },
@@ -201,14 +203,6 @@ export const LS_LISTED_DETAIL_ROWS = [
   { name: "LS네트웍스", code: "000680", axis: "E1 축 확인", business: "유통·임대", parent: "최신 공시 확인", exposure: "자산·유통" },
   { name: "인베니", code: "015360", axis: "인베니 축", business: "도시가스·투자", parent: "오너 일가", exposure: "자산가치" },
   { name: "LS증권", code: "078020", axis: "그룹 편입축 확인", business: "증권", parent: "최신 최대주주 확인", exposure: "금융" },
-];
-
-export const LS_GROUP_COMPARISON = [
-  { group: "LS", structure: "복수 병렬 경영축", family: "사촌경영", issue: "전력망·해저케이블, 비상장 LS전선 가치" },
-  { group: "LG", structure: "단일 순수지주", family: "한 경영축 중심", issue: "지주·모회사 할인" },
-  { group: "SK", structure: "최상위·중간지주", family: "단일 오너축", issue: "중간지주 할인" },
-  { group: "한화", structure: "핵심회사·비상장 연결", family: "3형제 사업 분화", issue: "승계·분할" },
-  { group: "HD현대", structure: "직접+중간지주 혼합형", family: "정몽준·정기선 축", issue: "조선 중복상장·오일뱅크 가치" },
 ];
 
 export const LS_OWNERSHIP_FACTS: OwnershipFact[] = [
@@ -278,20 +272,6 @@ export const LS_OWNERSHIP_FACTS: OwnershipFact[] = [
   },
 ];
 
-// 상장 계열사 10개 — 이번 조사에서 종목코드·시장 전부 교차검증
-export const LS_LISTED_AFFILIATES: ListedAffiliateRow[] = [
-  { name: "㈜LS", stockCode: "006260", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "LS일렉트릭", stockCode: "010120", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "가온전선", stockCode: "000500", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "E1", stockCode: "017940", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "인베니", stockCode: "015360", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "LS네트웍스", stockCode: "000680", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "LS에코에너지", stockCode: "229640", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "LS마린솔루션", stockCode: "060370", market: "KOSDAQ", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "LS머트리얼즈", stockCode: "417200", market: "KOSDAQ", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "LS증권", stockCode: "078020", market: "KOSDAQ", sector: "FINANCIAL", stockCodeConfidence: "HIGH" },
-];
-
 export const LS_FAQ: GroupOwnershipFaqItem[] = [
   {
     question: "LS는 지주회사 체제인가요?",
@@ -331,22 +311,16 @@ export const LS_FAQ: GroupOwnershipFaqItem[] = [
     question: "LS그룹 상장 계열사는 몇 개인가요?",
     answer: "2026년 기준 10개입니다. 코스피 7개(㈜LS·LS일렉트릭·가온전선·E1·인베니·LS네트웍스·LS에코에너지)와 코스닥 3개(LS마린솔루션·LS머트리얼즈·LS증권)로 나뉩니다.",
   },
-  {
-    question: "이 지분율은 언제 기준인가요?",
-    answer: "회사마다 공시 시점이 달라 표마다 기준일을 따로 표기했습니다. 정확한 현재 수치는 전자공시시스템에서 다시 확인하는 것이 안전합니다.",
-  },
 ];
 
-export const LS_SEO_INTRO = [
+export const LS_INTRO = [
   "LS그룹은 하나의 지주회사 아래 모든 계열사가 연결된 구조가 아닙니다. ㈜LS·E1·인베니가 서로 다른 사업축을 형성하고, 구씨 일가의 여러 방계가 경영을 분담합니다. 따라서 LS그룹은 단일 트리보다 병렬형 사촌경영 구조로 이해하는 편이 정확합니다.",
   "투자 관점에서는 ㈜LS 아래 비상장 LS전선과 그 주변 상장 계열사의 관계가 핵심입니다. LS전선은 초고압·해저·통신 케이블을 담당하는 비상장 핵심회사이고, LS ELECTRIC은 전력기기·자동화에 직접 노출되는 상장 사업회사입니다. ㈜LS는 이 여러 사업가치를 한꺼번에 반영하지만 지주회사 할인도 함께 받습니다.",
   "E1과 인베니는 같은 LS 기업집단 소속이지만 ㈜LS의 자회사로 단순 분류하면 안 됩니다. E1은 LPG·에너지 유통 축, 인베니는 도시가스·투자 자산 축으로 별도 확인해야 합니다. LS그룹은 2026년 5월 1일 공정거래위원회 기준 국내 계열사 72개, 상장 계열사는 10개로 정리했습니다.",
 ];
 
-export const LS_SEO_CRITERIA = [
-  "지분율은 DART 공시를 인용한 위즈리포트·언론 보도 등 2차 자료를 종합했습니다 — 원문 대조는 전자공시시스템(dart.fss.or.kr)에서 직접 확인하는 것이 가장 정확합니다.",
+export const LS_CRITERIA = [
   "지분 연결도(트리)는 ㈜LS·E1·인베니 3개를 별도 나무로 나란히 표시했습니다. ㈜LS가 E1과 인베니를 자회사처럼 지배하는 구조로 표시하지 않았습니다.",
   "인베니(구 예스코홀딩스)의 기존 68.99% 수치는 기준 혼재 가능성이 있어 제거하고, 2025년 투자설명서에서 확인되는 보통주 기준 최대주주 등 합산 40.55%를 표시했습니다.",
   "같은 기업집단과 자회사 관계는 다릅니다. 그룹 회장, 개인 보유지분, 특수관계인 합산, 각 축의 경영권은 구분해서 설명했습니다.",
-  "\"지배한다\"는 표현 대신 \"지분 연결상 영향권\", \"최대주주 및 특수관계인 기준\" 등 공정거래위원회·금융감독원이 실제 쓰는 용어를 사용합니다.",
 ];

@@ -4,6 +4,8 @@ import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
+import GroupOwnershipDetail from "../../components/GroupOwnershipDetail.astro";
+import { GROUP_OWNERSHIP_DETAILS } from "../../data/groupOwnershipDetails2026";
 import {
   GROUP_HUB_META,
   GROUP_SUMMARY_ROWS,
@@ -20,9 +22,9 @@ import {
 const siteUrl = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/, "");
 const pageUrl = `${siteUrl}/reports/group-ownership-hub-2026/`;
 
-const title = "대한민국 대기업 9개 그룹 지분구조 비교 2026 | 공식 기준일·구조 유형 정리";
+const title = "대기업 9개 그룹 지분구조 비교 2026 | 오너 지분율·지주회사 한눈에";
 const description =
-  "삼성·SK·현대차·LG·한화·롯데·HD현대·LS·두산 9개 그룹의 지분구조를 2026년 공정위 기준일과 검증 상태 중심으로 비교합니다.";
+  "삼성·SK·현대차·LG부터 한화·롯데·HD현대·LS·두산까지 9개 그룹의 오너 지분율, 지주회사 여부, 상장사 수를 비교합니다. 그룹별 지분 연결도와 출처 표 포함.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -32,12 +34,12 @@ const jsonLd = {
   headline: title,
   description,
   inLanguage: "ko-KR",
-  datePublished: GROUP_HUB_META.updatedAt,
+  datePublished: GROUP_HUB_META.publishedAt,
   dateModified: GROUP_HUB_META.updatedAt,
 };
 
 const sortedByRank = [...GROUP_SUMMARY_ROWS].sort((a, b) => a.rank - b.rank);
-const legalHoldingCount = sortedByRank.filter((row) => row.legalHoldingCompany !== "없음" && row.legalHoldingCompany !== "공식 확인 필요").length;
+const legalHoldingCount = sortedByRank.filter((row) => !["없음", "공식 확인 필요", "개별 확인"].includes(row.legalHoldingCompany)).length;
 const circularCount = sortedByRank.filter((row) => row.structureType === "CIRCULAR").length;
 const restructuringCount = sortedByRank.filter((row) => row.volatility === "높음" || row.structureType === "RESTRUCTURING").length;
 ---
@@ -47,15 +49,15 @@ const restructuringCount = sortedByRank.filter((row) => row.volatility === "높�
   <main class="container page-shell gho-page">
     <CalculatorHero
       eyebrow="대기업 지분구조"
-      title="대한민국 대기업 9개 그룹 지분구조 비교 2026"
-      description="상세 페이지의 지분율을 한 화면에 무리하게 모으기보다, 공식 기준일·검증 상태·구조 유형을 중심으로 보수적으로 비교했습니다."
+      title="대기업 9개 그룹 지분구조 비교 2026"
+      description="9개 그룹의 구조를 한 표로 비교하고, 한화·롯데·HD현대·LS·두산은 오너 지분율과 지분 연결도까지 이 페이지에서 볼 수 있습니다."
     />
 
     <InfoNotice
       title="데이터 기준과 검증 범위"
       lines={[
         `공식 기준일은 ${GROUP_HUB_META.baseDate}입니다. 공정위는 2026년 공시대상기업집단 ${GROUP_HUB_META.officialGroupCount}개, 소속회사 ${GROUP_HUB_META.officialAffiliateCount.toLocaleString("ko-KR")}개를 지정했습니다.`,
-        "이 허브는 그룹 간 비교용 요약입니다. 지분율·계산식·개별 출처는 그룹별 상세 페이지에서 확인하는 구조로 분리했습니다.",
+        "삼성·SK·현대차·LG는 별도 페이지에서, 한화·롯데·HD현대·LS·두산은 아래 그룹별 항목에서 지분율과 출처를 확인할 수 있습니다. 한화 인적분할, HD현대 지분 증여, 롯데지주 지분율은 2026년 12월 21일까지 나온 보도로 갱신했습니다.",
         "상장 계열사 수는 '확인 국내 상장 계열사' 기준이며, 그룹별 기준일과 검증 범위가 다를 수 있어 상태값을 함께 표시합니다.",
       ]}
     />
@@ -101,7 +103,7 @@ const restructuringCount = sortedByRank.filter((row) => row.volatility === "높�
               sortedByRank.map((row) => (
                 <tr>
                   <td><span class="gho-rank">{row.rank}</span></td>
-                  <td><a href={`/reports/${row.slug}/`}>{row.groupName}</a></td>
+                  <td><a href={row.href}>{row.groupName}</a></td>
                   <td>{row.legalHoldingCompany}</td>
                   <td><span class={`gho-type gho-type--${row.structureType.toLowerCase()}`}>{row.structureLabel}</span></td>
                   <td>{row.affiliateCount}개</td>
@@ -147,7 +149,7 @@ const restructuringCount = sortedByRank.filter((row) => row.volatility === "높�
           ))
         }
       </div>
-      <p class="gho-small-note">계열사 수는 공정위 지정 자료 기준이며, 상장사 수는 허브 내 비교를 위한 확인 범위입니다.</p>
+      <p class="gho-small-note">계열사 수는 공정위 지정 자료 기준이며, 상장사 수는 종목코드를 확인한 범위입니다.</p>
     </section>
 
     <section class="content-section" aria-labelledby="depth-title">
@@ -226,17 +228,28 @@ const restructuringCount = sortedByRank.filter((row) => row.volatility === "높�
     </section>
 
     <section class="content-section" aria-labelledby="cards-title">
-      <h2 id="cards-title">그룹별 상세 리포트</h2>
+      <h2 id="cards-title">그룹별 상세 보기</h2>
       <div class="gho-card-grid">
         {
           sortedByRank.map((row) => (
-            <a class="gho-group-card" href={`/reports/${row.slug}/`}>
+            <a class="gho-group-card" href={row.href}>
               <span>{row.structureLabel}</span>
               <h3>{row.groupName}그룹</h3>
               <p>{row.investorNote}</p>
             </a>
           ))
         }
+      </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="detail-title">
+      <h2 id="detail-title">한화·롯데·HD현대·LS·두산 지분구조 상세</h2>
+      <p class="gho-small-note">
+        그룹 이름을 누르면 지분 연결도, 지분율과 출처, 상장 계열사가 펼쳐집니다. 지분율은 공시와 이를 인용한 보도를 모은 참고 자료이므로 정확한 수치는
+        <a href="https://dart.fss.or.kr/" target="_blank" rel="noopener noreferrer">전자공시시스템(DART)</a>에서 확인하세요.
+      </p>
+      <div class="gho-detail-list">
+        {GROUP_OWNERSHIP_DETAILS.map((detail) => <GroupOwnershipDetail detail={detail} />)}
       </div>
     </section>
 
@@ -257,17 +270,17 @@ const restructuringCount = sortedByRank.filter((row) => row.volatility === "높�
     <SeoContent
       introTitle="대기업 9개 그룹, 같은 기준으로 비교해야 보입니다"
       intro={[
-        "대기업 지분구조를 비교할 때 가장 위험한 방식은 상세 페이지의 지분율과 재편 이슈를 검증 상태 없이 한 표에 모두 모으는 것입니다. 이 허브는 2026년 5월 1일 공정위 공시대상기업집단 지정 기준을 출발점으로 삼고, 그룹별 세부 지분율은 상세 리포트로 분리했습니다.",
-        "삼성은 법적 지주회사가 없는 복합 지분 연결, SK는 지주사와 중간지주, 현대차는 순환 연결, LG는 상대적으로 단순한 지주회사형, 한화는 재편 진행형, 롯데는 국내 지주와 한일 연결, HD현대는 조선 중간지주, LS는 병렬 사촌경영, 두산은 복합기업형 핵심회사로 나눠 볼 수 있습니다.",
+        "대기업 지분구조는 기준일이 다른 수치를 섞으면 쉽게 틀립니다. 이 페이지는 2026년 5월 1일 공정위 공시대상기업집단 지정 자료로 계열사 수를 맞추고, 지분율은 항목마다 기준일과 출처, 신뢰도를 따로 적었습니다.",
+        "삼성은 법적 지주회사가 없는 복합 지분 연결, SK는 지주사와 중간지주, 현대차는 순환 연결, LG는 상대적으로 단순한 지주회사형, 한화는 분할로 두 축이 된 재편형, 롯데는 국내 지주와 한일 연결, HD현대는 조선 중간지주, LS는 병렬 사촌경영, 두산은 복합기업형 핵심회사로 나눠 볼 수 있습니다.",
         "투자자에게 중요한 질문은 '누가 지배하나'만이 아닙니다. 내가 사는 주식이 사업회사인지, 지주사인지, 중간지주인지, 상장 자회사를 다시 보유한 회사인지에 따라 실적 민감도와 할인 요인이 달라집니다.",
-        `공정위 기준 9개 그룹의 계열사 수는 최소 63개(LG)부터 SK 151개까지 폭이 넓고, 확인된 상장 계열사 수는 그룹당 11~18개 수준입니다. 계열사가 많다고 반드시 복잡한 구조인 것은 아니며, LG처럼 63개 계열사를 순수 지주회사 한 축으로 단순하게 연결한 경우도 있고 SK처럼 지주사와 중간지주를 거쳐 여러 층으로 나뉘는 경우도 있습니다.`,
-        "구조 유형으로 보면 삼성은 법적 지주회사 없이 복합 지분으로 연결되고, SK는 지주사 아래 중간지주가 있으며, 현대차는 현대모비스·현대차·기아로 이어지는 순환 연결이 핵심입니다. LG는 비교 대상 중 상대적으로 단순한 순수 지주회사 구조인 반면, 한화는 방산·조선·에너지 축 재편과 승계 구도가 함께 움직이는 재편형으로 분류됩니다. 롯데·HD현대·LS·두산은 또 다른 구조 유형에 속하므로 그룹별 상세 리포트에서 개별 지분율까지 확인하는 것을 권장합니다.",
+        `공정위 기준 9개 그룹의 계열사 수는 두산 23개부터 SK 151개까지 폭이 넓고, 확인된 상장 계열사 수는 그룹당 7~18개입니다. 계열사가 많다고 반드시 복잡한 구조인 것은 아니며, LG처럼 63개 계열사를 순수 지주회사 한 축으로 단순하게 연결한 경우도 있고 SK처럼 지주사와 중간지주를 거쳐 여러 층으로 나뉘는 경우도 있습니다.`,
+        "구조 유형으로 보면 삼성은 법적 지주회사 없이 복합 지분으로 연결되고, SK는 지주사 아래 중간지주가 있으며, 현대차는 현대모비스·현대차·기아로 이어지는 순환 연결이 핵심입니다. LG는 비교 대상 중 상대적으로 단순한 순수 지주회사 구조인 반면, 한화는 2026년 8월 인적분할로 방산·조선 축과 로봇·유통 축이 갈라졌습니다. HD현대는 9월 지분 증여로 정기선 회장이 2대 주주가 됐고, 롯데는 한국과 일본 연결을, LS는 세 개의 병렬 축을, 두산은 과거 재편안과 현재 구조를 나눠 봐야 합니다.",
       ]}
       criteria={[
         `공식 기준일은 ${GROUP_HUB_META.baseDate}이며, 공정위 발표의 공시대상기업집단 ${GROUP_HUB_META.officialGroupCount}개·소속회사 ${GROUP_HUB_META.officialAffiliateCount.toLocaleString("ko-KR")}개 수치를 기준으로 삼았습니다.`,
-        "상장 계열사 수는 그룹별 상세 리포트에서 확인한 국내 상장사 기준이며, 완전한 공식 집계처럼 보이지 않도록 검증 상태를 함께 표시했습니다.",
+        "상장 계열사 수는 종목코드를 확인한 국내 상장사 기준이며 검증 상태를 함께 표시했습니다.",
         "순환출자, 병렬 사촌경영, 재편 진행, 법적 지주회사 여부는 같은 의미가 아니므로 별도 컬럼으로 분리했습니다.",
-        "간접 지분율과 NAV 계산은 허브가 아니라 상세 리포트와 계산기에서 다룹니다.",
+        "지분율 신뢰도는 거래소·전자공시 원문이면 높음, 보도·기업정보 서비스면 중간, 기준일이 오래됐거나 자료끼리 어긋나면 낮음으로 표시했습니다.",
       ]}
       faq={GROUP_HUB_FAQ}
       related={[
@@ -276,12 +289,8 @@ const restructuringCount = sortedByRank.filter((row) => row.volatility === "높�
         { href: "/reports/sk-group-ownership-2026/", label: "SK그룹 지분구조 2026" },
         { href: "/reports/hyundai-motor-group-ownership-2026/", label: "현대차그룹 지분구조 2026" },
         { href: "/reports/lg-group-ownership-2026/", label: "LG그룹 지분구조 2026" },
-        { href: "/reports/hanwha-group-ownership-2026/", label: "한화그룹 지분구조 2026" },
-        { href: "/reports/lotte-group-ownership-2026/", label: "롯데그룹 지분구조 2026" },
-        { href: "/reports/hd-hyundai-group-ownership-2026/", label: "HD현대그룹 지분구조 2026" },
-        { href: "/reports/ls-group-ownership-2026/", label: "LS그룹 지분구조 2026" },
-        { href: "/reports/doosan-group-ownership-2026/", label: "두산그룹 지분구조 2026" },
       ]}
     />
   </main>
+  <script is:inline type="module" src="/scripts/group-ownership-hub-2026.js?v=20261221"></script>
 </BaseLayout>

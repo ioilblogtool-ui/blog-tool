@@ -1,7 +1,6 @@
 import type {
   GroupCompany,
   OwnershipFact,
-  ListedAffiliateRow,
   GroupOwnershipMeta,
   GroupOwnershipFaqItem,
 } from "./groupOwnershipTypes";
@@ -17,7 +16,7 @@ export const HD_HYUNDAI_META: GroupOwnershipMeta = {
   affiliateCountConfidence: "MEDIUM",
   listedAffiliateCount: 7,
   fairTradeRank: 8,
-  updatedAt: "2026-07-16",
+  updatedAt: "2026-12-21",
   dataSourceNotice:
     "이 페이지의 지분율은 KIND·DART 공시, 회사 IR, 주요 보도자료를 종합한 것입니다. 표에 표시된 신뢰도(높음·중간·낮음)를 참고하시고, 정확한 수치는 한국거래소 KIND와 전자공시시스템(dart.fss.or.kr) 원문에서 다시 확인하시길 권합니다. 계열사 수는 2026년 공정거래위원회 공시대상기업집단 지정 자료 기준이며, 합병·편입 시점에 따라 차이가 날 수 있습니다.",
 };
@@ -212,32 +211,24 @@ export const HD_HYUNDAI_RESTRUCTURING_TIMELINE = [
   { period: "2024년", event: "HD현대마린솔루션 상장", meaning: "선박 서비스 직계 상장 자회사 추가" },
   { period: "2024년", event: "STX중공업 인수", meaning: "선박 엔진 축 강화" },
   { period: "2025~2026년", event: "조선·건설기계 합병 재편", meaning: "계열사 수와 지분율 기준일 혼재 주의" },
-];
-
-export const HD_HYUNDAI_GROUP_COMPARISON = [
-  { group: "HD현대", keyword: "직접+중간지주 혼합형", issue: "조선 3단계 상장과 비상장 오일뱅크 가치" },
-  { group: "삼성", keyword: "핵심회사 간 지분 연결", issue: "삼성생명·물산·전자 연결" },
-  { group: "SK", keyword: "중간지주", issue: "SK스퀘어와 SK하이닉스 할인" },
-  { group: "LG", keyword: "순수지주", issue: "LG화학·LG엔솔 간접 노출" },
-  { group: "현대차", keyword: "순환출자", issue: "현대모비스·현대차·기아 고리" },
-  { group: "한화", keyword: "인적분할", issue: "2026년 분할과 한화에너지 연결" },
+  { period: "2026년 9월", event: "정몽준 → 정기선 HD현대 지분 3.54% 증여", meaning: "정기선이 9.67%로 2대 주주가 되며 승계 진행" },
 ];
 
 export const HD_HYUNDAI_OWNERSHIP_FACTS: OwnershipFact[] = [
   {
     label: "정몽준 → HD현대 (개인)",
-    ratePercent: 26.6,
-    baseDate: "2026년 4월",
-    sourceLabel: "이코노믹데일리, 재벌승계지도 기사",
-    sourceUrl: "https://m.ekn.kr/view.php?key=20260410021244946",
+    ratePercent: 23.05,
+    baseDate: "2026년 9월 증여 후",
+    sourceLabel: "인베스트조선, HD현대 지분 3.54% 증여 보도",
+    sourceUrl: "https://www.investchosun.com/site/data/html_dir/2026/08/04/2026080480198.html",
     confidence: "MEDIUM",
   },
   {
     label: "정기선 → HD현대 (개인)",
-    ratePercent: 6.12,
-    baseDate: "2026년 4월",
-    sourceLabel: "이코노믹데일리, 재벌승계지도 기사",
-    sourceUrl: "https://m.ekn.kr/view.php?key=20260410021244946",
+    ratePercent: 9.67,
+    baseDate: "2026년 9월 증여 후",
+    sourceLabel: "인베스트조선, HD현대 지분 3.54% 증여 보도",
+    sourceUrl: "https://www.investchosun.com/site/data/html_dir/2026/08/04/2026080480198.html",
     confidence: "MEDIUM",
   },
   {
@@ -322,16 +313,6 @@ export const HD_HYUNDAI_OWNERSHIP_FACTS: OwnershipFact[] = [
   },
 ];
 
-export const HD_HYUNDAI_LISTED_AFFILIATES: ListedAffiliateRow[] = [
-  { name: "HD현대", stockCode: "267250", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "HD한국조선해양", stockCode: "009540", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "HD현대중공업", stockCode: "329180", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "HD현대일렉트릭", stockCode: "267260", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "HD현대에너지솔루션", stockCode: "322000", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "HD현대마린솔루션", stockCode: "443060", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "HD건설기계", stockCode: "267270", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-];
-
 export const HD_HYUNDAI_FAQ: GroupOwnershipFaqItem[] = [
   {
     question: "HD현대는 지주회사 체제인가요?",
@@ -370,24 +351,17 @@ export const HD_HYUNDAI_FAQ: GroupOwnershipFaqItem[] = [
     question: "HD현대그룹 상장 계열사는 몇 개인가요?",
     answer: "이번 조사에서 종목코드까지 확인된 것은 7개입니다. HD현대·HD한국조선해양 같은 핵심 계열사부터 HD현대마린솔루션까지 포함됩니다.",
   },
-  {
-    question: "이 지분율은 언제 기준인가요?",
-    answer:
-      "회사마다 공시 시점이 달라 표마다 기준일을 따로 표기했습니다. 정확한 현재 수치는 전자공시시스템에서 다시 확인하는 것이 안전합니다.",
-  },
 ];
 
-export const HD_HYUNDAI_SEO_INTRO = [
+export const HD_HYUNDAI_INTRO = [
   "HD현대는 2017년 당시 현대중공업 인적분할 이후 형성된 법적 지주회사 체제입니다. 핵심은 부문마다 지배 단계가 다르다는 점입니다. 조선 부문은 HD한국조선해양을 거쳐 HD현대중공업으로 연결되지만, HD현대마린솔루션과 HD현대일렉트릭은 HD현대가 직접 보유합니다.",
-  "정몽준 아산사회복지재단 이사장은 HD현대 지분 26.60%를, 정기선 HD현대 회장은 6.12%를 보유합니다. 최대주주 및 특수관계인 합산 지분은 37.12%로, 이 수치는 위즈리포트가 DART 공시를 직접 연동해 제공하는 만큼 신뢰도가 높습니다.",
+  "2026년 9월 정몽준 아산사회복지재단 이사장이 HD현대 주식 280만 주(3.54%)를 정기선 HD현대 회장에게 증여했습니다. 정몽준 지분은 26.60%에서 23.05%로 줄었고, 정기선 지분은 6.12%에서 9.67%로 늘어 2대 주주가 됐습니다. 최대주주 및 특수관계인 합산 지분은 37.12%로 가족 간 증여라 그대로이며, 이 수치는 위즈리포트가 DART 공시를 직접 연동해 제공하는 만큼 신뢰도가 높습니다.",
   "HD현대그룹은 2026년 공정거래위원회 공시대상기업집단 지정 자료 기준 국내 계열사 29개로 정리했습니다. 다만 HD현대중공업-HD현대미포 합병, 건설기계 계열 재편처럼 기준 시점에 따라 계열사 수와 지분율 해석이 달라질 수 있어, 표마다 기준일을 함께 표시했습니다.",
 ];
 
-export const HD_HYUNDAI_SEO_CRITERIA = [
-  "지분율은 DART 공시를 인용한 위즈리포트·언론 보도 등 2차 자료를 종합했습니다 — 원문 대조는 전자공시시스템(dart.fss.or.kr)에서 직접 확인하는 것이 가장 정확합니다.",
+export const HD_HYUNDAI_CRITERIA = [
   "최대주주 및 특수관계인 합산 지분(37.12%)은 위즈리포트가 DART 공시를 직접 연동해 제공하는 수치로 신뢰도가 높습니다.",
   "HD현대마린솔루션은 2026년 기업지배구조보고서 기준 HD현대가 직접 최대주주로 표시되는 상장회사이므로 지분 연결도에 포함했습니다.",
   "HD한국조선해양→HD현대중공업은 직접 지분 69.23%와 최대주주 등 합산 69.30%를 구분했습니다. 기존 75.02%는 과거 또는 합병 전후 기준이 섞였을 가능성이 있어 제거했습니다.",
   "직접 지분과 간접 연결값은 다릅니다. HD현대→HD한국조선해양→HD현대중공업 24.27%는 단순 곱셈 참고값이지 HD현대의 직접 의결권 비율이 아닙니다.",
-  "\"지배한다\"는 표현 대신 \"지분 연결상 영향권\", \"최대주주 및 특수관계인 기준\" 등 공정거래위원회·금융감독원이 실제 쓰는 용어를 사용합니다.",
 ];

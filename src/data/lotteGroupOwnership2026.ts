@@ -1,7 +1,6 @@
 import type {
   GroupCompany,
   OwnershipFact,
-  ListedAffiliateRow,
   GroupOwnershipMeta,
   GroupOwnershipFaqItem,
 } from "./groupOwnershipTypes";
@@ -17,7 +16,7 @@ export const LOTTE_META: GroupOwnershipMeta = {
   affiliateCountConfidence: "MEDIUM",
   listedAffiliateCount: 10,
   fairTradeRank: 6,
-  updatedAt: "2026-07-16",
+  updatedAt: "2026-12-21",
   dataSourceNotice:
     "이 페이지의 지분율은 DART 공시를 인용한 위즈리포트·언론 보도 등 2차 자료를 종합한 것입니다. 표에 표시된 신뢰도(높음·중간·낮음)를 참고하시고, 정확한 수치는 전자공시시스템(dart.fss.or.kr) 원문에서 다시 확인하시길 권합니다. 특히 자회사 개별 지분율과 상장 계열사 편입 여부는 회사별 기준일이 다를 수 있어 최신 공시 대조가 필요합니다.",
 };
@@ -60,7 +59,7 @@ export const LOTTE_TREE_NODES: GroupCompany[] = [
     sector: "NON_FINANCIAL",
     role: "CORE_COMPANY",
     primaryParentId: "domestic-shareholder-axis",
-    primaryRatePercent: 45.74,
+    primaryRatePercent: 45.76,
     secondaryStakes: [
       { holderName: "신동빈 개인 보유", ratePercent: 13.73 },
       { holderName: "호텔롯데 보유", ratePercent: 11.68 },
@@ -151,7 +150,7 @@ export const LOTTE_HOTEL_ROLE_ROWS = [
 
 export const LOTTE_OWNER_STAKE_GUIDE = [
   { type: "개인 직접 지분", value: "신동빈 → 롯데지주 13.73%", caution: "개인 명의 보유분으로만 설명" },
-  { type: "특수관계인 합산", value: "신동빈 외 특수관계인 45.74%", caution: "개인 지분처럼 표현 금지" },
+  { type: "특수관계인 합산", value: "신동빈 외 특수관계인 45.76%", caution: "개인 지분처럼 표현 금지" },
   { type: "호텔롯데 경유", value: "호텔롯데 → 롯데지주 11.68%", caution: "비상장 일본 법인 연결은 구조만 설명" },
   { type: "경영 지위", value: "한국·일본 법인 경영 참여", caution: "주식 소유와 임원 지위를 구분" },
 ];
@@ -183,14 +182,6 @@ export const LOTTE_NAV_FORMULA_ROWS = [
   "= 롯데지주 추정 NAV",
 ];
 
-export const LOTTE_HOTEL_IPO_SIMULATION_ROWS = [
-  { input: "호텔롯데 예상 기업가치", result: "상장 후 예상 시가총액" },
-  { input: "신주 발행 비율", result: "신규 조달금액과 기존 주주 희석률" },
-  { input: "구주매출 비율", result: "기존 주주 매각 후 잔여 지분율" },
-  { input: "일본계 기존 지분율", result: "상장 후 일본계 주주 예상 지분율" },
-  { input: "상장 후 할인율", result: "가정별 평가금액 변화" },
-];
-
 export const LOTTE_STOCK_DRIVER_ROWS = [
   { stock: "롯데지주", driver: "자회사 지분가치, 배당, 순차입금, 지주회사 할인" },
   { stock: "롯데쇼핑", driver: "백화점·마트·이커머스·부동산 가치" },
@@ -198,15 +189,6 @@ export const LOTTE_STOCK_DRIVER_ROWS = [
   { stock: "롯데웰푸드", driver: "식품 실적, 해외사업, 원재료 가격" },
   { stock: "롯데칠성음료", driver: "음료·주류 판매량과 원가" },
   { stock: "호텔롯데", driver: "면세·호텔·관광 업황과 상장 가능성" },
-];
-
-export const LOTTE_GROUP_COMPARISON = [
-  { group: "롯데", legalHolding: "롯데지주", keyword: "한·일 연결", issue: "호텔롯데 상장과 일본계 지분 연결" },
-  { group: "삼성", legalHolding: "없음", keyword: "삼성전자 지배 연결", issue: "삼성생명·물산·전자 연결" },
-  { group: "SK", legalHolding: "SK㈜", keyword: "중간지주", issue: "SK스퀘어와 SK하이닉스 할인" },
-  { group: "LG", legalHolding: "㈜LG", keyword: "순수지주", issue: "LG화학·LG엔솔 간접 노출" },
-  { group: "현대차", legalHolding: "없음", keyword: "순환출자", issue: "현대모비스·현대차·기아 고리" },
-  { group: "한화", legalHolding: "없음", keyword: "인적분할", issue: "2026년 분할과 한화에너지 연결" },
 ];
 
 export const LOTTE_LISTED_DETAIL_ROWS = [
@@ -226,23 +208,23 @@ export const LOTTE_OWNERSHIP_FACTS: OwnershipFact[] = [
   {
     label: "신동빈 → 롯데지주 (개인)",
     ratePercent: 13.73,
-    baseDate: "2025-11-28",
-    sourceLabel: "위즈리포트 지분현황",
-    sourceUrl: "https://comp.wisereport.co.kr/company/c1070001.aspx?cmp_cd=004990",
+    baseDate: "2026-12-01",
+    sourceLabel: "파이낸스투데이, 롯데지주 대량보유상황보고 보도",
+    sourceUrl: "https://www.fntoday.co.kr/news/articleView.html?idxno=402423",
     confidence: "MEDIUM",
   },
   {
     label: "신동빈 외 특수관계인 → 롯데지주 (합산)",
-    ratePercent: 45.74,
-    baseDate: "2025-11-28",
-    sourceLabel: "위즈리포트 지분현황",
-    sourceUrl: "https://comp.wisereport.co.kr/company/c1070001.aspx?cmp_cd=004990",
+    ratePercent: 45.76,
+    baseDate: "2026-12-01",
+    sourceLabel: "파이낸스투데이, 롯데지주 대량보유상황보고 보도",
+    sourceUrl: "https://www.fntoday.co.kr/news/articleView.html?idxno=402423",
     confidence: "MEDIUM",
   },
   {
     label: "호텔롯데 → 롯데지주",
     ratePercent: 11.68,
-    baseDate: "출처 불명확",
+    baseDate: "기준일 불명확",
     sourceLabel: "비즈한국, 재벌 지배구조 기사",
     sourceUrl: "https://www.bizhankook.com/bk/article/25320",
     confidence: "MEDIUM",
@@ -250,7 +232,7 @@ export const LOTTE_OWNERSHIP_FACTS: OwnershipFact[] = [
   {
     label: "일본 롯데홀딩스 → 롯데지주 (직접)",
     ratePercent: 2.62,
-    baseDate: "출처 불명확",
+    baseDate: "기준일 불명확",
     sourceLabel: "비즈한국, 재벌 지배구조 기사",
     sourceUrl: "https://www.bizhankook.com/bk/article/25320",
     confidence: "MEDIUM",
@@ -258,18 +240,18 @@ export const LOTTE_OWNERSHIP_FACTS: OwnershipFact[] = [
   {
     label: "일본 롯데홀딩스 → 호텔롯데",
     ratePercent: 19.07,
-    baseDate: "출처 불명확",
+    baseDate: "기준일 불명확",
     sourceLabel: "나무위키, 롯데 국적 논란 문서",
     sourceUrl: "https://namu.wiki/w/%EB%A1%AF%EB%8D%B0/%EA%B5%AD%EC%A0%81%20%EB%85%BC%EB%9E%80",
-    confidence: "MEDIUM",
+    confidence: "LOW",
   },
   {
     label: "일본 L투자회사 11개사 → 호텔롯데 (합산)",
     ratePercent: 72.65,
-    baseDate: "출처 불명확",
+    baseDate: "기준일 불명확",
     sourceLabel: "나무위키, 롯데 국적 논란 문서",
     sourceUrl: "https://namu.wiki/w/%EB%A1%AF%EB%8D%B0/%EA%B5%AD%EC%A0%81%20%EB%85%BC%EB%9E%80",
-    confidence: "MEDIUM",
+    confidence: "LOW",
   },
   {
     label: "롯데지주 → 롯데쇼핑",
@@ -329,20 +311,6 @@ export const LOTTE_OWNERSHIP_FACTS: OwnershipFact[] = [
   },
 ];
 
-// 상장 계열사 11개 — 이번 조사에서 종목코드 교차검증
-export const LOTTE_LISTED_AFFILIATES: ListedAffiliateRow[] = [
-  { name: "롯데지주", stockCode: "004990", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "롯데쇼핑", stockCode: "023530", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "롯데케미칼", stockCode: "011170", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "롯데칠성음료", stockCode: "005300", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "롯데웰푸드", stockCode: "280360", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "롯데하이마트", stockCode: "071840", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "롯데정밀화학", stockCode: "004000", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "롯데이노베이트", stockCode: "286940", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "롯데에너지머티리얼즈", stockCode: "020150", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "롯데리츠", stockCode: "330590", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-];
-
 export const LOTTE_FAQ: GroupOwnershipFaqItem[] = [
   {
     question: "롯데는 지주회사 체제인가요?",
@@ -357,7 +325,7 @@ export const LOTTE_FAQ: GroupOwnershipFaqItem[] = [
   {
     question: "신동빈 회장이 실질적으로 롯데를 지배하는 방식은?",
     answer:
-      "개인 직접 지분과 특수관계인 합산, 경영 지위를 구분해야 합니다. 신동빈 회장의 롯데지주 개인 지분은 13.73%이고, 최대주주 및 특수관계인 합산 지분은 45.74%로 표시됩니다. 일본 롯데홀딩스 경영 참여는 국내 주식 보유와 다른 기준의 지위입니다.",
+      "개인 직접 지분과 특수관계인 합산, 경영 지위를 구분해야 합니다. 신동빈 회장의 롯데지주 개인 지분은 13.73%이고, 최대주주 및 특수관계인 합산 지분은 45.76%로 표시됩니다. 일본 롯데홀딩스 경영 참여는 국내 주식 보유와 다른 기준의 지위입니다.",
   },
   {
     question: "롯데는 한국 회사인가요, 일본 회사인가요?",
@@ -383,23 +351,16 @@ export const LOTTE_FAQ: GroupOwnershipFaqItem[] = [
     question: "롯데그룹 상장 계열사는 몇 개인가요?",
     answer: "이번 페이지에서 동일 기준으로 표시한 상장 계열사는 10개입니다. 롯데렌탈처럼 상장 여부와 그룹 편입 상태를 별도로 교차확인해야 하는 항목은 확정 목록에 넣지 않았습니다.",
   },
-  {
-    question: "이 지분율은 언제 기준인가요?",
-    answer:
-      "회사마다 공시 시점이 크게 다릅니다. 특히 자회사 개별 지분율 일부는 2019~2022년 기준 자료가 섞여 있어, 정확한 현재 수치는 전자공시시스템에서 다시 확인하는 것이 안전합니다.",
-  },
 ];
 
-export const LOTTE_SEO_INTRO = [
+export const LOTTE_INTRO = [
   "롯데그룹은 2017년 롯데지주(주)로 전환하고 2018년 국내 계열사 간 순환출자를 해소해, 국내 지배구조만 보면 지주회사 중심으로 정리된 그룹입니다. 하지만 호텔롯데의 주주 구조를 통해 일본 롯데홀딩스와 L투자회사들이 연결돼 있어, 국내 지주회사 구조와 한·일 연결 구조를 나눠서 봐야 합니다.",
-  "신동빈 회장의 롯데지주 개인 지분은 13.73%이며, 최대주주 및 특수관계인 합산 지분율은 45.74%입니다. 이 합산 지분을 신동빈 회장 개인 보유분처럼 표현하면 안 됩니다. 또한 일본 롯데홀딩스에서의 경영 지위와 한국 롯데지주의 주식 소유관계는 서로 다른 기준으로 구분해야 합니다.",
+  "신동빈 회장의 롯데지주 개인 지분은 13.73%이며, 최대주주 및 특수관계인 합산 지분율은 45.76%입니다. 이 합산 지분을 신동빈 회장 개인 보유분처럼 표현하면 안 됩니다. 또한 일본 롯데홀딩스에서의 경영 지위와 한국 롯데지주의 주식 소유관계는 서로 다른 기준으로 구분해야 합니다.",
   "호텔롯데는 단순한 지분 보유용 회사가 아니라 호텔·면세점 등 사업을 운영하는 비상장 사업회사이면서, 한국 롯데와 일본 롯데를 연결하는 지분구조상의 핵심회사입니다. 향후 호텔롯데 상장 여부와 방식은 롯데 지배구조 해석, 일본계 지분 희석, 롯데지주 할인율에 영향을 줄 수 있습니다.",
 ];
 
-export const LOTTE_SEO_CRITERIA = [
-  "지분율은 DART 공시를 인용한 위즈리포트·언론 보도 등 2차 자료를 종합했습니다 — 원문 대조는 전자공시시스템(dart.fss.or.kr)에서 직접 확인하는 것이 가장 정확합니다.",
+export const LOTTE_CRITERIA = [
   "지분 연결도(트리)는 국내 최대주주 등→롯데지주 축과 일본 롯데홀딩스·L투자회사→호텔롯데 축을 분리했습니다. 일본 롯데홀딩스가 롯데지주를 한 줄로 직접 지배한다고 단순화하지 않기 위해서입니다.",
   "자회사 개별 지분율(롯데쇼핑·롯데케미칼·롯데칠성·롯데웰푸드) 일부는 기준일이 오래된 자료가 섞여 있어 신뢰도를 \"낮음\"으로 표시했습니다. 최신 DART 공시 대조를 권장합니다.",
   "개인 지분, 최대주주 및 특수관계인 합산, 경영 지위, 비상장 일본 법인 경유 연결은 서로 다른 개념으로 구분했습니다.",
-  "\"지배한다\"는 표현 대신 \"지분 연결상 영향권\", \"최대주주 및 특수관계인 기준\" 등 공정거래위원회·금융감독원이 실제 쓰는 용어를 사용합니다.",
 ];

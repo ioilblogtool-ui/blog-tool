@@ -65,7 +65,7 @@ export function leadershipRows() {
   });
 }
 export const related = [
-  { href: "/reports/lotte-group-ownership-2026/", label: "롯데그룹 지분구조" },
+  { href: "/reports/group-ownership-hub-2026/#lotte", label: "롯데그룹 지분구조" },
   { href: "/reports/large-company-salary-growth-by-years-2026/", label: "대기업 연차별 연봉 성장 비교" },
   { href: "/tools/ai-automation-hourly-roi/", label: "AI 자동화 절감 시간 계산기" },
 ];
