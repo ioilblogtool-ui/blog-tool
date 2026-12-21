@@ -3,6 +3,7 @@
  * Chart.js 4.x UMD (window.Chart) 필요 — CDN <script> 먼저 로드 후 type="module".
  */
 import { formatKRW, buildDefaultOptions, makeLabelPlugin } from "./chart-config.js";
+import { estimateSalaryNet } from "./payroll-estimate-2026-core.js?v=20261221";
 
 const $ = (id) => document.getElementById(id);
 
@@ -72,27 +73,9 @@ function getPayoutMode() {
   return document.querySelector('input[name="payoutMode"]:checked')?.value || "ACTUAL";
 }
 
-function estimateNetFromAnnual(annual) {
-  const monthlyGross = annual / 12;
-  const mealNonTaxable = Math.min(200_000, monthlyGross * 0.04);
-  const taxable = Math.max(0, monthlyGross - mealNonTaxable);
-  const pension = Math.min(taxable * 0.045, 280_000);
-  const health = taxable * 0.03545;
-  const ltc = health * 0.1295;
-  const employment = taxable * 0.009;
-  const annualTaxable = Math.max(0, taxable * 12 - 1_500_000);
-
-  let rate = 0.06;
-  if (annualTaxable >= 140_000_000) rate = 0.24;
-  else if (annualTaxable >= 100_000_000) rate = 0.20;
-  else if (annualTaxable >= 70_000_000) rate = 0.17;
-  else if (annualTaxable >= 50_000_000) rate = 0.14;
-  else if (annualTaxable >= 30_000_000) rate = 0.10;
-
-  const incomeTax = taxable * rate;
-  const localTax = incomeTax * 0.1;
-  const deductions = pension + health + ltc + employment + incomeTax + localTax;
-  return { monthlyGross, monthlyNet: Math.max(0, monthlyGross - deductions) };
+/** 월 실수령 추정. 세금은 각자 내므로 부부는 한 사람씩 계산해 더한다. */
+function sumMonthlyNet(people, key) {
+  return people.filter(Boolean).reduce((sum, person) => sum + estimateSalaryNet(person[key]).monthlyNet, 0);
 }
 
 function syncSelfSalarySlider() {
@@ -221,7 +204,7 @@ function aggregateResults() {
     monthlyTotal: add("monthlyTotal"),
   };
 
-  return { mode, year, payoutMode, scenarioCode, totals };
+  return { mode, year, payoutMode, scenarioCode, self, spouse, totals };
 }
 
 let donutChart = null;
@@ -466,7 +449,7 @@ function renderSummaryReport(result) {
 }
 
 function renderNetReport(result) {
-  const { mode, totals } = result;
+  const { mode, self, spouse } = result;
   const enabled = isChecked(includeNetEstimateToggle);
   if (netPanel) netPanel.hidden = !enabled;
   if (!enabled) {
@@ -474,12 +457,12 @@ function renderNetReport(result) {
     return;
   }
 
-  const baseNet = estimateNetFromAnnual(totals.annualSalary);
-  const totalNet = estimateNetFromAnnual(totals.totalComp);
+  const baseNet = sumMonthlyNet([self, spouse], "annualSalary");
+  const totalNet = sumMonthlyNet([self, spouse], "totalComp");
   const rows = [
-    [mode === "COUPLE" ? "부부 월 기본 실수령 추정" : "월 기본 실수령 추정", formatWon(baseNet.monthlyNet)],
-    [mode === "COUPLE" ? "부부 월 총보상 실수령 추정" : "월 총보상 실수령 추정", formatWon(totalNet.monthlyNet)],
-    [mode === "COUPLE" ? "1인당 평균 실수령 추정" : "월 실수령 증가분 추정", formatWon(mode === "COUPLE" ? totalNet.monthlyNet / 2 : totalNet.monthlyNet - baseNet.monthlyNet)],
+    [mode === "COUPLE" ? "부부 월 기본 실수령 추정" : "월 기본 실수령 추정", formatWon(baseNet)],
+    [mode === "COUPLE" ? "부부 월 총보상 실수령 추정" : "월 총보상 실수령 추정", formatWon(totalNet)],
+    [mode === "COUPLE" ? "1인당 평균 실수령 추정" : "월 실수령 증가분 추정", formatWon(mode === "COUPLE" ? totalNet / 2 : totalNet - baseNet)],
     ["안내", "참고 추정치"],
   ];
 
