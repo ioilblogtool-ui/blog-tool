@@ -8,7 +8,7 @@
 
 1. `src/data/tools.ts`
 2. `src/pages/tools/<slug>.astro`
-3. 필요 시 `public/scripts/<tool>.js` 또는 `public/scripts/tools.js`
+3. 필요 시 `public/scripts/<tool>.js`
 4. 필요 시 `docs/PROJECT_MANAGEMENT.md` 업데이트
 
 ## slug 규칙
