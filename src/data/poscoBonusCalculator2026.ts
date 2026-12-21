@@ -248,7 +248,7 @@ export const POSCO_NEXT_CALCULATOR: RelatedLink = {
 export const POSCO_RELATED_CALCULATORS: RelatedLink[] = [
   { href: "/tools/bonus-simulator/",                   label: "대기업 성과급 시뮬레이터",   desc: "삼성·SK하이닉스·현대차 등 한 번에 비교" },
   { href: "/tools/semiconductor-bonus-comparison/",    label: "반도체 성과급 비교",         desc: "삼성전자·SK하이닉스 성과급 비교" },
-  { href: "/tools/samsung-bonus/",                     label: "삼성전자 성과급 계산기",     desc: "OPI·TAI·잠정합의안 계산" },
+  { href: "/tools/samsung-bonus/",                     label: "삼성전자 성과급 계산기",     desc: "OPI·TAI·2026년 합의 계산" },
   { href: "/tools/sk-hynix-bonus/",                     label: "SK하이닉스 성과급 계산기",   desc: "PS·PI 실수령 계산" },
   { href: "/tools/lg-bonus/",                           label: "LG전자 성과급 계산기",       desc: "사업부별 PI 세전·세후 계산" },
   { href: "/tools/hyundai-bonus/",                      label: "현대차 성과급 계산기",       desc: "임단협 패키지 계산" },

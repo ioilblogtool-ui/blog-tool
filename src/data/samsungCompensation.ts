@@ -27,23 +27,6 @@ export interface ScenarioPreset {
   taiSecondHalf: number;
 }
 
-export interface OperatingProfitScenario {
-  code: string;
-  label: string;
-  year: TargetYear;
-  operatingProfit: number;
-  sourceLabel: "보도" | "추정" | "사용자";
-  note: string;
-}
-
-export interface UnionDemandScenario {
-  code: string;
-  label: string;
-  payoutRatio: number;
-  stockCompensation: boolean;
-  note: string;
-}
-
 export const rankPresets: RankPreset[] = [
   { code: "STAFF", label: "사원", defaultSalary: 70000000 },
   { code: "ASSISTANT_MANAGER", label: "대리", defaultSalary: 90000000 },
@@ -153,57 +136,21 @@ export const dsProfitScenarios = [
   }
 ];
 
-// 아래 두 목록은 다른 삼성전자 리포트가 5월 보도 기준 비교에 쓴다.
-export const operatingProfitScenarios: OperatingProfitScenario[] = [
-  {
-    code: "FY2026_CONSENSUS",
-    label: "2026 컨센서스",
-    year: "2026",
-    operatingProfit: 297_547_800_000_000,
-    sourceLabel: "보도",
-    note: "에프앤가이드 컨센서스 보도 기준, 약 297.5조 원"
-  },
-  {
-    code: "FY2026_ROUND_300T",
-    label: "2026 300조 시나리오",
-    year: "2026",
-    operatingProfit: 300_000_000_000_000,
-    sourceLabel: "추정",
-    note: "영업이익 300조 원 도달 시나리오"
-  },
-  {
-    code: "FY2027_SUPERCYCLE",
-    label: "2027 슈퍼사이클",
-    year: "2027",
-    operatingProfit: 317_000_000_000_000,
-    sourceLabel: "추정",
-    note: "AI 메모리 호황 지속을 가정한 외부 리포트 보도 범위"
-  }
-];
-
-export const unionDemandScenarios: UnionDemandScenario[] = [
-  {
-    code: "AGREEMENT_12",
-    label: "잠정합의안 총 12%",
-    payoutRatio: 0.12,
-    stockCompensation: true,
-    note: "기존 OPI 1.5%와 DS 특별경영성과급 10.5%를 합산한 보도 기준"
-  },
-  {
-    code: "SPECIAL_10_5",
-    label: "DS 특별 10.5%",
-    payoutRatio: 0.105,
-    stockCompensation: true,
-    note: "DS부문 특별경영성과급 재원으로 보도된 10.5% 기준"
-  },
-  {
-    code: "UNION_INITIAL_15",
-    label: "최초 요구안 15%",
-    payoutRatio: 0.15,
-    stockCompensation: false,
-    note: "노조가 요구했던 영업이익 15% 성과급 재원 보도 기준"
-  }
-];
+/** DS 특별경영성과급 1인 세전 추정. public/scripts/samsung-bonus.js 의 calculateSpecialBonus 와 같은 식 */
+export function estimateDsSpecialBonus(
+  annualSalary: number,
+  unitCode: string,
+  operatingProfit: number = dsProfitScenarios[0].operatingProfit,
+): number {
+  const rule = dsBonusRule;
+  if (operatingProfit < rule.profitThreshold) return 0;
+  const unitWeight = dsBonusUnits.find((unit) => unit.code === unitCode)?.unitWeight ?? 0;
+  const commonWeight = dsBonusUnits.find((unit) => unit.code === "COMMON")?.unitWeight ?? 0;
+  const pool = operatingProfit * rule.poolRate;
+  const sharers = rule.memoryEmployees + rule.commonOrgEmployees * commonWeight;
+  const perHead = (pool * rule.commonShare) / rule.employees + ((pool * rule.unitShare) / sharers) * unitWeight;
+  return perHead * (annualSalary / rule.referenceSalary);
+}
 
 export const factAnchors = [
   { label: "합의 상태", value: "타결", note: "2026년 5월 27일 투표 가결, 찬성 73.7%" },

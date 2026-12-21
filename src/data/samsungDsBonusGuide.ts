@@ -1,3 +1,5 @@
+import { dsBonusRule, dsBonusUnits, dsProfitScenarios, estimateDsSpecialBonus } from "./samsungCompensation";
+
 export type HeroKpi = {
   label: string;
   value: string;
@@ -46,8 +48,20 @@ export const SAMSUNG_DS_BONUS_GUIDE_META = {
     "DS부문 연봉 5000만원이면 TAI·OPI 합산 실수령은 얼마일까. 사업부별 지급률·세후 금액 계산법, DX·MX 비교까지 한번에 정리했습니다.",
   h1: "삼성전자 DS 성과급 TAI·OPI 계산 기준",
   eyebrow: "삼성전자 성과급 기준",
-  dateModified: "2026-05-24",
+  dateModified: "2026-12-21",
 };
+
+/** 연봉 8,200만 원 기준 특별경영성과급(세전 추정). OPI·TAI 제외 */
+export const SPECIAL_BONUS_ROWS = dsBonusUnits.map((unit) => ({
+  label: unit.label,
+  amounts: dsProfitScenarios.map((scenario) =>
+    `약 ${(estimateDsSpecialBonus(dsBonusRule.referenceSalary, unit.code, scenario.operatingProfit) / 100_000_000).toFixed(1)}억 원`,
+  ),
+}));
+
+export const SPECIAL_BONUS_PROFIT_LABELS = dsProfitScenarios.map(
+  (scenario) => `${scenario.label} (${scenario.sourceLabel})`,
+);
 
 export const HERO_KPIS: HeroKpi[] = [
   {
@@ -141,14 +155,14 @@ export const AGREEMENT_FAQ: GuideFaq[] = [
       "TAI는 목표달성장려금의 줄임말로, 사업부·조직이 반기(상반기·하반기) 매출·영업이익 목표를 달성했는지에 따라 상반기와 하반기에 각각 지급되는 성과급입니다. 연 1회 지급되는 OPI(초과이익분배금)와는 지급 주기와 산정 기준이 다릅니다.",
   },
   {
-    question: "삼성전자 협의안은 성과급에 바로 반영되나요?",
+    question: "삼성전자 2026년 성과급 합의는 확정됐나요?",
     answer:
-      "협의안, 잠정합의안, 최종 타결은 단계가 다릅니다. 실제 반영 시점과 대상은 회사 공지 기준을 확인해야 합니다.",
+      "네. 2026년 5월 27일 조합원 투표에서 찬성 73.7%로 가결됐습니다. 2026년 실적에 대한 특별경영성과급은 2027년 3월 말에서 4월 초에 지급될 예정이며, 사업부별 지급률은 2월에 안내될 예정입니다.",
   },
   {
     question: "DS 특별성과급은 OPI와 같은 건가요?",
     answer:
-      "OPI와 별도 항목으로 보도되거나 설명될 수 있습니다. 계산기에서는 OPI, 특별성과급, 복지성 항목을 분리해서 보는 것이 안전합니다.",
+      "아닙니다. OPI는 연봉의 50%가 상한이고, DS 특별경영성과급은 DS 영업이익의 10.5%를 재원으로 따로 줍니다. 특별경영성과급에는 금액 상한이 없고, 현금이 아니라 자사주로 받습니다.",
   },
   {
     question: "복지 변화는 연봉에 포함해서 봐도 되나요?",
@@ -156,18 +170,19 @@ export const AGREEMENT_FAQ: GuideFaq[] = [
       "현금성 지급, 자사주, 포인트, 복지혜택은 체감 가치가 다릅니다. 총보상에는 참고로 넣되 현금 성과급과 구분해야 합니다.",
   },
   {
-    question: "DS와 DX가 같은 협의안을 적용받나요?",
+    question: "DX 직원도 특별경영성과급을 받나요?",
     answer:
-      "공통 적용 항목과 사업부별 별도 항목이 나뉠 수 있습니다. 최종 공지와 적용 대상을 확인해야 합니다.",
+      "아닙니다. 특별경영성과급은 DS 부문만 받습니다. DX와 CSS는 자사주 600만 원을 한 번 받습니다.",
   },
   {
-    question: "삼성 성과급 계산기에서는 협의안을 어떻게 반영하나요?",
+    question: "삼성 성과급 계산기에서는 2026년 합의를 어떻게 반영하나요?",
     answer:
-      "계산기는 잠정합의안, 특별성과급, 사업부별 OPI 시나리오를 분리해 입력하도록 구성합니다.",
+      "'2026 합의' 기준을 고르면 DS 소속과 영업이익 가정에 따라 특별경영성과급을 추정하고 OPI를 더합니다. 개인별 금액은 추정값입니다.",
   },
 ];
 
 export const SEO_INTRO = [
+  "2026년 5월 27일 타결된 임금협약으로 DS 부문에는 특별경영성과급이 새로 생겼습니다. DS 영업이익이 2026~2028년에는 연 200조 원을 넘으면 영업이익의 10.5%를 재원으로 쓰고, 40%는 DS 전원이, 60%는 사업부별로 나눕니다. 2026년은 3분기까지 249.4조 원으로 조건을 이미 넘었습니다.",
   "삼성전자 성과급 지급 시즌마다 TAI, OPI, 특별성과급이라는 용어가 헷갈려 정확한 의미를 모르고 넘어가는 경우가 많습니다. 삼성전자 성과급은 단일 금액으로 보기보다 TAI, OPI, 특별성과급, 복지성 항목을 나눠 봐야 실제 구성을 이해할 수 있습니다.",
   "특히 DS, DX, MX는 같은 삼성전자 안에서도 사업부 실적과 지급 기준이 달라 연봉이 같아도 총보상 체감액이 달라질 수 있습니다. 어느 사업부에 속해 있는지가 성과급 규모에 직접적인 영향을 미치는 가장 큰 변수입니다.",
   "TAI(목표달성장려금)는 반기 단위로 상반기·하반기 각각 지급되고, OPI(초과이익분배금)는 연 1회 지급되는 구조로 지급 시기와 산정 기준이 서로 다릅니다. 이 둘을 합쳐 연간 총성과급 규모를 가늠하는 것이 정확한 비교 방법입니다.",

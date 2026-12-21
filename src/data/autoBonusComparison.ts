@@ -1,3 +1,10 @@
+import {
+  actualBonusMultiplier,
+  actualFixedCash,
+  actualStockShares,
+  defaultStockPrice as hyundaiStockPrice,
+} from "./hyundaiCompensation";
+
 export type AutoCompanyId =
   | "hyundai"
   | "kia"
@@ -78,14 +85,14 @@ export const AUTO_BONUS_COMPANIES: AutoCompanyConfig[] = [
     defaultSelected: true,
     defaultMode: "mixed",
     defaultPaymentLabel: "성과급·격려금·자사주",
-    defaultMonthlyMultiple: 4.5,
+    defaultMonthlyMultiple: actualBonusMultiplier,
     defaultSalaryPercent: 0,
-    defaultFixedAmount: 15_800_000,
+    defaultFixedAmount: actualFixedCash,
     supportsStock: true,
-    defaultStockShares: 30,
-    defaultStockPrice: 210_000,
-    structureSummary: "2025 임단협 패키지 예시: 월급 450%, 정액 1,580만 원, 자사주 30주, 상품권 20만 원 기준 입력값입니다.",
-    caution: "2026 노조 요구안(순이익 30%)은 확정안이 아닙니다. 임단협 결과에 따라 실제 지급액이 달라질 수 있습니다.",
+    defaultStockShares: actualStockShares,
+    defaultStockPrice: hyundaiStockPrice,
+    structureSummary: "2026년 9월 1일 가결된 합의 기준: 기본급 400%, 정액 1,270만 원, 주식 15주. 복지 포인트 50만 원은 계산에 넣지 않았습니다.",
+    caution: "합의 조건은 확정이지만 금액은 입력한 월 기본급에 따라 달라집니다. 주가 27만 원은 가정값입니다.",
     badges: ["사용자 입력 기준", "시뮬레이션"],
     detailHref: "/tools/hyundai-bonus/",
     detailCtaLabel: "현대차 상세 계산",
@@ -256,6 +263,6 @@ export const ABC_FAQS: FaqItem[] = [
   {
     question: "기본 입력값은 실제 회사 지급률인가요?",
     answer:
-      "아닙니다. 기본 입력값은 계산 흐름을 보여주기 위한 예시값입니다. 실제 비교가 필요하면 회사 공지, 임단협 결과, 급여 기준에 맞게 직접 수정해야 합니다.",
+      "현대차만 2026년 9월 가결된 합의(400% + 1,270만 원, 주식 15주)를 넣었습니다. 기아, 현대모비스, 한국GM, 르노코리아는 계산 흐름을 보여주기 위한 예시값입니다. 실제 비교가 필요하면 회사 공지, 임단협 결과, 급여 기준에 맞게 직접 수정해야 합니다.",
   },
 ];

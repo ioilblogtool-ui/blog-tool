@@ -48,7 +48,7 @@
         labels: scenarios.map((row) => row.salaryLabel),
         datasets: [
           {
-            label: "삼성전자",
+            label: "삼성전자 DS 메모리",
             data: scenarios.map((row) => row.samsungBonus),
             backgroundColor: "#6b7280",
             borderRadius: 6,

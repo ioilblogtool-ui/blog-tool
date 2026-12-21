@@ -1,3 +1,12 @@
+import {
+  actualBonusMultiplier,
+  actualFixedCash,
+  actualGiftValue,
+  actualStockShares,
+  defaultStockPrice,
+  rankPresets,
+} from "./hyundaiCompensation";
+
 export interface ProfitBasis {
   id: string;
   label: string;
@@ -108,6 +117,34 @@ export const UNION_DEMAND_FACTS: UnionDemandFact[] = [
   },
 ];
 
+const SETTLEMENT_SOURCE = {
+  sourceName: "EBN",
+  sourceUrl: "https://www.ebn.co.kr/news/articleView.html?idxno=1722417",
+};
+
+/** 2026년 9월 1일 가결된 합의 */
+export const SETTLEMENT_FACTS: UnionDemandFact[] = [
+  { label: "투표 결과", value: "2026년 9월 1일 가결 (찬성 61.55%, 투표율 78.63%)", ...SETTLEMENT_SOURCE },
+  { label: "성과금", value: "기본급 400% + 1,270만원", ...SETTLEMENT_SOURCE },
+  { label: "주식", value: "15주", ...SETTLEMENT_SOURCE },
+  { label: "기본급 인상", value: "월 10만원 (호봉승급분 포함)", ...SETTLEMENT_SOURCE },
+  { label: "복지 포인트", value: "50만원", ...SETTLEMENT_SOURCE },
+  { label: "정년", value: "법이 바뀌면 연장 (임금피크제 확대 없음)", ...SETTLEMENT_SOURCE },
+];
+
+/** 합의안으로 받는 1인 금액(세전 추정). 월 기본급은 현대차 성과급 계산기의 직급별 기본값 */
+export const SETTLEMENT_RANK_ROWS = rankPresets.map((rank) => {
+  const cash = rank.defaultMonthlyBase * actualBonusMultiplier + actualFixedCash;
+  const stock = actualStockShares * defaultStockPrice;
+  return {
+    label: rank.label,
+    monthlyBase: rank.defaultMonthlyBase,
+    cash,
+    stock,
+    total: cash + stock + actualGiftValue,
+  };
+});
+
 export interface FaqItem {
   question: string;
   answer: string;
@@ -115,9 +152,9 @@ export interface FaqItem {
 
 export const HMU_FAQ: FaqItem[] = [
   {
-    question: "현대차 노조가 요구하는 성과급은 확정된 금액인가요?",
+    question: "현대차 노조의 순이익 30% 성과급 요구는 받아들여졌나요?",
     answer:
-      "아닙니다. 2026년 4월 임시대의원대회에서 확정한 노조 요구안이며, 회사와의 협상을 통해 실제 지급액과 방식은 달라질 수 있습니다. 이 페이지의 모든 계산은 '요구안 기준' 시뮬레이션입니다.",
+      "아닙니다. 2026년 9월 1일 가결된 합의는 기본급의 400%와 1,270만원, 주식 15주, 복지 포인트 50만원입니다. 이 페이지의 1인당 환산 계산기는 노조가 처음 요구한 내용을 그대로 적용했을 때의 추정입니다.",
   },
   {
     question: "순이익 30%면 정확히 얼마인가요?",
@@ -132,27 +169,27 @@ export const HMU_FAQ: FaqItem[] = [
   {
     question: "협력업체 직원도 성과급을 받게 되나요?",
     answer:
-      "노조는 협력업체 직원에게도 동일 적용을 요구하고 있으나, 이는 요구안 단계로 실제 적용 여부는 협상 결과에 따라 달라집니다.",
+      "노조는 협력업체 직원에게도 같은 기준을 적용하라고 요구했습니다. 다만 확인한 합의 보도에는 협력업체 적용 내용이 없습니다.",
   },
   {
-    question: "상여금 750%에서 800%로 오르면 실제로 얼마나 늘어나나요?",
+    question: "상여금은 750%에서 800%로 올랐나요?",
     answer:
-      "기본급 기준 50%p 추가 상여이며, 개인 기본급에 따라 금액이 달라집니다. 이 페이지의 성과급(순이익 30%) 계산과는 별도 항목입니다.",
+      "확인한 합의 보도에는 상여금 인상 내용이 없습니다. 800%는 노조가 처음 요구한 수준입니다. 정확한 내용은 노사 발표에서 확인하세요.",
   },
   {
     question: "이 계산기로 내 예상 성과급을 알 수 있나요?",
     answer:
-      "이 페이지는 전체 재원을 단순 평균한 1인당 추정액을 보여주는 것으로, 실제 개인별 지급액은 호봉, 평가, 직군에 따라 다릅니다. 세후 실수령액이 궁금하다면 성과급 세금 계산기에서 직접 확인해보세요.",
+      "직급별 표에서 합의 기준 세전 금액을 대략 볼 수 있습니다. 내 월 기본급으로 정확히 보려면 현대자동차 성과급 계산기를, 세후 금액은 성과급 세금 계산기를 이용하세요.",
   },
   {
     question: "현대차는 원래 성과급을 어떤 방식으로 지급했나요?",
     answer:
-      "현대차는 연봉 대비 비율(%)이 아니라 매년 노사협의로 정해지는 방식을 사용해왔습니다. 노조의 이번 요구는 '전년도 순이익의 30%'라는 고정 비율을 새로 도입하자는 것으로, 기존 방식과는 근본적으로 다른 구조 변경 요구입니다.",
+      "현대차는 연봉 대비 비율(%)이 아니라 매년 노사협의로 정해지는 방식을 사용해왔습니다. 노조는 2026년에 '전년도 순이익의 30%'라는 고정 비율을 요구했지만, 결국 기존처럼 정률과 정액을 섞은 방식으로 합의했습니다.",
   },
   {
-    question: "노조 요구가 그대로 받아들여질 가능성은 얼마나 되나요?",
+    question: "2026년 합의는 2025년보다 늘었나요?",
     answer:
-      "단정하기 어렵습니다. 회사 측은 실적 방어가 어렵다는 입장을 보이고 있고, 과거에도 노조 요구안과 최종 합의안 사이에 상당한 차이가 있었습니다. 쟁의행위 찬성률 86.65%로 파업권을 확보한 상태라 협상 압박은 커졌지만, 최종 수치는 협상 결과를 지켜봐야 합니다.",
+      "줄었습니다. 2025년 합의는 기본급의 450%와 1,580만원, 주식 30주였고, 2026년 합의는 400%와 1,270만원, 주식 15주입니다.",
   },
 ];
 
@@ -199,6 +236,7 @@ export interface ComparisonRow {
   label: string;
   current: string;
   demand: string;
+  result: string;
   note: string;
 }
 
@@ -207,29 +245,33 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
     label: "상여금",
     current: "750%",
     demand: "800%",
-    note: "기본급 기준 50%p 추가. 성과급(순이익 30%)과는 별도 항목",
+    result: "확인한 보도에 없음",
+    note: "성과급과는 별도 항목",
   },
   {
     label: "기본급",
     current: "호봉제 인상분만 반영",
     demand: "월 14만 9,600원 추가 인상",
-    note: "호봉승급분 제외, 별도 인상 요구",
+    result: "월 10만원 인상 (호봉승급분 포함)",
+    note: "요구안은 호봉승급분 제외 기준",
   },
   {
     label: "성과급 산정 기준",
     current: "노사협의 별도 결정 (매년 변동)",
     demand: "전년도 순이익의 30% 고정 비율",
-    note: "비율을 고정하면 실적이 나빠도 일정 수준 보장되는 구조로 바뀜",
+    result: "기본급 400% + 1,270만원 + 주식 15주",
+    note: "고정 비율 대신 기존 방식을 유지",
   },
   {
     label: "지급 대상",
     current: "정규직 중심",
     demand: "정규직 + 협력업체 동일 적용",
-    note: "협력업체 포함 여부에 따라 1인당 환산액이 크게 갈림",
+    result: "확인한 보도에 없음",
+    note: "협력업체 포함 여부에 따라 요구안의 1인당 환산액이 크게 갈림",
   },
 ];
 
-export const SEO_INTRO_TITLE = "현대차 성과급 30% 요구, 어떻게 봐야 할까요?";
+export const SEO_INTRO_TITLE = "현대차 성과급 30% 요구, 결과는 어땠을까요?";
 
 export const SEO_CRITERIA: string[] = [
   "총 성과급 재원 = 기준 순이익 × 30% (노조 요구 비율)",
@@ -255,9 +297,9 @@ export const RELATED_LINKS: RelatedLink[] = [
 
 export const HMU_META = {
   slug: "hyundai-motor-union-bonus-2026",
-  title: "현대차 성과급 30% 요구, 1인당 얼마?",
-  seoTitle: "현대차 성과급 30% 요구 2026 | 1인당 환산액 바로 계산",
+  title: "현대차 성과급 30% 요구와 2026년 합의 결과",
+  seoTitle: "현대차 성과급 2026 | 30% 요구와 합의 결과 1인당 비교",
   description:
-    "현대차 노조의 순이익 30% 성과급 요구안을 1인당으로 환산해보는 시뮬레이션. 기준에 따라 4천만~6천만원까지 차이나는 이유를 직접 계산해보세요.",
-  updatedAt: "2026-06-26",
+    "현대차 노조가 요구한 순이익 30%는 1인당 얼마였고, 2026년 9월 합의(400%+1,270만원, 주식 15주)로는 얼마를 받는지 직급별로 비교합니다. 환산 계산기 포함.",
+  updatedAt: "2026-12-21",
 };

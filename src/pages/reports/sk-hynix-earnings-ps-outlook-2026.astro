@@ -18,7 +18,7 @@ import {
   SHEP_CONSENSUS_GAP,
   SHEP_PS_BASELINE,
   SHEP_PS_SCENARIO_RESULTS,
-  SHEP_PAYOUT_RISK,
+  SHEP_PAYOUT_AGREEMENT,
   SHEP_PAYOUT_VARIABLES,
   SHEP_CHECKPOINTS,
   SHEP_FAQ,
@@ -98,7 +98,7 @@ const jsonLd = [
       title="데이터 기준 안내 (중요)"
       lines={[
         SHEP_META.dataNote,
-        "PS 지급방식(현금·자사주 비율)은 2026년 7월 기준 노사 교섭 쟁점으로 진행 중이며 확정되지 않았습니다.",
+        "2분기 실적 설명은 7월 29일 발표 기준이고, PS 시나리오는 3분기까지의 실적과 11월 전망으로 새로 계산했습니다.",
       ]}
     />
 
@@ -151,7 +151,7 @@ const jsonLd = [
       </div>
       <p class="op-message">
         반기 실적만으로 이미 전년 연간 실적의 2배를 넘어섰다는 것은 2026년 실적 기준 PS 재원이 전년 대비 큰 폭으로 늘어날 가능성을 시사합니다.
-        다만 하반기 흐름에 따라 연간 최종 실적은 달라질 수 있습니다.
+        이후 3분기에도 83.3조원을 벌어 1~3분기 누적은 181.5조원이 됐습니다.
       </p>
     </section>
 
@@ -169,8 +169,7 @@ const jsonLd = [
         </p>
         <p class="op-message">
           <small>
-            다만 이는 5월 시점 컨센서스와의 비교일 뿐입니다. 실적 발표 이후 증권사 전망치는 상향 조정될 수 있으며, 하반기 메모리 가격·출하량·재고 조정에
-            따라 실제 연간 실적은 달라질 수 있습니다.
+            5월 전망과의 비교입니다. 11월 16일 LS증권은 2026년 영업이익을 약 283.5조원으로 전망했습니다.
           </small>
         </p>
       </div>
@@ -191,10 +190,10 @@ const jsonLd = [
               <td>연간 실적 확정 후 익년 초 — 2026년 실적분은 2027년 초</td>
             </tr>
             <tr>
-              <td>지급 방식(현재 기준)</td>
+              <td>지급 방식</td>
               <td>
-                산정액의 {SHEP_PS_BASELINE.immediateRatio * 100}% 당해 현금, 나머지
-                {(SHEP_PS_BASELINE.deferredRatioYear1 + SHEP_PS_BASELINE.deferredRatioYear2) * 100}%는 2년 이연
+                현금 50%·주식 50% (2026년 9월 합의). 기존에는 산정액의 {SHEP_PS_BASELINE.immediateRatio * 100}%를 먼저 주고, 나머지
+                {(SHEP_PS_BASELINE.deferredRatioYear1 + SHEP_PS_BASELINE.deferredRatioYear2) * 100}%는 2년에 나눠 줬습니다
               </td>
             </tr>
             <tr>
@@ -239,13 +238,13 @@ const jsonLd = [
         <div class="shep-table-wrap">
           <table class="shep-scenario-table">
             <thead>
-              <tr><th>시나리오</th><th>하반기 가정</th><th>연간 영업이익</th><th>단순 비례 PS(참고치)</th></tr>
+              <tr><th>시나리오</th><th>가정</th><th>연간 영업이익</th><th>단순 비례 PS(참고치)</th></tr>
             </thead>
             <tbody>
               {SHEP_PS_SCENARIO_RESULTS.map((s) => (
                 <tr>
                   <td>{s.label}</td>
-                  <td>상반기의 {(s.h2ToH1Ratio * 100).toFixed(0)}%</td>
+                  <td>{s.description}</td>
                   <td>약 {s.annualOperatingProfit.toFixed(1)}조원</td>
                   <td>약 {s.estimatedPsRate.toLocaleString()}%</td>
                 </tr>
@@ -261,7 +260,7 @@ const jsonLd = [
 
       <p class="op-message">
         <small>
-          총 PS 산정액(예상) 분할: 2027년 초 즉시 지급 {SHEP_PS_BASELINE.immediateRatio * 100}% · 2028년 이연
+          기존 방식대로 나눠 준다면: 2027년 초 즉시 지급 {SHEP_PS_BASELINE.immediateRatio * 100}% · 2028년 이연
           {SHEP_PS_BASELINE.deferredRatioYear1 * 100}% · 2029년 이연 {SHEP_PS_BASELINE.deferredRatioYear2 * 100}%
         </small>
       </p>
@@ -271,15 +270,15 @@ const jsonLd = [
       </div>
     </section>
 
-    <!-- 섹션 6: 지급방식 개편 리스크 ★ 신규 -->
+    <!-- 섹션 6: 지급방식 합의 -->
     <section class="op-section">
-      <h2>실적보다 더 중요한 변수: PS 지급방식이 바뀔까</h2>
+      <h2>PS 지급방식은 현금 50%·주식 50%로 바뀌었습니다</h2>
       <div class="shep-payout-risk-box">
-        <span class="shep-payout-risk-box__status">{SHEP_PAYOUT_RISK.status}</span>
+        <span class="shep-payout-risk-box__status">{SHEP_PAYOUT_AGREEMENT.status}</span>
         <p>
-          SK하이닉스는 2025년 노사 합의로 "영업이익 10% 연동 PS" 체계를 도입했지만, 2026년 7월 임금·단체협상에서 PS 재원 기준은 유지하되
-          지급 방식 일부를 현금에서 자사주로 전환하는 방안이 사측 제안으로 거론되고 있습니다. 노조는 세금 부담과 현금화 문제 등을 이유로 반발
-          중이며, {SHEP_PAYOUT_RISK.asOf} 기준 확정되지 않은 진행 중인 협상 쟁점입니다.
+          SK하이닉스는 영업이익의 10%를 PS 재원으로 쓰는 방식을 유지하면서, 받는 방식을 현금 50%·주식 50%로 바꿨습니다. 원하면 주식
+          비율을 100%까지 늘릴 수 있습니다. 이 합의는 투표에서 찬성 57.08%로 가결됐습니다.
+          <a href={SHEP_PAYOUT_AGREEMENT.sourceUrl} target="_blank" rel="noopener noreferrer">출처: 세계일보</a>
         </p>
       </div>
       <div class="shep-table-wrap">
@@ -298,7 +297,7 @@ const jsonLd = [
 
     <!-- 섹션 7: 하반기 변수 체크리스트 -->
     <section class="op-section">
-      <h2>PS를 좌우할 하반기 변수</h2>
+      <h2>PS를 좌우할 변수</h2>
       <ul class="shep-checklist">
         {SHEP_CHECKPOINTS.map((c) => <li class="shep-checklist__item">{c.text}</li>)}
       </ul>
@@ -308,8 +307,8 @@ const jsonLd = [
     <section class="op-section">
       <h2>삼성전자와 비교하면?</h2>
       <p class="op-message">
-        삼성전자는 7월 31일 2분기 확정실적(사업부문별 영업이익)을 발표할 예정입니다. SK하이닉스·삼성전자 실적·성과급 상세 비교는 아래에서
-        확인하세요.
+        삼성전자는 2026년 5월 타결된 합의로 DS 부문에 영업이익의 10.5%를 재원으로 하는 특별경영성과급을 줍니다. DS 부문은 3분기까지
+        249.4조원을 벌어 지급 조건을 채웠습니다. 두 회사의 성과급은 아래에서 비교할 수 있습니다.
       </p>
       <div class="shep-cta-group">
         <a href={withBase("/reports/samsung-vs-skhynix-earnings-bonus-2026/")}>삼성전자 vs SK하이닉스 성과급 2026 비교 →</a>

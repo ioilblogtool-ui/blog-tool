@@ -9,6 +9,8 @@ import {
   PROFIT_BASES,
   EMPLOYEE_BASES,
   UNION_DEMAND_FACTS,
+  SETTLEMENT_FACTS,
+  SETTLEMENT_RANK_ROWS,
   MATRIX_ROWS,
   COMPARISON_ROWS,
   SEO_CRITERIA,
@@ -57,13 +59,14 @@ const config = {
 };
 
 const seoIntro = [
-  "현대차 노조는 2026년 4월 임시대의원대회를 통해 임단협 요구안을 확정했습니다. 핵심은 전년도 순이익의 30%를 성과급으로 지급하라는 것인데, 이를 정규직뿐 아니라 협력업체 직원에게도 동일하게 적용해야 한다는 요구가 함께 담겨 있습니다.",
+  "2026년 현대차 임금협상은 9월 1일 가결로 끝났습니다. 성과금은 기본급의 400%와 1,270만원, 주식 15주이고, 노조가 요구한 '순이익 30%'는 받아들여지지 않았습니다. 2025년 합의(450% + 1,580만원, 주식 30주)보다도 줄었습니다.",
+  "현대차 노조는 2026년 4월 임시대의원대회를 통해 임단협 요구안을 확정했습니다. 핵심은 전년도 순이익의 30%를 성과급으로 지급하라는 것인데, 이를 정규직뿐 아니라 협력업체 직원에게도 동일하게 적용해야 한다는 요구가 함께 담겨 있었습니다.",
   "문제는 '순이익 30%'라는 숫자가 그대로는 체감되지 않는다는 점입니다. 그래서 언론들은 이를 1인당 환산액으로 보도했는데, 같은 요구안을 두고도 1인당 6,000만원이라는 보도와 4,000만원이라는 보도가 동시에 나왔습니다.",
   "이 차이는 계산이 틀려서가 아니라, 나누는 기준이 다르기 때문입니다. 분자(총 성과급 재원)는 순이익 기준 연도와 금액에 따라 달라지고, 분모(직원 수)는 정규직 조합원만 셀지 협력업체까지 포함할지에 따라 크게 달라집니다.",
   "이 페이지에서는 두 기준을 직접 바꿔보면서 1인당 환산액이 어떻게 달라지는지 확인할 수 있습니다. 6개 조합을 미리 표로 정리해두었으니, 보도된 숫자가 어떤 기준에서 나온 것인지도 가늠해볼 수 있습니다.",
-  "현대차 노조는 24일 조합원 3만 9,668명을 대상으로 쟁의행위 찬반투표를 진행해 86.65% 찬성률로 가결했습니다. 2년 연속 파업 가능성이 거론되는 가운데, 실제 합의 결과는 이 요구안과 다르게 정해질 수 있습니다.",
-  "이 페이지의 모든 금액은 노조 요구안을 기준으로 한 단순 산술 추정이며, 실제 회사의 지급 능력, 협상 결과, 개인별 배분 방식과는 무관합니다. 합의가 이루어지면 이 페이지도 업데이트할 예정입니다.",
-  "현대차는 그동안 성과급을 연봉 대비 고정 비율(%)이 아니라 매년 노사협의를 통해 정하는 방식을 써왔습니다. 노조가 이번에 '전년도 순이익의 30%'라는 고정 비율을 요구한 것은 단순 인상 요구가 아니라, 성과급 산정 방식 자체를 바꾸자는 구조적 제안이라는 점에서 의미가 다릅니다.",
+  "현대차 노조는 6월 24일 조합원 3만 9,668명을 대상으로 쟁의행위 찬반투표를 진행해 86.65% 찬성률로 가결했습니다. 이후 2년 연속 파업에 들어갔고, 8월 25일 잠정합의를 거쳐 9월 1일 찬성 61.55%로 합의가 가결됐습니다.",
+  "환산 계산기의 금액은 노조 요구안을 그대로 적용했을 때의 단순 추정입니다. 실제로 받는 금액은 합의 결과를 따르며, 월 기본급과 주가에 따라 달라집니다.",
+  "현대차는 그동안 성과급을 연봉 대비 고정 비율(%)이 아니라 매년 노사협의를 통해 정하는 방식을 써왔습니다. 노조는 '전년도 순이익의 30%'라는 고정 비율로 바꾸자고 요구했지만, 2026년 합의도 기본급의 정해진 비율에 정액과 주식을 더하는 기존 방식을 유지했습니다.",
 ];
 
 const relatedForSeo = RELATED_LINKS.map(({ href, label }) => ({ href, label }));
@@ -76,23 +79,73 @@ const relatedForSeo = RELATED_LINKS.map(({ href, label }) => ({ href, label }));
     <CalculatorHero
       eyebrow="2026 임단협 이슈"
       title={HMU_META.title}
-      description="순이익 기준과 직원 수 기준을 바꿔보면서 1인당 환산액이 어떻게 달라지는지 직접 확인해보세요."
-      badges={["요구안 기준", "추정 시뮬레이션", "2026"]}
+      description="노조가 요구한 금액과 9월에 가결된 합의 금액을 1인당으로 비교합니다."
+      badges={["2026년 합의 반영", "추정 시뮬레이션", "2026"]}
     />
 
     <InfoNotice
       title="시뮬레이션 기준 안내"
       lines={[
-        "이 페이지는 노조 요구안(확정 아님)을 기준으로 한 단순 산술 시뮬레이션입니다.",
-        "실제 합의가 이루어지면 금액과 배분 방식은 달라질 수 있습니다.",
+        "2026년 임금협상은 9월 1일 가결됐습니다. 성과금은 기본급 400% + 1,270만원, 주식 15주입니다.",
+        "환산 계산기는 노조가 처음 요구한 순이익 30%를 적용했을 때의 추정이며, 실제 지급액이 아닙니다.",
         "1인당 환산액은 '총 재원 ÷ 직원 수'의 단순 평균이며, 실제 개인별 지급 방식과 무관합니다.",
       ]}
     />
 
     <section class="content-section hmu-facts-section">
       <div class="section-header section-header--compact">
+        <p class="section-header__eyebrow">2026년 합의 결과</p>
+        <h2>실제로 합의한 것</h2>
+      </div>
+      <div class="hmu-facts-grid">
+        {SETTLEMENT_FACTS.map((fact) => (
+          <div class="hmu-fact-card">
+            <span class="hmu-fact-label">{fact.label}</span>
+            <p class="hmu-fact-value">{fact.value}</p>
+            <a href={fact.sourceUrl} class="hmu-fact-source" target="_blank" rel="noopener noreferrer">
+              출처: {fact.sourceName}
+            </a>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="content-section hmu-matrix-section">
+      <div class="section-header section-header--compact">
+        <p class="section-header__eyebrow">합의 기준 추정</p>
+        <h2>직급별로 받는 금액</h2>
+        <p>월 기본급은 직급별 가정값, 주식은 1주 27만원으로 본 세전 추정입니다. 합계에는 복지 포인트 50만원이 들어 있습니다.</p>
+      </div>
+      <div class="hmu-table-wrap">
+        <table class="hmu-table">
+          <thead>
+            <tr>
+              <th>직급</th>
+              <th>월 기본급</th>
+              <th>성과금</th>
+              <th>주식</th>
+              <th>합계</th>
+            </tr>
+          </thead>
+          <tbody>
+            {SETTLEMENT_RANK_ROWS.map((row) => (
+              <tr>
+                <td>{row.label}</td>
+                <td>{formatHmuWon(row.monthlyBase)}</td>
+                <td>{formatHmuWon(row.cash)}</td>
+                <td>{formatHmuWon(row.stock)}</td>
+                <td><strong>{formatHmuWon(row.total)}</strong></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section hmu-facts-section">
+      <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">노조 요구안</p>
-        <h2>현대차 노조가 요구한 것</h2>
+        <h2>현대차 노조가 처음 요구한 것</h2>
       </div>
       <div class="hmu-facts-grid">
         {UNION_DEMAND_FACTS.map((fact) => (
@@ -113,7 +166,7 @@ const relatedForSeo = RELATED_LINKS.map(({ href, label }) => ({ href, label }));
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">직접 계산해보기</p>
         <h2>기준을 바꿔서 1인당 환산액 확인하기</h2>
-        <p>순이익 30% 요구를 그대로 적용했을 때, 1인당 얼마가 되는지 기준을 바꿔보세요.</p>
+        <p>받아들여지지 않은 순이익 30% 요구를 그대로 적용했다면 1인당 얼마였을지 기준을 바꿔보세요.</p>
       </div>
 
       <div class="hmu-calc-controls">
@@ -189,8 +242,8 @@ const relatedForSeo = RELATED_LINKS.map(({ href, label }) => ({ href, label }));
     <section class="content-section hmu-compare-section">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">기존 구조와 비교</p>
-        <h2>기존 지급 구조와 요구안이 어떻게 다른가</h2>
-        <p>노조 요구가 단순 인상이 아니라 산정 방식 자체를 바꾸는 제안이라는 점을 비교표로 정리했습니다.</p>
+        <h2>기존 방식, 요구안, 합의 결과 비교</h2>
+        <p>노조는 산정 방식 자체를 바꾸자고 요구했지만, 합의는 기존 방식을 유지했습니다.</p>
       </div>
       <div class="hmu-table-wrap">
         <table class="hmu-table hmu-compare-table">
@@ -199,6 +252,7 @@ const relatedForSeo = RELATED_LINKS.map(({ href, label }) => ({ href, label }));
               <th>항목</th>
               <th>기존</th>
               <th>노조 요구안</th>
+              <th>2026년 합의</th>
               <th>비고</th>
             </tr>
           </thead>
@@ -207,7 +261,8 @@ const relatedForSeo = RELATED_LINKS.map(({ href, label }) => ({ href, label }));
               <tr>
                 <td>{row.label}</td>
                 <td>{row.current}</td>
-                <td><strong>{row.demand}</strong></td>
+                <td>{row.demand}</td>
+                <td><strong>{row.result}</strong></td>
                 <td class="hmu-compare-note">{row.note}</td>
               </tr>
             ))}
@@ -231,14 +286,14 @@ const relatedForSeo = RELATED_LINKS.map(({ href, label }) => ({ href, label }));
           <p>같은 "전년도 순이익"이라도 보도마다 10조 3,648억원, 13조원 등 서로 다른 수치를 사용해 총 재원 자체가 달라집니다.</p>
         </div>
         <div class="hmu-interpretation-card">
-          <p class="hmu-interpretation-title">요구안과 실제 합의는 다르다</p>
-          <p>이 모든 수치는 노조의 요구안일 뿐, 실제 회사와의 협상 결과는 다르게 정해질 가능성이 높습니다.</p>
+          <p class="hmu-interpretation-title">요구안과 실제 합의는 달랐다</p>
+          <p>환산액은 노조의 요구안으로 계산한 값입니다. 실제 합의는 기본급의 400%와 1,270만원, 주식 15주로 정해졌습니다.</p>
         </div>
       </div>
     </section>
 
     <SeoContent
-      introTitle="현대차 성과급 30% 요구, 어떻게 봐야 할까요?"
+      introTitle="현대차 성과급 30% 요구, 결과는 어땠을까요?"
       intro={seoIntro}
       criteria={SEO_CRITERIA}
       faq={HMU_FAQ}

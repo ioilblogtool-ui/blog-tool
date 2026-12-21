@@ -156,7 +156,7 @@ export const LG_NEXT_CALCULATOR: LgRelatedLink = {
 
 export const LG_RELATED_CALCULATORS: LgRelatedLink[] = [
   { href: "/tools/bonus-simulator/",                   label: "대기업 성과급 시뮬레이터",  desc: "삼성·SK하이닉스·현대차 4개사 비교" },
-  { href: "/tools/samsung-bonus/",                     label: "삼성전자 성과급 계산기",     desc: "OPI·TAI·잠정합의안 계산" },
+  { href: "/tools/samsung-bonus/",                     label: "삼성전자 성과급 계산기",     desc: "OPI·TAI·2026년 합의 계산" },
   { href: "/tools/sk-hynix-bonus/",                    label: "SK하이닉스 성과급 계산기",   desc: "PS·PI 실수령 계산" },
   { href: "/tools/hyundai-bonus/",                     label: "현대차 성과급 계산기",       desc: "임단협 패키지 계산" },
   { href: "/reports/corporate-bonus-comparison-2026/", label: "2026 대기업 성과급 비교",    desc: "리포트 보기" },
