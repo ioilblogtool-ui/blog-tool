@@ -1,3 +1,14 @@
+import { dsBonusRule, estimateDsSpecialBonus } from "./samsungCompensation";
+import { psMultipliersByYear } from "./skHynixCompensation";
+import {
+  actualBonusMultiplier,
+  actualFixedCash,
+  actualGiftValue,
+  actualStockShares,
+  defaultStockPrice,
+  rankPresets as hyundaiRankPresets,
+} from "./hyundaiCompensation";
+
 export type BonusEvidenceBadge =
   | "확정"
   | "요구안"
@@ -95,9 +106,9 @@ export const CORPORATE_BONUS_META = {
   slug: "corporate-bonus-comparison-2026",
   title: "2026 대기업 성과급 완전 비교",
   description:
-    "2026년 삼성전자, SK하이닉스, 현대자동차 등 주요 대기업 성과급 산식과 지급률, 노조 요구안, 확정 지급안, 세후 체감액을 비교합니다.",
+    "2026년 타결된 삼성전자·SK하이닉스·현대자동차 성과급 합의를 비교하고, 연봉 7천만 원·1억 원·1.5억 원이면 각각 얼마인지 추정합니다. 세후 체감 안내 포함.",
   category: "성과급 비교",
-  updatedAt: "2026년 5월 기준",
+  updatedAt: "2026년 12월 기준",
 } as const;
 
 export const CBC_SUMMARY_CARDS: BonusSummaryCard[] = [
@@ -118,7 +129,7 @@ export const CBC_SUMMARY_CARDS: BonusSummaryCard[] = [
   {
     label: "주의할 숫자",
     value: "노조 요구안",
-    description: "요구안은 확정 지급안이 아니므로 별도 시나리오로만 다룹니다.",
+    description: "요구안과 최종 합의는 다릅니다. 현대차는 순이익 30%를 요구했지만 기본급 400%+1,270만 원, 주식 15주로 합의했습니다.",
     badge: "요구안",
     tone: "caution",
   },
@@ -154,14 +165,14 @@ export const CBC_COMPANIES: CorporateBonusCompany[] = [
     shortName: "삼성전자",
     industry: "semiconductor",
     primaryTerms: ["OPI", "TAI", "특별성과급"],
-    latestStatus: "잠정합의",
+    latestStatus: "확정",
     headline: "DS·DX 사업부별 성과급 체감 차이가 큽니다.",
-    formulaSummary: "사업부 성과, 기준급, 특별성과급, 협의안 시나리오를 나눠 봅니다.",
-    key2026Point: "영업이익 연동 요구안과 확정 지급안을 분리해야 합니다.",
+    formulaSummary: "OPI(연봉의 최대 50%)와 TAI에, DS만 받는 특별경영성과급을 더합니다.",
+    key2026Point: "5월 27일 타결. DS 영업이익의 10.5%를 자사주로 지급합니다. 개인별 금액은 추정입니다.",
     volatility: "매우 높음",
     calculatorHref: "/tools/samsung-bonus/",
     ctaLabel: "삼성전자 성과급 계산하기",
-    keyRisks: ["사업부별 차이", "요구안과 확정안 혼재", "컨센서스 변동"],
+    keyRisks: ["소속별 금액 차이", "자사주 매도 제한", "DS 영업이익 변동"],
     sourceIds: ["samsung-ir"],
   },
   {
@@ -173,7 +184,7 @@ export const CBC_COMPANIES: CorporateBonusCompany[] = [
     latestStatus: "확정",
     headline: "PS·PI 구조와 영업이익 연동 재원이 핵심입니다.",
     formulaSummary: "기준급에 PS/PI 지급률을 적용하고 세후 체감액을 별도 확인합니다.",
-    key2026Point: "고액 성과급은 세후 실수령 차이가 크게 발생할 수 있습니다.",
+    key2026Point: "9월 16일 가결. PS를 현금 50%·주식 50%로 받고, 주식은 100%까지 늘릴 수 있습니다.",
     volatility: "매우 높음",
     calculatorHref: "/tools/sk-hynix-bonus/",
     ctaLabel: "SK하이닉스 성과급 계산하기",
@@ -186,14 +197,14 @@ export const CBC_COMPANIES: CorporateBonusCompany[] = [
     shortName: "현대차",
     industry: "auto",
     primaryTerms: ["성과급", "격려금", "자사주"],
-    latestStatus: "요구안",
-    headline: "임금협상 요구안과 확정 합의안을 구분해야 합니다.",
-    formulaSummary: "기본급 인상, 성과급, 격려금, 자사주 패키지를 함께 봅니다.",
-    key2026Point: "순이익 연동 성과급 요구안은 확정 지급안이 아닙니다.",
+    latestStatus: "확정",
+    headline: "2026년 합의는 2025년보다 줄었습니다.",
+    formulaSummary: "기본급의 400%에 1,270만 원, 주식 15주, 복지 포인트 50만 원을 더합니다.",
+    key2026Point: "9월 1일 가결. 성과금 400%+1,270만 원, 주식 15주. 순이익 30% 요구는 받아들여지지 않았습니다.",
     volatility: "중간",
     calculatorHref: "/tools/hyundai-bonus/",
     ctaLabel: "현대차 성과급 계산하기",
-    keyRisks: ["요구안 상태", "자사주 가치 변동", "노사 합의 변경"],
+    keyRisks: ["주식 가치 변동", "기본급 기준 차이", "매년 새로 협상"],
     sourceIds: ["hyundai-ir"],
   },
 ];
@@ -231,34 +242,31 @@ export const CBC_BONUS_TERMS: BonusTerm[] = [
   },
 ];
 
+const hyundaiMonthlyBaseRatio =
+  hyundaiRankPresets.reduce((sum, rank) => sum + rank.defaultMonthlyBase / rank.defaultSalary, 0) / hyundaiRankPresets.length;
+
+const roundTo100Man = (value: number) => Math.round(value / 1_000_000) * 1_000_000;
+
+/** 2026년 실적·합의 기준 세전 추정. 삼성은 DS 메모리의 OPI 50% + 특별경영성과급, 하이닉스는 2027년 초 PS 기준 시나리오 */
+const buildSalaryScenario = (salary: number, salaryLabel: string, taxNote: string): SalaryBonusScenario => ({
+  salary,
+  salaryLabel,
+  samsungBonus: roundTo100Man(salary * dsBonusRule.opiRate + estimateDsSpecialBonus(salary, "MEMORY")),
+  skHynixBonus: roundTo100Man((salary / 20) * psMultipliersByYear["2027"].base),
+  hyundaiBonus: roundTo100Man(
+    salary * hyundaiMonthlyBaseRatio * actualBonusMultiplier +
+      actualFixedCash +
+      actualStockShares * defaultStockPrice +
+      actualGiftValue,
+  ),
+  taxNote,
+  badge: "시뮬레이션",
+});
+
 export const CBC_SALARY_SCENARIOS: SalaryBonusScenario[] = [
-  {
-    salary: 70000000,
-    salaryLabel: "연봉 7천만 원",
-    samsungBonus: 21000000,
-    skHynixBonus: 70000000,
-    hyundaiBonus: 22000000,
-    taxNote: "대리·과장 초반 체감 예시이며 기준급 산식에 따라 달라집니다.",
-    badge: "시뮬레이션",
-  },
-  {
-    salary: 100000000,
-    salaryLabel: "연봉 1억 원",
-    samsungBonus: 30000000,
-    skHynixBonus: 100000000,
-    hyundaiBonus: 28000000,
-    taxNote: "고액 성과급은 초과누진세율 영향이 커질 수 있습니다.",
-    badge: "시뮬레이션",
-  },
-  {
-    salary: 150000000,
-    salaryLabel: "연봉 1.5억 원",
-    samsungBonus: 45000000,
-    skHynixBonus: 150000000,
-    hyundaiBonus: 42000000,
-    taxNote: "총급여 상승으로 원천징수와 연말정산 결과가 크게 달라질 수 있습니다.",
-    badge: "시뮬레이션",
-  },
+  buildSalaryScenario(70_000_000, "연봉 7천만 원", "삼성전자는 DS 메모리 기준입니다. DX·MX는 OPI 최대 3,500만 원과 자사주 600만 원 수준입니다."),
+  buildSalaryScenario(100_000_000, "연봉 1억 원", "성과급이 수억 원이면 높은 소득세율이 적용돼 세후 금액이 크게 줄어듭니다."),
+  buildSalaryScenario(150_000_000, "연봉 1.5억 원", "삼성전자·SK하이닉스는 일부 또는 전부를 주식으로 받습니다."),
 ];
 
 export const CBC_TAX_WATERFALL: TaxWaterfallItem[] = [
@@ -299,9 +307,9 @@ export const CBC_CALCULATOR_HUB: CalculatorHubItem[] = [
     badge: "통합 비교",
   },
   {
-    label: "삼성전자 성과급 협의안 계산기",
+    label: "삼성전자 성과급 계산기",
     href: "/tools/samsung-bonus/",
-    description: "DS·DX 사업부와 협의안 시나리오별 성과급을 계산합니다.",
+    description: "2026년 합의 기준으로 DS·DX 사업부와 소속별 성과급을 계산합니다.",
     badge: "삼성전자",
   },
   {
@@ -327,12 +335,12 @@ export const CBC_FAQ: FaqItem[] = [
   {
     question: "삼성전자와 SK하이닉스 성과급은 왜 차이가 크나요?",
     answer:
-      "사업 구조, 반도체 실적, 성과급 산식, 기준급 구조가 다르기 때문입니다. 삼성전자는 사업부별 차이가 크고, SK하이닉스는 PS·PI 구조와 영업이익 연동성이 핵심입니다.",
+      "사업 구조, 반도체 실적, 성과급 산식, 기준급 구조가 다르기 때문입니다. SK하이닉스는 회사 영업이익의 10%를 PS 재원으로 쓰고, 삼성전자는 DS 부문만 영업이익의 10.5%를 특별경영성과급 재원으로 씁니다. 그래서 삼성전자는 메모리, 공통조직, 비메모리, DX 사이의 차이가 큽니다.",
   },
   {
-    question: "현대차 노조 성과급 30% 요구안은 확정인가요?",
+    question: "현대차 노조의 순이익 30% 성과급 요구는 받아들여졌나요?",
     answer:
-      "요구안은 확정 지급안이 아닙니다. 회사 제시안, 잠정합의안, 최종 확정안을 구분해서 봐야 합니다.",
+      "아닙니다. 2026년 9월 1일 가결된 합의는 기본급의 400%와 1,270만 원, 주식 15주, 복지 포인트 50만 원입니다.",
   },
   {
     question: "성과급은 세금이 얼마나 빠지나요?",
@@ -378,6 +386,33 @@ export const CBC_SOURCES: SourceInfo[] = [
     badge: "확인 필요",
     asOf: "2026-05-21",
     note: "실적과 사업보고서 확인용",
+  },
+  {
+    id: "samsung-agreement",
+    label: "삼성전자 임금협약 가결",
+    organization: "MTN 보도",
+    url: "https://news.mtn.co.kr/news-detail/2026052710465440739",
+    badge: "확정",
+    asOf: "2026-05-27",
+    note: "특별경영성과급 지급 조건과 투표 결과",
+  },
+  {
+    id: "hyundai-agreement",
+    label: "현대자동차 임금협상 가결",
+    organization: "EBN 보도",
+    url: "https://www.ebn.co.kr/news/articleView.html?idxno=1722417",
+    badge: "확정",
+    asOf: "2026-09-01",
+    note: "성과금, 주식, 기본급 인상 합의 내용",
+  },
+  {
+    id: "skhynix-agreement",
+    label: "SK하이닉스 임금협상 가결",
+    organization: "세계일보 보도",
+    url: "https://www.segye.com/newsView/20260916516076",
+    badge: "확정",
+    asOf: "2026-09-16",
+    note: "PS 현금·주식 비율 합의 내용",
   },
   {
     id: "nts-earned-income",

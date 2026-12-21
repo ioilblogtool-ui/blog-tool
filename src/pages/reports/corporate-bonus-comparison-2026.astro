@@ -42,7 +42,7 @@ const jsonLd = {
       headline: CORPORATE_BONUS_META.title,
       description: CORPORATE_BONUS_META.description,
       inLanguage: "ko-KR",
-      dateModified: "2026-05-21",
+      dateModified: "2026-12-21",
       mainEntityOfPage: `https://bigyocalc.com/reports/${CORPORATE_BONUS_META.slug}/`,
       author: { "@type": "Organization", name: "비교계산소" },
       publisher: { "@type": "Organization", name: "비교계산소" },
@@ -76,17 +76,17 @@ const jsonLd = {
     <CalculatorHero
       eyebrow="성과급 비교 허브"
       title={CORPORATE_BONUS_META.title}
-      description="삼성전자, SK하이닉스, 현대자동차 등 주요 대기업의 성과급 산식과 지급 기준, 노조 요구안, 확정 지급률, 세후 체감액을 한 번에 비교합니다."
-      badges={["성과급 비교", "2026", "요구안 분리", "시뮬레이션 포함"]}
+      description="삼성전자, SK하이닉스, 현대자동차 등 주요 대기업의 2026년 성과급 합의와 연봉별 추정액, 세후 체감을 한 번에 비교합니다."
+      badges={["성과급 비교", "2026", "2026년 합의 반영", "시뮬레이션 포함"]}
     />
 
     <InfoNotice
       title="성과급 숫자 해석 안내"
       lines={[
         "성과급은 회사별 기준급, 사업부, 직급, 지급 대상, 노사 합의 상태에 따라 달라집니다.",
-        "노조 요구안, 회사 제시안, 잠정합의안, 확정 지급안, 컨센서스, 시뮬레이션을 반드시 구분해서 봐야 합니다.",
+        "세 회사의 2026년 합의는 모두 가결됐습니다. 합의 조건은 확정이고, 영업이익 전망으로 계산한 개인별 금액은 추정입니다.",
         "세후 금액은 총급여, 가족공제, 비과세, 4대보험 정산, 연말정산 결과에 따라 달라지는 참고값입니다.",
-        "아래 수치는 구조 이해용이며 구현 시점 최신 공시·보도·사내 기준으로 재검증해야 합니다.",
+        "2026년 12월 21일까지 확인한 보도와 전망을 기준으로 합니다.",
       ]}
     />
 
@@ -137,7 +137,7 @@ const jsonLd = {
         </article>
         <article>
           <strong>확정 상태</strong>
-          <p>노조 요구안과 확정 지급안은 계산기 기본값이 아니라 별도 시나리오로 분리해야 합니다.</p>
+          <p>합의로 정해진 조건과 아직 실적에 따라 바뀌는 금액을 나눠서 봐야 합니다.</p>
         </article>
       </div>
     </section>
@@ -232,7 +232,7 @@ const jsonLd = {
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">⑧ 연봉별 체감액</p>
         <h2>연봉 7천·1억·1.5억 기준 성과급 체감 시뮬레이션</h2>
-        <p>아래 금액은 구조 이해용 예시입니다. 회사별 계산기에서 사업부·직급·기준급을 다시 넣어 확인하세요.</p>
+        <p>모두 세전 추정입니다. 삼성전자는 DS 메모리의 OPI 50%와 특별경영성과급, SK하이닉스는 2027년 초 PS(기준 시나리오), 현대차는 2026년 합의(주식은 1주 27만 원 가정)로 계산했습니다. TAI와 PI는 뺐습니다.</p>
       </div>
       <div class="cbc-chart-panel">
         <div class="cbc-chart-wrap">
@@ -244,7 +244,7 @@ const jsonLd = {
           <thead>
             <tr>
               <th>연봉 기준</th>
-              <th>삼성전자</th>
+              <th>삼성전자 DS 메모리</th>
               <th>SK하이닉스</th>
               <th>현대차</th>
               <th>주의</th>
@@ -303,7 +303,7 @@ const jsonLd = {
     <section class="content-section cbc-section" id="career">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">⑪⑫ 이직자 체크리스트</p>
-        <h2>성과급 협의안과 평균연봉 자료는 이렇게 읽어야 합니다</h2>
+        <h2>성과급 합의와 평균연봉 자료는 이렇게 읽어야 합니다</h2>
       </div>
       <div class="cbc-two-column">
         <article>
@@ -383,9 +383,9 @@ const jsonLd = {
       intro={[
         "대기업 성과급 뉴스가 나올 때마다 헤드라인 숫자만 보고 비교하면 실제 차이를 오해하기 쉽습니다. 대기업 성과급은 회사별 headline만 보면 비교가 쉬워 보이지만 실제 체감액은 기준급, 사업부, 지급률, 세금, 확정 상태에 따라 크게 달라집니다.",
         "이 리포트는 삼성전자, SK하이닉스, 현대자동차 성과급 구조를 한 페이지에서 비교하고, 개별 계산기로 개인 조건별 예상액을 확인할 수 있도록 구성했습니다. 같은 헤드라인 지급률이라도 사업부별로 실제 적용되는 기준이 다를 수 있어, 회사별 구조를 분리해서 보는 것이 중요합니다.",
-        "노조 요구안과 회사의 확정 지급안은 협상 과정에서 차이가 날 수 있으므로, 이 리포트는 두 단계를 명확히 구분해서 안내합니다. 확정되지 않은 요구안을 확정 금액으로 오해하지 않도록 주의해야 합니다.",
+        "노조 요구안과 회사의 확정 지급안은 협상 과정에서 차이가 날 수 있으므로, 이 리포트는 두 단계를 명확히 구분해서 안내합니다. 2026년 현대차 노조는 순이익의 30%를 요구했지만, 실제 합의는 기본급의 400%와 1,270만 원, 주식 15주였습니다.",
         "세후 금액은 간이 세율을 적용한 참고값이며, 실제 세후 수령액은 개인의 과세표준과 공제 조건에 따라 달라질 수 있습니다. 정확한 지급 시기와 금액은 각 회사의 공식 발표를 통해 확인하는 것이 가장 정확합니다.",
-        "세 회사의 진행 상태도 서로 다릅니다. SK하이닉스는 PS·PI 지급률이 확정된 상태인 반면, 삼성전자는 DS·DX 사업부별 잠정합의 단계, 현대자동차는 기본급 인상·성과급·격려금·자사주를 묶은 요구안 단계에 머물러 있습니다. 같은 '성과급 뉴스'라도 확정, 잠정합의, 요구안이라는 서로 다른 협상 단계를 섞어서 비교하면 실제보다 부풀려진 인상을 받기 쉽습니다. 통합 시뮬레이터에서는 세 회사의 계산기 기본값을 한 화면에서 비교할 수 있어, 개별 계산기로 넘어가기 전 대략적인 규모를 가늠하는 용도로 활용할 수 있습니다.",
+        "세 회사의 2026년 협상은 모두 끝났습니다. 삼성전자는 5월 27일, 현대자동차는 9월 1일, SK하이닉스는 9월 16일에 합의가 가결됐습니다. 다만 삼성전자 특별경영성과급과 SK하이닉스 PS는 연간 영업이익에 따라 금액이 정해지므로, 2027년 초에 지급률이 나오기 전까지는 추정값입니다. 현대자동차는 합의에 금액이 정해져 있어 개인별 기본급만 알면 계산할 수 있습니다. 통합 시뮬레이터에서는 세 회사의 계산기 기본값을 한 화면에서 비교할 수 있어, 개별 계산기로 넘어가기 전 대략적인 규모를 가늠하는 용도로 활용할 수 있습니다.",
       ]}
       criteria={[
         "노조 요구안과 확정 지급안은 반드시 분리합니다.",
@@ -400,5 +400,5 @@ const jsonLd = {
 
   <script id="cbcData" type="application/json" set:html={JSON.stringify(chartSeed)}></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src={withBase("/scripts/corporate-bonus-comparison-2026.js")} defer></script>
+  <script src={withBase("/scripts/corporate-bonus-comparison-2026.js?v=20261221")} defer></script>
 </BaseLayout>

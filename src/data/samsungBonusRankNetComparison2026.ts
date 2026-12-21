@@ -1,9 +1,10 @@
+import { estimateBonusNet } from "../../public/scripts/payroll-estimate-2026-core.js";
 import {
-  averageCompensation,
   divisions,
-  operatingProfitScenarios,
+  dsBonusRule,
+  dsProfitScenarios,
+  estimateDsSpecialBonus,
   rankPresets,
-  unionDemandScenarios,
 } from "./samsungCompensation";
 
 export const SAMSUNG_BONUS_RANK_NET_META = {
@@ -12,17 +13,16 @@ export const SAMSUNG_BONUS_RANK_NET_META = {
   h1: "삼성전자 성과급 직급별 실수령액 비교",
   eyebrow: "Samsung Bonus Net Pay",
   description:
-    "삼성전자 2026 노사 잠정합의안의 DS 특별경영성과급, 자사주 지급안을 반영해 직급별 성과급 세전·세후 실수령액을 비교합니다.",
-  dateModified: "2026-06-11",
+    "2026년 5월 타결된 삼성전자 DS 특별경영성과급을 메모리·공통조직·시스템LSI 소속별로 나눠, 사원부터 부장까지 세전·세후 금액을 추정해 비교합니다.",
+  dateModified: "2026-12-21",
 };
 
-const NET_RATE = 0.72;
 const TAI_MONTHS = 1;
-const ELIGIBLE_EMPLOYEES = 120_000;
-const agreementScenario = unionDemandScenarios[0];
-const operatingProfit = operatingProfitScenarios[0].operatingProfit;
-const agreementPool = operatingProfit * agreementScenario.payoutRatio;
-const agreementPerHead = agreementPool / ELIGIBLE_EMPLOYEES;
+const profitScenario = dsProfitScenarios[0];
+const bonusPool = profitScenario.operatingProfit * dsBonusRule.poolRate;
+
+const formatJo = (value: number) => `${(value / 1_000_000_000_000).toFixed(1)}조 원`;
+const netOf = (annualSalary: number, bonus: number) => estimateBonusNet({ annualSalary, bonus }).net;
 
 const formatWon = (value: number) => {
   if (value >= 100000000) {
@@ -46,24 +46,24 @@ const calculateBonus = (salary: number, divisionCode: string) => {
   const opi = salary * (division?.actual2026Rate ?? 0);
   const tai = (salary / 12) * TAI_MONTHS;
   const gross = opi + tai;
-  const net = gross * NET_RATE;
+  const net = netOf(salary, gross);
 
   return { opi, tai, gross, net };
 };
 
-const calculateAgreement = (salary: number) => {
-  const salaryWeight = averageCompensation > 0 ? salary / averageCompensation : 1;
-  const gross = agreementPerHead * salaryWeight;
-  const net = gross * NET_RATE;
+const calculateAgreement = (salary: number, unitCode: string) => {
+  const gross = estimateDsSpecialBonus(salary, unitCode);
 
-  return { salaryWeight, gross, net };
+  return { gross, net: netOf(salary, gross) };
 };
 
 export const rankRows = rankPresets.map((rank) => {
   const ds = calculateBonus(rank.defaultSalary, "DS");
   const mx = calculateBonus(rank.defaultSalary, "MX");
   const support = calculateBonus(rank.defaultSalary, "SUPPORT");
-  const agreement = calculateAgreement(rank.defaultSalary);
+  const memory = calculateAgreement(rank.defaultSalary, "MEMORY");
+  const common = calculateAgreement(rank.defaultSalary, "COMMON");
+  const lsiFoundry = calculateAgreement(rank.defaultSalary, "LSI_FOUNDRY");
 
   return {
     rank: rank.label,
@@ -73,9 +73,12 @@ export const rankRows = rankPresets.map((rank) => {
     dsNetText: formatWon(ds.net),
     mxNetText: formatWon(mx.net),
     supportNetText: formatWon(support.net),
-    agreementGrossText: formatWon(agreement.gross),
-    agreementNetText: formatWon(agreement.net),
-    agreementWeightText: `${Math.round(agreement.salaryWeight * 100)}%`,
+    memoryGrossText: formatWon(memory.gross),
+    memoryNetText: formatWon(memory.net),
+    commonGrossText: formatWon(common.gross),
+    commonNetText: formatWon(common.net),
+    lsiFoundryGrossText: formatWon(lsiFoundry.gross),
+    lsiFoundryNetText: formatWon(lsiFoundry.net),
     monthlyNetText: formatWon(ds.net / 12),
   };
 });
@@ -94,33 +97,37 @@ export const scenarioCards = featuredDivisions.map((division) => {
   };
 });
 
+const perHeadText = (unitCode: string) => formatWon(estimateDsSpecialBonus(dsBonusRule.referenceSalary, unitCode));
+
+export const agreementBasisText = `2026년 DS 영업이익 ${formatJo(profitScenario.operatingProfit)}(추정) 기준`;
+
 export const agreementCards = [
   {
-    label: "총 재원 구조",
-    value: "최대 12%",
-    desc: "기존 OPI 1.5%와 DS 특별경영성과급 10.5%를 합친 잠정합의안 기준입니다. 연봉의 12%가 아니라 성과 재원 환산값으로 봐야 합니다.",
+    label: "합의 상태",
+    value: "타결",
+    desc: "2026년 5월 27일 조합원 투표에서 찬성 73.7%로 가결됐습니다. 지급 조건은 확정이고, 개인별 금액은 추정입니다.",
   },
   {
-    label: "DS 특별경영성과급",
+    label: "DS 특별경영성과급 재원",
     value: "10.5%",
-    desc: "DS부문 초과 성과를 별도 재원으로 보는 구조입니다. 실제 지급은 최종 합의와 세부 산식에 따릅니다.",
+    desc: "DS 부문 영업이익의 10.5%이며 금액 상한이 없습니다. 연봉의 10.5%가 아닙니다. OPI와는 따로 계산합니다.",
   },
   {
-    label: "환산 기준",
-    value: formatWon(agreementPerHead),
-    desc: `영업이익 가정 × 12%를 ${ELIGIBLE_EMPLOYEES.toLocaleString("ko-KR")}명으로 단순 나눈 1인 기준선입니다.`,
+    label: "배분 방식",
+    value: "40 : 60",
+    desc: "40%는 DS 전원이 나누고, 60%는 사업부별로 나눕니다. 2026년분은 메모리와 공통조직이 1 대 0.7로 나눈다고 봅니다.",
   },
   {
     label: "지급 형태",
     value: "자사주",
-    desc: "세후 전액 자사주 지급안이며, 일부 물량은 보호예수 조건이 붙을 수 있습니다.",
+    desc: "세금과 보험료를 뺀 금액을 주식으로 줍니다. 1/3은 바로, 나머지는 1년·2년 뒤에 팔 수 있습니다.",
   },
 ];
 
 export const heroKpis = [
-  { label: "노사 협의안", value: formatWon(agreementPerHead), desc: "영업이익 × 12% ÷ 12만명 단순 환산 기준" },
-  { label: "비교 직급", value: "5개", desc: "사원·대리·과장·차장·부장 추천 연봉 기준" },
-  { label: "세후 가정", value: "72%", desc: "근로소득세·4대보험 추가 부담을 단순 반영한 참고값" },
+  { label: "메모리 1인 추정", value: perHeadText("MEMORY"), desc: `${agreementBasisText}, 연봉 8,200만 원, 세전` },
+  { label: "공통조직 1인 추정", value: perHeadText("COMMON"), desc: "같은 기준, OPI 별도" },
+  { label: "시스템LSI·파운드리 1인 추정", value: perHeadText("LSI_FOUNDRY"), desc: "사업부 몫 60% 없이 공통 몫만 받는 경우" },
 ];
 
 export const sourceLinks = [
@@ -140,53 +147,68 @@ export const sourceLinks = [
     url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2227&cntntsId=7708",
   },
   {
-    title: "삼성전자 성과급 잠정합의안 보도",
-    desc: "2026년 노사 잠정합의안의 DS 특별경영성과급, 자사주 지급, 찬반투표 맥락을 확인할 때 참고",
-    url: "https://www.yna.co.kr/view/AKR20260520151200003",
+    title: "삼성전자 임금협약 가결 보도",
+    desc: "2026년 5월 27일 투표 결과와 DS 특별경영성과급 지급 조건",
+    url: "https://news.mtn.co.kr/news-detail/2026052710465440739",
+  },
+  {
+    title: "특별경영성과급 지급 기준 보도",
+    desc: "2026년 10월 사내 공지의 40 대 60 배분, 지급 시기, 주식 매도 제한",
+    url: "https://www.sidae.com/article/2026100808522227529",
+  },
+  {
+    title: "DS 인원·배분 비율 보도",
+    desc: "DS 부문 인원 추정치와 메모리·공통조직 1 대 0.7 배분",
+    url: "https://www.sedaily.com/article/20046582",
   },
 ];
 
 export const seoIntro = [
-  "삼성전자 성과급은 같은 회사 안에서도 사업부, 기준급, 평가, 지급 시점에 따라 체감 금액이 크게 달라집니다. 특히 2026년에는 노사 잠정합의안에 DS 특별경영성과급과 자사주 지급 구조가 포함되어, 기존 OPI·TAI만 보는 것보다 협의안 구조를 함께 봐야 합니다.",
-  "이 리포트는 삼성전자 성과급 계산기에서 쓰는 추천 연봉 프리셋을 바탕으로 사원·대리·과장·차장·부장별 세전 성과급과 세후 실수령액을 비교합니다. 노사 협의안 금액은 최종 확정 지급액이 아니라 영업이익 재원, 환산 직원 수, 평균 보수 대비 연봉 가중치를 적용한 시뮬레이션입니다.",
-  "직급별 비교표를 보면 같은 사업부라도 직급에 따라 성과급 규모가 어떻게 달라지는지, 그리고 세전과 세후의 차이가 직급별로 얼마나 벌어지는지 함께 확인할 수 있습니다. 자사주 지급 구조까지 포함하면 현금성 성과급만 볼 때보다 총보상 규모가 더 커집니다.",
-  "다만 이 리포트의 수치는 노사 협의안과 업계 추정을 기반으로 한 시뮬레이션이며, 삼성전자의 최종 확정 지급률이 아닙니다. 정확한 지급률과 지급 시기는 회사의 공식 발표를 통해 확인하는 것이 안전합니다.",
-  "노사 잠정합의안의 재원 구조를 뜯어보면, 기존 OPI 1.5%에 DS 특별경영성과급 10.5%를 합쳐 최대 12% 수준으로 산정됩니다. 다만 이는 연봉의 12%를 그대로 지급한다는 뜻이 아니라 성과 재원을 환산한 값이며, 지급 형태도 현금이 아닌 세후 전액 자사주로 계획돼 있어 일부 물량에는 보호예수 조건이 붙을 수 있습니다. 이 리포트의 세후 실수령액은 근로소득세와 4대보험 추가 부담을 반영해 세전 금액의 약 72%를 적용한 참고값이므로, 실제 원천징수 세율과는 차이가 있을 수 있습니다.",
+  "삼성전자 성과급은 같은 회사 안에서도 사업부와 연봉, 지급 시점에 따라 금액이 크게 달라집니다. 2026년에는 5월 27일 타결된 임금협약으로 DS 부문에 특별경영성과급이 새로 생겨, 기존 OPI·TAI만 볼 때와 결과가 완전히 달라졌습니다.",
+  "이 리포트는 삼성전자 성과급 계산기에서 쓰는 추천 연봉을 바탕으로 사원·대리·과장·차장·부장의 성과급을 세전과 세후로 비교합니다. 특별경영성과급은 전 직원이 똑같이 나누는 돈이 아니라 DS 부문만 받으며, 메모리·공통조직·시스템LSI·파운드리 가운데 어디 소속인지에 따라 몇 배까지 차이가 납니다.",
+  `재원은 DS 영업이익의 10.5%입니다. 2026년 DS 영업이익을 ${formatJo(profitScenario.operatingProfit)}으로 추정하면 약 ${formatJo(bonusPool)}입니다. 이 가운데 40%는 DS 직원 약 7만 8,000명이 나누고, 60%는 사업부별로 나눕니다. 1~3분기 DS 영업이익만 249.4조 원이라 2026년 지급 조건인 200조 원은 이미 넘었습니다.`,
+  "특별경영성과급은 현금이 아니라 삼성전자 주식으로 받습니다. 세금과 보험료를 뺀 금액을 주식으로 주고, 3분의 1은 바로 팔 수 있지만 나머지는 1년과 2년이 지나야 팔 수 있습니다. 지급은 2027년 3월 말에서 4월 초로 예정돼 있고, 사업부별 최종 지급률은 2월에 안내될 예정입니다.",
+  "합의 조건은 확정됐지만 이 페이지의 개인별 금액은 추정입니다. 4분기 실적, 사업부별 지급률, 실제 인원에 따라 달라집니다. DX와 CSS 소속은 특별경영성과급 대신 자사주 600만 원을 한 번 받으므로, 아래 OPI·TAI 표를 함께 보세요.",
 ];
 
 export const seoCriteria = [
-  "직급별 연봉은 비교계산소 운영용 추천값이며, 삼성전자 공식 직급별 연봉표가 아닙니다.",
-  "기존 성과급 비교는 OPI와 TAI를 분리해 계산했습니다. OPI는 사업부별 참고 지급률, TAI는 연 1개월분 기준급으로 단순화했습니다.",
-  "노사 잠정합의안 비교는 영업이익 가정에 기존 OPI 1.5%와 DS 특별경영성과급 10.5%를 합산한 12%를 곱해 총 재원을 만들고, 12만명으로 나눈 뒤 평균 보수 대비 연봉 가중치를 적용했습니다.",
-  "세후 실수령액은 세전 성과급의 72%를 남는 금액으로 보는 단순 가정입니다. 실제 세율은 연봉, 가족 수, 공제, 지급 방식에 따라 달라집니다.",
-  "자사주 지급안은 현금 입금과 체감 방식이 다를 수 있습니다. 지급 시점 주가, 매각 가능 시점, 보호예수 조건에 따라 실제 체감액이 달라질 수 있습니다.",
+  "직급별 연봉은 비교계산소가 정한 추천값이며, 삼성전자 공식 직급별 연봉표가 아닙니다.",
+  `특별경영성과급은 ${agreementBasisText}으로, 재원 10.5% 중 40%는 DS 7만 8,000명, 60%는 메모리 2만 8,000명과 공통조직 3만 명이 1 대 0.7로 나눈다고 계산했습니다. 인원은 보도 추정치입니다.`,
+  "개인별 금액은 1인 평균을 연봉 8,200만 원 기준으로 보고 연봉에 비례해 조정했습니다. 조합 추정치에 맞춘 가정입니다.",
+  "OPI는 2026년 초 사업부별 지급률, TAI는 연 1개월분으로 단순화했습니다. 특별경영성과급 표에는 OPI와 TAI가 들어 있지 않습니다.",
+  "세후 금액은 2026년 세율과 보험료율로, 연봉에 해당 성과급만 더했을 때 늘어나는 세금과 보험료를 뺀 추정입니다. 부양가족 없는 1인 기준이며, OPI까지 함께 받으면 세율이 더 높아질 수 있습니다.",
 ];
 
 export const faq = [
   {
-    question: "삼성전자 2026 노사 잠정합의안이 이 표에 반영되어 있나요?",
+    question: "삼성전자 2026년 성과급 합의는 확정됐나요?",
     answer:
-      "네. 별도 표에서 기존 OPI 1.5%와 DS 특별경영성과급 10.5%를 합산한 12% 구조를 영업이익 재원 기준으로 환산했습니다. 다만 최종 확정 지급액이 아니라 보도된 잠정합의안 기준 시뮬레이션입니다.",
+      "네. 2026년 5월 27일 조합원 투표에서 찬성 73.7%로 가결됐습니다. DS 영업이익의 10.5%를 재원으로 쓴다는 조건은 확정이지만, 개인별 금액은 연간 실적과 사업부별 지급률이 나와야 정해집니다.",
+  },
+  {
+    question: "특별경영성과급은 DS 직원이면 모두 똑같이 받나요?",
+    answer:
+      "아닙니다. 재원의 40%는 DS 전원이 나누지만, 60%는 사업부별로 나눕니다. 그래서 메모리가 가장 많고 공통조직, 시스템LSI·파운드리 순으로 적어집니다.",
   },
   {
     question: "삼성전자 성과급 직급별 실수령액은 공식 금액인가요?",
     answer:
-      "아닙니다. 이 페이지의 직급별 금액은 추천 연봉과 공개·보도 기반 지급률을 조합한 시뮬레이션입니다. 실제 지급액은 회사 기준, 사업부, 개인 평가, 세금 조건에 따라 달라집니다.",
+      "아닙니다. 추천 연봉과 보도된 배분 기준, 영업이익 전망을 조합한 추정입니다. 실제 지급액은 사업부, 개인 평가, 세금 조건에 따라 달라집니다.",
   },
   {
-    question: "왜 세후 72%로 계산하나요?",
+    question: "세후 금액은 어떻게 계산하나요?",
     answer:
-      "성과급은 근로소득으로 합산 과세되므로 세전 금액이 그대로 입금되지 않습니다. 이 페이지에서는 빠른 비교를 위해 세전 성과급의 72%를 세후 참고값으로 두었습니다.",
+      "연봉만 받을 때와 연봉에 성과급을 더해 받을 때의 1년 세금과 보험료 차이를 빼서 구합니다. 2026년 세율과 보험료율, 부양가족 없는 1인 기준입니다. 성과급이 클수록 높은 세율이 적용돼 남는 비율이 줄어듭니다.",
   },
   {
     question: "자사주 지급이면 현금 성과급과 같은가요?",
     answer:
-      "같지 않습니다. 자사주는 지급 시점 주가와 매각 가능 시점에 따라 체감 가치가 달라질 수 있습니다. 이 페이지의 세후 금액은 자사주 지급 규모를 현금 가치처럼 단순 환산한 참고값입니다.",
+      "같지 않습니다. 3분의 1만 바로 팔 수 있고 나머지는 1년, 2년 뒤에 팔 수 있어서 그사이 주가에 따라 실제 가치가 달라집니다. 이 페이지의 세후 금액은 지급 시점 가치입니다.",
   },
   {
     question: "내 연봉 기준으로 다시 계산할 수 있나요?",
     answer:
-      "네. 삼성전자 성과급 계산기에서 직급, 사업부, 연봉, OPI·TAI 조건과 잠정합의안 모드를 직접 바꾸면 본인 조건에 가까운 세전 총보상과 월 체감액을 볼 수 있습니다.",
+      "네. 삼성전자 성과급 계산기에서 '2026 합의' 기준을 고르고 사업부, DS 소속, 연봉, 영업이익 가정을 바꾸면 내 조건에 가까운 금액을 볼 수 있습니다.",
   },
 ];
 

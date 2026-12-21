@@ -2,7 +2,7 @@
   const payloadScript = document.getElementById("sevbPayload");
   if (!payloadScript) return;
   const payload = JSON.parse(payloadScript.textContent || "{}");
-  const { hynixRankPresets, samsungRankPresets, samsungDivisions, psMultipliersByYear } = payload;
+  const { hynixRankPresets, samsungRankPresets, samsungDivisions, psMultipliersByYear, dsAgreement } = payload;
 
   const hynixRankSelect = document.getElementById("sevbHynixRank");
   const samsungRankSelect = document.getElementById("sevbSamsungRank");
@@ -39,10 +39,13 @@
         : scenarioKey === "BASE"
           ? division.scenarioRates.BASE
           : division.scenarioRates.AGGRESSIVE;
-    const ratePercent = rateFraction * 100;
-    const bonus = Math.round((rank.defaultSalary * ratePercent) / 100);
+    // DS 는 2027년 지급분부터 OPI 상한(50%)에 특별경영성과급(메모리 기준 추정)을 더한다
+    const useAgreement = division.code === "DS" && yearSelect.value !== "2026" && dsAgreement;
+    const ratePercent = (useAgreement ? dsAgreement.opiRate : rateFraction) * 100;
+    const special = useAgreement ? rank.defaultSalary * dsAgreement.specialRateByScenario[scenarioKey] : 0;
+    const bonus = Math.round((rank.defaultSalary * ratePercent) / 100 + special);
     document.getElementById("sevbSamsungResult").textContent = bonus.toLocaleString("ko-KR") + "원";
-    document.getElementById("sevbSamsungRate").textContent = "OPI " + ratePercent.toFixed(1) + "% · " + scenarioLabel(scenarioKey);
+    document.getElementById("sevbSamsungRate").textContent = "OPI " + ratePercent.toFixed(1) + "%" + (useAgreement ? " + 특별경영성과급" : "") + " · " + scenarioLabel(scenarioKey);
   }
 
   function updateDivisionWarning() {

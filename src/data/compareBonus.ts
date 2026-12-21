@@ -84,10 +84,10 @@ export const BONUS_COMPARE_POPULAR_ITEMS: BonusCompareItem[] = [
   {
     id: "samsung-bonus",
     title: "삼성전자 성과급 계산기",
-    description: "OPI, TAI, 협의안 기준으로 삼성전자 성과급을 계산합니다.",
+    description: "OPI, TAI, 2026년 합의 기준으로 삼성전자 성과급을 계산합니다.",
     href: "/tools/samsung-bonus/",
     type: "calculator",
-    criteria: ["OPI", "TAI", "협의안"],
+    criteria: ["OPI", "TAI", "2026년 합의"],
     badges: [{ label: "인기", tone: "popular" }, { label: "회사별", tone: "company" }],
     ctaLabel: "삼성전자 계산",
     priority: 1,

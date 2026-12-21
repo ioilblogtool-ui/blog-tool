@@ -140,7 +140,7 @@ export const reports: ReportMeta[] = [
   {
     slug: "corporate-bonus-comparison-2026",
     title: "2026 대기업 성과급 완전 비교",
-    description: "삼성전자, SK하이닉스, 현대자동차 등 주요 대기업 성과급 산식과 지급률, 노조 요구안, 확정 지급안, 세후 체감액을 비교하는 허브 리포트입니다.",
+    description: "2026년 타결된 삼성전자·SK하이닉스·현대자동차 성과급 합의와 연봉별 추정액, 세후 체감을 비교하는 허브 리포트입니다.",
     order: 3.5,
     badges: ["성과급", "삼성전자", "SK하이닉스", "현대차"],
   },
@@ -153,8 +153,8 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "hyundai-motor-union-bonus-2026",
-    title: "현대차 성과급 30% 요구 2026 | 1인당 환산액 바로 계산",
-    description: "현대차 노조의 순이익 30% 성과급 요구안을 1인당으로 환산해보는 시뮬레이션. 기준에 따라 4천만~6천만원까지 차이나는 이유와 직접 계산해보는 시뮬레이션 포함.",
+    title: "현대차 성과급 2026 | 30% 요구와 합의 결과 1인당 비교",
+    description: "현대차 노조가 요구한 순이익 30%와 2026년 9월 합의(400%+1,270만원, 주식 15주)를 1인당으로 비교합니다. 직급별 추정표와 환산 계산기 포함.",
     order: 3.52,
     badges: ["현대차", "노조", "성과급", "2026"],
   },
@@ -196,14 +196,14 @@ export const reports: ReportMeta[] = [
   {
     slug: "samsung-ds-bonus-calculation-guide",
     title: "삼성전자 DS 성과급 계산 기준 | TAI·OPI 차이와 지급 방식",
-    description: "삼성전자 DS 성과급 계산 기준을 TAI·OPI 차이, DS·DX·MX 사업부별 지급 구조, 연봉 대비 성과급 비율, 협의안·복지 변화 FAQ로 정리합니다.",
+    description: "삼성전자 DS 성과급 계산 기준을 TAI·OPI 차이, DS·DX·MX 사업부별 지급 구조, 연봉 대비 성과급 비율, 2026년 타결된 특별경영성과급으로 정리합니다.",
     order: 3.55,
     badges: ["삼성전자", "DS", "성과급"],
   },
   {
     slug: "samsung-bonus-rank-net-comparison-2026",
     title: "삼성전자 성과급 직급별 실수령액 비교 2026",
-    description: "삼성전자 사원·대리·과장·차장·부장 추천 연봉을 기준으로 DS·MX·지원조직 성과급 세전·세후 실수령액을 비교합니다.",
+    description: "2026년 타결된 DS 특별경영성과급을 메모리·공통조직·시스템LSI 소속별로 나눠, 사원부터 부장까지 세전·세후 금액을 추정해 비교합니다.",
     order: 3.56,
     badges: ["삼성전자", "직급별", "실수령액"],
   },
@@ -1311,7 +1311,7 @@ export const reports: ReportMeta[] = [
   {
     slug: "samsung-q2-earnings-bonus-outlook-2026",
     title: "삼성전자 2분기 확정실적 2026 | DS 89조·컨콜 하반기 성과급은",
-    description: "삼성전자 2026년 2분기 확정실적(매출 171.5조·영업이익 89.5조)과 컨퍼런스콜 내용, 이미 확정된 상반기 TAI 지급률부터 하반기 OPI 전망까지 정리했습니다.",
+    description: "삼성전자 2026년 2분기 확정실적(매출 171.5조·영업이익 89.5조)과 상반기 TAI 지급률, 3분기까지의 실적으로 본 DS 특별경영성과급 추정까지 정리했습니다.",
     order: 66,
     badges: ["삼성전자", "성과급", "확정실적", "2026"],
   },
@@ -1598,7 +1598,7 @@ export const reports: ReportMeta[] = [
   {
     slug: "sk-hynix-earnings-ps-outlook-2026",
     title: "SK하이닉스 2분기 실적·PS 전망 2026 | 2027 성과급 얼마나 될까",
-    description: "SK하이닉스 2026년 2분기 매출 79.3조 원, 영업이익 60.5조 원을 분석하고 2026년 실적 기준 2027년 초 지급될 PS 성과급을 시나리오별로 추정합니다.",
+    description: "SK하이닉스 2026년 2분기 매출 79.3조 원, 영업이익 60.5조 원과 3분기 누적 181.5조 원을 바탕으로 2027년 초 지급될 PS 성과급을 시나리오별로 추정합니다.",
     order: 83,
     badges: ["신규", "SK하이닉스", "성과급", "실적 발표"],
   },
