@@ -118,16 +118,14 @@ export const SEVB_DS_AGREEMENT = {
 export function estimateSamsungBonus(
   rankCode: SamsungRankCode,
   divisionCode: SamsungDivisionCode,
+  year: TargetYear,
   scenario: SamsungScenarioCode,
 ): BonusEstimateResult {
   const rank = samsungRankPresets.find((r) => r.code === rankCode)!;
   const division = samsungDivisions.find((d) => d.code === divisionCode)!;
-  const rateFraction =
-    scenario === "CONSERVATIVE"
-      ? division.scenarioRates.CONSERVATIVE
-      : scenario === "BASE"
-        ? division.scenarioRates.BASE
-        : division.scenarioRates.AGGRESSIVE;
+  // 2026년은 이미 지급됐으므로 기준 시나리오에 실제 지급률(DS 47% 등)을 쓴다. SK하이닉스 PS 29.64배와 같은 방식.
+  const usePaidRate = year === "2026" && scenario === "BASE";
+  const rateFraction = usePaidRate ? division.actual2026Rate : division.scenarioRates[scenario];
   const ratePercent = rateFraction * 100;
   return {
     company: "samsung-electronics",
@@ -136,7 +134,7 @@ export function estimateSamsungBonus(
     ratePercent,
     rateLabel: `OPI ${ratePercent.toFixed(1)}%`,
     estimatedBonus: Math.round((rank.defaultSalary * ratePercent) / 100),
-    scenarioLabel: scenarioLabelOf(scenario),
+    scenarioLabel: usePaidRate ? "기준(2026년 지급률)" : scenarioLabelOf(scenario),
   };
 }
 
