@@ -30,7 +30,7 @@
   const formatEok = (value) => {
     if (value >= 100000000) {
       const eok = value / 100000000;
-      return `${eok >= 10 ? Math.round(eok).toLocaleString() : eok.toFixed(1)}억`;
+      return `${eok >= 100 ? Math.round(eok).toLocaleString() : eok.toFixed(1)}억`;
     }
     return `${Math.round(value / 10000).toLocaleString()}만원`;
   };
