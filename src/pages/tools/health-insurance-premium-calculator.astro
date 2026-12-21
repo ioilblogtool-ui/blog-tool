@@ -6,12 +6,23 @@ import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
-import { HEALTH_INSURANCE_RULES_BY_YEAR, HEALTH_INSURANCE_DEFAULT_INPUT, HEALTH_INSURANCE_PRESETS,
+import { calculateEmployee } from "../../../public/scripts/health-insurance-premium-core.js";
+import { HEALTH_INSURANCE_RULES_BY_YEAR, HEALTH_INSURANCE_DEFAULT_INPUT, HEALTH_INSURANCE_PRESETS, HEALTH_INSURANCE_EXAMPLE_WAGES,
   HEALTH_INSURANCE_FAQ, HEALTH_INSURANCE_SEO, HEALTH_INSURANCE_SOURCES } from "../../data/healthInsurancePremiumCalculator";
 const normalizedBase = import.meta.env.BASE_URL.replace(/\/$/, "") + "/";
 const withBase = (path: string) => normalizedBase + path.replace(/^\//, "");
 const siteUrl = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/, "");
 const data = { rules: HEALTH_INSURANCE_RULES_BY_YEAR, defaultInput: HEALTH_INSURANCE_DEFAULT_INPUT, presets: HEALTH_INSURANCE_PRESETS };
+const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`;
+type Theory = { employee: Record<"health" | "care" | "monthlyTotal" | "annualTotal", { value: number }> };
+const theoryOf = (monthlyWage: number, year: 2026 | 2027) =>
+  (calculateEmployee({ ...HEALTH_INSURANCE_DEFAULT_INPUT.employee, monthlyWage }, HEALTH_INSURANCE_RULES_BY_YEAR[year]).theoretical as unknown as Theory).employee;
+const examples = HEALTH_INSURANCE_EXAMPLE_WAGES.map((wage) => {
+  const before = theoryOf(wage, 2026), after = theoryOf(wage, 2027);
+  return { wage, health: after.health.value, care: after.care.value, total: after.monthlyTotal.value, previous: before.monthlyTotal.value,
+    delta: after.monthlyTotal.value - before.monthlyTotal.value };
+});
+const base300 = theoryOf(3_000_000, 2027);
 const fields = [
   { path: "employee.monthlyWage", label: "월 보수월액", help: "회사에 신고된 산정 보수 기준입니다. 비과세 급여를 다시 빼지 않습니다.", visible: "monthly", value: "3,000,000" },
   { path: "employee.annualSalary", label: "세전 연봉", help: "산정 제외 급여를 빼고 12개월로 나눕니다.", visible: "annual", value: "36,000,000" },
@@ -46,11 +57,11 @@ const id = (path: string) => `hip-${path.replaceAll(".", "-")}`;
   <SimpleToolShell calculatorId="health-insurance-premium-calculator" pageClass="hip-page" resultFirst={false}>
     <Fragment slot="hero">
       <CalculatorHero eyebrow="건강보험료 계산" title="건강보험료 계산기 2027"
-        description="보험료율이 같아도 연봉이 오르면 부담이 달라집니다. 내 건강보험 요율 계산과 인상 전후 차이를 비교하세요." />
+        description="2027년 건강보험료율은 동결, 장기요양보험료율은 인상입니다. 내 월급에서 두 보험이 합쳐 얼마 빠지는지 비교하세요." />
       <InfoNotice title="계산 기준 안내" lines={[
         "2027 건강보험료율은 7.19%로 2026년과 같습니다. 일반 직장가입자의 보수월액보험료는 근로자와 회사가 절반씩 부담합니다.",
-        "2027 장기요양보험료율·상하한과 단수처리 세부 기준은 확인 후 반영합니다. 미확인 금액을 0원이나 이전 연도 값으로 표시하지 않습니다.",
-        "요율 기반 이론값은 상하한·단수처리·감면·정산을 반영하지 않은 시뮬레이션입니다. 실제 고지액은 공단·급여명세서에서 확인하세요.",
+        "2027 장기요양보험료율은 소득 대비 0.9994%(건강보험료의 13.90%)로 2026년 0.9448%보다 올랐습니다. 같은 월급이라도 합계는 늘어납니다.",
+        "직장가입자 금액은 상하한·단수처리·감면·정산을 반영하지 않은 이론값(시뮬레이션)입니다. 실제 고지액은 공단·급여명세서에서 확인하세요.",
       ]} />
       <noscript><p class="hip-notice-card">계산을 이용하려면 자바스크립트를 켜 주세요. 공식 기준·산식·FAQ는 아래에서 확인할 수 있습니다.</p></noscript>
     </Fragment>
@@ -68,7 +79,7 @@ const id = (path: string) => `hip-${path.replaceAll(".", "-")}`;
             <label><input type="radio" name="hip-mode" data-hip-choice="mode" value={value} checked={value === "employee"} /><span>{label}</span></label>)}
         </fieldset>
         <label class="field"><span>계산 기준 연도</span><select id="hipYear" data-hip-choice="year"><option value="2027" selected>2027년</option><option value="2026">2026년 기록 조회</option></select></label>
-        <p id="hipYearNotice" class="hip-small">공식자료 확인일: 2026-10-08</p>
+        <p id="hipYearNotice" class="hip-small">2027년 기준 · 요율 확인일 2026-12-21</p>
       </article>
       <article class="panel" data-hip-panel="employee">
         <h2 class="panel__title">월급·연봉 입력</h2>
@@ -117,41 +128,40 @@ const id = (path: string) => `hip-${path.replaceAll(".", "-")}`;
       </article>
     </Fragment>
 
-    <article class="panel" id="hipTheoryPanel">
-      <p class="panel-heading__eyebrow">상하한·단수처리 미반영</p>
-      <h2 class="panel__title">요율 기반 건강보험 이론값 <span class="hip-badge hip-badge--simulation">시뮬레이션</span></h2>
-      <p id="hipTheoryBasis" class="hip-small">월 보수 300만원 × 7.19% × 본인 부담 50%</p>
-      <div class="hip-theory-grid"><div><p>본인 월 건강보험 이론값</p><strong class="hip-kpi-value" id="hipTheoryHealth">107,850원</strong><p class="hip-small">고지액·장기요양 합계와 다릅니다</p></div>
-        <div id="hipTheoryEmployerCard"><p>회사 월 건강보험 이론값</p><strong class="hip-kpi-value" id="hipTheoryEmployer">107,850원</strong><p class="hip-small">회사에서 별도 부담하는 금액</p></div></div>
-    </article>
     <article class="panel result-priority-panel">
-      <h2 class="panel__title" id="hipResultTitle">월 건강보험 관련 공제액</h2>
-      <p id="hipBasisText" class="hip-small">세부 기준 확인 후 납부액 계산을 제공합니다.</p>
+      <h2 class="panel__title" id="hipResultTitle">월급에서 빠지는 건강보험·장기요양 (이론값)</h2>
+      <p id="hipBasisText" class="hip-small">월 보수 3,000,000원 × (건강보험 7.19% + 장기요양 0.9994%) × 본인 부담 50% · 상하한·단수처리·감면·정산 미반영</p>
       <div class="hip-kpi-grid">
-        <article class="hip-kpi-card hip-kpi-card--main"><p class="hip-kpi-label" id="hipTotalLabel">본인 월 공제 합계</p><strong class="hip-kpi-value" id="hipTotalPremium">기준 확인 후 계산</strong><span class="hip-badge hip-badge--simulation">시뮬레이션</span></article>
-        <article class="hip-kpi-card" id="hipHealthCard"><p class="hip-kpi-label">본인 건강보험료</p><strong class="hip-kpi-value" id="hipHealthPremium">기준 확인 후 계산</strong></article>
-        <article class="hip-kpi-card" id="hipCareCard"><p class="hip-kpi-label">본인 장기요양보험료</p><strong class="hip-kpi-value" id="hipCarePremium">기준 확인 후 계산</strong></article>
-        <article class="hip-kpi-card"><p class="hip-kpi-label">동일 조건 12개월 합계</p><strong class="hip-kpi-value" id="hipAnnualPremium">기준 확인 후 계산</strong><span>월 합계 × 12 · 정산 미포함</span></article>
+        <article class="hip-kpi-card hip-kpi-card--main"><p class="hip-kpi-label" id="hipTotalLabel">본인 월 공제 합계</p><strong class="hip-kpi-value" id="hipTotalPremium">{won(base300.monthlyTotal.value)}</strong><span class="hip-badge hip-badge--simulation">시뮬레이션</span></article>
+        <article class="hip-kpi-card" id="hipHealthCard"><p class="hip-kpi-label">본인 건강보험료</p><strong class="hip-kpi-value" id="hipHealthPremium">{won(base300.health.value)}</strong></article>
+        <article class="hip-kpi-card" id="hipCareCard"><p class="hip-kpi-label">본인 장기요양보험료</p><strong class="hip-kpi-value" id="hipCarePremium">{won(base300.care.value)}</strong></article>
+        <article class="hip-kpi-card"><p class="hip-kpi-label">동일 조건 12개월 합계</p><strong class="hip-kpi-value" id="hipAnnualPremium">{won(base300.annualTotal.value)}</strong><span>월 합계 × 12 · 정산 미포함</span></article>
       </div>
       <p id="hipLiveSummary" class="hip-small" role="status" aria-live="polite"></p>
     </article>
     <article class="panel" data-hip-result-panel="employee">
       <h2 class="panel__title">근로자와 회사의 부담</h2><p class="hip-small">회사 부담은 본인 급여 공제에 더하지 않습니다.</p>
-      <div class="hip-table-wrap"><table class="hip-breakdown-table"><caption>선택 연도 보험료 분담 · 시뮬레이션</caption><thead><tr><th scope="col">구분</th><th scope="col">건강보험료</th><th scope="col">장기요양</th><th scope="col">월 합계</th><th scope="col">연 합계</th></tr></thead><tbody id="hipEmployeeTable"></tbody></table></div>
+      <div class="hip-table-wrap"><table class="hip-breakdown-table"><caption>선택 연도 보험료 분담 · 이론값(시뮬레이션)</caption><thead><tr><th scope="col">구분</th><th scope="col">건강보험료</th><th scope="col">장기요양</th><th scope="col">월 합계</th><th scope="col">연 합계</th></tr></thead><tbody id="hipEmployeeTable"></tbody></table></div>
       <p id="hipBurdenRatio" class="hip-small"></p>
     </article>
     <article class="panel" id="hipYearComparison">
       <h2 class="panel__title">같은 보수에서 2026 → 2027 변화</h2>
-      <p class="hip-small">보험료율은 동결됐지만, 연봉이나 보수월액이 올랐다면 실제 건강보험료는 늘어날 수 있습니다.</p>
+      <p class="hip-small">건강보험료율은 동결됐지만 장기요양보험료율이 올라 같은 보수라도 합계가 늘어납니다.</p>
       <p id="hipComparisonBasis" class="hip-small"></p>
-      <div class="hip-table-wrap"><table class="hip-breakdown-table"><caption>이전 보수를 동일하게 적용한 본인 부담 비교</caption><thead><tr><th scope="col">항목</th><th scope="col">2026</th><th scope="col">2027</th><th scope="col">차이</th></tr></thead><tbody id="hipYearTable"></tbody></table></div>
+      <div class="hip-table-wrap"><table class="hip-breakdown-table"><caption>이전 보수를 동일하게 적용한 본인 부담 비교 · 이론값</caption><thead><tr><th scope="col">항목</th><th scope="col">2026</th><th scope="col">2027</th><th scope="col">차이</th></tr></thead><tbody id="hipYearTable"></tbody></table></div>
       <p id="hipTheoryComparison" class="hip-notice-card"></p>
       <a href={withBase("/tools/health-insurance-rate-increase-2026/")}>2025 → 2026 인상 기록 보기</a>
     </article>
     <article class="panel" id="hipRaiseComparison" hidden>
       <h2 class="panel__title">보수 변경으로 생긴 부담 변화</h2><p class="hip-small">기준 변화와 보수 변화의 합이 최종 부담 변화입니다. 전체 실수령 변화와는 다릅니다.</p>
-      <div class="hip-table-wrap"><table class="hip-breakdown-table"><caption>본인 부담 변화 분해 · 시뮬레이션</caption><thead><tr><th scope="col">항목</th><th scope="col">기준 변화</th><th scope="col">보수 변화</th><th scope="col">최종 변화</th></tr></thead><tbody id="hipRaiseTable"></tbody></table></div>
+      <div class="hip-table-wrap"><table class="hip-breakdown-table"><caption>본인 부담 변화 분해 · 이론값(시뮬레이션)</caption><thead><tr><th scope="col">항목</th><th scope="col">기준 변화</th><th scope="col">보수 변화</th><th scope="col">최종 변화</th></tr></thead><tbody id="hipRaiseTable"></tbody></table></div>
       <p id="hipTheoryRaise" class="hip-notice-card"></p><a href={withBase("/tools/salary/")}>연봉 인상·총보상 비교하기</a>
+    </article>
+    <article class="panel" id="hipExampleTable">
+      <h2 class="panel__title">2027년 월급별 건강보험·장기요양 본인 부담</h2>
+      <p class="hip-small">월급이 모두 보험료 산정 보수인 직장가입자의 이론값입니다. 비과세 식대가 있으면 실제 금액은 더 적고, 급여명세서에는 단수처리가 적용됩니다.</p>
+      <div class="hip-table-wrap"><table class="hip-breakdown-table"><caption>본인 부담 월 금액 · 이론값(시뮬레이션)</caption><thead><tr><th scope="col">월 보수</th><th scope="col">건강보험</th><th scope="col">장기요양</th><th scope="col">2027 합계</th><th scope="col">2026 합계</th><th scope="col">월 차이</th></tr></thead>
+        <tbody>{examples.map((e) => <tr><th scope="row">{(e.wage / 10_000).toLocaleString("ko-KR")}만원</th><td>{won(e.health)}</td><td>{won(e.care)}</td><td>{won(e.total)}</td><td>{won(e.previous)}</td><td>+{won(e.delta)}</td></tr>)}</tbody></table></div>
     </article>
     <article class="panel" data-hip-result-panel="transition" hidden>
       <h2 class="panel__title">퇴직 전후 월 합계 비교</h2><p class="hip-small" id="hipTransitionBasis"></p>
@@ -160,14 +170,14 @@ const id = (path: string) => `hip-${path.replaceAll(".", "-")}`;
     <section id="hipWarningList" class="hip-warning-list" aria-label="계산 안내"></section>
     <details class="panel" id="hipFormulaDetails"><summary>상세 산식과 계산 범위</summary><p id="hipFormulaText"></p>
       <p>전체 건강보험 이론값 = 보수월액 × 건강보험료율. 본인·회사 이론값 = 전체 × 각 부담 비율. 장기요양 = 건강보험료 × 장기요양보험료율 ÷ 건강보험료율.</p>
-      <p>보험료 상하한·단수처리·감면·정산이 필요한 납부액은 관련 기준 확인 후 제공합니다. 무보수·휴직·특수 부담 구조는 공단에서 확인하세요.</p>
+      <p>직장가입자 금액에는 보험료 상하한·단수처리·감면·정산이 들어 있지 않습니다. 실제 공제액과 몇 원에서 몇십 원 다를 수 있고, 보수가 아주 높거나 낮으면 차이가 커집니다. 무보수·휴직·특수 부담 구조는 공단에서 확인하세요.</p>
     </details>
     <section class="hip-notice-card hip-official-link"><h2 class="panel__title">실제 고지액·퇴직 후 자격 확인</h2><p>지역가입자는 소득·재산·세대 조건과 감면을 함께 확인해야 합니다. 퇴직 후에는 피부양자·임의계속가입 자격과 실제 납부액을 공단에서 확인하세요.</p>
       <a class="button button--secondary" href="https://www.nhis.or.kr/" target="_blank" rel="noopener noreferrer">국민건강보험공단에서 확인하기</a></section>
-    <section class="hip-source-list"><h2>공식 기준 출처</h2><p>확인일 2026-10-08 · 공식 요율과 입력값 시뮬레이션을 구분합니다.</p><ul>{HEALTH_INSURANCE_SOURCES.map((s) => <li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a></li>)}</ul></section>
+    <section class="hip-source-list"><h2>공식 기준 출처</h2><p>요율 확인일 2026-12-21, 그 밖의 기준 확인일 2026-10-08 · 공식 요율과 입력값 시뮬레이션을 구분합니다.</p><ul>{HEALTH_INSURANCE_SOURCES.map((s) => <li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a></li>)}</ul></section>
     <Fragment slot="seo"><SeoContent introTitle="건강보험료 계산기 2027 — 보험료율과 실제 부담을 함께 보는 법"
       intro={HEALTH_INSURANCE_SEO.intro} inputPoints={HEALTH_INSURANCE_SEO.inputPoints} criteria={HEALTH_INSURANCE_SEO.criteria} faq={HEALTH_INSURANCE_FAQ} related={HEALTH_INSURANCE_SEO.related} /></Fragment>
   </SimpleToolShell>
   <script is:inline id="hip-data" type="application/json" set:html={JSON.stringify(data).replace(/</g, "\\u003c")}></script>
-  <script is:inline type="module" src={withBase("/scripts/health-insurance-premium-calculator.js")}></script>
+  <script is:inline type="module" src={withBase("/scripts/health-insurance-premium-calculator.js?v=20261221")}></script>
 </BaseLayout>
