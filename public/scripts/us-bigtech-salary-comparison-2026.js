@@ -117,3 +117,13 @@ document.querySelectorAll(".ubc-tab-btn").forEach((btn) => {
 
 renderTierChart("senior");
 renderStockChart();
+
+// 주소 끝의 #apple 같은 회사 이름을 펼쳐서 보여 준다. 옛 회사별 페이지 주소도 여기로 온다.
+function openCompany() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target?.matches(".ubc-accordion")) return;
+  document.querySelectorAll(".ubc-accordion").forEach((el) => { el.open = el === target; });
+  target.scrollIntoView();
+}
+window.addEventListener("hashchange", openCompany);
+openCompany();

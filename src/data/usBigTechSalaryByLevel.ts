@@ -39,7 +39,6 @@ export interface BigTechCompanyConfig {
   name: string;
   nameEn: string;
   shortName: string;
-  slug: string;
   industrySummary: string;
   stockNote: string;
   levels: BigTechLevelEntry[];
@@ -84,12 +83,11 @@ export const BIGTECH_COMPANIES: BigTechCompanyConfig[] = [
     name: "애플",
     nameEn: "Apple",
     shortName: "애플",
-    slug: "apple-salary-by-level-2026",
     industrySummary: "ICT2~ICT6 레벨 체계이며, 레벨이 올라갈수록 RSU 비중이 급격히 커지는 구조입니다.",
     stockNote: "RSU는 4년 베스팅(연 25%)이 기본이며, 입사 시점 주가 대비 현재 주가 변동에 따라 실제 수령액이 달라질 수 있습니다.",
     sourceNote: "levels.fyi 2025년 하반기~2026년 상반기 데이터 기준",
     caution: "ICT5 구간은 levels.fyi 표본 평균(약 47만 6천 달러)을 기준으로 Base/Stock/Bonus 비율을 ICT4~ICT6 추세에 맞춰 추정 분해했습니다.",
-    detailHref: "/reports/apple-salary-by-level-2026/",
+    detailHref: "/reports/us-bigtech-salary-comparison-2026/#apple",
     levels: [
       { tier: "entry", levelLabel: "ICT2", roleExample: "Software Engineer", yearsExperience: "0~2년", baseUsd: 140_191, stockUsd: 24_934, bonusUsd: 6_360, totalUsd: 171_485, badge: "levels.fyi 기준" },
       { tier: "mid", levelLabel: "ICT3", roleExample: "Software Engineer II", yearsExperience: "3~5년", baseUsd: 166_944, stockUsd: 47_735, bonusUsd: 9_198, totalUsd: 223_877, badge: "levels.fyi 기준" },
@@ -114,12 +112,11 @@ export const BIGTECH_COMPANIES: BigTechCompanyConfig[] = [
     name: "엔비디아",
     nameEn: "NVIDIA",
     shortName: "엔비디아",
-    slug: "nvidia-salary-by-level-2026",
     industrySummary: "IC2~IC6 레벨 체계이며, NSU(주가 연동 유닛) 비중이 매우 크고 IC3 이상은 사인온 보너스 외 정기 보너스가 거의 없습니다.",
     stockNote: "NSU는 분기별 6.25%씩(4년) 베스팅되며, 최근 주가 급등기에는 신규 등록 패키지의 NSU 평가액이 입사 시점보다 높게 잡혀 있을 수 있습니다.",
     sourceNote: "levels.fyi 2025년 하반기~2026년 상반기 데이터 기준",
     caution: "IC2·IC3 구간은 levels.fyi 종합 중앙값($220K, 약 $291K)을 기준으로 Base/Stock/Bonus 비율을 IC4 이상 추세를 역산해 추정 분해했습니다. IC3 이상부터는 정기 보너스 비중이 매우 작습니다.",
-    detailHref: "/reports/nvidia-salary-by-level-2026/",
+    detailHref: "/reports/us-bigtech-salary-comparison-2026/#nvidia",
     levels: [
       { tier: "entry", levelLabel: "IC2", roleExample: "Software Engineer", yearsExperience: "0~2년", baseUsd: 150_000, stockUsd: 60_000, bonusUsd: 10_000, totalUsd: 220_000, badge: "추정" },
       { tier: "mid", levelLabel: "IC3", roleExample: "Software Engineer", yearsExperience: "3~5년", baseUsd: 175_000, stockUsd: 110_000, bonusUsd: 6_000, totalUsd: 291_000, badge: "추정" },
@@ -144,12 +141,11 @@ export const BIGTECH_COMPANIES: BigTechCompanyConfig[] = [
     name: "아마존",
     nameEn: "Amazon",
     shortName: "아마존",
-    slug: "amazon-salary-by-level-2026",
     industrySummary: "L4~L7+ 레벨 체계이며, 입사 초기 1~2년은 사인온 보너스로 낮은 RSU를 보완하는 이른바 '클리프' 구조가 특징입니다.",
     stockNote: "RSU는 1년차 5%, 2년차 15%, 3·4년차 각 40%로 베스팅되어 입사 3년 차부터 총보상이 크게 늘어납니다. 표의 Stock 값은 4년 평균 환산입니다.",
     sourceNote: "levels.fyi 2025년 하반기~2026년 상반기 데이터 기준",
     caution: "L7 이상(Senior Principal, L8)은 levels.fyi 표본이 적어 L7 대비 증가율을 다른 회사 staff→principal 비율에 맞춰 추정했습니다. 아마존은 L7을 staff와 principal 구간에 걸쳐 쓰는 경우가 많아 principal 행은 참고용입니다.",
-    detailHref: "/reports/amazon-salary-by-level-2026/",
+    detailHref: "/reports/us-bigtech-salary-comparison-2026/#amazon",
     levels: [
       { tier: "entry", levelLabel: "L4 (SDE I)", roleExample: "Software Development Engineer I", yearsExperience: "0~2년", baseUsd: 135_000, stockUsd: 45_000, bonusUsd: 9_000, totalUsd: 189_000, badge: "levels.fyi 기준" },
       { tier: "mid", levelLabel: "L5 (SDE II)", roleExample: "Software Development Engineer II", yearsExperience: "3~5년", baseUsd: 165_000, stockUsd: 100_000, bonusUsd: 7_000, totalUsd: 272_000, badge: "levels.fyi 기준" },
@@ -174,12 +170,11 @@ export const BIGTECH_COMPANIES: BigTechCompanyConfig[] = [
     name: "마이크로소프트",
     nameEn: "Microsoft",
     shortName: "MS",
-    slug: "microsoft-salary-by-level-2026",
     industrySummary: "59~67+ 숫자 레벨 체계이며, 59-60(SDE), 61-62(SDE II), 63-64(Senior SDE), 65-67(Principal)로 구분됩니다.",
     stockNote: "RSU는 5년 베스팅(연 20%)으로 다른 빅테크보다 분산되어 있어, 연간 환산 스톡 비중이 비교적 낮게 나타납니다.",
     sourceNote: "levels.fyi 2025년 하반기~2026년 상반기 데이터 기준",
     caution: "마이크로소프트는 동일 레벨 내에서도 직군(코어 엔지니어링 vs 일반)별 보상 차이가 크고, 67(Partner) 이상은 별도 협상 영역이라 비교에서 제외했습니다. 6개사 중 총보상 수준이 가장 낮게 나타나는 점에 유의하세요.",
-    detailHref: "/reports/microsoft-salary-by-level-2026/",
+    detailHref: "/reports/us-bigtech-salary-comparison-2026/#microsoft",
     levels: [
       { tier: "entry", levelLabel: "59", roleExample: "Software Engineer", yearsExperience: "0~2년", baseUsd: 120_000, stockUsd: 38_000, bonusUsd: 8_000, totalUsd: 166_000, badge: "levels.fyi 기준" },
       { tier: "mid", levelLabel: "61", roleExample: "Software Engineer II", yearsExperience: "3~5년", baseUsd: 135_000, stockUsd: 45_000, bonusUsd: 9_000, totalUsd: 189_000, badge: "levels.fyi 기준" },
@@ -204,12 +199,11 @@ export const BIGTECH_COMPANIES: BigTechCompanyConfig[] = [
     name: "테슬라",
     nameEn: "Tesla",
     shortName: "테슬라",
-    slug: "tesla-salary-by-level-2026",
     industrySummary: "P1~P6 레벨 체계이며, 빅테크 중 표본이 가장 적고 보상 구조가 비정형적입니다.",
     stockNote: "RSU 또는 스톡옵션(RSU 1주 = 옵션 3주) 중 선택할 수 있습니다. 표의 Stock 값은 RSU 기준 연 환산입니다.",
     sourceNote: "levels.fyi 2025년 하반기~2026년 상반기 데이터 기준",
     caution: "테슬라는 P5 이상 표본이 매우 적어(levels.fyi P6 보고치는 약 $767K로 P4 대비 급격한 점프) principal 행은 P4 대비 증가율을 다른 회사 staff→principal 평균 비율로 추정한 참고치입니다. 실제 분포는 매우 넓을 수 있습니다.",
-    detailHref: "/reports/tesla-salary-by-level-2026/",
+    detailHref: "/reports/us-bigtech-salary-comparison-2026/#tesla",
     levels: [
       { tier: "entry", levelLabel: "P1", roleExample: "Associate Software Engineer", yearsExperience: "0~2년", baseUsd: 105_000, stockUsd: 18_000, bonusUsd: 5_000, totalUsd: 128_000, badge: "levels.fyi 기준" },
       { tier: "mid", levelLabel: "P2", roleExample: "Software Engineer", yearsExperience: "3~5년", baseUsd: 125_000, stockUsd: 30_000, bonusUsd: 9_000, totalUsd: 164_000, badge: "levels.fyi 기준" },
@@ -234,12 +228,11 @@ export const BIGTECH_COMPANIES: BigTechCompanyConfig[] = [
     name: "오라클",
     nameEn: "Oracle",
     shortName: "오라클",
-    slug: "oracle-salary-by-level-2026",
     industrySummary: "IC-2~IC-5+ 레벨 체계(Member of Technical Staff)이며, 빅테크 중 Base 비중이 상대적으로 높고 Bonus는 거의 미미합니다.",
     stockNote: "RSU는 4년 베스팅이며 1년차 40%, 2년차 30%, 3년차 20%, 4년차 10%로 초반에 더 많이 베스팅되는 역가중 구조입니다.",
     sourceNote: "levels.fyi 2026년 3월 데이터 기준",
     caution: "오라클 IC-6 이상은 levels.fyi 공개 표본이 거의 없어 IC-5 대비 증가율을 다른 회사 staff→principal 평균 비율로 추정했습니다. IC-2~IC-5는 levels.fyi 2026년 3월 데이터 기준입니다.",
-    detailHref: "/reports/oracle-salary-by-level-2026/",
+    detailHref: "/reports/us-bigtech-salary-comparison-2026/#oracle",
     levels: [
       { tier: "entry", levelLabel: "IC-2", roleExample: "Member of Technical Staff", yearsExperience: "0~2년", baseUsd: 129_000, stockUsd: 47_000, bonusUsd: 600, totalUsd: 176_600, badge: "levels.fyi 기준" },
       { tier: "mid", levelLabel: "IC-3", roleExample: "Senior MTS", yearsExperience: "3~5년", baseUsd: 160_000, stockUsd: 62_400, bonusUsd: 100, totalUsd: 222_500, badge: "levels.fyi 기준" },
@@ -300,13 +293,12 @@ export const UBG_FAQ: PageFaqItem[] = [
   {
     question: "이 계산기 결과를 실제 오퍼 협상에 사용해도 되나요?",
     answer:
-      "참고용으로만 활용하세요. 실제 오퍼는 지역, 직무, 평가, 입사 시점 주가, 협상 결과에 따라 표시된 수치와 크게 다를 수 있습니다. 회사별 상세 데이터는 각 회사 리포트 페이지에서 확인할 수 있습니다.",
+      "참고용으로만 활용하세요. 실제 오퍼는 지역, 직무, 평가, 입사 시점 주가, 협상 결과에 따라 표시된 수치와 크게 다를 수 있습니다. 회사별 상세 데이터는 6개사 비교 리포트에서 확인할 수 있습니다.",
   },
 ];
 
 export const UBG_RELATED_LINKS: RelatedLinkItem[] = [
   { href: "/reports/us-bigtech-salary-comparison-2026/", label: "미국 빅테크 6개사 연봉 비교 리포트" },
-  { href: "/reports/apple-salary-by-level-2026/", label: "애플 연봉 레벨별 정리 2026" },
   { href: "/tools/us-stock-exchange-profit-calculator/", label: "미국주식 환차익 계산기" },
 ];
 
@@ -320,101 +312,44 @@ export interface ReportMeta {
   dataNote: string;
 }
 
-export const buildCompanyReportMeta = (company: BigTechCompanyConfig): ReportMeta => {
-  const entry = company.levels[0];
-  const principal = company.levels[company.levels.length - 1];
-  return {
-    slug: company.slug,
-    title: `${company.name} 연봉 레벨별 정리 2026 — ${entry.levelLabel}~${principal.levelLabel} 총보상`,
-    seoTitle: `${company.name}(${company.nameEn}) 연봉 레벨별 정리 2026 — ${entry.levelLabel}~${principal.levelLabel} Base·Stock·Bonus 원화 환산`,
-    seoDescription: `${company.name} ${entry.levelLabel}부터 ${principal.levelLabel}까지 직급별 연봉을 levels.fyi 데이터 기준으로 Base, Stock, Bonus로 나눠 정리하고 원화로 환산했습니다.`,
-    description: `${company.name}의 직급(레벨)별 연봉 구조를 levels.fyi 데이터를 기준으로 정리한 리포트입니다.`,
-    updatedAt: "2026-06-14",
-    dataNote: `${company.sourceNote}. 공식 발표 자료가 아닌 levels.fyi 사용자 제출 데이터 기반 추정치이며, 1달러 = ${EXCHANGE_RATE_KRW.toLocaleString()}원 기준으로 환산했습니다.`,
-  };
-};
-
 export const UBG_TOOL_HREF = "/tools/us-bigtech-salary-by-level-calculator/";
 export const UBC_HUB_HREF = "/reports/us-bigtech-salary-comparison-2026/";
 
 export const UBC_META: ReportMeta = {
   slug: "us-bigtech-salary-comparison-2026",
   title: "미국 빅테크 6개사 연봉 비교 리포트 2026 — 엔비디아·애플·아마존·MS·테슬라·오라클",
-  seoTitle: "미국 빅테크 연봉 비교 2026 — 엔비디아·애플·아마존·마이크로소프트·테슬라·오라클 레벨별 총보상",
-  seoDescription: "엔비디아, 애플, 아마존, 마이크로소프트, 테슬라, 오라클의 엔트리~프린시플 레벨별 연봉을 levels.fyi 데이터 기준으로 한 화면에서 비교합니다.",
+  seoTitle: "미국 빅테크 연봉 비교 2026 | 엔비디아·애플 레벨별 총보상",
+  seoDescription: "애플 ICT4, 엔비디아 IC4처럼 레벨별로 기본급, 주식, 보너스가 얼마인지 원화로 비교. 아마존, 마이크로소프트, 테슬라, 오라클까지 신입부터 12년 차 이상 연봉표 제공.",
   description: "미국 빅테크 6개사의 직급별 연봉을 Base, Stock, Bonus 구성과 함께 비교한 리포트입니다.",
-  updatedAt: "2026-06-14",
+  updatedAt: "2026-12-21",
   dataNote: `levels.fyi 2025년 하반기~2026년 상반기 데이터를 기준으로 한 참고용 추정치이며, 1달러 = ${EXCHANGE_RATE_KRW.toLocaleString()}원 기준으로 환산했습니다.`,
 };
 
 export const UBC_FAQ: PageFaqItem[] = [
   {
     question: "미국 빅테크 6개사 중 연봉이 가장 높은 곳은 어디인가요?",
-    answer: "levels.fyi 데이터 기준으로는 레벨이 올라갈수록 엔비디아와 아마존의 상위 레벨(스태프~프린시플) 총보상이 가장 높게 나타납니다. 다만 이는 스톡(주식) 비중이 큰 회사일수록 주가 변동에 따라 총보상이 크게 달라질 수 있다는 점을 함께 고려해야 합니다.",
+    answer: "레벨에 따라 다릅니다. levels.fyi 데이터 기준으로 엔트리와 미드는 엔비디아, 시니어와 스태프는 아마존, 프린시플은 애플이 가장 높습니다. 다만 이는 스톡(주식) 비중이 큰 회사일수록 주가 변동에 따라 총보상이 크게 달라질 수 있다는 점을 함께 고려해야 합니다.",
   },
   {
     question: "왜 같은 레벨인데 회사마다 연봉이 이렇게 차이가 나나요?",
-    answer: "회사마다 레벨 체계, 보상 철학(Base 중심 vs Stock 중심), levels.fyi 표본 수와 시점이 다르기 때문입니다. 마이크로소프트와 오라클은 Base 비중이 높고 상대적으로 안정적인 반면, 엔비디아와 아마존은 Stock 비중이 매우 커서 주가에 따라 총보상이 크게 달라질 수 있습니다.",
+    answer: "회사마다 레벨 체계, 보상 철학(Base 중심 vs Stock 중심), levels.fyi 표본 수와 시점이 다르기 때문입니다. 마이크로소프트는 모든 레벨에서 Base가 절반을 넘어 상대적으로 안정적인 반면, 엔비디아와 아마존은 Stock 비중이 매우 커서 주가에 따라 총보상이 크게 달라질 수 있습니다.",
   },
   {
     question: "엔트리 레벨에서는 어떤 회사가 가장 유리한가요?",
-    answer: "엔트리 레벨에서는 회사 간 총보상 차이가 상위 레벨보다 상대적으로 작습니다. 다만 애플과 엔비디아가 levels.fyi 기준으로 다소 높은 편이며, 테슬라는 상대적으로 낮게 나타납니다. 정확한 수치는 본문의 비교 표를 참고하세요.",
+    answer: "엔비디아가 22만 달러로 가장 높고 아마존 18만 9천 달러, 오라클 17만 6,600달러 순입니다. 테슬라는 12만 8천 달러로 가장 낮습니다. 회사 간 금액 차이는 상위 레벨로 갈수록 더 커집니다.",
   },
   {
     question: "이 리포트의 원화 환산 금액은 어떤 환율을 기준으로 하나요?",
     answer: `1달러 = ${EXCHANGE_RATE_KRW.toLocaleString()}원 기준으로 환산했습니다. 다른 환율을 적용하고 싶다면 미국 빅테크 연봉 계산기에서 환율을 직접 조정해 다시 계산할 수 있습니다.`,
   },
   {
-    question: "각 회사의 더 자세한 연봉 정보는 어디서 볼 수 있나요?",
-    answer: "이 리포트 하단의 회사별 리포트 카드를 클릭하면 각 회사의 레벨별 Base, Stock, Bonus 상세 데이터와 보상 구조 설명을 확인할 수 있습니다.",
+    question: "주식 보상(RSU)은 회사마다 어떻게 지급되나요?",
+    answer: `애플: ${getCompany("apple").stockNote} 엔비디아: ${getCompany("nvidia").stockNote} 아마존: ${getCompany("amazon").stockNote} 나머지 회사는 본문의 회사별 항목에서 볼 수 있습니다.`,
   },
 ];
 
 export const UBC_RELATED_LINKS: RelatedLinkItem[] = [
   { href: UBG_TOOL_HREF, label: "미국 빅테크 연봉 계산기" },
-  ...BIGTECH_COMPANIES.map((c) => ({ href: c.detailHref, label: `${c.name} 연봉 레벨별 정리 2026` })),
+  { href: "/reports/it-salary-top10/", label: "IT 업계 신입 초봉 TOP 10" },
+  { href: "/tools/us-stock-exchange-profit-calculator/", label: "미국주식 환차익 계산기" },
 ];
-
-// 회사별 리포트 페이지 공용 FAQ 생성기
-export const buildCompanyReportFaq = (company: BigTechCompanyConfig): PageFaqItem[] => {
-  const entry = company.levels[0];
-  const principal = company.levels[company.levels.length - 1];
-  const multiple = (principal.totalUsd / entry.totalUsd).toFixed(1);
-
-  return [
-    {
-      question: `${company.name} 연봉은 levels.fyi 기준으로 얼마나 정확한가요?`,
-      answer: `${company.sourceNote}을 바탕으로 했으며, 공식 발표 자료가 아닌 사용자 제출 데이터 기반 추정치입니다. ${company.caution}`,
-    },
-    {
-      question: `${company.name} ${entry.levelLabel}과 ${principal.levelLabel}의 연봉 차이는 얼마나 되나요?`,
-      answer: `levels.fyi 기준 ${entry.levelLabel}(${entry.roleExample}) 총보상은 약 $${entry.totalUsd.toLocaleString()}, ${principal.levelLabel}(${principal.roleExample})은 약 $${principal.totalUsd.toLocaleString()}로 약 ${multiple}배 차이가 납니다. 레벨이 올라갈수록 주로 ${company.id === "microsoft" || company.id === "oracle" ? "Base" : "Stock"} 비중이 커지는 구조입니다.`,
-    },
-    {
-      question: `${company.name}의 스톡(주식 보상)은 어떻게 지급되나요?`,
-      answer: company.stockNote,
-    },
-    {
-      question: "이 페이지의 원화 환산 금액은 어떤 환율을 기준으로 하나요?",
-      answer: `1달러 = ${EXCHANGE_RATE_KRW.toLocaleString()}원 기준으로 환산했습니다. 다른 환율을 적용하고 싶다면 미국 빅테크 연봉 계산기에서 직접 환율을 조정해 다시 계산할 수 있습니다.`,
-    },
-    {
-      question: `${company.name} 연봉을 다른 빅테크와 비교하고 싶다면 어디서 볼 수 있나요?`,
-      answer: "미국 빅테크 6개사 연봉 비교 리포트에서 동일 직급 구간별로 엔비디아, 애플, 아마존, 마이크로소프트, 테슬라, 오라클의 연봉을 한눈에 비교할 수 있습니다.",
-    },
-  ];
-};
-
-// 회사별 리포트 페이지 공용 관련 링크 생성기 (다른 5개사 + 허브 + 계산기)
-export const buildCompanyReportRelatedLinks = (company: BigTechCompanyConfig): RelatedLinkItem[] => {
-  const otherCompanyLinks = BIGTECH_COMPANIES.filter((c) => c.id !== company.id).map((c) => ({
-    href: c.detailHref,
-    label: `${c.name} 연봉 레벨별 정리 2026`,
-  }));
-
-  return [
-    { href: UBC_HUB_HREF, label: "미국 빅테크 6개사 연봉 비교 리포트" },
-    { href: UBG_TOOL_HREF, label: "미국 빅테크 연봉 계산기" },
-    ...otherCompanyLinks,
-  ];
-};
