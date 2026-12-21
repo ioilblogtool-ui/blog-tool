@@ -14,12 +14,13 @@ const withBase = (path: string) => normalizedBase + path.replace(/^\//, "");
 const siteUrl = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/, "");
 const data = { rules: HEALTH_INSURANCE_RULES_BY_YEAR, defaultInput: HEALTH_INSURANCE_DEFAULT_INPUT, presets: HEALTH_INSURANCE_PRESETS };
 const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`;
+type Theory = { employee: Record<"health" | "care" | "monthlyTotal" | "annualTotal", { value: number }> };
 const theoryOf = (monthlyWage: number, year: 2026 | 2027) =>
-  calculateEmployee({ ...HEALTH_INSURANCE_DEFAULT_INPUT.employee, monthlyWage }, HEALTH_INSURANCE_RULES_BY_YEAR[year]).theoretical!.employee;
+  (calculateEmployee({ ...HEALTH_INSURANCE_DEFAULT_INPUT.employee, monthlyWage }, HEALTH_INSURANCE_RULES_BY_YEAR[year]).theoretical as unknown as Theory).employee;
 const examples = HEALTH_INSURANCE_EXAMPLE_WAGES.map((wage) => {
   const before = theoryOf(wage, 2026), after = theoryOf(wage, 2027);
-  return { wage, health: after.health.value!, care: after.care.value!, total: after.monthlyTotal.value!, previous: before.monthlyTotal.value!,
-    delta: after.monthlyTotal.value! - before.monthlyTotal.value! };
+  return { wage, health: after.health.value, care: after.care.value, total: after.monthlyTotal.value, previous: before.monthlyTotal.value,
+    delta: after.monthlyTotal.value - before.monthlyTotal.value };
 });
 const base300 = theoryOf(3_000_000, 2027);
 const fields = [
@@ -131,10 +132,10 @@ const id = (path: string) => `hip-${path.replaceAll(".", "-")}`;
       <h2 class="panel__title" id="hipResultTitle">월급에서 빠지는 건강보험·장기요양 (이론값)</h2>
       <p id="hipBasisText" class="hip-small">월 보수 3,000,000원 × (건강보험 7.19% + 장기요양 0.9994%) × 본인 부담 50% · 상하한·단수처리·감면·정산 미반영</p>
       <div class="hip-kpi-grid">
-        <article class="hip-kpi-card hip-kpi-card--main"><p class="hip-kpi-label" id="hipTotalLabel">본인 월 공제 합계</p><strong class="hip-kpi-value" id="hipTotalPremium">{won(base300.monthlyTotal.value!)}</strong><span class="hip-badge hip-badge--simulation">시뮬레이션</span></article>
-        <article class="hip-kpi-card" id="hipHealthCard"><p class="hip-kpi-label">본인 건강보험료</p><strong class="hip-kpi-value" id="hipHealthPremium">{won(base300.health.value!)}</strong></article>
-        <article class="hip-kpi-card" id="hipCareCard"><p class="hip-kpi-label">본인 장기요양보험료</p><strong class="hip-kpi-value" id="hipCarePremium">{won(base300.care.value!)}</strong></article>
-        <article class="hip-kpi-card"><p class="hip-kpi-label">동일 조건 12개월 합계</p><strong class="hip-kpi-value" id="hipAnnualPremium">{won(base300.annualTotal.value!)}</strong><span>월 합계 × 12 · 정산 미포함</span></article>
+        <article class="hip-kpi-card hip-kpi-card--main"><p class="hip-kpi-label" id="hipTotalLabel">본인 월 공제 합계</p><strong class="hip-kpi-value" id="hipTotalPremium">{won(base300.monthlyTotal.value)}</strong><span class="hip-badge hip-badge--simulation">시뮬레이션</span></article>
+        <article class="hip-kpi-card" id="hipHealthCard"><p class="hip-kpi-label">본인 건강보험료</p><strong class="hip-kpi-value" id="hipHealthPremium">{won(base300.health.value)}</strong></article>
+        <article class="hip-kpi-card" id="hipCareCard"><p class="hip-kpi-label">본인 장기요양보험료</p><strong class="hip-kpi-value" id="hipCarePremium">{won(base300.care.value)}</strong></article>
+        <article class="hip-kpi-card"><p class="hip-kpi-label">동일 조건 12개월 합계</p><strong class="hip-kpi-value" id="hipAnnualPremium">{won(base300.annualTotal.value)}</strong><span>월 합계 × 12 · 정산 미포함</span></article>
       </div>
       <p id="hipLiveSummary" class="hip-small" role="status" aria-live="polite"></p>
     </article>

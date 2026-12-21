@@ -98,8 +98,8 @@ if (dataEl) {
       const metrics = [["health", "본인 건강보험"], ["care", "본인 장기요양"], ["monthlyTotal", "월 공제 합계"], ["annualTotal", "연 공제 합계"]];
       rows("hipYearTable", metrics.map(([key, label]) => [label, won(effects.previous[key]), won(effects.sameBasisCurrent[key]), signed(effects.rulesEffect[key])]));
       rows("hipRaiseTable", metrics.map(([key, label]) => [label, signed(effects.rulesEffect[key]), signed(effects.wageEffect[key]), signed(effects.totalEffect[key])]));
-      text("hipTheoryComparison", comparison.theoretical ? `같은 보수라도 2027년 본인 부담은 월 ${won(effects.rulesEffect.monthlyTotal)} 늘어납니다. 건강보험료는 그대로이고 장기요양보험료율이 0.9448%에서 0.9994%로 오른 영향입니다. 상하한·단수처리 미반영 이론값입니다.` : "이전 보수와 현재 보수를 입력해 주세요.");
-      text("hipTheoryRaise", comparison.theoretical ? `보수 변화로 달라지는 본인 부담: 월 ${signed(effects.wageEffect.monthlyTotal)} · 12개월 환산 ${signed(effects.wageEffect.annualTotal)}. 상하한·단수처리 미반영이며 전체 실수령 변화가 아닙니다.` : "이전 보수와 현재 보수를 입력해 주세요.");
+      text("hipTheoryComparison", comparison.theoretical ? `같은 보수라도 2027년 본인 부담은 월 ${won(effects.rulesEffect.monthlyTotal)} 늘어납니다. 건강보험료는 그대로이고 장기요양보험료율이 0.9448%에서 0.9994%로 오른 영향입니다. 상하한·단수처리 미반영 이론값입니다.` : "이전 보수와 현재 보수에 0원보다 큰 금액을 입력해 주세요.");
+      text("hipTheoryRaise", comparison.theoretical ? `보수 변화로 달라지는 본인 부담: 월 ${signed(effects.wageEffect.monthlyTotal)} · 12개월 환산 ${signed(effects.wageEffect.annualTotal)}. 상하한·단수처리 미반영이며 전체 실수령 변화가 아닙니다.` : "이전 보수와 현재 보수에 0원보다 큰 금액을 입력해 주세요.");
     }
     if (transition) {
       const items = [["퇴직 전 직장", won(transition.before.employee.monthlyTotal), won(transition.before.employee.annualTotal), "비교 기준"],
