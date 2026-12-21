@@ -37,9 +37,10 @@ const positionTotals = ["FW", "MF", "DF", "GK"].map((position) => ({
 }));
 const maxPositionTotal = Math.max(...positionTotals.map((item) => item.total));
 
-const formatEok = (value: number) => `${(value / 100000000).toFixed(value >= 1000000000 ? 0 : 1)}억`;
+const formatEok = (value: number) => `${(value / 100000000).toFixed(value >= 10000000000 ? 0 : 1)}억`;
 const formatOriginalSalary = (amount: number, currency: string) => {
   if (currency === "KRW") return formatEok(amount);
+  if (currency === "JPY") return `${formatEok(amount)} 엔`;
   const symbols: Record<string, string> = { USD: "$", EUR: "€", GBP: "£" };
   return `${symbols[currency] ?? ""}${(amount / 1000000).toFixed(amount >= 1000000 ? 1 : 2)}M`;
 };
@@ -87,7 +88,7 @@ const jsonLd = [
     <CalculatorHero
       eyebrow="월드컵·스포츠 연봉 리포트"
       title={KWSS_META.title}
-      description="첫 경기 승리로 관심이 커진 대한민국 대표팀 주요 선수의 보도 기준 추정 연봉을 원화, 월급, 일급, 경기 90분 기준으로 환산합니다."
+      description="2026 월드컵에 나선 대한민국 대표팀 주요 선수의 연봉을 공식 발표와 보도 기준으로 모아 원화, 월급, 일급, 경기 90분 기준으로 환산합니다."
     />
 
     <InfoNotice
@@ -101,7 +102,7 @@ const jsonLd = [
 
     <section class="content-section kwss-match-card" aria-labelledby="kwss-match-title">
       <div>
-        <p class="kwss-eyebrow">경기 맥락</p>
+        <p class="kwss-eyebrow">대회 결과</p>
         <h2 id="kwss-match-title">{KWSS_MATCH_CONTEXT.matchLabel}</h2>
         <p>{KWSS_MATCH_CONTEXT.summary}</p>
       </div>
@@ -166,7 +167,7 @@ const jsonLd = [
         <article class="kwss-kpi-card">
           <span>출처 주의</span>
           <strong>전원 배지 표기</strong>
-          <small>보도 기준·추정·확인 필요</small>
+          <small>공식 발표·보도 기준·추정·확인 필요</small>
         </article>
       </div>
     </section>
@@ -207,7 +208,7 @@ const jsonLd = [
     <section class="content-section kwss-ranking-section" aria-labelledby="kwss-ranking-title">
       <div class="kwss-section-heading">
         <p>추정 순위</p>
-        <h2 id="kwss-ranking-title">대표팀 주요 선수 추정 연봉 TOP 12</h2>
+        <h2 id="kwss-ranking-title">대표팀 주요 선수 {players.length}명 연봉 순위</h2>
         <span>동일 기준 비교를 위해 모든 금액을 원화로 환산했습니다.</span>
       </div>
       <div class="kwss-table-wrap">
@@ -242,7 +243,7 @@ const jsonLd = [
                   <span class:list={["kwss-badge", `kwss-badge--${player.sourceBadge.replace(/\s/g, "-")}`]}>
                     {player.sourceBadge}
                   </span>
-                  <small>{player.sourceLabel}</small>
+                  <small>{player.sourceUrl ? <a href={player.sourceUrl} target="_blank" rel="noopener noreferrer">{player.sourceLabel}</a> : player.sourceLabel}</small>
                 </td>
               </tr>
             ))}
@@ -308,11 +309,11 @@ const jsonLd = [
     <SeoContent
       introTitle="월드컵 대표팀 연봉 순위를 볼 때 주의할 점"
       intro={[
-        "월드컵 첫 경기 승리 이후에는 득점 장면, 다음 경기 일정, 선수 개인 기록과 함께 대표팀 선수들의 연봉과 소속팀을 검색하는 수요가 크게 늘어납니다. 이 리포트는 경기 해설보다 숫자 환산에 초점을 맞춥니다. 손흥민, 김민재, 이강인처럼 해외 리그에서 뛰는 선수의 보도 기준 연봉을 원화로 바꾸고, 월급·일급·경기 90분 기준으로 다시 나눠 체감할 수 있게 구성했습니다.",
-        "다만 축구 선수 연봉은 국내 공무원 봉급표나 상장사 사업보고서처럼 같은 양식으로 공개되지 않습니다. 일부 리그는 선수협이나 언론 보도를 통해 보수가 알려지지만, 많은 선수는 샐러리 DB와 현지 보도를 교차해 추정해야 합니다. 그래서 이 페이지는 모든 금액을 공식 연봉이 아니라 보도 기준 또는 추정값으로 표시합니다.",
+        "2026 월드컵 대표팀은 유럽, 미국, 일본, K리그 소속 선수가 섞여 있어 연봉 통화와 공개 방식이 제각각입니다. 이 리포트는 최종 명단에 든 선수 가운데 연봉 근거를 찾은 선수만 골라 같은 단위로 비교합니다. 손흥민, 김민재, 이강인처럼 해외 리그에서 뛰는 선수의 보도 기준 연봉을 원화로 바꾸고, 월급·일급·경기 90분 기준으로 다시 나눠 체감할 수 있게 구성했습니다.",
+        "다만 축구 선수 연봉은 국내 공무원 봉급표나 상장사 사업보고서처럼 같은 양식으로 공개되지 않습니다. 일부 리그는 선수협이나 언론 보도를 통해 보수가 알려지지만, 많은 선수는 샐러리 DB와 현지 보도를 교차해 추정해야 합니다. K리그는 프로축구연맹이 해마다 상위 선수 연봉을 발표하므로 조현우의 14억 6,000만 원은 공식 값입니다. 나머지는 보도 기준 또는 추정값으로 표시합니다.",
         "결과를 읽을 때는 원화 환산값의 크기보다 출처 등급과 통화 기준을 함께 봐야 합니다. 달러, 유로, 파운드로 표시된 금액은 환율이 바뀌면 원화 순위도 달라질 수 있습니다. 90분 기준 금액은 실제 출전 수당이 아니라 연봉을 시간으로 나눈 체감용 계산이므로 경기력 평가나 보너스 추정으로 사용하면 안 됩니다.",
-        "이 리포트는 선수의 실제 실수령액을 추정하지 않습니다. 세금, 에이전트 수수료, 보너스, 초상권, 광고 계약, 대표팀 포상금은 모두 제외했습니다. 연봉이 공개되지 않은 선수는 확인 필요로 분리했고, 월드컵 기간 중 소속팀과 계약 보도가 바뀌면 업데이트가 필요합니다.",
-        "이 리포트에 포함된 주요 선수의 보도 기준 연봉은 통화가 제각각입니다. 손흥민(LAFC)은 MLS 보도 기준 연 1,120만 달러, 김민재(바이에른 뮌헨)는 연 1,500만 유로, 이강인(파리 생제르맹)은 연 400만 유로, 황희찬(울버햄프턴)은 프리미어리그 기준 연 312만 파운드로 보도됩니다. 기본 환율은 달러 1,375원, 유로 1,485원, 파운드 1,740원을 적용했습니다.",
+        "이 리포트는 선수의 실제 실수령액을 추정하지 않습니다. 세금, 에이전트 수수료, 보너스, 초상권, 광고 계약, 대표팀 포상금은 모두 제외했습니다. 연봉이 공개되지 않은 선수는 확인 필요로 분리했습니다. 소속과 연봉은 2026년 6월 대회 당시 기준이라, 이강인처럼 대회 뒤 팀을 옮긴 선수의 새 연봉은 반영하지 않았습니다.",
+        "이 리포트에 포함된 주요 선수의 보도 기준 연봉은 통화가 제각각입니다. 손흥민(LAFC)은 MLS 보도 기준 연 1,120만 달러, 김민재(바이에른 뮌헨)는 연 1,500만 유로, 이강인(파리 생제르맹)은 연 400만 유로, 황희찬(울버햄프턴)은 프리미어리그 기준 연 312만 파운드로 보도됩니다. 기본 환율은 달러 1,375원, 유로 1,485원, 파운드 1,740원, 엔 8.9원을 적용했습니다.",
       ]}
       inputPoints={[
         "주요 선수의 보도 기준 추정 연봉을 원화로 비교할 수 있습니다.",
@@ -328,6 +329,6 @@ const jsonLd = [
     />
 
     <script type="application/json" id="kwss-data" set:html={JSON.stringify(reportData)} />
-    <script src={withBase("/scripts/korea-worldcup-squad-salary-2026.js")} defer></script>
+    <script src={withBase("/scripts/korea-worldcup-squad-salary-2026.js?v=20261221")} defer></script>
   </main>
 </BaseLayout>

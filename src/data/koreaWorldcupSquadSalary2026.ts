@@ -1,6 +1,8 @@
-export type CurrencyCode = "USD" | "EUR" | "GBP" | "KRW";
+import { KLE_SOURCES, KLE_TOP_DOMESTIC } from "./kleagueSalaryComparison2026.ts";
+
+export type CurrencyCode = "USD" | "EUR" | "GBP" | "JPY" | "KRW";
 export type PlayerPosition = "GK" | "DF" | "MF" | "FW";
-export type SalarySourceBadge = "보도 기준" | "추정" | "확인 필요";
+export type SalarySourceBadge = "공식 발표" | "보도 기준" | "추정" | "확인 필요";
 
 export interface ExchangeRatePreset {
   code: CurrencyCode;
@@ -37,26 +39,30 @@ export const KWSS_META = {
     "2026 대한민국 월드컵 대표팀 주요 선수의 보도 기준 추정 연봉을 원화, 월급, 일급, 경기 90분 기준으로 환산해 비교합니다.",
   description:
     "손흥민, 김민재, 이강인 등 대한민국 월드컵 대표팀 주요 선수의 보도 기준 추정 연봉을 원화와 체감 단위로 비교합니다.",
-  updatedAt: "2026-06-12",
+  updatedAt: "2026-12-21",
   dataNote:
-    "이 리포트의 선수 연봉은 구단 공식 계약서가 아니라 공개 보도, 샐러리 DB, 언론 추정치를 바탕으로 한 세전 단순 환산입니다. 실제 실수령액, 보너스, 초상권, 광고 수입, 세금은 반영하지 않습니다.",
+    "소속과 연봉은 2026년 6월 월드컵 당시 기준입니다. 조현우는 프로축구연맹이 발표한 2025년 실지급액이고, 나머지는 구단 공식 계약서가 아니라 공개 보도, 샐러리 DB, 언론 추정치를 바탕으로 한 세전 단순 환산입니다. 실제 실수령액, 보너스, 초상권, 광고 수입, 세금은 반영하지 않습니다.",
 };
 
 export const KWSS_MATCH_CONTEXT = {
-  baseDate: "2026-06-12",
-  matchLabel: "2026 월드컵 조별리그 대한민국 2-1 체코",
+  baseDate: "2026-06-28",
+  matchLabel: "2026 월드컵 1승 2패, 조 3위로 조별리그 탈락",
   summary:
-    "2026년 6월 12일 기준 주요 보도에 따르면 대한민국은 체코전에서 2-1 역전승을 거뒀습니다. 황인범의 동점골과 오현규의 결승골이 보도됐고, 이 페이지는 그 관심 흐름에서 대표팀 주요 선수의 추정 연봉을 숫자로 환산합니다.",
-  sourceLabel: "AP·The Guardian 경기 보도 기준",
-  sourceUrl: "https://apnews.com/article/496e7772dde95ca0af90b5074fdb13d9",
+    "대한민국은 첫 경기에서 황인범의 동점골과 오현규의 결승골로 체코를 2-1로 이겼지만, 멕시코와 남아프리카공화국에 각각 0-1로 졌습니다. 조 3위 팀 간 순위에서도 밀려 6월 28일 32강 탈락이 확정됐습니다.",
+  sourceLabel: "세계일보 보도 (2026-06-28)",
+  sourceUrl: "https://segye.com/newsView/20260628503765",
 };
 
 export const KWSS_EXCHANGE_RATES: ExchangeRatePreset[] = [
   { code: "USD", label: "달러", krwRate: 1375 },
   { code: "EUR", label: "유로", krwRate: 1485 },
   { code: "GBP", label: "파운드", krwRate: 1740 },
+  { code: "JPY", label: "엔", krwRate: 8.9 },
   { code: "KRW", label: "원", krwRate: 1 },
 ];
+
+// 조현우 연봉은 K리그 리포트와 같은 값을 쓴다
+const joHyeonWoo = KLE_TOP_DOMESTIC.find((player) => player.player === "조현우")!;
 
 export const KWSS_PLAYERS: SquadSalaryPlayer[] = [
   {
@@ -100,7 +106,7 @@ export const KWSS_PLAYERS: SquadSalaryPlayer[] = [
     salaryCurrency: "EUR",
     sourceBadge: "추정",
     sourceLabel: "비공식 샐러리 DB·언론 추정치",
-    note: "구단 공식 공개값이 아니므로 추정값으로만 사용합니다.",
+    note: "대회 당시 소속인 PSG 기준 추정값입니다. 2026년 7월 아틀레티코 마드리드로 이적했습니다.",
     isFeatured: true,
   },
   {
@@ -149,13 +155,14 @@ export const KWSS_PLAYERS: SquadSalaryPlayer[] = [
     nameKo: "오현규",
     nameEn: "Oh Hyeon-gyu",
     position: "FW",
-    club: "헹크",
-    league: "벨기에 프로리그",
-    salaryAmount: 900000,
+    club: "베식타시",
+    league: "튀르키예 쉬페르리그",
+    salaryAmount: 1500000,
     salaryCurrency: "EUR",
-    sourceBadge: "확인 필요",
-    sourceLabel: "언론·샐러리 DB 교차 확인 필요",
-    note: "체코전 결승골 보도 이후 주목 선수가 됐지만 연봉은 확인 필요 추정값입니다.",
+    sourceBadge: "보도 기준",
+    sourceLabel: "튀르키예 언론 보도",
+    sourceUrl: "https://www.ensonhaber.com/besiktas-yeni-transfer-maaslari-2026-hyeon-gyu-oh-olaitan-murillo-agbadou-ne-kadar-aliyor-h1514059",
+    note: "2026년 2월 헹크에서 이적했습니다. 현지 보도 금액이며 구단은 연봉을 발표하지 않았습니다.",
     isFeatured: true,
   },
   {
@@ -176,26 +183,14 @@ export const KWSS_PLAYERS: SquadSalaryPlayer[] = [
     nameKo: "김승규",
     nameEn: "Kim Seung-gyu",
     position: "GK",
-    club: "알샤바브",
-    league: "사우디 프로리그",
-    salaryAmount: 1200000,
-    salaryCurrency: "USD",
+    club: "FC도쿄",
+    league: "J1리그",
+    salaryAmount: 100000000,
+    salaryCurrency: "JPY",
     sourceBadge: "확인 필요",
-    sourceLabel: "언론·샐러리 DB 교차 확인 필요",
-    note: "사우디 리그 보수는 공개 범위가 좁아 확인 필요로 표시합니다.",
-  },
-  {
-    id: "kim-young-gwon",
-    nameKo: "김영권",
-    nameEn: "Kim Young-gwon",
-    position: "DF",
-    club: "울산 HD",
-    league: "K리그1",
-    salaryAmount: 900000000,
-    salaryCurrency: "KRW",
-    sourceBadge: "추정",
-    sourceLabel: "K리그 보도·공개자료 기반 추정",
-    note: "K리그 국내 선수 연봉 공개자료와 보도를 참고한 추정값입니다.",
+    sourceLabel: "일본 연봉 정보 사이트",
+    sourceUrl: "https://www.soccer-money.net/players/players.php?player_id=19267",
+    note: "비공식 연봉 정보 사이트의 2026년 금액이라 확인 필요로 표시합니다.",
   },
   {
     id: "jo-hyeon-woo",
@@ -204,11 +199,12 @@ export const KWSS_PLAYERS: SquadSalaryPlayer[] = [
     position: "GK",
     club: "울산 HD",
     league: "K리그1",
-    salaryAmount: 800000000,
+    salaryAmount: joHyeonWoo.salaryMan * 10_000,
     salaryCurrency: "KRW",
-    sourceBadge: "추정",
-    sourceLabel: "K리그 보도·공개자료 기반 추정",
-    note: "공식 계약서가 아닌 보도 기준 추정값입니다.",
+    sourceBadge: "공식 발표",
+    sourceLabel: "프로축구연맹 2025년 연봉 발표",
+    sourceUrl: KLE_SOURCES.salary2025.url,
+    note: "기본급에 출전·승리 수당과 옵션을 더한 2025년 실지급액입니다.",
   },
   {
     id: "baek-seung-ho",
@@ -229,7 +225,7 @@ export const KWSS_FAQ: PageFaqItem[] = [
   {
     question: "대한민국 월드컵 대표팀 연봉은 공식 자료인가요?",
     answer:
-      "아닙니다. 이 페이지의 연봉은 구단 공식 계약서나 선수 실수령액이 아니라 공개 보도, 샐러리 DB, 언론 추정치를 바탕으로 한 세전 단순 환산입니다. 그래서 모든 금액에 보도 기준, 추정, 확인 필요 배지를 붙였습니다.",
+      "대부분 아닙니다. 조현우만 프로축구연맹이 공식 발표한 2025년 금액이고, 나머지는 공개 보도, 샐러리 DB, 언론 추정치를 바탕으로 한 세전 단순 환산입니다. 그래서 모든 금액에 공식 발표, 보도 기준, 추정, 확인 필요 배지를 붙였습니다.",
   },
   {
     question: "손흥민 연봉은 왜 달러로 계산하나요?",
@@ -249,17 +245,22 @@ export const KWSS_FAQ: PageFaqItem[] = [
   {
     question: "환율을 바꾸면 순위도 바뀌나요?",
     answer:
-      "네. 선수별 기준 통화가 달러, 유로, 파운드, 원화로 다르기 때문에 환율 입력값에 따라 원화 환산 순위가 일부 바뀔 수 있습니다.",
+      "네. 선수별 기준 통화가 다르기 때문에 달러, 유로, 파운드 환율을 바꾸면 원화 환산 순위가 일부 바뀔 수 있습니다. 엔화는 1엔 8.9원으로 고정해 계산합니다.",
   },
   {
     question: "K리그 선수도 같은 기준으로 비교해도 되나요?",
     answer:
-      "원화 연봉은 환율 영향이 없지만, 공개 범위와 계약 구조가 해외 리그와 다릅니다. 따라서 K리그 선수 금액도 공식 확정값처럼 읽기보다 국내 보도 기준 추정값으로 보는 것이 안전합니다.",
+      "참고로만 비교하세요. K리그 금액은 연맹이 발표한 2025년 실지급액으로 출전·승리 수당과 옵션까지 들어 있습니다. 해외파 금액은 대부분 보도나 추정치라 수당이 빠져 있을 수 있습니다.",
   },
   {
     question: "왜 전체 최종 명단 26명을 모두 넣지 않았나요?",
     answer:
-      "발행 시점에 연봉 출처가 약한 선수는 무리하게 숫자를 채우지 않는 편이 안전합니다. 이 리포트는 검색 수요가 큰 주요 선수부터 시작하고, FIFA·KFA 명단과 연봉 출처가 확인되는 선수는 추후 업데이트하는 구조입니다.",
+      "연봉 근거를 찾지 못한 선수는 숫자를 채우지 않았습니다. K리그 소속인 송범근, 김진규, 이동경, 이기혁, 김문환 등은 연맹이 공개한 상위 5명에 들지 않아 개인 연봉이 확인되지 않습니다.",
+  },
+  {
+    question: "김영권은 왜 순위에 없나요?",
+    answer:
+      "2026년 월드컵 최종 명단 26명에 들지 않았기 때문입니다. 김영권의 2025년 연봉은 14억 8,000만 원으로 K리그 국내 선수 2위이며, K리그 연봉 리포트에서 볼 수 있습니다.",
   },
 ];
 
