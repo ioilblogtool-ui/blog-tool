@@ -46,7 +46,7 @@ export const SEVB_META = {
     "삼성전자와 SK하이닉스의 2026~2028년 실적 전망(기존 반도체 실적 리포트 인용)과 직급별 성과급 환산을 연도·시나리오별로 비교하는 인터랙티브 리포트입니다.",
   updatedAt: "2026-12-21",
   dataNote:
-    "매출·영업이익·영업이익률은 'semiconductor-stocks-forecast-2026-2028' 리포트와 동일한 출처(2026-05-31 기준 컨센서스·시나리오 재구성)를 그대로 인용합니다. 성과급 비율은 각 회사 성과급 계산기에 쓰인 보도 기준 비율이며, 실적 섹션과는 산출 시점·기준이 다른 별도 자료이므로 서로 곱해 새로운 숫자를 만들지 않습니다.",
+    "매출·영업이익·영업이익률은 'semiconductor-stocks-forecast-2026-2028' 리포트와 같은 자료입니다. 2026년은 2026-12-21 컨센서스, 2027년은 11월 컨센서스, 2028년은 NH투자증권 전망이며 모두 추정입니다. 성과급 비율은 각 회사 성과급 계산기에 쓰인 보도 기준 비율이며, 실적 섹션과는 산출 시점·기준이 다른 별도 자료이므로 서로 곱해 새로운 숫자를 만들지 않습니다.",
 };
 
 export function getEarningsCompareRows(): Array<{
@@ -102,7 +102,7 @@ export function estimateHynixBonus(
 /**
  * DS 메모리 기준 특별경영성과급이 연봉의 몇 배인지(세전 추정).
  * 2026년 지급분에는 없고 2027년부터 나온다. 보수적은 4분기가 3분기(106.5조)와 같다고 본 355.9조 원,
- * 기준·공격적은 2026년 전망 376.2조 원. 2028년은 2027년 실적 전망이 없어 같은 값을 쓴다.
+ * 기준·공격적은 2026년 전망 376.2조 원. 2028년은 2027년 DS 부문만의 전망을 확인하지 못해 같은 값을 쓴다.
  */
 const dsSpecialByScenario: Record<SamsungScenarioCode, number> = {
   CONSERVATIVE: estimateDsSpecialBonus(1, "MEMORY", 355_900_000_000_000),
@@ -118,16 +118,14 @@ export const SEVB_DS_AGREEMENT = {
 export function estimateSamsungBonus(
   rankCode: SamsungRankCode,
   divisionCode: SamsungDivisionCode,
+  year: TargetYear,
   scenario: SamsungScenarioCode,
 ): BonusEstimateResult {
   const rank = samsungRankPresets.find((r) => r.code === rankCode)!;
   const division = samsungDivisions.find((d) => d.code === divisionCode)!;
-  const rateFraction =
-    scenario === "CONSERVATIVE"
-      ? division.scenarioRates.CONSERVATIVE
-      : scenario === "BASE"
-        ? division.scenarioRates.BASE
-        : division.scenarioRates.AGGRESSIVE;
+  // 2026년은 이미 지급됐으므로 기준 시나리오에 실제 지급률(DS 47% 등)을 쓴다. SK하이닉스 PS 29.64배와 같은 방식.
+  const usePaidRate = year === "2026" && scenario === "BASE";
+  const rateFraction = usePaidRate ? division.actual2026Rate : division.scenarioRates[scenario];
   const ratePercent = rateFraction * 100;
   return {
     company: "samsung-electronics",
@@ -136,7 +134,7 @@ export function estimateSamsungBonus(
     ratePercent,
     rateLabel: `OPI ${ratePercent.toFixed(1)}%`,
     estimatedBonus: Math.round((rank.defaultSalary * ratePercent) / 100),
-    scenarioLabel: scenarioLabelOf(scenario),
+    scenarioLabel: usePaidRate ? "기준(2026년 지급률)" : scenarioLabelOf(scenario),
   };
 }
 
@@ -147,13 +145,13 @@ export const SEVB_CONSENSUS_REFERENCE_CARDS = [
     company: "sk-hynix" as CompanySlugSEVB,
     label: "PS 비율 산정 시점 참고 컨센서스",
     value: hynixFactAnchors.find((a) => a.label === "2026 영업이익 전망")?.value ?? "약 283.5조 원",
-    note: "LS증권 2026-11-16 전망(추정) — 위 실적 비교 섹션의 228조원(2026-05-31 재구성)과는 별도 출처입니다.",
+    note: "LS증권 2026-11-16 전망(추정) — 위 실적 표의 284.8조 원(2026-12-21 컨센서스)과 금액은 비슷하지만 출처가 다릅니다.",
   },
   {
     company: "samsung-electronics" as CompanySlugSEVB,
     label: "DS 특별경영성과급 추정에 쓴 영업이익",
     value: "DS 약 376.2조 원 (2026년 전망)",
-    note: "추정. 1~3분기 실적 249.4조 원 + 하나증권 4분기 전망 126.8조 원 — 위 실적 비교 섹션의 145조원(2026E)과는 별도 출처입니다.",
+    note: "추정. 1~3분기 실적 249.4조 원 + 하나증권 4분기 전망 126.8조 원 — 반도체(DS) 부문만의 금액입니다. 위 실적 표의 381.6조 원은 회사 전체 영업이익입니다.",
   },
 ];
 
@@ -166,7 +164,7 @@ export const SEVB_FAQ: FaqItem[] = [
   {
     question: "이 페이지의 영업이익 수치는 성과급 비율과 같은 자료에서 나온 건가요?",
     answer:
-      "아닙니다. 실적 비교 섹션의 매출·영업이익은 'semiconductor-stocks-forecast-2026-2028' 리포트와 동일한 2026-05-31 기준 재구성 자료이고, 성과급 비율(PS/OPI)은 각 회사 성과급 계산기에 쓰인 보도 기준 비율로 산출 시점과 기준이 다릅니다. 두 수치를 곱해서 새로운 총액을 만들면 안 됩니다.",
+      "아닙니다. 실적 비교 섹션의 매출·영업이익은 'semiconductor-stocks-forecast-2026-2028' 리포트와 같은 컨센서스·증권사 전망이고, 성과급 비율(PS/OPI)은 각 회사 성과급 계산기에 쓰인 보도 기준 비율로 산출 시점과 기준이 다릅니다. 두 수치를 곱해서 새로운 총액을 만들면 안 됩니다.",
   },
   {
     question: "2027년, 2028년 성과급도 확정된 건가요?",
@@ -198,17 +196,17 @@ export const SEVB_RELATED_LINKS: RelatedLink[] = [
 ];
 
 export const SEVB_SEO_INTRO: string[] = [
-  "삼성전자와 SK하이닉스는 같은 한국 반도체 양강이지만 돈 버는 구조가 다릅니다. 'semiconductor-stocks-forecast-2026-2028' 리포트 기준으로 2026년 삼성전자 매출은 585조원, SK하이닉스는 300조원으로 삼성전자가 규모는 더 크지만, 영업이익률은 SK하이닉스가 76.0%로 삼성전자(24.8%)를 크게 앞섭니다. 이 리포트는 이 실적 격차가 실제로 직원 성과급 체감으로 어떻게 이어지는지를 직급별로 환산해서 보여줍니다.",
+  "삼성전자와 SK하이닉스는 같은 한국 반도체 양강이지만 돈 버는 구조가 다릅니다. 'semiconductor-stocks-forecast-2026-2028' 리포트 기준으로 2026년 매출 전망은 삼성전자 719.6조 원, SK하이닉스 364.2조 원으로 삼성전자가 약 2배입니다. 영업이익률 전망은 SK하이닉스가 78.2%로 삼성전자(53.0%)보다 높습니다. 1~3분기 실제 영업이익은 삼성전자 254.1조 원, SK하이닉스 181.5조 원입니다. 이 리포트는 이 실적 격차가 실제로 직원 성과급 체감으로 어떻게 이어지는지를 직급별로 환산해서 보여줍니다.",
   "성과급 환산은 각 회사의 기존 성과급 계산기에 쓰이는 보도 기준 비율을 그대로 사용합니다. SK하이닉스는 PS(생산성격려금) 비율로 2026년 보수적 24배부터 공격적 33배까지, 2027년에는 약 166~186배, 2028년에는 약 238~332배까지 시나리오별로 제시됩니다(기준급 대비, 2027년부터 추정). 삼성전자는 사업부별 OPI 비율(예: DS부문 47%)에 2027년 지급분부터 DS 특별경영성과급이 더해집니다. 이 돈은 연봉의 10.5%가 아니라 DS 영업이익의 10.5%를 직원들이 나누는 것이며, 이 페이지는 메모리 소속을 기준으로 추정합니다.",
-  "한 가지 꼭 짚어야 할 점이 있습니다. 이 페이지의 실적 비교 섹션(매출·영업이익)과 성과급 비율 산정에 참고된 컨센서스는 출처와 산출 시점이 다릅니다. 예를 들어 SK하이닉스의 2026년 영업이익은 실적 비교 섹션에서 228조원으로 표시되지만, PS 추정에는 LS증권의 2026년 11월 전망 약 283.5조원을 써서 다른 자료입니다. 두 수치를 곱해 새로운 회사 전체 성과급 총액을 계산하는 것은 이 페이지의 목적이 아니며, 그렇게 계산하면 잘못된 숫자가 나옵니다.",
+  "한 가지 꼭 짚어야 할 점이 있습니다. 이 페이지의 실적 비교 섹션(매출·영업이익)과 성과급 비율 산정에 참고된 컨센서스는 출처와 산출 시점이 다릅니다. 예를 들어 SK하이닉스의 2026년 영업이익은 실적 표에서 컨센서스 284.8조 원이지만, PS 추정에는 LS증권의 2026년 11월 전망 283.5조 원을 썼습니다. 삼성전자도 실적 표는 회사 전체 381.6조 원이고, 성과급 추정에는 DS 부문 376.2조 원을 썼습니다. 두 수치를 곱해 새로운 회사 전체 성과급 총액을 계산하는 것은 이 페이지의 목적이 아니며, 그렇게 계산하면 잘못된 숫자가 나옵니다.",
   "이 페이지가 실제로 답하는 질문은 '내 직급이면 얼마를 받을까'입니다. 직급(사원~부장)과 연도(2026~2028), 시나리오(보수적·기준·공격적)를 선택하면 두 회사의 예상 성과급을 같은 화면에서 비교할 수 있습니다. 2026년은 SK하이닉스 PS 2,964%, 삼성전자 DS OPI 47%처럼 일부 실제 발표값이 있고, 2027·2028년은 모두 시나리오 추정값입니다.",
   "이 리포트는 이직이나 투자를 추천하지 않습니다. 두 회사의 성과급 구조와 실적 전망을 비교해서 보여주는 정보 제공용 콘텐츠이며, 실제 성과급은 회사 전체 실적, 사업부 성과, 개인 평가 등급에 따라 달라집니다. 정확한 개인별 계산은 삼성전자 성과급 계산기, SK하이닉스 성과급 계산기에서 더 상세한 입력값으로 확인할 수 있습니다.",
 ];
 
 export const SEVB_SEO_CRITERIA: string[] = [
-  "매출·영업이익·영업이익률은 'semiconductor-stocks-forecast-2026-2028' 리포트와 동일한 2026-05-31 기준 컨센서스·시나리오 재구성 자료입니다.",
+  "매출·영업이익·영업이익률은 'semiconductor-stocks-forecast-2026-2028' 리포트와 같은 자료입니다. 2026·2027년은 컨센서스, 2028년은 NH투자증권 전망입니다. 매출을 확인하지 못한 해는 '미확인'으로 적었습니다.",
   "성과급 비율(PS/OPI/특별경영성과급)은 각 회사 성과급 계산기에 쓰이는 보도 기준 비율로, 실적 비교 섹션과 출처·시점이 다릅니다.",
-  "2027·2028년 삼성전자 DS는 OPI 50%(상한)에 메모리 기준 특별경영성과급을 더합니다. 2028년은 2027년 실적 전망 자료를 확인하지 못해 2026년 DS 영업이익을 그대로 적용한 추정입니다.",
+  "2027·2028년 삼성전자 DS는 OPI 50%(상한)에 메모리 기준 특별경영성과급을 더합니다. 2028년은 2027년 DS 부문만의 실적 전망을 확인하지 못해 2026년 DS 영업이익을 그대로 적용한 추정입니다.",
   "실적 수치와 성과급 비율을 곱해 회사 전체 성과급 총액을 추정하지 않습니다 — 이 페이지는 개인 직급 기준 환산만 제공합니다.",
   "2026년 일부 수치는 실제 발표·보도 기준이며, 2027·2028년은 모두 시나리오 기반 추정입니다.",
   "이 리포트는 투자·이직 추천이 아닙니다.",

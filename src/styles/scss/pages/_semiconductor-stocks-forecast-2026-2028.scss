@@ -301,6 +301,139 @@
   font-size: 0.78rem;
 }
 
+.ssf-reported-grid,
+.ssf-broker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ssf-broker-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.ssf-reported-card,
+.ssf-broker-table-wrap,
+.ssf-forecast-notes {
+  border: 1px solid var(--ssf-line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.ssf-reported-card {
+  padding: 18px;
+
+  > span,
+  p {
+    margin: 0;
+    color: var(--ssf-muted);
+    font-size: 0.82rem;
+  }
+
+  h3 {
+    margin: 5px 0 12px;
+    color: var(--ssf-ink);
+  }
+
+  dl {
+    display: grid;
+    gap: 8px;
+    margin: 0 0 12px;
+  }
+
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  dt {
+    color: var(--ssf-muted);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--ssf-ink);
+    font-weight: 800;
+    text-align: right;
+  }
+}
+
+.ssf-broker-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  caption {
+    padding: 14px;
+    color: var(--ssf-ink);
+    font-weight: 800;
+    text-align: left;
+  }
+
+  th,
+  td {
+    border-top: 1px solid var(--ssf-line);
+    padding: 11px 12px;
+    color: var(--ssf-ink);
+    font-size: 0.9rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  th {
+    background: #f3f7fb;
+    font-size: 0.82rem;
+  }
+
+  th:first-child,
+  td:first-child {
+    text-align: left;
+    white-space: normal;
+  }
+
+  td strong,
+  td small {
+    display: block;
+  }
+
+  td small {
+    color: var(--ssf-muted);
+    font-size: 0.78rem;
+  }
+}
+
+.ssf-forecast-notes {
+  margin-top: 16px;
+  padding: 14px 18px;
+
+  summary {
+    color: var(--ssf-ink);
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  ul {
+    display: grid;
+    gap: 12px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  strong,
+  span {
+    display: block;
+  }
+
+  span,
+  p {
+    margin: 2px 0 0;
+    color: var(--ssf-muted);
+    font-size: 0.86rem;
+  }
+}
+
 .ssf-mobile-cards {
   display: none;
   gap: 12px;
@@ -490,7 +623,15 @@
   }
 }
 
+@media (max-width: 1080px) {
+  .ssf-reported-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 720px) {
+  .ssf-reported-grid,
+  .ssf-broker-grid,
   .ssf-basis-board,
   .ssf-basis-grid,
   .ssf-kpi-grid,

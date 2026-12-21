@@ -33,19 +33,16 @@
     const rank = samsungRankPresets.find((r) => r.code === samsungRankSelect.value);
     const division = samsungDivisions.find((d) => d.code === samsungDivisionSelect.value);
     const scenarioKey = scenarioSelect.value;
-    const rateFraction =
-      scenarioKey === "CONSERVATIVE"
-        ? division.scenarioRates.CONSERVATIVE
-        : scenarioKey === "BASE"
-          ? division.scenarioRates.BASE
-          : division.scenarioRates.AGGRESSIVE;
+    // 2026년은 이미 지급됐으므로 기준 시나리오에 실제 지급률(DS 47% 등)을 쓴다
+    const usePaidRate = yearSelect.value === "2026" && scenarioKey === "BASE";
+    const rateFraction = usePaidRate ? division.actual2026Rate : division.scenarioRates[scenarioKey];
     // DS 는 2027년 지급분부터 OPI 상한(50%)에 특별경영성과급(메모리 기준 추정)을 더한다
     const useAgreement = division.code === "DS" && yearSelect.value !== "2026" && dsAgreement;
     const ratePercent = (useAgreement ? dsAgreement.opiRate : rateFraction) * 100;
     const special = useAgreement ? rank.defaultSalary * dsAgreement.specialRateByScenario[scenarioKey] : 0;
     const bonus = Math.round((rank.defaultSalary * ratePercent) / 100 + special);
     document.getElementById("sevbSamsungResult").textContent = bonus.toLocaleString("ko-KR") + "원";
-    document.getElementById("sevbSamsungRate").textContent = "OPI " + ratePercent.toFixed(1) + "%" + (useAgreement ? " + 특별경영성과급" : "") + " · " + scenarioLabel(scenarioKey);
+    document.getElementById("sevbSamsungRate").textContent = "OPI " + ratePercent.toFixed(1) + "%" + (useAgreement ? " + 특별경영성과급" : "") + " · " + (usePaidRate ? "기준(2026년 지급률)" : scenarioLabel(scenarioKey));
   }
 
   function updateDivisionWarning() {
