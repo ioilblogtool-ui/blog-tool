@@ -1,6 +1,6 @@
 ﻿import { formatKRW, buildDefaultOptions, makeLabelPlugin } from "./chart-config.js";
 import { readParam, readBool, writeParams } from "./url-state.js";
-import { estimateEarnedTakeHome as estimateEarnedTakeHomeShared, estimateOtherTakeHome as estimateOtherTakeHomeShared } from "./income-estimate.js";
+import { estimateCoupleTakeHome as estimateCoupleTakeHomeShared, estimateOtherTakeHome as estimateOtherTakeHomeShared } from "./income-estimate.js?v=20261221";
 
 const $ = (id) => document.getElementById(id);
 
@@ -86,12 +86,12 @@ function isChecked(input) {
   return !!(input && input.checked);
 }
 
-function estimateEarnedTakeHome(annualAmount) {
-  const includeNonTaxable = isChecked(includeNonTaxableToggle);
-  const deductionPreset = deductionPresetMap[deductionPresetSelect.value] || deductionPresets[1];
-  const dependents = Math.max(0, toNumber(dependentsInput));
-
-  return estimateEarnedTakeHomeShared(annualAmount, { includeNonTaxable, dependents, deductionPreset });
+function estimateCoupleTakeHome(myAnnual, spouseAnnual) {
+  return estimateCoupleTakeHomeShared(myAnnual, spouseAnnual, {
+    includeNonTaxable: isChecked(includeNonTaxableToggle),
+    dependents: toNumber(dependentsInput),
+    deductionPreset: deductionPresetSelect.value,
+  });
 }
 
 function estimateOtherTakeHome(otherAnnualComp) {
@@ -122,8 +122,7 @@ function aggregateResults() {
   const householdGrossMonthly = householdGrossAnnual / 12;
   const selectedHouseholdMedianIncome = (householdSizeMap[householdSizeSelect.value] || householdSizeOptions[0]).medianMonthlyIncome;
   const estimatedAnnualTakeHome =
-    estimateEarnedTakeHome(mySalary + myBonus) +
-    estimateEarnedTakeHome(spouseSalary + spouseBonus) +
+    estimateCoupleTakeHome(mySalary + myBonus, spouseSalary + spouseBonus) +
     estimateOtherTakeHome(otherAnnualComp);
   const estimatedMonthlyTakeHome = estimatedAnnualTakeHome / 12;
   const medianIncomeRatio = householdGrossMonthly / selectedHouseholdMedianIncome;
@@ -188,7 +187,7 @@ function renderMonthlySummary(result) {
     ["가구 월 총소득 체감", formatWon(result.householdGrossMonthly), false],
     ["가구 월 실수령 추정", isChecked(includeNetEstimateToggle) ? formatWon(result.estimatedMonthlyTakeHome) : "숨김", true],
     ["월 추가 소득 효과", formatWon(result.householdGrossMonthly - ((result.mySalary + result.spouseSalary) / 12)), false],
-    ["참고", "실수령 추정은 단순 계산", false]
+    ["참고", "2026년 요율로 추정", false]
   ];
 
   $("monthlySummaryList").innerHTML = rows.map(([label, value, highlight]) => `

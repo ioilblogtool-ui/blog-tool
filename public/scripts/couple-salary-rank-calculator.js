@@ -1,6 +1,6 @@
 import { formatKRW, buildDefaultOptions, makeLabelPlugin } from "./chart-config.js";
 import { readParam, writeParams } from "./url-state.js";
-import { estimateEarnedTakeHome } from "./income-estimate.js";
+import { estimateCoupleTakeHome } from "./income-estimate.js?v=20261221";
 import { isTailEstimate, percentText, shownPercent, topPercent } from "./couple-salary-rank-core.js";
 
 const $ = (id) => document.getElementById(id);
@@ -115,9 +115,7 @@ function aggregateResults() {
   const householdGrossAnnual = myAnnual + spouseAnnual;
   const householdGrossMonthly = householdGrossAnnual / 12;
 
-  const myTakeHomeAnnual = estimateEarnedTakeHome(myAnnual);
-  const spouseTakeHomeAnnual = spouseNone ? 0 : estimateEarnedTakeHome(spouseAnnual);
-  const householdTakeHomeAnnual = myTakeHomeAnnual + spouseTakeHomeAnnual;
+  const householdTakeHomeAnnual = estimateCoupleTakeHome(myAnnual, spouseAnnual);
   const householdTakeHomeMonthly = householdTakeHomeAnnual / 12;
 
   const householdGrossAnnualM = mySalaryM + spouseSalaryM;
