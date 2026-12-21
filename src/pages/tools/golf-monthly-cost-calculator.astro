@@ -3,293 +3,230 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
+import GolfCostField from "../../components/GolfCostField.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
-import { GMC_DEFAULTS, GMC_FAQ, GMC_META } from "../../data/golfMonthlyCost2026";
+import { hobbyTotal } from "../../../public/scripts/golf-cost-core.js";
+import {
+  EQUIPMENT_FIELDS,
+  GOLF_DEFAULTS,
+  GOLF_EXAMPLES,
+  GOLF_FAQ,
+  GOLF_META,
+  GOLF_SOURCES,
+  HOBBIES,
+  MEMBERSHIP_DEFAULTS,
+  MEMBERSHIP_GROUPS,
+  OTHER_FIELDS,
+  PRACTICE_MONTHLY_FIELDS,
+  PRACTICE_SESSION_FIELDS,
+  ROUNDING_FIELDS,
+  man,
+} from "../../data/golfCost2026";
 
-const config = { defaults: GMC_DEFAULTS };
+const config = { monthly: GOLF_DEFAULTS, membership: MEMBERSHIP_DEFAULTS, hobbies: HOBBIES };
+const monthlyDefaults = GOLF_DEFAULTS as unknown as Record<string, number>;
+const membershipDefaults = MEMBERSHIP_DEFAULTS as Record<string, number>;
+const hobbyRows = [...HOBBIES].sort((a, b) => b.monthlyAvg - a.monthlyAvg);
 
-const faqSchema = GMC_FAQ.map(item => ({
-  "@type": "Question",
-  name: item.question,
-  acceptedAnswer: { "@type": "Answer", text: item.answer },
-}));
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: GOLF_FAQ.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: { "@type": "Answer", text: item.answer },
+  })),
+};
 ---
 
-<BaseLayout
-  title={GMC_META.title}
-  description={GMC_META.description}
-  jsonLd={{
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqSchema,
-  }}
->
+<BaseLayout title={GOLF_META.title} description={GOLF_META.description} jsonLd={jsonLd}>
   <SiteHeader />
   <SimpleToolShell calculatorId="golf-monthly-cost-calculator" pageClass="gmc-page">
     <CalculatorHero
       slot="hero"
-      title={GMC_META.title}
-      description={GMC_META.description}
-      badges={["골프", "유지비", "라운딩", "2026"]}
+      title={GOLF_META.heading}
+      description="한 달에 얼마 드는지, 회원권을 사면 이득인지, 다른 취미보다 얼마나 비싼지 한 번에 확인하세요."
+      badges={["월 유지비", "회원권 손익", "취미 비교"]}
     />
 
-    <div slot="aside">
-      <!-- 라운딩 섹션 -->
-      <div class="gmc-section">
-        <div class="gmc-section-header" data-gmc-toggle="rounding">
-          <span>⛳ 라운딩</span>
-          <span class="gmc-section-arrow">▾</span>
-        </div>
-        <div class="gmc-section-body" data-gmc-body="rounding">
-          <label class="gmc-field">
-            <span>월 라운딩 횟수</span>
-            <input data-gmc="roundingCount" type="range" min="0" max="12" step="1" value="2" />
-            <div class="gmc-field-row">
-              <input data-gmc-num="roundingCount" type="text" inputmode="numeric" value="2" />
-              <span>회/월</span>
-            </div>
-          </label>
-          <label class="gmc-field">
-            <span>1회 그린피</span>
-            <input data-gmc="greenFee" type="range" min="50000" max="500000" step="10000" value="150000" />
-            <div class="gmc-field-row">
-              <input data-gmc-num="greenFee" type="text" inputmode="numeric" value="150,000" />
-              <span>원</span>
-            </div>
-          </label>
+    <nav slot="actions" class="gmc-jump" aria-label="골프 비용 항목">
+      <a href="#monthly">월 유지비</a>
+      <a href="#membership">회원권 vs 퍼블릭</a>
+      <a href="#hobbies">다른 취미와 비교</a>
+    </nav>
+
+    <div slot="aside" id="monthly" class="gmc-anchor">
+      <details class="gmc-section" open>
+        <summary>라운딩</summary>
+        <div class="gmc-section-body">
+          {ROUNDING_FIELDS.map((field) => <GolfCostField field={field} form="monthly" value={monthlyDefaults[field.key]} />)}
           <div class="gmc-toggle-row">
-            <label class="gmc-toggle-label">
-              <input data-gmc-bool="hasCaddy" type="checkbox" checked />
-              캐디피 포함 (30,000원/인)
-            </label>
-            <label class="gmc-toggle-label">
-              <input data-gmc-bool="hasCart" type="checkbox" checked />
-              카트비 포함 (15,000원/인)
-            </label>
+            <label><input data-bool="hasCaddy" type="checkbox" checked />캐디피 포함</label>
+            <label><input data-bool="hasCart" type="checkbox" checked />카트비 포함</label>
           </div>
-          <label class="gmc-field">
-            <span>식사·음료 (1회)</span>
-            <input data-gmc="mealCost" type="range" min="0" max="100000" step="5000" value="30000" />
-            <div class="gmc-field-row">
-              <input data-gmc-num="mealCost" type="text" inputmode="numeric" value="30,000" />
-              <span>원</span>
-            </div>
-          </label>
-          <label class="gmc-field">
-            <span>교통비 (1회)</span>
-            <input data-gmc="transportPerRound" type="range" min="0" max="100000" step="5000" value="20000" />
-            <div class="gmc-field-row">
-              <input data-gmc-num="transportPerRound" type="text" inputmode="numeric" value="20,000" />
-              <span>원</span>
-            </div>
-          </label>
         </div>
-      </div>
-
-      <!-- 연습장 섹션 -->
-      <div class="gmc-section">
-        <div class="gmc-section-header" data-gmc-toggle="practice">
-          <span>🏌️ 연습장</span>
-          <span class="gmc-section-arrow">▾</span>
-        </div>
-        <div class="gmc-section-body" data-gmc-body="practice">
+      </details>
+      <details class="gmc-section">
+        <summary>연습장</summary>
+        <div class="gmc-section-body">
           <div class="gmc-radio-group">
-            <label><input type="radio" name="practiceType" value="monthly" checked /> 월정액</label>
-            <label><input type="radio" name="practiceType" value="session" /> 횟수권</label>
-            <label><input type="radio" name="practiceType" value="none" /> 안 감</label>
+            <label><input type="radio" name="practiceType" value="monthly" checked />월정액</label>
+            <label><input type="radio" name="practiceType" value="session" />횟수권</label>
+            <label><input type="radio" name="practiceType" value="none" />안 감</label>
           </div>
-          <div data-gmc-show="practiceType-monthly">
-            <label class="gmc-field">
-              <span>월정액</span>
-              <input data-gmc="practiceMonthly" type="range" min="50000" max="500000" step="10000" value="150000" />
-              <div class="gmc-field-row">
-                <input data-gmc-num="practiceMonthly" type="text" inputmode="numeric" value="150,000" />
-                <span>원/월</span>
-              </div>
-            </label>
+          <div data-practice="monthly">
+            {PRACTICE_MONTHLY_FIELDS.map((field) => <GolfCostField field={field} form="monthly" value={monthlyDefaults[field.key]} />)}
           </div>
-          <div data-gmc-show="practiceType-session" style="display:none">
-            <label class="gmc-field">
-              <span>월 이용 횟수</span>
-              <input data-gmc="practiceSessionCount" type="range" min="1" max="30" step="1" value="8" />
-              <div class="gmc-field-row">
-                <input data-gmc-num="practiceSessionCount" type="text" inputmode="numeric" value="8" />
-                <span>회</span>
-              </div>
-            </label>
-            <label class="gmc-field">
-              <span>1회 단가</span>
-              <input data-gmc="practiceSessionPrice" type="range" min="5000" max="30000" step="1000" value="10000" />
-              <div class="gmc-field-row">
-                <input data-gmc-num="practiceSessionPrice" type="text" inputmode="numeric" value="10,000" />
-                <span>원</span>
-              </div>
-            </label>
+          <div data-practice="session" hidden>
+            {PRACTICE_SESSION_FIELDS.map((field) => <GolfCostField field={field} form="monthly" value={monthlyDefaults[field.key]} />)}
           </div>
         </div>
-      </div>
-
-      <!-- 장비 섹션 -->
-      <div class="gmc-section">
-        <div class="gmc-section-header" data-gmc-toggle="equip">
-          <span>🛠️ 장비·소모품</span>
-          <span class="gmc-section-arrow">▾</span>
+      </details>
+      <details class="gmc-section">
+        <summary>장비·소모품</summary>
+        <div class="gmc-section-body">
+          {EQUIPMENT_FIELDS.map((field) => <GolfCostField field={field} form="monthly" value={monthlyDefaults[field.key]} />)}
         </div>
-        <div class="gmc-section-body" data-gmc-body="equip">
-          <label class="gmc-field">
-            <span>클럽 세트 구매가</span>
-            <input data-gmc="clubPrice" type="range" min="300000" max="5000000" step="100000" value="1500000" />
-            <div class="gmc-field-row">
-              <input data-gmc-num="clubPrice" type="text" inputmode="numeric" value="1,500,000" />
-              <span>원</span>
-            </div>
-          </label>
-          <label class="gmc-field">
-            <span>예상 사용 기간</span>
-            <input data-gmc="clubYears" type="range" min="1" max="10" step="1" value="5" />
-            <div class="gmc-field-row">
-              <input data-gmc-num="clubYears" type="text" inputmode="numeric" value="5" />
-              <span>년</span>
-            </div>
-          </label>
-          <label class="gmc-field">
-            <span>소모품 (볼·티 등)</span>
-            <input data-gmc="consumables" type="range" min="0" max="100000" step="5000" value="30000" />
-            <div class="gmc-field-row">
-              <input data-gmc-num="consumables" type="text" inputmode="numeric" value="30,000" />
-              <span>원/월</span>
-            </div>
-          </label>
-          <label class="gmc-field">
-            <span>골프화 (연간)</span>
-            <input data-gmc="shoesAnnual" type="range" min="0" max="500000" step="50000" value="200000" />
-            <div class="gmc-field-row">
-              <input data-gmc-num="shoesAnnual" type="text" inputmode="numeric" value="200,000" />
-              <span>원/년</span>
-            </div>
-          </label>
+      </details>
+      <details class="gmc-section">
+        <summary>골프웨어·스크린·보험</summary>
+        <div class="gmc-section-body">
+          {OTHER_FIELDS.map((field) => <GolfCostField field={field} form="monthly" value={monthlyDefaults[field.key]} />)}
         </div>
-      </div>
-
-      <!-- 의류·기타 섹션 -->
-      <div class="gmc-section">
-        <div class="gmc-section-header" data-gmc-toggle="other">
-          <span>📦 의류·기타</span>
-          <span class="gmc-section-arrow">▾</span>
-        </div>
-        <div class="gmc-section-body" data-gmc-body="other">
-          <label class="gmc-field">
-            <span>골프웨어 (연간)</span>
-            <input data-gmc="apparelAnnual" type="range" min="0" max="1000000" step="50000" value="300000" />
-            <div class="gmc-field-row">
-              <input data-gmc-num="apparelAnnual" type="text" inputmode="numeric" value="300,000" />
-              <span>원/년</span>
-            </div>
-          </label>
-          <label class="gmc-field">
-            <span>스크린골프 (월 횟수)</span>
-            <input data-gmc="screenCount" type="range" min="0" max="20" step="1" value="2" />
-            <div class="gmc-field-row">
-              <input data-gmc-num="screenCount" type="text" inputmode="numeric" value="2" />
-              <span>회/월</span>
-            </div>
-          </label>
-          <label class="gmc-field">
-            <span>스크린골프 1회 단가</span>
-            <input data-gmc="screenPrice" type="range" min="5000" max="50000" step="1000" value="20000" />
-            <div class="gmc-field-row">
-              <input data-gmc-num="screenPrice" type="text" inputmode="numeric" value="20,000" />
-              <span>원</span>
-            </div>
-          </label>
-          <label class="gmc-field">
-            <span>골프 보험료 (월)</span>
-            <input data-gmc="insurance" type="range" min="0" max="50000" step="1000" value="0" />
-            <div class="gmc-field-row">
-              <input data-gmc-num="insurance" type="text" inputmode="numeric" value="0" />
-              <span>원/월</span>
-            </div>
-            <span class="gmc-hint">0원 = 미가입</span>
-          </label>
-        </div>
-      </div>
+      </details>
     </div>
 
     <div>
-      <InfoNotice
-        title="계산 기준 안내"
-        lines={[
-          "지역·시즌·골프장 등급에 따라 실제 비용 차이가 큽니다.",
-          "장비 감가상각은 구매가를 사용 기간으로 균등 배분한 참고값입니다.",
-        ]}
-      />
-
-      <div class="gmc-kpi-grid">
-        <div class="gmc-kpi-card gmc-kpi-card--primary">
-          <span>월 총 유지비</span>
-          <strong data-gmc-result="totalMonthly">—</strong>
-        </div>
-        <div class="gmc-kpi-card">
-          <span>연간 총 유지비</span>
-          <strong data-gmc-result="totalAnnual">—</strong>
-        </div>
-        <div class="gmc-kpi-card">
-          <span>라운딩 비중</span>
-          <strong data-gmc-result="roundingRatio">—</strong>
-        </div>
-        <div class="gmc-kpi-card">
-          <span>1회 라운딩 실질 단가</span>
-          <strong data-gmc-result="costPerRound">—</strong>
-        </div>
+      <h2 class="gmc-title">골프 월 유지비</h2>
+      <div class="gmc-kpi-grid" aria-live="polite">
+        <div class="gmc-kpi-card gmc-kpi-card--primary"><span>한 달 비용</span><strong data-result="total">—</strong></div>
+        <div class="gmc-kpi-card"><span>1년 비용</span><strong data-result="annual">—</strong></div>
+        <div class="gmc-kpi-card"><span>라운딩 1회 비용</span><strong data-result="perRound">—</strong></div>
+        <div class="gmc-kpi-card"><span>연습·장비 포함 1회 비용</span><strong data-result="allInPerRound">—</strong></div>
       </div>
+      <p class="gmc-compare-box" data-result="compare"></p>
 
-      <div class="gmc-chart-section">
-        <h3>항목별 비용 비중</h3>
-        <div class="gmc-chart-wrap">
-          <canvas id="gmcDonutChart"></canvas>
-        </div>
-      </div>
-
-      <div class="gmc-table-section">
-        <h3>항목 상세</h3>
-        <table class="gmc-table">
-          <thead>
-            <tr>
-              <th>항목</th>
-              <th>월 비용</th>
-              <th>연간 비용</th>
-              <th>비중</th>
-            </tr>
-          </thead>
+      <h3>항목별 비용</h3>
+      <div class="gmc-chart"><canvas id="gmcDonutChart" role="img" aria-label="골프 월 유지비 항목별 비중"></canvas></div>
+      <div class="gmc-table-wrap">
+        <table class="gmc-table gmc-table--total">
+          <thead><tr><th>항목</th><th>월</th><th>연간</th><th>비중</th></tr></thead>
           <tbody id="gmcTableBody"></tbody>
-          <tfoot>
-            <tr class="gmc-table-total">
-              <td>합계</td>
-              <td data-gmc-result="totalMonthlyFoot">—</td>
-              <td data-gmc-result="totalAnnualFoot">—</td>
-              <td>100%</td>
-            </tr>
-          </tfoot>
         </table>
       </div>
 
-      <div class="gmc-compare-box" data-gmc-result="compareText"></div>
-
-      <SeoContent
-        introTitle="골프 유지비, 얼마나 드나요?"
-        intro={[
-          "골프를 새로 시작하려고 알아보면 '비싼 취미'라는 말을 자주 듣게 되는데, 실제로 한 달에 얼마가 드는지는 막연하게 느껴지기 쉽습니다. 실제 월 유지비는 이용 방식에 따라 30만원부터 150만원 이상까지 크게 차이가 나기 때문에, 단순히 평균값만 봐서는 본인의 예상 지출을 가늠하기 어렵습니다.",
-          "골프 비용은 라운딩 횟수와 골프장 선택이 가장 큰 변수입니다. 퍼블릭 골프장을 가끔 이용하는 경우와 회원제 골프장에서 자주 라운딩하는 경우는 월 비용 차이가 몇 배까지 벌어질 수 있고, 여기에 연습장 이용 빈도와 레슨비, 장비 투자 수준까지 더해지면 총비용은 더 크게 갈립니다.",
-          "이 계산기는 라운딩 횟수, 골프장 선택, 연습 빈도, 장비 투자 수준을 직접 입력해 내 상황에 맞는 실제 유지비를 계산해줍니다. 항목별로 비용이 나뉘어 표시되기 때문에 어느 부분에서 지출을 줄이면 가장 효과가 큰지도 함께 확인할 수 있습니다.",
-          "다만 이 계산기는 일반적인 시세를 기준으로 한 추정치이며, 실제 비용은 거주 지역, 골프장 등급, 시즌(성수기·비수기)에 따라 달라질 수 있습니다. 본인이 자주 이용하는 골프장의 실제 가격을 반영해 입력값을 조정하면 더 정확한 결과를 얻을 수 있습니다.",
-          "기본값 기준으로 월 2회 라운딩에 그린피 15만원, 캐디피 3만원, 카트비 1만5천원을 더하고 월정액 연습장 15만원을 함께 이용한다고 가정합니다. 여기에 클럽 세트 150만원을 5년간 감가상각으로 나누고, 골프화 연 20만원, 골프웨어 연 30만원, 스크린골프 월 2회(1회 2만원)까지 더하면 라운딩·연습·장비·의류 네 항목이 각각 어느 정도 비중을 차지하는지 한눈에 비교할 수 있습니다.",
+      <InfoNotice
+        title="기본값 기준"
+        lines={[
+          "그린피는 2026년 5월 대중형 평일 평균, 캐디피는 2026년 10월 대중형 팀당 평균을 4명으로 나눠 반올림했습니다.",
+          "카트비는 2025년 10월 대중형 팀당 평균을 4명으로 나눠 반올림했습니다. 나머지 항목은 참고용 추정치입니다.",
+          "클럽 값은 사용 기간으로 똑같이 나눠 월 비용에 넣습니다.",
         ]}
-        faq={GMC_FAQ}
       />
     </div>
-  </SimpleToolShell>
-</BaseLayout>
 
-<script id="gmcConfig" type="application/json" set:html={JSON.stringify(config)}></script>
-<script src="/scripts/golf-monthly-cost-calculator.js" defer></script>
+    <Fragment slot="seo">
+      <section class="content-section gmc-anchor" id="membership" aria-labelledby="membership-title">
+        <h2 id="membership-title" class="gmc-title">골프 회원권 vs 퍼블릭, 몇 번 쳐야 이득일까?</h2>
+        <div class="gmp-conclusion" data-result="membershipConclusion" aria-live="polite"></div>
+        <div class="gmp-groups">
+          {
+            MEMBERSHIP_GROUPS.map((group) => (
+              <fieldset class="gmp-group">
+                <legend>{group.title}</legend>
+                {group.fields.map((field) => <GolfCostField field={field} form="membership" value={membershipDefaults[field.key]} />)}
+              </fieldset>
+            ))
+          }
+        </div>
+
+        <h3 id="scenario-title">되팔 때 시세</h3>
+        <div class="gmc-tabs" role="group" aria-labelledby="scenario-title">
+          <button type="button" class="is-active" aria-pressed="true" data-scenario="base">입력한 매각가</button>
+          <button type="button" aria-pressed="false" data-scenario="noLoss">시세 유지</button>
+          <button type="button" aria-pressed="false" data-scenario="loss30">30% 하락</button>
+        </div>
+        <div class="gmc-table-wrap">
+          <table class="gmc-table">
+            <thead><tr><th>구분</th><th>회원권</th><th>퍼블릭</th></tr></thead>
+            <tbody>
+              <tr><td>1년 비용</td><td data-result="memberAnnual">—</td><td data-result="publicAnnual">—</td></tr>
+              <tr><td>1회 비용</td><td data-result="memberPerRound">—</td><td data-result="publicPerRound">—</td></tr>
+              <tr><td data-result="totalLabel">총비용</td><td data-result="memberTotal">—</td><td data-result="publicTotal">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>누적 비용</h3>
+        <div class="gmc-chart"><canvas id="gmpLineChart" role="img" aria-label="회원권과 퍼블릭의 연도별 누적 비용"></canvas></div>
+        <p class="gmc-note">
+          회원권 비용에는 연회비, 묶인 돈의 이자, 되팔 때 손실이 들어 있습니다. 누적 그래프는 매각 손실을 처음에 한 번 더해 그렸습니다.
+          취득세와 명의개서료, 중개수수료는 넣지 않았습니다. 주요 회원권 100개 평균은 2억 9,082만원(2026년 8월)이라 기본값 3,000만원은 저가 회원권에 해당합니다.
+        </p>
+      </section>
+
+      <section class="content-section gmc-anchor" id="hobbies" aria-labelledby="hobbies-title">
+        <h2 id="hobbies-title" class="gmc-title">골프 vs 다른 취미 비용 비교</h2>
+        <p>그래프의 골프 금액은 위에서 계산한 내 비용으로 바뀝니다. 다른 취미는 참고용 추정치입니다.</p>
+        <div class="gmc-tabs" role="group" aria-label="취미 비교 기간">
+          <button type="button" class="is-active" aria-pressed="true" data-period="0">월 비용</button>
+          <button type="button" aria-pressed="false" data-period="5">5년 총비용</button>
+          <button type="button" aria-pressed="false" data-period="10">10년 총비용</button>
+        </div>
+        <div class="gmc-chart gmc-chart--tall"><canvas id="ghcBarChart" role="img" aria-label="골프와 다른 취미의 비용 비교"></canvas></div>
+        <div class="gmc-table-wrap">
+          <table class="gmc-table gmc-table--hobby">
+            <thead>
+              <tr><th>취미</th><th>월 비용</th><th>월 비용 범위</th><th>초기 비용</th><th>5년</th><th>10년</th><th>진입장벽</th><th>성수기</th><th>특징</th></tr>
+            </thead>
+            <tbody>
+              {
+                hobbyRows.map((hobby) => (
+                  <tr class:list={[{ "is-golf": hobby.isGolf }]}>
+                    <td>{hobby.emoji} {hobby.name}</td>
+                    <td><strong>{man(hobby.monthlyAvg)}</strong></td>
+                    <td>{man(hobby.monthlyMin)}~{man(hobby.monthlyMax)}</td>
+                    <td>{man(hobby.initialCost)}</td>
+                    <td>{man(hobbyTotal(hobby, 5))}</td>
+                    <td>{man(hobbyTotal(hobby, 10))}</td>
+                    <td>{hobby.entryBarrier}</td>
+                    <td>{hobby.peakSeason}</td>
+                    <td>{hobby.highlight}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="gmc-note">
+          표의 골프는 월 2회 라운딩 기본값이고 범위는 월 1회~4회입니다. 총비용은 초기 비용에 월 비용을 더한 값이며, 골프는 월 비용에 장비값이 이미 들어 있어 초기 비용을 따로 더하지 않았습니다. 물가 상승은 넣지 않았습니다.
+        </p>
+      </section>
+
+      <section class="content-section" aria-labelledby="source-title">
+        <h2 id="source-title" class="gmc-title">요금 출처</h2>
+        <ul class="gmc-sources">
+          {GOLF_SOURCES.map((source) => <li><a href={source.href} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}
+        </ul>
+      </section>
+
+      <SeoContent
+        introTitle="골프 비용, 무엇이 가장 크게 좌우할까?"
+        intro={[
+          `골프 비용은 라운딩 횟수가 가장 크게 좌우합니다. 기본값으로 계산하면 월 1회는 약 ${GOLF_EXAMPLES.once}, 월 2회는 약 ${GOLF_EXAMPLES.twice}, 월 4회는 약 ${GOLF_EXAMPLES.four}입니다. 라운딩 한 번이 늘 때마다 약 ${GOLF_EXAMPLES.perRound}씩 커지기 때문입니다.`,
+          "그린피만 보고 예산을 잡으면 부족합니다. 캐디피와 카트비, 식사, 교통비가 함께 들고, 캐디피와 카트비는 팀 요금을 인원수로 나누므로 3명이 치면 1인당 부담이 더 커집니다. 자주 가는 골프장 요금표를 보고 숫자를 바꾸면 실제 지출에 가까워집니다.",
+          "연습장, 장비, 골프웨어는 라운딩을 쉬는 달에도 나가는 돈입니다. 클럽 값은 사용 기간으로 나눠 월 비용에 넣었으니, 이미 가진 클럽을 쓴다면 구매가를 0원으로 두고 계산하세요. 연습장을 월정액에서 횟수권으로 바꾸면 얼마나 줄어드는지도 바로 볼 수 있습니다.",
+          "회원권은 그린피를 아끼는 대신 연회비를 내고 큰돈이 묶입니다. 그래서 중요한 숫자는 1년에 몇 번 치느냐입니다. 이 계산기는 연회비, 이자, 매각 손실을 더한 뒤 1회당 아끼는 그린피로 나눠 본전이 되는 연간 횟수를 보여줍니다. 시세가 30% 떨어지는 경우도 함께 확인하세요.",
+          "다른 취미와 비교하면 골프는 월 비용이 가장 높은 편입니다. 다만 스키나 서핑은 숙박비와 교통비를 더하면 차이가 줄고, 자전거처럼 처음 장비값이 큰 취미도 있습니다. 월 비용뿐 아니라 5년, 10년 총비용까지 보고 오래 즐길 수 있는 예산을 정하는 것이 좋습니다.",
+        ]}
+        faq={GOLF_FAQ}
+        related={[
+          { href: "/tools/new-vs-used-car-5year-cost/", label: "신차 vs 중고차 5년 총비용 계산기" },
+          { href: "/reports/pet-breed-10year-cost-comparison/", label: "반려동물 품종별 10년 비용 비교" },
+        ]}
+      />
+    </Fragment>
+  </SimpleToolShell>
+  <script is:inline id="gmcConfig" type="application/json" set:html={JSON.stringify(config)} />
+  <script is:inline type="module" src="/scripts/golf-monthly-cost-calculator.js?v=20261221"></script>
+</BaseLayout>

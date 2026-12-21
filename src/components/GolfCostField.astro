@@ -1,0 +1,30 @@
+---
+import type { GolfField } from "../data/golfCost2026";
+
+interface Props {
+  field: GolfField;
+  form: "monthly" | "membership";
+  value: number;
+}
+
+const { field, form, value } = Astro.props;
+const bind = { "data-form": form, "data-key": field.key };
+---
+
+<div class="gmc-field">
+  <span class="gmc-field__label">{field.label}</span>
+  <input type="range" min={field.min} max={field.max} step={field.step} value={value} aria-label={`${field.label} 조절`} {...bind} />
+  <div class="gmc-field-row">
+    <input
+      type="text"
+      inputmode="decimal"
+      value={value.toLocaleString("ko-KR")}
+      aria-label={field.label}
+      data-min={field.unit === "년" ? 1 : 0}
+      data-max={field.unit === "%" ? 100 : field.unit === "년" ? 50 : undefined}
+      {...bind}
+    />
+    <span>{field.unit}</span>
+  </div>
+  {field.hint && <span class="gmc-hint">{field.hint}</span>}
+</div>
