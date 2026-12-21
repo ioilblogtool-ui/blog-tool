@@ -1,545 +1,215 @@
-// K리그1 구단별 연봉 비교 2026
+// K리그1 구단별 연봉 비교
 // slug: kleague-salary-comparison-2026
-// 출처: 한국프로축구연맹(K리그) 공시 및 각 구단 발표 기준
-// 연봉은 기본 연봉 기준 추정치. 외국인 선수 별도 표기.
+// 연봉 금액 단위는 천원이다. 연맹이 2025-12-30에 발표한 "2025 K리그 연봉 공개" 표의 값을 그대로 옮겼다.
+// 2026년 연봉이 발표되면 KLE_TEAM_INPUTS·KLE_LEAGUE·선수 목록을 새 표로 바꾼다.
+import { KBO_KPI, KBO_TOP_PLAYERS, formatEokMan } from "./kboSalaryComparison2026.ts";
 
-export const KLE_META = {
-  slug: "kleague-salary-comparison-2026",
-  title: "K리그1 구단순위·연봉순위 2026 — 12구단 총액·최고연봉 비교",
-  seoTitle: "K리그 연봉순위 2026 | 12구단 총액·구단순위 비교",
-  seoDescription:
-    "2026년 K리그1 12개 구단의 연봉 총액 순위와 구단순위 흐름을 정리했습니다. 구스타보·나상호·세징야 최고 연봉과 KBO 연봉 비교까지 함께 확인할 수 있습니다.",
-  description:
-    "2026년 K리그1 구단순위 흐름과 12개 구단의 연봉 총액 순위, 팀 최고 연봉 선수, 포지션별 평균, 주요 외국인 선수 계약액을 구단별로 분석합니다.",
-  updatedAt: "2026-06-08",
-  dataNote:
-    "연봉은 K리그 공시 및 언론 보도 기준 추정치이며, 옵션·인센티브·이적료는 포함되지 않습니다. 외국인 선수 연봉은 공개 계약 기준 추정이며 실제와 다를 수 있습니다.",
-};
+export const KLE_SOURCES = {
+  salary2025: {
+    label: "한국프로축구연맹 (2025-12-30) — 2025 K리그 구단별 연봉 현황",
+    url: "https://www.kleague.com/news_view.do?seq=93936&category=notice&orderBy=seq&viewOption=list&page=1",
+  },
+  table2025: {
+    label: "스타뉴스 (2025-12-30) — 연맹이 제공한 2025 K리그 연봉 공개표",
+    url: "https://www.starnewskorea.com/sports/2025/12/30/2025123008595916920",
+  },
+  salary2024: {
+    label: "한국프로축구연맹 (2024-12-30) — 2024 K리그 구단별 연봉 현황",
+    url: "https://www.kleague.com/news_view.do?seq=91565&category=league&orderBy=seq&viewOption=album&page=1",
+  },
+  salary2023: {
+    label: "한국아이닷컴 (2024-01-04) — 2023시즌 K리그 연봉 공개",
+    url: "https://www.hankooki.com/news/articleView.html?idxno=128314",
+  },
+  bucheon2025: {
+    label: "경인일보 (2026-01-11) — 부천FC 2025년 연봉 총액",
+    url: "https://www.kyeongin.com/article/1757538",
+  },
+  standing2026: {
+    label: "포포투 (2026-12-06) — 2026 K리그1 최종 순위",
+    url: "https://www.fourfourtwo.co.kr/news/articleView.html?idxno=101866",
+  },
+  playoff2026: {
+    label: "마이데일리 (2026-12-12) — 광주FC 승강 플레이오프 결과",
+    url: "https://www.mydaily.co.kr/page/view/2026121217022415610",
+  },
+} as const;
 
-// ─── 팀 색상 ────────────────────────────────────────────────────
-export const KLE_TEAM_COLORS: Record<string, string> = {
-  "전북 현대 모터스": "#1a3a6b",
-  "울산 HD FC": "#004a9f",
-  "FC 서울": "#c1272d",
-  "수원 삼성 블루윙즈": "#00469b",
-  "포항 스틸러스": "#001f5b",
-  "인천 유나이티드": "#0047a0",
-  "제주 유나이티드": "#f26522",
-  "강원 FC": "#2b5ba8",
-  "대전 하나 시티즌": "#ff6600",
-  "광주 FC": "#f7941d",
-  "대구 FC": "#00a3e0",
-  "수원 FC": "#005bac",
-};
+/** 20,648,584천원 → "206억 4,858만" (만 원 미만 버림) */
+export const formatThousandWon = (thousandWon: number) => formatEokMan(Math.floor(thousandWon / 10));
+/** 20,648,584천원 → "206.5억" */
+export const formatThousandWonEok = (thousandWon: number) => `${(thousandWon / 100_000).toLocaleString("ko-KR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}억`;
 
-// ─── 구단 데이터 타입 ─────────────────────────────────────────
-export type KleTeamSalary = {
-  rank: number;
+// ─── 2025년 구단별 연봉 ───────────────────────────────────────
+type KleTeamInput = {
   team: string;
   shortName: string;
   color: string;
-  stadium: string;
-  totalBillion: number;          // 연봉 총액 (억원)
-  avgMillion: number;            // 평균 연봉 (만원)
-  playerCount: number;           // 공시 대상 선수 수
-  topPlayer: string;
-  topPlayerPosition: string;
-  topPlayerSalaryMillion: number; // 만원
-  secondPlayer: string;
-  secondPlayerSalaryMillion: number;
-  thirdPlayer: string;
-  thirdPlayerSalaryMillion: number;
-  yoyChangePct: number;
-  positionAvg: {
-    fw: number;   // 공격수 (만원)
-    mf: number;   // 미드필더
-    df: number;   // 수비수
-    gk: number;   // 골키퍼
-  };
-  foreignPlayers: number;        // 등록 외국인 수
-  topForeignPlayer: string;
-  topForeignNation: string;
-  topForeignSalaryMillion: number;
+  leagueRank2025: number;
+  players: number;      // 등록 기간 비례로 환산한 선수 수
+  total: number;
+  avg: number;
+  domesticTotal: number;
+  domesticAvg: number;
+  foreignTotal: number;
+  foreignAvg: number;
+  prevTotal: number;    // 2024년 발표 연봉
   note: string;
-  champion2025: boolean;
 };
 
-export const KLE_TEAMS: KleTeamSalary[] = [
-  {
-    rank: 1,
-    team: "전북 현대 모터스",
-    shortName: "전북",
-    color: "#1a3a6b",
-    stadium: "전주월드컵경기장 (전주)",
-    totalBillion: 112,
-    avgMillion: 12200,
-    playerCount: 31,
-    topPlayer: "한교원",
-    topPlayerPosition: "공격형 미드필더",
-    topPlayerSalaryMillion: 38000,
-    secondPlayer: "이동준",
-    secondPlayerSalaryMillion: 30000,
-    thirdPlayer: "박진섭",
-    thirdPlayerSalaryMillion: 22000,
-    yoyChangePct: +9.8,
-    positionAvg: { fw: 16400, mf: 13200, df: 10800, gk: 8600 },
-    foreignPlayers: 4,
-    topForeignPlayer: "구스타보",
-    topForeignNation: "브라질",
-    topForeignSalaryMillion: 48000,
-    note: "K리그 최다 우승 구단. 현대자동차그룹 지원 구조 안정. 외국인 에이스 구스타보 중심의 공격력.",
-    champion2025: false,
-  },
-  {
-    rank: 2,
-    team: "울산 HD FC",
-    shortName: "울산",
-    color: "#004a9f",
-    stadium: "울산문수축구경기장 (울산)",
-    totalBillion: 102,
-    avgMillion: 11400,
-    playerCount: 30,
-    topPlayer: "엄원상",
-    topPlayerPosition: "윙어",
-    topPlayerSalaryMillion: 36000,
-    secondPlayer: "설영우",
-    secondPlayerSalaryMillion: 28000,
-    thirdPlayer: "이동경",
-    thirdPlayerSalaryMillion: 22000,
-    yoyChangePct: +6.3,
-    positionAvg: { fw: 15600, mf: 12400, df: 10200, gk: 7800 },
-    foreignPlayers: 4,
-    topForeignPlayer: "레오나르도",
-    topForeignNation: "브라질",
-    topForeignSalaryMillion: 42000,
-    note: "2023·2024 ACL 우승 경력. 엄원상·설영우 국가대표 라인 유지. HD현대 모그룹 투자 지속.",
-    champion2025: true,
-  },
-  {
-    rank: 3,
-    team: "FC 서울",
-    shortName: "서울",
-    color: "#c1272d",
-    stadium: "서울월드컵경기장 (서울)",
-    totalBillion: 97,
-    avgMillion: 10800,
-    playerCount: 30,
-    topPlayer: "나상호",
-    topPlayerPosition: "윙어",
-    topPlayerSalaryMillion: 34000,
-    secondPlayer: "황현수",
-    secondPlayerSalaryMillion: 24000,
-    thirdPlayer: "오스마르",
-    thirdPlayerSalaryMillion: 20000,
-    yoyChangePct: +4.1,
-    positionAvg: { fw: 14800, mf: 11600, df: 9800, gk: 7400 },
-    foreignPlayers: 4,
-    topForeignPlayer: "팔로세비치",
-    topForeignNation: "세르비아",
-    topForeignSalaryMillion: 40000,
-    note: "서울 홈 마케팅 최고. 나상호 핵심 유지. GS그룹 오너십. 관중 동원 1위 구단.",
-    champion2025: false,
-  },
-  {
-    rank: 4,
-    team: "수원 삼성 블루윙즈",
-    shortName: "수원삼성",
-    color: "#00469b",
-    stadium: "수원월드컵경기장 (수원)",
-    totalBillion: 84,
-    avgMillion: 9600,
-    playerCount: 29,
-    topPlayer: "안병준",
-    topPlayerPosition: "공격수",
-    topPlayerSalaryMillion: 28000,
-    secondPlayer: "이기제",
-    secondPlayerSalaryMillion: 22000,
-    thirdPlayer: "박형진",
-    thirdPlayerSalaryMillion: 18000,
-    yoyChangePct: +3.6,
-    positionAvg: { fw: 13200, mf: 10400, df: 8600, gk: 6800 },
-    foreignPlayers: 3,
-    topForeignPlayer: "뮬러",
-    topForeignNation: "독일",
-    topForeignSalaryMillion: 36000,
-    note: "삼성전자 지원. 안병준·이기제 국가대표 라인. 수원 홈 팬덤 강세. K2 강등 후 재건 완료.",
-    champion2025: false,
-  },
-  {
-    rank: 5,
-    team: "포항 스틸러스",
-    shortName: "포항",
-    color: "#001f5b",
-    stadium: "포항스틸야드 (포항)",
-    totalBillion: 75,
-    avgMillion: 8800,
-    playerCount: 28,
-    topPlayer: "이승모",
-    topPlayerPosition: "중앙 미드필더",
-    topPlayerSalaryMillion: 24000,
-    secondPlayer: "김인성",
-    secondPlayerSalaryMillion: 20000,
-    thirdPlayer: "박승욱",
-    thirdPlayerSalaryMillion: 16000,
-    yoyChangePct: +5.2,
-    positionAvg: { fw: 12600, mf: 9800, df: 7800, gk: 6400 },
-    foreignPlayers: 4,
-    topForeignPlayer: "무사",
-    topForeignNation: "나이지리아",
-    topForeignSalaryMillion: 32000,
-    note: "POSCO 그룹 지원. 아카데미 육성 강점. 이승모 국가대표 핵심. ACL 단골 출전팀.",
-    champion2025: false,
-  },
-  {
-    rank: 6,
-    team: "인천 유나이티드",
-    shortName: "인천",
-    color: "#0047a0",
-    stadium: "인천축구전용경기장 (인천)",
-    totalBillion: 66,
-    avgMillion: 8000,
-    playerCount: 27,
-    topPlayer: "이명주",
-    topPlayerPosition: "중앙 미드필더",
-    topPlayerSalaryMillion: 22000,
-    secondPlayer: "김도혁",
-    secondPlayerSalaryMillion: 18000,
-    thirdPlayer: "정승현",
-    thirdPlayerSalaryMillion: 15000,
-    yoyChangePct: +7.8,
-    positionAvg: { fw: 11400, mf: 8800, df: 7200, gk: 5800 },
-    foreignPlayers: 4,
-    topForeignPlayer: "무고사",
-    topForeignNation: "나이지리아",
-    topForeignSalaryMillion: 34000,
-    note: "무고사 계속 활약. 이명주 MF 핵심. 인천시 지원 구조 안정화. 리그 중위권 꾸준 유지.",
-    champion2025: false,
-  },
-  {
-    rank: 7,
-    team: "제주 유나이티드",
-    shortName: "제주",
-    color: "#f26522",
-    stadium: "제주월드컵경기장 (제주)",
-    totalBillion: 62,
-    avgMillion: 7600,
-    playerCount: 27,
-    topPlayer: "주민규",
-    topPlayerPosition: "공격수",
-    topPlayerSalaryMillion: 28000,
-    secondPlayer: "이창민",
-    secondPlayerSalaryMillion: 18000,
-    thirdPlayer: "최영준",
-    thirdPlayerSalaryMillion: 14000,
-    yoyChangePct: +2.4,
-    positionAvg: { fw: 12800, mf: 8200, df: 6800, gk: 5600 },
-    foreignPlayers: 3,
-    topForeignPlayer: "아길라르",
-    topForeignNation: "에콰도르",
-    topForeignSalaryMillion: 30000,
-    note: "주민규 K리그 최다득점 경쟁. 특급 외국인 의존도 높은 구조. 도민 구단 특성상 마케팅 제한적.",
-    champion2025: false,
-  },
-  {
-    rank: 8,
-    team: "강원 FC",
-    shortName: "강원",
-    color: "#2b5ba8",
-    stadium: "춘천송암스포츠타운 (춘천)",
-    totalBillion: 54,
-    avgMillion: 7000,
-    playerCount: 26,
-    topPlayer: "양현준",
-    topPlayerPosition: "윙어",
-    topPlayerSalaryMillion: 24000,
-    secondPlayer: "김대원",
-    secondPlayerSalaryMillion: 18000,
-    thirdPlayer: "한국영",
-    thirdPlayerSalaryMillion: 14000,
-    yoyChangePct: +8.6,
-    positionAvg: { fw: 11200, mf: 7600, df: 6200, gk: 5200 },
-    foreignPlayers: 3,
-    topForeignPlayer: "발로군",
-    topForeignNation: "나이지리아",
-    topForeignSalaryMillion: 26000,
-    note: "양현준·김대원 국가대표 배출 구단. 육성 중심 운영. 강원도청 지원. 중소 시장 한계 내 효율 극대화.",
-    champion2025: false,
-  },
-  {
-    rank: 9,
-    team: "대전 하나 시티즌",
-    shortName: "대전",
-    color: "#ff6600",
-    stadium: "DGB대전월드컵경기장 (대전)",
-    totalBillion: 49,
-    avgMillion: 6600,
-    playerCount: 25,
-    topPlayer: "이진용",
-    topPlayerPosition: "공격수",
-    topPlayerSalaryMillion: 20000,
-    secondPlayer: "박수일",
-    secondPlayerSalaryMillion: 15000,
-    thirdPlayer: "조유민",
-    thirdPlayerSalaryMillion: 12000,
-    yoyChangePct: +11.4,
-    positionAvg: { fw: 10400, mf: 7000, df: 5800, gk: 4800 },
-    foreignPlayers: 3,
-    topForeignPlayer: "아마두",
-    topForeignNation: "세네갈",
-    topForeignSalaryMillion: 24000,
-    note: "하나금융그룹 지원. K1 복귀 후 안정화 단계. 이진용 중심 공격력. 외국인 자원 활발 활용.",
-    champion2025: false,
-  },
-  {
-    rank: 10,
-    team: "광주 FC",
-    shortName: "광주",
-    color: "#f7941d",
-    stadium: "광주축구전용경기장 (광주)",
-    totalBillion: 46,
-    avgMillion: 6200,
-    playerCount: 25,
-    topPlayer: "엄지성",
-    topPlayerPosition: "윙어",
-    topPlayerSalaryMillion: 18000,
-    secondPlayer: "이순민",
-    secondPlayerSalaryMillion: 14000,
-    thirdPlayer: "두현석",
-    thirdPlayerSalaryMillion: 11000,
-    yoyChangePct: +4.5,
-    positionAvg: { fw: 9800, mf: 6800, df: 5600, gk: 4600 },
-    foreignPlayers: 3,
-    topForeignPlayer: "펠리페",
-    topForeignNation: "브라질",
-    topForeignSalaryMillion: 22000,
-    note: "광주광역시 지원 구단. 엄지성 핵심 유지. 유망주 육성 집중. 예산 대비 효율 높은 구단으로 평가.",
-    champion2025: false,
-  },
-  {
-    rank: 11,
-    team: "대구 FC",
-    shortName: "대구",
-    color: "#00a3e0",
-    stadium: "DGB파크 (대구)",
-    totalBillion: 43,
-    avgMillion: 5800,
-    playerCount: 25,
-    topPlayer: "세징야",
-    topPlayerPosition: "공격형 미드필더",
-    topPlayerSalaryMillion: 32000,
-    secondPlayer: "박병현",
-    secondPlayerSalaryMillion: 14000,
-    thirdPlayer: "황순민",
-    thirdPlayerSalaryMillion: 11000,
-    yoyChangePct: -2.1,
-    positionAvg: { fw: 10200, mf: 6800, df: 5400, gk: 4400 },
-    foreignPlayers: 3,
-    topForeignPlayer: "세징야",
-    topForeignNation: "브라질",
-    topForeignSalaryMillion: 32000,
-    note: "세징야 한 명에 의존하는 외국인 구조. 대구시 지원. 재정 압박으로 총액 소폭 감소. 육성 강화 시도.",
-    champion2025: false,
-  },
-  {
-    rank: 12,
-    team: "수원 FC",
-    shortName: "수원FC",
-    color: "#005bac",
-    stadium: "수원종합운동장 (수원)",
-    totalBillion: 38,
-    avgMillion: 5400,
-    playerCount: 24,
-    topPlayer: "이현일",
-    topPlayerPosition: "중앙 미드필더",
-    topPlayerSalaryMillion: 16000,
-    secondPlayer: "양동현",
-    secondPlayerSalaryMillion: 14000,
-    thirdPlayer: "김건웅",
-    thirdPlayerSalaryMillion: 10000,
-    yoyChangePct: +6.2,
-    positionAvg: { fw: 9200, mf: 6200, df: 5000, gk: 4000 },
-    foreignPlayers: 3,
-    topForeignPlayer: "로빈",
-    topForeignNation: "코트디부아르",
-    topForeignSalaryMillion: 18000,
-    note: "수원삼성과 도시 공유 경쟁 구도. 시민 구단 특성. 총액 최하위지만 효율 운영 모델. 강등권 탈출 목표.",
-    champion2025: false,
-  },
+const KLE_TEAM_INPUTS: KleTeamInput[] = [
+  { team: "울산 HD", shortName: "울산", color: "#004a9f", leagueRank2025: 9, players: 32.1, total: 20_648_584, avg: 643_592, domesticTotal: 13_323_320, domesticAvg: 505_949, foreignTotal: 7_325_264, foreignAvg: 1_273_959, prevTotal: 20_912_370, note: "총액과 1인 평균 모두 1위였지만 리그 순위는 9위였습니다. 김영권 14억 8,000만 원, 조현우 14억 6,000만 원으로 국내 선수 2·3위가 모두 울산입니다." },
+  { team: "전북 현대 모터스", shortName: "전북", color: "#1a5c3a", leagueRank2025: 1, players: 49.8, total: 20_141_419, avg: 404_176, domesticTotal: 13_690_795, domesticAvg: 304_804, foreignTotal: 6_450_624, foreignAvg: 1_311_991, prevTotal: 20_451_579, note: "총액 2위로 2025년 우승을 차지했습니다. 국내 선수 최고 연봉인 이승우(15억 9,000만 원)가 있고, 외국인 선수 평균은 11개 구단 중 가장 높습니다." },
+  { team: "대전하나시티즌", shortName: "대전", color: "#00765f", leagueRank2025: 2, players: 39.1, total: 19_931_388, avg: 509_972, domesticTotal: 13_931_731, domesticAvg: 422_174, foreignTotal: 5_999_657, foreignAvg: 986_245, prevTotal: 13_863_545, note: "2024년보다 60억 6,784만 원 늘어 증가액이 가장 컸고, 리그 준우승을 했습니다. 국내 선수에게 쓴 금액은 1위입니다." },
+  { team: "FC서울", shortName: "서울", color: "#c1272d", leagueRank2025: 6, players: 37.3, total: 15_301_352, avg: 410_775, domesticTotal: 9_173_357, domesticAvg: 287_416, foreignTotal: 6_127_995, foreignAvg: 1_148_999, prevTotal: 14_841_803, note: "린가드가 19억 5,000만 원으로 외국인 선수 2위입니다. 1인 평균은 울산·대전에 이어 3위입니다." },
+  { team: "제주 SK", shortName: "제주", color: "#b84a00", leagueRank2025: 11, players: 35.5, total: 11_333_927, avg: 319_266, domesticTotal: 8_495_137, domesticAvg: 276_265, foreignTotal: 2_838_790, foreignAvg: 597_640, prevTotal: 12_509_214, note: "총액은 5위였지만 리그 순위는 11위였습니다. 총액의 4분의 3이 국내 선수 연봉입니다." },
+  { team: "포항 스틸러스", shortName: "포항", color: "#a3161c", leagueRank2025: 4, players: 38.6, total: 9_591_986, avg: 248_604, domesticTotal: 6_453_003, domesticAvg: 192_149, foreignTotal: 3_138_983, foreignAvg: 627_797, prevTotal: 9_536_253, note: "울산의 절반이 안 되는 총액으로 리그 4위에 올랐습니다. 2024년과 총액이 거의 같습니다." },
+  { team: "강원FC", shortName: "강원", color: "#b34700", leagueRank2025: 5, players: 44.1, total: 9_258_020, avg: 210_012, domesticTotal: 6_648_870, domesticAvg: 165_532, foreignTotal: 2_609_151, foreignAvg: 666_166, prevTotal: 8_388_131, note: "총액 7위로 리그 5위를 기록했습니다. 2024년보다 10.4% 늘었습니다." },
+  { team: "대구FC", shortName: "대구", color: "#0077a8", leagueRank2025: 12, players: 46, total: 8_963_919, avg: 194_868, domesticTotal: 4_892_122, domesticAvg: 120_793, foreignTotal: 4_071_796, foreignAvg: 740_327, prevTotal: 7_924_846, note: "리그 전체 연봉 1위 세징야(21억 원)가 있습니다. 총액의 45%가 외국인 선수 연봉이며, 12위로 K리그2로 내려갔습니다." },
+  { team: "광주FC", shortName: "광주", color: "#a15c00", leagueRank2025: 7, players: 34.7, total: 7_375_646, avg: 212_759, domesticTotal: 5_246_802, domesticAvg: 167_898, foreignTotal: 2_128_844, foreignAvg: 623_076, prevTotal: 9_661_989, note: "2024년보다 23.7% 줄어 감소율이 가장 컸지만 리그 7위로 마쳤습니다." },
+  { team: "수원FC", shortName: "수원FC", color: "#005bac", leagueRank2025: 10, players: 48.2, total: 7_173_292, avg: 148_926, domesticTotal: 5_095_268, domesticAvg: 116_021, foreignTotal: 2_078_024, foreignAvg: 488_947, prevTotal: 8_835_375, note: "1인 평균이 11개 구단 중 가장 낮습니다. 10위로 시즌을 마친 뒤 K리그2로 내려갔습니다." },
+  { team: "FC안양", shortName: "안양", color: "#5b2c83", leagueRank2025: 8, players: 33.6, total: 7_093_534, avg: 211_222, domesticTotal: 4_510_456, domesticAvg: 159_662, foreignTotal: 2_583_078, foreignAvg: 484_327, prevTotal: 4_717_839, note: "K리그1 첫해에 총액을 50.4% 늘렸지만 11개 구단 중 가장 적었습니다. 그래도 총액 1위 울산보다 높은 8위로 마쳤습니다." },
 ];
 
-// ─── 리그 KPI ─────────────────────────────────────────────────
+export const KLE_TEAMS = [...KLE_TEAM_INPUTS]
+  .sort((a, b) => b.total - a.total)
+  .map((team, i) => ({
+    ...team,
+    rank: i + 1,
+    yoyChangePct: Number(((team.total / team.prevTotal - 1) * 100).toFixed(1)),
+  }));
+
+// ─── 2025년 리그 전체 (연맹 발표 합계) ────────────────────────
+export const KLE_LEAGUE = {
+  total: 136_813_066,
+  avg: 311_765,
+  domesticTotal: 91_460_861,
+  domesticAvg: 237_818,
+  foreignTotal: 45_352_206,
+  foreignAvg: 835_985,
+  prevTotalSameClubs: 131_642_944,  // 같은 11개 구단의 2024년 연봉 합계
+};
+
+const first = KLE_TEAMS[0];
+const last = KLE_TEAMS[KLE_TEAMS.length - 1];
 export const KLE_KPI = {
-  totalLeaguePayroll: 832,         // 12구단 합산 (억원)
-  avgTeamPayroll: 69,
-  yoyLeagueChange: 5.8,
-  leagueAvgSalary: 83000,          // 만원 (선수 평균)
-  highestPaidPlayer: { name: "구스타보", team: "전북", salary: 480000 }, // 만원
-  highestPayrollTeam: "전북 현대",
-  lowestPayrollTeam: "수원 FC",
-  payrollGap: 74,
-  totalForeignPlayers: 41,
+  topTeam: first,
+  bottomTeam: last,
+  gap: first.total - last.total,
+  gapRatio: (first.total / last.total).toFixed(1),
+  foreignRatio: (KLE_LEAGUE.foreignAvg / KLE_LEAGUE.domesticAvg).toFixed(1),
 };
 
-// ─── 리그 연봉 TOP 10 ─────────────────────────────────────────
-export const KLE_TOP_CONTRACTS = [
-  { player: "구스타보", team: "전북", position: "공격수", salary: 480000, nation: "브라질", note: "K리그 최고연봉 외국인. 전북 공격 에이스" },
-  { player: "레오나르도", team: "울산", position: "공격수", salary: 420000, nation: "브라질", note: "울산 최전방 핵심. ACL 경력" },
-  { player: "팔로세비치", team: "서울", position: "공격형 미드필더", salary: 400000, nation: "세르비아", note: "서울 창의적 플레이메이커" },
-  { player: "나상호", team: "서울", position: "윙어", salary: 340000, nation: "한국", note: "국가대표 핵심 윙어. 서울 최고 연봉 한국인" },
-  { player: "한교원", team: "전북", position: "공격형 미드필더", salary: 380000, nation: "한국", note: "전북 레전드. K리그 최장수 에이스 중 한 명" },
-  { player: "엄원상", team: "울산", position: "윙어", salary: 360000, nation: "한국", note: "국가대표 주전 윙어. 스피드형 공격수" },
-  { player: "세징야", team: "대구", position: "공격형 미드필더", salary: 320000, nation: "브라질", note: "대구 원클럽맨. K리그 외국인 레전드" },
-  { player: "주민규", team: "제주", position: "공격수", salary: 280000, nation: "한국", note: "K리그 득점왕 경험. 제주 최고 연봉" },
-  { player: "안병준", team: "수원삼성", position: "공격수", salary: 280000, nation: "한국", note: "수원삼성 최전방 핵심. 국가대표 경험" },
-  { player: "설영우", team: "울산", position: "측면 수비수", salary: 280000, nation: "한국", note: "국가대표 주전 레프트백. 공수 겸비" },
+// ─── 2025년 선수 연봉 상위 5명 (K리그1·2 통합) ────────────────
+type KlePlayer = { rank: number; player: string; team: string; league: 1 | 2; salaryMan: number; prevMan?: number };
+export const KLE_TOP_FOREIGN: KlePlayer[] = [
+  { rank: 1, player: "세징야", team: "대구", league: 1, salaryMan: 210_000, prevMan: 173_000 },
+  { rank: 2, player: "린가드", team: "서울", league: 1, salaryMan: 195_000, prevMan: 182_000 },
+  { rank: 3, player: "제르소", team: "인천", league: 2, salaryMan: 154_000, prevMan: 144_000 },
+  { rank: 3, player: "무고사", team: "인천", league: 2, salaryMan: 154_000, prevMan: 154_000 },
+  { rank: 5, player: "콤파뇨", team: "전북", league: 1, salaryMan: 134_000 },
+];
+export const KLE_TOP_DOMESTIC: KlePlayer[] = [
+  { rank: 1, player: "이승우", team: "전북", league: 1, salaryMan: 159_000, prevMan: 135_000 },
+  { rank: 2, player: "김영권", team: "울산", league: 1, salaryMan: 148_000, prevMan: 145_000 },
+  { rank: 3, player: "조현우", team: "울산", league: 1, salaryMan: 146_000, prevMan: 149_000 },
+  { rank: 4, player: "박진섭", team: "전북", league: 1, salaryMan: 123_000, prevMan: 117_000 },
+  { rank: 5, player: "주민규", team: "대전", league: 1, salaryMan: 112_000 },
 ];
 
-// ─── 포지션별 리그 평균 ───────────────────────────────────────
-export const KLE_POSITION_AVG = [
-  { position: "공격수 (FW)", icon: "⚽", avgMillion: 13800, topSalary: 480000, playerCount: 72 },
-  { position: "미드필더 (MF)", icon: "🎯", avgMillion: 9600, topSalary: 400000, playerCount: 108 },
-  { position: "수비수 (DF)", icon: "🛡️", avgMillion: 7400, topSalary: 280000, playerCount: 120 },
-  { position: "골키퍼 (GK)", icon: "🧤", avgMillion: 6000, topSalary: 140000, playerCount: 36 },
+// ─── 2026년 최종 순위와 2025년 연봉 ───────────────────────────
+type KleStanding = { rank: number; team: string; points: number; note: string; k2Salary?: number };
+const STANDING_INPUTS: KleStanding[] = [
+  { rank: 1, team: "서울", points: 74, note: "우승" },
+  { rank: 2, team: "대전", points: 59, note: "준우승" },
+  { rank: 3, team: "울산", points: 57, note: "" },
+  { rank: 4, team: "강원", points: 55, note: "" },
+  { rank: 5, team: "전북", points: 55, note: "2025년 우승" },
+  { rank: 6, team: "인천", points: 52, note: "2025년 K리그2", k2Salary: 10_760_123 },
+  { rank: 7, team: "제주", points: 54, note: "" },
+  { rank: 8, team: "안양", points: 53, note: "" },
+  { rank: 9, team: "포항", points: 45, note: "" },
+  { rank: 10, team: "김천", points: 44, note: "K리그2 강등" },
+  { rank: 11, team: "부천", points: 33, note: "2025년 K리그2", k2Salary: 3_751_823 },
+  { rank: 12, team: "광주", points: 29, note: "승강 PO로 잔류" },
 ];
+export const KLE_STANDINGS_2026 = STANDING_INPUTS.map((row) => ({
+  ...row,
+  salary2025: row.k2Salary ?? KLE_TEAMS.find((t) => t.shortName === row.team)?.total ?? null,
+}));
 
-// ─── 주요 외국인 선수 ─────────────────────────────────────────
-export type KleeForeignPlayer = {
-  player: string;
-  team: string;
-  nation: string;
-  position: string;
-  salaryMillion: number;
-  prevLeague: string;
-  note: string;
-};
-
-export const KLE_FOREIGN_PLAYERS: KleeForeignPlayer[] = [
-  {
-    player: "구스타보",
-    team: "전북",
-    nation: "🇧🇷 브라질",
-    position: "공격수",
-    salaryMillion: 480000,
-    prevLeague: "중국 슈퍼리그",
-    note: "K리그 최고 연봉 외국인. 강력한 피지컬과 결정력.",
-  },
-  {
-    player: "레오나르도",
-    team: "울산",
-    nation: "🇧🇷 브라질",
-    position: "공격수",
-    salaryMillion: 420000,
-    prevLeague: "J리그",
-    note: "J리그에서 K리그로 이적. 울산 최전방 핵심. ACL 경험 풍부.",
-  },
-  {
-    player: "팔로세비치",
-    team: "서울",
-    nation: "🇷🇸 세르비아",
-    position: "공격형 미드필더",
-    salaryMillion: 400000,
-    prevLeague: "세르비아 슈퍼리가",
-    note: "창의적 플레이메이커. 서울 빌드업 핵심 역할.",
-  },
-  {
-    player: "무고사",
-    team: "인천",
-    nation: "🇳🇬 나이지리아",
-    position: "공격수",
-    salaryMillion: 340000,
-    prevLeague: "K리그 (잔류)",
-    note: "인천 오랜 에이스. 강력한 헤더와 피지컬로 수비 파괴.",
-  },
-  {
-    player: "세징야",
-    team: "대구",
-    nation: "🇧🇷 브라질",
-    position: "공격형 미드필더",
-    salaryMillion: 320000,
-    prevLeague: "K리그 (잔류)",
-    note: "대구 원클럽맨 레전드. K리그 최장수 외국인 중 한 명.",
-  },
-  {
-    player: "아길라르",
-    team: "제주",
-    nation: "🇪🇨 에콰도르",
-    position: "미드필더",
-    salaryMillion: 300000,
-    prevLeague: "MLS",
-    note: "MLS 경험 보유. 기술력·체력 겸비한 박스투박스 미드필더.",
-  },
-];
-
-// ─── 연도별 리그 총액 추이 ────────────────────────────────────
+// ─── 연도별 K리그1 연봉 ───────────────────────────────────────
 export const KLE_YEARLY_TREND = [
-  { year: 2020, totalBillion: 542, note: "코로나 영향 무관중 시즌" },
-  { year: 2021, totalBillion: 578, note: "부분 관중 재개" },
-  { year: 2022, totalBillion: 634, note: "완전 정상화" },
-  { year: 2023, totalBillion: 692, note: "외국인 계약 증가" },
-  { year: 2024, totalBillion: 748, note: "최초 700억 돌파" },
-  { year: 2025, totalBillion: 786, note: "ACL 투자 확대" },
-  { year: 2026, totalBillion: 832, note: "역대 최대 — 12구단 합산" },
-];
-
-// ─── 주요 이적 2025-2026 ─────────────────────────────────────
-export const KLE_TRANSFERS_2026 = [
-  { player: "엄원상", fromTeam: "울산", toTeam: "울산", type: "잔류", fee: "비공개", note: "국가대표 주전 윙어 잔류 계약" },
-  { player: "이동경", fromTeam: "해외", toTeam: "울산", type: "복귀", fee: "비공개", note: "해외 진출 후 K리그 컴백" },
-  { player: "나상호", fromTeam: "서울", toTeam: "서울", type: "잔류", fee: "비공개", note: "서울 핵심 유지 장기 계약" },
-  { player: "주민규", fromTeam: "제주", toTeam: "제주", type: "잔류", fee: "비공개", note: "K리그 득점왕 후보 잔류" },
-  { player: "양현준", fromTeam: "강원", toTeam: "강원", type: "잔류", fee: "비공개", note: "국가대표 발탁 후 잔류 결정" },
-  { player: "안병준", fromTeam: "수원삼성", toTeam: "수원삼성", type: "잔류", fee: "비공개", note: "수원삼성 공격 핵심 연장" },
+  { year: 2023, total: 138_567_123, avg: 295_452, note: "12개 구단" },
+  { year: 2024, total: 139_585_880, avg: 304_995, note: "11개 구단" },
+  { year: 2025, total: KLE_LEAGUE.total, avg: KLE_LEAGUE.avg, note: "11개 구단" },
 ];
 
 // ─── KBO vs K리그 비교 ────────────────────────────────────────
 export const KLE_VS_KBO = {
-  kleagueTotalPayroll: 832,    // 억원
-  kboTotalPayroll: 927.7,      // 억원. KBO 2026-03-18 발표 기준 529명(신인·외국인·아시아쿼터 제외)
-  kleagueAvgTeam: 69,          // 억원
-  kboAvgTeam: 92.8,
-  kleagueTopPlayer: { name: "구스타보", salary: 4.8 }, // 억원
-  kboTopPlayer: { name: "양의지", salary: 42 },
-  kleagueAvgPlayer: 0.83,      // 억원
-  kboAvgPlayer: 1.75,
-  note: "KBO는 신인·외국인·아시아쿼터 선수를 뺀 529명의 2026년 공식 발표이고, K리그는 이 페이지의 추정치입니다. 집계 범위가 달라 두 리그의 총액을 그대로 견주기는 어렵습니다.",
+  kleague: {
+    total: formatThousandWonEok(KLE_LEAGUE.total),
+    top: `${KLE_TOP_FOREIGN[0].player} ${formatEokMan(KLE_TOP_FOREIGN[0].salaryMan)}`,
+    avg: formatThousandWon(KLE_LEAGUE.domesticAvg),
+  },
+  kbo: {
+    total: `${(KBO_KPI.leaguePayrollMan / 10_000).toFixed(1)}억`,
+    top: `${KBO_TOP_PLAYERS[0].player} ${formatEokMan(KBO_TOP_PLAYERS[0].salaryMan)}`,
+    avg: formatEokMan(KBO_KPI.leagueAvgMan),
+  },
+  note: "K리그1은 수당까지 합한 2025년 실지급액이고 총액에 외국인 선수를 포함합니다. KBO는 신인·외국인·아시아쿼터 선수를 뺀 529명의 2026년 연봉이며 계약금과 옵션이 빠져 있습니다. 연도와 집계 범위가 달라 어느 리그가 더 많이 준다고 단정할 수 없습니다.",
+};
+
+// ─── 메타 ──────────────────────────────────────────────────────
+export const KLE_META = {
+  slug: "kleague-salary-comparison-2026",
+  title: "K리그1 연봉순위·구단순위 — 2025년 공식 연봉과 2026년 최종 순위",
+  seoTitle: "K리그 연봉순위 2026 | 공식 구단 연봉·최종 구단순위",
+  seoDescription:
+    "K리그1 구단별 연봉을 연맹 공식 발표로 비교합니다. 최신 자료인 2025년 총액 1위 울산 206.5억, 최고 연봉 세징야 21억, 2026년 최종 구단순위와 KBO 비교 포함.",
+  description:
+    "한국프로축구연맹이 발표한 2025년 K리그1 구단별 연봉 총액과 평균, 선수 연봉 상위 5명, 2026년 최종 구단순위를 함께 비교합니다.",
+  updatedAt: "2026-12-21",
+  dataNote:
+    "연봉은 한국프로축구연맹이 2025년 12월 30일에 발표한 2025년 자료입니다. 기본급에 출전·승리·공격포인트 수당과 옵션을 더한 실지급액이며, 군팀인 김천상무는 빠집니다. 시즌 중 입단하거나 퇴단한 선수는 소속 기간만큼만 계산합니다. 2026년 연봉은 2026년 12월 21일 기준으로 발표를 확인하지 못했습니다.",
 };
 
 // ─── FAQ ─────────────────────────────────────────────────────
 export const KLE_FAQ = [
   {
-    question: "K리그1에서 가장 연봉이 높은 구단은 어디인가요?",
+    question: "K리그1에서 연봉 총액이 가장 많은 구단은 어디인가요?",
     answer:
-      "2026년 기준 전북 현대 모터스가 약 112억 원으로 K리그1 최고 총액 구단입니다. 현대자동차그룹의 안정적인 지원과 외국인 에이스 구스타보 영입 등으로 K리그 최상위 투자를 유지하고 있습니다.",
+      `가장 최근 공식 자료인 2025년 기준으로 울산 HD가 ${formatThousandWon(first.total)} 원을 써서 1위입니다. 전북 ${formatThousandWon(KLE_TEAMS[1].total)} 원, 대전 ${formatThousandWon(KLE_TEAMS[2].total)} 원이 뒤를 이었고 FC안양이 ${formatThousandWon(last.total)} 원으로 가장 적었습니다.`,
   },
   {
-    question: "K리그 외국인 선수와 한국인 선수의 연봉 차이는 어느 정도인가요?",
+    question: "K리그에서 연봉이 가장 높은 선수는 누구인가요?",
     answer:
-      "K리그1에서 외국인 에이스 선수의 연봉은 한국인 최고 연봉 선수보다 1.2~1.5배 높은 경우가 많습니다. 구스타보(브라질, 약 4.8억)가 리그 최고 연봉이며, 한국인 최고 연봉은 한교원(전북, 약 3.8억) 수준입니다.",
+      "2025년 기준 대구FC 세징야가 21억 원으로 전체 1위입니다. 국내 선수 1위는 전북 이승우로 15억 9,000만 원이고, 울산 김영권 14억 8,000만 원과 조현우 14억 6,000만 원이 뒤를 이었습니다.",
   },
   {
-    question: "K리그와 KBO 중 어느 리그가 선수 연봉이 더 높나요?",
+    question: "K리그 외국인 선수와 국내 선수의 연봉 차이는 얼마나 되나요?",
     answer:
-      "KBO가 발표한 2026년 선수 평균 연봉은 1억 7,536만 원, 연봉 총액은 약 927.7억 원(신인·외국인·아시아쿼터 제외 529명)이며 최고 연봉은 양의지 42억 원입니다. 이 페이지의 K리그 총액 약 832억 원은 공식 발표가 아닌 추정치이고 집계 범위도 다릅니다. 두 금액은 참고로만 비교하세요.",
+      `2025년 K리그1 외국인 선수의 1인 평균은 ${formatThousandWon(KLE_LEAGUE.foreignAvg)} 원, 국내 선수는 ${formatThousandWon(KLE_LEAGUE.domesticAvg)} 원으로 약 ${KLE_KPI.foreignRatio}배 차이가 납니다. 구단별로는 전북의 외국인 선수 평균이 13억 1,199만 원으로 가장 높았습니다.`,
   },
   {
-    question: "K리그 선수들이 해외 리그로 이적하면 연봉이 얼마나 오르나요?",
+    question: "연봉을 많이 쓴 구단이 순위도 높았나요?",
     answer:
-      "K리그 상위 선수가 유럽 중하위 리그로 이적하면 연봉이 2~5배 증가하는 경우가 많습니다. 이강인(파리 생제르맹)처럼 빅클럽으로 이적 시 10배 이상 차이가 나기도 합니다. 반면 J리그·중국 슈퍼리그는 K리그와 비슷하거나 소폭 높은 수준입니다.",
+      "꼭 그렇지는 않았습니다. 2025년 총액 2위 전북은 우승, 3위 대전은 준우승을 했지만 총액 1위 울산은 9위, 5위 제주는 11위였습니다. 반대로 총액 6위 포항은 4위, 7위 강원은 5위로 시즌을 마쳤습니다.",
   },
   {
-    question: "K리그 포지션별로 연봉 차이가 있나요?",
+    question: "2026년 K리그1 최종 순위는 어떻게 되나요?",
     answer:
-      "공격수(FW)가 평균 1억3,800만원으로 가장 높고, 미드필더(MF) 9,600만원, 수비수(DF) 7,400만원, 골키퍼(GK) 6,000만원 순입니다. 골을 직접 만들어내는 포지션일수록 연봉이 높은 경향이 있습니다.",
+      "FC서울이 승점 74점으로 우승했고 대전이 59점으로 2위, 울산이 57점으로 3위입니다. 강원, 전북, 인천이 4~6위입니다. 10위 김천상무는 K리그2로 내려가고, 12위 광주는 서울 이랜드와의 승강 플레이오프에서 이겨 K리그1에 남았습니다.",
   },
   {
-    question: "K리그1 승강 팀은 연봉에 어떤 영향을 받나요?",
+    question: "2026년 K리그 연봉은 언제 공개되나요?",
     answer:
-      "K리그1로 승격한 팀은 외국인 선수 영입과 주전 선수 연봉 인상으로 총액이 급격히 늘어납니다. 반대로 K리그2로 강등된 팀은 핵심 선수 유출과 계약 해지로 총액이 20~40% 감소하는 경향이 있습니다.",
+      "2026년 자료의 발표 날짜는 확인하지 못했습니다. 2024년과 2025년 연봉은 모두 그해 12월 30일에 연맹이 발표했습니다. 이 페이지의 연봉은 지금 확인할 수 있는 가장 최근 자료인 2025년 기준입니다.",
   },
   {
-    question: "K리그 외국인 선수 보유 한도는 어떻게 되나요?",
+    question: "K리그와 KBO 중 어느 리그의 연봉이 더 높나요?",
     answer:
-      "K리그1 구단은 외국인 선수를 최대 5명(아시아 쿼터 1명 포함)까지 등록할 수 있으며, 동시에 3명까지 출전 가능합니다. 대부분의 구단은 3~4명의 외국인 선수를 보유하며 공격진에 집중 배치합니다.",
+      `최고 연봉은 KBO 양의지 42억 원이 K리그 세징야 21억 원의 두 배입니다. 평균은 K리그1 국내 선수가 ${formatThousandWon(KLE_LEAGUE.domesticAvg)} 원, KBO가 1억 7,536만 원입니다. 다만 K리그는 수당을 포함한 2025년 금액, KBO는 옵션을 뺀 2026년 금액이라 참고로만 비교하세요.`,
   },
 ];
 
@@ -553,7 +223,7 @@ export const KLE_RELATED_LINKS = [
   {
     href: "/tools/salary/",
     label: "연봉 실수령액 계산기",
-    desc: "K리그 연봉으로 실제 받는 금액 계산",
+    desc: "연봉에서 세금과 4대보험을 뺀 월 실수령액 계산",
   },
   {
     href: "/tools/bonus-after-tax-calculator/",
