@@ -3,7 +3,7 @@
 ## 파일
 
 - `src/data/yearEndTaxSavingGuide2026.ts`
-  - 월세 점검 항목: `checkNow`와 `caution`에 배우자 추가 공제, 자녀 등 3명 이상 100㎡ 추가. `sourceIds`에 `rent-law` 추가
+  - 월세 점검 항목: `checkNow`와 `caution`에 배우자 추가 공제, 자녀 등 3명 이상 100㎡ 추가.
   - 증빙 설명 첫 카드를 "2026년부터 넓어진 월세 요건"으로 바꾸고 두 개정과 합산 한도를 적기
   - FAQ 1개 추가: 주말부부의 월세 공제
   - `rent-law` 출처를 `https://www.law.go.kr/법령/조세특례제한법/제95조의2`로 바꾸고 설명에 제2항 배우자 공제 추가
