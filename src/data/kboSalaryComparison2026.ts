@@ -180,8 +180,8 @@ export const KBO_RELATED_LINKS = [
   },
   {
     href: "/reports/kleague-salary-comparison-2026/",
-    label: "K리그1 12구단 연봉 비교 2026",
-    desc: "프로축구 구단별 연봉 비교",
+    label: "K리그1 연봉순위·구단순위",
+    desc: "2025년 공식 연봉과 2026년 최종 순위",
   },
   {
     href: "/reports/new-employee-salary-2026/",

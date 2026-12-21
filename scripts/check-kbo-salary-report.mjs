@@ -33,7 +33,8 @@ for (const t of KBO_TEAMS) for (const key of ['top40Man', 'top40PrevMan', 'avgMa
 for (const p of KBO_TOP_PLAYERS) expect(new RegExp(`${p.player} ${p.team}[^가-힣]*(리그 최고 )?${formatEokMan(p.salaryMan)} `).test(body), `${p.player} ${formatEokMan(p.salaryMan)} 이 화면에 없음`);
 
 // 3. 옛 값: 이 리포트, K리그 비교 문구, 리포트 목록. 메타와 JSON-LD까지 보려고 원본 HTML에서 찾는다
-const stale = [/1,?395\s*억?/, /2억 5,000만/, /류현진[^<"]{0,15}25\s*억/, /한화[^<"]{0,20}168\s*억/, /키움[^<"]{0,20}92\s*억/, /포지션별 평균, (이정후|MLB)/, /사치세/];
+// 1395.9억은 K리그1의 2024년 연봉 총액이라 옛 KBO 총액(1,395억)과 구분한다
+const stale = [/1,?395(?!\.9억)\s*억?/, /2억 5,000만/, /류현진[^<"]{0,15}25\s*억/, /한화[^<"]{0,20}168\s*억/, /키움[^<"]{0,20}92\s*억/, /포지션별 평균, (이정후|MLB)/, /사치세/];
 const reportOnly = [/원태인 6년/, /포스팅/, /선발투수가 압도적/, /구단별 포지션 평균/];
 const pages = [
   [`reports/${KBO_META.slug}`, report, [...stale, ...reportOnly]],
