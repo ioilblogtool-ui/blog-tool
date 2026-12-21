@@ -1,192 +1,183 @@
-(function () {
-  'use strict';
+import { calculateMonthlyCost, compareMembership, hobbyTotal } from "./golf-cost-core.js";
 
-  const cfg = JSON.parse(document.getElementById('gmcConfig').textContent);
-  const state = { ...cfg.defaults };
-  const CHART_COLORS = ['#1a56db', '#0ea5e9', '#14b8a6', '#f59e0b', '#6b7280'];
-  let chartInst = null;
+const config = JSON.parse(document.getElementById("gmcConfig").textContent);
+const state = { monthly: { ...config.monthly }, membership: { ...config.membership } };
+let scenario = "base";
+let period = 0;
+const charts = {};
 
-  function calculate() {
-    const roundingMonthly =
-      state.roundingCount *
-      (state.greenFee +
-        (state.hasCaddy ? state.caddyFee : 0) +
-        (state.hasCart ? state.cartFee : 0) +
-        state.mealCost);
+const comma = (value) => value.toLocaleString("ko-KR");
+const won = (value) => (value === null ? "—" : `${comma(Math.round(value))}원`);
+function short(value) {
+  const abs = Math.abs(value);
+  const text = abs >= 100_000_000 ? `${comma(Math.round(abs / 1_000_000) / 100)}억원`
+    : abs >= 10_000 ? `${comma(Math.round(abs / 10_000))}만원` : `${comma(Math.round(abs))}원`;
+  return value < 0 ? `-${text}` : text;
+}
+function setText(key, text) {
+  document.querySelector(`[data-result="${key}"]`).textContent = text;
+}
 
-    const practiceMonthly =
-      state.practiceType === 'monthly'
-        ? state.practiceMonthly
-        : state.practiceType === 'session'
-        ? state.practiceSessionCount * state.practiceSessionPrice
-        : 0;
-
-    const equipMonthly = state.clubPrice / state.clubYears / 12 + state.consumables + state.shoesAnnual / 12;
-    const apparelMonthly = state.apparelAnnual / 12;
-    const otherMonthly = state.insurance + state.screenCount * state.screenPrice + state.roundingCount * state.transportPerRound;
-
-    const totalMonthly = roundingMonthly + practiceMonthly + equipMonthly + apparelMonthly + otherMonthly;
-    const totalAnnual = totalMonthly * 12;
-    const costPerRound = state.roundingCount > 0 ? totalMonthly / state.roundingCount : 0;
-
-    const breakdown = [
-      { label: '라운딩', monthly: roundingMonthly },
-      { label: '연습장', monthly: practiceMonthly },
-      { label: '장비 감가', monthly: equipMonthly },
-      { label: '의류', monthly: apparelMonthly },
-      { label: '기타', monthly: otherMonthly },
-    ];
-
-    return { roundingMonthly, totalMonthly, totalAnnual, costPerRound, breakdown };
+/** 차트가 있으면 값만 바꾸고, 없으면 만든다. Chart.js를 못 불러와도 숫자와 표는 나온다. */
+function drawChart(id, next) {
+  if (!window.Chart) return;
+  if (!charts[id]) {
+    charts[id] = new window.Chart(document.getElementById(id), next);
+    return;
   }
+  charts[id].data = next.data;
+  charts[id].update();
+}
 
-  function fw(v) { return Math.round(v).toLocaleString('ko-KR') + '원'; }
-  function fws(v) {
-    if (v >= 100_000_000) return (v / 100_000_000).toFixed(1) + '억원';
-    if (v >= 10_000) return Math.round(v / 10_000) + '만원';
-    return fw(v);
+function renderMonthly() {
+  const result = calculateMonthlyCost(state.monthly);
+  setText("total", short(result.total));
+  setText("annual", short(result.annual));
+  setText("perRound", won(result.perRound));
+  setText("allInPerRound", won(result.allInPerRound));
+
+  const times = (name) => (result.total / config.hobbies.find((hobby) => hobby.name === name).monthlyAvg).toFixed(1);
+  setText("compare", `테니스 월 비용의 ${times("테니스")}배, 헬스의 ${times("헬스·피트니스")}배입니다.`);
+
+  const share = (value) => (result.total > 0 ? `${((value / result.total) * 100).toFixed(1)}%` : "—");
+  const row = ({ label, monthly }) => `<tr><td>${label}</td><td>${won(monthly)}</td><td>${won(monthly * 12)}</td><td>${share(monthly)}</td></tr>`;
+  document.getElementById("gmcTableBody").innerHTML =
+    [...result.breakdown, { label: "합계", monthly: result.total }].map(row).join("");
+
+  drawChart("gmcDonutChart", {
+    type: "doughnut",
+    data: {
+      labels: result.breakdown.map((item) => item.label),
+      datasets: [{ data: result.breakdown.map((item) => Math.round(item.monthly)), backgroundColor: ["#1a56db", "#0ea5e9", "#14b8a6", "#f59e0b", "#6b7280"], borderWidth: 2 }],
+    },
+    options: {
+      cutout: "65%",
+      maintainAspectRatio: false,
+      plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${won(ctx.raw)}` } } },
+    },
+  });
+  renderHobbies(result.total);
+}
+
+function renderHobbies(golfMonthly) {
+  const rows = config.hobbies
+    .map((hobby) => (hobby.isGolf ? { ...hobby, name: "내 골프", monthlyAvg: golfMonthly } : hobby))
+    .map((hobby) => ({ ...hobby, value: period === 0 ? hobby.monthlyAvg : hobbyTotal(hobby, period) }))
+    .sort((a, b) => b.value - a.value);
+  drawChart("ghcBarChart", {
+    type: "bar",
+    data: {
+      labels: rows.map((hobby) => hobby.name),
+      datasets: [{ data: rows.map((hobby) => Math.round(hobby.value)), backgroundColor: rows.map((hobby) => (hobby.isGolf ? "#1a56db" : "#94a3b8")), borderRadius: 4 }],
+    },
+    options: {
+      indexAxis: "y",
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => short(ctx.raw) } } },
+      scales: { x: { beginAtZero: true, ticks: { callback: (value) => short(value), maxTicksLimit: 6 } }, y: { ticks: { autoSkip: false } } },
+    },
+  });
+}
+
+function breakEvenText({ breakEvenRounds, rounds, saving }) {
+  if (breakEvenRounds === null) {
+    return saving > 0
+      ? "회원 그린피는 퍼블릭보다 싸지 않지만, 되팔 때 이익이 더 커서 회원권이 이득입니다."
+      : "회원 그린피가 퍼블릭보다 싸지 않아 자주 쳐도 회원권이 이득이 되지 않습니다.";
   }
+  if (breakEvenRounds === 0) return "되팔 때 이익이 연회비와 이자보다 커서 몇 번 치든 회원권이 이득입니다.";
+  return `1년에 ${comma(breakEvenRounds)}회 이상 치면 회원권이 이득입니다. 지금 입력은 1년 ${comma(rounds)}회입니다.`;
+}
 
-  function setResult(key, val) {
-    document.querySelectorAll(`[data-gmc-result="${key}"]`).forEach(el => { el.textContent = val; });
-  }
+function renderMembership() {
+  const result = compareMembership(state.membership, scenario);
+  const memberWins = result.saving > 0;
+  const box = document.querySelector('[data-result="membershipConclusion"]');
+  box.className = `gmp-conclusion gmp-conclusion--${memberWins ? "member" : "public"}`;
+  const title = document.createElement("strong");
+  title.textContent = result.saving === 0 ? "두 비용이 같습니다"
+    : `${memberWins ? "회원권" : "퍼블릭"}이 ${result.holdingYears}년 동안 ${short(Math.abs(result.saving))} 덜 듭니다`;
+  box.replaceChildren(title, breakEvenText(result));
 
-  function renderChart(breakdown, total) {
-    const ctx = document.getElementById('gmcDonutChart');
-    if (!ctx) return;
-    const data = breakdown.map(b => Math.round(b.monthly));
-    const labels = breakdown.map(b => b.label);
-    if (chartInst) {
-      chartInst.data.datasets[0].data = data;
-      chartInst.update();
-      return;
+  setText("memberAnnual", won(result.memberAnnual));
+  setText("publicAnnual", won(result.publicAnnual));
+  setText("memberPerRound", won(result.memberPerRound));
+  setText("publicPerRound", won(result.publicPerRound));
+  setText("totalLabel", `${result.holdingYears}년 총비용`);
+  setText("memberTotal", short(result.memberTotal));
+  setText("publicTotal", short(result.publicTotal));
+
+  const line = (label, key, color) => ({ label, data: result.years.map((year) => Math.round(year[key])), borderColor: color, backgroundColor: color });
+  drawChart("gmpLineChart", {
+    type: "line",
+    data: { labels: result.years.map((year) => `${year.year}년`), datasets: [line("회원권", "member", "#1a56db"), line("퍼블릭", "public", "#b45309")] },
+    options: {
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${short(ctx.raw)}` } } },
+      scales: { y: { ticks: { callback: (value) => short(value) } } },
+    },
+  });
+}
+
+const render = { monthly: renderMonthly, membership: renderMembership };
+
+document.querySelectorAll('input[type="range"][data-key]').forEach((slider) => {
+  const { form, key } = slider.dataset;
+  const text = document.querySelector(`input[type="text"][data-form="${form}"][data-key="${key}"]`);
+  const values = state[form];
+
+  slider.addEventListener("input", () => {
+    values[key] = Number(slider.value);
+    text.value = comma(values[key]);
+    render[form]();
+  });
+  text.addEventListener("change", () => {
+    const value = Number(text.value.replace(/[,\s]/g, ""));
+    if (text.value.trim() !== "" && Number.isFinite(value)) {
+      const limited = Math.min(Number(text.dataset.max ?? Infinity), Math.max(Number(text.dataset.min), value));
+      values[key] = key === "holdingYears" ? Math.round(limited) : limited;
     }
-    chartInst = new Chart(ctx, {
-      type: 'doughnut',
-      data: { labels, datasets: [{ data, backgroundColor: CHART_COLORS, borderWidth: 2 }] },
-      options: {
-        cutout: '65%',
-        plugins: {
-          legend: { position: 'bottom', labels: { font: { size: 12 } } },
-          tooltip: {
-            callbacks: {
-              label: (ctx) => {
-                const val = ctx.raw;
-                const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
-                return `${ctx.label}: ${val.toLocaleString('ko-KR')}원 (${pct}%)`;
-              },
-            },
-          },
-        },
-      },
+    slider.value = values[key];
+    text.value = comma(values[key]);
+    render[form]();
+  });
+});
+
+document.querySelectorAll("[data-bool]").forEach((input) => {
+  input.addEventListener("change", () => {
+    state.monthly[input.dataset.bool] = input.checked;
+    renderMonthly();
+  });
+});
+
+document.querySelectorAll('input[name="practiceType"]').forEach((input) => {
+  input.addEventListener("change", () => {
+    state.monthly.practiceType = input.value;
+    document.querySelectorAll("[data-practice]").forEach((el) => { el.hidden = el.dataset.practice !== input.value; });
+    renderMonthly();
+  });
+});
+
+function bindTabs(selector, onSelect) {
+  const buttons = document.querySelectorAll(selector);
+  buttons.forEach((button) => button.addEventListener("click", () => {
+    buttons.forEach((el) => {
+      el.classList.toggle("is-active", el === button);
+      el.setAttribute("aria-pressed", String(el === button));
     });
-  }
+    onSelect(button.dataset);
+  }));
+}
+bindTabs("[data-scenario]", (data) => { scenario = data.scenario; renderMembership(); });
+bindTabs("[data-period]", (data) => { period = Number(data.period); renderHobbies(calculateMonthlyCost(state.monthly).total); });
 
-  function renderTable(breakdown, total) {
-    const tbody = document.getElementById('gmcTableBody');
-    if (!tbody) return;
-    tbody.innerHTML = breakdown.map(b => {
-      const pct = total > 0 ? ((b.monthly / total) * 100).toFixed(1) : 0;
-      return `<tr><td>${b.label}</td><td>${fw(b.monthly)}</td><td>${fw(b.monthly * 12)}</td><td>${pct}%</td></tr>`;
-    }).join('');
-  }
-
-  function render() {
-    const result = calculate();
-    setResult('totalMonthly', fws(result.totalMonthly));
-    setResult('totalAnnual', fws(result.totalAnnual));
-    setResult('roundingRatio', result.totalMonthly > 0 ? ((result.roundingMonthly / result.totalMonthly) * 100).toFixed(1) + '%' : '—');
-    setResult('costPerRound', result.costPerRound > 0 ? fw(result.costPerRound) : '—');
-    setResult('totalMonthlyFoot', fw(result.totalMonthly));
-    setResult('totalAnnualFoot', fw(result.totalAnnual));
-    renderChart(result.breakdown, result.totalMonthly);
-    renderTable(result.breakdown, result.totalMonthly);
-
-    const box = document.querySelector('[data-gmc-result="compareText"]');
-    if (box) {
-      const annual = result.totalAnnual;
-      box.innerHTML = `<strong>같은 금액으로...</strong> 헬스장 월정액 ${Math.round(annual / 80_000)}개월치 · 테니스 레슨 ${Math.round(annual / 120_000)}개월치 이용 가능`;
-    }
-  }
-
-  function syncNumFromSlider(key, el) {
-    state[key] = Number(el.value);
-    document.querySelectorAll(`[data-gmc-num="${key}"]`).forEach(n => { n.value = Number(el.value).toLocaleString('ko-KR'); });
-  }
-
-  function syncSliderFromNum(key, val) {
-    state[key] = val;
-    document.querySelectorAll(`[data-gmc="${key}"]`).forEach(s => { s.value = val; });
-  }
-
-  function bindSectionToggles() {
-    document.querySelectorAll('[data-gmc-toggle]').forEach(header => {
-      header.addEventListener('click', () => {
-        const key = header.dataset.gmcToggle;
-        const body = document.querySelector(`[data-gmc-body="${key}"]`);
-        const arrow = header.querySelector('.gmc-section-arrow');
-        if (!body) return;
-        const isOpen = body.style.display !== 'none';
-        body.style.display = isOpen ? 'none' : '';
-        if (arrow) arrow.textContent = isOpen ? '▸' : '▾';
-      });
-    });
-  }
-
-  function bindPracticeType() {
-    document.querySelectorAll('[name="practiceType"]').forEach(radio => {
-      radio.addEventListener('change', () => {
-        state.practiceType = radio.value;
-        ['monthly', 'session'].forEach(t => {
-          const el = document.querySelector(`[data-gmc-show="practiceType-${t}"]`);
-          if (el) el.style.display = state.practiceType === t ? '' : 'none';
-        });
-        render();
-      });
-    });
-  }
-
-  function bindEvents() {
-    document.querySelectorAll('[data-gmc]').forEach(el => {
-      el.addEventListener('input', () => {
-        syncNumFromSlider(el.dataset.gmc, el);
-        render();
-      });
-    });
-
-    document.querySelectorAll('[data-gmc-num]').forEach(el => {
-      el.addEventListener('change', () => {
-        const key = el.dataset.gmcNum;
-        const raw = Number(el.value.replace(/,/g, ''));
-        if (!isNaN(raw)) { syncSliderFromNum(key, raw); render(); }
-        el.value = state[key] != null ? state[key].toLocaleString('ko-KR') : raw.toLocaleString('ko-KR');
-      });
-    });
-
-    document.querySelectorAll('[data-gmc-bool]').forEach(el => {
-      el.addEventListener('change', () => {
-        state[el.dataset.gmcBool] = el.checked;
-        render();
-      });
-    });
-  }
-
-  function loadChartJs(cb) {
-    if (window.Chart) { cb(); return; }
-    const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
-    s.onload = cb;
-    document.head.appendChild(s);
-  }
-
-  function init() {
-    bindSectionToggles();
-    bindPracticeType();
-    bindEvents();
-    loadChartJs(render);
-  }
-
-  document.readyState === 'loading'
-    ? document.addEventListener('DOMContentLoaded', init)
-    : init();
-})();
+function renderAll() {
+  renderMonthly();
+  renderMembership();
+}
+renderAll();
+const script = document.createElement("script");
+script.src = "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js";
+script.onload = renderAll;
+document.head.appendChild(script);

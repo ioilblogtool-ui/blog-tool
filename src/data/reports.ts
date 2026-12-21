@@ -1120,13 +1120,6 @@ export const reports: ReportMeta[] = [
     badges: ["강아지", "고양이", "반려동물", "2026"],
   },
   {
-    slug: "golf-vs-hobbies-cost-comparison",
-    title: "골프 vs 취미 비용 비교 2026 — 10종 월 유지비 랭킹",
-    description: "골프·테니스·스키·헬스·낚시 등 10가지 취미의 월 유지비와 10년 총비용을 비교합니다.",
-    order: 61.3,
-    badges: ["골프", "취미 비교", "10종", "2026"],
-  },
-  {
     slug: "han-seong-sook-pm-nominee-career-assets-2026",
     title: "한성숙 국무총리 후보자 프로필 2026｜경력·재산 223억",
     description: "한성숙 국무총리 후보자 프로필, 네이버 대표이사~중기부 장관 경력과 공개 재산 223억원, 인사청문회 절차를 정리합니다.",
