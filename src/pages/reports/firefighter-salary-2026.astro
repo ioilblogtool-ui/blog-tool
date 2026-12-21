@@ -15,6 +15,9 @@ import {
   FF_META,
   SHIFT_PATTERNS,
   COMPARE_POINTS,
+  SHIFT_EXTRA,
+  SHIFT_EXTRA_RANGE,
+  type FireRank,
 } from "../../data/firefighterSalary2026";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
@@ -26,10 +29,16 @@ const fmtWon = (n: number) =>
   (n / 10_000).toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "만 원";
 const fmtWonM = (n: number) => {
   if (n >= 100_000_000) return (n / 100_000_000).toFixed(1) + "억 원";
-  return (n / 10_000).toLocaleString("ko-KR") + "만 원";
+  return Math.round(n / 10_000).toLocaleString("ko-KR") + "만 원";
 };
 const fmtRange = (range: [number, number]) =>
   `${fmtWon(range[0])} ~ ${fmtWon(range[1])}`;
+
+// 교대수당을 뺀 월급에 추정 범위를 더한다 (만원 단위)
+const shiftRange = (rank: FireRank): [number, number] => {
+  const [low, high] = SHIFT_EXTRA_RANGE.map((extra) => Math.round((rank.pay.monthlyGross - SHIFT_EXTRA + extra) / 10_000) * 10_000);
+  return [low, high];
+};
 
 const firefighterAllowances = FIRE_ALLOWANCES.filter((a) => a.firefighterOnly);
 const fixedAllowances = FIRE_ALLOWANCES.filter((a) => !a.firefighterOnly && (a.type === "fixed" || a.type === "variable"));
@@ -42,7 +51,7 @@ const lifetimeSummary = FIRE_LIFETIME_PATHS.map((path) => ({
   totalM: path.yearlyIncome.reduce((s, v) => s + v, 0),
 }));
 
-const maxAnnual = Math.max(...FIRE_RANKS.map((r) => r.estimatedAnnual));
+const maxAnnual = Math.max(...FIRE_RANKS.map((r) => r.pay.annualGross));
 ---
 
 <BaseLayout title={FF_META.title} description={FF_META.description}>
@@ -61,8 +70,8 @@ const maxAnnual = Math.max(...FIRE_RANKS.map((r) => r.estimatedAnnual));
     <InfoNotice
       title="데이터 기준 안내"
       lines={[
-        "기본급 1호봉은 공무원보수규정 별표 10(2026.1.2 개정) 기준 공식 수치입니다.",
-        "이후 호봉 및 예상 연봉·실수령은 표준 공무원 호봉 증가 패턴 기반 추정치입니다.",
+        "호봉별 봉급은 인사혁신처가 공개한 2026년 봉급표(공무원보수규정 별표 10)의 공식 금액입니다.",
+        "월급은 봉급에 직급보조비·급식비·위험근무수당·정근수당 가산금을 더한 값이고, 세후 금액은 본인 1인 공제로 계산한 추정치입니다. 시간외·출동 수당과 성과상여금은 뺐습니다.",
         "교대근무 수당은 근무지·출동 빈도에 따라 개인차가 크며 모두 추정치입니다.",
         "수당 항목은 법령 및 인사혁신처 2026년 처우개선 보도자료 기준만 표기했습니다.",
       ]}
@@ -131,7 +140,7 @@ const maxAnnual = Math.max(...FIRE_RANKS.map((r) => r.estimatedAnnual));
       <div class="section-header--compact">
         <p class="section-header__eyebrow">계급별 기본급 비교</p>
         <h2 id="rank-section-title">계급 선택 → 호봉표 상세 확인</h2>
-        <p>카드를 클릭하면 호봉별 기본급 상세를 볼 수 있습니다. 1호봉은 공식, 이후 호봉은 표준 증가 패턴 기반 추정입니다.</p>
+        <p>카드를 누르면 호봉별 봉급과 세후 월급을 볼 수 있습니다. 봉급은 공식 금액, 세후 월급은 추정치입니다.</p>
       </div>
 
       <div class="ff-rank-grid" id="ff-rank-grid">
@@ -159,13 +168,13 @@ const maxAnnual = Math.max(...FIRE_RANKS.map((r) => r.estimatedAnnual));
                 <strong>{fmtWon(rank.officialBase1)}</strong>
               </p>
               <p class="ff-rank-card__est">
-                예상 체감 월 보수 <span class="ff-badge ff-badge--estimate">추정</span><br />
-                <span>{fmtRange(rank.estimatedMonthlyRange)}</span>
+                {rank.representativeStep}호봉 수당 포함 월급 <span class="ff-badge ff-badge--estimate">추정</span><br />
+                <span>{fmtWonM(rank.isShiftWork ? rank.pay.monthlyGross - SHIFT_EXTRA : rank.pay.monthlyGross)}</span>
               </p>
               {rank.isShiftWork && (
                 <p class="ff-rank-card__shift-est">
-                  교대 포함 추정 <span class="ff-badge ff-badge--estimate">추정</span><br />
-                  <span>{fmtRange(rank.estimatedMonthlyShiftRange)}</span>
+                  교대 포함 월급 <span class="ff-badge ff-badge--estimate">추정</span><br />
+                  <span>{fmtRange(shiftRange(rank))}</span>
                 </p>
               )}
               <button class="ff-rank-card__toggle" aria-label={`${rank.name} 호봉표 상세 보기`}>
@@ -182,7 +191,7 @@ const maxAnnual = Math.max(...FIRE_RANKS.map((r) => r.estimatedAnnual));
                   <span class="ff-shift-badge">교대근무</span>
                   <p class="ff-shift-block__text">{rank.shiftNote}</p>
                   <p class="ff-shift-block__extra">
-                    교대 포함 추정 월 보수: <strong>{fmtRange(rank.estimatedMonthlyShiftRange)}</strong>
+                    교대 포함 추정 월 보수: <strong>{fmtRange(shiftRange(rank))}</strong>
                     <span class="ff-badge ff-badge--estimate">추정</span>
                   </p>
                 </div>
@@ -193,8 +202,8 @@ const maxAnnual = Math.max(...FIRE_RANKS.map((r) => r.estimatedAnnual));
                   <thead>
                     <tr>
                       <th>호봉</th>
-                      <th>월 기본급</th>
-                      <th>비고</th>
+                      <th>월 봉급</th>
+                      <th>세후 월급(교대 제외, 추정)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -202,13 +211,7 @@ const maxAnnual = Math.max(...FIRE_RANKS.map((r) => r.estimatedAnnual));
                       <tr class={s.step === rank.representativeStep ? "ff-step-row--highlight" : ""}>
                         <td>{s.step}호봉</td>
                         <td>{s.monthlyBase.toLocaleString("ko-KR")}원</td>
-                        <td>
-                          {s.step === 1
-                            ? <span class="ff-badge ff-badge--official">공식</span>
-                            : s.step === rank.representativeStep
-                            ? <span class="ff-badge ff-badge--estimate">대표 호봉</span>
-                            : ""}
-                        </td>
+                        <td>{fmtWonM(s.monthlyNet)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -216,12 +219,12 @@ const maxAnnual = Math.max(...FIRE_RANKS.map((r) => r.estimatedAnnual));
               </div>
               <div class="ff-rank-panel__summary">
                 <div>
-                  <span>예상 실수령 <span class="ff-badge ff-badge--estimate">추정</span></span>
-                  <strong>{fmtRange(rank.estimatedMonthlyRange)}</strong>
+                  <span>{rank.representativeStep}호봉 세후 월급{rank.isShiftWork ? "(교대 포함)" : ""} <span class="ff-badge ff-badge--estimate">추정</span></span>
+                  <strong>{fmtWonM(rank.pay.monthlyNet)}</strong>
                 </div>
                 <div>
-                  <span>예상 연봉 <span class="ff-badge ff-badge--estimate">추정</span></span>
-                  <strong>{fmtWonM(rank.estimatedAnnual)}</strong>
+                  <span>{rank.representativeStep}호봉 세전 연봉{rank.isShiftWork ? "(교대 포함)" : ""} <span class="ff-badge ff-badge--estimate">추정</span></span>
+                  <strong>{fmtWonM(rank.pay.annualGross)}</strong>
                 </div>
               </div>
             </div>
@@ -235,20 +238,20 @@ const maxAnnual = Math.max(...FIRE_RANKS.map((r) => r.estimatedAnnual));
       <div class="section-header--compact">
         <p class="section-header__eyebrow">계급별 예상 연봉 비교</p>
         <h2 id="chart-section-title">계급별 예상 연봉 <span class="ff-badge ff-badge--estimate">추정</span></h2>
-        <p>기본급(대표 호봉)×12 + 정액급식비·위험근무수당·정근수당·명절휴가비·직급보조비 + 현장 교대근무 평균 수당을 반영한 추정치입니다.</p>
+        <p>예시 호봉의 봉급에 직급보조비·급식비·위험근무수당·정근수당·명절휴가비를 더한 세전 금액입니다. 소방사~소방위는 교대수당을 월 45만 원으로 보고 더했습니다.</p>
       </div>
       <div class="ff-chart-wrap">
         {FIRE_RANKS.slice().reverse().map((rank) => {
-          const pct = Math.round((rank.estimatedAnnual / maxAnnual) * 100);
+          const pct = Math.round((rank.pay.annualGross / maxAnnual) * 100);
           return (
             <div class="ff-chart-row">
-              <span class="ff-chart-label">{rank.name}</span>
+              <span class="ff-chart-label">{rank.name}<small style="display:block;white-space:nowrap;font-weight:400">{rank.representativeStep}호봉</small></span>
               <div class="ff-chart-bar-wrap">
                 <div
                   class="ff-chart-bar"
                   style={`width:${pct}%; background:${rank.colorHex}`}
                 ></div>
-                <span class="ff-chart-value">{fmtWonM(rank.estimatedAnnual)}</span>
+                <span class="ff-chart-value">{fmtWonM(rank.pay.annualGross)}</span>
               </div>
             </div>
           );
@@ -355,7 +358,7 @@ const maxAnnual = Math.max(...FIRE_RANKS.map((r) => r.estimatedAnnual));
       <div class="section-header--compact">
         <p class="section-header__eyebrow">30년 생애 소득 시뮬레이션</p>
         <h2 id="lifetime-section-title">입직 방식별 추정 누적 보수 <span class="ff-badge ff-badge--estimate">추정</span></h2>
-        <p>보수적 추정 · 예시 수준입니다. 교대 출동 빈도, 승진 속도, 개인 조건에 따라 실제 차이가 큽니다.</p>
+        <p>2026년 봉급표가 30년 동안 그대로라고 보고 계산했습니다. 소방사로 들어간 경우 소방위까지 교대수당 월 45만 원을 더했고, 소방위로 들어간 경우에는 넣지 않았습니다. 근속승진은 소방위 17년차·소방경 25년차, 빠른 승진은 소방위 10년차·소방경 16년차·소방령 24년차, 소방위 입직은 소방경 6년차·소방령 13년차·소방정 22년차로 가정했습니다.</p>
       </div>
       <div class="ff-lifetime-controls">
         <label class="ff-lifetime-label">입직 방식 · 승진 속도 선택</label>
@@ -379,6 +382,7 @@ const maxAnnual = Math.max(...FIRE_RANKS.map((r) => r.estimatedAnnual));
           <div
             class={`ff-lifetime-summary${i === 0 ? " is-active" : ""}`}
             data-path-id={path.id}
+            data-yearly={JSON.stringify(path.yearlyIncome)}
           >
             <p class="ff-lifetime-summary__label">{path.label}</p>
             <p class="ff-lifetime-summary__total">
@@ -420,14 +424,16 @@ const maxAnnual = Math.max(...FIRE_RANKS.map((r) => r.estimatedAnnual));
         "소방공무원의 급여는 기본급만 보는 것보다 교대근무·출동수당 구조 전체를 함께 봐야 정확합니다. 2026년 공무원보수규정 별표 10 기준으로 소방사 1호봉 기본급은 2,133,000원이지만, 3교대 현장 근무 시 야간·시간외·출동가산금이 추가되어 체감 보수는 크게 달라집니다.",
         "2026년에는 전체 공무원 보수가 3.5% 인상됐고, 7~9급 상당 저연차 초임은 6.6% 올랐습니다. 경찰·소방 위험근무수당은 월 8만 원, 출동가산금 1일 상한은 4만 원, 비상근무수당 월 상한은 18만 원으로 현장직 처우가 개선됐습니다.",
         "경찰과 소방은 같은 별표 10 봉급표를 사용하지만, 소방 3교대 현장직은 교대 관련 수당 비중이 높아 동일 계급 대비 체감 연봉이 소폭 높게 추정됩니다.",
-        "이 리포트의 급여 수치는 공무원보수규정과 공개된 수당 기준을 바탕으로 정리한 추정치이며, 실제 지급액은 근무지, 출동 빈도, 부양가족 등록 여부에 따라 달라질 수 있습니다. 정확한 급여는 소속 기관을 통해 확인하는 것이 안전합니다.",
+        "호봉에 따른 차이도 큽니다. 소방사는 10호봉 268만 900원, 20호봉 339만 5,400원이고, 소방위는 10호봉 349만 700원, 20호봉 439만 9,300원입니다. 모두 수당을 더하기 전의 공식 봉급입니다.",
+        "이 리포트의 급여 수치는 봉급은 공식 금액이고 수당을 더한 월급·연봉·세후 금액은 추정치입니다. 실제 지급액은 근무지, 출동 빈도, 부양가족 등록 여부에 따라 달라질 수 있습니다. 정확한 급여는 소속 기관을 통해 확인하는 것이 안전합니다.",
       ]}
       criteria={[
-        "기본급: 공무원보수규정 별표 10(2026.1.2 개정) 공식 수치",
-        "이후 호봉: 표준 공무원 호봉 증가 패턴 기반 추정",
-        "예상 연봉: 기본급(대표 호봉)×12 + 주요 수당 + 교대근무 평균 수당 포함 추정치",
+        "봉급: 인사혁신처 2026년 봉급표(공무원보수규정 별표 10)의 전 호봉 공식 금액",
+        "세후 월급: 공무원연금 9%, 건강보험, 장기요양, 본인 1인 기준 소득세를 뺀 추정치",
+        "정근수당: 근무연수를 호봉에서 1을 뺀 햇수로 보고 계산. 군 경력 등이 있으면 실제와 다름",
+        "세전 연봉: 봉급과 매달 나오는 수당 12개월분에 명절휴가비와 정근수당을 더한 추정치",
         "수당: 법령(공무원수당규정) 및 인사혁신처 보도자료에서 확인 가능한 항목만 포함",
-        "소방총감 미포함: 공식 별표 10 확인 범위 초과로 이번 버전에서 제외",
+        "소방총감과 소방정 이상에게 나오는 관리업무수당은 제외",
       ]}
       faq={faqItems}
       related={[
@@ -441,5 +447,5 @@ const maxAnnual = Math.max(...FIRE_RANKS.map((r) => r.estimatedAnnual));
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="/scripts/firefighter-salary-2026.js" defer></script>
+  <script src="/scripts/firefighter-salary-2026.js?v=20261221" defer></script>
 </BaseLayout>

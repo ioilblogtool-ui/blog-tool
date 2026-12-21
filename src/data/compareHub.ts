@@ -666,7 +666,7 @@ export const COMPARE_ITEMS: CompareItem[] = [
   {
     id: "police-salary",
     title: "경찰 연봉 2026 | 계급별 실수령액",
-    description: "경찰 순경부터 경찰청장까지 계급별 기본급, 수당, 세후 실수령액을 정리합니다.",
+    description: "경찰 순경부터 치안정감까지 계급별 기본급, 수당, 세후 실수령액을 정리합니다.",
     href: "/reports/police-salary-2026/",
     type: "report",
     categoryId: "salary",
@@ -718,7 +718,7 @@ export const COMPARE_ITEMS: CompareItem[] = [
   {
     id: "firefighter-salary",
     title: "소방관 연봉 2026 | 계급별 실수령액",
-    description: "소방사부터 소방총감까지 계급별 기본급, 수당, 세후 실수령액을 정리합니다.",
+    description: "소방사부터 소방정감까지 계급별 기본급, 수당, 세후 실수령액을 정리합니다.",
     href: "/reports/firefighter-salary-2026/",
     type: "report",
     categoryId: "salary",

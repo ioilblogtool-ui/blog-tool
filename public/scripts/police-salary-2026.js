@@ -96,36 +96,11 @@
   }
 
   // ── 생애 소득 시뮬레이션 ──────────────────────────────────
-  // 경로 데이터 (Astro에서 주입 불가 → inline data)
-  const LIFETIME_PATHS = [
-    {
-      id: "constable-normal",
-      label: "순경 입직 · 보통 승진",
-      yearlyIncome: buildYearlyIncome(3600, 5500, 7500),
-    },
-    {
-      id: "constable-fast",
-      label: "순경 입직 · 빠른 승진",
-      yearlyIncome: buildYearlyIncome(3600, 6500, 9000),
-    },
-    {
-      id: "inspector-normal",
-      label: "경위 입직 · 보통 승진",
-      yearlyIncome: buildYearlyIncome(4700, 7000, 9500),
-    },
-  ];
-
-  function buildYearlyIncome(startM, midM, lateM) {
-    const arr = [];
-    for (let y = 1; y <= 30; y++) {
-      let val;
-      if (y <= 10) val = startM + ((midM - startM) / 10) * (y - 1);
-      else if (y <= 20) val = midM + ((lateM - midM) / 10) * (y - 10);
-      else val = lateM + 20 * (y - 20);
-      arr.push(Math.round(val / 10) * 10);
-    }
-    return arr;
-  }
+  const LIFETIME_PATHS = Array.from(document.querySelectorAll(".ps-lifetime-summary"), (el) => ({
+    id: el.dataset.pathId,
+    label: el.querySelector(".ps-lifetime-summary__label").textContent,
+    yearlyIncome: JSON.parse(el.dataset.yearly),
+  }));
 
   let lifetimeChart = null;
 

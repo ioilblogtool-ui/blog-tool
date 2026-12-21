@@ -95,35 +95,11 @@
   }
 
   // ── 생애 소득 시뮬레이션 ──────────────────────────────────
-  const LIFETIME_PATHS = [
-    {
-      id: "firefighter-3shift-normal",
-      label: "소방사 입직 · 3교대 · 보통 승진",
-      yearlyIncome: buildYearlyIncome(3850, 6000, 8000),
-    },
-    {
-      id: "firefighter-3shift-fast",
-      label: "소방사 입직 · 3교대 · 빠른 승진",
-      yearlyIncome: buildYearlyIncome(3850, 7000, 9500),
-    },
-    {
-      id: "officer-normal",
-      label: "소방위 입직 · 보통 승진",
-      yearlyIncome: buildYearlyIncome(5000, 7500, 10000),
-    },
-  ];
-
-  function buildYearlyIncome(startM, midM, lateM) {
-    const arr = [];
-    for (let y = 1; y <= 30; y++) {
-      let val;
-      if (y <= 10) val = startM + ((midM - startM) / 10) * (y - 1);
-      else if (y <= 20) val = midM + ((lateM - midM) / 10) * (y - 10);
-      else val = lateM + 20 * (y - 20);
-      arr.push(Math.round(val / 10) * 10);
-    }
-    return arr;
-  }
+  const LIFETIME_PATHS = Array.from(document.querySelectorAll(".ff-lifetime-summary"), (el) => ({
+    id: el.dataset.pathId,
+    label: el.querySelector(".ff-lifetime-summary__label").textContent,
+    yearlyIncome: JSON.parse(el.dataset.yearly),
+  }));
 
   let lifetimeChart = null;
 

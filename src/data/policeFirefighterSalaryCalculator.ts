@@ -1,8 +1,10 @@
 // ============================================================
 // 경찰·소방 계급 호봉 실수령액 계산기
 // 기본급: 공무원보수규정 별표 10 (2026.1.2 개정) — 경찰·소방 공통
-// 직급보조비: 계급 상당 직급(9~1급, 차관급) 기준 추정
+// 봉급표·직급보조비: policeFirePayTable2026.ts, 월급 계산: police-fire-pay-2026-core.js
 // ============================================================
+
+import { JOB_GRADE_SUPPORT, POLICE_FIRE_BASE_2026, POLICE_FIRE_GRADES } from "./policeFirePayTable2026.ts";
 
 export interface PfRankStep {
   step: number;
@@ -52,46 +54,30 @@ export interface RelatedLink {
   label: string;
 }
 
-function buildSteps(base1: number, count: number, increment: number): PfRankStep[] {
-  const steps: PfRankStep[] = [];
-  for (let i = 1; i <= count; i++) {
-    steps.push({ step: i, monthlyBase: base1 + increment * (i - 1) });
-  }
-  return steps;
-}
+/** 상당 직급, 호봉 수, 봉급표 */
+const rankTable = (rank: number) => ({
+  equiv: POLICE_FIRE_GRADES[rank].equiv,
+  maxStep: POLICE_FIRE_BASE_2026[rank].length,
+  steps: POLICE_FIRE_BASE_2026[rank].map((monthlyBase, index) => ({ step: index + 1, monthlyBase })),
+});
 
 // ── Meta ──────────────────────────────────────────────────────
 export const PF_META = {
   title: "경찰·소방 호봉 실수령액 계산기",
   seoTitle: "경찰 소방 호봉 계산기 - 계급별 월급·실수령액 2026",
   seoDescription:
-    "경찰·소방 계급과 호봉, 가족수당, 교대근무 여부를 입력하면 2026년 공무원보수규정 기준 월급과 세후 실수령액, 연봉을 계산하는 페이지",
+    "경찰·소방 계급과 호봉을 입력하면 2026년 공식 봉급표로 월급과 세후 실수령액, 연봉을 바로 계산합니다. 가족수당과 교대근무 수당 반영, 주변 호봉 비교 포함.",
   dataNote:
-    "기본급은 경찰·소방 공통으로 공무원보수규정 별표 10(2026.1.2 개정) 기준이며, 직급보조비·세후 실수령액은 상당 직급 기준 추정치입니다.",
+    "봉급은 인사혁신처 2026년 봉급표(공무원보수규정 별표 10)의 공식 금액입니다. 세후 실수령액은 공무원연금·건강보험·본인 1인 소득세를 뺀 추정치입니다.",
 } as const;
 
 // ── 공통 수당 상수 ────────────────────────────────────────────
 export const PF_ALLOWANCES = {
-  mealAllowance: 160_000,
-  dangerAllowance: 80_000,
   spouseAllowance: 40_000,
   childAllowance: 20_000,
-  holidayBonusRate: 0.6,
 } as const;
 
-// ── 계급 상당 직급별 직급보조비 (추정) ─────────────────────────
-export const PF_JOB_GRADE_SUPPORT: Record<string, number> = {
-  "9급": 135_000,
-  "8급": 155_000,
-  "7급": 175_000,
-  "6급": 175_000,
-  "5급": 200_000,
-  "4급": 235_000,
-  "3급": 270_000,
-  "2급": 300_000,
-  "1급": 330_000,
-  차관급: 380_000,
-};
+export const PF_JOB_GRADE_SUPPORT = JOB_GRADE_SUPPORT;
 
 // ── 계급 데이터 (경찰·소방 공통 봉급표) ─────────────────────────
 export const PF_RANKS: PfRank[] = [
@@ -99,91 +85,71 @@ export const PF_RANKS: PfRank[] = [
     id: "rank-09",
     policeLabel: "순경",
     fireLabel: "소방사",
-    equiv: "9급",
     representativeStep: 7,
-    maxStep: 32,
-    steps: buildSteps(2_133_000, 32, 27_000),
+    ...rankTable(0),
   },
   {
     id: "rank-08",
     policeLabel: "경장",
     fireLabel: "소방교",
-    equiv: "8급",
     representativeStep: 7,
-    maxStep: 28,
-    steps: buildSteps(2_215_300, 28, 30_000),
+    ...rankTable(1),
   },
   {
     id: "rank-07",
     policeLabel: "경사",
     fireLabel: "소방장",
-    equiv: "7급",
     representativeStep: 8,
-    maxStep: 25,
-    steps: buildSteps(2_472_100, 25, 34_000),
+    ...rankTable(2),
   },
   {
     id: "rank-06",
     policeLabel: "경위",
     fireLabel: "소방위",
-    equiv: "6급",
     representativeStep: 8,
-    maxStep: 22,
-    steps: buildSteps(2_507_700, 22, 38_000),
+    ...rankTable(3),
   },
   {
     id: "rank-05",
     policeLabel: "경감",
     fireLabel: "소방경",
-    equiv: "5급",
     representativeStep: 9,
-    maxStep: 20,
-    steps: buildSteps(2_698_600, 20, 45_000),
+    ...rankTable(4),
   },
   {
     id: "rank-04",
     policeLabel: "경정",
     fireLabel: "소방령",
-    equiv: "4급",
     representativeStep: 8,
-    maxStep: 17,
-    steps: buildSteps(3_126_100, 17, 55_000),
+    ...rankTable(5),
   },
   {
     id: "rank-03",
     policeLabel: "총경",
     fireLabel: "소방정",
-    equiv: "3급",
     representativeStep: 7,
-    maxStep: 14,
-    steps: buildSteps(3_619_000, 14, 65_000),
+    ...rankTable(6),
   },
   {
     id: "rank-02",
     policeLabel: "경무관",
     fireLabel: "소방준감",
-    equiv: "2급",
     representativeStep: 5,
-    maxStep: 10,
-    steps: buildSteps(4_167_700, 10, 75_000),
+    ...rankTable(7),
   },
   {
     id: "rank-01",
     policeLabel: "치안감",
     fireLabel: "소방감",
-    equiv: "1급",
     representativeStep: 4,
-    maxStep: 8,
-    steps: buildSteps(4_563_500, 8, 82_000),
+    ...rankTable(8),
   },
   {
     id: "rank-vm",
     policeLabel: "치안정감",
     fireLabel: "소방정감",
-    equiv: "차관급",
     representativeStep: 3,
-    maxStep: 6,
-    steps: buildSteps(4_905_100, 6, 90_000),
+    ...rankTable(9),
   },
 ];
 
@@ -263,7 +229,7 @@ export const PF_FAQ: FaqItem[] = [
   {
     question: "순경/소방사 1호봉 실수령액은 얼마인가요?",
     answer:
-      "2026년 기준 1호봉 기본급은 2,133,000원입니다. 직급보조비(13.5만원)·정액급식비(16만원)·위험근무수당(8만원)을 더한 후 공제(연금·건강보험·소득세 등)를 적용하면 세후 실수령액은 미혼·부양가족 없음 기준 약 240만원대로 추정됩니다. 소방 3교대라면 교대수당이 추가되어 더 높아집니다.",
+      "2026년 기준 1호봉 기본급은 2,133,000원입니다. 직급보조비(17.5만원)·정액급식비(16만원)·위험근무수당(8만원)·정근수당 가산금(3만원)을 더하면 세전 257만 8,000원이고, 연금·건강보험·소득세를 빼면 약 223만원입니다. 소방 3교대라면 교대수당이 추가되어 더 높아집니다.",
   },
   {
     question: "소방 교대근무수당은 얼마나 되나요?",
@@ -273,12 +239,12 @@ export const PF_FAQ: FaqItem[] = [
   {
     question: "정근수당가산금·정근수당은 어떻게 반영되나요?",
     answer:
-      "정근수당은 근속연수에 비례해 기본급의 5~50%를 연 2회(1월·7월) 지급합니다. 이 계산기는 호봉을 근속연수의 근사치로 사용해 자동 계산하며, 연봉(세전/실수령) 계산에 포함되어 있습니다.",
+      "정근수당은 근무연수에 따라 봉급의 10~50%를 1월과 7월에 지급하며 연봉에 포함됩니다. 정근수당 가산금은 근무연수에 따라 매달 3만~13만원이 나오며 월급에 포함됩니다. 이 계산기는 호봉에서 1을 뺀 햇수를 근무연수로 봅니다.",
   },
   {
     question: "계급이 올라가면 실수령액은 얼마나 늘어나나요?",
     answer:
-      "계급이 오르면 기본급뿐 아니라 직급보조비도 함께 상승합니다. 예를 들어 순경(9급 상당, 13.5만원)에서 경위(6급 상당, 17.5만원)로 승진하면 직급보조비가 4만원 늘고, 기본급도 호봉 구조상 더 높은 구간으로 이동해 실수령액이 크게 증가합니다.",
+      "계급이 오르면 기본급뿐 아니라 직급보조비도 함께 상승합니다. 예를 들어 10호봉 봉급은 순경 268만 900원, 경위 349만 700원으로 81만원가량 차이 나고, 직급보조비는 17.5만원에서 18.5만원으로 1만원 늘어납니다. 승진하면 호봉은 1호봉 내려갑니다.",
   },
 ];
 
