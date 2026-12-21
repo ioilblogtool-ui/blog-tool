@@ -46,7 +46,7 @@ export const tools: ToolMeta[] = [
   {
     slug: "kbo-salary-calculator",
     title: "KBO 선수 연봉 계산기",
-    description: "KBO 선수 연봉 입력 → 세후 월 실수령·리그 내 상위 몇%·포지션 평균 대비·류현진 등 대표 선수 비교.",
+    description: "KBO 선수 연봉 입력 → 세후 월 실수령·리그 내 상위 몇%·구단별 평균 대비·류현진 등 대표 선수 비교.",
     order: 0,
     eyebrow: "KBO 연봉",
     category: "스포츠",

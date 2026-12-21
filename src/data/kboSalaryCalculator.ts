@@ -5,9 +5,9 @@ import { countAtOrAbove, formatTopPercent, leagueTopPercent } from "../../public
 export const KSC_META = {
   slug: "kbo-salary-calculator",
   title: "KBO 선수 연봉 계산기",
-  seoTitle: "KBO 선수 연봉 계산기 — 세후 실수령·리그 분포·포지션 비교",
+  seoTitle: "KBO 선수 연봉 계산기 — 세후 실수령·리그 분포·구단 비교",
   description:
-    "KBO 선수 연봉을 입력하면 세후 월 실수령, 4대보험·소득세 내역, 리그 내 상위 몇%, 포지션 평균 대비를 한 번에 확인합니다.",
+    "KBO 선수 연봉을 입력하면 세후 월 실수령, 4대보험·소득세 내역, 리그 내 상위 몇%, 구단별 평균 대비를 한 번에 확인합니다.",
   updatedAt: "2026-12",
   caution:
     "이 계산기는 일반 근로소득 기준 추정치입니다. 실제 선수 계약은 사업소득·원천징수 구조가 다를 수 있습니다. 계약 전 세무 전문가 확인을 권장합니다.",
@@ -50,14 +50,25 @@ export const KSC_QUICK_SALARIES = [
   { label: "류현진 수준", value: 2_500_000_000, note: "25억" },
 ];
 
-// 포지션별 평균 (원, 추정). KBO의 2026년 연봉 발표에는 포지션별 평균이 없다
-export const KSC_POSITION_AVG = [
-  { position: "선발투수", icon: "⚾", avgWon: 155_000_000, topSalary: 2_500_000_000 },
-  { position: "마무리·중간계투", icon: "💪", avgWon: 110_000_000, topSalary: 900_000_000 },
-  { position: "포수", icon: "🧤", avgWon: 90_000_000, topSalary: 700_000_000 },
-  { position: "내야수", icon: "🏃", avgWon: 108_000_000, topSalary: 1_500_000_000 },
-  { position: "외야수", icon: "🎯", avgWon: 116_000_000, topSalary: 1_200_000_000 },
+// 구단별 평균 연봉 (원). KBO 2026-03-18 발표, 신인·외국인·아시아쿼터 제외 529명 기준
+// 출처: https://sports.khan.co.kr/article/202603181513003/
+export const KSC_TEAM_AVG = [
+  { team: "SSG", avgWon: 207_830_000 },
+  { team: "두산", avgWon: 207_760_000 },
+  { team: "LG", avgWon: 200_940_000 },
+  { team: "KT", avgWon: 198_780_000 },
+  { team: "삼성", avgWon: 188_630_000 },
+  { team: "롯데", avgWon: 176_540_000 },
+  { team: "한화", avgWon: 176_130_000 },
+  { team: "KIA", avgWon: 156_230_000 },
+  { team: "NC", avgWon: 131_680_000 },
+  { team: "키움", avgWon: 100_220_000 },
 ];
+
+export const formatTeamAvg = (won: number) => {
+  const man = Math.round(won / 10_000);
+  return `${Math.floor(man / 10_000)}억 ${(man % 10_000).toLocaleString("ko-KR")}만`;
+};
 
 // 대표 연봉 레퍼런스
 export const KSC_BENCHMARKS = [

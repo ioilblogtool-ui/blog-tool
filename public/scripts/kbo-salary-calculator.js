@@ -151,16 +151,16 @@ import { formatTopPercent, leagueTopPercent } from "./kbo-league-rank-core.js?v=
       }
     });
 
-    // 포지션 비교 카드
-    document.querySelectorAll("[data-pos-avg]").forEach((card) => {
-      const posAvg = Number(card.dataset.posAvg);
-      const ratioEl = card.querySelector("[data-poc-avg]");
+    // 구단 비교 카드
+    document.querySelectorAll("[data-team-avg]").forEach((card) => {
+      const teamAvg = Number(card.dataset.teamAvg);
+      const ratioEl = card.querySelector("[data-ksc-team-ratio]");
       if (ratioEl) {
-        const ratio = posAvg > 0 ? salary / posAvg : 0;
+        const ratio = teamAvg > 0 ? salary / teamAvg : 0;
         ratioEl.textContent = ratio >= 1
           ? `평균의 ${ratio.toFixed(1)}배 ↑`
           : `평균의 ${fmtPct(ratio * 100)} ↓`;
-        ratioEl.className = `ksc-poc-ratio ${ratio >= 1 ? "ksc-poc-ratio--above" : "ksc-poc-ratio--below"}`;
+        ratioEl.className = `ksc-tmc-ratio ${ratio >= 1 ? "ksc-tmc-ratio--above" : "ksc-tmc-ratio--below"}`;
       }
     });
 
