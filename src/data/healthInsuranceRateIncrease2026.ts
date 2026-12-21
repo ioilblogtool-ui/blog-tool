@@ -131,7 +131,7 @@ export const HIRI_SEO_CONTENT = {
     "2026년 장기요양보험료율 건강보험료 대비 13.14% 기준",
   ],
   related: [
-    { label: "건강보험료 계산기 2026", href: "/tools/health-insurance-premium-calculator/" },
+    { label: "건강보험료 계산기 2027", href: "/tools/health-insurance-premium-calculator/" },
     { label: "4대보험 계산기", href: "/tools/four-insurance-calculator/" },
     { label: "연봉 실수령액 계산기", href: "/tools/salary/" },
   ],

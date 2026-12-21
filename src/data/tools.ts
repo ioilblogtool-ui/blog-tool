@@ -525,7 +525,7 @@ export const tools: ToolMeta[] = [
   {
     slug: "health-insurance-premium-calculator",
     title: "건강보험료 계산기 2027",
-    description: "2027 건강보험 요율 기반 이론값과 연봉 인상 전후 부담 변화를 비교합니다. 미확인 장기요양·상하한 기준과 공단 조회를 함께 안내합니다.",
+    description: "월급이나 연봉으로 2027 건강보험료와 장기요양보험료 본인 부담 합계를 계산하고 2026년과 비교합니다.",
     order: 4.4,
     eyebrow: "건강보험료 계산",
     category: "calculator",
@@ -533,7 +533,7 @@ export const tools: ToolMeta[] = [
     badges: ["2027", "시뮬레이션", "4대보험"],
     previewStats: [
       { label: "건강보험료율", value: "7.19%", context: "2027년 동결" },
-      { label: "연봉 인상 비교", value: "본인·회사", context: "요율 기반 이론값" }
+      { label: "장기요양", value: "0.9448%→0.9994%", context: "소득 대비" }
     ]
   },
   {
