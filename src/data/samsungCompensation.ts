@@ -61,7 +61,7 @@ export const yearOptions: Array<{ code: TargetYear; label: string }> = [
 export const opiModes: Array<{ code: OpiMode; label: string; description: string }> = [
   { code: "ACTUAL", label: "기존 OPI 기준", description: "2025 실적 기준 사업부 공개 지급률을 반영합니다." },
   { code: "SCENARIO", label: "시나리오 기준", description: "2027·2028 또는 가정값 비교용 시뮬레이션입니다." },
-  { code: "UNION_DEMAND", label: "잠정합의안", description: "2026년 5월 20일 잠정합의안의 영업이익 연동 구조를 1인 환산액으로 추정합니다." }
+  { code: "UNION_DEMAND", label: "2026 합의", description: "2026년 5월 27일 타결된 합의로 2027년 초에 받을 OPI와 특별경영성과급을 추정합니다." }
 ];
 
 export const divisions: DivisionConfig[] = [
@@ -108,6 +108,52 @@ export const scenarioPresets: ScenarioPreset[] = [
   { code: "AGGRESSIVE", label: "공격적", opiAdjustmentLabel: "강한 업황 가정", taiFirstHalf: 1, taiSecondHalf: 1 }
 ];
 
+/** DS 부문 특별경영성과급 규칙 (2026-05-27 타결). 인원은 보도 추정치. */
+export const dsBonusRule = {
+  poolRate: 0.105,
+  profitThreshold: 200_000_000_000_000,
+  commonShare: 0.4,
+  unitShare: 0.6,
+  employees: 78_000,
+  memoryEmployees: 28_000,
+  commonOrgEmployees: 30_000,
+  /** 조합 추정치(연봉 8,000만 원대 초반 기준)에 맞춘 1인 평균 환산 연봉 */
+  referenceSalary: 82_000_000,
+  opiRate: 0.5,
+  otherDivisionStock: 6_000_000
+};
+
+export const dsBonusUnits = [
+  { code: "MEMORY", label: "메모리", unitWeight: 1 },
+  { code: "COMMON", label: "DS 공통조직", unitWeight: 0.7 },
+  { code: "LSI_FOUNDRY", label: "시스템LSI·파운드리", unitWeight: 0 }
+];
+
+export const dsProfitScenarios = [
+  {
+    code: "FY2026_Q4_FORECAST",
+    label: "2026년 약 376조 원",
+    operatingProfit: 376_200_000_000_000,
+    sourceLabel: "추정",
+    note: "1~3분기 실적 249.4조 원 + 4분기 전망 126.8조 원(하나증권, 2026-12-17)"
+  },
+  {
+    code: "FY2026_UNION_370T",
+    label: "2026년 약 370조 원",
+    operatingProfit: 370_000_000_000_000,
+    sourceLabel: "추정",
+    note: "삼성전자 노조가 1인당 지급액을 추정할 때 쓴 가정"
+  },
+  {
+    code: "FY2026_Q3_ACTUAL",
+    label: "3분기까지 249.4조 원",
+    operatingProfit: 249_400_000_000_000,
+    sourceLabel: "실적",
+    note: "1분기 53.7조, 2분기 89.2조, 3분기 106.5조 원만 더한 값"
+  }
+];
+
+// 아래 두 목록은 다른 삼성전자 리포트가 5월 보도 기준 비교에 쓴다.
 export const operatingProfitScenarios: OperatingProfitScenario[] = [
   {
     code: "FY2026_CONSENSUS",
@@ -160,13 +206,16 @@ export const unionDemandScenarios: UnionDemandScenario[] = [
 ];
 
 export const factAnchors = [
-  { label: "합의 상태", value: "잠정합의", note: "조합원 찬반투표 전" },
-  { label: "총 재원", value: "최대 12%", note: "기존 OPI 1.5% + 특별 10.5%" },
-  { label: "DS 특별성과급", value: "10.5%", note: "노사 합의 사업성과 기준" },
-  { label: "배분 구조", value: "40:60", note: "DS 공통 40%, 사업부 60%" },
-  { label: "지급 방식", value: "자사주", note: "세후 전액, 일부 보호예수" },
-  { label: "DX·CSS", value: "600만 원", note: "별도 자사주 지급안" },
-  { label: "투표 일정", value: "5.22~5.27", note: "가결 시 공식 타결" }
+  { label: "합의 상태", value: "타결", note: "2026년 5월 27일 투표 가결, 찬성 73.7%" },
+  { label: "DS 특별성과급 재원", value: "10.5%", note: "DS 부문 사업성과 기준, 금액 상한 없음" },
+  { label: "지급 조건", value: "DS 200조 원", note: "2026~2028년 연간 영업이익 기준" },
+  { label: "DS 1~3분기 영업이익", value: "249.4조 원", note: "2026년 실적. 지급 조건을 이미 넘음" },
+  { label: "배분 구조", value: "40:60", note: "DS 전체 40%, 사업부별 60%" },
+  { label: "지급 방식", value: "자사주", note: "세후 전액. 1/3은 바로, 나머지는 1년·2년 뒤 매도" },
+  { label: "지급 시기", value: "2027년 3월 말~4월 초", note: "주주총회 뒤 예정. 지급률은 2월 안내 예정" },
+  { label: "DX·CSS", value: "600만 원", note: "자사주 1회 지급" },
+  { label: "2026 상반기 TAI", value: "메모리 100%", note: "시스템LSI·파운드리 75%, MX 50%" },
+  { label: "2026 하반기 TAI", value: "발표 전", note: "2026년 12월 21일 확인 기준" }
 ];
 
 export const comparisonCards = [
@@ -215,9 +264,14 @@ export const SAMSUNG_EXTERNAL_REFERENCE_LINKS = [
     url: "https://www.fnguide.com/",
   },
   {
-    title: "삼성전자 2026년 임금협상 잠정합의 일지",
-    desc: "2026년 5월 20일 잠정합의안과 조합원 찬반투표 일정을 확인할 수 있는 보도",
-    url: "https://www.yna.co.kr/view/AKR20260520151200003",
+    title: "삼성전자 임금협약 투표 가결 보도",
+    desc: "2026년 5월 27일 투표 결과와 특별경영성과급 조건을 정리한 MTN 보도",
+    url: "https://news.mtn.co.kr/news-detail/2026052710465440739",
+  },
+  {
+    title: "DS 특별성과급 지급 기준 보도",
+    desc: "지급 시기, 산정 방식, 조합의 1인당 추정액을 정리한 2026년 10월 8일 시대 보도",
+    url: "https://www.sidae.com/article/2026100808522227529",
   },
   {
     title: "국세청 근로소득 원천징수 안내",
