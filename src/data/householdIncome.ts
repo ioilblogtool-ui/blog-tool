@@ -36,8 +36,8 @@ export const deductionPresets: DeductionPreset[] = [
 ];
 
 export const factAnchors = [
-  { label: "2024 평균 가구소득", value: "7,427만 원", note: "연간 명목 기준" },
-  { label: "2024 평균 처분가능소득", value: "6,032만 원", note: "연간 기준" },
+  { label: "2025 평균 가구소득", value: "7,587만 원", note: "연간 세전 기준" },
+  { label: "2025 평균 처분가능소득", value: "6,152만 원", note: "연간, 세금·보험료를 뺀 금액" },
   { label: "2026 1인 기준 중위소득", value: "256만 원", note: "월 기준" },
   { label: "2026 4인 기준 중위소득", value: "649만 원", note: "월 기준" }
 ];
@@ -67,5 +67,6 @@ export const helperText = {
   estimate: "실수령 추정은 세금, 공제, 가족 구성, 비과세 항목에 따라 달라질 수 있습니다."
 };
 
-export const averageHouseholdIncome = 74270000;
-export const averageDisposableIncome = 60320000;
+// 2026년 가계금융복지조사(2026-12-03 발표) 보도자료 표 1-1, 4-1. 소득은 2025년 한 해 기준
+export const averageHouseholdIncome = 75870000;
+export const averageDisposableIncome = 61520000;
