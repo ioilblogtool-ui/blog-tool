@@ -7,6 +7,7 @@
 - `src/data/fourInsuranceCalculator.ts`: 확인일 2026-12-21, 고용보험 상태 문구(`FIC_RULE_STATUS`, `FIC_GUIDES`, FAQ 1개, 본문 1문단, 기준 목록)를 "2026-09-22 입법예고, 공포 전"으로 맞춤
 - `src/data/socialInsuranceRules.ts`: `checkedAt`과 2027 고용보험 메모·출처만 갱신. 요율과 `status`는 그대로
 - `src/data/employeeTaxInsuranceRates2026.ts`: 링크 이름 2027 / `public/sitemap.xml`: lastmod
+- `src/styles/scss/pages/_four-insurance-calculator.scss`: 예시표 금액이 줄바꿈되지 않게 함
 - `scripts/check-four-insurance-examples.mjs` (새 파일)
 
 ## 계산식과 조건

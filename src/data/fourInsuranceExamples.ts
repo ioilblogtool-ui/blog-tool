@@ -29,7 +29,7 @@ export function fourInsuranceExamples() {
         tax: { mode: "excluded" },
       },
       SOCIAL_INSURANCE_RULES,
-    ).value;
+    ).value!;
     const pick = (items: ExampleItem[], kind: string) => items.find((item) => item.kind === kind)!.employeeWon;
     const side = (items: ExampleItem[], total: number) => ({
       pension: pick(items, "pension"),
