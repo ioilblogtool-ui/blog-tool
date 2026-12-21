@@ -142,14 +142,14 @@ function calculate() {
     return `<tr>
       <td>${r.label}</td>
       <td>${display}</td>
-      <td style="color:#888780;font-size:11px">${r.note}</td>
+      <td style="color:#888780;font-size:12px">${r.note}</td>
     </tr>`;
   }).join("");
 
   html += `<tr class="gtc-row--total">
     <td><strong>과세표준</strong></td>
     <td><strong>${fmtBig(taxBase)}</strong></td>
-    <td style="color:#0F6E56;font-size:11px">증여금액 합계 − 공제 합계</td>
+    <td style="color:#0F6E56;font-size:12px">증여금액 합계 − 공제 합계</td>
   </tr>`;
 
   elBreakdown.innerHTML = html;
