@@ -399,15 +399,15 @@ export const tools: ToolMeta[] = [
   {
     slug: "household-income",
     title: "가구 소득 계산기",
-    description: "가구 연 총소득, 월 체감, 실수령 추정, 평균·기준 중위소득 대비 위치를 계산하는 페이지",
+    description: "연봉, 성과급, 배우자 소득을 합쳐 평균 가구소득과 기준 중위소득의 몇 %인지 바로 보여줍니다.",
     order: 2,
     eyebrow: "Household Income Tool",
     category: "calculator",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
-      { label: "중위소득 대비", value: "138%", context: "4인·8천만" },
-      { label: "월 실수령", value: "약 560만" }
+      { label: "중위소득 대비", value: "103%", context: "4인·8천만" },
+      { label: "평균 가구소득", value: "7,587만" }
     ]
   },
   {

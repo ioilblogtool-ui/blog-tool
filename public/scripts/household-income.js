@@ -160,7 +160,7 @@ function renderSummary(result) {
   setText("takeHomeSummary", formatKoreanAmount(result.estimatedAnnualTakeHome));
   setText("takeHomeSummaryNote", `월 추정 ${formatKoreanAmount(result.estimatedMonthlyTakeHome)}`);
   setText("averageRatioSummary", formatPercent(result.averageIncomeRatio));
-  setText("averageRatioSummaryNote", "2024 평균 가구소득 기준");
+  setText("averageRatioSummaryNote", "2025년 평균 가구소득 기준");
   setText("medianRatioSummary", formatPercent(result.medianIncomeRatio));
   setText("medianRatioSummaryNote", `${householdSize.label} 가구 월 기준`);
 }
@@ -195,28 +195,6 @@ function renderMonthlySummary(result) {
     <div class="report-row${highlight ? " is-highlight" : ""}">
       <span class="report-row__label">${label}</span>
       <strong class="report-row__value">${value}</strong>
-    </div>
-  `).join("");
-}
-
-function renderPositionBars(result) {
-  const maxValue = Math.max(result.householdGrossMonthly, result.selectedHouseholdMedianIncome, averageHouseholdIncome / 12);
-  const barItems = [
-    { label: "기준 중위소득", value: result.selectedHouseholdMedianIncome, note: "가구원 수별 월 기준" },
-    { label: "평균 가구소득", value: averageHouseholdIncome / 12, note: "2024 평균 연소득 ÷ 12" },
-    { label: "우리집 위치", value: result.householdGrossMonthly, note: "현재 입력값 기준" }
-  ];
-
-  $("positionBars").innerHTML = barItems.map((item) => `
-    <div class="position-bar-row${item.label === "우리집 위치" ? " is-accent" : ""}">
-      <div class="position-bar-row__head">
-        <span>${item.label}</span>
-        <strong>${formatWon(item.value)}</strong>
-      </div>
-      <div class="position-bar-track">
-        <span class="position-bar-fill" style="width:${Math.max(12, (item.value / maxValue) * 100)}%"></span>
-      </div>
-      <p>${item.note}</p>
     </div>
   `).join("");
 }
