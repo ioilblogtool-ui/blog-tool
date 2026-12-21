@@ -13,8 +13,6 @@ export interface DeductionPreset {
   code: DeductionPresetCode;
   label: string;
   description: string;
-  baseDeduction: number;
-  dependentDeduction: number;
 }
 
 export const yearOptions: Array<{ code: TargetYear; label: string }> = [
@@ -29,10 +27,11 @@ export const householdSizeOptions: HouseholdSizeOption[] = [
   { code: "5_PLUS", label: "5인 이상", medianMonthlyIncome: 6494738, note: "5인 이상은 4인 기준 비교선으로 단순 표시" }
 ];
 
+// 코드별 계산은 public/scripts/income-estimate.js 의 DEDUCTION_PRESETS
 export const deductionPresets: DeductionPreset[] = [
-  { code: "NONE", label: "단순", description: "공제 효과를 거의 반영하지 않는 단순 추정입니다.", baseDeduction: 0, dependentDeduction: 0 },
-  { code: "SIMPLE", label: "기본", description: "기본공제와 부양가족 수를 단순 반영합니다.", baseDeduction: 1500000, dependentDeduction: 1000000 },
-  { code: "FAMILY", label: "가족 고려", description: "가족 공제 효과를 조금 더 반영한 참고 추정입니다.", baseDeduction: 2500000, dependentDeduction: 1500000 }
+  { code: "NONE", label: "본인 공제만", description: "부양가족 수를 반영하지 않고 본인 기본공제만 적용합니다." },
+  { code: "SIMPLE", label: "부양가족 공제", description: "부양가족 1명당 연 150만 원을 소득에서 공제합니다. 부부 중 소득이 많은 쪽에 한 번만 적용합니다." },
+  { code: "FAMILY", label: "부양가족 + 자녀세액공제", description: "부양가족을 모두 8세 이상 자녀로 보고 세금을 더 줄입니다. 줄어드는 금액은 1명 25만 원, 2명 55만 원이고 3명부터 1명당 40만 원씩 늘어납니다." }
 ];
 
 export const factAnchors = [

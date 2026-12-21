@@ -277,6 +277,8 @@ type ViewState = {
 ## 9. 계산 로직
 
 ### 9-1. 실수령액 추정 (공용 유틸 분리 권장)
+> 2026-12-21 변경: `income-estimate.js` 는 `payroll-estimate-2026-core.js` 의 2026년 요율·세금 계산을 쓴다. 부부는 `estimateCoupleTakeHome` 으로 각자 계산해 더하고 부양가족은 소득이 많은 쪽에 한 번만 반영한다. `scripts/check-income-estimate.mjs` 가 두 모듈의 일치를 검사한다. 아래는 최초 설계 기록이다.
+
 - `household-income.js`의 `estimateEarnedTakeHome(annualAmount)` 로직을 `public/scripts/income-estimate.js`로 추출하여 본 페이지와 `household-income.js`가 공유한다.
 - 본 계산기는 비과세/부양가족 옵션을 노출하지 않으므로, 고정 프리셋(`includeNonTaxable = true`, `dependents = 0`, `deductionPreset = SIMPLE`)으로 호출한다.
 

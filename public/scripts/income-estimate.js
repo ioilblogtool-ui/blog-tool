@@ -1,54 +1,55 @@
 /**
- * income-estimate.js — 근로소득 실수령액 단순 추정 공용 유틸
+ * income-estimate.js — 가구 실수령액 추정 공용 유틸
  *
- * household-income.js, couple-salary-rank-calculator.js 등에서 공유합니다.
- * 4대보험·소득세를 단순화한 참고용 추정 로직이며, 실제 급여명세서와 다를 수 있습니다.
+ * household-income.js, couple-salary-rank-calculator.js 에서 공유합니다.
+ * 요율과 세금 계산은 연봉 실수령 계산기와 같은 payroll-estimate-2026-core.js 를 씁니다.
+ * 두 모듈이 맞는지는 scripts/check-income-estimate.mjs 로 확인합니다.
  */
+import { estimateSalaryNet } from "./payroll-estimate-2026-core.js?v=20261221";
 
+/** 공제 옵션. 본인 기본공제와 4대보험료 공제, 근로소득세액공제는 항상 반영됩니다. */
 export const DEDUCTION_PRESETS = {
-  NONE: { baseDeduction: 0, dependentDeduction: 0 },
-  SIMPLE: { baseDeduction: 1500000, dependentDeduction: 1000000 },
-  FAMILY: { baseDeduction: 2500000, dependentDeduction: 1500000 },
+  NONE: { dependents: false, childTaxCredit: false }, // 본인 공제만
+  SIMPLE: { dependents: true, childTaxCredit: false }, // 부양가족 1명당 150만원 소득공제
+  FAMILY: { dependents: true, childTaxCredit: true }, // 부양가족을 모두 8세 이상 자녀로 보고 자녀세액공제 추가
 };
 
 /**
- * 연 소득(원)을 입력받아 추정 연 실수령액(원)을 반환합니다.
- * @param {number} annualAmount 연 소득(원)
+ * 한 사람의 연 근로소득(원)을 받아 추정 연 실수령액(원)을 반환합니다.
+ * @param {number} annualAmount 연 근로소득(원)
  * @param {object} [options]
- * @param {boolean} [options.includeNonTaxable=true] 비과세 일부 반영 여부
- * @param {number} [options.dependents=0] 부양가족 수
- * @param {{baseDeduction:number, dependentDeduction:number}} [options.deductionPreset] 공제 프리셋
+ * @param {boolean} [options.includeNonTaxable=true] 식대 비과세(월 20만원) 반영 여부
+ * @param {number} [options.dependents=0] 본인을 뺀 부양가족 수
+ * @param {"NONE"|"SIMPLE"|"FAMILY"} [options.deductionPreset="SIMPLE"] 공제 옵션 코드
  * @returns {number} 추정 연 실수령액(원)
  */
 export function estimateEarnedTakeHome(annualAmount, options = {}) {
-  const {
-    includeNonTaxable = true,
-    dependents = 0,
-    deductionPreset = DEDUCTION_PRESETS.SIMPLE,
-  } = options;
+  const { includeNonTaxable = true, dependents = 0, deductionPreset = "SIMPLE" } = options;
+  const annual = Number(annualAmount);
+  if (!(annual > 0)) return 0;
 
-  const monthlyGross = annualAmount / 12;
-  const nonTaxableMonthly = includeNonTaxable ? Math.min(200000, monthlyGross * 0.04) : 0;
-  const taxableMonthly = Math.max(0, monthlyGross - nonTaxableMonthly);
-  const pension = Math.min(taxableMonthly * 0.045, 280000);
-  const health = taxableMonthly * 0.03545;
-  const longTermCare = health * 0.1295;
-  const employment = taxableMonthly * 0.009;
-  const annualDeduction = deductionPreset.baseDeduction + (deductionPreset.dependentDeduction * Math.max(0, dependents));
-  const annualTaxableApprox = Math.max(0, taxableMonthly * 12 - annualDeduction);
+  const preset = DEDUCTION_PRESETS[deductionPreset] || DEDUCTION_PRESETS.SIMPLE;
+  const people = preset.dependents ? Math.max(0, Math.floor(Number(dependents) || 0)) : 0;
+  const { monthlyNet } = estimateSalaryNet(annual, {
+    mealNonTaxable: includeNonTaxable,
+    dependents: people,
+    children: preset.childTaxCredit ? people : 0,
+  });
+  return Math.max(0, monthlyNet * 12);
+}
 
-  let incomeTaxRate = 0.06;
-  if (annualTaxableApprox >= 30000000 && annualTaxableApprox < 50000000) incomeTaxRate = 0.1;
-  else if (annualTaxableApprox >= 50000000 && annualTaxableApprox < 70000000) incomeTaxRate = 0.14;
-  else if (annualTaxableApprox >= 70000000 && annualTaxableApprox < 100000000) incomeTaxRate = 0.17;
-  else if (annualTaxableApprox >= 100000000 && annualTaxableApprox < 140000000) incomeTaxRate = 0.2;
-  else if (annualTaxableApprox >= 140000000) incomeTaxRate = 0.24;
-
-  const incomeTax = taxableMonthly * incomeTaxRate;
-  const localIncomeTax = incomeTax * 0.1;
-  const deductions = pension + health + longTermCare + employment + incomeTax + localIncomeTax;
-
-  return Math.max(0, (monthlyGross - deductions) * 12);
+/**
+ * 부부의 연 실수령액을 각자 계산해 더합니다.
+ * 부양가족은 한 사람만 공제할 수 있으므로 소득이 많은 쪽에 한 번만 반영합니다.
+ * @param {number} myAnnual 본인 연 근로소득(원)
+ * @param {number} spouseAnnual 배우자 연 근로소득(원)
+ * @param {object} [options] estimateEarnedTakeHome 과 같음
+ * @returns {number}
+ */
+export function estimateCoupleTakeHome(myAnnual, spouseAnnual, options = {}) {
+  const higher = Math.max(myAnnual, spouseAnnual);
+  const lower = Math.min(myAnnual, spouseAnnual);
+  return estimateEarnedTakeHome(higher, options) + estimateEarnedTakeHome(lower, { ...options, dependents: 0 });
 }
 
 /**

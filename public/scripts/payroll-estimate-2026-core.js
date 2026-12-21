@@ -12,7 +12,8 @@ export const PAYROLL_2026 = {
   healthRate: 0.03595,
   longTermCareOnHealth: 0.1314,
   employmentRate: 0.009,
-  personalDeduction: 1_500_000,
+  personalDeduction: 1_500_000, // 본인·부양가족 1명당 기본공제 (소득세법 §50)
+  childTaxCredit: { first: 250_000, second: 300_000, subsequent: 400_000 }, // 8세 이상 자녀 (소득세법 §59의2)
   localTaxRate: 0.1,
 };
 
@@ -74,12 +75,21 @@ export function earnedIncomeTaxCredit(calculatedTax, totalPay) {
   return Math.min(credit, limit);
 }
 
-/** 연간 결정 근로소득세 (근로소득공제 → 본인 기본공제·4대보험 소득공제 → 기본세율 → 근로소득세액공제) */
-export function annualDeterminedIncomeTax(totalPay, annualInsurance) {
+/** 자녀세액공제 (1명 25만원, 2명 55만원, 3명부터 1명당 40만원 추가) */
+export function childTaxCredit(children) {
+  const { first, second, subsequent } = PAYROLL_2026.childTaxCredit;
+  return (children >= 1 ? first : 0) + (children >= 2 ? second : 0) + Math.max(0, children - 2) * subsequent;
+}
+
+/**
+ * 연간 결정 근로소득세 (근로소득공제 → 본인·부양가족 기본공제·4대보험 소득공제 → 기본세율 → 근로소득·자녀세액공제)
+ * dependents: 본인을 뺀 기본공제 대상 수, children: 그중 자녀세액공제 대상 수
+ */
+export function annualDeterminedIncomeTax(totalPay, annualInsurance, { dependents = 0, children = 0 } = {}) {
   const earnedIncome = totalPay - earnedIncomeDeduction(totalPay);
-  const taxBase = Math.max(0, earnedIncome - PAYROLL_2026.personalDeduction - annualInsurance);
+  const taxBase = Math.max(0, earnedIncome - PAYROLL_2026.personalDeduction * (1 + dependents) - annualInsurance);
   const calculatedTax = progressiveTax(taxBase);
-  return Math.max(0, calculatedTax - earnedIncomeTaxCredit(calculatedTax, totalPay));
+  return Math.max(0, calculatedTax - earnedIncomeTaxCredit(calculatedTax, totalPay) - childTaxCredit(children));
 }
 
 function annualInsurance(totalPay) {
@@ -128,13 +138,13 @@ export function estimateBonusNet({ annualSalary, bonus, nonTaxable = 0 }) {
 }
 
 /**
- * 연봉 → 월 실수령 추정 (1인 가구, 월 식대 비과세 20만원, 연말정산 결정세액 ÷ 12 방식)
+ * 연봉 → 월 실수령 추정 (연말정산 결정세액 ÷ 12 방식). 기본값은 1인 가구, 월 식대 비과세 20만원
  * 국세청 간이세액표와는 월별 원천징수액이 다를 수 있으나 연간 부담 기준으로는 가깝다.
  */
-export function estimateSalaryNet(annualSalary) {
+export function estimateSalaryNet(annualSalary, { mealNonTaxable = true, dependents = 0, children = 0 } = {}) {
   const P = PAYROLL_2026;
   const monthlyGross = Math.max(0, annualSalary) / 12;
-  const nonTaxable = Math.min(P.mealNonTaxableMonthly, monthlyGross);
+  const nonTaxable = mealNonTaxable ? Math.min(P.mealNonTaxableMonthly, monthlyGross) : 0;
   const taxableMonthly = monthlyGross - nonTaxable;
 
   const pensionBase = taxableMonthly > 0 ? Math.min(P.pensionMaxBase, Math.max(P.pensionMinBase, taxableMonthly)) : 0;
@@ -143,13 +153,13 @@ export function estimateSalaryNet(annualSalary) {
   const longTermCare = floor10(health * P.longTermCareOnHealth);
   const employment = floor10(taxableMonthly * P.employmentRate);
 
-  return salaryNetFromInsurance(monthlyGross, taxableMonthly, { pension, health, longTermCare, employment });
+  return salaryNetFromInsurance(monthlyGross, taxableMonthly, { pension, health, longTermCare, employment }, { dependents, children });
 }
 
-export function salaryNetFromInsurance(monthlyGross, taxableMonthly, { pension, health, longTermCare, employment }) {
+export function salaryNetFromInsurance(monthlyGross, taxableMonthly, { pension, health, longTermCare, employment }, family = {}) {
   const P = PAYROLL_2026;
   const totalPay = taxableMonthly * 12;
-  const annualIncomeTax = annualDeterminedIncomeTax(totalPay, (pension + health + longTermCare + employment) * 12);
+  const annualIncomeTax = annualDeterminedIncomeTax(totalPay, (pension + health + longTermCare + employment) * 12, family);
   const incomeTax = floor10(annualIncomeTax / 12);
   const localTax = floor10(incomeTax * P.localTaxRate);
 

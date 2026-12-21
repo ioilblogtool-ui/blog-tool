@@ -342,8 +342,8 @@ const config = {
           <p>외벌이로 선택하면 배우자 연봉은 0으로 계산합니다.</p>
         </article>
         <article class="logic-card">
-          <strong>실수령 추정은 단순 추정</strong>
-          <p>4대보험·소득세를 단순화한 참고용 계산입니다.</p>
+          <strong>실수령 추정은 2026년 요율 기준</strong>
+          <p>두 사람의 4대보험료와 소득세를 각자 계산해 뺀 뒤 더합니다.</p>
         </article>
         <article class="logic-card">
           <strong>전국 상위 %는 가구 기준</strong>
@@ -386,7 +386,7 @@ const config = {
           "가구소득 전국 상위 %는 2026년 가계금융복지조사의 2025년 세전 가구소득 경계값(상위 10% 1억 5,028만원, 상위 50% 5,831만원)으로 계산합니다. 경계값 사이는 비례 계산하고 상위 5%보다 위는 추정합니다.",
           `예시: SK텔레콤(${formatMan(sktSal)}) + 현대자동차(${formatMan(hyundaiSal)}) 합산 시 연 ${formatMan(sktSal + hyundaiSal)}으로 전국 ${exampleText(sktSal + hyundaiSal)}(추정)입니다.`,
           `예시: 외벌이로 SK텔레콤(${formatMan(sktSal)})만 있을 경우 전국 ${exampleText(sktSal)}로 낮아집니다.`,
-          "월 실수령 추정은 4대보험·소득세를 단순화한 참고용 계산이며, 2인 가구 생활비는 절약형·평균형·여유형 추정 시나리오를 사용합니다.",
+          "월 실수령 추정은 2026년 4대보험 요율과 소득세 기본세율로 두 사람을 각자 계산해 더한 값입니다. 식대 월 20만원은 비과세로 보고 부양가족은 없는 것으로 계산합니다. 2인 가구 생활비는 절약형·평균형·여유형 추정 시나리오를 사용합니다.",
         ]}
         faq={CSR_FAQ.map((item) => ({ question: item.question, answer: item.answer }))}
         related={CSR_RELATED_LINKS}
@@ -396,5 +396,5 @@ const config = {
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script id="csrConfig" type="application/json" set:html={JSON.stringify(config)}></script>
-  <script type="module" src={withBase("/scripts/couple-salary-rank-calculator.js")}></script>
+  <script type="module" src={withBase("/scripts/couple-salary-rank-calculator.js?v=20261221")}></script>
 </BaseLayout>
