@@ -71,12 +71,6 @@ export const PF_META = {
     "봉급은 인사혁신처 2026년 봉급표(공무원보수규정 별표 10)의 공식 금액입니다. 세후 실수령액은 공무원연금·건강보험·본인 1인 소득세를 뺀 추정치입니다.",
 } as const;
 
-// ── 공통 수당 상수 ────────────────────────────────────────────
-export const PF_ALLOWANCES = {
-  spouseAllowance: 40_000,
-  childAllowance: 20_000,
-} as const;
-
 export const PF_JOB_GRADE_SUPPORT = JOB_GRADE_SUPPORT;
 
 // ── 계급 데이터 (경찰·소방 공통 봉급표) ─────────────────────────

@@ -259,14 +259,14 @@ export const tools: ToolMeta[] = [
   {
     slug: "public-servant-salary-calculator",
     title: "공무원 호봉 실수령액 계산기",
-    description: "9급·8급·7급 직급과 호봉, 가족수당을 입력하면 2026년 공무원보수규정 기준 월급과 세후 실수령액, 연봉을 계산하는 페이지",
+    description: "9급·8급·7급 호봉과 가족 수를 입력하면 2026년 공식 봉급표로 월급과 세후 실수령액, 연봉을 계산합니다.",
     order: 1.65,
     eyebrow: "공무원 연봉",
     category: "calculator",
     iframeReady: true,
     badges: ["신규", "공무원", "호봉"],
     previewStats: [
-      { label: "9급 1호봉 실수령", value: "약 206만" },
+      { label: "9급 1호봉 실수령", value: "약 216만" },
       { label: "기준", value: "2026 봉급표" }
     ]
   },

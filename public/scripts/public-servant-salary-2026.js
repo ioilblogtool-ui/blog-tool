@@ -4,6 +4,8 @@
  *           실수령액 계산기, 수당 탭, FAQ accordion
  * ============================================================ */
 
+import { MEAL_ALLOWANCE, SPOUSE_ALLOWANCE, childAllowance, publicServantPay } from "./public-servant-pay-2026-core.js";
+
 (function () {
   "use strict";
 
@@ -12,15 +14,11 @@
 
   // ── 데이터 파싱 ────────────────────────────────────────────
   var GRADES = [];
-  var DEDUCTION = {};
   var RAISE = [];
-  var MEAL = 160000;
 
   try {
     GRADES = JSON.parse(root.dataset.pssGrades || "[]");
-    DEDUCTION = JSON.parse(root.dataset.pssDeduction || "{}");
     RAISE = JSON.parse(root.dataset.pssRaise || "[]");
-    MEAL = parseInt(root.dataset.meal || "160000", 10);
   } catch (e) {
     console.warn("[pss] 데이터 파싱 실패:", e);
   }
@@ -33,54 +31,21 @@
     return Math.round(n / 10000).toLocaleString("ko-KR") + "만 원";
   }
 
-  // ── 소득세 계산 ───────────────────────────────────────────
-  function calcLaborIncomeDeduction(income) {
-    if (income <= 5000000)   return income * 0.7;
-    if (income <= 15000000)  return 3500000 + (income - 5000000) * 0.4;
-    if (income <= 45000000)  return 7500000 + (income - 15000000) * 0.15;
-    if (income <= 100000000) return 12000000 + (income - 45000000) * 0.05;
-    return 14750000 + (income - 100000000) * 0.02;
-  }
-
-  function calcTaxBracket(taxable) {
-    if (taxable <= 14000000)  return taxable * 0.06;
-    if (taxable <= 50000000)  return 840000  + (taxable - 14000000)  * 0.15;
-    if (taxable <= 88000000)  return 6240000 + (taxable - 50000000)  * 0.24;
-    if (taxable <= 150000000) return 15360000 + (taxable - 88000000) * 0.35;
-    return 37060000 + (taxable - 150000000) * 0.38;
-  }
-
-  function calcMonthlyIncomeTax(monthlyBase) {
-    var annual = monthlyBase * 12;
-    var deducted = calcLaborIncomeDeduction(annual);
-    var netIncome = annual - deducted;
-    var personalExemption = 1500000;
-    var taxable = Math.max(0, netIncome - personalExemption);
-    var annualTax = Math.max(0, calcTaxBracket(taxable));
-    return Math.round(annualTax / 12);
-  }
-
   // ── 실수령액 계산 ─────────────────────────────────────────
-  function calcNet(base, gradeId, hasSpouse, children) {
+  function calcNet(base, hobong, gradeId, hasSpouse, children) {
     var grade = GRADES.find(function (g) { return g.id === gradeId; });
     if (!grade) return null;
 
-    var jobGrade = grade.jobGradeSupport || 0;
-    var family = (hasSpouse ? 40000 : 0) + children * 20000;
-    var allowance = jobGrade + MEAL + family;
-    var total = base + allowance;
-
-    var pension = Math.round(base * DEDUCTION.pension);
-    var health = Math.round(base * DEDUCTION.healthInsurance);
-    var ltc = Math.round(health * DEDUCTION.longTermCare);
-    var incomeTax = calcMonthlyIncomeTax(base);
-    var localTax = Math.round(incomeTax * 0.1);
-    var deduction = pension + health + ltc + incomeTax + localTax;
-
-    var net = total - deduction;
-    var annual = net * 12;
-
-    return { base, allowance, total, deduction, net, annual };
+    var family = (hasSpouse ? SPOUSE_ALLOWANCE : 0) + childAllowance(children);
+    var pay = publicServantPay({ base: base, support: grade.jobGradeSupport, years: hobong - 1, extra: family });
+    return {
+      base: base,
+      allowance: grade.jobGradeSupport + MEAL_ALLOWANCE + pay.addon + family,
+      total: pay.monthlyGross,
+      deduction: pay.monthlyGross - pay.monthlyNet,
+      net: pay.monthlyNet,
+      annual: pay.annualNet,
+    };
   }
 
   // ── 계산기 렌더링 ─────────────────────────────────────────
@@ -115,7 +80,7 @@
     var base = getHobongBase(gradeId, hobono);
     if (!base) return;
 
-    var r = calcNet(base, gradeId, hasSpouse, children);
+    var r = calcNet(base, hobono, gradeId, hasSpouse, children);
     if (!r) return;
 
     if (elRBase)      elRBase.textContent      = fmtWon(r.base);
@@ -153,7 +118,7 @@
       fullPanel.hidden = expanded;
       toggleBtn.setAttribute("aria-expanded", String(!expanded));
       toggleBtn.textContent = expanded
-        ? "전체 호봉표 펼쳐보기 (1~30호봉) ▼"
+        ? "전체 호봉표 펼쳐보기 (1~31호봉) ▼"
         : "전체 호봉표 접기 ▲";
     });
   }
