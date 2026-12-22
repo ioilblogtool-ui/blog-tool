@@ -286,16 +286,16 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "military-salary-calculator",
-    title: "군인 월급 계산기 2027",
-    description: "병사, 부사관, 장교 계급을 선택하면 2027년 기준 월급과 세후 실수령액, 연봉을 바로 계산합니다.",
+    title: "군인 월급 계산기 2026",
+    description: "병사, 부사관, 장교 계급과 호봉을 선택하면 2026년 공식 봉급과 세후 실수령액을 바로 계산합니다.",
     order: 1.661,
     eyebrow: "군인 월급 계산기",
     category: "calculator",
     iframeReady: true,
     badges: ["신규", "병사", "부사관", "장교"],
     previewStats: [
-      { label: "병장 월급", value: "125만" },
-      { label: "기준", value: "2027 봉급표" }
+      { label: "병장 월급", value: "150만" },
+      { label: "기준", value: "2026 봉급표" }
     ]
   },
   {

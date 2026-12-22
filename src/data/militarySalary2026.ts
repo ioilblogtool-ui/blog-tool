@@ -1,9 +1,9 @@
 // ============================================================
-// 군인 계급별 연봉·월급 완전 정리 2026
-// 출처: 국방부 군인보수법, 2026년 군인 봉급표 (2026.1.1 기준)
-// 병사 봉급: 2026년 인상분 반영
-// 세후 추정: 미혼·부양가족 없음 기준
+// 2026 군인 봉급표 리포트 데이터
+// 봉급·세후 추정: militaryPayTable2026.ts
+// 수당: 공무원수당 등에 관한 규정 (시행 2026-10-02, 확인일 2026-12-22)
 // ============================================================
+import { GENERAL_BASE_2026, NCO_BASE_2026, OFFICER_BASE_2026, SOLDIER_BASE_2026, militaryMonthlyNet } from "./militaryPayTable2026.ts";
 
 export type SoldierPay = {
   rank: string;
@@ -25,8 +25,9 @@ export type NCOStep = {
 
 export type OfficerStep = {
   rank: string;
-  rankGroup: "위관" | "영관" | "장성";
-  step: number;
+  rankGroup: "위관" | "영관" | "장성" | "준사관";
+  /** 대장·중장은 호봉이 없어 null */
+  step: number | null;
   monthlyBase: number;
   annualGross: number;
   monthlyNet: number;
@@ -67,81 +68,42 @@ export const ML_HERO_STATS = {
 } as const;
 
 // ─── 병사 봉급표 ──────────────────────────────────────────
-export const SOLDIER_PAY: SoldierPay[] = [
-  {
-    rank: "이병",
-    rankEn: "Private",
-    monthlyBase: 750_000,
-    monthlyNet: 700_000,
-    serviceMonths: "1~3개월",
-    note: "2026년 기준. 2027년 100만 원 목표",
-  },
-  {
-    rank: "일병",
-    rankEn: "Private 1st Class",
-    monthlyBase: 900_000,
-    monthlyNet: 840_000,
-    serviceMonths: "4~9개월",
-    note: "식비·피복 현물 제공으로 실질 가치 더 높음",
-  },
-  {
-    rank: "상병",
-    rankEn: "Corporal",
-    monthlyBase: 1_100_000,
-    monthlyNet: 1_020_000,
-    serviceMonths: "10~17개월",
-    note: "저축 시 전역 시 목돈 마련 가능",
-  },
-  {
-    rank: "병장",
-    rankEn: "Sergeant",
-    monthlyBase: 1_250_000,
-    monthlyNet: 1_165_000,
-    serviceMonths: "18개월~전역",
-    note: "2024년 대비 큰 폭 인상. 추가 적금·자기계발 비용 지원 별도",
-  },
-];
+const SOLDIER_INFO: Record<string, Pick<SoldierPay, "rankEn" | "serviceMonths" | "note">> = {
+  이병: { rankEn: "Private", serviceMonths: "입대 후 1~2개월", note: "2개월을 채우면 일병 진급 심사 대상" },
+  일병: { rankEn: "Private 1st Class", serviceMonths: "3~8개월", note: "6개월을 채우면 상병 진급 심사 대상" },
+  상병: { rankEn: "Corporal", serviceMonths: "9~14개월", note: "6개월을 채우면 병장 진급 심사 대상" },
+  병장: { rankEn: "Sergeant", serviceMonths: "15개월~전역", note: "육군 18개월 복무 기준 병장 기간은 4개월" },
+};
 
-// ─── 부사관 봉급표 (대표 호봉) ────────────────────────────
-export const NCO_STEPS: NCOStep[] = [
-  // 하사
-  { rank: "하사", step: 1,  monthlyBase: 2_200_000, annualGross: 26_400_000, monthlyNet: 1_980_000, note: "신임 하사" },
-  { rank: "하사", step: 5,  monthlyBase: 2_500_000, annualGross: 30_000_000, monthlyNet: 2_245_000 },
-  { rank: "하사", step: 10, monthlyBase: 2_820_000, annualGross: 33_840_000, monthlyNet: 2_520_000 },
-  // 중사
-  { rank: "중사", step: 1,  monthlyBase: 2_600_000, annualGross: 31_200_000, monthlyNet: 2_330_000 },
-  { rank: "중사", step: 5,  monthlyBase: 2_950_000, annualGross: 35_400_000, monthlyNet: 2_640_000 },
-  { rank: "중사", step: 10, monthlyBase: 3_380_000, annualGross: 40_560_000, monthlyNet: 3_020_000 },
-  // 상사
-  { rank: "상사", step: 1,  monthlyBase: 3_100_000, annualGross: 37_200_000, monthlyNet: 2_770_000 },
-  { rank: "상사", step: 5,  monthlyBase: 3_530_000, annualGross: 42_360_000, monthlyNet: 3_150_000 },
-  { rank: "상사", step: 10, monthlyBase: 4_050_000, annualGross: 48_600_000, monthlyNet: 3_600_000 },
-  // 원사
-  { rank: "원사", step: 1,  monthlyBase: 3_800_000, annualGross: 45_600_000, monthlyNet: 3_380_000 },
-  { rank: "원사", step: 5,  monthlyBase: 4_350_000, annualGross: 52_200_000, monthlyNet: 3_860_000 },
-  { rank: "원사", step: 10, monthlyBase: 5_000_000, annualGross: 60_000_000, monthlyNet: 4_420_000, note: "정년 전후" },
-];
+/** 병 급여는 비과세이고 건강보험 직장가입자·군인연금 대상이 아니어서 세후가 봉급과 같다 */
+export const SOLDIER_PAY: SoldierPay[] = SOLDIER_BASE_2026.map(({ rank, monthlyBase }) => ({
+  rank,
+  monthlyBase,
+  monthlyNet: monthlyBase,
+  ...SOLDIER_INFO[rank],
+}));
 
-// ─── 장교 봉급표 (대표 호봉) ──────────────────────────────
+const payRow = (monthlyBase: number) => ({
+  monthlyBase,
+  annualGross: monthlyBase * 12,
+  monthlyNet: militaryMonthlyNet(monthlyBase).monthlyNet,
+});
+
+// ─── 부사관 봉급표 ────────────────────────────────────────
+export const NCO_STEPS: NCOStep[] = Object.entries(NCO_BASE_2026).flatMap(([rank, bases]) =>
+  bases.map((base, index) => ({ rank, step: index + 1, ...payRow(base) })),
+);
+
+// ─── 장교·준사관 봉급표 ───────────────────────────────────
+const OFFICER_GROUP: Record<string, OfficerStep["rankGroup"]> = {
+  준위: "준사관", 소위: "위관", 중위: "위관", 대위: "위관", 소령: "영관", 중령: "영관", 대령: "영관", 준장: "장성", 소장: "장성",
+};
+
 export const OFFICER_STEPS: OfficerStep[] = [
-  // 위관
-  { rank: "소위", rankGroup: "위관", step: 1,  monthlyBase: 2_450_000, annualGross: 29_400_000, monthlyNet: 2_195_000, note: "임관 첫 해" },
-  { rank: "중위", rankGroup: "위관", step: 1,  monthlyBase: 2_650_000, annualGross: 31_800_000, monthlyNet: 2_375_000 },
-  { rank: "중위", rankGroup: "위관", step: 3,  monthlyBase: 2_850_000, annualGross: 34_200_000, monthlyNet: 2_550_000 },
-  { rank: "대위", rankGroup: "위관", step: 1,  monthlyBase: 3_050_000, annualGross: 36_600_000, monthlyNet: 2_725_000 },
-  { rank: "대위", rankGroup: "위관", step: 5,  monthlyBase: 3_500_000, annualGross: 42_000_000, monthlyNet: 3_125_000 },
-  // 영관
-  { rank: "소령", rankGroup: "영관", step: 1,  monthlyBase: 3_800_000, annualGross: 45_600_000, monthlyNet: 3_380_000 },
-  { rank: "소령", rankGroup: "영관", step: 5,  monthlyBase: 4_350_000, annualGross: 52_200_000, monthlyNet: 3_860_000 },
-  { rank: "중령", rankGroup: "영관", step: 1,  monthlyBase: 4_600_000, annualGross: 55_200_000, monthlyNet: 4_070_000 },
-  { rank: "중령", rankGroup: "영관", step: 5,  monthlyBase: 5_250_000, annualGross: 63_000_000, monthlyNet: 4_630_000 },
-  { rank: "대령", rankGroup: "영관", step: 1,  monthlyBase: 5_500_000, annualGross: 66_000_000, monthlyNet: 4_840_000 },
-  { rank: "대령", rankGroup: "영관", step: 5,  monthlyBase: 6_200_000, annualGross: 74_400_000, monthlyNet: 5_430_000 },
-  // 장성
-  { rank: "준장", rankGroup: "장성", step: 1,  monthlyBase: 7_200_000, annualGross: 86_400_000, monthlyNet: 6_250_000 },
-  { rank: "소장", rankGroup: "장성", step: 1,  monthlyBase: 8_500_000, annualGross: 102_000_000, monthlyNet: 7_330_000 },
-  { rank: "중장", rankGroup: "장성", step: 1,  monthlyBase: 10_000_000, annualGross: 120_000_000, monthlyNet: 8_580_000 },
-  { rank: "대장", rankGroup: "장성", step: 1,  monthlyBase: 12_000_000, annualGross: 144_000_000, monthlyNet: 10_200_000, note: "합참의장급" },
+  ...Object.entries(OFFICER_BASE_2026).flatMap(([rank, bases]) =>
+    bases.map((base, index) => ({ rank, rankGroup: OFFICER_GROUP[rank], step: index + 1, ...payRow(base) })),
+  ),
+  ...Object.entries(GENERAL_BASE_2026).map(([rank, base]) => ({ rank, rankGroup: "장성" as const, step: null, ...payRow(base) })),
 ];
 
 // ─── 수당 구조 ────────────────────────────────────────────

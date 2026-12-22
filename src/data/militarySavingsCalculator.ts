@@ -104,7 +104,7 @@ export const MSC_FAQ: FaqItem[] = [
 ];
 
 export const MSC_RELATED_LINKS: RelatedLink[] = [
-  { href: "/tools/military-salary-calculator/", label: "군인 월급 계산기 2027" },
+  { href: "/tools/military-salary-calculator/", label: "군인 월급 계산기 2026" },
   { href: "/reports/military-salary-2026/", label: "군인 월급·연봉 2026 완전 정리" },
   { href: "/tools/youth-savings-maturity-calculator/", label: "청년적금 만기 비교 계산기" },
   { href: "/reports/youth-future-savings-2026/", label: "청년미래적금 금리 비교" },
