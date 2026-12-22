@@ -1,9 +1,9 @@
 // ============================================================
-// 군인 계급별 연봉·월급 완전 정리 2026
-// 출처: 국방부 군인보수법, 2026년 군인 봉급표 (2026.1.1 기준)
-// 병사 봉급: 2026년 인상분 반영
-// 세후 추정: 미혼·부양가족 없음 기준
+// 2026 군인 봉급표 리포트 데이터
+// 봉급·세후 추정: militaryPayTable2026.ts
+// 수당: 공무원수당 등에 관한 규정 (시행 2026-10-02, 확인일 2026-12-22)
 // ============================================================
+import { GENERAL_BASE_2026, NCO_BASE_2026, OFFICER_BASE_2026, SOLDIER_BASE_2026, militaryMonthlyNet } from "./militaryPayTable2026.ts";
 
 export type SoldierPay = {
   rank: string;
@@ -20,17 +20,16 @@ export type NCOStep = {
   monthlyBase: number;
   annualGross: number;
   monthlyNet: number;
-  note?: string;
 };
 
 export type OfficerStep = {
   rank: string;
-  rankGroup: "위관" | "영관" | "장성";
-  step: number;
+  rankGroup: "위관" | "영관" | "장성" | "준사관";
+  /** 대장·중장은 호봉이 없어 null */
+  step: number | null;
   monthlyBase: number;
   annualGross: number;
   monthlyNet: number;
-  note?: string;
 };
 
 export type MilitaryAllowance = {
@@ -54,145 +53,95 @@ export type MilitaryFAQ = {
 
 // ─── Meta ─────────────────────────────────────────────────
 export const ML_META = {
-  title: "군인 월급·연봉 2026 — 병사·부사관·장교 계급별 완전 정리 | 비교계산소",
+  title: "2026 군인 봉급표 | 병장 150만 원, 하사·소위 호봉별 월급",
   description:
-    "2026년 군인 월급이 궁금하신가요? 이병부터 대장까지 계급별 봉급, 병장 월급 인상분, 부사관·장교 연봉과 수당 구조까지 한눈에 비교합니다.",
+    "2026년 군인 봉급표를 이병부터 대장까지 전 호봉으로 정리. 병장 월 150만 원, 하사 1호봉 213만 3,000원. 세후 추정 월급과 주택수당·직급보조비 등 수당표 제공.",
 } as const;
 
-export const ML_HERO_STATS = {
-  privateMonthly: 750_000,
-  sergeantMonthly: 1_250_000,
-  secondLtAnnual: 38_000_000,
-  generalAnnual: 150_000_000,
-} as const;
+export const ML_HERO_STATS = [
+  { label: "2026 이병 월급", value: SOLDIER_BASE_2026[0].monthlyBase, sub: "공제 없이 그대로 지급" },
+  { label: "2026 병장 월급", value: SOLDIER_BASE_2026[3].monthlyBase, sub: "공제 없이 그대로 지급" },
+  { label: "하사 1호봉 봉급", value: NCO_BASE_2026.하사[0], sub: "수당 제외, 세전" },
+  { label: "소위 1호봉 봉급", value: OFFICER_BASE_2026.소위[0], sub: "수당 제외, 세전" },
+];
 
 // ─── 병사 봉급표 ──────────────────────────────────────────
-export const SOLDIER_PAY: SoldierPay[] = [
-  {
-    rank: "이병",
-    rankEn: "Private",
-    monthlyBase: 750_000,
-    monthlyNet: 700_000,
-    serviceMonths: "1~3개월",
-    note: "2026년 기준. 2027년 100만 원 목표",
-  },
-  {
-    rank: "일병",
-    rankEn: "Private 1st Class",
-    monthlyBase: 900_000,
-    monthlyNet: 840_000,
-    serviceMonths: "4~9개월",
-    note: "식비·피복 현물 제공으로 실질 가치 더 높음",
-  },
-  {
-    rank: "상병",
-    rankEn: "Corporal",
-    monthlyBase: 1_100_000,
-    monthlyNet: 1_020_000,
-    serviceMonths: "10~17개월",
-    note: "저축 시 전역 시 목돈 마련 가능",
-  },
-  {
-    rank: "병장",
-    rankEn: "Sergeant",
-    monthlyBase: 1_250_000,
-    monthlyNet: 1_165_000,
-    serviceMonths: "18개월~전역",
-    note: "2024년 대비 큰 폭 인상. 추가 적금·자기계발 비용 지원 별도",
-  },
-];
+const SOLDIER_INFO: Record<string, Pick<SoldierPay, "rankEn" | "serviceMonths" | "note">> = {
+  이병: { rankEn: "Private", serviceMonths: "입대 후 1~2개월", note: "2개월을 채우면 일병 진급 심사 대상" },
+  일병: { rankEn: "Private 1st Class", serviceMonths: "3~8개월", note: "6개월을 채우면 상병 진급 심사 대상" },
+  상병: { rankEn: "Corporal", serviceMonths: "9~14개월", note: "6개월을 채우면 병장 진급 심사 대상" },
+  병장: { rankEn: "Sergeant", serviceMonths: "15개월~전역", note: "육군 18개월 복무 기준 병장 기간은 4개월" },
+};
 
-// ─── 부사관 봉급표 (대표 호봉) ────────────────────────────
-export const NCO_STEPS: NCOStep[] = [
-  // 하사
-  { rank: "하사", step: 1,  monthlyBase: 2_200_000, annualGross: 26_400_000, monthlyNet: 1_980_000, note: "신임 하사" },
-  { rank: "하사", step: 5,  monthlyBase: 2_500_000, annualGross: 30_000_000, monthlyNet: 2_245_000 },
-  { rank: "하사", step: 10, monthlyBase: 2_820_000, annualGross: 33_840_000, monthlyNet: 2_520_000 },
-  // 중사
-  { rank: "중사", step: 1,  monthlyBase: 2_600_000, annualGross: 31_200_000, monthlyNet: 2_330_000 },
-  { rank: "중사", step: 5,  monthlyBase: 2_950_000, annualGross: 35_400_000, monthlyNet: 2_640_000 },
-  { rank: "중사", step: 10, monthlyBase: 3_380_000, annualGross: 40_560_000, monthlyNet: 3_020_000 },
-  // 상사
-  { rank: "상사", step: 1,  monthlyBase: 3_100_000, annualGross: 37_200_000, monthlyNet: 2_770_000 },
-  { rank: "상사", step: 5,  monthlyBase: 3_530_000, annualGross: 42_360_000, monthlyNet: 3_150_000 },
-  { rank: "상사", step: 10, monthlyBase: 4_050_000, annualGross: 48_600_000, monthlyNet: 3_600_000 },
-  // 원사
-  { rank: "원사", step: 1,  monthlyBase: 3_800_000, annualGross: 45_600_000, monthlyNet: 3_380_000 },
-  { rank: "원사", step: 5,  monthlyBase: 4_350_000, annualGross: 52_200_000, monthlyNet: 3_860_000 },
-  { rank: "원사", step: 10, monthlyBase: 5_000_000, annualGross: 60_000_000, monthlyNet: 4_420_000, note: "정년 전후" },
-];
+/** 병 급여는 비과세이고 건강보험 직장가입자·군인연금 대상이 아니어서 세후가 봉급과 같다 */
+export const SOLDIER_PAY: SoldierPay[] = SOLDIER_BASE_2026.map(({ rank, monthlyBase }) => ({
+  rank,
+  monthlyBase,
+  monthlyNet: monthlyBase,
+  ...SOLDIER_INFO[rank],
+}));
 
-// ─── 장교 봉급표 (대표 호봉) ──────────────────────────────
+const payRow = (monthlyBase: number) => ({
+  monthlyBase,
+  annualGross: monthlyBase * 12,
+  monthlyNet: militaryMonthlyNet(monthlyBase).monthlyNet,
+});
+
+// ─── 부사관 봉급표 ────────────────────────────────────────
+export const NCO_STEPS: NCOStep[] = Object.entries(NCO_BASE_2026).flatMap(([rank, bases]) =>
+  bases.map((base, index) => ({ rank, step: index + 1, ...payRow(base) })),
+);
+
+// ─── 장교·준사관 봉급표 ───────────────────────────────────
+const OFFICER_GROUP: Record<string, OfficerStep["rankGroup"]> = {
+  준위: "준사관", 소위: "위관", 중위: "위관", 대위: "위관", 소령: "영관", 중령: "영관", 대령: "영관", 준장: "장성", 소장: "장성",
+};
+
 export const OFFICER_STEPS: OfficerStep[] = [
-  // 위관
-  { rank: "소위", rankGroup: "위관", step: 1,  monthlyBase: 2_450_000, annualGross: 29_400_000, monthlyNet: 2_195_000, note: "임관 첫 해" },
-  { rank: "중위", rankGroup: "위관", step: 1,  monthlyBase: 2_650_000, annualGross: 31_800_000, monthlyNet: 2_375_000 },
-  { rank: "중위", rankGroup: "위관", step: 3,  monthlyBase: 2_850_000, annualGross: 34_200_000, monthlyNet: 2_550_000 },
-  { rank: "대위", rankGroup: "위관", step: 1,  monthlyBase: 3_050_000, annualGross: 36_600_000, monthlyNet: 2_725_000 },
-  { rank: "대위", rankGroup: "위관", step: 5,  monthlyBase: 3_500_000, annualGross: 42_000_000, monthlyNet: 3_125_000 },
-  // 영관
-  { rank: "소령", rankGroup: "영관", step: 1,  monthlyBase: 3_800_000, annualGross: 45_600_000, monthlyNet: 3_380_000 },
-  { rank: "소령", rankGroup: "영관", step: 5,  monthlyBase: 4_350_000, annualGross: 52_200_000, monthlyNet: 3_860_000 },
-  { rank: "중령", rankGroup: "영관", step: 1,  monthlyBase: 4_600_000, annualGross: 55_200_000, monthlyNet: 4_070_000 },
-  { rank: "중령", rankGroup: "영관", step: 5,  monthlyBase: 5_250_000, annualGross: 63_000_000, monthlyNet: 4_630_000 },
-  { rank: "대령", rankGroup: "영관", step: 1,  monthlyBase: 5_500_000, annualGross: 66_000_000, monthlyNet: 4_840_000 },
-  { rank: "대령", rankGroup: "영관", step: 5,  monthlyBase: 6_200_000, annualGross: 74_400_000, monthlyNet: 5_430_000 },
-  // 장성
-  { rank: "준장", rankGroup: "장성", step: 1,  monthlyBase: 7_200_000, annualGross: 86_400_000, monthlyNet: 6_250_000 },
-  { rank: "소장", rankGroup: "장성", step: 1,  monthlyBase: 8_500_000, annualGross: 102_000_000, monthlyNet: 7_330_000 },
-  { rank: "중장", rankGroup: "장성", step: 1,  monthlyBase: 10_000_000, annualGross: 120_000_000, monthlyNet: 8_580_000 },
-  { rank: "대장", rankGroup: "장성", step: 1,  monthlyBase: 12_000_000, annualGross: 144_000_000, monthlyNet: 10_200_000, note: "합참의장급" },
+  ...Object.entries(OFFICER_BASE_2026).flatMap(([rank, bases]) =>
+    bases.map((base, index) => ({ rank, rankGroup: OFFICER_GROUP[rank], step: index + 1, ...payRow(base) })),
+  ),
+  ...Object.entries(GENERAL_BASE_2026).map(([rank, base]) => ({ rank, rankGroup: "장성" as const, step: null, ...payRow(base) })),
 ];
 
 // ─── 수당 구조 ────────────────────────────────────────────
 export const MILITARY_ALLOWANCES: MilitaryAllowance[] = [
-  { name: "직책수당",       amount: "월 5~50만 원",     condition: "지휘관·주요 보직",           type: "fixed" },
-  { name: "특수직무수당",   amount: "월 5~30만 원",     condition: "특수전·항공·잠수함 등",      type: "special" },
-  { name: "위험수당",       amount: "월 3~20만 원",     condition: "폭발물처리·고고도비행 등",   type: "special" },
-  { name: "야간근무수당",   amount: "통상임금×0.5",     condition: "22시~06시 근무",             type: "fixed" },
-  { name: "명절휴가비",     amount: "본봉의 60% (연2회)", condition: "설·추석",                  type: "annual" },
-  { name: "정근수당",       amount: "본봉의 0~50%",     condition: "복무 기간별 지급",           type: "annual" },
-  { name: "가족수당",       amount: "월 4~10만 원",     condition: "배우자·부양가족 수에 따라", type: "fixed" },
-  { name: "주거수당",       amount: "월 8~14만 원",     condition: "관사 미입주 시",             type: "fixed" },
+  {
+    name: "직급보조비",
+    amount: "월 16.5만~90만 원",
+    condition:
+      "하사 16.5만, 중사·소위·중위 17.5만, 상사 18만, 원사 18.5만, 준위 20만, 대위 25만, 소령 40만, 중령 50만, 대령 65만, 준장 75만, 소장 90만 원. 소장 이하는 전용승용차량을 받으면 감액. 중장은 95만 원에 30만 원, 대장은 124만 원에 41만 원을 더해 받음",
+    type: "fixed",
+  },
+  { name: "정액급식비", amount: "월 16만 원", condition: "하사 이상. 지원하지 않고 임용된 하사는 제외", type: "fixed" },
+  { name: "주택수당", amount: "월 16만 원", condition: "하사 이상 중령 이하. 정부가 소유하거나 빌린 주택에 임차료 없이 살면 제외", type: "fixed" },
+  { name: "가족수당", amount: "배우자 월 4만 원", condition: "첫째 자녀 5만, 둘째 8만, 셋째부터 12만 원. 그 밖의 부양가족은 1명당 2만 원", type: "fixed" },
+  { name: "위험근무수당", amount: "봉급의 30·50·70% 이하", condition: "낙하산 강하, 잠수, 불발탄 제거 등 업무 등급별. 하사 이하는 장기하사 최저 호봉 봉급이 기준", type: "special" },
+  { name: "특수업무수당", amount: "업무별로 다름", condition: "규정 별표 11에 정한 업무를 맡은 경우", type: "special" },
+  { name: "시간외근무수당", amount: "계급별 기준호봉으로 계산", condition: "근무명령에 따라 정해진 시간 외에 근무한 경우", type: "special" },
+  { name: "명절휴가비", amount: "봉급의 60%씩 연 2회", condition: "설날과 추석날 재직 중인 경우", type: "annual" },
+  { name: "정근수당", amount: "봉급의 10~50%씩 연 2회", condition: "1월과 7월에 근무연수별로 지급. 매달 받는 가산금은 3만~13만 원이며 의무복무기간이 3년 이하인 군인은 가산금 제외", type: "annual" },
 ];
 
 // ─── 민간 비교 ────────────────────────────────────────────
 export const CIVILIAN_COMP: CivilianCompRow[] = [
   {
-    category: "초임 급여",
-    military: "소위 1호봉 월 245만 원 + 수당",
-    civilian: "대졸 신입 평균 월 250~320만 원",
-    note: "관사·식비 현물 제공 시 군이 유리할 수 있음",
+    category: "급여 결정",
+    military: "계급·호봉별 봉급표와 수당 규정",
+    civilian: "회사별 연봉 계약과 취업규칙",
+    note: "군인 봉급은 공무원보수규정 별표로 매년 공개",
   },
   {
-    category: "주거 비용",
-    military: "관사 제공 (무료~저렴)",
-    civilian: "자기 부담 (월세 40~100만 원+)",
-    note: "관사 입주 시 실질 가처분소득 차이 큼",
-  },
-  {
-    category: "식비",
-    military: "급식 제공 (무료~저렴)",
-    civilian: "자기 부담 (월 30~60만 원)",
-    note: "부대 내 식당 이용 시 비용 절감",
+    category: "주거",
+    military: "관사 등 군 주거 또는 주택수당 월 16만 원",
+    civilian: "회사별 복지에 따라 다름",
+    note: "주택수당은 하사 이상 중령 이하 대상",
   },
   {
     category: "연금",
-    military: "군인연금 (20년 복무 후 즉시 수령)",
-    civilian: "국민연금 (65세 수령)",
-    note: "조기 연금 수령 가능 — 장기복무의 핵심 혜택",
-  },
-  {
-    category: "정년",
-    military: "계급별 정년 (대위 43세~대장 64세)",
-    civilian: "법정 60세 (공무원·공기업 60세)",
-    note: "위관급은 전역 후 제2커리어 필요",
-  },
-  {
-    category: "의료",
-    military: "군 의료시설 무료 이용",
-    civilian: "건강보험 본인부담 (3.545%)",
-    note: "가족 포함 군 병원 이용 가능",
+    military: "군인연금. 20년 이상 복무하면 퇴직 때부터 퇴역연금",
+    civilian: "국민연금. 정해진 수급 연령부터 노령연금",
+    note: "군인연금 기여금은 기준소득월액의 7%",
   },
 ];
 
@@ -200,26 +149,26 @@ export const CIVILIAN_COMP: CivilianCompRow[] = [
 export const MILITARY_FAQ: MilitaryFAQ[] = [
   {
     q: "2026년 병장 월급은 얼마인가요?",
-    a: "2026년 병장 기본급은 125만 원입니다. 여기에 자기계발비·급식·피복 등 현물 지원을 포함하면 실질 가치는 더 높습니다. 정부는 2027년까지 병장 100만 원(현금) 이상 지급을 목표로 인상을 지속하고 있습니다.",
+    a: "월 150만 원입니다. 이병 75만 원, 일병 90만 원, 상병 120만 원입니다. 최저복무기간대로 진급하면 육군 18개월 동안 받는 봉급은 약 2,010만 원으로 추정됩니다.",
   },
   {
-    q: "부사관 vs 장교, 어느 쪽이 연봉이 높나요?",
-    a: "동일 복무 기간 기준으로는 장교가 더 높습니다. 그러나 부사관은 임관이 빠르고 전문 기술직 경로가 있어 중사~상사 구간에서 안정적인 수입을 얻을 수 있습니다. 장교는 소령 이상부터 연봉이 크게 올라갑니다.",
+    q: "병사 월급에서 세금을 떼나요?",
+    a: "떼지 않습니다. 복무 중인 병이 받는 급여는 소득세 비과세이고, 현역병은 건강보험 직장가입자와 군인연금 적용 대상이 아닙니다.",
+  },
+  {
+    q: "하사와 소위의 2026년 초봉은 얼마인가요?",
+    a: "1호봉 봉급은 하사 2,133,000원, 소위 2,150,400원입니다. 여기에 직급보조비와 정액급식비, 조건에 따라 주택수당 등이 더해집니다. 지원하지 않고 임용된 하사는 봉급이 월 150만 원이며 직급보조비와 정액급식비를 받지 않습니다.",
+  },
+  {
+    q: "군인은 봉급 외에 어떤 수당을 받나요?",
+    a: "하사 이상은 매달 직급보조비와 정액급식비 16만 원을 받고, 조건에 따라 주택수당 16만 원과 가족수당을 받습니다. 명절휴가비는 설과 추석에 봉급의 60%씩, 정근수당은 1월과 7월에 근무연수별로 나옵니다. 지원하지 않고 임용된 하사는 직급보조비, 정액급식비, 가족수당, 명절휴가비, 정근수당 대상이 아닙니다.",
   },
   {
     q: "군인연금은 언제부터 받을 수 있나요?",
-    a: "20년 이상 복무 후 전역하면 즉시 군인연금을 수령할 수 있습니다. 국민연금(65세 수령)보다 훨씬 빠른 것이 장기복무의 핵심 혜택입니다. 단, 20년 미만 전역 시 퇴직일시금만 지급됩니다.",
+    a: "20년 이상 복무하고 퇴직하면 그때부터 퇴역연금을 받습니다(군인연금법 제21조). 연금액은 복무기간 1년마다 평균기준소득월액의 1.9%입니다.",
   },
   {
-    q: "관사 입주 시 실질 급여가 얼마나 올라가나요?",
-    a: "관사 제공, 급식 지원을 합산하면 월 50~100만 원 이상의 절감 효과가 있습니다. 서울·수도권 근무 시 월세 시장 대비 실질 가처분소득이 민간 직장인보다 유리할 수 있습니다.",
-  },
-  {
-    q: "장교 임관 후 대위까지 얼마나 걸리나요?",
-    a: "사관학교·학군(ROTC)·학사장교 기준 소위 임관 후 대위까지 보통 7~8년 소요됩니다. 대위에서 소령 진급은 경쟁 선발로 탈락 시 전역합니다.",
-  },
-  {
-    q: "특수전·조종사 등 특기병 월급은 더 높나요?",
-    a: "네, 특수직무수당과 위험수당이 추가됩니다. 조종사는 비행수당 포함 시 월 100만 원 이상 추가 수령이 가능하고, 특수전 부사관도 다양한 특수수당이 지급됩니다.",
+    q: "2027년 군인 봉급표는 나왔나요?",
+    a: "2026년 12월 22일 현재 공포되지 않았습니다. 2027년 예산에는 공통 인상률 3.9%와 하사·중사·소위·중위 등 저연차 초급간부 기본급 최대 5.9% 인상이 반영됐다고 보도됐습니다. 병 봉급의 2027년 금액은 확인되지 않았습니다.",
   },
 ];

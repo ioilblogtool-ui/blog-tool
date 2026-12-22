@@ -8,15 +8,25 @@ import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import { jeonseVsWolseDefaults, jeonseVsWolseFaq } from "../../data/jeonseVsWolseCalculator";
+import { compareJeonseWolse } from "../../../public/scripts/jeonse-vs-wolse-core.js";
+
+const d = jeonseVsWolseDefaults;
+const exampleDeposits = [30_000_000, 50_000_000, 100_000_000];
+const exampleRows = [3, 4, 5].map((loanRate) => ({
+  loanRate,
+  rents: exampleDeposits.map((wolseDeposit) =>
+    compareJeonseWolse({ jeonseDeposit: d.jeonseDeposit, jeonseLoan: d.jeonseLoan, loanRate, wolseDeposit, rent: d.monthlyRent, returnRate: d.returnRate, months: d.months }).breakevenRent),
+}));
+const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`;
 ---
 
-<BaseLayout title="전세 vs 월세 손익 계산기 - 전세대출 이자와 월세 총비용 비교" description="전세대출 이자, 보증금 기회비용, 월세 납부액을 비교해 같은 조건에서 전세와 월세 중 어느 쪽이 더 유리한지 계산합니다.">
+<BaseLayout title="전세 월세 비교 계산기 2026 | 손익분기 월세 바로 계산" description="전세대출 금리와 보증금, 월세를 입력하면 전세와 월세의 총비용과 손익분기 월세를 바로 계산. 대출 금리 3~5%별 비교표와 관리비 포함 계산 제공.">
   <SiteHeader />
   <SimpleToolShell calculatorId="jeonse-vs-wolse-calculator" pageClass="op-page jvw-page" resultFirst={true}>
     <Fragment slot="hero">
-      <CalculatorHero eyebrow="부동산 비용 계산기" title="전세 vs 월세 손익 계산기" description="전세대출 이자, 보증금 기회비용, 월세 납부액을 합쳐 실제 거주 총비용을 비교합니다." />
-      <InfoNotice title="계산 기준" lines={["이 도구는 법정 전월세전환율 검증이 아니라 거주 총비용 비교 도구입니다.", "보증금 운용수익률은 예금 또는 투자 기대수익률을 단순 적용한 추정값입니다.", "전세 보증 리스크, 중개수수료, 이사비, 세금은 별도로 확인해야 합니다."]} />
-      <DesignTrustPanel title="전세·월세 비교 기준" updatedAt="2026-05-05" notes={["전세대출 금리와 보증금 운용수익률은 사용자가 직접 입력한 가정입니다.", "전세보증 리스크, 중개보수, 이사비, 세금은 별도 확인이 필요합니다."]} />
+      <CalculatorHero eyebrow="부동산 비용 계산기" title="전세 vs 월세 손익 계산기" description="전세대출 이자와 보증금에 묶인 돈의 비용, 월세를 합쳐 어느 쪽이 싼지, 월세가 얼마 이하면 월세가 나은지 계산합니다." />
+      <InfoNotice title="계산 기준" lines={["이 도구는 법정 전월세전환율 검증이 아니라 거주 총비용 비교 도구입니다.", "보증금 운용수익률은 예금 또는 투자 기대수익률을 단순 적용한 추정값입니다.", "전세 보증 리스크, 중개수수료, 이사비, 세금은 별도로 확인해야 합니다.", "2026-12-22 수정: 보증금 운용수익을 두 번 반영하던 계산을 고쳤습니다. 이전 결과는 월세가 실제보다 유리하게 나왔습니다."]} />
+      <DesignTrustPanel title="전세·월세 비교 기준" updatedAt="2026-12-22" notes={["처음 보이는 대출 금리 4%와 운용수익률 3%는 예시입니다. 본인 조건으로 바꿔 주세요.", "전세보증 리스크, 중개보수, 이사비, 세금은 별도 확인이 필요합니다."]} />
     </Fragment>
     <Fragment slot="actions"><ToolActionBar resetId="resetJvwBtn" copyId="copyJvwLinkBtn" /></Fragment>
     <Fragment slot="aside">
@@ -27,8 +37,8 @@ import { jeonseVsWolseDefaults, jeonseVsWolseFaq } from "../../data/jeonseVsWols
         <label class="op-field"><span>전세대출 금리(%)</span><input data-jvw-input="loanRate" type="number" step="0.1" value={jeonseVsWolseDefaults.jeonseLoanRate} /></label>
         <label class="op-field"><span>월세 보증금</span><input data-jvw-input="wolseDeposit" inputmode="numeric" value={jeonseVsWolseDefaults.wolseDeposit} /></label>
         <label class="op-field"><span>월세</span><input data-jvw-input="rent" inputmode="numeric" value={jeonseVsWolseDefaults.monthlyRent} /></label>
-        <label class="op-field"><span>월 관리비</span><input data-jvw-input="maintenance" inputmode="numeric" value={jeonseVsWolseDefaults.maintenanceFee} /></label>
-        <label class="op-check"><input data-jvw-input="includeMaintenance" type="checkbox" /> 관리비를 월세 비용에 포함</label>
+        <label class="op-field"><span>월세 쪽 추가 관리비(월)</span><input data-jvw-input="maintenance" inputmode="numeric" value={jeonseVsWolseDefaults.maintenanceFee} /></label>
+        <label class="op-check"><input data-jvw-input="includeMaintenance" type="checkbox" /> 추가 관리비를 월세 비용에 포함</label>
         <label class="op-field"><span>보증금 운용 수익률(%)</span><input data-jvw-input="returnRate" type="number" step="0.1" value={jeonseVsWolseDefaults.returnRate} /></label>
         <label class="op-field"><span>거주 예정 기간(개월)</span><input data-jvw-input="months" type="number" value={jeonseVsWolseDefaults.months} /></label>
       </section>
@@ -38,25 +48,37 @@ import { jeonseVsWolseDefaults, jeonseVsWolseFaq } from "../../data/jeonseVsWols
         <article class="op-result-card op-result-card--main"><p>최종 판정</p><strong data-jvw-output="better">-</strong><span>실제 총비용 기준</span></article>
         <article class="op-result-card"><p>총비용 차이</p><strong data-jvw-output="difference">-</strong><span>거주 기간 전체</span></article>
         <article class="op-result-card"><p>전세 총비용</p><strong data-jvw-output="jeonseTotal">-</strong><span>이자 + 기회비용</span></article>
-        <article class="op-result-card"><p>월세 실제 비용</p><strong data-jvw-output="wolseTotal">-</strong><span>월세 - 남는 현금 수익</span></article>
-        <article class="op-result-card op-result-card--accent"><p>손익분기 월세</p><strong data-jvw-output="breakeven">-</strong><span>이하이면 월세 유리</span></article>
+        <article class="op-result-card"><p>월세 총비용</p><strong data-jvw-output="wolseTotal">-</strong><span>월세 + 보증금 기회비용</span></article>
+        <article class="op-result-card op-result-card--accent"><p>손익분기 월세</p><strong data-jvw-output="breakeven">-</strong><span>관리비 뺀 월세. 이보다 낮으면 월세 유리</span></article>
       </div>
       <p class="op-message" data-jvw-output="message">입력값을 조정하면 결과가 바로 표시됩니다.</p>
+    </section>
+    <section class="op-section">
+      <h2>대출 금리별 손익분기 월세</h2>
+      <p>전세 3억원(대출 2억원), 보증금 운용수익률 3%일 때 월세가 아래 금액보다 낮으면 월세가 유리합니다. 추정 예시이며 관리비 차이는 없다고 봤습니다.</p>
+      <div class="op-table-wrap">
+        <table style="min-width: 420px">
+          <thead><tr><th>대출 금리</th><th>월세 보증금 3천만</th><th>5천만</th><th>1억</th></tr></thead>
+          <tbody>
+            {exampleRows.map((row) => <tr><td>연 {row.loanRate}%</td>{row.rents.map((rent) => <td>{won(rent)}</td>)}</tr>)}
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="op-section">
       <h2>전세와 월세를 비교할 때 봐야 할 것</h2>
       <div class="op-card-grid">
         <article>
           <strong>전세의 실제 비용</strong>
-          <p>대출 이자 + 자기자본 기회비용의 합이 전세의 실제 월 부담입니다. 보증금 전액을 자기자본으로 낸 경우라도 기회비용은 발생합니다.</p>
+          <p>대출 이자 + 자기자본 기회비용의 합이 전세의 실제 비용입니다. 보증금 전액을 자기자본으로 낸 경우라도 기회비용은 발생합니다.</p>
         </article>
         <article>
           <strong>월세의 실제 비용</strong>
-          <p>월세 납부액에서 전세 대비 남는 현금을 운용했을 때의 수익을 차감하면 실제 부담이 나옵니다. 운용수익률이 높을수록 월세가 유리해집니다.</p>
+          <p>월세에 월세 보증금의 기회비용을 더합니다. 전세에 들어갈 자기 돈이 월세 보증금보다 많다면, 운용수익률이 높을수록 월세가 유리해집니다.</p>
         </article>
         <article>
-          <strong>거주 기간이 결과를 바꾼다</strong>
-          <p>전세는 입·퇴실 비용(이사비, 중개수수료)이 고정이라 짧게 살수록 월 환산 부담이 커집니다. 2년 이하 단기 거주라면 월세가 유리한 경우가 많습니다.</p>
+          <strong>거주 기간은 총액만 바꾼다</strong>
+          <p>이 계산에는 이사비와 중개보수가 없어 기간을 바꿔도 어느 쪽이 유리한지는 그대로입니다. 두 집의 이사비와 중개보수가 다르면 그 차이를 총비용 차이와 따로 견줘 보세요.</p>
         </article>
         <article>
           <strong>손익분기 월세 활용법</strong>
@@ -68,7 +90,7 @@ import { jeonseVsWolseDefaults, jeonseVsWolseFaq } from "../../data/jeonseVsWols
         </article>
         <article>
           <strong>시나리오 비교 방법</strong>
-          <p>대출 금리와 운용수익률을 보수적(3%)·중립적(4%)·적극적(5%)으로 바꿔보면 전세·월세 유불리가 달라지는 조건을 직접 확인할 수 있습니다.</p>
+          <p>상담받은 대출 금리와 지금 받을 수 있는 예금 금리를 넣어 보고, 대출 금리를 1%포인트 올렸을 때도 결론이 같은지 확인해 보세요.</p>
         </article>
       </div>
     </section>
@@ -77,17 +99,18 @@ import { jeonseVsWolseDefaults, jeonseVsWolseFaq } from "../../data/jeonseVsWols
       <SeoContent
         introTitle="전세와 월세 총비용 비교 기준"
         intro={[
-          "전세는 월세를 내지 않지만 '공짜'가 아닙니다. 전세대출 이자와 자기자본 기회비용이 매달 발생합니다. 반대로 월세는 매달 지출이 있지만, 더 적은 보증금으로 남는 현금을 운용할 수 있는 장점이 있습니다. 이 계산기는 두 선택지의 실제 총비용을 같은 기준으로 비교합니다.",
-          "전세 총비용은 ① 전세대출 이자(대출금 × 금리 ÷ 12)와 ② 자기자본 기회비용((전세보증금 − 대출금) × 운용수익률 ÷ 12)의 합입니다. 보증금 전액을 자기자본으로 납부한 경우라도 그 돈을 예금이나 투자로 운용했을 때의 수익이 기회비용이 됩니다.",
-          "월세 실제 비용은 ① 월세 납부액에서 ② 전세 대비 남는 현금(전세보증금 − 월세 보증금)의 운용수익을 차감한 값입니다. 남는 현금의 운용수익률을 높게 설정할수록 월세의 실제 부담이 줄어드는 구조입니다.",
+          "전세는 월세를 내지 않지만 비용이 없는 것은 아닙니다. 대출로 낸 보증금에는 이자가 붙고, 자기 돈으로 낸 보증금은 그동안 예금이나 투자로 굴릴 수 없습니다. 이 계산기는 두 집의 보증금에 묶인 돈까지 비용으로 넣어 같은 기준으로 비교합니다.",
+          "전세 총비용은 전세대출 이자와 자기 돈의 기회비용을 더한 값입니다. 기회비용은 (전세보증금 − 대출금) × 운용수익률로 계산합니다.",
+          "월세 총비용은 월세와 월세 보증금의 기회비용을 더한 값입니다. 전세보다 보증금이 적어 남는 돈의 이점은 전세 쪽 기회비용에 이미 들어 있으므로 월세에서 다시 빼지 않습니다. 월세 보증금은 모두 자기 돈으로 낸다고 봅니다.",
           "손익분기 월세는 '전세와 총비용이 같아지는 월세 금액'입니다. 보고 있는 월세 매물의 월세가 이 금액보다 낮으면 월세가 유리하고, 높으면 전세가 유리합니다. 매물 탐색 단계에서 협상 기준점으로 활용할 수 있습니다.",
           "전세 보증 리스크(집주인 파산, 역전세 위험)는 이 계산기에 반영되지 않습니다. 전세를 선택하는 경우 HUG 전세보증보험 가입 여부, 주택 공시가격 대비 보증금 비율, 등기부등본 확인은 반드시 별도로 검토해야 합니다. 비용 비교와 리스크 관리를 함께 고려해 최종 결정을 내리세요.",
-          "기본값은 전세보증금 3억원(전세대출 2억원, 금리 4%)과 월세 보증금 5,000만원·월세 80만원, 거주 예정 기간 24개월, 보증금 운용 수익률 3%를 기준으로 합니다. 이 조건을 바꿔가며 대출 금리와 운용수익률을 보수적(3%)·중립적(4%)·적극적(5%)으로 시나리오 비교하면 전세·월세 유불리가 뒤집히는 지점을 직접 확인할 수 있습니다.",
+          "기본값(전세 3억원, 대출 2억원, 금리 4%, 월세 보증금 5,000만원, 월세 80만원, 운용수익률 3%, 24개월)에서는 전세 총비용이 2,200만원, 월세 총비용이 2,220만원으로 전세가 20만원 쌉니다. 손익분기 월세는 791,667원입니다. 대출 금리만 5%로 올리면 전세 총비용이 2,600만원이 되어 월세가 380만원 유리해집니다.",
+          "금리를 정하기 어렵다면 은행 평균을 참고하세요. 2026년 10월 예금은행 신규취급액 평균은 전세자금대출 연 4.63%, 저축성수신 연 3.62%입니다(한국은행 2026년 11월 25일 발표, 언론 보도 기준).",
         ]}
         criteria={[
-          "전세 총비용 = 전세대출 이자 + 자기자본 기회비용 (월 환산 합산).",
-          "월세 실제 비용 = 월세 납부액 − 전세 대비 남는 현금의 월 운용수익.",
-          "손익분기 월세는 전세 총비용과 같아지는 월세 금액으로 협상 기준으로 활용 가능합니다.",
+          "전세 총비용 = 전세대출 이자 + 자기 돈의 기회비용.",
+          "월세 총비용 = 월세(추가 관리비 포함) + 월세 보증금 기회비용.",
+          "손익분기 월세는 추가 관리비를 뺀 순수 월세 기준입니다.",
           "전세 보증 리스크, 중개수수료, 이사비, 세금은 계산에 포함되지 않으며 별도 확인이 필요합니다.",
         ]}
         faq={jeonseVsWolseFaq}
@@ -101,7 +124,7 @@ import { jeonseVsWolseDefaults, jeonseVsWolseFaq } from "../../data/jeonseVsWols
       />
     </Fragment>
   </SimpleToolShell>
-  <script src="/scripts/jeonse-vs-wolse-calculator.js" defer></script>
+  <script type="module" src="/scripts/jeonse-vs-wolse-calculator.js?v=20261222"></script>
 </BaseLayout>
 
 

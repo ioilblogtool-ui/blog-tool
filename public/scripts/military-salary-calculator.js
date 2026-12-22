@@ -38,8 +38,15 @@
 
   function renderRankSelect() {
     const options = getOptions(state.category);
-    rankSelect.innerHTML = options
-      .map((item) => `<option value="${item.id}">${item.label}</option>`)
+    const groups = [...new Set(options.map((item) => item.group || ""))];
+    rankSelect.innerHTML = groups
+      .map((group) => {
+        const items = options
+          .filter((item) => (item.group || "") === group)
+          .map((item) => `<option value="${item.id}">${item.label}</option>`)
+          .join("");
+        return group ? `<optgroup label="${group}">${items}</optgroup>` : items;
+      })
       .join("");
     if (!options.some((item) => item.id === state.rankId)) {
       state.rankId = options[0]?.id;
@@ -55,12 +62,17 @@
     $("#msMonthlyNet").textContent = won(option.monthlyNet);
     $("#msAnnualGross").textContent = won(option.annualGross);
     $("#msAnnualNet").textContent = won(option.monthlyNet * 12);
+    $$("[data-ms-net-label]").forEach((el) => {
+      el.textContent = state.category === "soldier" ? "공제 없음" : "추정";
+    });
     $("#msRankNote").textContent = option.note || "";
-    $("#msSummaryText").textContent = `${option.label} 기준 예상 월급과 실수령액입니다.`;
+    $("#msSummaryText").textContent = `${option.label} 기준 봉급과 세후 금액입니다.`;
   }
 
+  // 병사는 4계급 전체, 부사관·장교는 선택한 계급의 호봉만 보여준다
   function renderRankTable() {
-    const options = getOptions(state.category);
+    const current = findOption(state.category, state.rankId);
+    const options = getOptions(state.category).filter((item) => item.group === current.group);
     const body = $("#msRankRows");
     body.innerHTML = options
       .map(
@@ -93,7 +105,7 @@
 
   function restoreFromUrl() {
     const params = new URLSearchParams(location.search);
-    if (params.has("category")) state.category = params.get("category");
+    if (Object.hasOwn(optionsByCategory, params.get("category"))) state.category = params.get("category");
     if (params.has("rank")) state.rankId = params.get("rank");
   }
 
