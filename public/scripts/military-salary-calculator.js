@@ -62,6 +62,9 @@
     $("#msMonthlyNet").textContent = won(option.monthlyNet);
     $("#msAnnualGross").textContent = won(option.annualGross);
     $("#msAnnualNet").textContent = won(option.monthlyNet * 12);
+    $$("[data-ms-net-label]").forEach((el) => {
+      el.textContent = state.category === "soldier" ? "공제 없음" : "추정";
+    });
     $("#msRankNote").textContent = option.note || "";
     $("#msSummaryText").textContent = `${option.label} 기준 봉급과 세후 금액입니다.`;
   }
