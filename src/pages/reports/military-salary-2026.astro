@@ -14,13 +14,13 @@ import {
   CIVILIAN_COMP,
   MILITARY_FAQ,
 } from "../../data/militarySalary2026";
+import { MILITARY_PAY_SOURCE_URL, MILITARY_RAISE_2027_SOURCE_URL, SOLDIER_SERVICE_TOTALS } from "../../data/militaryPayTable2026";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
 
-const fmt    = (n: number) => Math.round(n / 10_000).toLocaleString("ko-KR");
 const fmtWon = (n: number) => n.toLocaleString("ko-KR");
 
 const ncoHasa  = NCO_STEPS.filter((s) => s.rank === "하사");
@@ -31,6 +31,8 @@ const ncoWonsa  = NCO_STEPS.filter((s) => s.rank === "원사");
 const officerWigwan  = OFFICER_STEPS.filter((s) => s.rankGroup === "위관");
 const officerYeongwan = OFFICER_STEPS.filter((s) => s.rankGroup === "영관");
 const officerJangseong = OFFICER_STEPS.filter((s) => s.rankGroup === "장성");
+const officerJunsagwan = OFFICER_STEPS.filter((s) => s.rankGroup === "준사관");
+const armyTotal = SOLDIER_SERVICE_TOTALS[0].total;
 
 const allowanceFixed   = MILITARY_ALLOWANCES.filter((a) => a.type === "fixed");
 const allowanceSpecial = MILITARY_ALLOWANCES.filter((a) => a.type === "special");
@@ -50,49 +52,34 @@ const soldierChartData   = SOLDIER_PAY.map((s) => Math.round(s.monthlyBase / 10_
     <!-- A. Hero -->
     <CalculatorHero
       eyebrow="직업·연봉 리포트"
-      title="군인 월급·연봉 계급별 완전 정리 2026"
-      description="이병부터 대장까지 계급별 봉급 · 2026년 병장 월급 인상 반영 · 부사관·장교 연봉 및 수당 구조"
+      title="2026 군인 봉급표와 월급 총정리"
+      description="2026년 병장 월급은 150만 원, 하사 1호봉은 2,133,000원입니다. 이병부터 대장까지 전 호봉과 수당을 정리했습니다."
     />
 
     <!-- B. InfoNotice -->
     <InfoNotice
       title="데이터 기준 안내"
       lines={[
-        "기본급은 국방부 군인보수법 및 2026년 군인 봉급표 기준입니다.",
-        "병사 봉급은 2026년 1월 1일 기준 인상분이 반영된 수치입니다.",
-        "세후 실수령은 미혼·부양가족 없음 기준 추정치이며 공제 조건에 따라 달라집니다.",
-        "부사관·장교 봉급표는 대표 호봉만 표시했습니다. 동일 계급 내 호봉 편차가 있습니다.",
+        "봉급은 인사혁신처 2026년도 군인의 봉급표(공무원보수규정 별표 13) 금액입니다.",
+        "병사는 공제가 없습니다. 부사관·장교의 세후 금액은 봉급만 받는다고 본 추정치이며 군인연금 7%, 건강보험, 장기요양, 소득세를 뺐습니다.",
+        "수당은 공무원수당 등에 관한 규정(2026년 10월 2일 시행)을 따랐습니다.",
+        "2026-12-22: 봉급표를 인사혁신처 공식 금액으로 바꾸고, 병사 세후 금액과 수당 이름을 바로잡았습니다.",
       ]}
     />
 
     <!-- C. Hero KPI -->
     <section class="content-section ml-kpi-section" aria-label="핵심 지표">
       <div class="ml-kpi-grid">
-        <div class="ml-kpi-card">
-          <p class="ml-kpi-card__label">2026 이병 월급</p>
-          <p class="ml-kpi-card__value">{fmtWon(ML_HERO_STATS.privateMonthly)}원</p>
-          <span class="ts-badge ts-badge--official">공식</span>
-        </div>
-        <div class="ml-kpi-card">
-          <p class="ml-kpi-card__label">2026 병장 월급</p>
-          <p class="ml-kpi-card__value">{fmtWon(ML_HERO_STATS.sergeantMonthly)}원</p>
-          <span class="ts-badge ts-badge--official">공식</span>
-          <p class="ml-kpi-card__sub">2027년 목표 인상 진행 중</p>
-        </div>
-        <div class="ml-kpi-card">
-          <p class="ml-kpi-card__label">소위 임관 연봉</p>
-          <p class="ml-kpi-card__value">약 {fmt(ML_HERO_STATS.secondLtAnnual)}만 원</p>
-          <span class="ts-badge ts-badge--estimate">추정</span>
-          <p class="ml-kpi-card__sub">수당 포함</p>
-        </div>
-        <div class="ml-kpi-card">
-          <p class="ml-kpi-card__label">대장 연봉</p>
-          <p class="ml-kpi-card__value">약 {fmt(ML_HERO_STATS.generalAnnual)}만 원</p>
-          <span class="ts-badge ts-badge--estimate">추정</span>
-          <p class="ml-kpi-card__sub">기본급 기준</p>
-        </div>
+        {ML_HERO_STATS.map((stat) => (
+          <div class="ml-kpi-card">
+            <p class="ml-kpi-card__label">{stat.label}</p>
+            <p class="ml-kpi-card__value">{fmtWon(stat.value)}원</p>
+            <span class="ts-badge ts-badge--official">공식</span>
+            <p class="ml-kpi-card__sub">{stat.sub}</p>
+          </div>
+        ))}
       </div>
-      <p class="ml-source-note">출처: 국방부 군인보수법 별표 (2026.1.1 기준)</p>
+      <p class="ml-source-note">출처: <a href={MILITARY_PAY_SOURCE_URL} target="_blank" rel="noopener noreferrer">인사혁신처 2026년 공무원 봉급표</a></p>
     </section>
 
     <!-- D. 병사 봉급표 -->
@@ -100,7 +87,7 @@ const soldierChartData   = SOLDIER_PAY.map((s) => Math.round(s.monthlyBase / 10_
       <div class="section-header--compact">
         <p class="section-header__eyebrow">병사 봉급</p>
         <h2 id="ml-soldier-title">2026 병사 계급별 월급 <span class="ts-badge ts-badge--official">공식</span></h2>
-        <p>이병~병장 기본급 및 세후 실수령 추정치. 급식·피복 등 현물 지원은 별도입니다.</p>
+        <p>병 급여는 비과세이고 건강보험료와 군인연금도 내지 않아 봉급을 그대로 받습니다. 급식과 피복은 따로 제공됩니다.</p>
       </div>
 
       <div class="ml-soldier-grid">
@@ -110,18 +97,19 @@ const soldierChartData   = SOLDIER_PAY.map((s) => Math.round(s.monthlyBase / 10_
             <div class="ml-soldier-card__en">{s.rankEn}</div>
             <div class="ml-soldier-card__service">{s.serviceMonths}</div>
             <div class="ml-soldier-card__base">
-              <span class="ml-soldier-card__base-label">기본급</span>
+              <span class="ml-soldier-card__base-label">봉급</span>
               <strong>{fmtWon(s.monthlyBase)}원</strong>
               <span class="ts-badge ts-badge--official">공식</span>
             </div>
             <div class="ml-soldier-card__net">
-              세후 약 <strong>{fmtWon(s.monthlyNet)}원</strong>
-              <span class="ts-badge ts-badge--estimate">추정</span>
+              공제 없음. 받는 돈 <strong>{fmtWon(s.monthlyNet)}원</strong>
             </div>
             <p class="ml-soldier-card__note">{s.note}</p>
           </div>
         ))}
       </div>
+
+      <p>이병 2개월, 일병 6개월, 상병 6개월을 채우고 바로 진급하면 육군 18개월 동안 받는 봉급은 약 {(armyTotal / 10_000).toLocaleString("ko-KR")}만 원입니다(추정). 해군과 공군 합계는 <a href={withBase("/tools/military-salary-calculator/")}>군인 월급 계산기</a>에서 볼 수 있습니다.</p>
 
       <div class="ml-chart-wrap">
         <canvas id="ml-soldier-chart"
@@ -136,7 +124,7 @@ const soldierChartData   = SOLDIER_PAY.map((s) => Math.round(s.monthlyBase / 10_
       <div class="section-header--compact">
         <p class="section-header__eyebrow">부사관 봉급</p>
         <h2 id="ml-nco-title">2026 부사관 계급별 봉급표 <span class="ts-badge ts-badge--official">공식</span></h2>
-        <p>하사~원사 대표 호봉 기준. 세후 실수령은 미혼·부양가족 없음 추정치입니다.</p>
+        <p>하사부터 원사까지 전 호봉입니다. 세후는 수당 없이 봉급만 받는다고 본 본인 1인 기준 추정치입니다.</p>
       </div>
 
       <div class="ml-nco-tabs" role="tablist" aria-label="부사관 계급">
@@ -158,16 +146,16 @@ const soldierChartData   = SOLDIER_PAY.map((s) => Math.round(s.monthlyBase / 10_
               <tr>
                 <th>계급</th>
                 <th>호봉</th>
-                <th>월 기본급</th>
-                <th>세전 연봉</th>
-                <th>세후 실수령 (추정)</th>
+                <th>월 봉급</th>
+                <th>봉급 12개월분(수당 제외)</th>
+                <th>봉급만 받을 때 세후(추정)</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr>
                   <td><strong>{r.rank}</strong></td>
-                  <td>{r.step}호봉{r.note ? <span class="ml-note-badge"> · {r.note}</span> : null}</td>
+                  <td>{r.step === null ? "호봉 없음" : `${r.step}호봉`}</td>
                   <td>{fmtWon(r.monthlyBase)}원</td>
                   <td>{fmtWon(r.annualGross)}원</td>
                   <td>
@@ -185,21 +173,23 @@ const soldierChartData   = SOLDIER_PAY.map((s) => Math.round(s.monthlyBase / 10_
     <!-- F. 장교 봉급표 -->
     <section class="content-section" aria-labelledby="ml-officer-title">
       <div class="section-header--compact">
-        <p class="section-header__eyebrow">장교 봉급</p>
-        <h2 id="ml-officer-title">2026 장교 계급별 봉급표 <span class="ts-badge ts-badge--official">공식</span></h2>
-        <p>소위~대장 대표 호봉 기준. 세후 실수령은 미혼·부양가족 없음 추정치입니다.</p>
+        <p class="section-header__eyebrow">장교·준사관 봉급</p>
+        <h2 id="ml-officer-title">2026 장교·준사관 봉급표 <span class="ts-badge ts-badge--official">공식</span></h2>
+        <p>소위부터 대장까지와 준위의 전 호봉입니다. 대장과 중장은 호봉 없이 금액이 하나입니다.</p>
       </div>
 
-      <div class="ml-officer-tabs" role="tablist" aria-label="장교 계급">
+      <div class="ml-officer-tabs" role="tablist" aria-label="장교·준사관 계급">
         <button class="ml-officer-tab is-active" data-tab="위관"  aria-selected="true">위관 (소위·중위·대위)</button>
         <button class="ml-officer-tab"             data-tab="영관"  aria-selected="false">영관 (소령·중령·대령)</button>
         <button class="ml-officer-tab"             data-tab="장성"  aria-selected="false">장성 (준장~대장)</button>
+        <button class="ml-officer-tab"             data-tab="준사관"  aria-selected="false">준사관 (준위)</button>
       </div>
 
       {[
         { key: "위관",  rows: officerWigwan,   hidden: false },
         { key: "영관",  rows: officerYeongwan, hidden: true  },
         { key: "장성",  rows: officerJangseong, hidden: true  },
+        { key: "준사관",  rows: officerJunsagwan, hidden: true  },
       ].map(({ key, rows, hidden }) => (
         <div class="ml-officer-table-wrap" data-tab={key} {...(hidden ? { hidden: true } : {})}>
           <table class="ml-officer-table">
@@ -207,16 +197,16 @@ const soldierChartData   = SOLDIER_PAY.map((s) => Math.round(s.monthlyBase / 10_
               <tr>
                 <th>계급</th>
                 <th>호봉</th>
-                <th>월 기본급</th>
-                <th>세전 연봉</th>
-                <th>세후 실수령 (추정)</th>
+                <th>월 봉급</th>
+                <th>봉급 12개월분(수당 제외)</th>
+                <th>봉급만 받을 때 세후(추정)</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr>
                   <td><strong>{r.rank}</strong></td>
-                  <td>{r.step}호봉{r.note ? <span class="ml-note-badge"> · {r.note}</span> : null}</td>
+                  <td>{r.step === null ? "호봉 없음" : `${r.step}호봉`}</td>
                   <td>{fmtWon(r.monthlyBase)}원</td>
                   <td>{fmtWon(r.annualGross)}원</td>
                   <td>
@@ -231,12 +221,21 @@ const soldierChartData   = SOLDIER_PAY.map((s) => Math.round(s.monthlyBase / 10_
       ))}
     </section>
 
+    <!-- 2027년 안내 -->
+    <section class="content-section" aria-labelledby="ml-2027-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">2026-12-22 확인</p>
+        <h2 id="ml-2027-title">2027년 군인 봉급표는 언제 바뀌나</h2>
+        <p>2027년 봉급표는 아직 공포되지 않았습니다. 2027년 예산에는 공통 인상률 3.9%와 하사·중사·소위·중위 등 저연차 초급간부의 기본급 최대 5.9% 인상이 반영됐다고 <a href={MILITARY_RAISE_2027_SOURCE_URL} target="_blank" rel="noopener noreferrer">보도</a>됐습니다. 병 봉급의 2027년 금액은 확인되지 않았습니다. 봉급표가 나오면 이 표를 갱신합니다.</p>
+      </div>
+    </section>
+
     <!-- G. 수당 구조 -->
     <section class="content-section" aria-labelledby="ml-allowance-title">
       <div class="section-header--compact">
         <p class="section-header__eyebrow">수당 구조</p>
-        <h2 id="ml-allowance-title">군인 수당 구조 — 기본급 외 추가 수령</h2>
-        <p>계급·직책·특기에 따라 기본급 외 다양한 수당이 지급됩니다.</p>
+        <h2 id="ml-allowance-title">군인 수당, 봉급 외에 받는 돈</h2>
+        <p>하사 이상이 봉급 외에 받는 주요 수당입니다. 병과 지원하지 않고 임용된 하사는 정근수당, 가족수당, 시간외근무수당, 명절휴가비, 직급보조비, 정액급식비를 받지 않습니다.</p>
       </div>
 
       <div class="ts-allowance-tabs" role="tablist" aria-label="수당 유형">
@@ -284,8 +283,8 @@ const soldierChartData   = SOLDIER_PAY.map((s) => Math.round(s.monthlyBase / 10_
     <section class="content-section" aria-labelledby="ml-civilian-title">
       <div class="section-header--compact">
         <p class="section-header__eyebrow">민간 비교</p>
-        <h2 id="ml-civilian-title">군인 vs 민간 직장인 — 총보상 비교</h2>
-        <p>급여 외 주거·식비·연금·의료 등 실질 총보상을 함께 비교해야 합니다.</p>
+        <h2 id="ml-civilian-title">군인과 민간 직장인의 보수 구조 차이</h2>
+        <p>봉급 금액만 견주지 말고 주거와 연금 제도의 차이도 함께 보세요.</p>
       </div>
       <div class="ml-civilian-table-wrap">
         <table class="ml-civilian-table">
@@ -320,7 +319,7 @@ const soldierChartData   = SOLDIER_PAY.map((s) => Math.round(s.monthlyBase / 10_
       <div class="ts-link-grid">
         <a class="ts-link-card" href={withBase("/tools/military-salary-calculator/")}>
           <span class="ts-link-card__eyebrow">계산기</span>
-          <strong>군인 월급 계산기 2027</strong>
+          <strong>군인 월급 계산기 2026</strong>
           <p>병사·부사관·장교 계급을 선택해 월급과 실수령액을 바로 계산합니다.</p>
         </a>
         <a class="ts-link-card" href={withBase("/tools/military-savings-calculator/")}>
@@ -362,18 +361,17 @@ const soldierChartData   = SOLDIER_PAY.map((s) => Math.round(s.monthlyBase / 10_
     </section>
 
     <SeoContent
-      introTitle="군인 월급·연봉 계급별 완전 정리 2026 — 비교계산소 해설"
+      introTitle="2026 군인 봉급표 보는 법"
       intro={[
-        "2026년 병장 월급은 125만 원으로 최근 몇 년간 큰 폭으로 인상됐습니다. 급식·피복 현물 지원까지 합산하면 실질 가치는 더 높으며, 정부는 2027년까지 추가 인상을 목표로 하고 있습니다.",
-        "장교·부사관의 연봉은 기본급 외 직책수당·특수수당·관사 제공 등을 더하면 민간 동일 연차 대비 경쟁력이 있습니다. 특히 20년 복무 후 즉시 수령 가능한 군인연금은 장기복무의 핵심 혜택입니다.",
-        "단, 위관급 장교는 대위~소령 진급 시 선발 경쟁이 있으며, 탈락 시 전역 후 제2커리어를 준비해야 합니다. 부사관은 전문 기술을 쌓아 안정적인 장기복무 경로를 선택할 수 있습니다.",
-        "이 리포트의 급여 수치는 국방부 군인보수법과 2026년 군인 봉급표를 기준으로 정리한 것이며, 실제 수령액은 계급, 호봉, 수당 조건에 따라 달라질 수 있습니다. 정확한 급여는 국방부나 소속 부대를 통해 확인하는 것이 안전합니다.",
+        "병사 봉급은 계급마다 하나이고, 부사관·준사관·장교 봉급은 계급과 호봉으로 정해집니다. 표에서 계급 탭을 고른 뒤 본인 호봉 줄을 보면 됩니다. 같은 하사라도 1호봉은 2,133,000원, 10호봉은 2,372,700원입니다.",
+        "표의 봉급은 수당을 뺀 세전 금액입니다. 부사관·장교의 세후 금액은 봉급에서 군인연금, 건강보험, 장기요양보험, 소득세와 지방소득세를 뺀 추정치입니다. 과세되는 수당을 받으면 공제도 함께 늘어납니다. 군부대가 있는 지역에 살거나 근무하는 군인은 건강보험료의 20%를 덜 내지만 여기에는 반영하지 않았습니다.",
+        "하사 이상이 매달 받는 대표 수당은 직급보조비와 정액급식비입니다. 하사는 각각 16만 5천 원과 16만 원이고, 관사에 살지 않으면 주택수당 16만 원도 받을 수 있습니다. 명절휴가비와 정근수당은 정해진 달에 따로 나옵니다.",
       ]}
       criteria={[
-        "기본급은 국방부 군인보수법 및 2026년 군인 봉급표 공식 기준",
-        "세후 실수령은 미혼·부양가족 없음 기준 추정치",
-        "부사관·장교 봉급표는 대표 호봉 발췌 — 동일 계급 내 호봉 편차 있음",
-        "수당 금액은 법령 기준 범위이며 실제 지급은 직책·부대별 상이",
+        "봉급: 인사혁신처 2026년도 군인의 봉급표, 공무원보수규정 별표 13",
+        "수당: 공무원수당 등에 관한 규정과 별표 2·5·6의2·10·11·15",
+        "세후 금액: 부양가족이 없는 본인 1인이 봉급만 받는다고 본 추정치",
+        "진급 기간: 군인사법 시행규칙 제32조의 진급 최저복무기간. 실제 진급은 심사를 거칩니다",
       ]}
       faqMicrodata
       faq={faqItems}

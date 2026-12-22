@@ -58,7 +58,6 @@ export const NCO_OPTIONS: MsRankOption[] = NCO_STEPS.map((item) => ({
   monthlyBase: item.monthlyBase,
   monthlyNet: item.monthlyNet,
   annualGross: item.annualGross,
-  note: item.note,
 }));
 
 // ── 장교: OFFICER_STEPS를 계산기 옵션 형태로 변환 ─────────────
@@ -69,7 +68,6 @@ export const OFFICER_OPTIONS: MsRankOption[] = OFFICER_STEPS.map((item) => ({
   monthlyBase: item.monthlyBase,
   monthlyNet: item.monthlyNet,
   annualGross: item.annualGross,
-  note: item.note,
 }));
 
 export const MS_OPTIONS_BY_CATEGORY: Record<MilitaryCategory, MsRankOption[]> = {
