@@ -14,6 +14,7 @@ import {
   POLICE_FAQ,
   PS_META,
 } from "../../data/policeSalary2026";
+import { PAY_TABLE_SOURCE_URL } from "../../data/policeFirePayTable2026";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
@@ -24,10 +25,8 @@ const fmtWon = (n: number) =>
   (n / 10_000).toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "만 원";
 const fmtWonM = (n: number) => {
   if (n >= 100_000_000) return (n / 100_000_000).toFixed(1) + "억 원";
-  return (n / 10_000).toLocaleString("ko-KR") + "만 원";
+  return Math.round(n / 10_000).toLocaleString("ko-KR") + "만 원";
 };
-const fmtRange = (range: [number, number]) =>
-  `${fmtWon(range[0])} ~ ${fmtWon(range[1])}`;
 
 const fixedAllowances = ALLOWANCES.filter((a) => a.type === "fixed");
 const variableAllowances = ALLOWANCES.filter((a) => a.type === "variable");
@@ -41,8 +40,10 @@ const lifetimeSummary = LIFETIME_PATHS.map((path) => ({
   totalM: path.yearlyIncome.reduce((s, v) => s + v, 0),
 }));
 
+const maxStep = Math.max(...POLICE_RANKS.map((r) => r.steps.length));
+
 // 바 차트용 최대값
-const maxAnnual = Math.max(...POLICE_RANKS.map((r) => r.estimatedAnnual));
+const maxAnnual = Math.max(...POLICE_RANKS.map((r) => r.pay.annualGross));
 ---
 
 <BaseLayout title={PS_META.title} description={PS_META.description}>
@@ -53,16 +54,16 @@ const maxAnnual = Math.max(...POLICE_RANKS.map((r) => r.estimatedAnnual));
     <!-- A. Hero -->
     <CalculatorHero
       eyebrow="직업·연봉 리포트"
-      title="경찰관 계급별 연봉·호봉 완전 정리 2026"
-      description="2026년 공식 봉급표 기준 · 순경~치안정감 계급별 기본급과 수당 구조 비교"
+      title="2026 경찰 봉급표와 계급별 월급"
+      description="순경 1호봉은 월 213만 3,000원입니다. 순경부터 치안정감까지 호봉별 봉급과 세후 월급을 확인하세요."
     />
 
     <!-- B. InfoNotice -->
     <InfoNotice
       title="데이터 기준 안내"
       lines={[
-        "기본급 1호봉은 공무원보수규정 별표 10(2026.1.2 개정) 기준 공식 수치입니다.",
-        "이후 호봉 및 예상 연봉·실수령은 표준 공무원 호봉 증가 패턴 기반 추정치로, 개인 근무 조건에 따라 달라집니다.",
+        "호봉별 봉급은 인사혁신처가 공개한 2026년 봉급표(공무원보수규정 별표 10)의 공식 금액입니다.",
+        "월급은 봉급에 직급보조비·급식비·위험근무수당·정근수당 가산금을 더한 값이고, 세후 금액은 본인 1인 공제로 계산한 추정치입니다. 시간외·출동 수당과 성과상여금은 뺐습니다.",
         "수당 항목은 법령 및 인사혁신처 2026년 처우개선 보도자료 기준으로만 표기했습니다.",
       ]}
     />
@@ -86,12 +87,39 @@ const maxAnnual = Math.max(...POLICE_RANKS.map((r) => r.estimatedAnnual));
           <span class="ps-badge ps-badge--official">공식</span>
         </div>
         <div class="ps-kpi-card">
-          <p class="ps-kpi-card__label">9급 초임 월 보수</p>
-          <p class="ps-kpi-card__value">{HERO_STATS.grade9InitialMonthlyStr}</p>
-          <span class="ps-badge ps-badge--official">공식</span>
+          <p class="ps-kpi-card__label">순경 1호봉 세후 월급</p>
+          <p class="ps-kpi-card__value">{HERO_STATS.constableNetStr}</p>
+          <span class="ps-badge ps-badge--estimate">추정</span>
         </div>
       </div>
-      <p class="ps-kpi-source">출처: 인사혁신처 2026년 공무원 보수 및 처우 개선 보도자료 / 공무원보수규정 별표 10</p>
+      <p class="ps-kpi-source">출처: <a href={PAY_TABLE_SOURCE_URL} target="_blank" rel="noopener noreferrer">인사혁신처 2026년 봉급표</a> / 2026년 공무원 처우 개선 보도자료</p>
+    </section>
+
+    <!-- 전체 봉급표 -->
+    <section class="content-section" aria-labelledby="full-table-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">2026 경찰 봉급표</p>
+        <h2 id="full-table-title">계급·호봉별 월 봉급 한눈에 보기</h2>
+        <p>수당을 더하기 전 금액입니다. 단위는 원이며, 옆으로 밀면 경정 이상도 볼 수 있습니다.</p>
+      </div>
+      <div class="ps-full-table-wrap" tabindex="0" role="region" aria-labelledby="full-table-title">
+        <table class="ps-full-table">
+          <thead>
+            <tr>
+              <th scope="col">호봉</th>
+              {POLICE_RANKS.map((rank) => <th scope="col">{rank.name}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {Array.from({ length: maxStep }, (_, i) => (
+              <tr>
+                <th scope="row">{i + 1}</th>
+                {POLICE_RANKS.map((rank) => <td>{rank.steps[i]?.monthlyBase.toLocaleString("ko-KR") ?? "-"}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- D. 계급 카드 그리드 + 호봉 패널 -->
@@ -99,7 +127,7 @@ const maxAnnual = Math.max(...POLICE_RANKS.map((r) => r.estimatedAnnual));
       <div class="section-header--compact">
         <p class="section-header__eyebrow">계급별 기본급 비교</p>
         <h2 id="rank-section-title">계급 선택 → 호봉표 상세 확인</h2>
-        <p>카드를 클릭하면 호봉별 기본급 상세를 볼 수 있습니다. 1호봉은 공식, 이후 호봉은 표준 증가 패턴 기반 추정입니다.</p>
+        <p>카드를 누르면 호봉별 봉급과 세후 월급을 볼 수 있습니다. 봉급은 공식 금액, 세후 월급은 추정치입니다.</p>
       </div>
 
       <div class="ps-rank-grid" id="ps-rank-grid">
@@ -123,8 +151,8 @@ const maxAnnual = Math.max(...POLICE_RANKS.map((r) => r.estimatedAnnual));
                 <strong>{fmtWon(rank.officialBase1)}</strong>
               </p>
               <p class="ps-rank-card__est">
-                예상 체감 월 보수 <span class="ps-badge ps-badge--estimate">추정</span><br />
-                <span>{fmtRange(rank.estimatedMonthlyRange)}</span>
+                {rank.representativeStep}호봉 수당 포함 월급 <span class="ps-badge ps-badge--estimate">추정</span><br />
+                <span>{fmtWonM(rank.pay.monthlyGross)}</span>
               </p>
               <button class="ps-rank-card__toggle" aria-label={`${rank.name} 호봉표 상세 보기`}>
                 호봉표 보기 <span class="ps-toggle-icon">▼</span>
@@ -139,8 +167,8 @@ const maxAnnual = Math.max(...POLICE_RANKS.map((r) => r.estimatedAnnual));
                   <thead>
                     <tr>
                       <th>호봉</th>
-                      <th>월 기본급</th>
-                      <th>비고</th>
+                      <th>월 봉급</th>
+                      <th>세후 월급(추정)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -148,13 +176,7 @@ const maxAnnual = Math.max(...POLICE_RANKS.map((r) => r.estimatedAnnual));
                       <tr class={s.step === rank.representativeStep ? "ps-step-row--highlight" : ""}>
                         <td>{s.step}호봉</td>
                         <td>{s.monthlyBase.toLocaleString("ko-KR")}원</td>
-                        <td>
-                          {s.step === 1
-                            ? <span class="ps-badge ps-badge--official">공식</span>
-                            : s.step === rank.representativeStep
-                            ? <span class="ps-badge ps-badge--estimate">대표 호봉</span>
-                            : ""}
-                        </td>
+                        <td>{fmtWonM(s.monthlyNet)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -162,12 +184,12 @@ const maxAnnual = Math.max(...POLICE_RANKS.map((r) => r.estimatedAnnual));
               </div>
               <div class="ps-rank-panel__summary">
                 <div>
-                  <span>예상 실수령 <span class="ps-badge ps-badge--estimate">추정</span></span>
-                  <strong>{fmtRange(rank.estimatedMonthlyRange)}</strong>
+                  <span>{rank.representativeStep}호봉 세후 월급 <span class="ps-badge ps-badge--estimate">추정</span></span>
+                  <strong>{fmtWonM(rank.pay.monthlyNet)}</strong>
                 </div>
                 <div>
-                  <span>예상 연봉 <span class="ps-badge ps-badge--estimate">추정</span></span>
-                  <strong>{fmtWonM(rank.estimatedAnnual)}</strong>
+                  <span>{rank.representativeStep}호봉 세전 연봉 <span class="ps-badge ps-badge--estimate">추정</span></span>
+                  <strong>{fmtWonM(rank.pay.annualGross)}</strong>
                 </div>
               </div>
             </div>
@@ -181,21 +203,21 @@ const maxAnnual = Math.max(...POLICE_RANKS.map((r) => r.estimatedAnnual));
       <div class="section-header--compact">
         <p class="section-header__eyebrow">계급별 예상 연봉 비교</p>
         <h2 id="chart-section-title">계급별 예상 연봉 <span class="ps-badge ps-badge--estimate">추정</span></h2>
-        <p>기본급(대표 호봉)×12 + 정액급식비·직급보조비·정근수당·명절휴가비 주요 항목 반영 추정치입니다. 시간외근무·야간·출동수당·성과상여금에 따라 실제 연봉은 달라집니다.</p>
+        <p>예시 호봉의 봉급에 직급보조비·급식비·위험근무수당·정근수당·명절휴가비를 더한 세전 금액입니다. 시간외·야간·출동 수당과 성과상여금은 빠져 있어 실제로는 더 많을 수 있습니다.</p>
       </div>
       <div class="ps-chart-wrap">
         {POLICE_RANKS.slice().reverse().map((rank) => {
-          const pct = Math.round((rank.estimatedAnnual / maxAnnual) * 100);
+          const pct = Math.round((rank.pay.annualGross / maxAnnual) * 100);
           return (
             <div class="ps-chart-row">
-              <span class="ps-chart-label">{rank.name}</span>
+              <span class="ps-chart-label">{rank.name}<small style="display:block;white-space:nowrap;font-weight:400">{rank.representativeStep}호봉</small></span>
               <div class="ps-chart-bar-wrap">
                 <div
                   class="ps-chart-bar"
                   style={`width:${pct}%; background:${rank.colorHex}`}
-                  data-value={fmtWonM(rank.estimatedAnnual)}
+                  data-value={fmtWonM(rank.pay.annualGross)}
                 ></div>
-                <span class="ps-chart-value">{fmtWonM(rank.estimatedAnnual)}</span>
+                <span class="ps-chart-value">{fmtWonM(rank.pay.annualGross)}</span>
               </div>
             </div>
           );
@@ -285,7 +307,7 @@ const maxAnnual = Math.max(...POLICE_RANKS.map((r) => r.estimatedAnnual));
       <div class="section-header--compact">
         <p class="section-header__eyebrow">30년 생애 소득 시뮬레이션</p>
         <h2 id="lifetime-section-title">입직 방식별 추정 누적 보수 <span class="ps-badge ps-badge--estimate">추정</span></h2>
-        <p>보수적 추정 · 예시 수준입니다. 승진 속도, 초과근무, 개인 조건에 따라 실제 차이가 큽니다.</p>
+        <p>2026년 봉급표가 30년 동안 그대로라고 보고 계산했습니다. 근속승진은 경장 5년차, 경사 10년차, 경위 17년차, 경감 25년차로 봤습니다. 빠른 승진은 경위 10년차·경감 16년차·경정 24년차, 경위 입직은 경감 6년차·경정 13년차·총경 22년차로 가정했습니다. 초과근무와 성과상여금은 뺐습니다.</p>
       </div>
       <div class="ps-lifetime-controls">
         <label class="ps-lifetime-label">입직 방식 · 승진 속도 선택</label>
@@ -309,6 +331,7 @@ const maxAnnual = Math.max(...POLICE_RANKS.map((r) => r.estimatedAnnual));
           <div
             class={`ps-lifetime-summary${i === 0 ? " is-active" : ""}`}
             data-path-id={path.id}
+            data-yearly={JSON.stringify(path.yearlyIncome)}
           >
             <p class="ps-lifetime-summary__label">{path.label}</p>
             <p class="ps-lifetime-summary__total">
@@ -342,19 +365,21 @@ const maxAnnual = Math.max(...POLICE_RANKS.map((r) => r.estimatedAnnual));
 
     <!-- J. FAQ + K. CTA + L. SeoContent -->
     <SeoContent
-      introTitle="경찰관 연봉·호봉 완전 정리 2026 — 비교계산소 해설"
+      introTitle="2026 경찰 봉급표, 이렇게 읽으면 됩니다"
       intro={[
-        "경찰공무원의 급여는 단순히 기본급만 보는 것보다 계급·호봉·수당 구조 전체를 함께 봐야 정확합니다. 2026년 공무원보수규정 별표 10 기준으로 순경 1호봉 기본급은 2,133,000원이지만, 정액급식비(월 16만 원)·위험근무수당(월 8만 원) 등 고정 수당만 더해도 체감 월 보수는 크게 달라집니다.",
+        "경찰공무원의 급여는 단순히 기본급만 보는 것보다 계급·호봉·수당 구조 전체를 함께 봐야 정확합니다. 2026년 공무원보수규정 별표 10 기준으로 순경 1호봉 기본급은 2,133,000원이지만, 매달 나오는 수당을 더하면 세전 약 258만 원, 세금과 연금을 빼면 약 223만 원입니다.",
+        "같은 계급에서도 호봉 차이가 큽니다. 순경은 10호봉 268만 900원, 20호봉 339만 5,400원이고, 경사는 10호봉 327만 6,600원, 20호봉 411만 1,700원입니다. 호봉이 오르는 폭은 해마다 일정하지 않고 초반 몇 년은 작다가 중반에 커진 뒤 다시 줄어듭니다.",
         "2026년에는 전체 공무원 보수가 3.5% 인상됐고, 경찰·소방 위험근무수당 인상, 112 출동수당 상한 확대, 비상근무수당 상향 등 현장직 처우 개선이 함께 반영됐습니다.",
         "계급 선택으로 호봉표를 바로 확인하고, 수당 구조 탭에서 고정·변동·연간 항목을 구분해서 읽으면 실제 연봉 구성을 빠르게 파악할 수 있습니다.",
-        "이 리포트의 급여 수치는 공무원보수규정과 공개된 수당 기준을 바탕으로 정리한 추정치이며, 실제 지급액은 근무지, 출동 빈도, 부양가족 등록 여부에 따라 달라질 수 있습니다. 정확한 급여는 소속 기관을 통해 확인하는 것이 안전합니다.",
+        "이 리포트의 급여 수치는 봉급은 공식 금액이고 수당을 더한 월급·연봉·세후 금액은 추정치입니다. 실제 지급액은 근무지, 출동 빈도, 부양가족 등록 여부에 따라 달라질 수 있습니다. 정확한 급여는 소속 기관을 통해 확인하는 것이 안전합니다.",
       ]}
       criteria={[
-        "기본급: 공무원보수규정 별표 10(2026.1.2 개정) 공식 수치",
-        "이후 호봉: 표준 공무원 호봉 증가 패턴 기반 추정 — 개인 경력 환산에 따라 초임 호봉 다를 수 있음",
-        "예상 연봉: 기본급(대표 호봉)×12 + 주요 수당 포함 추정치",
+        "봉급: 인사혁신처 2026년 봉급표(공무원보수규정 별표 10)의 전 호봉 공식 금액",
+        "세후 월급: 공무원연금 9%, 건강보험, 장기요양, 본인 1인 기준 소득세를 뺀 추정치",
+        "정근수당: 근무연수를 호봉에서 1을 뺀 햇수로 보고 계산. 군 경력 등이 있으면 실제와 다름",
+        "세전 연봉: 봉급과 매달 나오는 수당 12개월분에 명절휴가비와 정근수당을 더한 추정치",
         "수당: 법령(공무원수당규정) 및 인사혁신처 보도자료에서 확인 가능한 항목만 포함",
-        "치안총감 미포함: 공식 별표 10 확인 범위 초과로 이번 버전에서 제외",
+        "치안총감과 총경 이상에게 나오는 관리업무수당은 제외",
       ]}
       faq={faqItems}
       related={[
@@ -368,5 +393,5 @@ const maxAnnual = Math.max(...POLICE_RANKS.map((r) => r.estimatedAnnual));
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="/scripts/police-salary-2026.js" defer></script>
+  <script src="/scripts/police-salary-2026.js?v=20261221" defer></script>
 </BaseLayout>

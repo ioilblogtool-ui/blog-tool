@@ -1,28 +1,22 @@
 // ============================================================
 // 소방관 계급별 봉급·수당·입직 데이터 2026
-// 기본급 1호봉: 공무원보수규정 별표 10 (2026.1.2 개정) 기준
-// 이후 호봉 및 예상 연봉은 표준 공무원 호봉 증가 패턴 기반 추정치
+// 봉급표·월급·연봉: policeFirePayTable2026.ts (공무원보수규정 별표 10)
 // ============================================================
 
-export type FireStep = {
-  step: number;
-  monthlyBase: number; // 원
-};
+import { FAST_CAREER, NORMAL_CAREER, OFFICER_CAREER, careerIncome, rankPay, type RankPay } from "./policeFirePayTable2026.ts";
 
-export type FireRank = {
+/** 3교대 현장직 월 교대수당 추정: 계산에 쓰는 값과 범위 */
+export const SHIFT_EXTRA = 450_000;
+export const SHIFT_EXTRA_RANGE = [300_000, 600_000] as const;
+
+export type FireRank = RankPay & {
   id: string;
   name: string;
   nameEn: string;
-  equiv: string;
   description: string;
-  officialBase1: number;
   representativeStep: number;
-  steps: FireStep[];
   isShiftWork: boolean;
   shiftNote: string;
-  estimatedMonthlyRange: [number, number]; // 추정 (기본)
-  estimatedMonthlyShiftRange: [number, number]; // 추정 (교대 포함)
-  estimatedAnnual: number; // 추정
   colorHex: string;
 };
 
@@ -68,187 +62,116 @@ export type ComparePoint = {
   fire: string;
 };
 
-// ── 호봉 생성 유틸 ───────────────────────────────────────────
-function buildSteps(base1: number, count: number, increment: number): FireStep[] {
-  const steps: FireStep[] = [];
-  for (let i = 1; i <= count; i++) {
-    steps.push({ step: i, monthlyBase: base1 + increment * (i - 1) });
-  }
-  return steps;
-}
-
-function buildYearlyIncome(startM: number, midM: number, lateM: number): number[] {
-  const arr: number[] = [];
-  for (let y = 1; y <= 30; y++) {
-    let val: number;
-    if (y <= 10) val = startM + ((midM - startM) / 10) * (y - 1);
-    else if (y <= 20) val = midM + ((lateM - midM) / 10) * (y - 10);
-    else val = lateM + 20 * (y - 20);
-    arr.push(Math.round(val / 10) * 10);
-  }
-  return arr;
-}
-
 // ── 계급 데이터 ──────────────────────────────────────────────
 export const FIRE_RANKS: FireRank[] = [
   {
     id: "so-bang-sa",
     name: "소방사",
     nameEn: "Firefighter",
-    equiv: "9급 상당",
     description: "현장 최일선 소방관. 화재진압, 구조, 구급 직접 출동 담당.",
-    officialBase1: 2_133_000,
     representativeStep: 7,
-    steps: buildSteps(2_133_000, 32, 27_000),
+    ...rankPay(0, 7, SHIFT_EXTRA),
     isShiftWork: true,
     shiftNote: "3교대 근무 (24시간 근무 / 48시간 휴무)",
-    estimatedMonthlyRange: [2_900_000, 3_300_000],
-    estimatedMonthlyShiftRange: [3_200_000, 3_900_000],
-    estimatedAnnual: 38_500_000,
     colorHex: "#e67e22",
   },
   {
     id: "so-bang-gyo",
     name: "소방교",
     nameEn: "Senior Firefighter",
-    equiv: "8급 상당",
     description: "소방사 승진 후 현장 실무. 팀 내 중간 역할 수행.",
-    officialBase1: 2_215_300,
     representativeStep: 7,
-    steps: buildSteps(2_215_300, 28, 30_000),
+    ...rankPay(1, 7, SHIFT_EXTRA),
     isShiftWork: true,
     shiftNote: "3교대 근무 (24시간 근무 / 48시간 휴무)",
-    estimatedMonthlyRange: [3_000_000, 3_500_000],
-    estimatedMonthlyShiftRange: [3_350_000, 4_050_000],
-    estimatedAnnual: 40_500_000,
     colorHex: "#e67e22",
   },
   {
     id: "so-bang-jang",
     name: "소방장",
     nameEn: "Fire Sergeant",
-    equiv: "7급 상당",
     description: "현장 팀장 역할. 소방사·소방교 지도 및 현장 지휘.",
-    officialBase1: 2_472_100,
     representativeStep: 8,
-    steps: buildSteps(2_472_100, 25, 34_000),
+    ...rankPay(2, 8, SHIFT_EXTRA),
     isShiftWork: true,
     shiftNote: "3교대 근무 (24시간 근무 / 48시간 휴무)",
-    estimatedMonthlyRange: [3_300_000, 3_900_000],
-    estimatedMonthlyShiftRange: [3_700_000, 4_500_000],
-    estimatedAnnual: 45_500_000,
     colorHex: "#d35400",
   },
   {
     id: "so-bang-wi",
     name: "소방위",
     nameEn: "Fire Inspector",
-    equiv: "6급 상당",
     description: "119안전센터 팀장급. 간부 최하위 계급으로 현장·행정 연결.",
-    officialBase1: 2_507_700,
     representativeStep: 8,
-    steps: buildSteps(2_507_700, 22, 38_000),
+    ...rankPay(3, 8, SHIFT_EXTRA),
     isShiftWork: true,
     shiftNote: "3교대 또는 2교대 근무 (보직에 따라 다름)",
-    estimatedMonthlyRange: [3_500_000, 4_200_000],
-    estimatedMonthlyShiftRange: [3_900_000, 4_800_000],
-    estimatedAnnual: 50_000_000,
     colorHex: "#c0392b",
   },
   {
     id: "so-bang-gyeong",
     name: "소방경",
     nameEn: "Fire Lieutenant",
-    equiv: "5급 상당",
     description: "소방서 팀장·계장급. 행정·현장 지휘 역할.",
-    officialBase1: 2_698_600,
     representativeStep: 9,
-    steps: buildSteps(2_698_600, 20, 45_000),
+    ...rankPay(4, 9),
     isShiftWork: false,
     shiftNote: "",
-    estimatedMonthlyRange: [4_100_000, 5_100_000],
-    estimatedMonthlyShiftRange: [4_100_000, 5_100_000],
-    estimatedAnnual: 57_500_000,
     colorHex: "#c0392b",
   },
   {
     id: "so-bang-ryeong",
     name: "소방령",
     nameEn: "Fire Captain",
-    equiv: "4급 상당",
     description: "소방서 과장급. 부서 실질 운영 책임자.",
-    officialBase1: 3_126_100,
     representativeStep: 8,
-    steps: buildSteps(3_126_100, 17, 55_000),
+    ...rankPay(5, 8),
     isShiftWork: false,
     shiftNote: "",
-    estimatedMonthlyRange: [5_100_000, 6_300_000],
-    estimatedMonthlyShiftRange: [5_100_000, 6_300_000],
-    estimatedAnnual: 69_000_000,
     colorHex: "#a93226",
   },
   {
     id: "so-bang-jeong",
     name: "소방정",
     nameEn: "Fire Deputy Chief",
-    equiv: "3급 상당",
     description: "소방서장(일부) 또는 소방본부 과장급. 중간 관리직.",
-    officialBase1: 3_619_000,
     representativeStep: 7,
-    steps: buildSteps(3_619_000, 14, 65_000),
+    ...rankPay(6, 7),
     isShiftWork: false,
     shiftNote: "",
-    estimatedMonthlyRange: [6_100_000, 7_700_000],
-    estimatedMonthlyShiftRange: [6_100_000, 7_700_000],
-    estimatedAnnual: 82_000_000,
     colorHex: "#922b21",
   },
   {
     id: "so-bang-jun-gam",
     name: "소방준감",
     nameEn: "Assistant Fire Commissioner",
-    equiv: "2급 상당",
     description: "소방서장(대형), 소방본부 부장급. 고위 간부 진입.",
-    officialBase1: 4_167_700,
     representativeStep: 5,
-    steps: buildSteps(4_167_700, 10, 75_000),
+    ...rankPay(7, 5),
     isShiftWork: false,
     shiftNote: "",
-    estimatedMonthlyRange: [7_300_000, 9_200_000],
-    estimatedMonthlyShiftRange: [7_300_000, 9_200_000],
-    estimatedAnnual: 98_000_000,
     colorHex: "#7b241c",
   },
   {
     id: "so-bang-gam",
     name: "소방감",
     nameEn: "Deputy Fire Commissioner General",
-    equiv: "1급 상당",
     description: "시·도 소방본부장, 소방청 국장급. 고위직 핵심.",
-    officialBase1: 4_563_500,
     representativeStep: 4,
-    steps: buildSteps(4_563_500, 8, 82_000),
+    ...rankPay(8, 4),
     isShiftWork: false,
     shiftNote: "",
-    estimatedMonthlyRange: [8_400_000, 10_800_000],
-    estimatedMonthlyShiftRange: [8_400_000, 10_800_000],
-    estimatedAnnual: 110_000_000,
     colorHex: "#641e16",
   },
   {
     id: "so-bang-jeong-gam",
     name: "소방정감",
     nameEn: "Fire Commissioner General",
-    equiv: "차관급",
     description: "소방청 차장, 대형 시·도 소방본부장. 소방 최상위에 근접.",
-    officialBase1: 4_905_100,
     representativeStep: 3,
-    steps: buildSteps(4_905_100, 6, 90_000),
+    ...rankPay(9, 3),
     isShiftWork: false,
     shiftNote: "",
-    estimatedMonthlyRange: [9_700_000, 12_300_000],
-    estimatedMonthlyShiftRange: [9_700_000, 12_300_000],
-    estimatedAnnual: 120_000_000,
     colorHex: "#4a1408",
   },
 ];
@@ -294,8 +217,8 @@ export const FIRE_ALLOWANCES: FireAllowance[] = [
   },
   {
     name: "직급보조비",
-    amount: "계급별 차등",
-    basis: "공무원보수규정 별표 15",
+    amount: "소방사·소방교 17.5만 원 ~ 소방정 40만 원",
+    basis: "공무원수당 등에 관한 규정 별표 15",
     type: "fixed",
     firefighterOnly: false,
   },
@@ -323,14 +246,14 @@ export const FIRE_ALLOWANCES: FireAllowance[] = [
   // 연간 특별 지급
   {
     name: "정근수당",
-    amount: "연 2회 (1월·7월)",
+    amount: "1월·7월, 봉급의 10~50%",
     basis: "공무원수당규정",
     type: "annual",
     firefighterOnly: false,
   },
   {
     name: "명절휴가비",
-    amount: "연 2회 (설·추석)",
+    amount: "설·추석, 각각 봉급의 60%",
     basis: "공무원수당규정",
     type: "annual",
     firefighterOnly: false,
@@ -431,18 +354,18 @@ export const FIRE_ENTRY_METHODS: FireEntryMethod[] = [
 export const FIRE_LIFETIME_PATHS: FireLifetimePath[] = [
   {
     id: "firefighter-3shift-normal",
-    label: "소방사 입직 · 3교대 · 보통 승진",
-    yearlyIncome: buildYearlyIncome(3850, 6000, 8000),
+    label: "소방사 입직 · 3교대 · 근속승진",
+    yearlyIncome: careerIncome(NORMAL_CAREER, SHIFT_EXTRA),
   },
   {
     id: "firefighter-3shift-fast",
     label: "소방사 입직 · 3교대 · 빠른 승진",
-    yearlyIncome: buildYearlyIncome(3850, 7000, 9500),
+    yearlyIncome: careerIncome(FAST_CAREER, SHIFT_EXTRA),
   },
   {
     id: "officer-normal",
     label: "소방위 입직 · 보통 승진",
-    yearlyIncome: buildYearlyIncome(5000, 7500, 10000),
+    yearlyIncome: careerIncome(OFFICER_CAREER),
   },
 ];
 
@@ -458,7 +381,7 @@ export const FIRE_HERO_STATS = {
 export const FIRE_FAQ: { q: string; a: string }[] = [
   {
     q: "소방사 초봉은 얼마인가요?",
-    a: "2026년 기준 소방사 1호봉 기본급은 2,133,000원(공무원보수규정 별표 10)입니다. 정액급식비(월 16만 원), 위험근무수당(월 8만 원) 등 주요 고정 수당을 포함하면 체감 월 보수는 약 290~330만 원 수준입니다. 3교대 현장 근무 시 야간·시간외·출동가산금이 추가되어 실수령은 더 높아질 수 있습니다.",
+    a: "2026년 기준 소방사 1호봉 기본급은 2,133,000원(공무원보수규정 별표 10)입니다. 직급보조비(17.5만 원), 정액급식비(16만 원), 위험근무수당(8만 원), 정근수당 가산금(3만 원)을 더하면 세전 약 258만 원, 세후 약 223만 원입니다. 3교대 현장 근무 시 야간·시간외·출동가산금이 추가되어 실수령은 더 높아질 수 있습니다.",
   },
   {
     q: "소방관 월급은 기본급만 받나요?",
@@ -483,5 +406,5 @@ export const FF_META = {
   title: "소방관 계급별 연봉·수당 비교 2026 | 비교계산소",
   description:
     "2026년 소방공무원 계급별 기본급, 호봉표, 수당, 예상 실수령액을 한눈에 비교합니다. 소방사부터 소방정감까지 공식 봉급표 기준으로 정리했습니다.",
-  updatedAt: "2026-04-10",
+  updatedAt: "2026-12-21",
 } as const;

@@ -1,3 +1,5 @@
+import { DANGER_ALLOWANCE, MEAL_ALLOWANCE, longevityAddon, longevityPercent, policeFirePay } from "./police-fire-pay-2026-core.js";
+
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 
@@ -17,7 +19,7 @@ function formatWon(value) {
 }
 
 function formatMan(value) {
-  const amount = Math.round(Number(value || 0));
+  const amount = Math.round(Number(value || 0) / 10000) * 10000;
   const eok = Math.floor(amount / 100000000);
   const man = Math.floor((amount % 100000000) / 10000);
 
@@ -48,21 +50,6 @@ function getShiftPattern(id) {
   return shiftPatterns.find((p) => p.id === id) || shiftPatterns[shiftPatterns.length - 1];
 }
 
-function getLongevityBonusPercent(step) {
-  const years = Math.max(0, step - 1);
-  return Math.min(years * 5, 50);
-}
-
-// 총지급액 구간별 공제율 추정 (연금+건보+장기요양+소득세 근사)
-function getNetRatio(grossMonthly) {
-  if (grossMonthly < 2_800_000) return 0.85;
-  if (grossMonthly < 3_800_000) return 0.84;
-  if (grossMonthly < 5_000_000) return 0.82;
-  if (grossMonthly < 7_000_000) return 0.79;
-  if (grossMonthly < 9_000_000) return 0.76;
-  return 0.73;
-}
-
 function getAllowanceBreakdown(input) {
   const rank = getRank(input.rankId);
   const childAmount = allowances.childAllowance * input.childCount;
@@ -71,8 +58,9 @@ function getAllowanceBreakdown(input) {
 
   const items = [
     { name: "직급보조비", amount: jobGradeSupport[rank.equiv] || 0, condition: `${rank.equiv} 상당`, applied: true },
-    { name: "정액급식비", amount: allowances.mealAllowance, condition: "전 공무원 공통", applied: true },
-    { name: "위험근무수당", amount: allowances.dangerAllowance, condition: "경찰·소방 공통", applied: true },
+    { name: "정액급식비", amount: MEAL_ALLOWANCE, condition: "전 공무원 공통", applied: true },
+    { name: "위험근무수당", amount: DANGER_ALLOWANCE, condition: "경찰·소방 공통", applied: true },
+    { name: "정근수당 가산금", amount: longevityAddon(input.step - 1), condition: `근무 ${input.step - 1}년으로 계산`, applied: true },
     { name: "가족수당 (배우자)", amount: allowances.spouseAllowance, condition: "배우자 등록 시", applied: input.hasSpouse },
     {
       name: "가족수당 (자녀)",
@@ -98,30 +86,17 @@ function calculate(input) {
   const allowanceItems = getAllowanceBreakdown(input);
   const allowanceSum = allowanceItems.filter((item) => item.applied).reduce((sum, item) => sum + item.amount, 0);
 
-  const grossMonthly = row.monthlyBase + allowanceSum;
-  const netRatio = getNetRatio(grossMonthly);
-  const monthlyNet = grossMonthly * netRatio;
-
-  const longevityPercent = getLongevityBonusPercent(input.step);
-  const holidayBonus = row.monthlyBase * allowances.holidayBonusRate * 2;
-  const longevityBonusAnnual = row.monthlyBase * (longevityPercent / 100) * 2;
-  const annualExtra = holidayBonus + longevityBonusAnnual;
-
-  const annualGross = grossMonthly * 12 + annualExtra;
-  const annualNet = annualGross * netRatio;
+  const support = jobGradeSupport[rank.equiv];
+  const years = input.step - 1;
+  const fixed = support + MEAL_ALLOWANCE + DANGER_ALLOWANCE + longevityAddon(years);
 
   return {
     row,
     rank,
     allowanceItems,
     allowanceSum,
-    monthlyNet,
-    annualGross,
-    annualNet,
-    netRatio,
-    holidayBonus,
-    longevityPercent,
-    longevityBonusAnnual,
+    longevityPercent: longevityPercent(years),
+    ...policeFirePay({ base: row.monthlyBase, support, years, extra: allowanceSum - fixed }),
   };
 }
 
@@ -161,9 +136,9 @@ function renderAnnualTable(result) {
     },
     {
       name: "정근수당",
-      amount: result.longevityBonusAnnual,
-      condition: result.longevityPercent > 0 ? `근속 비례 ${result.longevityPercent}%, 연 2회` : "근속 1년 미만 (미지급)",
-      applied: result.longevityPercent > 0,
+      amount: result.longevityBonus,
+      condition: `기본급 ${result.longevityPercent}%씩, 1월·7월`,
+      applied: true,
     },
   ];
 

@@ -1,25 +1,16 @@
 // ============================================================
 // 경찰관 계급별 봉급·수당·입직 데이터 2026
-// 기본급 1호봉: 공무원보수규정 별표 10 (2026.1.2 개정) 기준
-// 이후 호봉 및 예상 연봉은 표준 공무원 호봉 증가 패턴 기반 추정치
+// 봉급표·월급·연봉: policeFirePayTable2026.ts (공무원보수규정 별표 10)
 // ============================================================
 
-export type PoliceStep = {
-  step: number;
-  monthlyBase: number; // 원
-};
+import { FAST_CAREER, NORMAL_CAREER, OFFICER_CAREER, careerIncome, rankPay, type RankPay } from "./policeFirePayTable2026.ts";
 
-export type PoliceRank = {
+export type PoliceRank = RankPay & {
   id: string;
   name: string;
   nameEn: string;
-  equiv: string;
   description: string;
-  officialBase1: number; // 1호봉 기본급 (공식)
   representativeStep: number;
-  steps: PoliceStep[];
-  estimatedMonthlyRange: [number, number]; // 추정
-  estimatedAnnual: number; // 추정
   colorHex: string;
 };
 
@@ -51,145 +42,96 @@ export type LifetimePath = {
   yearlyIncome: number[]; // 30년치 추정 연봉 (만원)
 };
 
-// ── 호봉 생성 유틸 ───────────────────────────────────────────
-function buildSteps(base1: number, count: number, increment: number): PoliceStep[] {
-  const steps: PoliceStep[] = [];
-  for (let i = 1; i <= count; i++) {
-    steps.push({ step: i, monthlyBase: base1 + increment * (i - 1) });
-  }
-  return steps;
-}
-
 // ── 계급 데이터 ──────────────────────────────────────────────
 export const POLICE_RANKS: PoliceRank[] = [
   {
     id: "soon-gyeong",
     name: "순경",
     nameEn: "Constable",
-    equiv: "9급 상당",
     description: "현장 치안 최일선 실무자. 순찰, 교통, 112 신고 대응 등 담당.",
-    officialBase1: 2_133_000,
     representativeStep: 7,
-    steps: buildSteps(2_133_000, 32, 27_000),
-    estimatedMonthlyRange: [2_900_000, 3_300_000],
-    estimatedAnnual: 36_000_000,
+    ...rankPay(0, 7),
     colorHex: "#4a90d9",
   },
   {
     id: "gyeong-jang",
     name: "경장",
     nameEn: "Senior Constable",
-    equiv: "8급 상당",
     description: "순경 승진 후 현장 실무. 팀 내 중간 역할 수행.",
-    officialBase1: 2_215_300,
     representativeStep: 7,
-    steps: buildSteps(2_215_300, 28, 30_000),
-    estimatedMonthlyRange: [3_000_000, 3_500_000],
-    estimatedAnnual: 38_500_000,
+    ...rankPay(1, 7),
     colorHex: "#4a90d9",
   },
   {
     id: "gyeong-sa",
     name: "경사",
     nameEn: "Sergeant",
-    equiv: "7급 상당",
     description: "현장 팀장 역할. 순경·경장 지도 및 사건 처리 주도.",
-    officialBase1: 2_472_100,
     representativeStep: 8,
-    steps: buildSteps(2_472_100, 25, 34_000),
-    estimatedMonthlyRange: [3_300_000, 3_900_000],
-    estimatedAnnual: 43_500_000,
+    ...rankPay(2, 8),
     colorHex: "#5b8dd9",
   },
   {
     id: "gyeong-wi",
     name: "경위",
     nameEn: "Inspector",
-    equiv: "6급 상당",
     description: "지구대·파출소 팀장 또는 경찰서 계장급. 간부 최하위 계급.",
-    officialBase1: 2_507_700,
     representativeStep: 8,
-    steps: buildSteps(2_507_700, 22, 38_000),
-    estimatedMonthlyRange: [3_500_000, 4_200_000],
-    estimatedAnnual: 47_000_000,
+    ...rankPay(3, 8),
     colorHex: "#2c5f9e",
   },
   {
     id: "gyeong-gam",
     name: "경감",
     nameEn: "Chief Inspector",
-    equiv: "5급 상당",
     description: "경찰서 팀장·계장급. 현장과 행정을 연결하는 핵심 간부.",
-    officialBase1: 2_698_600,
     representativeStep: 9,
-    steps: buildSteps(2_698_600, 20, 45_000),
-    estimatedMonthlyRange: [4_000_000, 5_000_000],
-    estimatedAnnual: 55_000_000,
+    ...rankPay(4, 9),
     colorHex: "#2c5f9e",
   },
   {
     id: "gyeong-jeong",
     name: "경정",
     nameEn: "Superintendent",
-    equiv: "4급 상당",
     description: "경찰서 과장급. 부서 실질 운영 책임자.",
-    officialBase1: 3_126_100,
     representativeStep: 8,
-    steps: buildSteps(3_126_100, 17, 55_000),
-    estimatedMonthlyRange: [5_000_000, 6_200_000],
-    estimatedAnnual: 67_000_000,
+    ...rankPay(5, 8),
     colorHex: "#1a3f72",
   },
   {
     id: "chong-gyeong",
     name: "총경",
     nameEn: "Senior Superintendent",
-    equiv: "3급 상당",
     description: "경찰서장(일부) 또는 지방청 과장급. 중간 관리직.",
-    officialBase1: 3_619_000,
     representativeStep: 7,
-    steps: buildSteps(3_619_000, 14, 65_000),
-    estimatedMonthlyRange: [6_000_000, 7_500_000],
-    estimatedAnnual: 80_000_000,
+    ...rankPay(6, 7),
     colorHex: "#1a3f72",
   },
   {
     id: "gyeong-mu-gwan",
     name: "경무관",
     nameEn: "Assistant Commissioner",
-    equiv: "2급 상당",
     description: "경찰서장(대형), 지방청 부장급. 고위 간부 진입.",
-    officialBase1: 4_167_700,
     representativeStep: 5,
-    steps: buildSteps(4_167_700, 10, 75_000),
-    estimatedMonthlyRange: [7_200_000, 9_000_000],
-    estimatedAnnual: 96_000_000,
+    ...rankPay(7, 5),
     colorHex: "#0d1f3c",
   },
   {
     id: "chi-an-gam",
     name: "치안감",
     nameEn: "Deputy Commissioner General",
-    equiv: "1급 상당",
     description: "지방경찰청장, 경찰청 국장급. 고위직 핵심.",
-    officialBase1: 4_563_500,
     representativeStep: 4,
-    steps: buildSteps(4_563_500, 8, 82_000),
-    estimatedMonthlyRange: [8_200_000, 10_500_000],
-    estimatedAnnual: 108_000_000,
+    ...rankPay(8, 4),
     colorHex: "#0d1f3c",
   },
   {
     id: "chi-an-jeong-gam",
     name: "치안정감",
     nameEn: "Commissioner General",
-    equiv: "차관급",
     description: "경찰청 차장, 지방청장(서울·경기). 경찰 최상위에 근접.",
-    officialBase1: 4_905_100,
     representativeStep: 3,
-    steps: buildSteps(4_905_100, 6, 90_000),
-    estimatedMonthlyRange: [9_500_000, 12_000_000],
-    estimatedAnnual: 118_000_000,
+    ...rankPay(9, 3),
     colorHex: "#0d1f3c",
   },
 ];
@@ -211,8 +153,8 @@ export const ALLOWANCES: Allowance[] = [
   },
   {
     name: "직급보조비",
-    amount: "계급별 차등",
-    basis: "공무원보수규정 별표 15",
+    amount: "순경·경장 17.5만 원 ~ 총경 40만 원",
+    basis: "공무원수당 등에 관한 규정 별표 15",
     type: "fixed",
   },
   // 변동 수당
@@ -243,13 +185,13 @@ export const ALLOWANCES: Allowance[] = [
   // 연간 특별 지급
   {
     name: "정근수당",
-    amount: "연 2회 (1월·7월)",
+    amount: "1월·7월, 봉급의 10~50%",
     basis: "공무원수당규정",
     type: "annual",
   },
   {
     name: "명절휴가비",
-    amount: "연 2회 (설·추석)",
+    amount: "설·추석, 각각 봉급의 60%",
     basis: "공무원수당규정",
     type: "annual",
   },
@@ -314,41 +256,25 @@ export const CAREER_PATH: CareerStep[] = [
 ];
 
 // ── 생애 소득 시뮬레이션 경로 ────────────────────────────────
-// 연도별 추정 연봉 (만원), 1~30년
-function genYearlyIncome(
-  startM: number,
-  midM: number,
-  lateM: number,
-): number[] {
-  const arr: number[] = [];
-  for (let y = 1; y <= 30; y++) {
-    let val: number;
-    if (y <= 10) val = startM + ((midM - startM) / 10) * (y - 1);
-    else if (y <= 20) val = midM + ((lateM - midM) / 10) * (y - 10);
-    else val = lateM + 20 * (y - 20); // 느린 성장
-    arr.push(Math.round(val / 10) * 10);
-  }
-  return arr;
-}
-
+// 2026년 봉급표로 계산한 연차별 세전 연봉 (만원), 1~30년차
 export const LIFETIME_PATHS: LifetimePath[] = [
   {
     id: "constable-normal",
-    label: "순경 입직 · 보통 승진",
+    label: "순경 입직 · 근속승진",
     startRankId: "soon-gyeong",
-    yearlyIncome: genYearlyIncome(3600, 5500, 7500),
+    yearlyIncome: careerIncome(NORMAL_CAREER),
   },
   {
     id: "constable-fast",
     label: "순경 입직 · 빠른 승진",
     startRankId: "soon-gyeong",
-    yearlyIncome: genYearlyIncome(3600, 6500, 9000),
+    yearlyIncome: careerIncome(FAST_CAREER),
   },
   {
     id: "inspector-normal",
     label: "경위 입직 · 보통 승진",
     startRankId: "gyeong-wi",
-    yearlyIncome: genYearlyIncome(4700, 7000, 9500),
+    yearlyIncome: careerIncome(OFFICER_CAREER),
   },
 ];
 
@@ -357,14 +283,18 @@ export const HERO_STATS = {
   rankCount: 11,
   salaryIncreaseRate: "3.5%",
   constableBase1Str: "213.3만 원",
-  grade9InitialMonthlyStr: "월 평균 286만 원",
+  constableNetStr: "약 223만 원",
 } as const;
 
 // ── FAQ ──────────────────────────────────────────────────────
 export const POLICE_FAQ: { q: string; a: string }[] = [
   {
+    q: "경위와 경감 월급은 얼마인가요?",
+    a: "2026년 봉급표에서 경위는 1호봉 250만 7,700원, 10호봉 349만 700원, 20호봉 439만 9,300원입니다. 경감은 1호봉 269만 8,600원, 10호봉 382만 800원, 20호봉 476만 8,800원입니다. 수당을 뺀 봉급만의 금액입니다.",
+  },
+  {
     q: "경찰 순경 초봉은 얼마인가요?",
-    a: "2026년 기준 순경 1호봉 기본급은 2,133,000원(공무원보수규정 별표 10)입니다. 여기에 정액급식비(월 16만 원), 위험근무수당(월 8만 원) 등 주요 수당을 포함하면 체감 월 보수는 약 290~330만 원 수준으로 추정됩니다.",
+    a: "2026년 기준 순경 1호봉 기본급은 2,133,000원(공무원보수규정 별표 10)입니다. 여기에 직급보조비(17.5만 원), 정액급식비(16만 원), 위험근무수당(8만 원), 정근수당 가산금(3만 원)을 더하면 세전 약 258만 원, 세후 약 223만 원입니다. 시간외·출동 수당을 받으면 더 늘어납니다.",
   },
   {
     q: "경찰대 졸업하면 몇 계급으로 시작하나요?",
@@ -372,7 +302,7 @@ export const POLICE_FAQ: { q: string; a: string }[] = [
   },
   {
     q: "경찰 월급은 기본급만 받나요?",
-    a: "아닙니다. 기본급 외에 정액급식비(월 16만 원), 위험근무수당(월 8만 원), 직급보조비, 정근수당(연 2회), 명절휴가비(연 2회), 성과상여금 등 다수 수당이 지급됩니다. 이 때문에 실제 체감 보수는 기본급보다 높습니다.",
+    a: "아닙니다. 기본급 외에 정액급식비(월 16만 원), 위험근무수당(월 8만 원), 직급보조비, 정근수당(1월·7월), 명절휴가비(설·추석 각 60%), 성과상여금 등 다수 수당이 지급됩니다. 이 때문에 실제 체감 보수는 기본급보다 높습니다.",
   },
   {
     q: "경찰과 소방 연봉은 어느 쪽이 더 높은가요?",
@@ -380,14 +310,14 @@ export const POLICE_FAQ: { q: string; a: string }[] = [
   },
   {
     q: "경찰 호봉은 몇 년마다 오르나요?",
-    a: "공무원 호봉은 매년 1월 1일 기준으로 1호봉씩 자동 오릅니다(1년 = 1호봉 원칙). 단, 군복무·공무원 경력 등 경력 환산에 따라 초임 호봉이 높아질 수 있습니다.",
+    a: "1년 근무할 때마다 1호봉씩 오르며, 승급일은 매월 1일입니다. 승진하면 새 계급의 봉급표에서 1호봉 낮은 호봉을 받습니다. 군복무·공무원 경력 등 경력 환산에 따라 초임 호봉이 높아질 수 있습니다.",
   },
 ];
 
 // ── SEO 메타 ─────────────────────────────────────────────────
 export const PS_META = {
-  title: "2026 경찰 월급표·연봉 실수령액 | 계급별 호봉표·수당 | 비교계산소",
+  title: "2026 경찰 봉급표·월급 | 순경 초봉부터 호봉별 실수령액",
   description:
-    "2026년 경찰공무원 봉급표 기준으로 순경·경장·경사 등 계급별 월급, 호봉별 연봉, 주요 수당과 예상 실수령액을 한눈에 비교합니다.",
-  updatedAt: "2026-04-10",
+    "2026년 경찰 봉급표를 순경부터 치안정감까지 호봉별로 확인하세요. 순경 1호봉은 월 213만 3,000원이며, 경장·경사·경위·경감의 수당 포함 월급과 세후 실수령액도 비교합니다.",
+  updatedAt: "2026-12-21",
 } as const;
