@@ -1,3 +1,5 @@
+import { MEAL_ALLOWANCE, SPOUSE_ALLOWANCE, childAllowance, longevityAddon, longevityPercent, publicServantPay } from "./public-servant-pay-2026-core.js";
+
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 
@@ -7,7 +9,7 @@ if (!configNode) {
   throw new Error("public servant salary calculator config is missing");
 }
 
-const { grades, allowances, defaultInput, presets } = JSON.parse(configNode.textContent || "{}");
+const { grades, defaultInput, presets } = JSON.parse(configNode.textContent || "{}");
 
 const state = { ...defaultInput };
 const numberFormatter = new Intl.NumberFormat("ko-KR");
@@ -17,7 +19,7 @@ function formatWon(value) {
 }
 
 function formatMan(value) {
-  const amount = Math.round(Number(value || 0));
+  const amount = Math.round(Number(value || 0) / 10000) * 10000;
   const eok = Math.floor(amount / 100000000);
   const man = Math.floor((amount % 100000000) / 10000);
 
@@ -44,24 +46,14 @@ function getMaxStep(gradeId) {
   return getGrade(gradeId).maxStep;
 }
 
-function getLongevityBonusAmount(step) {
-  const tier = allowances.longevityBonusTiers.find((t) => step >= t.minStep);
-  return tier ? tier.amount : 0;
-}
-
-function getLongevityBonusPercent(step) {
-  const years = Math.max(0, step - 1);
-  return Math.min(years * 5, 50);
-}
-
 function getAllowanceBreakdown(input) {
   const grade = getGrade(input.grade);
-  const childAmount = allowances.childAllowance * input.childCount;
+  const childAmount = childAllowance(input.childCount);
 
   return [
     { name: "직급보조비", amount: grade.jobGradeSupport, condition: `${grade.label} 공통`, applied: true },
-    { name: "정액급식비", amount: allowances.mealAllowance, condition: "전 공무원 공통", applied: true },
-    { name: "가족수당 (배우자)", amount: allowances.spouseAllowance, condition: "배우자 등록 시", applied: input.hasSpouse },
+    { name: "정액급식비", amount: MEAL_ALLOWANCE, condition: "전 공무원 공통", applied: true },
+    { name: "가족수당 (배우자)", amount: SPOUSE_ALLOWANCE, condition: "배우자 등록 시", applied: input.hasSpouse },
     {
       name: "가족수당 (자녀)",
       amount: childAmount,
@@ -69,10 +61,10 @@ function getAllowanceBreakdown(input) {
       applied: input.childCount > 0,
     },
     {
-      name: "정근수당가산금",
-      amount: getLongevityBonusAmount(input.step),
-      condition: "근속 5년↑ 5만원 · 10년↑ 10만원 · 15년↑ 15만원",
-      applied: getLongevityBonusAmount(input.step) > 0,
+      name: "정근수당 가산금",
+      amount: longevityAddon(input.step - 1),
+      condition: `근무 ${input.step - 1}년으로 계산`,
+      applied: true,
     },
   ];
 }
@@ -80,40 +72,18 @@ function getAllowanceBreakdown(input) {
 function calculate(input) {
   const row = getStepRow(input.grade, input.step);
   const grade = getGrade(input.grade);
-
-  const baseAllowances = grade.jobGradeSupport + allowances.mealAllowance;
+  const years = input.step - 1;
   const allowanceItems = getAllowanceBreakdown(input);
-  const extraAllowances = allowanceItems
-    .filter((item) => item.applied && (item.name === "가족수당 (배우자)" || item.name === "가족수당 (자녀)" || item.name === "정근수당가산금"))
-    .reduce((sum, item) => sum + item.amount, 0);
-
   const allowanceSum = allowanceItems.filter((item) => item.applied).reduce((sum, item) => sum + item.amount, 0);
-
-  const netBase = row.monthlyBase + baseAllowances;
-  const netRatio = netBase > 0 ? row.monthlyNetEstimate / netBase : 0.93;
-
-  const monthlyNet = row.monthlyNetEstimate + extraAllowances * netRatio;
-
-  const longevityPercent = getLongevityBonusPercent(input.step);
-  const holidayBonus = row.monthlyBase * allowances.holidayBonusRate * 2;
-  const longevityBonusAnnual = row.monthlyBase * (longevityPercent / 100) * 2;
-  const annualExtra = holidayBonus + longevityBonusAnnual;
-
-  const annualGross = (row.monthlyBase + allowanceSum) * 12 + annualExtra;
-  const annualNet = row.monthlyNetEstimate * 12 + extraAllowances * 12 * netRatio + annualExtra * netRatio;
+  const family = (input.hasSpouse ? SPOUSE_ALLOWANCE : 0) + childAllowance(input.childCount);
 
   return {
     row,
     grade,
     allowanceItems,
     allowanceSum,
-    monthlyNet,
-    annualGross,
-    annualNet,
-    netRatio,
-    holidayBonus,
-    longevityPercent,
-    longevityBonusAnnual,
+    longevityPercent: longevityPercent(years),
+    ...publicServantPay({ base: row.monthlyBase, support: grade.jobGradeSupport, years, extra: family }),
   };
 }
 
@@ -153,9 +123,9 @@ function renderAnnualTable(result) {
     },
     {
       name: "정근수당",
-      amount: result.longevityBonusAnnual,
-      condition: result.longevityPercent > 0 ? `근속 비례 ${result.longevityPercent}%, 연 2회` : "근속 1년 미만 (미지급)",
-      applied: result.longevityPercent > 0,
+      amount: result.longevityBonus,
+      condition: `봉급의 ${result.longevityPercent}%씩, 1월·7월`,
+      applied: true,
     },
   ];
 
@@ -176,7 +146,7 @@ function renderNearbyTable(gradeId, step) {
     <tr class="${row.step === step ? "is-selected" : ""}">
       <td><strong>${row.step}호봉</strong></td>
       <td>${formatWon(row.monthlyBase)}</td>
-      <td>${formatWon(row.monthlyNetEstimate)}</td>
+      <td>${formatWon(calculate({ ...state, step: row.step }).monthlyNet)}</td>
     </tr>
   `).join("");
 }

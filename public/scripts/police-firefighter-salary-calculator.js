@@ -1,4 +1,5 @@
 import { DANGER_ALLOWANCE, MEAL_ALLOWANCE, longevityAddon, longevityPercent, policeFirePay } from "./police-fire-pay-2026-core.js";
+import { SPOUSE_ALLOWANCE, childAllowance } from "./public-servant-pay-2026-core.js";
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -9,7 +10,7 @@ if (!configNode) {
   throw new Error("police/firefighter salary calculator config is missing");
 }
 
-const { ranks, allowances, jobGradeSupport, shiftPatterns, defaultInput, presets } = JSON.parse(configNode.textContent || "{}");
+const { ranks, jobGradeSupport, shiftPatterns, defaultInput, presets } = JSON.parse(configNode.textContent || "{}");
 
 const state = { ...defaultInput };
 const numberFormatter = new Intl.NumberFormat("ko-KR");
@@ -52,7 +53,7 @@ function getShiftPattern(id) {
 
 function getAllowanceBreakdown(input) {
   const rank = getRank(input.rankId);
-  const childAmount = allowances.childAllowance * input.childCount;
+  const childAmount = childAllowance(input.childCount);
   const isFire = input.org === "fire";
   const shift = getShiftPattern(input.shiftPatternId);
 
@@ -61,7 +62,7 @@ function getAllowanceBreakdown(input) {
     { name: "정액급식비", amount: MEAL_ALLOWANCE, condition: "전 공무원 공통", applied: true },
     { name: "위험근무수당", amount: DANGER_ALLOWANCE, condition: "경찰·소방 공통", applied: true },
     { name: "정근수당 가산금", amount: longevityAddon(input.step - 1), condition: `근무 ${input.step - 1}년으로 계산`, applied: true },
-    { name: "가족수당 (배우자)", amount: allowances.spouseAllowance, condition: "배우자 등록 시", applied: input.hasSpouse },
+    { name: "가족수당 (배우자)", amount: SPOUSE_ALLOWANCE, condition: "배우자 등록 시", applied: input.hasSpouse },
     {
       name: "가족수당 (자녀)",
       amount: childAmount,

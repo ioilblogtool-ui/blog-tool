@@ -1,19 +1,10 @@
-// ============================================================
 // 공무원 호봉 실수령액 계산기 (9급/8급/7급)
-// 기본급·세후 추정: publicServantSalary2026.ts 데이터 재사용
-// ============================================================
-
-import {
-  GRADE_7_HOBONG,
-  GRADE_8_HOBONG,
-  GRADE_9_HOBONG,
-  type HobongRow,
-} from "./publicServantSalary2026";
+// 봉급표: publicServantSalary2026.ts, 월급 계산: public-servant-pay-2026-core.js
+import { PSS_ENTRY_NET_MAN, PSS_GRADES } from "./publicServantSalary2026";
 
 export interface PscStepRow {
   step: number;
   monthlyBase: number;
-  monthlyNetEstimate: number;
 }
 
 export interface PscGrade {
@@ -48,42 +39,24 @@ export interface RelatedLink {
   label: string;
 }
 
-const toSteps = (rows: HobongRow[]): PscStepRow[] =>
-  rows.map((row) => ({
-    step: row.no,
-    monthlyBase: row.monthlyBase,
-    monthlyNetEstimate: row.monthlyNetEstimate,
-  }));
-
 // ── Meta ──────────────────────────────────────────────────────
 export const PSC_META = {
   title: "공무원 호봉 실수령액 계산기",
   seoTitle: "공무원 호봉 계산기 - 9급·8급·7급 월급·실수령액 2026",
   seoDescription:
-    "9급·8급·7급 호봉과 가족수당, 근속연수를 입력하면 2026년 공무원보수규정 기준 월급과 세후 실수령액, 연봉을 계산하는 페이지",
+    "9급·8급·7급 호봉과 가족 수를 입력하면 2026년 공식 봉급표로 월급과 세후 실수령액, 연봉을 바로 계산합니다. 자녀수당과 정근수당, 명절휴가비 반영 포함.",
   dataNote:
-    "기본급은 인사혁신처 공무원보수규정 별표 3(2026.1.2 개정) 기준이며, 세후 실수령액은 미혼·부양가족 없음 가정에 가족수당 등을 더한 추정치입니다.",
-} as const;
-
-// ── 공통 수당 상수 ────────────────────────────────────────────
-export const PSC_ALLOWANCES = {
-  mealAllowance: 160_000,
-  spouseAllowance: 40_000,
-  childAllowance: 20_000,
-  holidayBonusRate: 0.6,
-  longevityBonusTiers: [
-    { minStep: 16, amount: 150_000 },
-    { minStep: 11, amount: 100_000 },
-    { minStep: 6, amount: 50_000 },
-  ],
+    "봉급은 인사혁신처 2026년 봉급표(공무원보수규정 별표 3)의 공식 금액입니다. 세후 실수령액은 공무원연금·건강보험·본인 1인 소득세를 뺀 추정치입니다.",
 } as const;
 
 // ── 직급별 호봉표 ────────────────────────────────────────────
-export const PSC_GRADES: PscGrade[] = [
-  { id: "9", label: "9급", jobGradeSupport: 135_000, maxStep: 30, steps: toSteps(GRADE_9_HOBONG) },
-  { id: "8", label: "8급", jobGradeSupport: 155_000, maxStep: 30, steps: toSteps(GRADE_8_HOBONG) },
-  { id: "7", label: "7급", jobGradeSupport: 175_000, maxStep: 30, steps: toSteps(GRADE_7_HOBONG) },
-];
+export const PSC_GRADES: PscGrade[] = PSS_GRADES.map((g) => ({
+  id: g.id,
+  label: g.name,
+  jobGradeSupport: g.jobGradeSupport,
+  maxStep: g.maxHobong,
+  steps: g.hobong.map(({ no, monthlyBase }) => ({ step: no, monthlyBase })),
+}));
 
 // ── 기본 입력값 ──────────────────────────────────────────────
 export const PSC_DEFAULT_INPUT: PscInput = {
@@ -104,7 +77,7 @@ export const PSC_PRESETS: PscPreset[] = [
   {
     id: "9-5year",
     label: "9급 5년차",
-    description: "9급 6호봉, 정근수당가산금 적용",
+    description: "9급 6호봉, 미혼",
     input: { grade: "9", step: 6, hasSpouse: false, childCount: 0 },
   },
   {
@@ -121,7 +94,7 @@ export const PSC_PRESETS: PscPreset[] = [
   },
   {
     id: "7-30step",
-    label: "7급 30호봉 (정년)",
+    label: "7급 30호봉",
     description: "7급 30호봉, 배우자 + 자녀 1명",
     input: { grade: "7", step: 30, hasSpouse: true, childCount: 1 },
   },
@@ -132,27 +105,27 @@ export const PSC_FAQ: FaqItem[] = [
   {
     question: "9급 1호봉 실수령액은 얼마인가요?",
     answer:
-      "2026년 기준 9급 1호봉 기본급은 2,133,000원입니다. 직급보조비(13.5만원)·정액급식비(16만원)를 더한 세후 실수령액은 미혼·부양가족 없음 기준 약 206만 원입니다. 가족수당이 추가되면 더 늘어납니다.",
+      `2026년 9급 1호봉 봉급은 2,133,000원입니다. 직급보조비(17만 5천원)·정액급식비(16만원)·정근수당 가산금(3만원)을 더하고 연금·건강보험·세금을 빼면 약 ${PSS_ENTRY_NET_MAN}만원입니다. 가족수당이 있으면 더 늘어납니다.`,
   },
   {
     question: "8급·7급 봉급표는 9급과 다른가요?",
     answer:
-      "네. 직급별로 별도의 봉급표가 적용되며, 직급보조비도 9급 13.5만원, 8급 15.5만원, 7급 17.5만원으로 다릅니다. 이 계산기의 8급·7급 봉급표는 공무원보수규정을 참고한 추정치입니다.",
+      "네. 직급마다 봉급표가 다르고 직급보조비도 9급·8급은 17만 5천원, 7급은 18만원입니다. 이 계산기는 세 직급 모두 인사혁신처 공식 봉급표의 1~31호봉을 씁니다.",
   },
   {
     question: "가족수당은 어떻게 계산되나요?",
     answer:
-      "배우자수당은 월 4만원, 자녀수당은 자녀 1인당 월 2만원입니다. 부양가족 등록이 되어 있어야 지급되며, 이 계산기에서는 배우자 유무와 자녀 수를 입력하면 자동으로 합산됩니다.",
+      "배우자는 월 4만원, 자녀는 첫째 5만원, 둘째 8만원, 셋째부터 한 명에 12만원입니다. 배우자와 자녀 2명이면 월 17만원입니다. 부양가족으로 등록돼 있어야 받습니다.",
   },
   {
-    question: "정근수당가산금은 누가 받나요?",
+    question: "정근수당 가산금은 누가 받나요?",
     answer:
-      "근속 5년 이상부터 매월 5만원, 10년 이상 10만원, 15년 이상 15만원이 고정 지급됩니다. 이 계산기는 호봉을 근속연수의 근사치로 사용해 자동 적용합니다.",
+      "모든 공무원이 근무연수에 따라 매달 받습니다. 5년 미만 3만원, 5년 5만원, 10년 6만원, 15년 8만원, 20년 11만원, 25년부터 13만원입니다. 이 계산기는 근무연수를 호봉에서 1을 뺀 햇수로 봅니다.",
   },
   {
     question: "연봉에 포함된 명절휴가비와 정근수당은 무엇인가요?",
     answer:
-      "명절휴가비는 설·추석 연 2회 각각 기본급의 60%가 지급됩니다. 정근수당은 근속연수에 따라 기본급의 5~50%를 연 2회(1월·7월) 지급하는 수당으로, 두 항목 모두 연봉 계산에 포함되어 있습니다.",
+      "명절휴가비는 설과 추석에 봉급의 60%씩 나옵니다. 정근수당은 1월과 7월에 봉급의 10~50%씩 나오며 10년부터 50%입니다. 두 항목 모두 연봉 계산에 들어 있습니다.",
   },
 ];
 

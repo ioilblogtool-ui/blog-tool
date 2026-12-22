@@ -1,14 +1,15 @@
-// ============================================================
-// 2026 공무원 9급 연봉·실수령액 완전 가이드
-// 기본급: 인사혁신처 공무원보수규정 별표 3 (2026.1.2 개정)
-// 세후 추정: 미혼·부양가족 없음 기준 (공무원연금 9% + 건강보험 3.545% + 장기요양 + 소득세)
-// ============================================================
+// 2026 공무원 9급·8급·7급 봉급과 실수령액
+// 봉급: 인사혁신처 2026년 봉급표, 공무원보수규정 별표 3 (확인일 2026-12-22)
+// https://www.mpm.go.kr/mpm/info/resultPay/bizSalary/2026/
+// 월급·세후 계산: public-servant-pay-2026-core.js
+import { publicServantPay } from "../../public/scripts/public-servant-pay-2026-core.js";
 
 export interface HobongRow {
   no: number;
-  monthlyBase: number;       // 원 단위 기본급
-  isOfficial: boolean;       // 인사혁신처 공식 확인 여부
-  monthlyNetEstimate: number; // 세후 추정 (미혼·부양가족 없음, 직급보조비+급식비 포함)
+  monthlyBase: number;
+  /** 직급보조비·정액급식비·정근수당 가산금을 더한 세전 월급 */
+  monthlyGross: number;
+  monthlyNet: number;
 }
 
 export interface GradeData {
@@ -38,8 +39,7 @@ export interface CareerMilestone {
   grade: string;
   hobong: number;
   monthlyBase: number;
-  estimatedNetMonth: number;
-  basis: "추정";
+  monthlyNet: number;
 }
 
 export interface CompareItem {
@@ -56,192 +56,119 @@ export interface FaqItem {
 
 // ── Meta ──────────────────────────────────────────────────────
 export const PSS_META = {
-  title: "2026 공무원 9급 연봉·실수령액 완전 가이드 — 호봉별 월급 계산기 | 비교계산소",
+  title: "2026 공무원 봉급표·월급 | 9급 초봉부터 호봉별 실수령액",
   description:
-    "2026년 공무원 9급 1호봉 초봉부터 30호봉까지 호봉별 기본급, 수당, 실수령액을 한눈에 확인하세요. 직급보조비·급식비·연금 공제까지 반영한 실수령액 계산기 제공.",
+    "2026년 공식 봉급표로 9급·8급·7급의 1호봉부터 31호봉까지 월급과 세후 실수령액을 확인하세요. 직급보조비와 가족수당, 정근수당을 반영한 계산기 포함.",
 } as const;
 
-// ── Hero 핵심 수치 ────────────────────────────────────────────
-export const PSS_HERO_STATS = {
-  raiseRateAll: "3.5%",
-  raiseRateLow: "6.6%",
-  entry1HobongBase: 2_133_000,
-  hobong30Base: 3_480_000,
-  mealAllowance: 160_000,
-  jobGradeSupport9: 135_000,
-} as const;
+/** 봉급표의 1호봉부터 31호봉까지. 근무연수는 (호봉 - 1)년으로 본다 */
+const hobongRows = (support: number, bases: number[]): HobongRow[] =>
+  bases.map((monthlyBase, index) => {
+    const { monthlyGross, monthlyNet } = publicServantPay({ base: monthlyBase, support, years: index });
+    return { no: index + 1, monthlyBase, monthlyGross, monthlyNet };
+  });
 
-// ── 공제 요율 (공식) ─────────────────────────────────────────
-export const PSS_DEDUCTION_RATES = {
-  pension: 0.09,
-  healthInsurance: 0.03545,
-  longTermCare: 0.1295,
-} as const;
+const grade = (id: GradeData["id"], jobGradeSupport: number, bases: number[]): GradeData => ({
+  id,
+  name: `${id}급`,
+  jobGradeSupport,
+  maxHobong: bases.length,
+  hobong: hobongRows(jobGradeSupport, bases),
+});
 
-// ── 정액급식비 ───────────────────────────────────────────────
-export const MEAL_ALLOWANCE = 160_000;
-
-// ── 9급 전체 호봉표 ──────────────────────────────────────────
-// 1·2·3·10·15·20·30호봉: 공식 (인사혁신처 2026.1.2 기준)
-// 나머지: 공식 앵커값 사이 선형 보간 추정
-export const GRADE_9_HOBONG: HobongRow[] = [
-  { no: 1,  monthlyBase: 2_133_000, isOfficial: true,  monthlyNetEstimate: 2_060_000 },
-  { no: 2,  monthlyBase: 2_193_000, isOfficial: true,  monthlyNetEstimate: 2_096_000 },
-  { no: 3,  monthlyBase: 2_258_000, isOfficial: true,  monthlyNetEstimate: 2_135_000 },
-  { no: 4,  monthlyBase: 2_301_000, isOfficial: false, monthlyNetEstimate: 2_161_000 },
-  { no: 5,  monthlyBase: 2_344_000, isOfficial: false, monthlyNetEstimate: 2_214_000 },
-  { no: 6,  monthlyBase: 2_387_000, isOfficial: false, monthlyNetEstimate: 2_240_000 },
-  { no: 7,  monthlyBase: 2_430_000, isOfficial: false, monthlyNetEstimate: 2_267_000 },
-  { no: 8,  monthlyBase: 2_473_000, isOfficial: false, monthlyNetEstimate: 2_293_000 },
-  { no: 9,  monthlyBase: 2_516_000, isOfficial: false, monthlyNetEstimate: 2_319_000 },
-  { no: 10, monthlyBase: 2_558_000, isOfficial: true,  monthlyNetEstimate: 2_370_000 },
-  { no: 11, monthlyBase: 2_607_000, isOfficial: false, monthlyNetEstimate: 2_400_000 },
-  { no: 12, monthlyBase: 2_656_000, isOfficial: false, monthlyNetEstimate: 2_430_000 },
-  { no: 13, monthlyBase: 2_706_000, isOfficial: false, monthlyNetEstimate: 2_460_000 },
-  { no: 14, monthlyBase: 2_756_000, isOfficial: false, monthlyNetEstimate: 2_490_000 },
-  { no: 15, monthlyBase: 2_805_000, isOfficial: true,  monthlyNetEstimate: 2_550_000 },
-  { no: 16, monthlyBase: 2_864_000, isOfficial: false, monthlyNetEstimate: 2_585_000 },
-  { no: 17, monthlyBase: 2_923_000, isOfficial: false, monthlyNetEstimate: 2_620_000 },
-  { no: 18, monthlyBase: 2_982_000, isOfficial: false, monthlyNetEstimate: 2_655_000 },
-  { no: 19, monthlyBase: 3_041_000, isOfficial: false, monthlyNetEstimate: 2_700_000 },
-  { no: 20, monthlyBase: 3_100_000, isOfficial: true,  monthlyNetEstimate: 2_765_000 },
-  { no: 21, monthlyBase: 3_138_000, isOfficial: false, monthlyNetEstimate: 2_788_000 },
-  { no: 22, monthlyBase: 3_176_000, isOfficial: false, monthlyNetEstimate: 2_811_000 },
-  { no: 23, monthlyBase: 3_214_000, isOfficial: false, monthlyNetEstimate: 2_834_000 },
-  { no: 24, monthlyBase: 3_252_000, isOfficial: false, monthlyNetEstimate: 2_857_000 },
-  { no: 25, monthlyBase: 3_290_000, isOfficial: false, monthlyNetEstimate: 2_880_000 },
-  { no: 26, monthlyBase: 3_328_000, isOfficial: false, monthlyNetEstimate: 2_903_000 },
-  { no: 27, monthlyBase: 3_366_000, isOfficial: false, monthlyNetEstimate: 2_926_000 },
-  { no: 28, monthlyBase: 3_404_000, isOfficial: false, monthlyNetEstimate: 2_949_000 },
-  { no: 29, monthlyBase: 3_442_000, isOfficial: false, monthlyNetEstimate: 2_972_000 },
-  { no: 30, monthlyBase: 3_480_000, isOfficial: true,  monthlyNetEstimate: 3_043_000 },
-];
-
-// ── 8급 봉급표 (추정) ────────────────────────────────────────
-export const GRADE_8_HOBONG: HobongRow[] = Array.from({ length: 30 }, (_, i) => ({
-  no: i + 1,
-  monthlyBase: 2_209_000 + 44_000 * i,
-  isOfficial: false,
-  monthlyNetEstimate: Math.round((2_209_000 + 44_000 * i) * 0.935 + 170_000),
-}));
-
-// ── 7급 봉급표 (추정) ────────────────────────────────────────
-export const GRADE_7_HOBONG: HobongRow[] = Array.from({ length: 30 }, (_, i) => ({
-  no: i + 1,
-  monthlyBase: 2_320_000 + 50_000 * i,
-  isOfficial: false,
-  monthlyNetEstimate: Math.round((2_320_000 + 50_000 * i) * 0.925 + 170_000),
-}));
-
-// ── 직급별 통합 데이터 ────────────────────────────────────────
 export const PSS_GRADES: GradeData[] = [
-  {
-    id: "9",
-    name: "9급",
-    jobGradeSupport: 135_000,
-    maxHobong: 30,
-    hobong: GRADE_9_HOBONG,
-  },
-  {
-    id: "8",
-    name: "8급",
-    jobGradeSupport: 155_000,
-    maxHobong: 30,
-    hobong: GRADE_8_HOBONG,
-  },
-  {
-    id: "7",
-    name: "7급",
-    jobGradeSupport: 175_000,
-    maxHobong: 30,
-    hobong: GRADE_7_HOBONG,
-  },
+  grade("9", 175_000, [2133000, 2147600, 2168000, 2194000, 2226100, 2264600, 2309900, 2367500, 2456700, 2542700, 2624400, 2705900, 2783900, 2859800, 2932300, 3002300, 3070800, 3134500, 3197300, 3257000, 3313400, 3367600, 3419200, 3468800, 3516000, 3558700, 3595600, 3631000, 3665100, 3698400, 3731100]),
+  grade("8", 175_000, [2162100, 2195700, 2233800, 2276600, 2331700, 2412900, 2519600, 2622400, 2720300, 2813000, 2902700, 2990300, 3074500, 3155100, 3232400, 3307100, 3376800, 3444300, 3509300, 3571100, 3630200, 3686900, 3740800, 3792900, 3842300, 3890300, 3930200, 3968700, 4005100, 4040300, 4074600]),
+  grade("7", 180_000, [2317100, 2367900, 2423800, 2485200, 2567100, 2682600, 2798700, 2915800, 3027100, 3133300, 3233400, 3331900, 3425300, 3514500, 3599900, 3680600, 3758100, 3832100, 3902000, 3968400, 4031800, 4091600, 4149600, 4204500, 4256500, 4306500, 4348700, 4388000, 4426100, 4462400, 4496500]),
 ];
+
+const [GRADE_9, GRADE_8, GRADE_7] = PSS_GRADES;
+const man = (won: number) => Math.round(won / 10_000).toLocaleString("ko-KR");
+/** 9급 1호봉 세후 월급(만 원) */
+export const PSS_ENTRY_NET_MAN = man(GRADE_9.hobong[0].monthlyNet);
 
 // ── 대표 구간 (요약 테이블용) ─────────────────────────────────
-export const PSS_SUMMARY_HOBONG = [1, 5, 10, 15, 20, 30].map(
-  (n) => GRADE_9_HOBONG.find((h) => h.no === n)!,
-);
+export const PSS_SUMMARY_HOBONG = [1, 5, 10, 15, 20, 31].map((n) => GRADE_9.hobong[n - 1]);
 
 // ── 수당 구조 ────────────────────────────────────────────────
 export const PSS_ALLOWANCES: Allowance[] = [
   // 고정 수당
   {
     name: "직급보조비",
-    amountLabel: "9급 13.5만 원 · 8급 15.5만 원 · 7급 17.5만 원",
+    amountLabel: "9급·8급 17.5만 원 · 7급 18만 원",
     note: "매월 고정 지급",
-    basis: "공무원수당 등에 관한 규정 제14조의2",
+    basis: "공무원수당 등에 관한 규정 제18조의6",
     type: "fixed",
   },
   {
     name: "정액급식비",
     amountLabel: "월 16만 원",
     note: "2026년 2만 원 인상 (기존 14만 원 → 16만 원)",
-    basis: "공무원수당 등에 관한 규정 제19조",
+    basis: "공무원수당 등에 관한 규정 제18조",
     type: "fixed",
   },
   {
     name: "가족수당",
-    amountLabel: "배우자 4만 원 + 자녀 1인당 2만 원",
-    note: "부양 가족 존재 시 지급",
-    basis: "공무원수당 등에 관한 규정 제10조",
+    amountLabel: "배우자 4만 원 · 첫째 5만 원 · 둘째 8만 원 · 셋째부터 12만 원",
+    note: "그 밖의 부양가족은 1명당 2만 원",
+    basis: "공무원수당 등에 관한 규정 별표 5",
     type: "fixed",
   },
   {
     name: "민원업무수당",
-    amountLabel: "월 3만 원",
-    note: "2026년 신설. 민원 창구 담당 직원 한정",
-    basis: "공무원수당 등에 관한 규정 제14조의6 (2026 신설)",
+    amountLabel: "민원실 7만 원 · 온라인 민원 3만 원",
+    note: "2026년 민원실은 5만 원에서 7만 원으로 인상, 비대면·온라인 담당자는 신설",
+    basis: "인사혁신처 2026년 보수 개정 보도자료",
     type: "fixed",
   },
   // 변동 수당
   {
     name: "시간외근무수당",
-    amountLabel: "시간당 기본급 × 1.5배 (월 최대 57시간 인정)",
-    note: "실제 초과근무 시간 기준. 기관·업무별 편차 큼",
+    amountLabel: "9급 시간당 약 1만 900원 (월 최대 57시간)",
+    note: "9급·8급은 10호봉 봉급의 60%를 209시간으로 나눠 1.5배, 7급은 55%로 계산",
     basis: "공무원수당 등에 관한 규정 제15조",
     type: "variable",
   },
   {
     name: "정근수당",
-    amountLabel: "1년 이상: 기본급 × 5~50% (근속 비례)",
-    note: "연 2회 지급 (1월·7월). 근무연수 5년 초과 시 최대 50%",
+    amountLabel: "봉급의 10~50% (근무연수별)",
+    note: "1월과 7월에 각각 지급. 2년 미만 10%, 5년 25%, 10년부터 50%",
     basis: "공무원수당 등에 관한 규정 제7조",
     type: "variable",
   },
   {
-    name: "정근수당가산금",
-    amountLabel: "5년~: 월 5만 원 / 10년~: 10만 원 / 15년~: 15만 원",
-    note: "매월 고정 지급. 근속연수 도달 시 자동 적용",
-    basis: "공무원수당 등에 관한 규정 제7조의2",
+    name: "정근수당 가산금",
+    amountLabel: "월 3만~13만 원",
+    note: "매월 지급. 5년 미만 3만, 5년 5만, 10년 6만, 15년 8만, 20년 11만, 25년부터 13만 원",
+    basis: "공무원수당 등에 관한 규정 별표 2",
     type: "variable",
   },
   {
     name: "특수업무수당",
     amountLabel: "직무·기관별 상이 (월 수만 원~수십만 원)",
-    note: "교정직·방호직·세무직 등 직무 특성에 따라 지급",
-    basis: "공무원수당 등에 관한 규정 별표 12~14",
+    note: "맡은 업무에 따라 지급",
+    basis: "공무원수당 등에 관한 규정",
     type: "variable",
   },
   // 연간 특별 지급
   {
     name: "명절휴가비",
-    amountLabel: "설·추석 각 기본급 × 60%",
+    amountLabel: "설·추석 각각 봉급의 60%",
     note: "연 2회 지급. 기준일 재직자 대상",
-    basis: "공무원수당 등에 관한 규정 제18조의2",
-    type: "annual",
-  },
-  {
-    name: "연가보상비",
-    amountLabel: "1일당 기본급 ÷ 30",
-    note: "미사용 연가 일수에 따라 지급. 연 최대 20일",
     basis: "공무원수당 등에 관한 규정 제18조의3",
     type: "annual",
   },
   {
+    name: "연가보상비",
+    amountLabel: "1일당 봉급의 86% ÷ 30",
+    note: "미사용 연가 일수에 따라 지급. 연 최대 20일",
+    basis: "공무원수당 등에 관한 규정 제18조의5",
+    type: "annual",
+  },
+  {
     name: "성과상여금",
-    amountLabel: "기본급 × 0%~172.5% (등급별 상이)",
-    note: "S·A·B·C등급 구분. 기관·직급별로 기준 상이",
+    amountLabel: "지급기준액의 0~172.5%",
+    note: "직급별 지급기준액에 평가 등급별 비율을 곱함. 비율은 기관마다 다름",
     basis: "공무원수당 등에 관한 규정 제7조의2",
     type: "annual",
   },
@@ -257,24 +184,29 @@ export const PSS_RAISE_HISTORY: RaiseHistoryItem[] = [
   { year: 2022, ratePercent: 1.4 },
   { year: 2023, ratePercent: 1.7 },
   { year: 2024, ratePercent: 2.5 },
-  { year: 2025, ratePercent: 3.3, noteLabel: "저직급 6.0%" },
-  { year: 2026, ratePercent: 3.5, noteLabel: "저직급 6.6%" },
+  { year: 2025, ratePercent: 3.0, noteLabel: "9급 초임 6.6%" },
+  { year: 2026, ratePercent: 3.5, noteLabel: "7~9급 초임 6.6%" },
 ];
 
 // ── 20년 커리어 시뮬레이션 ───────────────────────────────────
-// 기준: 미혼, 부양가족 없음, 매년 1호봉 승급, 5년차 8급·10년차 7급 자동 추정
+// 매년 1호봉 승급, 승진하면 1호봉 내려감. 5년차 8급, 12년차 7급 가정
+const milestone = (label: string, year: number, g: GradeData, hobong: number): CareerMilestone => {
+  const base = g.hobong[hobong - 1].monthlyBase;
+  const { monthlyNet } = publicServantPay({ base, support: g.jobGradeSupport, years: year - 1 });
+  return { label, grade: g.name, hobong, monthlyBase: base, monthlyNet };
+};
 export const PSS_CAREER_MILESTONES: CareerMilestone[] = [
-  { label: "신규 임용",  grade: "9급",  hobong: 1,  monthlyBase: 2_133_000, estimatedNetMonth: 2_060_000, basis: "추정" },
-  { label: "3년차",     grade: "9급",  hobong: 3,  monthlyBase: 2_258_000, estimatedNetMonth: 2_135_000, basis: "추정" },
-  { label: "5년차",     grade: "9급",  hobong: 5,  monthlyBase: 2_344_000, estimatedNetMonth: 2_214_000, basis: "추정" },
-  { label: "8년차",     grade: "8급",  hobong: 3,  monthlyBase: 2_297_000, estimatedNetMonth: 2_220_000, basis: "추정" },
-  { label: "12년차",    grade: "7급",  hobong: 3,  monthlyBase: 2_420_000, estimatedNetMonth: 2_320_000, basis: "추정" },
-  { label: "20년차",    grade: "6급",  hobong: 10, monthlyBase: 2_900_000, estimatedNetMonth: 2_680_000, basis: "추정" },
+  milestone("신규 임용", 1, GRADE_9, 1),
+  milestone("3년차", 3, GRADE_9, 3),
+  milestone("5년차 (8급 승진)", 5, GRADE_8, 4),
+  milestone("8년차", 8, GRADE_8, 7),
+  milestone("12년차 (7급 승진)", 12, GRADE_7, 10),
+  milestone("20년차", 20, GRADE_7, 18),
 ];
 
 // ── 민간 vs 공무원 비교 ──────────────────────────────────────
 export const PSS_COMPARE: CompareItem[] = [
-  { category: "신규 초봉",     publicServant: "213만 원/월 (9급 1호봉)", bigCorp: "300~400만 원/월",    smeCorp: "180~250만 원/월" },
+  { category: "신규 초봉",     publicServant: "봉급 213만 원/월 (9급 1호봉)", bigCorp: "300~400만 원/월",    smeCorp: "180~250만 원/월" },
   { category: "정년",          publicServant: "60세 법정 정년 보장",     bigCorp: "사실상 50대 초반",   smeCorp: "실질 정년 불확실" },
   { category: "연금",          publicServant: "공무원연금 (유리한 구조)", bigCorp: "국민연금",           smeCorp: "국민연금" },
   { category: "고용 안정성",   publicServant: "매우 높음",               bigCorp: "중간~높음",          smeCorp: "낮음~중간" },
@@ -287,7 +219,7 @@ export const PSS_COMPARE: CompareItem[] = [
 export const PSS_FAQ: FaqItem[] = [
   {
     q: "9급 공무원 첫 달 월급(세후)은 얼마인가요?",
-    a: "2026년 기준 9급 1호봉 기본급은 2,133,000원입니다. 직급보조비(13.5만원)·정액급식비(16만원)를 더한 총지급액은 약 242만 원이며, 공무원연금·건강보험·소득세 등 공제 후 세후 실수령액은 미혼·부양가족 없음 기준으로 약 206만 원 수준입니다. 가족수당·초과근무수당이 추가되면 더 높아집니다.",
+    a: `2026년 9급 1호봉 봉급은 2,133,000원입니다. 직급보조비 17만 5천 원, 정액급식비 16만 원, 정근수당 가산금 3만 원을 더하면 세전 ${GRADE_9.hobong[0].monthlyGross.toLocaleString("ko-KR")}원이고, 공무원연금·건강보험·소득세를 빼면 약 ${PSS_ENTRY_NET_MAN}만 원입니다. 가족수당과 시간외근무수당은 따로 더해집니다.`,
   },
   {
     q: "호봉은 어떻게 올라가나요?",
@@ -295,7 +227,7 @@ export const PSS_FAQ: FaqItem[] = [
   },
   {
     q: "공무원 연금은 얼마나 공제되나요?",
-    a: "2026년 기준 공무원연금 기여금은 기본급(본봉)의 9%입니다. 9급 1호봉 기준 월 191,970원이 공제됩니다. 국민연금(4.5%)보다 공제율이 높지만, 퇴직 후 수령액도 국민연금보다 유리한 구조입니다.",
+    a: "공무원연금 기여금은 기준소득월액의 9%입니다. 기준소득월액은 봉급에 과세 수당을 더한 소득으로 정해져, 9급 1호봉은 월 약 21만 원입니다. 회사원의 국민연금 본인 부담(4.75%)보다 많이 내는 대신 가입 제도와 받는 금액이 다릅니다.",
   },
   {
     q: "지방직과 국가직 급여 차이가 있나요?",
@@ -303,14 +235,14 @@ export const PSS_FAQ: FaqItem[] = [
   },
   {
     q: "수습 기간 월급은 어떻게 되나요?",
-    a: "공무원 수습 기간(통상 6개월~1년) 중에는 봉급의 80%만 지급됩니다. 수습 완료 후 정규 임용되면 100% 지급됩니다. 정근수당 등 일부 수당도 수습 기간은 산정 제외 또는 축소 지급될 수 있습니다.",
+    a: "임용된 시보 공무원은 해당 직급의 봉급표대로 받습니다. 80%라는 말은 시보로 임용되기 전 교육훈련 기간에 1호봉 봉급의 80%를 줄 수 있다는 규정에서 나온 것입니다. 실무수습 기간의 지급액은 임용 예정 기관에 확인하세요.",
   },
   {
     q: "성과상여금은 얼마나 받나요?",
-    a: "성과상여금은 개인 평가 등급(S·A·B·C)에 따라 기본급의 0%~172.5% 범위에서 지급됩니다. 9급 1호봉 기준 S등급이면 연 약 367만 원, C등급이면 미지급입니다. 기관별·직렬별 지급 기준이 다르며, 매년 1~2회 지급됩니다.",
+    a: "직급별로 정해진 지급기준액에 평가 등급별 비율을 곱해 0~172.5%를 받습니다. 개인의 호봉 봉급에 곱하는 방식이 아닙니다. 등급별 비율과 인원은 기관마다 달라 이 페이지의 연봉에는 넣지 않았습니다.",
   },
   {
     q: "공무원 연봉은 매년 오르나요?",
-    a: "호봉 승급(연 1회)과 봉급 인상률(정부 고시) 두 가지로 오릅니다. 2026년 전체 인상률은 3.5%, 7~9급 저연차는 6.6% 인상되었습니다. 호봉 승급으로 평균 약 1~2만 원/월 추가 상승합니다.",
+    a: "해마다 1호봉씩 오르고, 정부가 봉급표를 올리면 그만큼 더 오릅니다. 2026년에는 공무원 보수가 3.5% 올랐고 7~9급 초임은 6.6% 올랐습니다. 9급은 한 호봉이 오를 때 월 봉급이 약 1만 5천~9만 원 늘어납니다.",
   },
 ];
