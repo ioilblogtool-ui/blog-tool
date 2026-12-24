@@ -201,18 +201,18 @@ const reportHighlights = [
         <p>본인 1인, 식대 비과세 월 20만 원 기준입니다. 성과급은 넣지 않았습니다. 내 조건으로는 <a href={withBase("/tools/salary/")}>연봉 실수령액 계산기</a>에서 확인하세요.</p>
       </div>
       <div class="table-wrap">
-        <table class="result-table" id="nesNetTable">
+        <table class="result-table nes-net-table" id="nesNetTable">
           <thead>
-            <tr><th>연봉</th><th>월 세전</th><th>4대보험</th><th>소득세(지방세 포함)</th><th>월 실수령</th></tr>
+            <tr><th>연봉</th><th>월 실수령</th><th>월 세전</th><th>4대보험</th><th>소득세(지방세 포함)</th></tr>
           </thead>
           <tbody>
             {NES_NET_ROWS.map((row) => (
               <tr>
                 <td>{formatKrwM(row.annualMan)}</td>
+                <td><strong>{won(row.monthlyNet)}</strong></td>
                 <td>{won(row.monthlyGross)}</td>
                 <td>{won(row.insuranceTotal)}</td>
                 <td>{won(row.tax)}</td>
-                <td><strong>{won(row.monthlyNet)}</strong></td>
               </tr>
             ))}
           </tbody>
