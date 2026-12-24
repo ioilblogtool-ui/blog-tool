@@ -97,6 +97,7 @@
 > 순서는 네이버 상위 URL 기록(`docs/NAVER_SEARCH_STATS.md`)에 나온 적이 없는 묶음부터 정한다. `oil-refinery-bonus-comparison`(30일 클릭 101)과 `sk-hynix-shuttle-real-estate-2026`(114)처럼 유입이 있는 페이지는 합치지 않거나 그 페이지를 대표로 삼는다.
 > 합칠 때는 고유 내용을 대표 페이지로 옮기고 `node scripts/check-merged-pages.mjs`로 301, sitemap, 내부 링크를 확인한다.
 > 골프 3→1 적용(대표 `golf-monthly-cost-calculator`). 회원권 손익분기 계산 오류와 취미 비교의 골프 금액 불일치를 함께 고쳤다.
+> 대기업 임원인사 7→1 적용(2026-12-25, 대표 `major-groups-executive-appointments-2027`). 삼성은 단독 페이지로 유지한다. 인사 내용은 옮기기만 했고 확인일은 11월 26~29일 그대로다.
 
 같은 검색 의도를 여러 URL로 쪼갠 묶음. 내용을 대표 페이지 하나로 합치고 나머지는 `public/_redirects`에서 301 처리한다.
 
