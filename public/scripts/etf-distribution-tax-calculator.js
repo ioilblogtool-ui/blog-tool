@@ -1,3 +1,5 @@
+import { ISA_EXCESS_RATE, ISA_MIN_YEARS, isaDistributionYearlyTax } from "./isa-tax-core.js?v=20261225";
+
 (() => {
   const cfg = document.getElementById("edtcConfig");
   if (!cfg) return;
@@ -17,7 +19,6 @@
   const parse = v => Number(String(v).replace(/[^\d]/g, "")) || 0;
 
   const ISA_LIMITS = { off: 0, general: 2_000_000, seomin: 4_000_000 };
-  const ISA_OVER_RATE = 0.099;
 
   const els = {
     distribution: document.querySelector("[data-edtc-distribution]"),
@@ -44,11 +45,9 @@
       const tax = annual * taxRate;
       return { net: annual - tax, tax, rate: taxRate };
     }
-    const limit = ISA_LIMITS[isaMode] || 0;
-    const taxFree = Math.min(annual, limit);
-    const over = Math.max(0, annual - limit);
-    const tax = over * ISA_OVER_RATE;
-    return { net: annual - tax, tax, rate: over > 0 ? ISA_OVER_RATE : 0, taxFree };
+    // 비과세 한도는 매년이 아니라 계약기간 전체에 한 번 적용한다. 3년 계약의 연평균으로 보여준다.
+    const tax = isaDistributionYearlyTax(annual, ISA_LIMITS[isaMode] || 0);
+    return { net: annual - tax, tax, rate: tax > 0 ? ISA_EXCESS_RATE : 0 };
   }
 
   function render() {
@@ -60,7 +59,11 @@
     if (els.netMonthly) els.netMonthly.textContent = fmtKrw(net / 12);
     if (els.netAnnual) els.netAnnual.textContent = `연간 ${fmtKrw(net)}`;
     if (els.taxMonthly) els.taxMonthly.textContent = fmtKrw(tax / 12);
-    if (els.taxRateLabel) els.taxRateLabel.textContent = `세율 ${(rate * 100).toFixed(1)}% 적용`;
+    if (els.taxRateLabel) {
+      els.taxRateLabel.textContent = state.isaMode === "off"
+        ? `세율 ${(rate * 100).toFixed(1)}% 적용`
+        : rate > 0 ? `비과세 한도 초과분 ${(rate * 100).toFixed(1)}%, ${ISA_MIN_YEARS}년 평균` : "비과세 한도 이내";
+    }
 
     // ISA 절세 효과
     const normalTax = annual * type.taxRate;
@@ -81,7 +84,7 @@
     if (els.isaNote) {
       els.isaNote.textContent = usListed
         ? "미국 상장 ETF는 ISA 계좌 편입이 불가합니다."
-        : "ISA 계좌 일반형: 비과세 200만원, 서민형: 비과세 400만원";
+        : `${ISA_MIN_YEARS}년 계약 기준입니다. 비과세 한도(일반형 200만원, 서민형 400만원)는 계약기간 전체에 한 번 적용합니다.`;
     }
     els.isaBtns.forEach(b => {
       if (usListed && b.dataset.edtcIsa !== "off") b.disabled = true;
