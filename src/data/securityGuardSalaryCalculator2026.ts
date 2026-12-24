@@ -32,6 +32,7 @@ export const SGSC_BREAK_EXAMPLES = [[6, 2], [8, 4], [10, 5], [12, 6]];
 export const SGSC_SOURCES = [
   { label: "고용노동부: 승인받은 감시·단속적 근로자의 야간수당 답변", href: "https://www.moel.go.kr/minwon/fastcounsel/fastcounselView.do?inetDcssMngId=202511280953458150425" },
   { label: "고용노동부 설명(2020-01-02): 야간 가산수당과 연차 적용", href: "https://www.korea.kr/briefing/actuallyView.do?newsId=148867985" },
+  { label: "고용노동부 발표(2021-02-17): 승인 사업장의 휴게시간 상한", href: "https://www.korea.kr/news/policyNewsView.do?newsId=148884098" },
   { label: "근로기준법 제50조·제55조·제56조·제63조", href: "https://www.law.go.kr/법령/근로기준법" },
 ];
 
@@ -46,7 +47,7 @@ export const SGSC_FAQ: FaqItem[] = [
   },
   {
     question: "감시적 근로자로 승인받은 경비원도 야간수당을 받나요?",
-    answer: "네. 고용노동부는 승인을 받은 경우에도 밤 10시부터 아침 6시까지 일한 시간에는 50%를 가산해 줘야 한다고 답합니다. 다만 그 시간 중 휴게시간은 근로시간이 아니어서 빠집니다. 야간 8시간 중 4시간을 쉬면 나머지 4시간에 대해 받습니다. 상시 근로자가 4명 이하인 사업장은 야간 가산 규정이 적용되지 않습니다.",
+    answer: "네. 고용노동부는 승인을 받은 경우에도 밤 10시부터 아침 6시까지 일한 시간에는 50%를 가산해 줘야 한다고 답합니다. 다만 그 시간 중 휴게시간은 근로시간이 아니어서 빠집니다. 야간 8시간 중 4시간을 쉬면 나머지 4시간에 대해 받습니다. 상시 근로자가 4명 이하인 사업장은 야간·연장·휴일 가산 규정이 적용되지 않습니다.",
   },
   {
     question: "휴게시간인데 경비실에서 대기하거나 순찰하면 어떻게 되나요?",

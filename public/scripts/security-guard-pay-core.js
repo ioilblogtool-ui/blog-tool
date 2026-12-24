@@ -6,7 +6,7 @@ const WEEKS_PER_MONTH = 4.345;
 const NIGHT_WINDOW = 8; // 22시~06시
 const PREMIUM = 0.5;
 
-export const MAX_BREAK_HOURS = 12; // 24시간 근무에서 휴게시간은 근로시간보다 길 수 없다
+export const MAX_BREAK_HOURS = 12; // 승인 기준이 휴게시간을 근로시간보다 길지 않게 하므로 24시간 근무의 절반까지만 받는다
 
 export const GUARD_PATTERNS = {
   ALTERNATE_DAY: { shiftsPerWeek: 3.5, stayHours: 24, nightShiftShare: 1 },

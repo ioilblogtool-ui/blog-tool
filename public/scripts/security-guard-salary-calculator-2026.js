@@ -7,6 +7,7 @@ import { GUARD_DEFAULTS, GUARD_PATTERNS, calcGuardPay, normalizeBreaks } from ".
   const $ = (selector) => root.querySelector(selector);
   const field = (name) => $(`[data-sgsc="${name}"]`);
   const won = (value) => `${Math.round(value).toLocaleString("ko-KR")}원`;
+  const minus = (value) => (Math.round(value) > 0 ? `-${won(value)}` : won(0));
   const hours = (value) => `${Number(value.toFixed(1)).toLocaleString("ko-KR")}시간`;
   const AGE_BANDS = ["under60", "60to64", "65plus"];
 
@@ -45,10 +46,10 @@ import { GUARD_DEFAULTS, GUARD_PATTERNS, calcGuardPay, normalizeBreaks } from ".
     state.hourlyWage = num(params.get("w"), state.hourlyWage);
     state.breakHours = num(params.get("b"), state.breakHours);
     state.nightBreakHours = num(params.get("nb"), state.nightBreakHours);
-    if (params.has("ap")) state.approved = params.get("ap") === "1";
-    if (params.has("d")) state.deduct = params.get("d") === "1";
+    if (/^[01]$/.test(params.get("ap") ?? "")) state.approved = params.get("ap") === "1";
+    if (/^[01]$/.test(params.get("d") ?? "")) state.deduct = params.get("d") === "1";
     if (AGE_BANDS.includes(params.get("age"))) state.ageBand = params.get("age");
-    return state;
+    return { ...state, ...normalizeBreaks({ ...state, pattern: "ALTERNATE_DAY" }) };
   }
 
   function writeUrl(state) {
@@ -74,14 +75,14 @@ import { GUARD_DEFAULTS, GUARD_PATTERNS, calcGuardPay, normalizeBreaks } from ".
     set("nightHours", hours(r.nightHours));
     set("overtimePremium", state.approved ? "없음 (승인 사업장)" : won(r.overtimePremium));
     set("weeklyHolidayPay", state.approved ? "없음 (승인 사업장)" : won(r.weeklyHolidayPay));
-    set("insurance", state.deduct ? `-${won(r.insurance)}` : "빼지 않음");
-    set("tax", state.deduct ? `-${won(r.tax)}` : "빼지 않음");
+    set("insurance", state.deduct ? minus(r.insurance) : "빼지 않음");
+    set("tax", state.deduct ? minus(r.tax) : "빼지 않음");
     $("[data-sgsc-breaks]").hidden = state.pattern !== "ALTERNATE_DAY";
     $("[data-sgsc-warning]").hidden = state.approved || r.weeklyHours <= 52;
     writeUrl(state);
   }
 
-  writeForm({ ...readUrl() });
+  writeForm(readUrl());
   root.querySelectorAll("[data-sgsc], input[name='sgscPattern']").forEach((el) => {
     el.addEventListener(el.type === "text" || el.type === "number" ? "input" : "change", render);
     // 입력을 마치면 허용 범위로 고친 값을 보여준다
