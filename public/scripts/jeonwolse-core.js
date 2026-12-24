@@ -12,6 +12,21 @@ export function calcActualConversionRate(monthlyRent, gapDeposit) {
   return (monthlyRent * 12) / gapDeposit;
 }
 
+/** 실제 전환율이 상한을 넘는지. 상한과 같은 값이 소수 오차로 초과가 되지 않게 1e-9를 허용한다. */
+export function getRateStatus(actualRate, legalCapRate) {
+  if (actualRate > legalCapRate + 1e-9) return "overCap";
+  if (actualRate >= legalCapRate * 0.95) return "nearCap";
+  return "withinCap";
+}
+
+/** 주소의 숫자 값. 없거나 비었거나 숫자가 아니면 fallback, 음수는 0. */
+export function readNumberParam(params, key, fallback) {
+  const raw = params.get(key);
+  if (raw === null || raw.trim() === "") return fallback;
+  const value = Number(raw);
+  return Number.isFinite(value) ? Math.max(0, value) : fallback;
+}
+
 export function calcMonthlyRentFromDeposit(targetDepositGap, annualRate) {
   if (targetDepositGap <= 0 || annualRate <= 0) return 0;
   return (targetDepositGap * annualRate) / 12;
