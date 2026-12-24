@@ -24,7 +24,10 @@ import { meta as HD_APPOINTMENTS_META } from "./hdHyundaiExecutiveAppointments20
 
 import { meta as GS_APPOINTMENTS_META } from "./gsExecutiveAppointments2027";
 
+import { SNC_META } from "./stockNewsChart";
+
 export const reports: ReportMeta[] = [
+  { slug: SNC_META.slug, title: SNC_META.title, description: SNC_META.description, order: 107, badges: ["신규", "주가", "뉴스"] },
   { slug: "gs-executive-appointments-2027", title: GS_APPOINTMENTS_META.title, description: GS_APPOINTMENTS_META.description, order: 106, badges: ["신규", "GS", "임원인사"] },
   { slug: "hd-hyundai-executive-appointments-2027", title: HD_APPOINTMENTS_META.title, description: HD_APPOINTMENTS_META.description, order: 105, badges: ["신규", "HD현대", "임원인사"] },
   { slug: "hanwha-executive-appointments-2027", title: HANWHA_APPOINTMENTS_META.title, description: HANWHA_APPOINTMENTS_META.description, order: 104, badges: ["신규", "한화", "임원인사"] },

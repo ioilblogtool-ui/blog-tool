@@ -1,0 +1,32 @@
+// 주가와 뉴스 함께 보기: 화면, 서버 함수(functions/api/stock-prices.js), 검사가 함께 쓰는 값과 계산.
+export const STOCKS = {
+  hynix: { name: "SK하이닉스", code: "000660" },
+  samsung: { name: "삼성전자", code: "005930" },
+};
+export const RANGES = { 1: 21, 3: 62, 6: 124 };
+
+// 반영일 직전 거래일 종가 대비 n번째 거래일(반영일이 1일째)의 등락률. 값이 아직 없으면 null
+export function returnAfter(closes, index, n) {
+  const base = closes[index - 1];
+  const close = closes[index + n - 1];
+  return index > 0 && base > 0 && close > 0 ? (close / base - 1) * 100 : null;
+}
+
+export function formatPct(value) {
+  if (value == null) return "아직 없음";
+  if (Math.abs(value) < 0.05) return "0.0%";
+  return `${value > 0 ? "▲" : "▼"} ${Math.abs(value).toFixed(1)}%`;
+}
+
+export function formatGap(value) {
+  return value == null ? "–" : `${value >= 0 ? "+" : "−"}${Math.abs(value).toFixed(1)}%p`;
+}
+
+// 두 자료에 모두 있는 날짜만 [날짜, 종가, 코스피]로 합친다
+export function joinRows(stockRows, indexRows) {
+  const index = new Map(indexRows);
+  return stockRows
+    .filter(([date, close]) => close > 0 && index.get(date) > 0)
+    .map(([date, close]) => [date, close, index.get(date)])
+    .sort((a, b) => (a[0] < b[0] ? -1 : 1));
+}

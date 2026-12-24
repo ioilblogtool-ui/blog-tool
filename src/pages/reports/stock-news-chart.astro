@@ -1,0 +1,108 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import CalculatorHero from "../../components/CalculatorHero.astro";
+import InfoNotice from "../../components/InfoNotice.astro";
+import SeoContent from "../../components/SeoContent.astro";
+import { SNC_CATEGORIES, SNC_FAQ, SNC_INTRO, SNC_META as meta, SNC_NEWS, SNC_NOTES, SNC_RELATED } from "../../data/stockNewsChart";
+import { STOCKS } from "../../../public/scripts/stock-news-core.js";
+import { withBase } from "../../utils/base";
+
+const canonicalUrl = `https://bigyocalc.com/reports/${meta.slug}/`;
+const news = [...SNC_NEWS].sort((a, b) => (a.date < b.date ? 1 : -1));
+const stockEntries = Object.entries(STOCKS);
+const day = (date: string) => { const [, m, d] = date.split("-"); return `${Number(m)}월 ${Number(d)}일`; };
+const data = SNC_NEWS.map(({ reportedClose, ...item }) => ({ ...item, source: { ...item.source, url: withBase(item.source.url) } }));
+const ranges = [["1", "1개월"], ["3", "3개월"], ["6", "6개월"]];
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: meta.title,
+  description: meta.description,
+  image: new URL(meta.ogImage, canonicalUrl).href,
+  mainEntityOfPage: canonicalUrl,
+  dateModified: meta.updatedAt,
+  inLanguage: "ko-KR",
+  author: { "@type": "Organization", name: "비교계산소" },
+  publisher: { "@type": "Organization", name: "비교계산소" },
+};
+---
+<BaseLayout title={meta.seoTitle} description={meta.description} canonicalUrl={canonicalUrl} ogImage={meta.ogImage} jsonLd={jsonLd}>
+  <SiteHeader />
+  <main class="container page-shell report-page snc-page">
+    <CalculatorHero eyebrow="주가와 뉴스" title={meta.title} description="중요한 뉴스가 나온 날 주가가 어떻게 움직였는지, 같은 기간 코스피와 나란히 비교합니다." />
+
+    <div class="snc-controls">
+      <div class="snc-seg" role="group" aria-label="기업" data-group="stock">
+        {stockEntries.map(([id, { name }], i) => <button type="button" data-value={id} aria-pressed={i === 0 ? "true" : "false"}>{name}</button>)}
+      </div>
+      <div class="snc-seg" role="group" aria-label="기간" data-group="range">
+        {ranges.map(([id, label]) => <button type="button" data-value={id} aria-pressed={id === "6" ? "true" : "false"}>{label}</button>)}
+      </div>
+      <div class="snc-seg" role="group" aria-label="차트 기준" data-group="mode">
+        <button type="button" data-value="price" aria-pressed="true">주가</button>
+        <button type="button" data-value="compare" aria-pressed="false">코스피와 비교</button>
+      </div>
+    </div>
+
+    <section class="snc-board" aria-label="주가 차트와 선택한 뉴스">
+      <div class="snc-chart">
+        <p class="snc-quote" id="sncQuote" hidden><strong></strong><span></span></p>
+        <p class="snc-legend" id="sncLegend"></p>
+        <div class="snc-plot" id="sncPlot"><p class="snc-status" role="status">주가를 불러오는 중입니다.</p></div>
+      </div>
+      <article class="snc-story" id="sncStory" aria-live="polite"></article>
+    </section>
+
+    <section aria-labelledby="sncListTitle">
+      <div class="snc-listhead">
+        <h2 id="sncListTitle">주요 뉴스 {news.length}건</h2>
+        <div class="snc-chips" role="group" aria-label="뉴스 종류" data-group="category">
+          {["전체", ...SNC_CATEGORIES].map((c, i) => <button type="button" data-value={c} aria-pressed={i === 0 ? "true" : "false"}>{c}</button>)}
+        </div>
+      </div>
+      <ul class="snc-news" id="sncNews">
+        {news.map((n) => (
+          <li data-news={n.id}>
+            <button type="button">
+              <span class="snc-news__no" data-no>·</span>
+              <time class="snc-news__date" datetime={n.date}>{day(n.date)}</time>
+              <span class="snc-news__cat">{n.category}</span>
+              <span class="snc-news__title">{n.title}</span>
+              <span class="snc-news__return" data-return></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p class="snc-empty" id="sncEmpty" hidden>이 기간에는 고른 뉴스가 없습니다. 기간을 늘리거나 종류를 전체로 바꿔 보세요.</p>
+    </section>
+
+    <InfoNotice title="읽을 때 주의할 점" lines={SNC_NOTES} />
+
+    <section class="snc-archive" aria-labelledby="sncArchiveTitle">
+      <h2 id="sncArchiveTitle">날짜별 뉴스 요약</h2>
+      <dl>
+        {news.map((n) => (
+          <div>
+            <dt><time datetime={n.date}>{day(n.date)}</time> {n.title}</dt>
+            <dd>{n.summary} <a href={withBase(n.source.url)}>{n.source.label}</a></dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <SeoContent
+      introTitle="주가와 뉴스를 함께 볼 때 확인할 것"
+      introSummary="실제로 있었던 날을 예로 들어 정리했습니다."
+      intro={SNC_INTRO}
+      faq={SNC_FAQ}
+      related={SNC_RELATED}
+      relatedTitle="함께 보면 좋은 자료"
+      relatedEyebrow="관련 자료"
+      relatedLinkLabel="관련 자료"
+      relatedSummary="실적과 매수 단가를 이어서 확인해 보세요."
+    />
+  </main>
+  <script is:inline type="application/json" id="sncData" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
+  <script is:inline type="module" src={withBase("/scripts/stock-news-chart.js?v=20261225")}></script>
+</BaseLayout>
