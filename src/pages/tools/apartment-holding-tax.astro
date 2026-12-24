@@ -146,7 +146,7 @@ const jsonLd = {
             <label class="field">
               <span>본인 지분율</span>
               <input data-aht="ownershipShareRate" data-type="number" type="number" min="1" max="100" step="1" />
-              <small>공동명의 단순 지분 계산용입니다.</small>
+              <small>공시가격에는 주택 전체 금액을 넣으세요.</small>
             </label>
 
             <label class="field">
@@ -395,8 +395,10 @@ const jsonLd = {
           "목표 보유세를 입력하면 해당 보유세 수준에 가까운 공시가격을 역산합니다.",
         ]}
         criteria={[
-          "재산세는 주택 과세표준 구간별 세율과 지방교육세 20%를 기준으로 계산합니다.",
-          "2026년 종합부동산세는 1세대 1주택 12억 원, 일반 9억 원 공제와 공정시장가액비율 60%를 기준으로 계산합니다.",
+          "재산세는 주택 과세표준 구간별 세율과 지방교육세 20%를 기준으로 계산합니다. 공정시장가액비율은 60%이고, 1세대 1주택은 공시가격에 따라 43~45%입니다.",
+          "공동명의 재산세는 주택 전체 세액을 구한 뒤 지분만큼 나눕니다.",
+          "2026년 종합부동산세는 1세대 1주택 12억 원, 일반 9억 원 공제와 공정시장가액비율 60%를 기준으로 계산합니다. 부부 공동명의 1주택은 각자 9억 원을 공제한 금액과 한 사람이 1세대 1주택자로 내는 금액을 비교합니다.",
+          "종합부동산세에서 재산세 중복분을 뺀 뒤 세액공제를 적용합니다.",
           "2027년부터는 1세대 1주택 거주 14억 원·비거주 12억 원, 부부 공동명의 1주택 각자 거주 9억 원·비거주 6억 원, 그 밖에는 4억 원에 거주 주택 비중만큼 최대 5억 원을 더해 공제합니다.",
           "2027·2028년 공정시장가액비율 70%는 법률 하한을 넣은 가정이며, 시행령이 공포되면 달라질 수 있습니다.",
           "고령자·장기보유 공제는 1세대 1주택자에게만 적용하며, 합산 한도 80%를 적용합니다.",
@@ -408,5 +410,5 @@ const jsonLd = {
   </SimpleToolShell>
 
   <script id="ahtConfig" type="application/json" set:html={JSON.stringify(config)} />
-  <script type="module" src={withBase("/scripts/apartment-holding-tax.js?v=20261225")}></script>
+  <script type="module" src={withBase("/scripts/apartment-holding-tax.js?v=20261225b")}></script>
 </BaseLayout>

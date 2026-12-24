@@ -1,5 +1,5 @@
 // 아파트 보유세 계산기 화면. 계산식은 apartment-holding-tax-core.js에 있다.
-import { calculateHoldingTax, compareSpouseJoint, getResidentShare } from "./apartment-holding-tax-core.js";
+import { calculateHoldingTax, compareSpouseJoint, getResidentShare } from "./apartment-holding-tax-core.js?v=20261225b";
 
 (() => {
   const root = document.querySelector("[data-aht-root]");
@@ -60,8 +60,11 @@ import { calculateHoldingTax, compareSpouseJoint, getResidentShare } from "./apa
     const warnings = ["모든 결과는 공시가격 기준 간이 추정입니다. 실제 고지세액은 지자체와 국세청 산정 결과가 우선합니다."];
     if (currentState.officialPrice <= 0) warnings.push("공시가격을 0원보다 크게 입력해야 계산이 의미 있습니다.");
     if (currentState.ownershipShareRate <= 0) warnings.push("지분율이 0% 이하이면 보유세 계산이 불가능합니다.");
-    if (currentState.ownershipType !== "single") warnings.push("공동명의는 납세자별 합산과 1세대 1주택 판단에 따라 실제 결과가 달라질 수 있습니다.");
+    if (result.isSpouseJoint && currentState.ownershipShareRate >= 100) warnings.push("부부 공동명의인데 본인 지분율이 100%입니다. 실제 지분(예: 50%)을 입력하세요.");
+    if (result.isSpouseJoint) warnings.push("부부 공동명의 1주택을 각자 내면 1세대 1주택 공제금액과 고령자·장기 세액공제를 받지 않습니다. 한 사람이 1세대 1주택자로 내려면 9월 16일~30일에 신청해야 합니다.");
+    else if (currentState.ownershipType !== "single") warnings.push("공동명의는 납세자별 합산과 1세대 1주택 판단에 따라 실제 결과가 달라질 수 있습니다.");
     if (currentState.homeCountType !== "one" && currentState.isOneHouseholdOneHome) warnings.push("주택 수가 2주택 이상이면 1세대 1주택 공제를 적용하지 않는 것이 일반적입니다.");
+    if (currentState.homeCountType !== "one") warnings.push("재산세는 원래 주택마다 따로 계산합니다. 여기서는 합산 공시가격을 한 채로 보고 계산하므로 재산세가 실제보다 크게 나올 수 있습니다.");
     if (currentState.regionType === "regulated") warnings.push("조정대상지역 여부는 향후 정책과 다주택 중과 판단에 영향을 줄 수 있어 최신 고시 확인이 필요합니다.");
     if (!comprehensiveBase) warnings.push("현재 입력값에서는 종부세 과세표준이 0원으로 추정됩니다.");
     if (yearConfig.residenceRule) {
@@ -184,10 +187,13 @@ import { calculateHoldingTax, compareSpouseJoint, getResidentShare } from "./apa
   function renderBreakdown(result) {
     const body = output("breakdownRows");
     if (!body) return;
+    const share = state.ownershipShareRate;
+    const shareText = share < 100 ? ` · 전체 세액 중 지분 ${share}%` : "";
+    const duplicateText = result.propertyTaxDeduction > 0 ? ` · 재산세 중복분 ${formatWon(result.propertyTaxDeduction)} 차감` : "";
     const rows = [
-      ["재산세", result.propertyTax, `과세표준 ${formatEok(result.propertyTaxBase)} · ${result.propertyRatioInfo.label}`],
+      ["재산세", result.propertyTax, `과세표준 ${formatEok(result.propertyTaxBase)}${shareText} · ${result.propertyRatioInfo.label}`],
       ["지방교육세", result.localEducationTax, `재산세 × ${formatPercent(result.yearConfig.localEducationTaxRate, 0)}`],
-      ["종합부동산세", result.comprehensiveAfterCredit, `과세표준 ${formatEok(result.comprehensiveBase)} · 비율 ${formatPercent(result.comprehensiveRatio, 0)}${isRatioAssumed(result) ? " 가정" : ""} · 공제 후`],
+      ["종합부동산세", result.comprehensiveAfterCredit, `과세표준 ${formatEok(result.comprehensiveBase)} · 비율 ${formatPercent(result.comprehensiveRatio, 0)}${isRatioAssumed(result) ? " 가정" : ""}${duplicateText} · 세액공제 후`],
       ["농어촌특별세", result.ruralSpecialTax, `종부세 × ${formatPercent(result.yearConfig.ruralSpecialTaxRate, 0)}`],
       ["연간 보유세 합계", result.totalHoldingTax, result.capApplied ? "세부담상한 단순 적용" : "세목 합산"],
     ];
