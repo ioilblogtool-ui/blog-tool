@@ -1552,8 +1552,8 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "isa-reform-2026",
-    title: "2026 ISA 개편안 정리 | 생산적금융 ISA·이월 폐지 총정리",
-    description: "2026년 8월 발표된 ISA 세제개편안을 정리했습니다. 생산적금융 ISA 신설, 기존 ISA 이월 폐지·계약기간 5년 제한 내용과 투자 성향별 영향을 확인하세요.",
+    title: "2026 ISA 개편 확정 | 생산적금융 ISA 비과세·이월 유지",
+    description: "12월 22일 공포된 ISA 세법을 정리했습니다. 2027년 생산적금융 ISA의 이자·배당 비과세와 청년 소득공제, 기존 ISA의 납입한도 이월 유지를 확인하세요.",
     order: 86,
     badges: ["신규", "세금", "ISA", "2026"],
   },
