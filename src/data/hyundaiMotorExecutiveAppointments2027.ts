@@ -1,8 +1,4 @@
 export const meta = {
-  slug: "hyundai-motor-executive-appointments-2027",
-  title: "현대차그룹 임원인사 2027 | 모비스·트랜시스·SDV 조직 변화",
-  description: "현대차그룹 11월 26일 사장단 인사에서 공개된 계열사 4곳의 대표 인사와 국내생산·안전 보직, SDV·전동화 과제를 비교합니다.",
-  ogImage: "/og/reports/hyundai-motor-executive-appointments-2027.png",
   checkedAt: "2026-11-26",
 };
 

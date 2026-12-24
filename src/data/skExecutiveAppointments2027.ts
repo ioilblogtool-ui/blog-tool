@@ -1,12 +1,7 @@
 export const skAppointmentsMeta = {
-  slug: "sk-executive-appointments-2027",
-  title: "SK 임원인사 2027 | CEO·사장단·AI·에너지 조직 변화",
-  description: "SK㈜ 대표이사 유임, SK이노베이션·SK에너지 대표이사 내정, 동남아 총괄 신설과 SK하이닉스·SK텔레콤의 후속 인사 확인 현황을 정리합니다.",
   asOf: "2026-11-26",
-  ogImage: "/og/reports/sk-executive-appointments-2027.png",
 };
 
-export const hubPath = "/reports/major-groups-executive-appointments-2027/";
 export const sources = {
   group: { title: "SK그룹 2027년 사장단 인사", url: "https://sk.com/ko/media/news_view.jsp?idx=1779&pageNo=1", publishedAt: "2026-10-30" },
   innovation: { title: "SK이노베이션 CEO 및 CIC 사장단 인사", url: "https://askinno.com/archives/172520", publishedAt: "2026-10-30" },

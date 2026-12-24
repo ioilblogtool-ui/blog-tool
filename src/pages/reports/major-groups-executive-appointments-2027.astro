@@ -3,6 +3,13 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
 import SeoContent from "../../components/SeoContent.astro";
+import SkAppointments from "../../components/appointments/SkAppointments.astro";
+import HyundaiMotorAppointments from "../../components/appointments/HyundaiMotorAppointments.astro";
+import LgAppointments from "../../components/appointments/LgAppointments.astro";
+import LotteAppointments from "../../components/appointments/LotteAppointments.astro";
+import HanwhaAppointments from "../../components/appointments/HanwhaAppointments.astro";
+import HdHyundaiAppointments from "../../components/appointments/HdHyundaiAppointments.astro";
+import GsAppointments from "../../components/appointments/GsAppointments.astro";
 import {
   announcementKinds, ceoSummary, changeLog, faq, groups, kinds, labels, meta,
   promotionDelta, statusFor, validateGroups,
@@ -55,7 +62,7 @@ const groupAnchor = (id: string) => `#group-${id}`;
     </div>
     <p class="mea-context">자료 확인일 <time datetime={meta.asOf}>{meta.asOf}</time> · 선정한 12개 그룹의 2027년 사업 시즌 인사</p>
     <nav class="mea-nav appointments-report__nav" aria-label="리포트 목차">
-      {detailRows.length > 0 && <a href="#reports">그룹별 리포트</a>}
+      {detailRows.length > 0 && <a href="#reports">그룹별 인사</a>}
       <a href="#announcements">발표 현황</a>
       <a href="#comparison">핵심 비교</a>
       <a href="#groups">발표 근거</a>
@@ -71,7 +78,7 @@ const groupAnchor = (id: string) => `#group-${id}`;
     </section>
 
     {detailRows.length > 0 && <section class="content-section" id="reports" aria-labelledby="reports-title">
-      <h2 id="reports-title">그룹별 상세 리포트</h2>
+      <h2 id="reports-title">그룹별 상세 인사</h2>
       <div class="mea-report-grid">
         {detailRows.map(({ group, status }) => <a class="mea-report-card" href={group.detailPath}>
           <span class="mea-status" data-status={status}>{labels[status]}</span>
@@ -80,6 +87,15 @@ const groupAnchor = (id: string) => `#group-${id}`;
           <span>{group.keywords?.join(" · ") ?? group.scope}</span>
           <span class="mea-report-card__action">{group.name} 인사 보기 <span aria-hidden="true">→</span></span>
         </a>)}
+      </div>
+      <div class="mea-details">
+        <details class="mea-detail appointments-report ske-page" id="sk"><summary>SK 2027 임원인사</summary><SkAppointments /></details>
+        <details class="mea-detail appointments-report hmg-appointments" id="hyundai-motor"><summary>현대자동차그룹 2027 임원인사</summary><HyundaiMotorAppointments /></details>
+        <details class="mea-detail appointments-report lg-appointments" id="lg"><summary>LG 2027 임원인사</summary><LgAppointments /></details>
+        <details class="mea-detail appointments-report lte-page" id="lotte"><summary>롯데 2027 임원인사</summary><LotteAppointments /></details>
+        <details class="mea-detail appointments-report hwa-page" id="hanwha"><summary>한화 2027 임원인사</summary><HanwhaAppointments /></details>
+        <details class="mea-detail appointments-report hdh-page" id="hd-hyundai"><summary>HD현대 2027 임원인사</summary><HdHyundaiAppointments /></details>
+        <details class="mea-detail appointments-report gsa-page" id="gs"><summary>GS 2027 임원인사</summary><GsAppointments /></details>
       </div>
     </section>}
 
@@ -97,7 +113,7 @@ const groupAnchor = (id: string) => `#group-${id}`;
                 {labels[kindStatus]}
                 {dates.map((date) => <time datetime={date}>{date}</time>)}
               </td>)}
-              <td><a href={group.detailPath ?? groupAnchor(group.id)} aria-label={`${group.name} 인사 상세 보기`}>{group.detailPath ? "리포트 보기" : "발표 근거"}</a></td>
+              <td><a href={group.detailPath ?? groupAnchor(group.id)} aria-label={`${group.name} 인사 상세 보기`}>{group.detailPath ? "상세 보기" : "발표 근거"}</a></td>
             </tr>)}
           </tbody>
         </table>
@@ -134,7 +150,7 @@ const groupAnchor = (id: string) => `#group-${id}`;
           <h3>{group.name}</h3>
           <p><span class="mea-status" data-status={status}>{labels[status]}</span></p>
           <p>확인 대상 {group.scope}</p>
-          {group.detailPath && <p><a href={group.detailPath}>{group.name} 상세 리포트 →</a></p>}
+          {group.detailPath && <p><a href={group.detailPath}>{group.name} 상세 인사 →</a></p>}
           <details>
             <summary>{group.name} 인사 세부 내역</summary>
             {group.promotion && <div>
@@ -188,5 +204,6 @@ const groupAnchor = (id: string) => `#group-${id}`;
         { href: "/tools/bonus-simulator/", label: "대기업 성과급 시뮬레이터" },
       ]}
     />
+    <script is:inline type="module" src="/scripts/major-groups-executive-appointments-2027.js?v=20261225"></script>
   </main>
 </BaseLayout>

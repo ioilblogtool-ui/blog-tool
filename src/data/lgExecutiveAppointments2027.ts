@@ -1,8 +1,4 @@
 export const meta = {
-  slug: "lg-executive-appointments-2027",
-  title: "LG 임원인사 2027 | LG전자·CNS·엔솔·화학 승진 비교",
-  description: "LG전자·LG CNS·LG에너지솔루션·LG화학 등 LG 주요 법인의 2027년 임원인사, 주요 보직과 조직개편을 비교합니다.",
-  ogImage: "/og/reports/lg-executive-appointments-2027.png",
   publishedAt: "2026-11-19",
   checkedAt: "2026-11-26",
 };

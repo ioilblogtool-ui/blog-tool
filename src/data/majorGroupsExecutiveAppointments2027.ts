@@ -3,14 +3,14 @@ import {
   ranks as samsungRanks, samsungAppointmentsMeta, sources as samsungSources,
 } from "./samsungExecutiveAppointments2027";
 
-import { buildLeadershipRows as buildSkLeadershipRows, skAppointmentsMeta, sources as skSources } from "./skExecutiveAppointments2027";
+import { buildLeadershipRows as buildSkLeadershipRows, sources as skSources } from "./skExecutiveAppointments2027";
 
-import { announcement as lotteAnnouncement, meta as lotteMeta } from "./lotteExecutiveAppointments2027";
-import { date as hanwhaDate, meta as hanwhaMeta, sources as hanwhaSources } from "./hanwhaExecutiveAppointments2027";
+import { announcement as lotteAnnouncement } from "./lotteExecutiveAppointments2027";
+import { date as hanwhaDate, sources as hanwhaSources } from "./hanwhaExecutiveAppointments2027";
 
-import { meta as hdMeta, sources as hdSources, promotionScope as hdEntities, summarizeOfficers as summarizeHdOfficers } from "./hdHyundaiExecutiveAppointments2027";
+import { sources as hdSources, promotionScope as hdEntities, summarizeOfficers as summarizeHdOfficers } from "./hdHyundaiExecutiveAppointments2027";
 
-import { announcementDate as gsDate, meta as gsMeta, sources as gsSources } from "./gsExecutiveAppointments2027";
+import { announcementDate as gsDate, sources as gsSources } from "./gsExecutiveAppointments2027";
 
 export const meta = {
   slug: "major-groups-executive-appointments-2027",
@@ -103,10 +103,10 @@ const definitions: {
   { id: "sk", name: "SK", scope: "SK 및 주요 멤버사", announcements: [
     { id: "sk-leadership", scope: "SK그룹 사장단", kinds: ["leadership"], date: skSources.group.publishedAt, source: official(skSources.group.title, skSources.group.url), summary: "주요 멤버사 CEO의 유임과 글로벌 사업·포트폴리오 조정에 초점을 맞춘 사장단 인사를 발표했습니다." },
   ] },
-  { id: "hyundai-motor", name: "현대자동차그룹", detailPath: "/reports/hyundai-motor-executive-appointments-2027/", scope: "현대자동차·주요 계열사", announcements: [
+  { id: "hyundai-motor", name: "현대자동차그룹", detailPath: "#hyundai-motor", scope: "현대자동차·주요 계열사", announcements: [
     { id: "hyundai-leadership", scope: "현대자동차그룹 대표이사·사장단", kinds: ["leadership"], date: "2026-11-26", source: hyundaiLeadership, summary: "2026년 11월 발표된 대표이사·사장단 인사입니다. 현대모비스 등 주요 계열사의 경영진 인사가 포함됐습니다." },
   ] },
-  { id: "lg", name: "LG", detailPath: "/reports/lg-executive-appointments-2027/", scope: "㈜LG·LG전자·주요 계열사", announcements: [
+  { id: "lg", name: "LG", detailPath: "#lg", scope: "㈜LG·LG전자·주요 계열사", announcements: [
     { id: "lge-officers", scope: "LG전자", kinds: ["leadership", "officers"], date: "2026-11-19", effective: "2027-01-01", source: lgOfficers, summary: "사장 2명을 포함한 44명의 승진 인사를 발표했습니다." },
     { id: "lge-organization", scope: "LG전자", kinds: ["organization"], date: "2026-11-19", effective: "2026-12-01", source: lgOfficers, summary: "로보틱스·AI 데이터센터 등 성장 사업을 강화하는 조직개편을 발표했습니다." },
     { id: "lg-officers", scope: "㈜LG·LG경영개발원·LG스포츠·D&O·HSAD", kinds: ["officers"], date: "2026-11-19", source: official("㈜LG 등 2027년도 임원인사", "https://www.lg.co.kr/media/release/30803"), summary: "지주와 일부 계열사의 임원인사가 발표됐습니다." },
@@ -139,9 +139,9 @@ const lgScope: PromotionScope = {
 
 const hdCounts = summarizeHdOfficers();
 const groupDetails: Record<string, Partial<Group>> = {
-  gs: { detailPath: `/reports/${gsMeta.slug}/` },
+  gs: { detailPath: "#gs" },
   "hd-hyundai": {
-    detailPath: `/reports/${hdMeta.slug}/`,
+    detailPath: "#hd-hyundai",
     promotion: {
       season: 2027, total: hdCounts.promotions,
       scope: {
@@ -153,8 +153,8 @@ const groupDetails: Record<string, Partial<Group>> = {
     },
     keywords: ["조선", "해외사업", "AX·DX"],
   },
-  hanwha: { detailPath: `/reports/${hanwhaMeta.slug}/` },
-  lotte: { detailPath: `/reports/${lotteMeta.slug}/` },
+  hanwha: { detailPath: "#hanwha" },
+  lotte: { detailPath: "#lotte" },
   samsung: {
     detailPath: `/reports/${samsungAppointmentsMeta.slug}/`,
     promotion: {
@@ -187,7 +187,7 @@ const groupDetails: Record<string, Partial<Group>> = {
     keywords: ["전동화", "소프트웨어 중심 차량", "제조 혁신"],
   },
   sk: {
-    detailPath: `/reports/${skAppointmentsMeta.slug}/`,
+    detailPath: "#sk",
     ceos: buildSkLeadershipRows().flatMap(({ entityName, name, representative }): Ceo[] => {
       if (!representative) return [];
       const source = skSources[representative.source];
