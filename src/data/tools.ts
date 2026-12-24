@@ -2320,7 +2320,7 @@ export const tools: ToolMeta[] = [
   {
     slug: "security-guard-salary-calculator-2026",
     title: "아파트 경비 월급 계산기 2026",
-    description: "격일제·야간근무 조건 입력하면 아파트 경비 예상 월급과 실수령액 바로 계산. 2026 최저임금·4대보험 공제 반영.",
+    description: "격일제 휴게시간과 나이를 넣으면 야간수당을 더한 아파트 경비 월급과 실수령액을 계산합니다. 2026 최저임금·4대보험 반영.",
     order: 71.2,
     eyebrow: "경비 월급 계산",
     category: "salary",

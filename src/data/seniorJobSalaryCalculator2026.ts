@@ -1,4 +1,9 @@
-import { MINIMUM_WAGE_2026 } from "./minimumWage2026";
+import { calcGuardPay } from "../../public/scripts/security-guard-pay-core.js";
+import { MINIMUM_WAGE_2026 } from "./minimumWage2026.ts";
+
+/** 격일제, 휴게 8시간(야간 4시간), 승인 사업장. 경비 월급 계산기의 기본값과 같다 */
+const GUARD_PAY = calcGuardPay({ hourlyWage: MINIMUM_WAGE_2026 });
+export const SJSC_GUARD_HOURS = Math.round(GUARD_PAY.monthlyHours);
 
 // ── 타입 ──────────────────────────────────────────
 
@@ -14,7 +19,7 @@ export interface SeniorJobProfile {
   hourlyWageDefault: number;
   dailyHoursPreset: number[];
   weeklyDaysPreset: number[];
-  fixedMonthlyHours?: number; // 격일제처럼 "일 시간×주 일수×4.345주" 공식이 안 맞는 경우 직접 지정
+  fixedMonthly?: { monthlyHours: number; basePay: number; nightPremium: number }; // 격일제처럼 "일 시간×주 일수×4.345주" 공식이 안 맞는 경우 직접 지정
   prepPeriodDays: number;
   requiresCertificate: boolean;
   educationHours?: number;
@@ -81,8 +86,8 @@ export const SJSC_JOB_PROFILES: SeniorJobProfile[] = [
     payBasis: "CALCULATED",
     hourlyWageDefault: MINIMUM_WAGE_2026,
     dailyHoursPreset: [24],
-    weeklyDaysPreset: [2], // 격일제(2일 주기) 표기용 — 계산에는 fixedMonthlyHours 사용
-    fixedMonthlyHours: 360, // 24시간 × 월 15회 (security-guard-salary-calculator-2026과 동일 기준)
+    weeklyDaysPreset: [2], // 격일제(2일 주기) 표기용 — 계산에는 fixedMonthly 사용
+    fixedMonthly: { monthlyHours: GUARD_PAY.monthlyHours, basePay: GUARD_PAY.basePay, nightPremium: GUARD_PAY.nightPremium },
     prepPeriodDays: 7,
     requiresCertificate: false,
     physicalLoad: "MEDIUM",
@@ -91,10 +96,10 @@ export const SJSC_JOB_PROFILES: SeniorJobProfile[] = [
     partTimeAvailable: false,
     recommendedAge: ["60-64", "65-69"],
     tags: ["야간가능", "격일제"],
-    sourceNote: "2026 최저임금 기준 계산 (격일제 상세는 전용 계산기 참고)",
+    sourceNote: "2026 최저임금 기준 계산 (격일제, 휴게 8시간 예시. 상세는 전용 계산기 참고)",
     detailHref: "/tools/security-guard-salary-calculator-2026/",
     pros: ["아파트·상가 채용 수요 많음", "자격증 부담 낮음(신임교육 정도)", "격일제라 쉬는 날이 확보됨"],
-    cautions: ["24시간 격일제 근무 피로도", "입주민 민원 대응", "감시적 근로 승인 여부에 따라 야간수당이 달라짐"],
+    cautions: ["24시간 격일제 근무 피로도", "입주민 민원 대응", "휴게시간이 길수록 월급이 줄고, 승인 사업장은 주휴수당이 없음"],
   },
   {
     jobCode: "CLEANING",
@@ -232,14 +237,14 @@ export function calcMonthlyPay(hourlyWage: number, dailyHours: number, weeklyDay
 }
 
 // 직업 마스터 데이터로 대표 계산 예시를 뽑을 때 쓰는 헬퍼.
-// fixedMonthlyHours가 있으면(격일제 등 일반 공식이 안 맞는 경우) 그 값을 그대로 쓰고,
+// fixedMonthly가 있으면(격일제 등 일반 공식이 안 맞는 경우) 그 값을 그대로 쓰고,
 // 없으면 dailyHoursPreset × weeklyDaysPreset × 4.345주 공식을 그대로 쓴다.
 export function calcJobExample(job: SeniorJobProfile) {
-  if (job.fixedMonthlyHours) {
-    const basePay = job.hourlyWageDefault * job.fixedMonthlyHours;
-    return { weeklyHours: job.fixedMonthlyHours / 4.345, monthlyHours: job.fixedMonthlyHours, basePay, weeklyHolidayPay: 0, total: basePay };
+  if (job.fixedMonthly) {
+    const { monthlyHours, basePay, nightPremium } = job.fixedMonthly;
+    return { weeklyHours: monthlyHours / 4.345, monthlyHours, basePay, weeklyHolidayPay: 0, nightPremium, total: basePay + nightPremium };
   }
-  return calcMonthlyPay(job.hourlyWageDefault, job.dailyHoursPreset[0], job.weeklyDaysPreset[0] ?? 5);
+  return { nightPremium: 0, ...calcMonthlyPay(job.hourlyWageDefault, job.dailyHoursPreset[0], job.weeklyDaysPreset[0] ?? 5) };
 }
 
 // ── FAQ ───────────────────────────────────────────

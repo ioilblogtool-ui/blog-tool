@@ -7,12 +7,14 @@ import NextSteps from "../../components/NextSteps.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
-import { MINIMUM_WAGE_2026 } from "../../data/minimumWage2026";
+import { MW27_CURRENT } from "../../data/minimumWage2027";
+import { GUARD_DEFAULTS, MAX_BREAK_HOURS, calcGuardPay } from "../../../public/scripts/security-guard-pay-core.js";
 import {
   SGSC_META,
   SGSC_WORK_PATTERNS,
   SGSC_FAQ,
-  SGSC_SEO_INTRO,
+  SGSC_BREAK_EXAMPLES,
+  SGSC_SOURCES,
   SGSC_SEO_CRITERIA,
   SGSC_RELATED_LINKS,
 } from "../../data/securityGuardSalaryCalculator2026";
@@ -23,6 +25,22 @@ const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
 const siteBase = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/, "");
 const pageUrl = `${siteBase}/tools/${SGSC_META.slug}/`;
+
+const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`;
+const hours = (value: number) => `${Number(value.toFixed(1)).toLocaleString("ko-KR")}시간`;
+const initial = calcGuardPay({});
+const breakRows = SGSC_BREAK_EXAMPLES.map(([breakHours, nightBreakHours]) => {
+  const pay = calcGuardPay({ breakHours, nightBreakHours });
+  return { breakHours, nightBreakHours, net: pay.netPay, gross: pay.grossPay, gross2027: calcGuardPay({ breakHours, nightBreakHours, hourlyWage: MW27_CURRENT.hourly }).grossPay };
+});
+const unapproved = calcGuardPay({ approved: false });
+const seoIntro = [
+  `격일제 아파트 경비는 24시간을 근무지에 있어도 24시간 치를 모두 받지는 않습니다. 휴게시간은 근로시간이 아니기 때문입니다. 하루 8시간을 쉬는 계약이라면 한 번에 16시간, 한 달에 약 ${hours(initial.monthlyHours)}이 급여를 받는 시간입니다. 2026년 최저임금으로 기본급은 ${won(initial.basePay)}입니다.`,
+  `여기에 야간수당이 붙습니다. 밤 10시부터 아침 6시까지 8시간 중 4시간을 쉬면 나머지 4시간에 시급의 50%인 5,160원씩을 더 받아 한 달에 ${won(initial.nightPremium)}입니다. 세전 월급은 ${won(initial.grossPay)}, 만 60~64세의 실수령은 약 ${won(initial.netPay)}으로 추정됩니다.`,
+  "경비원은 감시적 근로자로 승인받아 야간수당이 없다고 안내받는 경우가 있습니다. 승인으로 빠지는 것은 연장·휴일 가산수당과 주휴수당이고, 야간 가산수당과 연차휴가는 그대로 적용된다는 것이 고용노동부의 답변입니다. 월급명세서에 야간수당 항목이 있는지 확인해 보세요.",
+  `승인을 받지 않은 사업장이라면 하루 8시간을 넘는 근로에 50% 가산과 주휴수당이 더해집니다. 같은 격일제 조건에서 세전 ${won(unapproved.grossPay)}으로 승인 사업장보다 ${won(unapproved.grossPay - initial.grossPay)} 많습니다. 승인 여부는 근로계약서나 관리사무소에서 확인할 수 있습니다.`,
+  "월급을 비교할 때는 휴게시간을 먼저 보세요. 최저임금이 올라도 휴게시간을 늘리면 월급은 그대로일 수 있습니다. 24시간 근무에서 휴게시간은 근로시간보다 길 수 없으므로 최대 12시간입니다. 쉬는 시간에 순찰이나 택배 응대를 했다면 근로시간으로 볼 수 있습니다.",
+];
 
 // 결과 아래 NextSteps 에 이미 있는 링크는 목록에서 뺀다.
 const nextStepHrefs = ["/reports/senior-job-comparison-2026/", "/tools/four-insurance-calculator/"];
@@ -61,7 +79,7 @@ const moreLinks = SGSC_RELATED_LINKS.filter((link) => !nextStepHrefs.includes(li
       <CalculatorHero
         eyebrow="경비 월급 계산"
         title={SGSC_META.title}
-        description="격일제·야간근무 조건을 입력하면 아파트 경비 예상 월급과 실수령액을 계산합니다."
+        description="근무 형태와 휴게시간, 나이를 넣으면 야간수당까지 더한 아파트 경비 월급과 실수령액을 계산합니다."
       />
       <InfoNotice
         title="계산 전 확인"
@@ -102,20 +120,35 @@ const moreLinks = SGSC_RELATED_LINKS.filter((link) => !nextStepHrefs.includes(li
           <div class="form-grid">
             <label class="field">
               <span>시급</span>
-              <input data-sgsc="hourlyWage" type="text" inputmode="numeric" class="input-number" value={MINIMUM_WAGE_2026.toLocaleString("ko-KR")} />
+              <input data-sgsc="hourlyWage" type="text" inputmode="numeric" class="input-number" value={GUARD_DEFAULTS.hourlyWage.toLocaleString("ko-KR")} />
               <small>기본값은 2026년 최저임금입니다.</small>
             </label>
+            <div class="sgsc-breaks" data-sgsc-breaks>
+              <label class="field">
+                <span>하루 휴게시간 (시간)</span>
+                <input data-sgsc="breakHours" type="number" min="0" max={MAX_BREAK_HOURS} step="0.5" class="input-number" value={GUARD_DEFAULTS.breakHours} />
+              </label>
+              <label class="field">
+                <span>그중 야간 휴게 (22시~06시)</span>
+                <input data-sgsc="nightBreakHours" type="number" min="0" max="8" step="0.5" class="input-number" value={GUARD_DEFAULTS.nightBreakHours} />
+              </label>
+              <small>예시 값입니다. 근로계약서에 적힌 시간으로 바꾸세요.</small>
+            </div>
             <label class="checkbox-option">
-              <input type="checkbox" data-sgsc="includeNightShift" checked />
-              <span>야간근무(22시~06시) 포함</span>
+              <input type="checkbox" data-sgsc="approved" checked={GUARD_DEFAULTS.approved} />
+              <span>감시적 근로자로 승인된 사업장입니다 (연장 가산·주휴수당 없음, 야간수당은 있음)</span>
+            </label>
+            <label class="field">
+              <span>나이</span>
+              <select data-sgsc="ageBand">
+                <option value="under60">만 60세 미만</option>
+                <option value="60to64" selected>만 60~64세 (국민연금 없음)</option>
+                <option value="65plus">만 65세 이후 새로 취업 (고용보험료도 없음)</option>
+              </select>
             </label>
             <label class="checkbox-option">
-              <input type="checkbox" data-sgsc="isMonitoringApproved" />
-              <span>감시적 근로자로 승인된 사업장입니다 (야간수당 면제 가능)</span>
-            </label>
-            <label class="checkbox-option">
-              <input type="checkbox" data-sgsc="applyInsurance" checked />
-              <span>4대보험 공제 적용</span>
+              <input type="checkbox" data-sgsc="deduct" checked={GUARD_DEFAULTS.deduct} />
+              <span>4대보험료와 소득세 빼기</span>
             </label>
           </div>
         </section>
@@ -128,11 +161,20 @@ const moreLinks = SGSC_RELATED_LINKS.filter((link) => !nextStepHrefs.includes(li
         <h2>예상 월급과 실수령액</h2>
       </div>
       <div class="sgsc-kpi-grid">
-        <article class="sgsc-kpi"><span>월 근무시간</span><strong data-sgsc-result="monthlyHours">-</strong></article>
-        <article class="sgsc-kpi"><span>기본급</span><strong data-sgsc-result="basePay">-</strong></article>
-        <article class="sgsc-kpi"><span>야간수당</span><strong data-sgsc-result="nightPremium">-</strong></article>
-        <article class="sgsc-kpi sgsc-kpi--accent"><span>실수령액</span><strong data-sgsc-result="netPay">-</strong></article>
+        <article class="sgsc-kpi sgsc-kpi--accent"><span>실수령액 (추정)</span><strong data-sgsc-result="netPay">{won(initial.netPay)}</strong></article>
+        <article class="sgsc-kpi"><span>세전 월급</span><strong data-sgsc-result="grossPay">{won(initial.grossPay)}</strong></article>
+        <article class="sgsc-kpi"><span>그중 야간수당</span><strong data-sgsc-result="nightPremium">{won(initial.nightPremium)}</strong></article>
+        <article class="sgsc-kpi"><span>월 근로시간 (휴게 제외)</span><strong data-sgsc-result="monthlyHours">{hours(initial.monthlyHours)}</strong></article>
       </div>
+      <dl class="sgsc-detail">
+        <div><dt>기본급</dt><dd data-sgsc-result="basePay">{won(initial.basePay)}</dd></div>
+        <div><dt>야간수당 (월 <span data-sgsc-result="nightHours">{hours(initial.nightHours)}</span>, 시급의 50%)</dt><dd data-sgsc-result="nightDetail">{won(initial.nightPremium)}</dd></div>
+        <div><dt>연장 가산</dt><dd data-sgsc-result="overtimePremium">없음 (승인 사업장)</dd></div>
+        <div><dt>주휴수당</dt><dd data-sgsc-result="weeklyHolidayPay">없음 (승인 사업장)</dd></div>
+        <div><dt>보험료</dt><dd data-sgsc-result="insurance">-{won(initial.insurance)}</dd></div>
+        <div><dt>소득세·지방소득세</dt><dd data-sgsc-result="tax">-{won(initial.tax)}</dd></div>
+      </dl>
+      <p class="sgsc-note" data-sgsc-warning hidden>승인받지 않은 사업장이라면 한 주 근로시간은 연장을 포함해 52시간까지입니다. 이 조건은 52시간을 넘으니 승인 여부와 휴게시간을 다시 확인하세요.</p>
     </section>
 
     <!-- 다음 행동 -->
@@ -146,10 +188,42 @@ const moreLinks = SGSC_RELATED_LINKS.filter((link) => !nextStepHrefs.includes(li
 
     <section class="sgsc-section">
       <div class="section-header">
-        <p class="section-header__eyebrow">근무 구조 이해</p>
-        <h2>격일제 근무란?</h2>
+        <p class="section-header__eyebrow">추정 · 격일제, 승인 사업장</p>
+        <h2>휴게시간별 경비 월급</h2>
+        <p>휴게시간이 늘면 월급이 줄어듭니다. 실수령은 만 60~64세 기준입니다.</p>
       </div>
-      <p class="sgsc-note">격일제는 24시간 근무 후 24시간을 쉬는 구조로, 한 달에 약 15번의 근무 사이클이 발생합니다. 근무 중 휴게시간 처리 방식은 사업장마다 다를 수 있습니다.</p>
+      <div class="table-wrap">
+        <table class="result-table sgsc-table" id="sgscBreakTable">
+          <thead><tr><th>하루 휴게 (야간)</th><th>2026년 실수령</th><th>2026년 세전</th><th>2027년 세전</th></tr></thead>
+          <tbody>
+            {breakRows.map((row) => (
+              <tr><td>{row.breakHours}시간 ({row.nightBreakHours}시간)</td><td><strong>{won(row.net)}</strong></td><td>{won(row.gross)}</td><td>{won(row.gross2027)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="sgsc-note">2027년은 확정된 최저임금 시급 {MW27_CURRENT.hourly.toLocaleString("ko-KR")}원으로 계산했습니다.</p>
+    </section>
+
+    <section class="sgsc-section">
+      <div class="section-header">
+        <p class="section-header__eyebrow">승인 여부에 따른 차이</p>
+        <h2>감시적 근로자로 승인되면 무엇이 빠지나</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="result-table sgsc-table">
+          <thead><tr><th>항목</th><th>승인받음</th><th>승인 안 받음</th></tr></thead>
+          <tbody>
+            <tr><td>야간 가산 50%</td><td><strong>지급</strong></td><td>지급</td></tr>
+            <tr><td>연장·휴일 가산 50%</td><td>없음</td><td>지급</td></tr>
+            <tr><td>주휴수당</td><td>없음</td><td>지급</td></tr>
+            <tr><td>연차휴가</td><td>적용</td><td>적용</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="sgsc-sources">
+        {SGSC_SOURCES.map((item) => <li><a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a></li>)}
+      </ul>
     </section>
 
     <section class="sgsc-section">
@@ -170,12 +244,12 @@ const moreLinks = SGSC_RELATED_LINKS.filter((link) => !nextStepHrefs.includes(li
     <Fragment slot="seo">
       <SeoContent
         introTitle="아파트 경비 월급, 격일제 기준으로 이렇게 계산합니다"
-        intro={SGSC_SEO_INTRO}
+        intro={seoIntro}
         criteria={SGSC_SEO_CRITERIA}
         faq={SGSC_FAQ}
       />
     </Fragment>
   </SimpleToolShell>
 
-  <script type="module" src={withBase("/scripts/security-guard-salary-calculator-2026.js")}></script>
+  <script type="module" src={withBase("/scripts/security-guard-salary-calculator-2026.js?v=20261225")}></script>
 </BaseLayout>

@@ -1,68 +1,94 @@
-import { won } from "./senior-job-shared.js";
+import { GUARD_DEFAULTS, GUARD_PATTERNS, calcGuardPay, normalizeBreaks } from "./security-guard-pay-core.js?v=20261225";
 
 (() => {
   const root = document.querySelector(".sgsc-page");
   if (!root) return;
 
   const $ = (selector) => root.querySelector(selector);
+  const field = (name) => $(`[data-sgsc="${name}"]`);
+  const won = (value) => `${Math.round(value).toLocaleString("ko-KR")}원`;
+  const hours = (value) => `${Number(value.toFixed(1)).toLocaleString("ko-KR")}시간`;
+  const AGE_BANDS = ["under60", "60to64", "65plus"];
 
-  const WEEKS_PER_MONTH = 4.345;
-  const PATTERNS = {
-    ALTERNATE_DAY: { monthlyHours: 24 * 15, nightCyclesPerMonth: 15 },
-    THREE_SHIFT: { monthlyHours: 8 * 5 * WEEKS_PER_MONTH, nightCyclesPerMonth: (5 * WEEKS_PER_MONTH) / 3 },
-    DAILY: { monthlyHours: 8 * 5 * WEEKS_PER_MONTH, nightCyclesPerMonth: 0 },
-  };
-  const NIGHT_SHIFT_PREMIUM_RATE = 0.5;
-  const NIGHT_SHIFT_HOURS = 8;
-  const INSURANCE_DEDUCTION_RATE = 0.093;
-
-  function num(value, fallback = 0) {
-    const parsed = Number(String(value ?? "").replace(/[^\d.-]/g, ""));
-    return Number.isFinite(parsed) ? Math.max(parsed, 0) : fallback;
+  function num(value, fallback) {
+    const text = String(value ?? "").replace(/[^\d.]/g, "");
+    const parsed = Number(text);
+    return text !== "" && Number.isFinite(parsed) ? parsed : fallback;
   }
 
-  function getPattern() {
-    return document.querySelector('input[name="sgscPattern"]:checked')?.value || "ALTERNATE_DAY";
+  function readForm() {
+    const pattern = $('input[name="sgscPattern"]:checked')?.value ?? GUARD_DEFAULTS.pattern;
+    return {
+      pattern,
+      hourlyWage: num(field("hourlyWage").value, 0),
+      ...normalizeBreaks({ pattern: "ALTERNATE_DAY", breakHours: num(field("breakHours").value, 0), nightBreakHours: num(field("nightBreakHours").value, 0) }),
+      approved: field("approved").checked,
+      deduct: field("deduct").checked,
+      ageBand: field("ageBand").value,
+    };
+  }
+
+  function writeForm(state) {
+    root.querySelectorAll('input[name="sgscPattern"]').forEach((el) => { el.checked = el.value === state.pattern; });
+    field("hourlyWage").value = Math.round(state.hourlyWage).toLocaleString("ko-KR");
+    field("breakHours").value = String(state.breakHours);
+    field("nightBreakHours").value = String(state.nightBreakHours);
+    field("approved").checked = state.approved;
+    field("deduct").checked = state.deduct;
+    field("ageBand").value = state.ageBand;
+  }
+
+  function readUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const state = { ...GUARD_DEFAULTS };
+    if (Object.hasOwn(GUARD_PATTERNS, params.get("p") ?? "")) state.pattern = params.get("p");
+    state.hourlyWage = num(params.get("w"), state.hourlyWage);
+    state.breakHours = num(params.get("b"), state.breakHours);
+    state.nightBreakHours = num(params.get("nb"), state.nightBreakHours);
+    if (params.has("ap")) state.approved = params.get("ap") === "1";
+    if (params.has("d")) state.deduct = params.get("d") === "1";
+    if (AGE_BANDS.includes(params.get("age"))) state.ageBand = params.get("age");
+    return state;
+  }
+
+  function writeUrl(state) {
+    const url = new URL(window.location.href);
+    const values = { p: state.pattern, w: state.hourlyWage, b: state.breakHours, nb: state.nightBreakHours, ap: Number(state.approved), d: Number(state.deduct), age: state.ageBand };
+    for (const [key, value] of Object.entries(values)) url.searchParams.set(key, String(value));
+    window.history.replaceState(null, "", url);
   }
 
   function render() {
-    const p = PATTERNS[getPattern()];
-    const hourlyWage = num($('[data-sgsc="hourlyWage"]').value, 10320);
-    const includeNightShift = $('[data-sgsc="includeNightShift"]').checked;
-    const isMonitoringApproved = $('[data-sgsc="isMonitoringApproved"]').checked;
-    const applyInsurance = $('[data-sgsc="applyInsurance"]').checked;
-
-    const basePay = hourlyWage * p.monthlyHours;
-    const nightPremium =
-      includeNightShift && !isMonitoringApproved
-        ? hourlyWage * NIGHT_SHIFT_PREMIUM_RATE * NIGHT_SHIFT_HOURS * p.nightCyclesPerMonth
-        : 0;
-    const grossPay = basePay + nightPremium;
-    const insuranceDeduction = applyInsurance ? grossPay * INSURANCE_DEDUCTION_RATE : 0;
-    const netPay = grossPay - insuranceDeduction;
-
+    const state = readForm();
+    const r = calcGuardPay(state);
     const set = (key, value) => {
       const el = $(`[data-sgsc-result="${key}"]`);
       if (el) el.textContent = value;
     };
-    set("monthlyHours", `${p.monthlyHours.toFixed(1)}시간`);
-    set("basePay", won(basePay));
-    set("nightPremium", nightPremium > 0 ? won(nightPremium) : "미적용");
-    set("netPay", won(netPay));
+    set("netPay", won(r.netPay));
+    set("grossPay", won(r.grossPay));
+    set("nightPremium", won(r.nightPremium));
+    set("monthlyHours", hours(r.monthlyHours));
+    set("basePay", won(r.basePay));
+    set("nightDetail", won(r.nightPremium));
+    set("nightHours", hours(r.nightHours));
+    set("overtimePremium", state.approved ? "없음 (승인 사업장)" : won(r.overtimePremium));
+    set("weeklyHolidayPay", state.approved ? "없음 (승인 사업장)" : won(r.weeklyHolidayPay));
+    set("insurance", state.deduct ? `-${won(r.insurance)}` : "빼지 않음");
+    set("tax", state.deduct ? `-${won(r.tax)}` : "빼지 않음");
+    $("[data-sgsc-breaks]").hidden = state.pattern !== "ALTERNATE_DAY";
+    $("[data-sgsc-warning]").hidden = state.approved || r.weeklyHours <= 52;
+    writeUrl(state);
   }
 
-  root.querySelectorAll('input[name="sgscPattern"]').forEach((el) => el.addEventListener("change", render));
-  ["hourlyWage"].forEach((key) => $(`[data-sgsc="${key}"]`)?.addEventListener("input", render));
-  ["includeNightShift", "isMonitoringApproved", "applyInsurance"].forEach((key) => {
-    $(`[data-sgsc="${key}"]`)?.addEventListener("change", render);
+  writeForm({ ...readUrl() });
+  root.querySelectorAll("[data-sgsc], input[name='sgscPattern']").forEach((el) => {
+    el.addEventListener(el.type === "text" || el.type === "number" ? "input" : "change", render);
+    // 입력을 마치면 허용 범위로 고친 값을 보여준다
+    if (el.type === "text" || el.type === "number") el.addEventListener("change", () => { writeForm(readForm()); render(); });
   });
-
-  document.getElementById("sgscResetBtn")?.addEventListener("click", () => {
-    window.location.href = window.location.pathname;
-  });
-  document.getElementById("sgscCopyBtn")?.addEventListener("click", async () => {
-    await navigator.clipboard.writeText(window.location.href);
-  });
+  document.getElementById("sgscResetBtn")?.addEventListener("click", () => { writeForm(GUARD_DEFAULTS); render(); });
+  document.getElementById("sgscCopyBtn")?.addEventListener("click", () => { navigator.clipboard?.writeText(window.location.href).catch(() => {}); });
 
   render();
 })();

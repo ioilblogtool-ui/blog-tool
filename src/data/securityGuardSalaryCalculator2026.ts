@@ -1,13 +1,3 @@
-import { MINIMUM_WAGE_2026 } from "./minimumWage2026";
-
-export type WorkPattern = "ALTERNATE_DAY" | "THREE_SHIFT" | "DAILY";
-
-export interface WorkPatternInfo {
-  label: string;
-  monthlyHours: number; // 패턴별 월 근무시간 (격일제: 24h×월 15회 / 3교대·매일: 8h×주5일×4.345주)
-  nightCyclesPerMonth: number; // 야간근무(22시~06시) 발생 횟수/월
-}
-
 export interface FaqItem {
   question: string;
   answer: string;
@@ -24,42 +14,26 @@ export const SGSC_META = {
   title: "아파트 경비 월급 계산기 2026",
   seoTitle: "아파트 경비 월급 계산기 2026 | 격일제 실수령액 바로 계산",
   seoDescription:
-    "격일제·야간근무 조건 입력하면 아파트 경비 예상 월급과 실수령액 바로 계산. 2026 최저임금·4대보험 공제 반영.",
-  updatedAt: "2026-07-06",
+    "격일제 휴게시간과 나이를 넣으면 아파트 경비 월급과 실수령액을 바로 계산합니다. 감시적 근로자로 승인받아도 받는 야간수당과 2026년 최저임금, 4대보험을 반영했습니다.",
+  updatedAt: "2026-12-25",
   dataNote:
-    "이 계산은 2026년 최저임금(시급 10,320원) 기준이며, 감시적 근로자로 승인된 사업장은 야간근로수당·연장근로수당이 면제될 수 있습니다. 실제 근로계약서·사업장 승인 여부를 확인하세요.",
+    "2026년 최저임금(시급 10,320원) 기준 추정입니다. 감시적 근로자로 승인된 사업장은 연장 가산과 주휴수당이 없지만 야간수당은 줘야 합니다. 휴게시간은 근로계약서에 적힌 값으로 바꿔 계산하세요.",
 };
 
-const WEEKS_PER_MONTH = 4.345;
-
-export const SGSC_WORK_PATTERNS: Record<WorkPattern, WorkPatternInfo> = {
-  ALTERNATE_DAY: { label: "격일제 (24시간 근무-24시간 휴무)", monthlyHours: 24 * 15, nightCyclesPerMonth: 15 },
-  THREE_SHIFT: { label: "3교대 (8시간)", monthlyHours: 8 * 5 * WEEKS_PER_MONTH, nightCyclesPerMonth: 5 * WEEKS_PER_MONTH / 3 },
-  DAILY: { label: "매일 근무 (주 5일)", monthlyHours: 8 * 5 * WEEKS_PER_MONTH, nightCyclesPerMonth: 0 },
+export const SGSC_WORK_PATTERNS = {
+  ALTERNATE_DAY: { label: "격일제 (24시간 근무, 24시간 휴무)" },
+  THREE_SHIFT: { label: "3교대 (휴게 빼고 8시간, 주 5일)" },
+  DAILY: { label: "주간 근무 (휴게 빼고 8시간, 주 5일)" },
 };
 
-// 야간근로수당 가산율 (근로기준법 제56조 — 22시~06시 통상임금의 50% 가산)
-export const NIGHT_SHIFT_PREMIUM_RATE = 0.5;
-export const NIGHT_SHIFT_HOURS = 8;
-export const INSURANCE_DEDUCTION_RATE = 0.093; // 국민연금4.5%+건강보험3.545%+장기요양+고용보험0.9% 근사치
+/** 격일제 휴게시간별 월급 표에 쓰는 [휴게시간, 그중 야간 휴게] */
+export const SGSC_BREAK_EXAMPLES = [[6, 2], [8, 4], [10, 5], [12, 6]];
 
-export function calcSecurityGuardPay(input: {
-  pattern: WorkPattern;
-  hourlyWage: number;
-  includeNightShift: boolean;
-  isMonitoringApproved: boolean;
-  applyInsurance: boolean;
-}) {
-  const p = SGSC_WORK_PATTERNS[input.pattern];
-  const basePay = input.hourlyWage * p.monthlyHours;
-  const nightPremium =
-    input.includeNightShift && !input.isMonitoringApproved
-      ? input.hourlyWage * NIGHT_SHIFT_PREMIUM_RATE * NIGHT_SHIFT_HOURS * p.nightCyclesPerMonth
-      : 0;
-  const grossPay = basePay + nightPremium;
-  const insuranceDeduction = input.applyInsurance ? grossPay * INSURANCE_DEDUCTION_RATE : 0;
-  return { monthlyHours: p.monthlyHours, basePay, nightPremium, grossPay, netPay: grossPay - insuranceDeduction };
-}
+export const SGSC_SOURCES = [
+  { label: "고용노동부: 승인받은 감시·단속적 근로자의 야간수당 답변", href: "https://www.moel.go.kr/minwon/fastcounsel/fastcounselView.do?inetDcssMngId=202511280953458150425" },
+  { label: "고용노동부 설명(2020-01-02): 야간 가산수당과 연차 적용", href: "https://www.korea.kr/briefing/actuallyView.do?newsId=148867985" },
+  { label: "근로기준법 제50조·제55조·제56조·제63조", href: "https://www.law.go.kr/법령/근로기준법" },
+];
 
 export const SGSC_FAQ: FaqItem[] = [
   {
@@ -68,11 +42,19 @@ export const SGSC_FAQ: FaqItem[] = [
   },
   {
     question: "감시적 근로자 승인이 뭔가요?",
-    answer: "고용노동부 승인을 받은 감시적·단속적 근로자는 야간근로수당·연장근로수당 적용이 면제될 수 있습니다. 근로계약서에서 승인 여부를 확인해야 합니다.",
+    answer: "경비처럼 감시가 주된 일인 근로자에게 근로시간·휴게·휴일 규정을 적용하지 않도록 고용노동부가 사업장에 해 주는 승인입니다. 승인을 받으면 연장·휴일 가산수당과 주휴수당이 없습니다. 밤 10시부터 아침 6시까지의 야간 가산수당과 연차휴가는 그대로 적용됩니다. 승인 여부는 근로계약서에서 확인하세요.",
+  },
+  {
+    question: "감시적 근로자로 승인받은 경비원도 야간수당을 받나요?",
+    answer: "네. 고용노동부는 승인을 받은 경우에도 밤 10시부터 아침 6시까지 일한 시간에는 50%를 가산해 줘야 한다고 답합니다. 다만 그 시간 중 휴게시간은 근로시간이 아니어서 빠집니다. 야간 8시간 중 4시간을 쉬면 나머지 4시간에 대해 받습니다. 상시 근로자가 4명 이하인 사업장은 야간 가산 규정이 적용되지 않습니다.",
+  },
+  {
+    question: "휴게시간인데 경비실에서 대기하거나 순찰하면 어떻게 되나요?",
+    answer: "휴게시간은 자유롭게 쓸 수 있어야 합니다. 사용자의 지휘·감독 아래 있는 대기시간은 근로시간으로 봅니다(근로기준법 제50조제3항). 휴게시간에 일한 기록이 있으면 임금을 요구할 수 있으니 순찰일지나 호출 기록을 남겨 두세요. 다툼이 있으면 고용노동부 상담전화 1350에 문의하세요.",
   },
   {
     question: "경비원도 4대보험 가입하나요?",
-    answer: "네, 일반적으로 4대보험 가입 대상입니다. 정확한 공제액은 4대보험 계산기에서 확인하세요.",
+    answer: "네. 다만 나이에 따라 빠지는 보험료가 다릅니다. 만 60세가 되면 국민연금 의무가입이 끝나 보험료를 떼지 않습니다. 만 65세 이후 새로 취업하면 실업급여 대상이 아니라 고용보험료를 떼지 않습니다. 건강보험과 장기요양보험은 나이와 관계없이 냅니다.",
   },
   {
     question: "경비원 자격증이 따로 있나요?",
@@ -84,19 +66,12 @@ export const SGSC_FAQ: FaqItem[] = [
   },
 ];
 
-export const SGSC_SEO_INTRO = [
-  "아파트 경비는 60대 이후 진입할 수 있는 대표적인 일자리 중 하나입니다. 다만 격일제(24시간 근무-24시간 휴무)라는 독특한 근무 형태 때문에 실제 월급을 가늠하기 어려운 경우가 많습니다. 이 계산기는 근무 형태, 시급, 야간근무 포함 여부, 4대보험 공제 여부를 입력하면 2026년 최저임금 기준으로 예상 월급과 실수령액을 계산합니다.",
-  "격일제는 24시간 근무 후 24시간을 쉬는 구조로, 한 달에 약 15번의 근무 사이클이 발생해 월 근무시간이 약 360시간에 이릅니다. 3교대나 매일 근무(주 5일)는 하루 8시간 기준으로 계산하며, 실제 사업장은 휴게시간 처리 방식에 따라 이보다 근무시간이 줄어들 수 있습니다. 이 계산기는 근무 형태별 월 근무시간을 자동으로 산출해 기본급을 계산합니다.",
-  "야간근로수당(22시~06시, 통상임금의 50% 가산)은 근로기준법 제56조에 따른 원칙이지만, 감시적·단속적 근로자로 고용노동부 승인을 받은 사업장은 야간·연장근로수당이 면제될 수 있습니다. 이 계산기는 감시적 근로 승인 여부를 토글로 선택해 두 경우를 모두 계산할 수 있게 했습니다. 실제 근로계약서에서 이 승인 여부를 확인하는 것이 중요합니다.",
-  "4대보험을 적용하면 국민연금, 건강보험, 장기요양보험, 고용보험 근로자 부담분이 세전 급여에서 공제됩니다. 이 계산기는 근사치 비율로 공제액을 계산해 실수령액을 보여주며, 정확한 금액은 4대보험 계산기에서 별도로 확인할 수 있습니다.",
-  "경비원은 법적 자격증이 필요한 직업은 아니지만, 사업장에 따라 일반경비원 신임교육(24시간) 이수를 요구하는 경우가 많습니다. 준비 기간이 며칠에서 1주 정도로 짧은 편이라 다른 일자리보다 비교적 빠르게 시작할 수 있습니다.",
-];
-
 export const SGSC_SEO_CRITERIA = [
-  "이 계산은 2026년 최저임금(시급 10,320원) 기준이며 실제 채용 공고와 다를 수 있습니다",
-  "야간근로수당은 근로기준법 제56조(22시~06시, 통상임금 50% 가산) 기준이며, 감시적 근로자 승인 시 면제될 수 있습니다",
-  "4대보험 공제는 근사치 비율(약 9.3%)로 계산하며 정확한 금액은 4대보험 계산기에서 확인해야 합니다",
-  "격일제는 24시간 근무-24시간 휴무 구조로 월 약 15회 근무 사이클이 발생합니다",
+  "2026년 최저임금(시급 10,320원) 기준 추정이며 한 달은 4.345주, 격일제는 주 3.5회(월 약 15.2회) 근무로 봅니다",
+  "휴게시간은 근로시간이 아니므로 월급에서 뺍니다. 기본값 8시간(야간 4시간)은 예시입니다",
+  "야간수당은 밤 10시부터 아침 6시까지 일한 시간에 시급의 50%를 더합니다. 감시적 근로자 승인과 관계없습니다",
+  "승인받지 않은 사업장은 하루 8시간을 넘는 근로의 50% 가산과 주휴수당을 더합니다",
+  "공제는 2026년 보험료율과 본인 1인 기준 소득세 추정입니다. 연차수당과 퇴직금은 넣지 않았습니다",
 ];
 
 export const SGSC_RELATED_LINKS: RelatedLink[] = [
