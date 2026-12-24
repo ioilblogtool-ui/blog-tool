@@ -1,6 +1,7 @@
 // 주가와 뉴스 함께 보기 검사.
 //   node scripts/check-stock-news-chart.mjs          자료·계산·서버 함수(가짜 응답)
 //   node scripts/check-stock-news-chart.mjs --live   실제 사이트 주가를 기사로 확인한 종가와 대조
+//   node scripts/check-stock-news-chart.mjs --live https://….pages.dev   미리보기 주소로 대조
 import { SNC_CATEGORIES, SNC_FAQ, SNC_INTRO, SNC_NEWS } from "../src/data/stockNewsChart.ts";
 import { STOCKS, formatGap, formatPct, joinRows, returnAfter } from "../public/scripts/stock-news-core.js";
 import { onRequestGet } from "../functions/api/stock-prices.js";
@@ -9,9 +10,10 @@ const errors = [];
 const check = (name, ok, detail = "") => { if (!ok) errors.push(`${name} ${detail}`.trim()); };
 
 if (process.argv.includes("--live")) {
+  const site = process.argv[process.argv.indexOf("--live") + 1] ?? "https://bigyocalc.com";
   let compared = 0;
   for (const stock of Object.keys(STOCKS)) {
-    const response = await fetch(`https://bigyocalc.com/api/stock-prices?stock=${stock}`);
+    const response = await fetch(`${site}/api/stock-prices?stock=${stock}`);
     check("주가 응답", response.ok, `${stock} ${response.status}`);
     if (!response.ok) continue;
     const rows = new Map((await response.json()).rows.map((r) => [r[0], r]));
