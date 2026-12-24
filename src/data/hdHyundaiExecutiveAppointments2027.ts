@@ -1,12 +1,7 @@
 export const meta = {
-  slug: "hd-hyundai-executive-appointments-2027",
-  title: "HD현대 임원인사 2027 | 77명 승진·신규 선임과 조선·AX 변화",
-  description: "HD현대 10월 7일 사장단 인사와 11월 2일 후속 임원인사를 정리합니다. 부사장 7명·전무 23명 승진, 상무 47명 신규 선임을 14개 법인별로 비교합니다.",
   asOf: "2026-11-29",
-  ogImage: "/og/reports/hd-hyundai-executive-appointments-2027.png",
 };
 
-export const hubPath = "/reports/major-groups-executive-appointments-2027/#group-hd-hyundai";
 export const sources = {
   leadership: { title: "HD현대 2026년도 사장단 인사 · 회사 보도자료", url: "https://www.newswire.co.kr/newsRead.php?no=1044134&picno=607731", date: "2026-10-07" },
   officers: { title: "HD현대 2026년도 임원 인사 · 회사 배포자료 재게시", url: "https://ebs.publicnow.com/view/E00ECDCDE643A5D67219C6F93E376D173CF93CEE", date: "2026-11-02" },

@@ -1,11 +1,6 @@
 export const meta = {
-  slug: "gs-executive-appointments-2027",
-  title: "GS 임원인사 2027 | 40명 규모·사장 승진·발전사 대표 내정",
-  description: "허서홍·이태형 사장 승진, 발전사 4곳 대표 내정과 신규 상무 24명을 정리합니다. 계열사별 공개 명단과 전년 신규 상무 규모를 비교합니다.",
   asOf: "2026-11-29",
-  ogImage: "/og/reports/gs-executive-appointments-2027.png",
 };
-export const hubPath = "/reports/major-groups-executive-appointments-2027/#group-gs";
 export const announcementDate = "2026-11-25";
 export const sources = {
   summary: { title: "연합뉴스 · GS 정기 임원인사 발표 인용", url: "https://www.yna.co.kr/view/AKR20261125096600003", kind: "참고" },

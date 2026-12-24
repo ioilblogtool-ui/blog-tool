@@ -1,11 +1,6 @@
 export const meta = {
-  slug: "lotte-executive-appointments-2027",
-  title: "롯데 임원인사 2027 | 신유열 사장 승진·신임 임원 86명",
-  description: "롯데 2027년도 정기 임원인사의 153명 승진, 신임 임원 86명, 신유열 사장과 경영전략실, 계열사·사업부 인사를 정리합니다.",
-  ogImage: "/og/reports/lotte-executive-appointments-2027.png",
   asOf: "2026-11-29",
 };
-export const hubPath = "/reports/major-groups-executive-appointments-2027/#group-lotte";
 export const sources = {
   general: { title: "연합뉴스 · 롯데 정기 임원인사", url: "https://www.yna.co.kr/view/AKR20261116105751030" },
   metrics: { title: "뉴시스 · 신임 임원과 발탁 승진", url: "https://nwww.newsis.com/view/NISX20261116_0003870254" },

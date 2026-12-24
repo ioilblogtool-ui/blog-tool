@@ -1,5 +1,4 @@
-export const meta = { slug: "hanwha-executive-appointments-2027", title: "한화 임원인사 2027 | 방산·조선·에너지·금융 승진 비교", description: "2026년 10월 1일 한화 주요 계열사의 2027년도 신규 임원 인사를 비교합니다. 한화오션 제조 AX와 한화솔루션·한화첨단소재의 1980년대생 발탁도 정리했습니다.", ogImage: "/og/reports/hanwha-executive-appointments-2027.png", asOf: "2026-11-29" };
-export const hubPath = "/reports/major-groups-executive-appointments-2027/#group-hanwha";
+export const meta = { asOf: "2026-11-29" };
 export const date = "2026-10-01";
 export const sources = {
   group: { label: "연합뉴스 · 한화 주요 계열사 정기 인사", url: "https://www.yna.co.kr/view/AKR20261001145651003" },

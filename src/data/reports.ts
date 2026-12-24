@@ -11,34 +11,12 @@ import { CHATGPT_EXAM_META } from "./chatgptExamPolicy2026";
 import { EXAM_META } from "./aiExamCheating2026";
 import { SME_META } from "./samsungMicronEarnings2026";
 
-import { meta as LG_APPOINTMENTS_META } from "./lgExecutiveAppointments2027";
 import { samsungAppointmentsMeta } from "./samsungExecutiveAppointments2027";
-
-import { skAppointmentsMeta } from "./skExecutiveAppointments2027";
-
-import { meta as HYUNDAI_APPOINTMENTS_META } from "./hyundaiMotorExecutiveAppointments2027";
-import { meta as LOTTE_APPOINTMENTS_META } from "./lotteExecutiveAppointments2027";
-import { meta as HANWHA_APPOINTMENTS_META } from "./hanwhaExecutiveAppointments2027";
-
-import { meta as HD_APPOINTMENTS_META } from "./hdHyundaiExecutiveAppointments2027";
-
-import { meta as GS_APPOINTMENTS_META } from "./gsExecutiveAppointments2027";
 
 import { SNC_META } from "./stockNewsChart";
 
 export const reports: ReportMeta[] = [
   { slug: SNC_META.slug, title: SNC_META.title, description: SNC_META.description, order: 107, badges: ["신규", "주가", "뉴스"] },
-  { slug: "gs-executive-appointments-2027", title: GS_APPOINTMENTS_META.title, description: GS_APPOINTMENTS_META.description, order: 106, badges: ["신규", "GS", "임원인사"] },
-  { slug: "hd-hyundai-executive-appointments-2027", title: HD_APPOINTMENTS_META.title, description: HD_APPOINTMENTS_META.description, order: 105, badges: ["신규", "HD현대", "임원인사"] },
-  { slug: "hanwha-executive-appointments-2027", title: HANWHA_APPOINTMENTS_META.title, description: HANWHA_APPOINTMENTS_META.description, order: 104, badges: ["신규", "한화", "임원인사"] },
-  { slug: "lotte-executive-appointments-2027", title: LOTTE_APPOINTMENTS_META.title, description: LOTTE_APPOINTMENTS_META.description, order: 103, badges: ["신규", "롯데", "임원인사"] },
-  {
-    slug: "sk-executive-appointments-2027",
-    title: skAppointmentsMeta.title,
-    description: skAppointmentsMeta.description,
-    order: 102,
-    badges: ["신규", "SK", "임원인사"],
-  },
   {
     slug: samsungAppointmentsMeta.slug,
     title: samsungAppointmentsMeta.title,
@@ -46,8 +24,6 @@ export const reports: ReportMeta[] = [
     order: 101,
     badges: ["신규", "삼성전자", "임원인사"],
   },
-  { slug: HYUNDAI_APPOINTMENTS_META.slug, title: HYUNDAI_APPOINTMENTS_META.title, description: HYUNDAI_APPOINTMENTS_META.description, order: 100, badges: ["신규", "임원인사"] },
-  { slug: LG_APPOINTMENTS_META.slug, title: LG_APPOINTMENTS_META.title, description: LG_APPOINTMENTS_META.description, order: 100, badges: ["신규", "임원인사"] },
   {
     slug: "major-groups-executive-appointments-2027",
     title: "2027 대기업 임원인사 | 주요 12개 그룹 승진·CEO 교체",
@@ -1516,8 +1492,8 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "real-estate-tax-reform-2026",
-    title: "2026 부동산 세제개편 전망 | 종부세·장특공제 변경 가능성",
-    description: "2026년 부동산 세제개편 논의를 정리했습니다. 종부세 공정시장가액비율, 주택 수에서 보유가액 중심 과세 전환, 장기보유특별공제 개편 가능성과 1주택자·다주택자 영향을 확인하세요.",
+    title: "2026 부동산 세제개편 확정 | 2027년 종부세·양도세 변경",
+    description: "12월 22일 공포된 부동산 세법을 정리했습니다. 1주택 종부세 공제, 2027년 다주택 양도세 중과 완화, 거주 중심 장기공제와 시행 시기를 확인하세요.",
     order: 78,
     badges: ["신규", "세금", "종부세", "2026"],
   },

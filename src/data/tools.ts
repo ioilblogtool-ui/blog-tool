@@ -59,7 +59,7 @@ export const tools: ToolMeta[] = [
   {
     slug: "capital-gains-tax-calculator",
     title: "양도소득세 계산기",
-    description: "1주택 비과세·장기보유특별공제·단기양도세율·다주택 중과까지 자동 반영. 아파트·토지·상가 양도세를 미리 계산하세요.",
+    description: "집·토지·상가를 팔 때 낼 세금을 계산하고, 2027년 다주택 중과 완화 등 파는 해별 차이를 비교하세요.",
     order: 0,
     eyebrow: "양도소득세",
     category: "부동산·세금",
