@@ -125,13 +125,14 @@ function calculate(input) {
   const appliedRate = input.useLegalCap ? legalCapRate : input.customRate;
   const gapDeposit = calcGapDeposit(input.jeonseDeposit, input.wolseDeposit);
   const actualRate = calcActualConversionRate(input.monthlyRent, gapDeposit);
-  const convertedMonthlyRent = calcMonthlyRentFromDeposit(gapDeposit, appliedRate);
+  const convertedMonthlyRent = Math.floor(calcMonthlyRentFromDeposit(gapDeposit, appliedRate) + 1e-6);
   const convertedJeonseDeposit = calcJeonseDepositFromMonthlyRent(
     input.wolseDeposit,
     input.monthlyRent,
     appliedRate
   );
-  const legalMonthlyRent = calcMonthlyRentFromDeposit(gapDeposit, legalCapRate);
+  // 상한을 넘지 않게 원 미만은 버린다
+  const legalMonthlyRent = Math.floor(calcMonthlyRentFromDeposit(gapDeposit, legalCapRate) + 1e-6);
   const jeonseTotalCost = calcJeonseTotalCost(input);
   const wolseTotalCost = calcWolseTotalCost(input);
   const rateStatus = getRateStatus(actualRate, legalCapRate);
@@ -166,7 +167,8 @@ function readForm() {
   state.jeonseDeposit = Math.max(0, clampNumber(fields.jeonseDeposit.value, JWC_DEFAULT_INPUT.jeonseDeposit));
   state.wolseDeposit = Math.max(0, clampNumber(fields.wolseDeposit.value, JWC_DEFAULT_INPUT.wolseDeposit));
   state.monthlyRent = Math.max(0, clampNumber(fields.monthlyRent.value, JWC_DEFAULT_INPUT.monthlyRent));
-  state.baseRate = Math.max(0, toRate(fields.baseRate.value));
+  // 빈칸이면 0%가 아니라 현재 기준금리로 계산한다
+  state.baseRate = fields.baseRate.value === "" ? JWC_RULES.baseRate : Math.max(0, toRate(fields.baseRate.value));
   state.customRate = Math.max(0, toRate(fields.customRate.value));
   state.useLegalCap = Boolean(fields.useLegalCap.checked);
   state.loanRate = Math.max(0, toRate(fields.loanRate.value));
@@ -243,7 +245,7 @@ function renderResult(result) {
     resultEls.rateStatusText.textContent = `실제 전환율 ${fmtPercent(result.actualRate)}가 법정 상한 ${fmtPercent(result.legalCapRate)}에 매우 가깝습니다. 재계약이나 갱신 협상에서는 총비용뿐 아니라 법적 기준도 같이 확인하는 편이 좋습니다.`;
   } else {
     resultEls.rateStatusCallout.classList.remove("is-warning");
-    resultEls.rateStatusTitle.textContent = "법정 상한 안에서 계산됩니다";
+    resultEls.rateStatusTitle.textContent = result.isInvalidGap ? "실제 전환율을 계산할 수 없습니다" : "법정 상한 안에서 계산됩니다";
     resultEls.rateStatusText.textContent = result.isInvalidGap
       ? "보증금 차이가 0 이하라 실제 전환율 계산은 생략했습니다. 환산 결과와 총비용만 참고하세요."
       : `실제 전환율 ${fmtPercent(result.actualRate)}는 법정 상한 ${fmtPercent(result.legalCapRate)} 안에서 계산됩니다. 이제 총비용과 월 현금흐름 중 어떤 기준이 더 중요한지 같이 보시면 됩니다.`;
