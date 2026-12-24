@@ -1,3 +1,6 @@
+// 아파트 보유세 계산기 화면. 계산식은 apartment-holding-tax-core.js에 있다.
+import { calculateHoldingTax, compareSpouseJoint, getResidentShare } from "./apartment-holding-tax-core.js";
+
 (() => {
   const root = document.querySelector("[data-aht-root]");
   const configNode = document.getElementById("ahtConfig");
@@ -44,133 +47,16 @@
     return (config.yearConfigs || []).find((item) => item.year === Number(year)) || config.yearConfigs?.[0];
   }
 
-  function getBracket(base, brackets) {
-    return brackets.find((bracket) => (
-      base >= bracket.min && (bracket.max === null || base <= bracket.max)
-    )) || brackets[0];
-  }
-
-  function calculateProgressiveTax(base, brackets) {
-    if (!base || base <= 0) return 0;
-    const bracket = getBracket(base, brackets);
-    return Math.max(base * bracket.rate / 100 - bracket.deduction, 0);
-  }
-
-  function getCreditRate(value, rates) {
-    const rate = rates.find((item) => value >= item.minValue && (item.maxValue === null || value < item.maxValue));
-    return rate || { rate: 0, label: "해당 없음" };
-  }
-
-  function getSharePrice(currentState) {
-    return Math.max(currentState.officialPrice * currentState.ownershipShareRate / 100, 0);
-  }
-
-  function isOneHome(currentState) {
-    return currentState.homeCountType === "one" && currentState.isOneHouseholdOneHome;
-  }
-
-  function getPropertyTaxRatio(currentState, yearConfig) {
-    if (currentState.propertyTaxFairMarketRatio && currentState.propertyTaxFairMarketRatio > 0) {
-      return { ratio: currentState.propertyTaxFairMarketRatio, label: "직접 입력" };
-    }
-
-    if (isOneHome(currentState)) {
-      const special = yearConfig.propertyTaxOneHomeSpecialRatios.find((item) => currentState.officialPrice <= item.maxOfficialPrice);
-      if (special) return { ratio: special.ratio, label: special.label };
-    }
-
-    return { ratio: yearConfig.propertyTaxFairMarketRatio, label: "일반 주택 기본 비율" };
-  }
-
-  function getComprehensiveDeduction(currentState, yearConfig) {
-    if (currentState.comprehensiveTaxDeductionOverride && currentState.comprehensiveTaxDeductionOverride > 0) {
-      return currentState.comprehensiveTaxDeductionOverride;
-    }
-    return isOneHome(currentState)
-      ? yearConfig.comprehensiveTaxDeductionOneHome
-      : yearConfig.comprehensiveTaxDeductionGeneral;
-  }
-
-  function getComprehensiveRatio(currentState, yearConfig) {
-    return currentState.comprehensiveTaxFairMarketRatio && currentState.comprehensiveTaxFairMarketRatio > 0
-      ? currentState.comprehensiveTaxFairMarketRatio
-      : yearConfig.comprehensiveTaxFairMarketRatio;
-  }
-
   function getHomeCountLabel(value) {
     return { one: "1주택", two: "2주택", threePlus: "3주택 이상" }[value] || "1주택";
   }
 
-  function calculateHoldingTax(currentState) {
-    const yearConfig = getYearConfig(currentState.taxYear);
-    const shareOfficialPrice = getSharePrice(currentState);
-    const propertyRatioInfo = getPropertyTaxRatio(currentState, yearConfig);
-    const propertyTaxBase = shareOfficialPrice * propertyRatioInfo.ratio / 100;
-    const propertyBrackets = isOneHome(currentState) && currentState.officialPrice <= 900000000
-      ? yearConfig.propertyTaxSpecialBrackets
-      : yearConfig.propertyTaxBrackets;
-    const propertyTax = calculateProgressiveTax(propertyTaxBase, propertyBrackets);
-    const localEducationTax = propertyTax * yearConfig.localEducationTaxRate / 100;
-
-    const deduction = getComprehensiveDeduction(currentState, yearConfig);
-    const comprehensiveRatio = getComprehensiveRatio(currentState, yearConfig);
-    const comprehensiveBase = Math.max(shareOfficialPrice - deduction, 0) * comprehensiveRatio / 100;
-    const comprehensiveBrackets = currentState.homeCountType === "threePlus"
-      ? yearConfig.comprehensiveTaxBracketsMultiHome
-      : yearConfig.comprehensiveTaxBracketsGeneral;
-    const comprehensiveBeforeCredit = calculateProgressiveTax(comprehensiveBase, comprehensiveBrackets);
-
-    const seniorCredit = isOneHome(currentState) ? getCreditRate(currentState.age, yearConfig.seniorCreditRates) : { rate: 0, label: "해당 없음" };
-    const holdingCredit = isOneHome(currentState) ? getCreditRate(currentState.holdingYears, yearConfig.longHoldingCreditRates) : { rate: 0, label: "해당 없음" };
-    const totalCreditRate = Math.min(seniorCredit.rate + holdingCredit.rate, yearConfig.oneHomeCreditLimitRate);
-    const creditAmount = comprehensiveBeforeCredit * totalCreditRate / 100;
-    const comprehensiveAfterCredit = Math.max(comprehensiveBeforeCredit - creditAmount, 0);
-    const ruralSpecialTax = comprehensiveAfterCredit * yearConfig.ruralSpecialTaxRate / 100;
-    const totalBeforeCap = propertyTax + localEducationTax + comprehensiveAfterCredit + ruralSpecialTax;
-
-    let capApplied = false;
-    let totalHoldingTax = totalBeforeCap;
-    if (currentState.applyTaxBurdenCap && currentState.previousYearHoldingTax && currentState.previousYearHoldingTax > 0) {
-      const capRate = currentState.officialPrice <= 300000000 ? 105 : currentState.officialPrice <= 600000000 ? 110 : 130;
-      const capAmount = currentState.previousYearHoldingTax * capRate / 100;
-      if (totalHoldingTax > capAmount) {
-        totalHoldingTax = capAmount;
-        capApplied = true;
-      }
-    }
-
-    const noCreditTotal = propertyTax + localEducationTax + comprehensiveBeforeCredit + comprehensiveBeforeCredit * yearConfig.ruralSpecialTaxRate / 100;
-
-    return {
-      yearConfig,
-      shareOfficialPrice,
-      propertyRatioInfo,
-      propertyTaxBase,
-      propertyTax,
-      localEducationTax,
-      deduction,
-      comprehensiveRatio,
-      comprehensiveBase,
-      comprehensiveBeforeCredit,
-      seniorCredit,
-      holdingCredit,
-      totalCreditRate,
-      creditAmount,
-      comprehensiveAfterCredit,
-      ruralSpecialTax,
-      totalBeforeCap,
-      totalHoldingTax,
-      capApplied,
-      noCreditTotal,
-      creditSavingAmount: Math.max(noCreditTotal - totalHoldingTax, 0),
-      isComprehensiveTaxTarget: comprehensiveBase > 0,
-      comprehensiveEntryPrice: deduction / Math.max(currentState.ownershipShareRate / 100, 0.01),
-      effectiveTaxRate: shareOfficialPrice > 0 ? totalHoldingTax / shareOfficialPrice * 100 : 0,
-      warnings: buildWarnings(currentState, yearConfig, comprehensiveBase, capApplied),
-    };
+  function calculate(currentState) {
+    return calculateHoldingTax(currentState, getYearConfig(currentState.taxYear));
   }
 
-  function buildWarnings(currentState, yearConfig, comprehensiveBase, capApplied) {
+  function buildWarnings(currentState, result) {
+    const { yearConfig, comprehensiveBase, capApplied } = result;
     const warnings = ["모든 결과는 공시가격 기준 간이 추정입니다. 실제 고지세액은 지자체와 국세청 산정 결과가 우선합니다."];
     if (currentState.officialPrice <= 0) warnings.push("공시가격을 0원보다 크게 입력해야 계산이 의미 있습니다.");
     if (currentState.ownershipShareRate <= 0) warnings.push("지분율이 0% 이하이면 보유세 계산이 불가능합니다.");
@@ -178,6 +64,15 @@
     if (currentState.homeCountType !== "one" && currentState.isOneHouseholdOneHome) warnings.push("주택 수가 2주택 이상이면 1세대 1주택 공제를 적용하지 않는 것이 일반적입니다.");
     if (currentState.regionType === "regulated") warnings.push("조정대상지역 여부는 향후 정책과 다주택 중과 판단에 영향을 줄 수 있어 최신 고시 확인이 필요합니다.");
     if (!comprehensiveBase) warnings.push("현재 입력값에서는 종부세 과세표준이 0원으로 추정됩니다.");
+    if (yearConfig.residenceRule) {
+      if (!comprehensiveBase && result.shareOfficialPrice > result.deduction) {
+        warnings.push(`공제금액 ${formatEok(result.deduction)}보다 공시가격이 높아도 납세의무 기준 ${formatEok(result.comprehensiveThreshold)}을 넘지 않으면 종부세를 내지 않습니다.`);
+      }
+      if (result.creditAmountCapped) warnings.push(`1세대 1주택 세액공제가 연간 한도 ${formatEok(yearConfig.oneHomeCreditLimitAmount)}에 걸렸습니다.`);
+      if (currentState.homeCountType !== "one" && currentState.isResident && !currentState.residentHomePrice) {
+        warnings.push("거주 중인 주택의 공시가격이 비어 있어 종부세 공제를 최소 금액인 4억원으로 계산했습니다.");
+      }
+    }
     if (capApplied) warnings.push("세부담상한을 단순 적용해 총액을 낮췄습니다. 실제 상한 계산은 세목별로 달라질 수 있습니다.");
     yearConfig.notes.forEach((note) => warnings.push(note));
     return warnings;
@@ -185,13 +80,16 @@
 
   function buildScenarios(currentState) {
     const changes = [-10, 0, 5, 10, 20, 30];
-    const base = calculateHoldingTax(currentState).totalHoldingTax;
+    // 공시가격이 바뀌어도 거주 주택이 차지하는 비중은 그대로라고 본다.
+    const residentShare = getResidentShare(currentState);
+    const base = calculate(currentState).totalHoldingTax;
     return changes.map((change) => {
       const nextState = {
         ...currentState,
         officialPrice: Math.max(currentState.officialPrice * (1 + change / 100), 0),
+        residentShare,
       };
-      const result = calculateHoldingTax(nextState);
+      const result = calculate(nextState);
       return {
         change,
         officialPrice: nextState.officialPrice,
@@ -204,11 +102,12 @@
 
   function findOfficialPriceForTargetTax(currentState, targetTax) {
     if (!targetTax || targetTax <= 0) return null;
+    const residentShare = getResidentShare(currentState);
     let low = 0;
     let high = 10_000_000_000;
     for (let i = 0; i < 60; i += 1) {
       const mid = (low + high) / 2;
-      const result = calculateHoldingTax({ ...currentState, officialPrice: mid });
+      const result = calculate({ ...currentState, officialPrice: mid, residentShare });
       if (result.totalHoldingTax < targetTax) low = mid;
       else high = mid;
     }
@@ -223,7 +122,7 @@
         state[key] = el.checked;
       } else if (el.dataset.type === "number" || el.dataset.format === "money") {
         const parsed = parseNumber(el.value);
-        state[key] = el.value.trim() === "" && ["propertyTaxFairMarketRatio", "comprehensiveTaxFairMarketRatio", "comprehensiveTaxDeductionOverride", "previousYearHoldingTax", "targetHoldingTax"].includes(key)
+        state[key] = el.value.trim() === "" && ["propertyTaxFairMarketRatio", "comprehensiveTaxFairMarketRatio", "comprehensiveTaxDeductionOverride", "previousYearHoldingTax", "targetHoldingTax", "residentHomePrice"].includes(key)
           ? null
           : parsed;
       } else {
@@ -248,10 +147,38 @@
     }
   }
 
+  function toggleField(name, visible) {
+    const el = root.querySelector(`[data-aht-field="${name}"]`);
+    if (el) el.hidden = !visible;
+  }
+
   function syncInputs() {
     Object.entries(state).forEach(([key, value]) => setInputValue(key, value));
     const oneHomeToggle = input("isOneHouseholdOneHome");
     if (oneHomeToggle) oneHomeToggle.disabled = state.homeCountType !== "one";
+
+    const usesResidence = Boolean(getYearConfig(state.taxYear)?.residenceRule);
+    const isOneHomeOwner = state.homeCountType === "one" && state.isOneHouseholdOneHome;
+    toggleField("residence", usesResidence);
+    toggleField("residenceYears", usesResidence && isOneHomeOwner && state.ownershipType !== "spouseJoint");
+    toggleField("residentHomePrice", usesResidence && state.homeCountType !== "one" && state.isResident);
+  }
+
+  function isRatioAssumed(result) {
+    return Boolean(result.yearConfig.residenceRule) && !(state.comprehensiveTaxFairMarketRatio > 0);
+  }
+
+  function renderJointNote(result) {
+    const el = output("jointNote");
+    if (!el) return;
+    const joint = compareSpouseJoint(state, result.yearConfig);
+    el.hidden = !joint;
+    if (!joint) return;
+    const { separate, single } = joint;
+    const choice = separate === single
+      ? "두 방식의 금액이 같습니다."
+      : `${separate < single ? "각자 내는" : "한 사람이 내는"} 쪽이 ${formatWon(Math.abs(separate - single))} 적습니다.`;
+    el.textContent = `부부 전체 종부세(농어촌특별세 포함)는 각자 내면 ${formatWon(separate)}, 한 사람이 1세대 1주택자로 내면 ${formatWon(single)}입니다. ${choice} 위 금액은 각자 낼 때 본인 몫입니다.`;
   }
 
   function renderBreakdown(result) {
@@ -260,7 +187,7 @@
     const rows = [
       ["재산세", result.propertyTax, `과세표준 ${formatEok(result.propertyTaxBase)} · ${result.propertyRatioInfo.label}`],
       ["지방교육세", result.localEducationTax, `재산세 × ${formatPercent(result.yearConfig.localEducationTaxRate, 0)}`],
-      ["종합부동산세", result.comprehensiveAfterCredit, `과세표준 ${formatEok(result.comprehensiveBase)} · 공제 후`],
+      ["종합부동산세", result.comprehensiveAfterCredit, `과세표준 ${formatEok(result.comprehensiveBase)} · 비율 ${formatPercent(result.comprehensiveRatio, 0)}${isRatioAssumed(result) ? " 가정" : ""} · 공제 후`],
       ["농어촌특별세", result.ruralSpecialTax, `종부세 × ${formatPercent(result.yearConfig.ruralSpecialTaxRate, 0)}`],
       ["연간 보유세 합계", result.totalHoldingTax, result.capApplied ? "세부담상한 단순 적용" : "세목 합산"],
     ];
@@ -299,14 +226,14 @@
   function renderWarnings(result) {
     const list = output("warnings");
     if (!list) return;
-    list.innerHTML = result.warnings.map((warning) => `<li>${warning}</li>`).join("");
+    list.innerHTML = buildWarnings(state, result).map((warning) => `<li>${warning}</li>`).join("");
   }
 
   function render() {
     readInputs();
     syncInputs();
 
-    const result = calculateHoldingTax(state);
+    const result = calculate(state);
     const propertyAreaTax = result.propertyTax + result.localEducationTax;
     const comprehensiveAreaTax = result.comprehensiveAfterCredit + result.ruralSpecialTax;
     const targetPrice = findOfficialPriceForTargetTax(state, state.targetHoldingTax);
@@ -318,11 +245,12 @@
     setText("entryPrice", formatEok(result.comprehensiveEntryPrice));
     setText("targetPrice", targetPrice ? formatEok(targetPrice) : "-");
     setText("effectiveRate", formatPercent(result.effectiveTaxRate, 3));
-    setText("summaryText", `${getHomeCountLabel(state.homeCountType)} · 공시가격 ${formatEok(state.officialPrice)} 기준 연간 보유세는 약 ${formatWon(result.totalHoldingTax)}로 추정됩니다.`);
+    setText("summaryText", `${result.yearConfig.year}년 · ${getHomeCountLabel(state.homeCountType)} · 공시가격 ${formatEok(state.officialPrice)} 기준 연간 보유세는 약 ${formatWon(result.totalHoldingTax)}로 추정됩니다.`);
     setText("comprehensiveStatus", result.isComprehensiveTaxTarget ? "종부세 과세표준 발생" : "종부세 비과세 추정");
     setText("deductionAmount", formatEok(result.deduction));
     setText("shareOfficialPrice", formatEok(result.shareOfficialPrice));
 
+    renderJointNote(result);
     renderBreakdown(result);
     renderCredit(result);
     renderScenarios(state);
@@ -365,6 +293,8 @@
       copyButton.addEventListener("click", async () => {
         const url = new URL(window.location.href);
         url.searchParams.set("price", String(state.officialPrice));
+        url.searchParams.set("year", String(state.taxYear));
+        url.searchParams.set("resident", state.isResident ? "1" : "0");
         url.searchParams.set("homes", String(state.homeCountType));
         await navigator.clipboard?.writeText(url.toString());
         copyButton.textContent = "링크 복사됨";
@@ -375,6 +305,9 @@
     const params = new URLSearchParams(window.location.search);
     const price = parseNumber(params.get("price"));
     if (price > 0) state.officialPrice = price;
+    const year = Number(params.get("year"));
+    if ((config.yearConfigs || []).some((item) => item.year === year)) state.taxYear = year;
+    if (params.has("resident")) state.isResident = params.get("resident") !== "0";
     if (params.get("homes")) state.homeCountType = params.get("homes");
     syncInputs();
     render();
