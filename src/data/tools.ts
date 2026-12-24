@@ -1383,7 +1383,7 @@ export const tools: ToolMeta[] = [
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
-      { label: "법정 상한", value: "연 4.50%", context: "2026-04 기준금리 2.50%" },
+      { label: "법정 상한", value: "연 5.25%", context: "2026-11 기준금리 3.25%" },
       { label: "핵심 비교", value: "총비용 + 유불리", context: "전세 vs 월세" },
     ],
   },

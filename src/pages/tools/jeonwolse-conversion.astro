@@ -7,6 +7,7 @@ import SeoContent from "../../components/SeoContent.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
 import {
+  JWC_BASE_RATE_HISTORY,
   JWC_DEFAULT_INPUT,
   JWC_FAQ,
   JWC_NEXT_CONTENT,
@@ -41,6 +42,12 @@ const rentRows = EXAMPLE_JEONSE.map((jeonse) => ({
   jeonse,
   cells: EXAMPLE_WOLSE_DEPOSITS.map((deposit) => calcMonthlyRentFromDeposit(jeonse - deposit, capRate)),
 }));
+const capHistoryRows = JWC_BASE_RATE_HISTORY.map(({ date, baseRate }) => {
+  const cap = calcLegalCapRate({ annualCapRate: JWC_RULES.annualCapRate, baseRate, plusSpreadRate: JWC_RULES.plusSpreadRate });
+  return { date, baseRate, cap, rent: calcMonthlyRentFromDeposit(100_000_000, cap) };
+});
+const pct = (v: number) => `${(v * 100).toFixed(2)}%`;
+const won = (v: number) => `${Math.floor(v + 1e-6).toLocaleString("ko-KR")}원`; // 상한이므로 원 미만은 버린다
 const eok = (v: number) => (v >= 100_000_000 ? `${v / 100_000_000}억` : `${(v / 10_000).toLocaleString("ko-KR")}만`);
 const manWon = (v: number) => `${Math.round(v / 10_000).toLocaleString("ko-KR")}만원`;
 const costBase = { ...JWC_DEFAULT_INPUT };
@@ -89,7 +96,7 @@ const faqSchema = JWC_FAQ.map((item) => ({
       <InfoNotice
         lines={[
           "이 계산기는 주택임대차보호법상 전월세 전환 기준과 사용자가 입력한 가정을 바탕으로 만든 참고용 계산 도구입니다.",
-          `법정 상한은 ${JWC_RULES.baseRateDateLabel} 기준금리와 연 2% 가산 규칙을 반영해 계산합니다.`,
+          `법정 상한은 한국은행 기준금리(${JWC_RULES.baseRateDateLabel})에 연 2%를 더한 ${pct(capRate)}입니다. 계약 기간 중이나 갱신하면서 보증금을 월세로 바꿀 때 적용됩니다.`,
           "실제 계약 조건, 지역, 주택 유형, 갱신 여부에 따라 결과는 달라질 수 있으므로 중요한 결정 전에는 공식 문서와 상담 창구를 함께 확인하세요.",
         ]}
       />
@@ -367,12 +374,12 @@ const faqSchema = JWC_FAQ.map((item) => ({
       <div class="panel-heading">
         <div>
           <p class="panel-heading__eyebrow">예시표</p>
-          <h2 class="panel__title">전세 → 월세 환산표 (법정 상한 {(capRate * 100).toFixed(1)}% 기준)</h2>
+          <h2 class="panel__title">전세 → 월세 환산표 (법정 상한 {pct(capRate)} 기준)</h2>
         </div>
-        <p class="panel-heading__summary">{JWC_RULES.baseRateDateLabel} 기준금리 + 연 2%로 계산한 법정 상한 전환율을 적용했을 때, 집주인이 요구할 수 있는 월세의 최대치입니다.</p>
+        <p class="panel-heading__summary">계약 기간 중이나 갱신하면서 보증금을 줄이고 그만큼 월세로 바꿀 때, 법정 상한으로 계산한 월세의 최대치입니다. 새로 맺는 계약의 월세를 정하는 기준은 아닙니다.</p>
       </div>
       <div class="table-wrap">
-        <table class="result-table">
+        <table class="result-table jwc-example-table" id="jwcRentTable">
           <thead>
             <tr>
               <th>전세 보증금</th>
@@ -383,8 +390,30 @@ const faqSchema = JWC_FAQ.map((item) => ({
             {rentRows.map((row) => (
               <tr>
                 <td>{eok(row.jeonse)}원</td>
-                {row.cells.map((v) => <td>월 {Math.round(v / 10_000).toLocaleString("ko-KR")}만원</td>)}
+                {row.cells.map((v) => <td>월 {won(v)}</td>)}
               </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="panel-heading__eyebrow">상한 변화</p>
+          <h2 class="panel__title">기준금리가 바뀔 때마다 달라진 법정 상한</h2>
+        </div>
+        <p class="panel-heading__summary">한국은행이 공시한 기준금리에 연 2%를 더한 값입니다. 2026년에 세 번 올라 상한도 함께 올랐습니다.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="result-table jwc-example-table" id="jwcCapHistory">
+          <thead>
+            <tr><th>바뀐 날</th><th>기준금리</th><th>법정 상한</th><th>1억 원당 최대 월세</th></tr>
+          </thead>
+          <tbody>
+            {capHistoryRows.map((row) => (
+              <tr><td>{row.date}</td><td>{pct(row.baseRate)}</td><td>{pct(row.cap)}</td><td>월 {won(row.rent)}</td></tr>
             ))}
           </tbody>
         </table>
@@ -397,10 +426,10 @@ const faqSchema = JWC_FAQ.map((item) => ({
         intro={[
           "집주인이 전세를 월세로 바꾸자고 제안하거나, 재계약 시점에 일부 보증금을 월세로 돌리자고 할 때 그 조건이 합리적인지 판단하기 어려운 경우가 많습니다. 이 계산기는 전세와 월세를 같은 기준으로 환산해 실제 전환율, 법정 상한, 전세 환산 보증금, 월세 환산액, 비교 기간 총비용 차이까지 한 화면에서 확인할 수 있게 만든 참고용 도구입니다.",
           "특히 재계약이나 이사 결정처럼 전세 유지와 월세 전환 사이에서 판단이 필요한 상황을 기준으로 설계했습니다. 숫자만 보여주는 대신 법정 상한 초과 여부와 총비용 유불리 해석을 같이 제공해, 제안받은 전환 조건이 법정 기준보다 과한지 바로 확인할 수 있습니다.",
-          "결과를 볼 때는 실제 전환율이 법정 상한 전환율을 넘는지를 가장 먼저 확인하는 것이 중요합니다. 법정 상한을 초과하는 조건이라면 집주인과 재협상의 근거로 활용할 수 있고, 상한 이내라면 비교 기간 총비용을 기준으로 전세 유지와 월세 전환 중 어느 쪽이 더 유리한지 판단할 수 있습니다.",
-          "다만 이 계산기는 법정 전환율 산정의 기준이 되는 한국은행 기준금리를 사용자가 직접 입력하는 방식이라, 입력 시점에 최신 기준금리를 반영해야 정확한 결과가 나옵니다. 실제 계약 전에는 최신 기준금리와 임대차보호법상 전환율 상한 규정을 다시 확인하는 것을 권장합니다.",
-          "법정 상한은 연 10%와 '기준금리 + 연 2%' 중 더 낮은 값을 적용하며, 2026년 4월 14일 기준 한국은행 기준금리 2.50%를 반영하면 상한은 연 4.5%가 됩니다. 대표 시나리오는 전세 3억원을 보증금 5,000만원·월세 90만원으로 전환하는 재계약 예시와, 전세 4억원을 보증금 1억원·월세 130만원으로 전환하는 예시를 기본으로 제공해 실제 협상에서 자주 나오는 조건을 바로 넣어볼 수 있습니다.",
-          `전세와 월세 총비용을 비교할 때 가장 흔한 실수는 전세 보증금 전액에 대출이자와 기회비용을 동시에 붙이는 것입니다. 보증금 중 대출로 빌린 부분은 이자만, 내 돈으로 낸 부분은 그 돈을 굴렸다면 얻었을 수익(기회비용)만 비용입니다. 기본 예시(전세 3억 원 vs 보증금 5천만 원·월세 90만 원, 2년, 대출금리 4%, 기회비용 2.5%, 이사·중개비 270만 원)에서 전세대출 비율이 70%면 전세 총비용은 약 ${manWon(costJeonse)}, 월세는 약 ${manWon(costWolse)}로 전세가 유리합니다. 대출 없이 전액 자기자금이면 전세 비용은 ${manWon(costJeonseNoLoan)}로 더 낮아지고, 전액 대출이면 ${manWon(costJeonseAllLoan)}로 월세와 거의 같아집니다. 전세대출 금리가 기회비용 수익률보다 높을수록 대출 비율이 클수록 월세와의 격차가 줄어듭니다.`,
+          "결과를 볼 때는 실제 전환율이 법정 상한 전환율을 넘는지를 가장 먼저 확인하는 것이 중요합니다. 재계약에서 상한을 넘는 조건을 제안받았다면 월세를 낮춰 달라고 할 근거가 되고, 이미 넘겨 낸 월세는 돌려달라고 청구할 수 있습니다. 상한 이내라면 비교 기간 총비용을 기준으로 전세 유지와 월세 전환 중 어느 쪽이 더 유리한지 판단할 수 있습니다.",
+          `기준금리는 ${JWC_RULES.baseRateDateLabel}로 넣어 두었습니다. 한국은행이 기준금리를 바꾸면 상한도 같은 폭으로 바뀌므로, 그때는 입력값을 새 금리로 고쳐 계산하세요. 예전에 저장한 공유 링크에는 그때의 기준금리가 들어 있을 수 있으니 상한 카드의 안내를 확인하세요.`,
+          "법정 상한은 연 10%와 '기준금리 + 연 2%' 중 더 낮은 값이며, 기준금리 3.25%에서는 연 5.25%입니다. 전세 4억원을 보증금 1억원·월세 130만원으로 바꾸면 전환율은 5.20%로 상한 안이지만, 월세가 132만원이면 5.28%로 상한을 넘습니다. 이 조건에서 월세는 131만 2,500원까지입니다. 대표 시나리오는 전세 3억원을 보증금 5,000만원·월세 90만원으로 전환하는 재계약 예시와, 전세 4억원을 보증금 1억원·월세 130만원으로 전환하는 예시를 기본으로 제공해 실제 협상에서 자주 나오는 조건을 바로 넣어볼 수 있습니다.",
+          `전세와 월세 총비용을 비교할 때 가장 흔한 실수는 전세 보증금 전액에 대출이자와 기회비용을 동시에 붙이는 것입니다. 보증금 중 대출로 빌린 부분은 이자만, 내 돈으로 낸 부분은 그 돈을 굴렸다면 얻었을 수익(기회비용)만 비용입니다. 기본 예시(전세 3억 원 vs 보증금 5천만 원·월세 90만 원, 2년, 대출금리 4%, 기회비용 2.5%, 이사·중개비 270만 원)에서 전세대출 비율이 70%면 전세 총비용은 약 ${manWon(costJeonse)}, 월세는 약 ${manWon(costWolse)}으로 전세가 유리합니다. 대출 없이 전액 자기자금이면 전세 비용은 ${manWon(costJeonseNoLoan)}으로 더 낮아지고, 전액 대출이면 ${manWon(costJeonseAllLoan)}으로 월세와 거의 같아집니다. 전세대출 금리가 기회비용 수익률보다 높을수록 대출 비율이 클수록 월세와의 격차가 줄어듭니다.`,
         ]}
         inputPoints={[
           "전세대출 비율을 넣으면 보증금 중 대출분은 대출금리로, 나머지 자기자금은 기회비용 수익률로 나눠 비용을 계산합니다.",
@@ -420,5 +449,5 @@ const faqSchema = JWC_FAQ.map((item) => ({
   </SimpleToolShell>
 
   <script id="jwcConfig" type="application/json" set:html={JSON.stringify(config)}></script>
-  <script type="module" src={withBase("/scripts/jeonwolse-conversion.js")}></script>
+  <script type="module" src={withBase("/scripts/jeonwolse-conversion.js?v=20261225")}></script>
 </BaseLayout>

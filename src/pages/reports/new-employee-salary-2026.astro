@@ -4,7 +4,8 @@ import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
-import { newEmployeeSalary2026, formatKrwM } from "../../data/newEmployeeSalary2026";
+import { NES_NET_ROWS, newEmployeeSalary2026, formatKrwM } from "../../data/newEmployeeSalary2026";
+import { estimateSalaryNet } from "../../../public/scripts/payroll-estimate-2026-core.js";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
@@ -31,6 +32,10 @@ const salaryBand = entries.length
   : "-";
 
 const faqItems = seed.faq.map((item) => ({ question: item.q, answer: item.a }));
+
+const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`;
+const tierNetMan = (tier: (typeof tiers)[number]) =>
+  tier.monthlyNetKrwM ?? Math.round(estimateSalaryNet(tier.salaryKrwM * 10_000).monthlyNet / 10_000);
 
 const NOTE_LABEL: Record<string, string> = {
   it: "IT",
@@ -184,8 +189,34 @@ const reportHighlights = [
           <div class="salary-net-chart-wrap" id="salaryNetChartWrap">
             <canvas id="salaryNetCanvas"></canvas>
           </div>
-          <p class="salary-chart-hint">4대보험 + 근로소득 공제를 반영한 추정치이며 실제 수령액과는 차이가 있을 수 있습니다.</p>
+          <p class="salary-chart-hint">4대보험(공무원은 공무원연금·건강보험)과 소득세를 반영한 추정치이며 실제 수령액과는 차이가 있을 수 있습니다.</p>
         </article>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <div class="section-header section-header--compact">
+        <p class="section-header__eyebrow">추정 · 2026년 요율</p>
+        <h2>연봉별 월 실수령액</h2>
+        <p>본인 1인, 식대 비과세 월 20만 원 기준입니다. 성과급은 넣지 않았습니다. 내 조건으로는 <a href={withBase("/tools/salary/")}>연봉 실수령액 계산기</a>에서 확인하세요.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="result-table nes-net-table" id="nesNetTable">
+          <thead>
+            <tr><th>연봉</th><th>월 실수령</th><th>월 세전</th><th>4대보험</th><th>소득세(지방세 포함)</th></tr>
+          </thead>
+          <tbody>
+            {NES_NET_ROWS.map((row) => (
+              <tr>
+                <td>{formatKrwM(row.annualMan)}</td>
+                <td><strong>{won(row.monthlyNet)}</strong></td>
+                <td>{won(row.monthlyGross)}</td>
+                <td>{won(row.insuranceTotal)}</td>
+                <td>{won(row.tax)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -285,7 +316,7 @@ const reportHighlights = [
               <article class="report-stat-card">
                 <p>월 실수령 추정</p>
                 <strong id="profileMonthlyNet">약 {selected.monthlyNetKrwM}만원</strong>
-                <span>4대보험+근로소득 공제 추정</span>
+                <span>보험료·연금과 소득세를 뺀 추정</span>
               </article>
               <article class="report-stat-card">
                 <p>성과급 포함 총보상 추정</p>
@@ -351,7 +382,7 @@ const reportHighlights = [
               <div class="salary-tier-row__level">
                 <strong>{tier.label}</strong>
                 <span class="salary-tier-row__net">
-                  월 실수령 약 {Math.round((tier.salaryKrwM / 12) * 0.82)}만원 추정
+                  월 실수령 약 {tierNetMan(tier)}만원 추정
                 </span>
               </div>
               <div class="salary-tier-row__companies">
@@ -419,7 +450,7 @@ const reportHighlights = [
       criteria={[
         "잡플래닛·블라인드 집계, 공개 채용 공고, 언론 보도 기반의 추정치입니다.",
         "기본급 중심 연봉 기준이며, 성과급은 별도 표기했습니다.",
-        "월 실수령은 4대보험 및 근로소득 공제를 반영한 추정치입니다.",
+        "월 실수령은 2026년 4대보험 요율과 소득세를 반영한 추정치입니다. 9급 공무원은 공무원연금 9%로 계산했습니다.",
         "모든 수치는 참고용이며 채용·처우 협상의 공식 근거로 사용하지 마세요.",
       ]}
       faq={faqItems}
@@ -434,6 +465,6 @@ const reportHighlights = [
 
   <script id="salaryReportData" type="application/json" set:html={JSON.stringify(newEmployeeSalary2026)}></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script type="module" src={withBase("/scripts/new-employee-salary-2026.js?v=20261221")}></script>
+  <script type="module" src={withBase("/scripts/new-employee-salary-2026.js?v=20261225")}></script>
 </BaseLayout>
 

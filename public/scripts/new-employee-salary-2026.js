@@ -170,7 +170,7 @@
     setText("profileAnnual",      formatKrwM(entry.annualKrwM));
     setText("profileSector",      entry.sector);
     setText("profileMonthlyNet",  "약 " + entry.monthlyNetKrwM + "만원");
-    setText("profileTotal",       entry.totalCompM ? "약 " + formatKrwM(entry.totalCompM) : "–");
+    setText("profileTotal",       entry.totalCompM ? "약 " + formatKrwM(entry.totalCompM) : "—");
     setText("profileSectorDetail",entry.sector);
     setText("profileMonthlyGross",Math.round(entry.annualKrwM / 12) + "만원");
     setText("profileSummary",     entry.summary);

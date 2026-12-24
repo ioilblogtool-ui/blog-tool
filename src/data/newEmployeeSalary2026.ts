@@ -1,3 +1,7 @@
+import { estimateSalaryNet } from "../../public/scripts/payroll-estimate-2026-core.js";
+import { publicServantPay } from "../../public/scripts/public-servant-pay-2026-core.js";
+import { PSS_GRADES } from "./publicServantSalary2026.ts";
+
 export type InteractiveEntry = {
   name: string;
   sal: number;      // 만원 (영끌 연봉: 계약+성과급 현금성 기준)
@@ -29,6 +33,8 @@ export type TierCompany = {
 export type SalaryTier = {
   salaryKrwM: number;          // 기준 만원
   label: string;               // "약 6,000만원"
+  /** 공무원처럼 공제 방식이 다른 줄의 월 실수령(만 원). 없으면 연봉으로 계산한다 */
+  monthlyNetKrwM?: number;
   companies: TierCompany[];
 };
 
@@ -48,13 +54,32 @@ export type NewEmployeeSalary2026Seed = {
   faq: { q: string; a: string }[];
 };
 
+const man = (won: number) => Math.round(won / 10_000);
+
+/** 연봉(만 원) → 월 실수령(만 원). 본인 1인, 식대 비과세 월 20만 원, 2026년 요율 */
+const netMan = (annualMan: number) => man(estimateSalaryNet(annualMan * 10_000).monthlyNet);
+
+// 9급 1호봉은 공무원 봉급표 리포트와 같은 봉급·수당으로 계산한다. 초과근무수당과 성과상여금은 뺀다
+const GRADE9 = PSS_GRADES[0];
+const GRADE9_PAY = publicServantPay({ base: GRADE9.hobong[0].monthlyBase, support: GRADE9.jobGradeSupport, years: 0 });
+const GRADE9_ANNUAL_MAN = man(GRADE9_PAY.annualGross);
+const GRADE9_NET_MAN = man(GRADE9_PAY.annualNet / 12);
+const GRADE9_REGULAR_NET_MAN = man(GRADE9_PAY.monthlyNet);
+const GRADE9_ANNUAL_LABEL = `${GRADE9_ANNUAL_MAN.toLocaleString("ko-KR")}만 원`;
+
+/** 연봉별 월 실수령 표(만 원 단위 연봉, 원 단위 금액) */
+export const NES_NET_ROWS = [3000, 3500, 4000, 4500, 5000, 5500, 6000, 7000, 8000].map((annualMan) => {
+  const { monthlyGross, insuranceTotal, incomeTax, localTax, monthlyNet } = estimateSalaryNet(annualMan * 10_000);
+  return { annualMan, monthlyGross, insuranceTotal, tax: incomeTax + localTax, monthlyNet };
+});
+
 export const newEmployeeSalary2026: NewEmployeeSalary2026Seed = {
   meta: {
     title: "2026 신입 초봉 순위 | 대기업·IT·공기업 연봉 비교",
-    subtitle: "삼성전자·SK하이닉스·네이버·현대차 등 국내 주요 기업의 2026년 신입사원 초봉, 월 실수령액, 성과급 포함 보상 구간을 티어별로 비교합니다.",
+    subtitle: "삼성전자·SK하이닉스·네이버·현대차 등 주요 기업의 2026년 신입 초봉을 비교합니다. 2026년 4대보험 요율로 계산한 연봉별 월 실수령액 표와 성과급 포함 추정 보상도 확인하세요.",
     methodology: "잡플래닛·블라인드 집계, 공개 채용 공고, 언론 보도를 바탕으로 정리한 추정치입니다.",
     caution: "실제 지급액은 직군·부서·입사 시기·성과급에 따라 다를 수 있습니다. 모든 수치는 참고용 추정치입니다.",
-    updatedAt: "2026년 3월 기준",
+    updatedAt: "초봉 2026년 3월 기준, 월 실수령과 9급 금액 2026년 12월 계산",
   },
 
   // ── 티어별 전체 기업 목록 ────────────────────────────────────────────────
@@ -161,8 +186,9 @@ export const newEmployeeSalary2026: NewEmployeeSalary2026Seed = {
       ],
     },
     {
-      salaryKrwM: 2650,
-      label: "약 2,650만원",
+      salaryKrwM: 3300,
+      label: "약 3,300만원",
+      monthlyNetKrwM: GRADE9_NET_MAN,
       companies: [
         { name: "9급 공무원(1호봉)", note: "public" },
       ],
@@ -179,7 +205,7 @@ export const newEmployeeSalary2026: NewEmployeeSalary2026Seed = {
       sector: "IT·플랫폼",
       sectorType: "it",
       annualKrwM: 7000,
-      monthlyNetKrwM: 490,
+      monthlyNetKrwM: netMan(7000),
       totalCompM: 9000,
       tags: ["IT", "플랫폼", "RSU", "재택 유연"],
       benefits: ["RSU·스톡옵션 제공", "선택적 복리후생", "유연근무제", "사내식당"],
@@ -193,7 +219,7 @@ export const newEmployeeSalary2026: NewEmployeeSalary2026Seed = {
       sector: "반도체",
       sectorType: "semiconductor",
       annualKrwM: 6500,
-      monthlyNetKrwM: 456,
+      monthlyNetKrwM: netMan(6500),
       totalCompM: 12000,
       tags: ["반도체", "HBM", "PS·PI", "글로벌"],
       benefits: ["PS·PI 성과급", "우리사주", "기숙사·사내대출", "자녀 학자금"],
@@ -207,7 +233,7 @@ export const newEmployeeSalary2026: NewEmployeeSalary2026Seed = {
       sector: "반도체·전자",
       sectorType: "semiconductor",
       annualKrwM: 6000,
-      monthlyNetKrwM: 421,
+      monthlyNetKrwM: netMan(6000),
       totalCompM: 10000,
       tags: ["반도체", "OPI·TAI", "글로벌", "DS/DX"],
       benefits: ["OPI·TAI 성과급", "자사주 매입", "기숙사·사내대출", "복지포인트"],
@@ -221,7 +247,7 @@ export const newEmployeeSalary2026: NewEmployeeSalary2026Seed = {
       sector: "자동차",
       sectorType: "auto",
       annualKrwM: 6000,
-      monthlyNetKrwM: 421,
+      monthlyNetKrwM: netMan(6000),
       totalCompM: 8500,
       tags: ["자동차", "성과급", "EV전환", "글로벌"],
       benefits: ["성과급·격려금", "자사차 구매 할인", "사내대출", "복지포인트"],
@@ -235,7 +261,7 @@ export const newEmployeeSalary2026: NewEmployeeSalary2026Seed = {
       sector: "IT·게임",
       sectorType: "it",
       annualKrwM: 6000,
-      monthlyNetKrwM: 421,
+      monthlyNetKrwM: netMan(6000),
       totalCompM: 7500,
       tags: ["IT", "게임", "스톡옵션", "성과급"],
       benefits: ["스톡옵션", "유연근무제", "자기개발비", "사내식당"],
@@ -249,7 +275,7 @@ export const newEmployeeSalary2026: NewEmployeeSalary2026Seed = {
       sector: "배터리·에너지",
       sectorType: "battery",
       annualKrwM: 5500,
-      monthlyNetKrwM: 387,
+      monthlyNetKrwM: netMan(5500),
       totalCompM: 7000,
       tags: ["배터리", "EV소재", "삼성그룹", "성과급"],
       benefits: ["성과급", "삼성그룹 복리후생", "사내대출", "자사주 우선매수"],
@@ -263,7 +289,7 @@ export const newEmployeeSalary2026: NewEmployeeSalary2026Seed = {
       sector: "이차전지 소재",
       sectorType: "battery",
       annualKrwM: 5500,
-      monthlyNetKrwM: 387,
+      monthlyNetKrwM: netMan(5500),
       totalCompM: 6500,
       tags: ["양극재", "이차전지", "성장주", "경북 포항"],
       benefits: ["성과급", "우리사주", "기숙사 제공", "통근버스"],
@@ -277,7 +303,7 @@ export const newEmployeeSalary2026: NewEmployeeSalary2026Seed = {
       sector: "물류",
       sectorType: "logistics",
       annualKrwM: 5000,
-      monthlyNetKrwM: 352,
+      monthlyNetKrwM: netMan(5000),
       totalCompM: 6000,
       tags: ["물류", "CJ그룹", "성과급", "글로벌"],
       benefits: ["성과급", "CJ그룹 복리후생", "사내식당", "복지포인트"],
@@ -291,7 +317,7 @@ export const newEmployeeSalary2026: NewEmployeeSalary2026Seed = {
       sector: "식품",
       sectorType: "food",
       annualKrwM: 4500,
-      monthlyNetKrwM: 316,
+      monthlyNetKrwM: netMan(4500),
       totalCompM: 5500,
       tags: ["식품", "안정성", "복리후생", "성과급"],
       benefits: ["성과급", "자사제품 지급", "복지포인트", "사내식당"],
@@ -305,11 +331,11 @@ export const newEmployeeSalary2026: NewEmployeeSalary2026Seed = {
       sector: "공공·공기업",
       sectorType: "public",
       annualKrwM: 4000,
-      monthlyNetKrwM: 281,
+      monthlyNetKrwM: netMan(4000),
       totalCompM: 5000,
-      tags: ["공기업", "정년보장", "연금", "복리후생"],
-      benefits: ["공무원 준하는 연금", "정년 보장", "사택 제공", "자녀 학자금"],
-      summary: "대표적인 중·대형 공기업. 기본급은 민간 대비 낮으나 정년 보장·사택·연금 등 장기 복리후생이 강점입니다.",
+      tags: ["공기업", "정년보장", "복리후생"],
+      benefits: ["정년 보장", "사택 제공", "자녀 학자금"],
+      summary: "대표적인 중·대형 공기업. 기본급은 민간 대비 낮으나 정년 보장·사택 등 장기 복리후생이 강점입니다.",
     },
     {
       slug: "korail",
@@ -319,11 +345,11 @@ export const newEmployeeSalary2026: NewEmployeeSalary2026Seed = {
       sector: "공공·공기업",
       sectorType: "public",
       annualKrwM: 3500,
-      monthlyNetKrwM: 246,
+      monthlyNetKrwM: netMan(3500),
       totalCompM: 4200,
       tags: ["공기업", "철도", "정년보장", "안정성"],
-      benefits: ["정년 보장", "준공무원 연금", "철도 무임 혜택", "자녀 학자금"],
-      summary: "대형 공기업이나 초봉 기준으로는 민간 중소기업 수준. 정년 보장과 각종 수당·연금을 포함한 장기 관점의 실질 보상이 장점입니다.",
+      benefits: ["정년 보장", "철도 무임 혜택", "자녀 학자금"],
+      summary: "대형 공기업이나 초봉 기준으로는 민간 중소기업 수준. 정년 보장과 각종 수당을 포함한 장기 관점의 실질 보상이 장점입니다.",
     },
     {
       slug: "grade9-civil",
@@ -332,12 +358,11 @@ export const newEmployeeSalary2026: NewEmployeeSalary2026Seed = {
       nameEn: "Grade-9 Civil Servant",
       sector: "공공·공무원",
       sectorType: "public",
-      annualKrwM: 2650,
-      monthlyNetKrwM: 190,
-      totalCompM: 3100,
+      annualKrwM: GRADE9_ANNUAL_MAN,
+      monthlyNetKrwM: GRADE9_NET_MAN,
       tags: ["공무원", "정년보장", "연금", "안정성"],
       benefits: ["공무원 연금", "정년 보장", "육아휴직 90%+ 사용", "의료비 지원"],
-      summary: "2026년 9급 1호봉 기준 연봉 약 2,650만 원. 명목 연봉은 최하위권이나 공무원연금·정년·육아 제도 활용 용이성을 장기 관점에서 평가해야 합니다.",
+      summary: `2026년 9급 1호봉 연봉 약 ${GRADE9_ANNUAL_LABEL}. 직급보조비·정액급식비·명절휴가비·정근수당을 넣고 초과근무수당과 성과상여금은 뺀 금액입니다. 명절휴가비와 정근수당이 없는 달의 실수령은 약 ${GRADE9_REGULAR_NET_MAN}만 원입니다. 명목 연봉은 최하위권이나 공무원연금·정년·육아 제도 활용 용이성을 장기 관점에서 평가해야 합니다.`,
     },
   ],
 
@@ -445,7 +470,7 @@ export const newEmployeeSalary2026: NewEmployeeSalary2026Seed = {
     },
     {
       label: "공기업·공무원",
-      description: "명목 초봉은 3,500~4,000만 원으로 민간 대비 낮지만, 정년 보장·연금·육아 제도 활용 면에서 민간과 본질적 차이가 있습니다.",
+      description: "명목 초봉은 3,300~4,000만 원으로 민간 대기업보다 낮지만, 정년 보장과 육아 제도 활용에서 차이가 있습니다. 공무원연금은 공무원에게만 적용되고 공기업 직원은 국민연금에 가입합니다.",
     },
     {
       label: "외국계",
@@ -468,7 +493,7 @@ export const newEmployeeSalary2026: NewEmployeeSalary2026Seed = {
     },
     {
       title: "공기업·공무원, 초봉보다 장기 관점이 핵심",
-      body: "9급 공무원(2,650만 원)~한국도로공사(4,000만 원)는 민간 대기업 대비 초봉이 크게 낮습니다. 하지만 공무원연금, 정년 보장, 육아휴직 실사용률 등 장기 관점의 총가치를 별도로 평가해야 합니다.",
+      body: `9급 공무원(${GRADE9_ANNUAL_LABEL})~한국도로공사(4,000만 원)는 민간 대기업 대비 초봉이 크게 낮습니다. 하지만 정년 보장과 육아휴직 실사용률, 공무원이라면 공무원연금까지 장기 관점의 총가치를 별도로 평가해야 합니다.`,
     },
   ],
 
@@ -487,7 +512,7 @@ export const newEmployeeSalary2026: NewEmployeeSalary2026Seed = {
     },
     {
       q: "월 실수령 계산 방법은?",
-      a: "4대보험(국민연금 4.5%, 건강보험 3.545%+장기요양, 고용보험 0.9%) 및 근로소득세 공제를 적용한 추정치입니다. 부양가족, 비과세 항목에 따라 실제와 차이가 날 수 있습니다.",
+      a: "2026년 근로자 부담 요율인 국민연금 4.75%, 건강보험 3.595%, 장기요양(건강보험료의 13.14%), 고용보험 0.9%와 소득세를 뺀 추정치입니다. 본인 1인, 식대 비과세 월 20만 원으로 가정했습니다. 9급 공무원은 국민연금과 고용보험 대신 공무원연금 9%를 뺍니다. 2027년에는 국민연금 근로자 부담이 5.0%로 올라 같은 연봉의 실수령이 조금 줄어듭니다.",
     },
     {
       q: "같은 회사라도 직군마다 초봉이 다를 수 있나요?",
