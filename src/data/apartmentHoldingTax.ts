@@ -12,6 +12,11 @@ export interface ApartmentHoldingTaxInput {
   regionType: RegionType;
   holdingYears: number;
   age: number;
+  /** 2027년부터: 6월 1일 현재 소유한 주택에 거주하는지 */
+  isResident: boolean;
+  residenceYears: number;
+  /** 2027년부터: 2주택 이상일 때 거주 중인 주택의 공시가격 */
+  residentHomePrice: number | null;
   propertyTaxFairMarketRatio: number | null;
   comprehensiveTaxFairMarketRatio: number | null;
   comprehensiveTaxDeductionOverride: number | null;
@@ -36,6 +41,19 @@ export interface TaxCreditRate {
   label: string;
 }
 
+/** 2027년부터 적용하는 거주 여부별 종부세 기준 (개정 종합부동산세법 제7조·제8조·제9조제8항) */
+export interface ResidenceRule {
+  liabilityOneHome: number;
+  liabilityGeneral: number;
+  oneHomeResident: number;
+  oneHomeNonResident: number;
+  spouseJointResident: number;
+  spouseJointNonResident: number;
+  generalBase: number;
+  generalResidentExtra: number;
+  residenceCreditRates: TaxCreditRate[];
+}
+
 export interface HoldingTaxYearConfig {
   year: number;
   propertyTaxFairMarketRatio: number;
@@ -56,6 +74,9 @@ export interface HoldingTaxYearConfig {
   seniorCreditRates: TaxCreditRate[];
   longHoldingCreditRates: TaxCreditRate[];
   oneHomeCreditLimitRate: number;
+  /** 1세대 1주택 세액공제 금액 한도. 없으면 한도 없음 */
+  oneHomeCreditLimitAmount?: number;
+  residenceRule?: ResidenceRule;
   taxBurdenCapRates: Array<{
     condition: string;
     capRate: number;
@@ -88,8 +109,8 @@ export const AHT_META = {
   title: "아파트 보유세 계산기",
   seoTitle: "아파트 보유세 계산기 2026 | 재산세·종부세 내 아파트는 얼마?",
   description:
-    "공시가격만 입력하면 재산세·종합부동산세·농특세까지 2026년 기준으로 즉시 계산. 1세대1주택 감면·고령자공제 반영해 내 아파트 보유세가 정확히 얼마인지 30초 만에 확인하세요.",
-  updatedAt: "2026-05-22",
+    "공시가격만 입력하면 재산세·종합부동산세·농특세까지 2026~2028년 기준으로 즉시 계산. 1세대1주택 감면·고령자공제 반영해 내 아파트 보유세가 정확히 얼마인지 30초 만에 확인하세요.",
+  updatedAt: "2026-12-25",
   caution:
     "이 계산기는 공시가격 기준 간이 추정 도구입니다. 실제 고지세액은 지자체 조례, 감면, 합산배제, 세부담상한, 공동명의 판단, 납세자별 주택 합산 방식에 따라 달라질 수 있습니다.",
 };
@@ -104,6 +125,9 @@ export const AHT_DEFAULT_INPUT: ApartmentHoldingTaxInput = {
   regionType: "general",
   holdingYears: 10,
   age: 65,
+  isResident: true,
+  residenceYears: 10,
+  residentHomePrice: null,
   propertyTaxFairMarketRatio: null,
   comprehensiveTaxFairMarketRatio: null,
   comprehensiveTaxDeductionOverride: null,
@@ -113,8 +137,7 @@ export const AHT_DEFAULT_INPUT: ApartmentHoldingTaxInput = {
   officialPriceChangeRate: 10,
 };
 
-export const AHT_YEAR_CONFIGS: HoldingTaxYearConfig[] = [
-  {
+const CONFIG_2026: HoldingTaxYearConfig = {
     year: 2026,
     propertyTaxFairMarketRatio: 60,
     propertyTaxOneHomeSpecialRatios: [
@@ -180,33 +203,120 @@ export const AHT_YEAR_CONFIGS: HoldingTaxYearConfig[] = [
       "종합부동산세 공제금액, 세율, 고령자·장기보유 세액공제는 종합부동산세법 및 시행규칙 별지 서식의 주택 기준을 사용했습니다.",
       "세부담상한, 공시가격 상한율, 재산세 중 종부세 중복분 공제는 실제 고지 구조가 복잡해 간이 안내와 보수적 추정으로 표시합니다.",
     ],
-  },
+};
+
+const won = (eok: number) => eok * 100_000_000;
+
+// 개정 종합부동산세법 제9조제1항제1호가목: 2027년, 2주택 이하
+const BRACKETS_2027_UP_TO_TWO: TaxBracket[] = [
+  { min: 0, max: won(3), rate: 0.5, deduction: 0, label: "3억 원 이하" },
+  { min: won(3), max: won(6), rate: 0.7, deduction: 600_000, label: "3억~6억 원" },
+  { min: won(6), max: won(12), rate: 1.3, deduction: 4_200_000, label: "6억~12억 원" },
+  { min: won(12), max: won(25), rate: 1.5, deduction: 6_600_000, label: "12억~25억 원" },
+  { min: won(25), max: won(50), rate: 2, deduction: 19_100_000, label: "25억~50억 원" },
+  { min: won(50), max: won(94), rate: 2.7, deduction: 54_100_000, label: "50억~94억 원" },
+  { min: won(94), max: null, rate: 3.5, deduction: 129_300_000, label: "94억 원 초과" },
 ];
+
+// 같은 항 제2호: 2027년 3주택 이상, 2028년부터는 주택 수와 관계없이 적용
+const BRACKETS_SINGLE_RATE: TaxBracket[] = [
+  { min: 0, max: won(3), rate: 0.5, deduction: 0, label: "3억 원 이하" },
+  { min: won(3), max: won(6), rate: 0.7, deduction: 600_000, label: "3억~6억 원" },
+  { min: won(6), max: won(12), rate: 1.3, deduction: 4_200_000, label: "6억~12억 원" },
+  { min: won(12), max: won(25), rate: 2, deduction: 12_600_000, label: "12억~25억 원" },
+  { min: won(25), max: won(50), rate: 3, deduction: 37_600_000, label: "25억~50억 원" },
+  { min: won(50), max: won(94), rate: 4, deduction: 87_600_000, label: "50억~94억 원" },
+  { min: won(94), max: null, rate: 5, deduction: 181_600_000, label: "94억 원 초과" },
+];
+
+const RESIDENCE_RULE: ResidenceRule = {
+  liabilityOneHome: won(14),
+  liabilityGeneral: won(9),
+  oneHomeResident: won(14),
+  oneHomeNonResident: won(12),
+  spouseJointResident: won(9),
+  spouseJointNonResident: won(6),
+  generalBase: won(4),
+  generalResidentExtra: won(5),
+  residenceCreditRates: [
+    { minValue: 5, maxValue: 10, rate: 20, label: "거주 5년 이상 10년 미만" },
+    { minValue: 10, maxValue: 15, rate: 40, label: "거주 10년 이상 15년 미만" },
+    { minValue: 15, maxValue: null, rate: 50, label: "거주 15년 이상" },
+  ],
+};
+
+const RATIO_NOTE =
+  "종부세 공정시장가액비율 70%는 개정 법률의 하한을 넣은 가정입니다. 실제 비율은 시행령에서 정하며 2026년 12월 25일 현재 개정 시행령은 공포되지 않았습니다.";
+const PROPERTY_TAX_NOTE =
+  "재산세는 2026년 기준이 그대로 이어진다고 가정했습니다. 1세대 1주택 특례세율과 43~45% 비율은 2026년분까지만 정해져 있어 연장되지 않으면 재산세가 늘어납니다.";
+const DUPLICATE_TAX_NOTE = "종부세에서 재산세 중복분을 빼는 절차는 넣지 않아 실제보다 종부세가 크게 나올 수 있습니다.";
+
+const CONFIG_2027: HoldingTaxYearConfig = {
+  ...CONFIG_2026,
+  year: 2027,
+  // 법정 하한. 시행령(제2조의4)이 개정되면 실제 값으로 바꾼다.
+  comprehensiveTaxFairMarketRatio: 70,
+  comprehensiveTaxBracketsGeneral: BRACKETS_2027_UP_TO_TWO,
+  comprehensiveTaxBracketsMultiHome: BRACKETS_SINGLE_RATE,
+  // 제9조제9항: 2027년에만 보유기간 공제(절반 수준)와 거주기간 공제 중 큰 쪽
+  longHoldingCreditRates: [
+    { minValue: 5, maxValue: 10, rate: 10, label: "보유 5년 이상 10년 미만" },
+    { minValue: 10, maxValue: 15, rate: 20, label: "보유 10년 이상 15년 미만" },
+    { minValue: 15, maxValue: null, rate: 25, label: "보유 15년 이상" },
+  ],
+  oneHomeCreditLimitAmount: 8_000_000,
+  residenceRule: RESIDENCE_RULE,
+  sourceLabel: "종합부동산세법 제22153호 (2026년 12월 22일 공포)",
+  sourceUpdatedAt: "2026-12-25",
+  notes: [
+    RATIO_NOTE,
+    PROPERTY_TAX_NOTE,
+    "2027년에는 거주기간 공제(20~50%)와 보유기간 공제(10~25%) 중 큰 쪽을 적용하고, 고령자 공제와 합쳐 800만 원까지만 뺍니다.",
+    DUPLICATE_TAX_NOTE,
+  ],
+};
+
+const CONFIG_2028: HoldingTaxYearConfig = {
+  ...CONFIG_2027,
+  year: 2028,
+  comprehensiveTaxBracketsGeneral: BRACKETS_SINGLE_RATE,
+  longHoldingCreditRates: [],
+  oneHomeCreditLimitAmount: 6_000_000,
+  notes: [
+    RATIO_NOTE,
+    "정부는 2026년 8월 세제개편안에서 3주택 이상 등에 2028년부터 80%를 적용할 계획이라고 밝혔습니다. 고급 기준에서 비율을 80으로 바꿔 계산해 볼 수 있습니다.",
+    PROPERTY_TAX_NOTE,
+    "2028년부터 보유기간 공제는 없어지고 거주기간 공제(20~50%)만 남습니다. 고령자 공제와 합쳐 600만 원까지만 뺍니다.",
+    DUPLICATE_TAX_NOTE,
+  ],
+};
+
+export const AHT_YEAR_CONFIGS: HoldingTaxYearConfig[] = [CONFIG_2026, CONFIG_2027, CONFIG_2028];
 
 export const AHT_PRESETS: ApartmentHoldingTaxPreset[] = [
   {
     id: "one-home-entry",
     label: "종부세 경계 1주택",
     description: "공시가격 12억 원, 1세대 1주택 기준",
-    input: { officialPrice: 1_200_000_000, homeCountType: "one", isOneHouseholdOneHome: true, holdingYears: 10, age: 65 },
+    input: { officialPrice: 1_200_000_000, homeCountType: "one", isOneHouseholdOneHome: true, holdingYears: 10, age: 65, isResident: true, residenceYears: 10 },
   },
   {
     id: "seoul-high",
     label: "서울 고가 1주택",
     description: "공시가격 18억 원, 장기보유 공제 확인",
-    input: { officialPrice: 1_800_000_000, homeCountType: "one", isOneHouseholdOneHome: true, holdingYears: 15, age: 70 },
+    input: { officialPrice: 1_800_000_000, homeCountType: "one", isOneHouseholdOneHome: true, holdingYears: 15, age: 70, isResident: true, residenceYears: 15 },
   },
   {
     id: "two-home",
     label: "2주택 보유자",
     description: "공시가격 9억 원, 일반 공제 기준",
-    input: { officialPrice: 900_000_000, homeCountType: "two", isOneHouseholdOneHome: false, holdingYears: 4, age: 55 },
+    input: { officialPrice: 900_000_000, homeCountType: "two", isOneHouseholdOneHome: false, holdingYears: 4, age: 55, isResident: true, residenceYears: 4, residentHomePrice: 500_000_000 },
   },
   {
     id: "joint-share",
     label: "부부 공동명의",
     description: "공시가격 15억 원, 지분 50% 단순 계산",
-    input: { officialPrice: 1_500_000_000, ownershipType: "spouseJoint", ownershipShareRate: 50, isOneHouseholdOneHome: true, holdingYears: 10, age: 65 },
+    input: { officialPrice: 1_500_000_000, ownershipType: "spouseJoint", ownershipShareRate: 50, isOneHouseholdOneHome: true, holdingYears: 10, age: 65, isResident: true, residenceYears: 10 },
   },
 ];
 
@@ -220,7 +330,15 @@ export const AHT_RELATED_LINKS: RelatedLink[] = [
 
 export const AHT_SOURCE_LINKS = [
   {
-    title: "국가법령정보센터 종합부동산세법",
+    title: "종합부동산세법 개정문 제22153호 (2027년 시행)",
+    href: "https://www.law.go.kr/LSW/lsRvsDocInfoR.do?lsiSeq=292835",
+  },
+  {
+    title: "종합부동산세법 시행령 (공정시장가액비율)",
+    href: "https://www.law.go.kr/법령/종합부동산세법시행령",
+  },
+  {
+    title: "종합부동산세법 (2026년 시행)",
     href: "https://law.go.kr/LSW/lsInfoP.do?lsiSeq=280417",
   },
   {
@@ -262,6 +380,11 @@ export const AHT_FAQ: FaqItem[] = [
   {
     question: "2027년부터 바뀌는 종부세도 계산되나요?",
     answer:
-      "아니요. 이 계산기는 2026년 기준(1주택 공제 12억 원, 비율 60%)입니다. 2027년부터 1세대 1주택 공제는 실거주 14억 원·비거주 12억 원이 되고, 세율과 공정시장가액비율 하한(70%)도 바뀝니다. 실제 비율은 시행령에서 정합니다.",
+      "네. 과세연도에서 2027년이나 2028년을 고르면 됩니다. 1세대 1주택 공제는 실거주 14억 원·비거주 12억 원이고, 세율과 세액공제 한도도 바뀐 법률대로 계산합니다. 공정시장가액비율은 시행령이 아직 나오지 않아 법률 하한인 70%로 가정했습니다.",
+  },
+  {
+    question: "살고 있지 않은 집 한 채는 2027년에 종부세를 얼마부터 내나요?",
+    answer:
+      "1세대 1주택자는 거주 여부와 관계없이 공시가격이 14억 원을 넘을 때부터 냅니다. 다만 넘으면 비거주자는 14억 원이 아니라 12억 원만 빼고 계산하므로 같은 집이라도 세금이 더 많습니다.",
   },
 ];
