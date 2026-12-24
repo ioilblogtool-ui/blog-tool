@@ -98,6 +98,7 @@
 > 합칠 때는 고유 내용을 대표 페이지로 옮기고 `node scripts/check-merged-pages.mjs`로 301, sitemap, 내부 링크를 확인한다.
 > 골프 3→1 적용(대표 `golf-monthly-cost-calculator`). 회원권 손익분기 계산 오류와 취미 비교의 골프 금액 불일치를 함께 고쳤다.
 > 대기업 임원인사 7→1 적용(2026-12-25, 대표 `major-groups-executive-appointments-2027`). 삼성은 단독 페이지로 유지한다. 인사 내용은 옮기기만 했고 확인일은 11월 26~29일 그대로다.
+> 국제학교 동남아 4→1 적용(2026-12-25, 대표 `korea-vs-southeast-asia-international-school-2026`). 학비·환율은 7월 9일 확인분 그대로다.
 
 같은 검색 의도를 여러 URL로 쪼갠 묶음. 내용을 대표 페이지 하나로 합치고 나머지는 `public/_redirects`에서 301 처리한다.
 

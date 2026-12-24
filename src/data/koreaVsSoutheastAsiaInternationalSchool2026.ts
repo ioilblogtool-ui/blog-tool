@@ -7,9 +7,9 @@ export type RelatedLink = { href: string; label: string; description: string };
 export const KVSA_META = {
   slug: "korea-vs-southeast-asia-international-school-2026",
   title: "한국 국제학교, 동남아로 옮기면 정말 저렴할까",
-  seoTitle: "한국 vs 동남아 국제학교 2026 | 1년 총비용 한눈에 비교",
+  seoTitle: "한국 vs 동남아 국제학교 학비 2026 | 28개교 원화로 비교",
   seoDescription:
-    "한국과 말레이시아·태국·베트남 국제학교의 학비, 생활비, 5년 누적 비용을 비교합니다. 계산기로 우리 가족 비용도 바로 확인하세요.",
+    "말레이시아·태국·베트남 6개 도시 국제학교 28곳의 학비를 원화로 환산해 한국 국제학교와 비교합니다. 도시별 가족 생활비와 학교별 특징, 선택할 때 주의할 점도 포함.",
   description: "한국과 동남아 3개국 국제학교의 학비와 생활비를 더한 총비용을 비교합니다.",
   updatedAt: "2026-07-09",
 };
@@ -20,7 +20,7 @@ export const KVSA_KR_SCHOOLS: InternationalSchoolProfile[] = IST_SCHOOLS.filter(
   (KVSA_KR_REPRESENTATIVE_IDS as readonly string[]).includes(s.id)
 );
 
-// 동남아 쪽 — 6개 도시 대표 1곳씩만 선정 (전체 28개교를 다 나열하면 비교표가 지나치게 길어짐)
+// 동남아 쪽 — 6개 도시 대표 1곳씩만 선정 (전체 28개교는 나라별 펼침 항목에 있음)
 export const KVSA_SEA_REPRESENTATIVE_IDS = [
   "sri-kdu-kl",
   "real-schools-jb",
@@ -49,7 +49,7 @@ export const KVSA_COUNTRY_SUMMARY: CountrySummaryCard[] = [
     countryKey: "MY",
     countryLabel: "말레이시아",
     cityLabel: "쿠알라룸푸르·조호바루",
-    prosNote: "6개 도시 중 학교 선택지가 가장 많고, 학비 스펙트럼도 넓어 예산에 맞춰 고르기 쉽습니다.",
+    prosNote: "학교 선택지가 많고 학비 폭도 넓어 예산에 맞춰 고르기 쉽습니다.",
     consNote: "학교 등급별 학비 편차가 커서, 등급을 잘못 고르면 한국과 비슷하거나 더 비쌀 수 있습니다.",
     bestFor: "예산에 맞춰 학교를 직접 비교해보고 싶은 가족",
   },
@@ -105,8 +105,5 @@ export const KVSA_FAQ: FaqItem[] = [
 
 export const KVSA_RELATED_LINKS: RelatedLink[] = [
   { href: "/tools/southeast-asia-international-school-cost-calculator-2026/", label: "동남아 국제학교 비용 계산기", description: "우리 가족 조건으로 직접 계산해보세요." },
-  { href: "/reports/malaysia-international-school-guide-2026/", label: "말레이시아 국제학교 총정리", description: "쿠알라룸푸르·조호바루 국제학교 학비와 생활비를 정리합니다." },
-  { href: "/reports/thailand-international-school-guide-2026/", label: "태국 국제학교 총정리", description: "방콕·치앙마이 국제학교 학비와 생활비를 정리합니다." },
-  { href: "/reports/vietnam-international-school-guide-2026/", label: "베트남 국제학교 총정리", description: "호치민·하노이 국제학교 학비와 생활비를 정리합니다." },
   { href: "/reports/international-school-overview-2026/", label: "국내 국제학교 총정리", description: "국내 국제학교 학비와 입학조건을 비교합니다." },
 ];

@@ -812,9 +812,6 @@ export const SAC_FAQ: FaqItem[] = [
 ];
 
 export const SAC_RELATED_LINKS: RelatedLink[] = [
-  { href: "/reports/korea-vs-southeast-asia-international-school-2026/", label: "한국 vs 동남아 국제학교 비교", description: "한국과 동남아 3개국의 1년 총비용을 비교합니다." },
-  { href: "/reports/malaysia-international-school-guide-2026/", label: "말레이시아 국제학교 총정리", description: "쿠알라룸푸르·조호바루 국제학교 학비와 생활비를 정리합니다." },
-  { href: "/reports/thailand-international-school-guide-2026/", label: "태국 국제학교 총정리", description: "방콕·치앙마이 국제학교 학비와 생활비를 정리합니다." },
-  { href: "/reports/vietnam-international-school-guide-2026/", label: "베트남 국제학교 총정리", description: "호치민·하노이 국제학교 학비와 생활비를 정리합니다." },
+  { href: "/reports/korea-vs-southeast-asia-international-school-2026/", label: "한국 vs 동남아 국제학교 비교", description: "한국과 말레이시아·태국·베트남 28개교의 학비와 생활비를 비교합니다." },
   { href: "/tools/international-school-tuition-calculator-2026/", label: "국내 국제학교 학비 계산기", description: "한국 국제학교 학비를 계산합니다." },
 ];

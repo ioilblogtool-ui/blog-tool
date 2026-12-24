@@ -3,8 +3,7 @@
   --kvsa-accent: #534ab7;
 
   .kvsa-kr-card-grid,
-  .kvsa-country-card-grid,
-  .kvsa-report-link-grid {
+  .kvsa-country-card-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 1rem;
@@ -15,13 +14,13 @@
   }
 
   .kvsa-kr-card,
-  .kvsa-country-card,
-  .kvsa-report-link-card {
+  .kvsa-country-card {
     border: 1px solid var(--kvsa-line);
     border-radius: 12px;
     padding: 1.1rem;
 
-    h3 {
+    h3,
+    h4 {
       margin: 0 0 0.4rem;
     }
 
@@ -105,16 +104,6 @@
     }
   }
 
-  .kvsa-report-link-card {
-    color: inherit;
-    text-decoration: none;
-    display: block;
-
-    &:hover {
-      border-color: var(--kvsa-accent);
-    }
-  }
-
   .kvsa-ranking-list {
     list-style: none;
     margin: 0 0 1rem;
@@ -166,6 +155,82 @@
       font-weight: 700;
       color: var(--kvsa-accent);
     }
+  }
+
+  .kvsa-detail-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .kvsa-detail {
+    min-width: 0;
+    scroll-margin-top: 6rem;
+    border: 1px solid var(--kvsa-line);
+    border-radius: 12px;
+    padding: 1rem;
+    overflow-wrap: anywhere;
+
+    summary {
+      cursor: pointer;
+    }
+
+    > summary {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--kvsa-accent);
+
+      small {
+        font-weight: 400;
+        color: var(--color-text-muted);
+      }
+    }
+
+    > section {
+      margin-top: 1.5rem;
+    }
+
+    section > details {
+      margin-block: 0.6rem;
+    }
+
+    .kvsa-compare-table {
+      min-width: 38rem;
+    }
+  }
+
+  .kvsa-school-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (max-width: 720px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .kvsa-confidence {
+    display: inline-flex;
+    border-radius: 999px;
+    padding: 0.15rem 0.55rem;
+    background: #fff7ed;
+    color: #92400e;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+
+    &[data-official="true"] {
+      background: #eaf6f1;
+      color: #0f6e56;
+    }
+  }
+
+  .kvsa-kr-card .kvsa-data-note {
+    color: #92400e;
+    font-size: 0.8rem;
   }
 
   .table-wrap {
