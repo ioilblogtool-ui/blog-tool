@@ -2,7 +2,7 @@
 // 금융위원회 공공데이터(주식시세정보·지수시세정보). 인증키는 Cloudflare Pages 환경변수 DATA_GO_KR_KEY 에만 둔다.
 import { STOCKS, joinRows } from "../../public/scripts/stock-news-core.js";
 
-const API = "https://apis.data.go.kr/1160100/service";
+const API = "https://apis.data.go.kr/1160100";
 const DAYS_BACK = 380;
 const CACHE_SECONDS = 3600;
 
@@ -17,8 +17,9 @@ async function load(path, params, key, pick) {
   const response = await fetch(`${API}/${path}?${query}`, { signal: AbortSignal.timeout(8000) });
   if (!response.ok) throw new Error(`upstream ${response.status}`);
   const data = await response.json();
-  if (data?.response?.header?.resultCode !== "00") throw new Error("upstream result");
-  const items = [data.response.body?.items?.item ?? []].flat();
+  const result = data?.response ?? data; // 명세에는 header·body 만 적혀 있어 바깥 묶음이 없어도 읽는다
+  if (result?.header?.resultCode !== "00") throw new Error("upstream result");
+  const items = [result.body?.items?.item ?? []].flat();
   return items.filter(pick).map((item) => [
     String(item.basDt).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3"),
     Number(item.clpr),
@@ -41,8 +42,8 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const { code } = STOCKS[id];
   try {
     const [stock, index] = await Promise.all([
-      load("GetStockSecuritiesInfoService/getStockPriceInfo", { likeSrtnCd: code, beginBasDt, endBasDt }, env.DATA_GO_KR_KEY, (item) => item.srtnCd === code),
-      load("GetMarketIndexInfoService/getStockMarketIndex", { idxNm: "코스피", beginBasDt, endBasDt }, env.DATA_GO_KR_KEY, (item) => item.idxNm === "코스피"),
+      load("GetStockSecuritiesInfoService_V3/getStockPriceInfo_V3", { likeSrtnCd: code, beginBasDt, endBasDt }, env.DATA_GO_KR_KEY, (item) => item.srtnCd === code),
+      load("GetMarketIndexInfoService_V3/getStockMarketIndex_V3", { idxNm: "코스피", beginBasDt, endBasDt }, env.DATA_GO_KR_KEY, (item) => item.idxNm === "코스피"),
     ]);
     const rows = joinRows(stock, index);
     if (rows.length < 2) throw new Error("no rows");
