@@ -13,6 +13,8 @@ import {
   KVSA_FAQ,
   KVSA_RELATED_LINKS,
 } from "../../data/koreaVsSoutheastAsiaInternationalSchool2026";
+import SeaSchoolCountryDetail from "../../components/SeaSchoolCountryDetail.astro";
+import { SEA_COUNTRY_DETAILS, SEA_SCHOOL_TOTAL } from "../../data/seaInternationalSchoolDetails2026";
 import { IST_META } from "../../data/internationalSchoolTuitionCalculator2026";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
@@ -24,6 +26,8 @@ const siteBase = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/
 const reportUrl = `${siteBase}/reports/${KVSA_META.slug}/`;
 
 const faqItems = KVSA_FAQ.map((f) => ({ question: f.question, answer: f.answer }));
+
+const detailId = { MY: "malaysia", TH: "thailand", VN: "vietnam" };
 
 const formatKrTier = (t: (typeof KVSA_KR_SCHOOLS)[number]["tuitionTiers"][number]) => {
   if (t.krwPortion > 0 && t.usdPortion > 0) return `${(t.krwPortion / 10000).toLocaleString("ko-KR")}만원 + $${t.usdPortion.toLocaleString("en-US")}`;
@@ -122,6 +126,7 @@ const jsonLd = [
             <p class="kvsa-country-card__pros">{c.prosNote}</p>
             <p class="kvsa-country-card__cons">{c.consNote}</p>
             <p><strong>추천:</strong> {c.bestFor}</p>
+            <a href={`#${detailId[c.countryKey]}`}>{c.countryLabel} 학교별 학비 보기</a>
           </article>
         ))}
       </div>
@@ -204,21 +209,11 @@ const jsonLd = [
     <section class="content-section op-section">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">국가별 상세</p>
-        <h2>나라별 자세히 보기</h2>
+        <h2>동남아 국제학교 {SEA_SCHOOL_TOTAL}곳 자세히 보기</h2>
+        <p>나라 이름을 누르면 도시별 학비, 학교 특징, 가족 생활비를 볼 수 있습니다.</p>
       </div>
-      <div class="kvsa-report-link-grid">
-        <a class="kvsa-report-link-card" href={withBase("/reports/malaysia-international-school-guide-2026/")}>
-          <h3>말레이시아</h3>
-          <p>쿠알라룸푸르·조호바루 학비·생활비 총정리</p>
-        </a>
-        <a class="kvsa-report-link-card" href={withBase("/reports/thailand-international-school-guide-2026/")}>
-          <h3>태국</h3>
-          <p>방콕·치앙마이 학비·생활비 총정리</p>
-        </a>
-        <a class="kvsa-report-link-card" href={withBase("/reports/vietnam-international-school-guide-2026/")}>
-          <h3>베트남</h3>
-          <p>호치민·하노이 학비·생활비 총정리</p>
-        </a>
+      <div class="kvsa-detail-list">
+        {SEA_COUNTRY_DETAILS.map((country) => <SeaSchoolCountryDetail country={country} />)}
       </div>
     </section>
 
@@ -238,5 +233,6 @@ const jsonLd = [
       faq={faqItems}
       related={KVSA_RELATED_LINKS}
     />
+    <script is:inline type="module" src="/scripts/korea-vs-southeast-asia-international-school-2026.js?v=20261225"></script>
   </main>
 </BaseLayout>

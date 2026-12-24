@@ -1,0 +1,85 @@
+---
+import type { SEA_COUNTRY_DETAILS } from "../data/seaInternationalSchoolDetails2026";
+
+type Props = { country: (typeof SEA_COUNTRY_DETAILS)[number] };
+const { country } = Astro.props;
+const { currency, krwPerUnit } = country;
+const isOfficial = (confidence: string) => confidence === "official_confirmed";
+const krw = (amount: number) => amount >= 100_000_000
+  ? `${(amount / 100_000_000).toFixed(2)}억원`
+  : `${Math.round(amount / 10_000).toLocaleString("ko-KR")}만원`;
+const local = (amount: number) => `${amount.toLocaleString("en-US")} ${currency}`;
+const cityNames = country.cities.map(({ label }) => label).join("·");
+---
+
+<details class="kvsa-detail" id={country.id}>
+  <summary>{country.label} 국제학교 {country.ranked.length}곳 <small>{cityNames}</small></summary>
+  {country.intro.map((text) => <p>{text}</p>)}
+
+  {country.cities.map((city) => (
+    <section>
+      <h3>{city.label} {city.schools.length}개교 학년별 학비</h3>
+      <div class="table-wrap" role="region" aria-label={`${city.label} 학년별 학비 표`} tabindex="0">
+        <table class="kvsa-compare-table">
+          <thead><tr><th>학교</th><th>학년 구간</th><th>학비({currency})</th><th>원화 환산</th><th>커리큘럼</th><th>확인</th></tr></thead>
+          <tbody>
+            {city.schools.flatMap((school) => school.tuitionTiers.map((tier) => (
+              <tr>
+                <td>{school.name}</td>
+                <td>{tier.tierLabel}</td>
+                <td>{tier.annualLocal.toLocaleString("en-US")}</td>
+                <td>{krw(tier.annualLocal * krwPerUnit)}</td>
+                <td>{school.curriculum}</td>
+                <td><span class="kvsa-confidence" data-official={isOfficial(school.dataConfidence)}>{isOfficial(school.dataConfidence) ? "공식 확인" : "검색 요약"}</span></td>
+              </tr>
+            )))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
+  <p class="op-message">{country.tableNote} 원화 환산은 {country.fxDate} 기준 환율(1 {currency} ≈ {krwPerUnit}원)을 적용했습니다.</p>
+
+  <section>
+    <h3>{country.ranked.length}개교 특징, 학비가 낮은 순</h3>
+    <p>대표 학년(첫 번째 학년 구간) 학비를 같은 환율로 환산해 정렬했습니다. 실제 순위는 학년·거주 형태에 따라 달라질 수 있습니다.</p>
+    <ol class="kvsa-school-grid">
+      {country.ranked.map(({ school, note, krw: amount }, index) => (
+        <li class="kvsa-kr-card">
+          <h4>{index + 1}. {school.name} <small>({school.cityLabel})</small></h4>
+          <p class="kvsa-kr-card__value">{school.tuitionTiers[0].tierLabel} 기준 {krw(amount)} ({local(school.tuitionTiers[0].annualLocal)})</p>
+          <p>{note.oneLinerKo}</p>
+          <p><strong>추천:</strong> {note.bestFor}</p>
+          {school.dataNote && <p class="kvsa-data-note">⚠ {school.dataNote}</p>}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section>
+    <h3>{country.cities.map(({ label }) => label).join(" vs ")} 가족 생활비</h3>
+    <div class="kvsa-school-grid">
+      {country.cities.map(({ label, living }) => (
+        <article class="kvsa-kr-card">
+          <h4>{label}</h4>
+          {living?.monthlyFamilyExclRentLocal ? <>
+            <p>외국인 4인 가족 기준 월 생활비(주거비 제외) 약 {local(living.monthlyFamilyExclRentLocal)} (약 {krw(living.monthlyFamilyExclRentLocal * krwPerUnit)})</p>
+            {living.monthlyRentLocal.budget && living.monthlyRentLocal.premium && <p>3베드룸 {country.home} 월세: 외곽 약 {local(living.monthlyRentLocal.budget)} ~ 시내중심 약 {local(living.monthlyRentLocal.premium)}</p>}
+          </> : <p>생활비 데이터는 아직 확인하지 못했습니다.</p>}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  {country.cautions?.map(({ title, text }) => (
+    <section class="kvsa-concept-card">
+      <h3>{title}</h3>
+      <p>{text}</p>
+    </section>
+  ))}
+
+  <section>
+    <h3>{country.label} 국제학교 자주 묻는 질문</h3>
+    {country.faq.map(({ question, answer }) => <details><summary>{question}</summary><p>{answer}</p></details>)}
+  </section>
+</details>
