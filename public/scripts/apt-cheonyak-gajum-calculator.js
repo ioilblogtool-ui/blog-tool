@@ -1,3 +1,5 @@
+import { calcGajum } from "./apt-cheonyak-gajum-core.js?v=20261225";
+
 const configEl = document.getElementById("cygConfig");
 const { defaults = {}, regionRefLines = [] } = JSON.parse(configEl?.textContent || "{}");
 
@@ -6,6 +8,9 @@ const state = {
   dependentsCount: defaults.dependentsCount ?? 2,
   subscriptionYears: defaults.subscriptionYears ?? 5,
   isHouseholder: defaults.isHouseholder ?? true,
+  subscriptionMonths: defaults.subscriptionMonths ?? 0,
+  spousePoints: defaults.spousePoints ?? 0,
+  under30Single: defaults.under30Single ?? false,
 };
 
 // --- DOM refs ---
@@ -19,6 +24,11 @@ const depCountEl = document.getElementById("cygDepCount");
 const depScoreVal = document.getElementById("cygDepScoreVal");
 
 const subYearsInput = document.getElementById("cygSubYears");
+const subMonthsInput = document.getElementById("cygSubMonths");
+const spouseSelect = document.getElementById("cygSpouse");
+const under30Checkbox = document.getElementById("cygUnder30");
+const homelessNote = document.getElementById("cygHomelessNote");
+const subNote = document.getElementById("cygSubNote");
 const subScoreVal = document.getElementById("cygSubScoreVal");
 
 const householderCheckbox = document.getElementById("cygHouseholder");
@@ -35,40 +45,6 @@ const resetBtn = document.getElementById("resetCygBtn");
 const copyBtn = document.getElementById("copyCygLinkBtn");
 
 let chart = null;
-
-// --- Score tables ---
-const HOMELESS_TABLE = [
-  [1, 2], [2, 4], [3, 6], [4, 8], [5, 10],
-  [6, 12], [7, 14], [8, 16], [9, 18], [10, 20],
-  [11, 22], [12, 24], [13, 26], [14, 28], [15, 30],
-];
-
-const SUB_TABLE = [
-  [1, 2], [2, 3], [3, 4], [4, 5], [5, 6],
-  [6, 7], [7, 8], [8, 9], [9, 10], [10, 11],
-  [11, 12], [12, 13], [13, 14], [14, 15], [15, 16],
-];
-
-function calcHomelessScore(years) {
-  for (const [maxYears, score] of HOMELESS_TABLE) {
-    if (years < maxYears) return score;
-  }
-  return 32;
-}
-
-function calcDependentsScore(count) {
-  const safe = Math.min(Math.max(0, count), 6);
-  if (safe === 0) return 5;
-  return Math.min(5 + safe * 5, 35);
-}
-
-function calcSubscriptionScore(years) {
-  if (years < 1) return years === 0 ? 1 : 2;
-  for (const [maxYears, score] of SUB_TABLE) {
-    if (years < maxYears) return score;
-  }
-  return 17;
-}
 
 function getScoreLevel(score) {
   if (score >= 60) return "top";
@@ -88,17 +64,22 @@ function getStrategyMessages(st, result) {
   const msgs = [];
   const { totalScore, homelessScore, dependentsScore, subscriptionScore } = result;
 
-  if (homelessScore < 20) {
-    msgs.push("무주택기간을 늘릴수록 가점이 올라갑니다. 주택 보유 이력 없이 기간을 유지하는 것이 중요합니다.");
+  if (st.under30Single) {
+    msgs.push("무주택기간은 만 30세가 된 날부터 셉니다. 그 전에 혼인신고를 하면 신고일부터 점수가 쌓입니다.");
+  } else if (homelessScore < 20) {
+    msgs.push("무주택기간은 1년에 2점씩 올라갑니다. 본인이나 배우자가 집을 사면 처분한 뒤부터 다시 셉니다.");
   }
   if (dependentsScore < 20) {
     msgs.push("부양가족 요건(배우자, 직계존속·직계비속)을 꼼꼼히 확인해 인정 가능한 인원을 파악하세요.");
+  }
+  if (st.spousePoints === 0 && subscriptionScore < 17) {
+    msgs.push("배우자도 청약통장이 있으면 가입기간에 따라 최대 3점을 더할 수 있습니다.");
   }
   if (subscriptionScore < 10) {
     msgs.push("청약통장 가입기간은 시간이 쌓일수록 점수가 올라갑니다. 해지하지 말고 유지하는 것이 핵심입니다.");
   }
   if (!st.isHouseholder) {
-    msgs.push("세대주 요건이 붙는 공급유형도 있으니 청약 자격 조건을 모집공고문에서 반드시 확인하세요.");
+    msgs.push("부모·조부모는 신청자가 세대주일 때만 부양가족으로 인정됩니다. 지금 세대원이라면 부모를 뺀 인원으로 계산하세요.");
   }
   if (totalScore < 30) {
     msgs.push("현재 점수대는 경쟁이 낮은 지방 소규모 단지나 특별공급(신혼부부·생애최초) 병행 검토를 추천합니다.");
@@ -110,18 +91,19 @@ function getStrategyMessages(st, result) {
 }
 
 function calculate() {
-  const homelessScore = calcHomelessScore(state.homelessYears);
-  const dependentsScore = calcDependentsScore(state.dependentsCount);
-  const subscriptionScore = calcSubscriptionScore(state.subscriptionYears);
-  const totalScore = homelessScore + dependentsScore + subscriptionScore;
-  const scoreLevel = getScoreLevel(totalScore);
-  const strategyMessages = getStrategyMessages(state, { totalScore, homelessScore, dependentsScore, subscriptionScore });
-
-  return { totalScore, homelessScore, dependentsScore, subscriptionScore, scoreLevel, strategyMessages };
+  const score = calcGajum(state);
+  const result = {
+    totalScore: score.total,
+    homelessScore: score.homeless,
+    dependentsScore: score.dependents,
+    subscriptionScore: score.subscription,
+    ownSubscriptionScore: score.ownSubscription,
+  };
+  return { ...result, scoreLevel: getScoreLevel(score.total), strategyMessages: getStrategyMessages(state, result) };
 }
 
 function updateUI(result) {
-  const { totalScore, homelessScore, dependentsScore, subscriptionScore, scoreLevel, strategyMessages } = result;
+  const { totalScore, homelessScore, dependentsScore, subscriptionScore, ownSubscriptionScore, scoreLevel, strategyMessages } = result;
 
   // KPI cards
   if (totalScoreEl) totalScoreEl.textContent = String(totalScore);
@@ -139,6 +121,9 @@ function updateUI(result) {
   if (homelessScoreVal) homelessScoreVal.textContent = String(homelessScore);
   if (depScoreVal) depScoreVal.textContent = String(dependentsScore);
   if (subScoreVal) subScoreVal.textContent = String(subscriptionScore);
+
+  if (homelessNote) homelessNote.hidden = !state.under30Single;
+  if (subNote) subNote.textContent = `/ 17점 (본인 ${ownSubscriptionScore} + 배우자 ${state.spousePoints})`;
 
   // Strategy messages
   if (strategyListEl) {
@@ -235,13 +220,23 @@ function updateChart(myScore) {
   });
 }
 
+const clampInt = (value, max) => Math.max(0, Math.min(max, Math.floor(Number(value) || 0)));
+
 function readAndRecalc() {
-  state.homelessYears = Math.max(0, Math.min(30, Number(homelessYearsInput?.value) || 0));
-  state.subscriptionYears = Math.max(0, Math.min(20, Number(subYearsInput?.value) || 0));
+  state.homelessYears = clampInt(homelessYearsInput?.value, 30);
+  state.subscriptionYears = clampInt(subYearsInput?.value, 20);
+  state.subscriptionMonths = clampInt(subMonthsInput?.value, 11);
+  state.spousePoints = clampInt(spouseSelect?.value, 3);
+  state.under30Single = under30Checkbox?.checked ?? false;
   state.isHouseholder = householderCheckbox?.checked ?? true;
-  const result = calculate();
-  updateUI(result);
+  syncUnder30();
+  updateUI(calculate());
   syncUrlParams();
+}
+
+function syncUnder30() {
+  if (homelessSlider) homelessSlider.disabled = state.under30Single;
+  if (homelessYearsInput) homelessYearsInput.disabled = state.under30Single;
 }
 
 // --- Slider sync ---
@@ -277,6 +272,9 @@ if (depMinusBtn && depPlusBtn && depCountEl) {
 
 // --- Sub years & householder ---
 subYearsInput?.addEventListener("input", readAndRecalc);
+subMonthsInput?.addEventListener("input", readAndRecalc);
+spouseSelect?.addEventListener("change", readAndRecalc);
+under30Checkbox?.addEventListener("change", readAndRecalc);
 householderCheckbox?.addEventListener("change", () => {
   state.isHouseholder = householderCheckbox.checked;
   if (householderLabel) {
@@ -291,42 +289,43 @@ function syncUrlParams() {
   url.searchParams.set("hy", String(state.homelessYears));
   url.searchParams.set("dc", String(state.dependentsCount));
   url.searchParams.set("sy", String(state.subscriptionYears));
+  url.searchParams.set("sm", String(state.subscriptionMonths));
+  url.searchParams.set("sp", String(state.spousePoints));
+  url.searchParams.set("u30", state.under30Single ? "1" : "0");
   url.searchParams.set("hh", state.isHouseholder ? "1" : "0");
   window.history.replaceState(null, "", url.toString());
 }
 
 function restoreFromUrl() {
   const params = new URLSearchParams(window.location.search);
-  if (params.has("hy")) state.homelessYears = Math.max(0, Math.min(30, Number(params.get("hy")) || 0));
-  if (params.has("dc")) state.dependentsCount = Math.max(0, Math.min(6, Number(params.get("dc")) || 0));
-  if (params.has("sy")) state.subscriptionYears = Math.max(0, Math.min(20, Number(params.get("sy")) || 0));
+  if (params.has("hy")) state.homelessYears = clampInt(params.get("hy"), 30);
+  if (params.has("dc")) state.dependentsCount = clampInt(params.get("dc"), 6);
+  if (params.has("sy")) state.subscriptionYears = clampInt(params.get("sy"), 20);
+  if (params.has("sm")) state.subscriptionMonths = clampInt(params.get("sm"), 11);
+  if (params.has("sp")) state.spousePoints = clampInt(params.get("sp"), 3);
+  if (params.has("u30")) state.under30Single = params.get("u30") === "1";
   if (params.has("hh")) state.isHouseholder = params.get("hh") === "1";
+  syncDom();
+}
 
-  // Sync DOM
+function syncDom() {
   if (homelessSlider) homelessSlider.value = String(state.homelessYears);
   if (homelessYearsInput) homelessYearsInput.value = String(state.homelessYears);
   if (depCountEl) depCountEl.textContent = String(state.dependentsCount);
   if (subYearsInput) subYearsInput.value = String(state.subscriptionYears);
+  if (subMonthsInput) subMonthsInput.value = String(state.subscriptionMonths);
+  if (spouseSelect) spouseSelect.value = String(state.spousePoints);
+  if (under30Checkbox) under30Checkbox.checked = state.under30Single;
   if (householderCheckbox) householderCheckbox.checked = state.isHouseholder;
   if (householderLabel) householderLabel.textContent = state.isHouseholder ? "세대주" : "세대원";
+  syncUnder30();
 }
 
 // --- Reset ---
 resetBtn?.addEventListener("click", () => {
-  state.homelessYears = defaults.homelessYears ?? 5;
-  state.dependentsCount = defaults.dependentsCount ?? 2;
-  state.subscriptionYears = defaults.subscriptionYears ?? 5;
-  state.isHouseholder = defaults.isHouseholder ?? true;
-
-  if (homelessSlider) homelessSlider.value = String(state.homelessYears);
-  if (homelessYearsInput) homelessYearsInput.value = String(state.homelessYears);
-  if (depCountEl) depCountEl.textContent = String(state.dependentsCount);
-  if (subYearsInput) subYearsInput.value = String(state.subscriptionYears);
-  if (householderCheckbox) householderCheckbox.checked = state.isHouseholder;
-  if (householderLabel) householderLabel.textContent = state.isHouseholder ? "세대주" : "세대원";
-
-  const result = calculate();
-  updateUI(result);
+  Object.assign(state, defaults);
+  syncDom();
+  updateUI(calculate());
   syncUrlParams();
 });
 
