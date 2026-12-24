@@ -1,31 +1,5 @@
 .cgt-page {
-  // ── 비과세·부분과세 배너 ──────────────────────────────────
-  .cgt-exempt-banner {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    background: #dcfce7;
-    border: 1px solid #86efac;
-    border-radius: 10px;
-    padding: 14px 18px;
-    margin-bottom: 16px;
-    font-size: 0.95rem;
-    color: #15803d;
-
-    strong { font-weight: 800; }
-    span { font-size: 0.82rem; color: #166534; }
-  }
-
-  .cgt-partial-banner {
-    background: #fef9c3;
-    border: 1px solid #fde047;
-    border-radius: 10px;
-    padding: 12px 18px;
-    margin-bottom: 16px;
-    font-size: 0.85rem;
-    color: #92400e;
-    strong { font-weight: 700; }
-  }
+  [hidden] { display: none !important; }
 
   // ── 결과 카드 ─────────────────────────────────────────────
   .cgt-result-grid {
@@ -63,10 +37,6 @@
       .cgt-result-value { color: #15803d; }
     }
 
-    &.cgt-card--loss {
-      border-top: 3px solid #9ca3af;
-      background: var(--surface-2);
-    }
   }
 
   .cgt-result-label {
@@ -90,6 +60,69 @@
     color: var(--color-text-muted);
   }
 
+  .cgt-result-note {
+    margin: 0 0 16px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--text, #374151);
+  }
+
+  // ── 파는 해별 비교 ────────────────────────────────────────
+  .cgt-years-section { margin-bottom: 20px; }
+
+  .cgt-year-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .cgt-year-list li {
+    display: grid;
+    grid-template-columns: 6.2em minmax(0, 1fr) 8.6em;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    font-size: 0.88rem;
+    border-bottom: 1px solid var(--border, #e5e7eb);
+
+    strong {
+      text-align: right;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    &.is-selected {
+      .cgt-year-name, strong { color: var(--primary, #1a56db); font-weight: 800; }
+      [data-year-bar] { background: var(--primary, #1a56db); }
+    }
+  }
+
+  .cgt-year-name { white-space: nowrap; }
+
+  .cgt-year-track {
+    height: 10px;
+    background: #eef0f3;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  [data-year-bar] {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: #a9b4c4;
+    border-radius: 3px;
+  }
+
+  .cgt-years-caption,
+  .cgt-table-note {
+    margin: 10px 0 0;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+  }
+
   // ── 장기보유특별공제 바 ──────────────────────────────────
   .cgt-deduct-section {
     margin-bottom: 16px;
@@ -99,14 +132,12 @@
     border: 1px solid var(--border, #e5e7eb);
   }
 
-  .cgt-deduct-title {
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--color-text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+  .cgt-block-title {
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text, #111827);
   }
 
   .cgt-deduct-bar-bg {
@@ -135,15 +166,8 @@
     margin-bottom: 8px;
   }
 
-  .cgt-breakdown-title {
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: var(--color-text-muted);
-    display: block;
-    margin-bottom: 8px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
+  .table-wrap .cgt-breakdown-table,
+  .table-wrap .cgt-rate-table { min-width: 0; }
 
   .cgt-breakdown-table {
     width: 100%;
@@ -409,7 +433,21 @@
     }
 
     tr:last-child td { border-bottom: none; }
-    tr:nth-child(7), tr:nth-child(8) { background: #fef9c3; }
+  }
+
+  .cgt-year-table {
+    tbody th {
+      background: none;
+      border-bottom: 1px solid var(--border, #f3f4f6);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      thead { display: none; }
+      tr { display: block; padding: 12px 14px; border-bottom: 1px solid var(--border, #e5e7eb); }
+      tbody th, td { display: block; padding: 3px 0; border: 0; }
+      td::before { content: attr(data-label) ": "; color: var(--color-text-muted); }
+    }
   }
 
   .cgt-rate-cell strong {
@@ -453,11 +491,6 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-  }
-
-  .cgt-tip-icon {
-    font-size: 1.4rem;
-    line-height: 1;
   }
 
   .cgt-tip-title {

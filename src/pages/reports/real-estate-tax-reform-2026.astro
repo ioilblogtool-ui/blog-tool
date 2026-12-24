@@ -70,12 +70,12 @@ const jsonLd = [
     <CalculatorHero
       eyebrow="부동산 세금 리포트"
       title={RTR_META.title}
-      description="정부가 8월 3일 발표한 종합부동산세 과세 기준, 공정시장가액비율, 장기보유특별공제 개편안을 정리했습니다. 아직 국회 통과 전 정부안이므로 심의 과정에서 바뀔 수 있습니다."
-      badges={["정부 세제개편안 발표", "8월 3일 발표", "종부세", "장특공제"]}
+      description="12월 22일 공포된 종합부동산세법과 소득세법에서 무엇이 언제부터 바뀌는지 정리했습니다."
+      badges={["12월 22일 공포", "종부세", "양도세"]}
     />
 
     <InfoNotice
-      title="정부 발표 안내"
+      title="확인 기준"
       lines={[
         RTR_META.dataNote,
         `현재 단계: ${RTR_META.policyStatusLabel} · ${RTR_META.nextMilestone}`,
@@ -88,8 +88,8 @@ const jsonLd = [
         <span class="rtr-status-badge" data-status={RTR_META.policyStatus}>
           {RTR_META.policyStatusLabel}
         </span>
-        <h2 id="rtr-status-title">정부가 2026 부동산 세제개편안을 발표했습니다</h2>
-        <p>{RTR_META.nextMilestone}. 이 페이지는 국회를 통과한 확정 법률이 아니라 2026년 8월 3일 정부가 발표한 세제개편안(정부안)을 바탕으로 정리한 자료입니다.</p>
+        <h2 id="rtr-status-title">부동산 세제개편이 법률로 확정됐습니다</h2>
+        <p>{RTR_META.nextMilestone}.</p>
       </div>
       <ol class="rtr-timeline">
         {RTR_TIMELINE.map((step) => (
@@ -111,19 +111,18 @@ const jsonLd = [
     <!-- 2. 현행 vs 논의되는 방향 -->
     <section class="content-section rtr-compare-section" aria-labelledby="rtr-compare-title">
       <div class="rtr-section-heading">
-        <p>현행 제도와 정부 발표안 구분</p>
-        <h2 id="rtr-compare-title">현행 vs 정부 발표안</h2>
-        <span>"정부 발표안"은 2026년 8월 3일 발표된 정부안입니다. 국회 통과 전이므로 근거 성격(정부 발표안 / 정부·국회 논의 / 전망 단계)에 따라 확정도가 다릅니다.</span>
+        <h2 id="rtr-compare-title">2026년과 바뀐 뒤 비교</h2>
+        <span>"시행령 예정"은 법률이 시행령에 맡겨 아직 정해지지 않은 부분입니다.</span>
       </div>
-      <div class="table-wrap rtr-table-wrap" aria-label="2026 부동산 세제개편안 항목 비교">
+      <div class="table-wrap rtr-table-wrap" aria-label="부동산 세제개편 항목 비교">
         <table class="rtr-compare-table">
-          <caption>2026 부동산 세제개편안 항목 비교표</caption>
+          <caption>부동산 세제개편 항목 비교표</caption>
           <thead>
             <tr>
               <th>쟁점</th>
-              <th>현행 제도</th>
-              <th>정부 발표안</th>
-              <th>근거 성격</th>
+              <th>2026년</th>
+              <th>바뀐 뒤</th>
+              <th>확정 여부</th>
             </tr>
           </thead>
           <tbody>
@@ -141,7 +140,6 @@ const jsonLd = [
           </tbody>
         </table>
       </div>
-      <p class="rtr-table-note">※ 위 표는 2026년 8월 3일 정부가 발표한 세제개편안 기준입니다. 아직 국회 심의·의결 전이므로 최종 확정 시 세율·공제금액·시행일이 달라질 수 있습니다.</p>
     </section>
 
     <!-- 3. 이미 시행 중인 제도 -->
@@ -158,7 +156,7 @@ const jsonLd = [
     <section class="content-section rtr-explainer-section" aria-labelledby="rtr-explainer-title">
       <div class="rtr-section-heading">
         <p>용어가 낯설다면</p>
-        <h2 id="rtr-explainer-title">공정시장가액비율·과세기준·장특공제, 쉽게 설명하면</h2>
+        <h2 id="rtr-explainer-title">공정시장가액비율·다주택 중과·장기공제, 쉽게 설명하면</h2>
       </div>
       <div class="rtr-explainer-grid">
         {RTR_EXPLAINERS.map((item) => (
@@ -212,54 +210,52 @@ const jsonLd = [
       </div>
     </section>
 
-    <!-- 6. 장기보유특별공제 현행 구조 -->
+    <!-- 6. 1주택 장기공제 -->
     <section class="content-section rtr-ltd-section" aria-labelledby="rtr-ltd-title">
       <div class="rtr-section-heading">
-        <p>현행 기준 먼저 확인</p>
-        <h2 id="rtr-ltd-title">1세대 1주택 장기보유특별공제 현행 구조</h2>
-        <span>보유기간과 거주기간에 각각 공제율이 적용되며, 합계 최대 80%까지 공제됩니다.</span>
+        <h2 id="rtr-ltd-title">1주택 장기공제, 파는 해별 공제율</h2>
+        <span>오래 거주했다면 그대로이고, 보유만 오래 했다면 공제가 크게 줄어듭니다.</span>
       </div>
-      <div class="table-wrap rtr-table-wrap" aria-label="1세대 1주택 장기보유특별공제 현행 구조">
+      <div class="table-wrap rtr-table-wrap" aria-label="1세대 1주택 장기공제율 비교">
         <table class="rtr-ltd-table">
-          <caption>1세대 1주택 장기보유특별공제 현행 공제율</caption>
+          <caption>1세대 1주택 파는 해별 장기공제율</caption>
           <thead>
             <tr>
-              <th>기간</th>
-              <th>보유기간 공제율</th>
-              <th>거주기간 공제율</th>
-              <th>합계</th>
+              <th>보유·거주 기간</th>
+              <th>2027년까지</th>
+              <th>2028년</th>
+              <th>2029년부터</th>
             </tr>
           </thead>
           <tbody>
             {RTR_LTD_CURRENT.map((row) => (
               <tr>
                 <td>{row.period}</td>
-                <td>{row.holdingRate}</td>
-                <td>{row.residenceRate}</td>
-                <td class="rtr-ltd-total">{row.total}</td>
+                <td>{row.until2027}</td>
+                <td>{row.in2028}</td>
+                <td class="rtr-ltd-total">{row.from2029}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p class="rtr-table-note">정부 발표안은 단순 보유에 따른 공제(연 4%·최대 40%)를 축소·폐지하고, 거주기간 공제를 연 8%·최대 80%로 확대합니다. 여기에 공제금액 상한이 2028년 20억 원, 2029년 10억 원으로 신설되며, 10년 이상 실거주·양도가액 30억 이하 1주택자는 기본공제가 연 250만 원에서 최대 2,500만 원으로 늘어납니다. 다만 소득세법 개정이 필요해 국회 심의를 거쳐야 확정됩니다.</p>
+      <p class="rtr-table-note">3년 이상 보유하고 2년 이상 거주한 1세대 1주택 기준입니다. 공제액은 2028년 20억 원, 2029년부터 10억 원을 넘을 수 없습니다.</p>
     </section>
 
     <!-- 7. 법 개정 vs 시행령 개정 -->
     <section class="content-section rtr-procedure-section" aria-labelledby="rtr-procedure-title">
       <div class="rtr-section-heading">
-        <p>실제 시행 가능성 판단</p>
-        <h2 id="rtr-procedure-title">법 개정이 필요한 항목, 시행령만으로 되는 항목</h2>
-        <span>정부 발표안에 포함되더라도 즉시 시행되는 것은 아닙니다.</span>
+        <h2 id="rtr-procedure-title">항목별 시행 시기</h2>
+        <span>2027년과 2028년에 나눠서 시행합니다.</span>
       </div>
-      <div class="table-wrap rtr-table-wrap" aria-label="개편 항목별 필요 절차">
+      <div class="table-wrap rtr-table-wrap" aria-label="개편 항목별 시행 시기">
         <table class="rtr-procedure-table">
-          <caption>개편 항목별 필요 절차와 상대적 속도</caption>
+          <caption>개편 항목별 시행 시기</caption>
           <thead>
             <tr>
               <th>개편 항목</th>
-              <th>필요한 절차</th>
-              <th>상대적 속도</th>
+              <th>적용 시기</th>
+              <th>확정 여부</th>
             </tr>
           </thead>
           <tbody>
@@ -273,15 +269,14 @@ const jsonLd = [
           </tbody>
         </table>
       </div>
-      <p class="rtr-table-note">법률 개정이 필요한 항목은 국회 심의를 거쳐야 하며, 시행령으로 조정할 수 있는 항목은 정부 절차만으로 변경될 수 있습니다.</p>
     </section>
 
     <!-- 8. 유형별 예상 영향 -->
     <section class="content-section rtr-impact-section" aria-labelledby="rtr-impact-title">
       <div class="rtr-section-heading">
         <p>나는 어디에 해당하나</p>
-        <h2 id="rtr-impact-title">유형별로 어떻게 달라질 수 있나</h2>
-        <span>세제개편 영향은 주택 수만으로 판단하기 어렵습니다. 주택 가액, 실거주 기간, 보유 기간에 따라 달라질 수 있습니다.</span>
+        <h2 id="rtr-impact-title">유형별로 어떻게 달라지나</h2>
+        <span>집값, 거주 기간, 보유 기간에 따라 결과가 달라집니다.</span>
       </div>
       <div class="rtr-impact-grid">
         {RTR_IMPACT_BY_TYPE.map((card) => (
@@ -298,7 +293,7 @@ const jsonLd = [
     <section class="content-section rtr-checklist-section" aria-labelledby="rtr-checklist-title">
       <div class="rtr-section-heading">
         <p>지금 확인할 것</p>
-        <h2 id="rtr-checklist-title">사용자 행동 체크리스트</h2>
+        <h2 id="rtr-checklist-title">미리 챙길 것</h2>
       </div>
       <ul class="rtr-checklist">
         {RTR_CHECKLIST.map((item) => (
@@ -313,9 +308,8 @@ const jsonLd = [
     <!-- 10. 계산기 연결 -->
     <section class="content-section rtr-cta-section" aria-labelledby="rtr-cta-title">
       <div class="rtr-section-heading">
-        <p>지금 기준으로 먼저 확인</p>
-        <h2 id="rtr-cta-title">내 세금은 현재 기준으로 미리 계산해보세요</h2>
-        <span>개편안이 확정되기 전까지는 현재 제도가 그대로 적용됩니다.</span>
+        <h2 id="rtr-cta-title">내 세금 계산해 보기</h2>
+        <span>양도소득세 계산기는 바뀐 세율을 반영했고, 보유세 계산기는 2026년 기준입니다.</span>
       </div>
       <div class="rtr-cta-grid">
         <a class="rtr-cta-card" href={withBase("/tools/apartment-holding-tax/")}>
@@ -324,7 +318,7 @@ const jsonLd = [
         </a>
         <a class="rtr-cta-card" href={withBase("/tools/capital-gains-tax-calculator/")}>
           <strong>양도소득세 계산기</strong>
-          <p>장기보유특별공제를 반영한 양도세를 계산합니다.</p>
+          <p>2026년부터 2029년까지 파는 해별 양도세를 비교합니다.</p>
         </a>
         <a class="rtr-cta-card" href={withBase("/tools/real-estate-acquisition-tax/")}>
           <strong>부동산 취득세 계산기</strong>
@@ -366,23 +360,23 @@ const jsonLd = [
 
     <!-- FAQ + 관련 링크 -->
     <SeoContent
-      introTitle="2026 부동산 세제개편안, 무엇이 발표됐나"
+      introTitle="2027년부터 부동산 세금이 이렇게 바뀝니다"
       intro={[
-        "정부가 2026년 8월 3일 부동산 세제개편안을 발표했습니다. 대출·공급 대책보다는 종합부동산세와 양도소득세를 대대적으로 손보는 세금 정책으로, 핵심 방향은 주택 수보다 주택가액과 실제 거주 여부를 중심으로 과세하는 것입니다. 7월 14~16일 재정경제부·국토교통부·금융위원회 주제별 토론회, 7월 23일 대통령 주재 부동산 국민 대토론회를 거쳐 나온 결과입니다.",
-        "다만 이는 아직 국회를 통과하지 않은 정부안입니다. 종합부동산세법·소득세법 등 관련 세법 개정안이 국회에 제출되어 심의·의결 절차를 거쳐야 하며, 이 과정에서 세율·공제금액·시행일이 달라질 수 있습니다. 이 페이지는 8월 3일 발표 내용을 기준으로 정리했으며, 국회 심의 진행 상황에 따라 갱신됩니다.",
-        "종부세는 주택 수 기준을 사실상 폐지하고 합산 공시가격 중심으로 일원화됩니다. 1세대 1주택 기본공제는 실거주 시 12억 원에서 14억 원으로 확대되지만, 비거주(전세·공실)라면 오히려 9억 원으로 줄어듭니다. 공정시장가액비율은 일반 주택 70%, 3주택 이상·일부 조정대상지역 보유자는 80%로 인상되고, 과세표준 6억~12억 구간 세율도 1.0%에서 1.3%로 오릅니다.",
-        "양도소득세는 장기보유특별공제 구조가 '보유' 중심에서 '거주' 중심으로 바뀝니다. 거주기간 공제를 연 8%·최대 80%로 확대하는 대신 단순 보유공제는 축소·폐지되고, 공제금액 자체에도 2028년 20억 원·2029년 10억 원 한도가 새로 생깁니다. 대신 다주택자를 위해 2027~2028년 2년간 양도세 중과를 한시적으로 완화해 매도 기회를 열어줍니다.",
-        "참고로 비수도권 인구감소지역 주택의 세컨드홈 특례는 이미 2025년 8월부터 시행 중인 별개의 현행 제도로, 공시가격 9억 원 이하(수도권 일부 지역은 4억 원 이하)까지 적용됩니다. 이는 이번 8월 3일 세제개편안과는 무관한 사안이므로 혼동하지 않아야 합니다.",
+        "8월 3일 정부가 발표한 부동산 세제개편안이 12월 2일 국회를 통과해 12월 22일 공포됐습니다. 집을 몇 채 가졌는지보다 집값이 얼마인지, 실제로 거주하는지를 더 따지는 방향입니다.",
+        "종부세는 2027년 6월 1일에 집을 가진 사람부터 바뀐 기준을 적용합니다. 실거주 1주택자의 기본공제는 14억 원으로 늘고, 비거주 1주택자는 12억 원을 유지합니다. 정부안에는 비거주 공제를 9억 원으로 줄이는 내용이 있었지만 최종 법률에서는 빠졌습니다.",
+        "1세대 1주택이 아닌 개인은 공제 방식이 달라집니다. 지금은 9억 원을 빼지만 앞으로는 4억 원에 거주하는 집의 비중만큼 최대 5억 원을 더합니다. 예를 들어 거주하는 집이 전체 주택 가격의 절반이면 공제는 6억 5,000만 원입니다.",
+        "양도세는 다주택자에게 2년의 완화 기간을 줍니다. 조정대상지역 집을 2027년에 팔면 2주택은 5%p, 3주택 이상은 10%p만 더 냅니다. 2028년에는 10%p와 15%p로 오르고 2029년에는 원래대로 돌아갑니다.",
+        "1주택자의 장기공제는 2028년에 파는 집부터 거주 기간 중심으로 바뀝니다. 10년 넘게 거주했다면 최대 80%가 그대로지만, 전세를 주고 보유만 했다면 2029년부터 공제가 없어질 수 있습니다.",
       ]}
       inputPoints={[
-        "현행 제도와 정부 발표안을 나란히 비교해 무엇이 바뀌는지 확인할 수 있습니다.",
-        "공정시장가액비율 60·70·80% 시뮬레이션으로 과세표준 변화를 직접 비교할 수 있습니다.",
-        "법 개정과 시행령 개정 항목을 구분해 실제 시행 가능성을 가늠할 수 있습니다.",
+        "2026년과 바뀐 뒤의 기준을 항목별로 비교할 수 있습니다.",
+        "1주택 장기공제율이 파는 해에 따라 어떻게 달라지는지 볼 수 있습니다.",
+        "이미 확정된 내용과 시행령을 기다려야 하는 내용을 구분했습니다.",
       ]}
       criteria={[
-        "이 페이지는 2026년 8월 3일 정부가 발표한 세제개편안(정부안) 기준으로 작성했습니다.",
-        "인구감소지역 세컨드홈 특례(공시가격 9억 원)는 2025년부터 이미 시행 중인 별개의 현행 제도입니다.",
-        "종부세·양도세 개편 모두 관련 세법 개정이 필요해 국회 심의·의결을 거쳐야 확정됩니다.",
+        "종합부동산세법 일부개정법률(법률 제22153호, 2026년 12월 22일 공포)",
+        "소득세법 일부개정법률(법률 제22151호, 2026년 12월 22일 공포)",
+        "공정시장가액비율과 양도세 중과 완화 대상 주택은 시행령이 나오면 갱신합니다.",
       ]}
       faq={RTR_FAQ}
       related={RTR_RELATED_LINKS.map((link) => ({ href: link.href, label: link.label }))}
