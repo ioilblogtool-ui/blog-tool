@@ -100,11 +100,17 @@ export const ISA_FAQS = [
   {
     question: "ISA 만기 후 연금계좌 전환하면 추가 혜택이 있나요?",
     answer:
-      "ISA 만기 수령액을 연금저축·IRP로 이전하면 전환금액의 10%(최대 300만원)를 세액공제 받을 수 있습니다. 노후 대비와 절세를 동시에 노린다면 ISA → 연금계좌 전환 전략이 효과적입니다.",
+      "ISA 만기 수령액을 연금저축·IRP로 옮기면 전환금액의 10%(최대 300만원)만큼 세액공제를 받는 납입액이 늘어납니다. 2027년 납입분부터는 직전 2년 동안 이 혜택을 받은 금액을 300만원에서 뺍니다. 생산적금융 ISA의 만기 자금도 같은 혜택을 받습니다.",
+  },
+  {
+    question: "2027년에 기존 ISA의 비과세 한도나 이월이 바뀌나요?",
+    answer:
+      "바뀌지 않습니다. 2026년 12월 22일 공포된 조세특례제한법에서도 비과세 한도 200만원(서민형·농어민형 400만원), 초과분 9.9%, 납입한도 이월이 그대로 유지됩니다. 2027년에 새로 생기는 생산적금융 ISA는 별도 계좌이며 이 계산기에는 포함하지 않았습니다.",
   },
 ];
 
 export const ISA_RELATED = [
+  { href: "/reports/isa-reform-2026/", label: "2027년 ISA 변경 내용", desc: "생산적금융 ISA와 기존 ISA의 한도·세금 비교" },
   { href: "/tools/irp-pension-calculator/", label: "IRP 연금 계산기", desc: "ISA 만기 후 IRP 이전 시 추가 세액공제 계산" },
   { href: "/tools/year-end-tax-refund-calculator/", label: "연말정산 환급 계산기", desc: "ISA·IRP 공제 포함 연말정산 계산" },
   { href: "/tools/domestic-stock-capital-gains-tax/", label: "국내주식 양도세 계산기", desc: "ISA 외 계좌 주식 매매 세금 계산" },
