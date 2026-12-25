@@ -21,13 +21,14 @@ function makeCharts() {
     y: { beginAtZero: true, title: { display: true, text } },
   });
 
+  const priceBase = buildDefaultOptions({ scales: axes("억 원") });
   new window.Chart(price, {
     type: "line",
     data: {
       labels: seed.prices.map((item) => String(item.year)),
       datasets: [line("평균 매매가", "saleManwon", "#b45309"), line("평균 전셋값", "jeonseManwon", "#0f766e")],
     },
-    options: buildDefaultOptions({ scales: axes("억 원") }),
+    options: { ...priceBase, plugins: { ...priceBase.plugins, legend: { display: true, position: "top", labels: { usePointStyle: true, boxHeight: 8 } } } },
   });
 
   const base = buildDefaultOptions({ scales: axes("배") });

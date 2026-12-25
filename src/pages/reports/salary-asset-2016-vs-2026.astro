@@ -1,66 +1,67 @@
-﻿---
+---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import {
-  salaryAsset2016Vs2026,
-  formatAssetEok,
-  calcSalaryAssetFeelings,
+  ageAssets,
+  annualPay,
+  assetSeries,
+  calcCatchUp,
+  compareRows,
+  formatManwon,
+  growth,
+  home2026,
+  homeToPay,
+  housingTypes,
+  indexSeries,
+  salaryAsset2016Vs2026 as report,
+  signed,
+  wageSeries,
 } from "../../data/salaryAsset2016Vs2026";
+import { seoulHousing2016Vs2026 } from "../../data/seoulHousing2016Vs2026";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
 
-const report = salaryAsset2016Vs2026;
-const firstAverage = report.averageSeries[0];
-const lastAverage = report.averageSeries[report.averageSeries.length - 1];
-const feelings = calcSalaryAssetFeelings(
-  report.calculatorDefaults.annualIncomeManwon,
-  report.calculatorDefaults.savingRatePercent,
-);
-const faqItems = report.faq.map((item) => ({ question: item.q, answer: item.a }));
+// 좁은 표에서 "원"만 다음 줄로 떨어지지 않게 한다
+const cell = (text: string) => text.replace(/ 원$/, "\u00a0원");
+const { incomeManwon, savingRate } = report.defaults;
+const result = calcCatchUp(incomeManwon, savingRate);
+const [owner, , rent] = housingTypes;
+const lastIndex = indexSeries[indexSeries.length - 1];
+const lastWageIndex = indexSeries.findLast((item) => item.wage !== null)!;
+const clientData = {
+  indexSeries,
+  ageAssets,
+  averagePay: annualPay.y2024,
+  sale: home2026.saleManwon,
+  jeonse: home2026.jeonseManwon,
+};
 ---
 
-<BaseLayout title={report.meta.title} description={report.meta.subtitle}>
+<BaseLayout title={report.meta.title} description={report.meta.description}>
   <SiteHeader />
 
   <main class="container page-shell report-page salary-asset-report-page">
     <CalculatorHero
-      eyebrow="연봉·자산 비교 리포트"
-      title="한국인 평균 연봉·자산 2016 vs 2026"
-      description="중위 연봉, 자산, 서울 집값을 같은 기준축에서 비교합니다."
+      eyebrow="연봉·자산 10년 비교"
+      title="평균 연봉·자산 2016 vs 2026"
+      description="월급이 오른 만큼 자산도 늘었는지, 집값은 얼마나 앞서갔는지 공식 통계로 비교합니다."
     />
 
-    <InfoNotice
-      title="비교 기준 안내"
-      lines={[report.meta.methodology, report.meta.caution, report.meta.updatedAt]}
-    />
+    <InfoNotice title="비교 기준" lines={[report.meta.methodology, report.meta.caution, `${report.meta.updatedAt} 확인`]} />
 
     <section class="content-section salary-asset-hero-board">
-      <div class="salary-asset-lead">
-        <p class="salary-asset-lead__eyebrow">Editor&apos;s Brief</p>
-        <h2>연봉은 올랐지만 따라잡기는 더 어려워졌습니다</h2>
-        <p class="salary-asset-lead__body">{report.reportLead}</p>
-        <div class="salary-asset-lead__chips">
-          <span class="is-year-2016">2016 연봉 {firstAverage.averageSalaryManwon.toLocaleString("ko-KR")}만</span>
-          <span class="is-year-2026">2026 연봉 {lastAverage.averageSalaryManwon.toLocaleString("ko-KR")}만</span>
-          <span class="is-accent">평균 자산 {formatAssetEok(lastAverage.averageAssetEok)}</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="content-section salary-asset-kpi-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">핵심 지표</p>
-        <h2>먼저 봐야 할 숫자 6개</h2>
-      </div>
+      <p class="salary-asset-eyebrow">10년 변화</p>
+      <h2>월급이 오르는 동안 집값은 훨씬 더 빨리 올랐습니다</h2>
+      <p>{report.lead}</p>
       <div class="salary-asset-kpi-grid">
         {report.kpis.map((item) => (
-          <article class={`salary-asset-kpi-card ${item.accent === "up" ? "is-up" : ""}`}>
+          <article class:list={["salary-asset-card", { "is-main": item.accent }]}>
             <p>{item.label}</p>
             <strong>{item.value}</strong>
             <span>{item.sub}</span>
@@ -69,66 +70,85 @@ const faqItems = report.faq.map((item) => ({ question: item.q, answer: item.a })
       </div>
     </section>
 
-    <section class="content-section salary-asset-primary-chart-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">핵심 차트</p>
-        <h2>연봉, 자산, 서울 집값이 얼마나 다르게 움직였는지 비교합니다</h2>
-        <p id="salaryAssetPrimaryChartDesc">기본 보기에서는 평균 연봉과 평균 자산 흐름을 함께 보고, 지수 보기에서는 서울 집값까지 같은 기준으로 비교합니다.</p>
+    <section class="content-section">
+      <p class="salary-asset-eyebrow">내 연봉으로 계산</p>
+      <h2>내 연봉이면 서울 집까지 얼마나 걸릴까요?</h2>
+      <div class="salary-asset-input-grid">
+        <label class="salary-asset-input-field" for="salaryAssetIncomeInput">
+          <span>세전 연봉 (만 원)</span>
+          <input type="number" id="salaryAssetIncomeInput" inputmode="numeric" min="1" step="100" value={incomeManwon} />
+        </label>
+        <label class="salary-asset-input-field" for="salaryAssetSavingRateInput">
+          <span>연봉에서 저축하는 비율 <strong id="salaryAssetSavingRateValue">{savingRate}%</strong></span>
+          <input type="range" id="salaryAssetSavingRateInput" min="5" max="70" step="5" value={savingRate} />
+        </label>
       </div>
-      <div class="salary-asset-tab-row">
-        <button type="button" class="salary-asset-tab is-active" data-chart-mode="average">평균 연봉·자산</button>
-        <button type="button" class="salary-asset-tab" data-chart-mode="index">2016=100 지수</button>
-      </div>
-      <div class="salary-asset-chart-panel salary-asset-chart-panel--primary">
-        <div class="salary-asset-chart-meta-row">
-          <span>평균 연봉</span>
-          <span>평균 자산</span>
-          <span>서울 집값 지수</span>
-        </div>
-        <div class="salary-asset-chart-wrap salary-asset-chart-wrap--main">
-          <canvas id="salaryAssetPrimaryChart"></canvas>
-        </div>
+      <div class="salary-asset-kpi-grid" aria-live="polite">
+        <article class="salary-asset-card">
+          <p>평균 연봉과 비교</p>
+          <strong id="salaryAssetDiff">평균과 같음</strong>
+          <span>2024년 평균 {formatManwon(annualPay.y2024)}</span>
+        </article>
+        <article class="salary-asset-card">
+          <p>10년 동안 모으는 돈</p>
+          <strong id="salaryAssetSaving">{formatManwon(result.saving)}</strong>
+          <span>이자와 연봉 인상은 뺀 금액</span>
+        </article>
+        <article class="salary-asset-card is-main">
+          <p>서울 아파트 평균 매매가까지</p>
+          <strong id="salaryAssetHomeYears">{result.homeYears.toFixed(1)}년</strong>
+          <span id="salaryAssetHomeMultiple">연봉의 {result.homeMultiple.toFixed(1)}배</span>
+        </article>
+        <article class="salary-asset-card">
+          <p>서울 아파트 평균 전셋값까지</p>
+          <strong id="salaryAssetJeonseYears">{result.jeonseYears.toFixed(1)}년</strong>
+          <span>2026년 11월 {formatManwon(home2026.jeonseManwon)}</span>
+        </article>
       </div>
     </section>
 
-    <section class="content-section salary-asset-compare-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">2016 vs 2026 비교</p>
-        <h2>2016과 2026을 같은 줄에 놓고 봅니다</h2>
+    <section class="content-section">
+      <p class="salary-asset-eyebrow">연도별 흐름</p>
+      <h2>2016년을 100으로 놓으면 집값은 {lastIndex.home}이 됐습니다</h2>
+      <p>월급 중앙값은 2024년에 {lastWageIndex.wage}, 가구 평균 자산은 2026년에 {lastIndex.asset}입니다. 월급 통계는 2024년까지 나왔습니다.</p>
+      <div class="salary-asset-chart-wrap salary-asset-chart-wrap--main">
+        <canvas id="salaryAssetPrimaryChart" role="img" aria-label="2016년을 100으로 놓은 월급, 가구 자산, 서울 아파트값의 변화"></canvas>
       </div>
-      <div class="salary-asset-compare-grid">
-        <article class="salary-asset-compare-card">
-          <p class="salary-asset-compare-card__eyebrow is-year-2016">2016</p>
-          <h3>자산 격차가 지금보다 얕던 구간</h3>
-          <ul class="salary-asset-compare-list">
-            {report.compareRows.map((row) => <li><span>{row.label}</span><strong>{row.value2016}</strong></li>)}
-          </ul>
-        </article>
-        <article class="salary-asset-compare-card salary-asset-compare-card--accent">
-          <p class="salary-asset-compare-card__eyebrow is-year-2026">2026</p>
-          <h3>집값과 자산 격차가 더 커진 현재</h3>
-          <ul class="salary-asset-compare-list">
-            {report.compareRows.map((row) => <li><span>{row.label}</span><strong>{row.value2026}</strong></li>)}
-          </ul>
-        </article>
-      </div>
-      <div class="salary-asset-compare-table-wrap">
-        <table class="salary-asset-compare-table">
-          <thead>
-            <tr>
-              <th>항목</th>
-              <th>2016</th>
-              <th>2026</th>
-              <th>변화</th>
-            </tr>
-          </thead>
+      <div class="salary-asset-table-wrap">
+        <table class="salary-asset-table">
+          <thead><tr><th>연도</th><th>월급 중앙값</th><th>가구 평균 자산</th><th>서울 아파트</th></tr></thead>
           <tbody>
-            {report.compareRows.map((row) => (
+            {assetSeries.map((row) => {
+              const wage = wageSeries.find((item) => item.year === row.year);
+              const home = seoulHousing2016Vs2026.prices.find((item) => item.year === row.year)!;
+              return (
+                <tr>
+                  <td>{row.year}</td>
+                  <td>{wage ? `${wage.median}만 원` : "발표 전"}</td>
+                  <td>{cell(formatManwon(row.asset))}</td>
+                  <td>{cell(formatManwon(home.saleManwon))}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <p class="salary-asset-eyebrow">항목별 비교</p>
+      <h2>서울 아파트값은 평균 연봉의 {homeToPay.y2016.toFixed(1)}배에서 {homeToPay.y2024.toFixed(1)}배가 됐습니다</h2>
+      <p>2016년과 2024년의 서울 아파트 평균 매매가를 그해 평균 연봉으로 나눈 값입니다.</p>
+      <div class="salary-asset-table-wrap">
+        <table class="salary-asset-table">
+          <thead><tr><th>항목</th><th>2016년</th><th>최근</th><th>변화</th></tr></thead>
+          <tbody>
+            {compareRows.map((row) => (
               <tr>
                 <td>{row.label}</td>
-                <td>{row.value2016}</td>
-                <td class="is-current">{row.value2026}</td>
-                <td><span class="salary-asset-change-pill">{row.changeLabel}</span></td>
+                <td>{cell(row.before)}</td>
+                <td>{cell(row.after)}<small>{row.note}</small></td>
+                <td class="is-current">{row.change}</td>
               </tr>
             ))}
           </tbody>
@@ -136,30 +156,45 @@ const faqItems = report.faq.map((item) => ({ question: item.q, answer: item.a })
       </div>
     </section>
 
-    <section class="content-section salary-asset-band-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">연봉 구간별 체감</p>
-        <h2>어느 구간부터 체감이 달라지는지 빠르게 보기</h2>
-      </div>
-      <div class="salary-asset-band-table-wrap">
-        <table class="salary-asset-band-table">
-          <thead>
-            <tr>
-              <th>구간</th>
-              <th>2016 연봉</th>
-              <th>2026 연봉</th>
-              <th>상승률</th>
-              <th>서울 집값 체감</th>
-            </tr>
-          </thead>
+    <section class="content-section">
+      <p class="salary-asset-eyebrow">집이 있는 가구와 없는 가구</p>
+      <h2>자가와 월세 가구의 자산 차이는 {formatManwon(owner.median.y2026 - rent.median.y2026)}으로 벌어졌습니다</h2>
+      <p>2016년에는 {formatManwon(owner.median.y2016 - rent.median.y2016)}이었습니다. 자산 중앙값으로 비교했고, 전세 가구의 자산에는 돌려받을 보증금이 들어 있습니다.</p>
+      <div class="salary-asset-table-wrap">
+        <table class="salary-asset-table">
+          <thead><tr><th>사는 형태</th><th>2016년</th><th>2026년</th><th>변화</th></tr></thead>
           <tbody>
-            {report.incomeBands.map((row) => (
+            {housingTypes.map((row) => (
               <tr>
                 <td>{row.label}</td>
-                <td>{row.salary2016}</td>
-                <td class="is-current">{row.salary2026}</td>
-                <td>{row.growth}</td>
-                <td>{row.feeling}</td>
+                <td>{cell(formatManwon(row.median.y2016))}</td>
+                <td>{cell(formatManwon(row.median.y2026))}</td>
+                <td class="is-current">{signed(growth(row.median.y2016, row.median.y2026))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>비율로는 전세와 월세 가구의 자산이 더 많이 늘었습니다. 10년 사이 집을 사거나 팔아 자리를 옮긴 가구가 있어 같은 가구의 변화는 아닙니다.</p>
+    </section>
+
+    <section class="content-section">
+      <p class="salary-asset-eyebrow">나이대별 자산</p>
+      <h2>40대 가구의 평균 자산이 가장 많이 늘었습니다</h2>
+      <p>가구주의 나이로 나눈 가구 평균 자산입니다. 29세 이하는 조사한 가구가 적어 해마다 크게 달라집니다.</p>
+      <div class="salary-asset-chart-wrap">
+        <canvas id="salaryAssetAgeChart" role="img" aria-label="나이대별 가구 평균 자산 2016년과 2026년 비교"></canvas>
+      </div>
+      <div class="salary-asset-table-wrap">
+        <table class="salary-asset-table">
+          <thead><tr><th>나이대</th><th>2016년</th><th>2026년</th><th>변화</th></tr></thead>
+          <tbody>
+            {ageAssets.map((row) => (
+              <tr>
+                <td>{row.label}</td>
+                <td>{cell(formatManwon(row.y2016))}</td>
+                <td>{cell(formatManwon(row.y2026))}</td>
+                <td class="is-current">{signed(growth(row.y2016, row.y2026))}</td>
               </tr>
             ))}
           </tbody>
@@ -167,180 +202,46 @@ const faqItems = report.faq.map((item) => ({ question: item.q, answer: item.a })
       </div>
     </section>
 
-    <section class="content-section salary-asset-gap-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">자산 격차</p>
-        <h2>보유 여부가 자산 결과를 크게 갈랐습니다</h2>
-      </div>
-      <div class="salary-asset-gap-grid">
-        {report.gapCards.map((item) => (
-          <article class="salary-asset-gap-card">
-            <div class="salary-asset-gap-card__top">
-              <p>{item.title}</p>
-              <strong>{item.asset2026}</strong>
-            </div>
-            <div class="salary-asset-gap-stats">
-              <span>2016 {item.asset2016}</span>
-              <span>{item.growth}</span>
-            </div>
-            <p class="salary-asset-gap-card__summary">{item.summary}</p>
-            <span class="salary-asset-gap-card__note">{item.note}</span>
-          </article>
-        ))}
-      </div>
-      <div class="salary-asset-structure-box">
-        <strong>{report.structureBox.title}</strong>
-        <p>{report.structureBox.body}</p>
-      </div>
-    </section>
-
-    <section class="content-section salary-asset-age-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">연령대별 자산</p>
-        <h2>40~50대에서 자산 증가 폭이 더 크게 벌어집니다</h2>
-      </div>
-      <div class="salary-asset-chart-panel">
-        <div class="salary-asset-chart-wrap">
-          <canvas id="salaryAssetAgeChart"></canvas>
-        </div>
-      </div>
-      <div class="salary-asset-age-grid">
-        {report.ageRows.map((item) => (
-          <article class="salary-asset-age-card">
-            <div class="salary-asset-age-card__head">
-              <p>{item.age}</p>
-              <strong>{formatAssetEok(item.asset2026Eok)}</strong>
-            </div>
-            <span>2016 {formatAssetEok(item.asset2016Eok)}</span>
-            <p>{item.note}</p>
-          </article>
+    <section class="content-section">
+      <p class="salary-asset-eyebrow">이어서 보기</p>
+      <h2>내 위치도 확인해 보세요</h2>
+      <div class="salary-asset-link-grid">
+        {report.relatedLinks.map((item) => (
+          <a href={withBase(item.href)}><strong>{item.label}</strong><span>{item.description}</span></a>
         ))}
       </div>
     </section>
 
-    <section class="content-section salary-asset-feel-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">내 기준 체감</p>
-        <h2>내 연봉 기준으로 따라잡기 체감을 봅니다</h2>
-      </div>
-      <div class="salary-asset-feel-box">
-        <div class="salary-asset-feel-input-grid">
-          <label class="salary-asset-input-field" for="salaryAssetIncomeInput">
-            <span>연봉 (만원)</span>
-            <input type="number" id="salaryAssetIncomeInput" min="1000" step="100" value={report.calculatorDefaults.annualIncomeManwon} />
-          </label>
-          <label class="salary-asset-input-field" for="salaryAssetSavingRateInput">
-            <span>저축률</span>
-            <input type="range" id="salaryAssetSavingRateInput" min="10" max="60" step="5" value={report.calculatorDefaults.savingRatePercent} />
-            <strong id="salaryAssetSavingRateValue">{report.calculatorDefaults.savingRatePercent}%</strong>
-          </label>
-        </div>
-        <div class="salary-asset-feel-grid">
-          <article class="salary-asset-feel-card">
-            <p>내 연봉 위치</p>
-            <strong id="salaryAssetPosition">{feelings.salaryPosition}</strong>
-            <span>중위 연봉 기준 비교</span>
-          </article>
-          <article class="salary-asset-feel-card">
-            <p>10년 저축 추정</p>
-            <strong id="salaryAssetSaving">{feelings.tenYearSaving.toLocaleString("ko-KR")}만원</strong>
-            <span>단순 누적 기준</span>
-          </article>
-          <article class="salary-asset-feel-card">
-            <p>서울 평균 집값 격차</p>
-            <strong id="salaryAssetHouseGap" class="is-up">{feelings.houseGapManwon.toLocaleString("ko-KR")}만원</strong>
-            <span id="salaryAssetHouseMultiple">연봉 {feelings.houseMultiple}배</span>
-          </article>
-          <article class="salary-asset-feel-card">
-            <p>서울 평균 전세 마련 기간</p>
-            <strong id="salaryAssetJeonseYears">{feelings.jeonseYears}년</strong>
-            <span>저축률 기준 추정</span>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="content-section salary-asset-pattern-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">패턴 요약</p>
-        <h2>이 리포트에서 먼저 읽어야 할 흐름</h2>
-      </div>
-      <div class="salary-asset-pattern-grid">
-        {report.patternNotes.map((item) => (
-          <article class="salary-asset-pattern-card">
-            <span class="salary-asset-pattern-card__metric">{item.title}</span>
-            <p>{item.body}</p>
-          </article>
+    <section class="content-section">
+      <p class="salary-asset-eyebrow">출처</p>
+      <h2>숫자를 가져온 곳</h2>
+      <div class="salary-asset-link-grid">
+        {report.sources.map((item) => (
+          <a href={item.href} target="_blank" rel="noopener noreferrer"><strong>{item.label}</strong><span>{item.description}</span></a>
         ))}
-      </div>
-    </section>
-
-    <section class="content-section salary-asset-reference-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">외부 참고 링크</p>
-        <h2>통계와 관련 계산기를 같이 확인하기</h2>
-      </div>
-      <div class="salary-asset-reference-grid">
-        <article class="salary-asset-reference-panel">
-          <h3>공식 통계</h3>
-          <div class="salary-asset-reference-links">
-            {report.references.official.map((item) => <a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a>)}
-          </div>
-        </article>
-        <article class="salary-asset-reference-panel">
-          <h3>관련 리포트</h3>
-          <div class="salary-asset-reference-links">
-            {report.references.market.map((item) => (
-              item.href.startsWith("/")
-                ? <a href={withBase(item.href)}>{item.label}</a>
-                : <a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a>
-            ))}
-          </div>
-        </article>
-        <article class="salary-asset-reference-panel">
-          <h3>다음 계산기</h3>
-          <div class="salary-asset-reference-links">
-            {report.references.next.map((item) => <a href={withBase(item.href)}>{item.label}</a>)}
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="content-section salary-asset-cta-section">
-      <div class="salary-asset-cta-card">
-        <div>
-          <p class="salary-asset-cta-card__eyebrow">다음 액션</p>
-          <h2>내 연봉 위치와 가구 기준 계산으로 이어서 보는 편이 낫습니다</h2>
-          <p>연봉 티어, 가구 소득, 서울 집값 리포트까지 한 흐름에서 이어서 볼 수 있게 연결했습니다.</p>
-        </div>
-        <div class="salary-asset-cta-links">
-          {report.relatedLinks.map((item) => <a class="button button--secondary" href={withBase(item.href)}>{item.label}</a>)}
-        </div>
       </div>
     </section>
 
     <SeoContent
       faqMicrodata
-      introTitle="한국인 평균 연봉·자산 2016 vs 2026 리포트 읽는 법"
+      introTitle="10년 동안 월급과 자산은 어떻게 달라졌나요?"
       intro={[
-        "10년 전과 지금을 비교하면 연봉은 올랐는데도 왜 더 가난해진 느낌이 드는지 궁금할 때가 있습니다. 이 리포트는 중위 연봉, 평균 연봉, 중위 자산, 평균 자산, 서울 집값을 한 화면에서 비교해 10년 사이 자산 형성 구조가 어떻게 바뀌었는지 읽게 만드는 비교 페이지입니다.",
-        "핵심은 연봉이 올랐는지 여부가 아니라 자산과 주거비가 더 빠르게 벌어졌는지, 그리고 그 차이가 부동산 보유 여부에 따라 어떻게 달라졌는지를 같이 보는 데 있습니다. 연봉 상승률보다 집값 상승률이 더 빠르면 같은 연봉으로도 체감 자산 격차가 커질 수 있습니다.",
-        "평균과 중위의 차이도 함께 봐야 합니다. 평균은 소수의 고자산층에 의해 끌어올려질 수 있어 중위값이 일반적인 가구의 체감에 더 가까운 지표일 수 있습니다. 부동산 보유자와 미보유자의 자산 격차를 비교해보면 보유 여부가 10년간 자산 형성에 미친 영향도 가늠할 수 있습니다.",
-        "이 리포트의 통계는 공개된 자료를 기준으로 정리한 참고치이며, 개인의 실제 자산 형성은 소득, 투자 결정, 주거 형태에 따라 다르게 나타날 수 있습니다. 본인의 상황에 맞게 참고용으로 활용하시기 바랍니다.",
+        report.lead,
+        `가구의 평균 자산은 2016년 ${formatManwon(assetSeries[0].asset)}에서 2026년 ${formatManwon(assetSeries[assetSeries.length - 1].asset)}으로 늘었습니다. 하지만 상위 10% 가구가 가진 순자산의 비율도 42.1%에서 47.0%로 높아졌습니다. 그래서 평균만 보면 대부분의 가구가 느끼는 것보다 자산이 많이 늘어난 것처럼 보입니다.`,
+        "집이 있는지에 따라 차이도 컸습니다. 자가 가구는 처음부터 자산이 많아 늘어난 금액이 컸고, 전세와 월세 가구는 늘어난 비율은 높아도 금액은 작았습니다. 자산에는 집값과 보증금이 모두 들어가므로 당장 쓸 수 있는 돈과는 다릅니다.",
+        "월급과 자산은 조사 대상이 다릅니다. 월급은 직장인 한 사람이 일자리에서 받은 세전 금액이고, 자산은 함께 사는 가구 전체의 금액입니다. 두 금액을 직접 나누기보다 각각 얼마나 늘었는지 비교하는 편이 정확합니다.",
       ]}
       criteria={[
-        "평균과 중위는 다른 의미이므로 혼합해서 단순 비교하지 않는 것이 좋습니다.",
-        "부동산 보유자와 미보유자 자산 비교는 구조 해석용 카드이며 개인 상황을 그대로 뜻하지는 않습니다.",
-        "체감 계산은 단순 저축 가정이므로 실제 투자수익률, 대출, 맞벌이 여부를 반영하지 않습니다.",
+        "월급: 국가데이터처 임금근로일자리 소득, 세전. 2016년은 2017년 발표 때 다시 계산한 값입니다.",
+        "연봉: 국세청 연말정산 신고자의 1인당 평균 급여입니다.",
+        "자산: 가계금융복지조사, 매년 3월 말 가구 기준입니다. 2016년은 이후 발표에서 다시 계산한 값입니다.",
+        "집값: KB부동산 서울 아파트 평균, 매년 11월입니다.",
       ]}
-      faq={faqItems}
+      faq={report.faq.map((item) => ({ question: item.q, answer: item.a }))}
     />
   </main>
 
-  <script id="salaryAsset2016Vs2026Data" type="application/json" set:html={JSON.stringify(report)}></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script type="module" src={withBase("/scripts/salary-asset-2016-vs-2026.js")}></script>
+  <script is:inline id="salaryAsset2016Vs2026Data" type="application/json" set:html={JSON.stringify(clientData)}></script>
+  <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script is:inline type="module" src={withBase("/scripts/salary-asset-2016-vs-2026.js")}></script>
 </BaseLayout>
-
-
-
