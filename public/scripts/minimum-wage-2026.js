@@ -1,3 +1,5 @@
+import { calculateMinimumWage2026 } from "./minimum-wage-2026-core.js?v=20261225f";
+
 (function () {
   const root = document.querySelector(".mwc-page");
   const configNode = document.getElementById("mwcConfig");
@@ -5,11 +7,6 @@
 
   const config = JSON.parse(configNode.textContent || "{}");
   const minimumWage = Number(config.minimumWage) || 10320;
-  const monthlyWeeks = Number(config.monthlyWeeks) || 365 / 7 / 12;
-  const weeklyHolidayMinHours = Number(config.weeklyHolidayMinHours) || 15;
-  const nontaxMeal = Number(config.nontaxMeal) || 200000;
-  const insurance = config.insuranceRates || {};
-  const taxBrackets = config.incomeTaxBrackets || [];
   const presets = config.presets || [];
   const formatter = new Intl.NumberFormat("ko-KR");
 
@@ -52,69 +49,8 @@
       includeHoliday,
       deductionMode,
       customRate,
-      isTrainee,
+      isTrainee: isManual && isTrainee,
       isManual,
-    };
-  }
-
-  function calculate(state) {
-    const isHolidayEligible = state.weeklyHours >= weeklyHolidayMinHours;
-    const weeklyHolidayHours = isHolidayEligible ? Math.min(state.weeklyHours / 40, 1) * 8 : 0;
-    const weeklyHolidayPayWeek = weeklyHolidayHours * state.hourlyWage;
-    const monthlyScheduledHours = state.weeklyHours * monthlyWeeks;
-    const monthlyHolidayHours = weeklyHolidayHours * monthlyWeeks;
-    const monthlyGrossBase = monthlyScheduledHours * state.hourlyWage;
-    const monthlyHolidayPay = monthlyHolidayHours * state.hourlyWage;
-    const monthlyGross = monthlyGrossBase + (state.includeHoliday ? monthlyHolidayPay : 0);
-    const dailyGross = state.dailyHours * state.hourlyWage;
-    const weeklyGross = state.weeklyHours * state.hourlyWage + (state.includeHoliday ? weeklyHolidayPayWeek : 0);
-    const annualGross = monthlyGross * 12;
-    const effectiveHourly = state.weeklyHours > 0 ? weeklyGross / state.weeklyHours : state.hourlyWage;
-
-    const nationalPension = monthlyGross * Number(insurance.nationalPension || 0);
-    const healthInsurance = monthlyGross * Number(insurance.healthInsurance || 0);
-    const longTermCare = healthInsurance * Number(insurance.longTermCareRatio || 0);
-    const employmentInsurance = monthlyGross * Number(insurance.employmentInsurance || 0);
-    const totalInsurance = nationalPension + healthInsurance + longTermCare + employmentInsurance;
-
-    const taxableIncome = Math.max(0, monthlyGross - nontaxMeal);
-    const bracket = taxBrackets.find((item) => taxableIncome >= item.minIncome && taxableIncome < item.maxIncome);
-    const incomeTax = bracket ? Number(bracket.monthlyTax || 0) : 0;
-    const localTax = Math.round(incomeTax * 0.1);
-
-    let totalDeduction = totalInsurance + incomeTax + localTax;
-    if (state.deductionMode === "none") {
-      totalDeduction = 0;
-    } else if (state.deductionMode === "custom") {
-      totalDeduction = monthlyGross * state.customRate;
-    }
-
-    const monthlyNet = Math.max(0, monthlyGross - totalDeduction);
-    const annualNet = monthlyNet * 12;
-    const isCompliant = state.hourlyWage >= minimumWage;
-    const deficit = Math.max(0, minimumWage - state.hourlyWage);
-    const monthlyDeficit = deficit * (monthlyScheduledHours + (state.includeHoliday ? monthlyHolidayHours : 0));
-
-    return {
-      isHolidayEligible,
-      weeklyHolidayPayWeek,
-      monthlyHolidayPay,
-      effectiveHourly,
-      dailyGross,
-      weeklyGross,
-      monthlyGross,
-      annualGross,
-      nationalPension,
-      healthInsurance,
-      longTermCare,
-      employmentInsurance,
-      incomeTax,
-      localTax,
-      totalDeduction,
-      monthlyNet,
-      annualNet,
-      isCompliant,
-      monthlyDeficit,
     };
   }
 
@@ -139,9 +75,12 @@
 
     const badge = q("[data-mwc-compliance-badge]");
     if (badge) {
-      badge.textContent = result.isCompliant ? "충족" : "미달";
+      badge.textContent = result.isCompliant ? (state.isTrainee ? "충족(수습 90%)" : "충족") : "미달";
       badge.className = result.isCompliant ? "mwc-badge mwc-badge--ok" : "mwc-badge mwc-badge--warn";
     }
+
+    const insuranceNote = q("[data-mwc-insurance-note]");
+    if (insuranceNote) insuranceNote.hidden = !result.isShortTime;
 
     const holidayNote = q("[data-mwc-holiday-note]");
     if (holidayNote) {
@@ -161,10 +100,47 @@
     toggleField("[data-mwc-compliance-section]", state.isManual);
   }
 
+  // 공유 링크: 입력칸 값을 주소에 담고, 열 때 되돌린다.
+  const URL_FIELDS = {
+    mode: "[data-mwc-hourly-mode]", wage: "[data-mwc-hourly-wage]", hours: "[data-mwc-weekly-hours]", daily: "[data-mwc-daily-hours]",
+    days: "[data-mwc-weekly-days]", holiday: "[data-mwc-include-holiday]", ded: "[data-mwc-deduction-mode]", rate: "[data-mwc-custom-rate]", trainee: "[data-mwc-trainee]",
+  };
+
+  function syncUrl() {
+    const params = new URLSearchParams();
+    Object.entries(URL_FIELDS).forEach(([key, selector]) => {
+      const el = q(selector);
+      if (el) params.set(key, el.type === "checkbox" ? (el.checked ? "1" : "0") : el.value);
+    });
+    history.replaceState(null, "", `${location.pathname}?${params}`);
+  }
+
+  function restoreFromUrl() {
+    const params = new URLSearchParams(location.search);
+    Object.entries(URL_FIELDS).forEach(([key, selector]) => {
+      const el = q(selector);
+      if (!el || !params.has(key)) return;
+      const value = params.get(key);
+      if (el.type === "checkbox") el.checked = value === "1";
+      else if (el.tagName === "SELECT") { if ([...el.options].some((option) => option.value === value)) el.value = value; }
+      else if (value !== "" && Number.isFinite(Number(value))) el.value = value;
+    });
+    if (![...params.keys()].some((key) => key in URL_FIELDS)) return;
+    qa("[data-mwc-preset]").forEach((button) => button.classList.remove("is-active"));
+  }
+
+  // 1일 시간이나 근무일수를 바꾸면 주 소정근로시간(최대 40시간)을 맞춘다.
+  function syncWeeklyHours() {
+    const daily = parseNum(q("[data-mwc-daily-hours]")?.value);
+    const days = parseNum(q("[data-mwc-weekly-days]")?.value);
+    const weekly = q("[data-mwc-weekly-hours]");
+    if (daily > 0 && days > 0 && weekly) weekly.value = String(Math.min(40, daily * days));
+  }
+
   function update() {
     const state = readState();
-    const result = calculate(state);
-    render(state, result);
+    render(state, calculateMinimumWage2026(state));
+    syncUrl();
   }
 
   function applyPreset(id) {
@@ -210,6 +186,7 @@
     }
   }
 
+  ["[data-mwc-daily-hours]", "[data-mwc-weekly-days]"].forEach((selector) => q(selector)?.addEventListener("input", syncWeeklyHours));
   root.addEventListener("input", update);
   root.addEventListener("change", update);
   qa("[data-mwc-preset]").forEach((button) => {
@@ -218,5 +195,6 @@
   document.getElementById("mwcResetBtn")?.addEventListener("click", reset);
   document.getElementById("mwcCopyLinkBtn")?.addEventListener("click", copyLink);
 
+  restoreFromUrl();
   update();
 })();

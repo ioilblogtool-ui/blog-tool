@@ -7,17 +7,12 @@ import SeoContent from "../../components/SeoContent.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
 import {
-  INCOME_TAX_BRACKETS,
-  INSURANCE_RATES,
   MINIMUM_WAGE_2026,
-  MONTHLY_WEEKS,
   MWC_FAQS,
   MWC_PRESETS,
   MWC_RELATED_CALCULATORS,
-  NONTAX_MEAL,
   SEO_CRITERIA,
   SEO_INTRO,
-  WEEKLY_HOLIDAY_MIN_HOURS,
   formatPercent,
   formatWon,
   minimumWageAnnual,
@@ -34,11 +29,6 @@ const siteUrl = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/,
 
 const config = {
   minimumWage: MINIMUM_WAGE_2026,
-  monthlyWeeks: MONTHLY_WEEKS,
-  weeklyHolidayMinHours: WEEKLY_HOLIDAY_MIN_HOURS,
-  nontaxMeal: NONTAX_MEAL,
-  insuranceRates: INSURANCE_RATES,
-  incomeTaxBrackets: INCOME_TAX_BRACKETS,
   presets: MWC_PRESETS,
 };
 
@@ -121,7 +111,7 @@ const seoDescription =
         title="계산 기준 안내"
         lines={[
           "2026년 적용 최저임금은 최저임금위원회 공개 기준 시간급 10,320원, 월 환산 2,156,880원을 사용했습니다.",
-          "4대보험과 소득세는 간편 추정값이며 실제 원천징수와 다를 수 있습니다.",
+          "세후는 1인 가구, 비과세 식대 없음 기준이며 연말정산 세액을 12로 나눈 추정값입니다. 매달 떼는 원천징수액과 다를 수 있습니다.",
           "주휴수당 발생 여부는 계약서상 소정근로시간 기준이며 실제 근무시간과 다를 수 있습니다.",
         ]}
       />
@@ -297,6 +287,7 @@ const seoDescription =
             </tbody>
           </table>
         </div>
+        <p class="mwc-disclaimer" data-mwc-insurance-note hidden>월 소정근로 60시간 미만은 국민연금·건강보험 직장가입 대상에서 원칙적으로 빠져 고용보험만 뺐습니다. 3개월 넘게 일하는 등 조건에 따라 달라질 수 있습니다.</p>
         <p class="mwc-disclaimer">예상 세후 금액은 간편 추정값입니다. 실제 통장 입금액은 부양가족, 비과세 항목, 연말정산 결과에 따라 달라질 수 있습니다.</p>
       </article>
 
@@ -381,5 +372,5 @@ const seoDescription =
   </SimpleToolShell>
 
   <script id="mwcConfig" type="application/json" set:html={JSON.stringify(config)}></script>
-  <script src={withBase("/scripts/minimum-wage-2026.js")} defer></script>
+  <script type="module" src={withBase("/scripts/minimum-wage-2026.js?v=20261225f")}></script>
 </BaseLayout>

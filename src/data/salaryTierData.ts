@@ -25,9 +25,9 @@ export const SALARY_TIER_META = {
 
 export const TIER_META: Record<TierKey, { label: string; range: string; color: string }> = {
   s: { label: 'S티어 · 9,000만원 이상',    range: '9,000만 ~',       color: '#9FE1CB' },
-  a: { label: 'A티어 · 6,000 — 9,000만원', range: '6,000 — 9,000만', color: '#C0DD97' },
-  b: { label: 'B티어 · 5,000 — 6,500만원', range: '5,000 — 6,500만', color: '#D3D1C7' },
-  c: { label: 'C티어 · 5,000만원 미만',     range: '— 5,000만',       color: '#FAC775' },
+  a: { label: 'A티어 · 7,000 — 9,000만원', range: '7,000 — 9,000만', color: '#C0DD97' },
+  b: { label: 'B티어 · 6,000 — 7,000만원', range: '6,000 — 7,000만', color: '#D3D1C7' },
+  c: { label: 'C티어 · 6,000만원 미만',     range: '— 6,000만',       color: '#FAC775' },
 };
 
 export const CAT_LABEL: Record<CatKey, string> = {
@@ -134,7 +134,7 @@ export const SALARY_TIER_FAQ = [
   },
   {
     q: '상위 %는 어떻게 계산하나요?',
-    a: '전체 기업 71개 중 내 연봉보다 낮은 기업 수의 비율을 계산합니다. 예를 들어 7,000만원을 입력하면 7,000만원 미만 기업 수 / 전체 기업 수 × 100 으로 계산됩니다.',
+    a: `비교 기업 ${SALARY_TIER_DATA.length}곳 가운데 추정 연봉이 내 연봉 이상인 기업의 비율입니다. 숫자가 작을수록 위쪽입니다. 예를 들어 9,000만원이면 9,000만원 이상인 기업이 ${SALARY_TIER_DATA.filter((c) => c.sal >= 9000).length}곳이라 상위 약 ${Math.round((SALARY_TIER_DATA.filter((c) => c.sal >= 9000).length / SALARY_TIER_DATA.length) * 100)}%입니다. 전체 직장인 가운데 순위가 아니라 이 표의 기업들과 비교한 위치입니다.`,
   },
   {
     q: '이 데이터를 이직 협상에 써도 되나요?',
