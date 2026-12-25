@@ -157,6 +157,7 @@
 - Confirm no caching issue is hiding the update
 - Re-run one real user flow on production
 - If SEO-related page changed, note the final live URL for later search console or advisor submission
+- New or substantially changed page: after it is live, run `node scripts/indexnow.mjs <full URL>` (Naver, Bing 등에 알림; Google 은 서치콘솔에서 따로 요청)
 
 ## Recommended command sequence
 > Full details: [`docs/GIT_WORKFLOW.md`](./docs/GIT_WORKFLOW.md)
