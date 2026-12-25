@@ -103,7 +103,7 @@ for (year of ['2026', '2027']) {
   }
 }
 
-// 2. 성과급 ETF: 세금 + 세후 = 성과급. 1억 이상은 화면이 백만원 단위라 그 아래만 본다
+// 2. 성과급 ETF: 세금 + 세후 = 성과급. 1억 아래 금액으로 본다
 for (const salary of [4000, 6000, 8800, 15_000]) {
   const page = await runScript('bonus-etf-investment-calculator', { values: { '#beic-bonus': '1000', '#beic-salary': String(salary) } });
   const amounts = [];
