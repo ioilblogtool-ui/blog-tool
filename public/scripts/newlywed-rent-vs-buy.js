@@ -1,6 +1,7 @@
+import { calculateRentVsBuy } from "./newlywed-rent-vs-buy-core.js?v=20261225";
+
 (() => {
   const DATA = JSON.parse(document.getElementById('nrbData').textContent);
-  const LOAN_MONTHS = 360; // 30년 기준
 
   let state = {
     jeonseDeposit: 300000000,
@@ -37,129 +38,17 @@
 
   function fmtMan(n) {
     const abs = Math.abs(n);
-    if (abs >= 100000000) return (n / 100000000).toFixed(1) + '억원';
+    if (abs >= 100000000) {
+      const man = Math.round(abs / 10000);
+      const rest = man % 10000;
+      return `${n < 0 ? '-' : ''}${Math.floor(man / 10000)}억${rest ? ` ${rest.toLocaleString('ko-KR')}만` : ''}원`;
+    }
     if (abs >= 10000) return Math.round(n / 10000).toLocaleString('ko-KR') + '만원';
     return Math.round(n).toLocaleString('ko-KR') + '원';
   }
 
   function fmtMonthly(n) {
     return Math.round(n / 10000).toLocaleString('ko-KR') + '만원';
-  }
-
-  // 취득세 계산
-  function calcAcquisitionTax(price) {
-    let taxRate;
-    if (price <= 600000000) {
-      taxRate = DATA.ACQUISITION_TAX_RATE.under6; // 1.1%
-    } else if (price <= 900000000) {
-      taxRate = (price / 100000000 * 2 / 3 - 3) / 100;
-    } else {
-      taxRate = DATA.ACQUISITION_TAX_RATE.over9; // 3.3%
-    }
-    const tax = price * taxRate;
-    const regFee = price * DATA.REGISTRATION_FEE_RATE;
-    return tax + regFee;
-  }
-
-  // 원리금균등 월 상환액
-  function calcEqualPaymentMonthly(loan, annualRate, months) {
-    if (annualRate === 0) return loan / months;
-    const r = annualRate / 12;
-    return loan * r * Math.pow(1 + r, months) / (Math.pow(1 + r, months) - 1);
-  }
-
-  // Y년차 잔여 원금 (원리금균등)
-  function calcRemainingPrincipal(loan, annualRate, months, yearsPaid) {
-    if (annualRate === 0) return loan - loan / months * 12 * yearsPaid;
-    const r = annualRate / 12;
-    const n = yearsPaid * 12;
-    return loan * (Math.pow(1 + r, months) - Math.pow(1 + r, n)) / (Math.pow(1 + r, months) - 1);
-  }
-
-  // Y년차 이자 (원리금균등 기준 연간 이자)
-  function calcYearlyInterest(loan, annualRate, yearIdx, type) {
-    if (type === 'bullet') {
-      return loan * annualRate;
-    }
-    if (type === 'equal-principal') {
-      const annualPrincipal = loan / (LOAN_MONTHS / 12);
-      const remaining = Math.max(loan - annualPrincipal * (yearIdx - 1), 0);
-      return remaining * annualRate;
-    }
-    // equal-payment
-    const remaining = calcRemainingPrincipal(loan, annualRate, LOAN_MONTHS, yearIdx - 1);
-    return remaining * annualRate;
-  }
-
-  // N년 후 잔여 대출
-  function calcFinalRemaining(loan, annualRate, years, type) {
-    if (type === 'bullet') return loan;
-    if (type === 'equal-principal') {
-      const annualPrincipal = loan / (LOAN_MONTHS / 12);
-      return Math.max(loan - annualPrincipal * years, 0);
-    }
-    return Math.max(calcRemainingPrincipal(loan, annualRate, LOAN_MONTHS, years), 0);
-  }
-
-  function calculate(s) {
-    const loanRate = s.isSpecialLoan ? s.specialLoanRate : s.buyLoanRate;
-
-    // ── 전세 ──
-    const jeonseEquity = Math.max(s.jeonseDeposit - s.jeonseLoan, 0);
-    const jeonseInterestAnnual = s.jeonseLoan * s.jeonseLoanRate;
-    const depositOpportunityCost = jeonseEquity * s.depositReturnRate;
-    const jeonseAnnualCost = jeonseInterestAnnual + depositOpportunityCost;
-
-    // ── 매매 ──
-    const buyEquity = Math.max(s.buyPrice - s.buyLoan, 0);
-    const monthlyPayment = calcEqualPaymentMonthly(s.buyLoan, loanRate, LOAN_MONTHS);
-    const acquisitionTax = s.includeAcquisitionTax ? calcAcquisitionTax(s.buyPrice) : 0;
-    const houseGrowthAnnual = s.buyPrice * s.housePriceGrowthRate;
-    const buyInterestAnnual1 = calcYearlyInterest(s.buyLoan, loanRate, 1, s.loanType);
-    const buyAnnualNetCost = buyInterestAnnual1 - houseGrowthAnnual;
-
-    // ── 연도별 누적 ──
-    const maxYears = Math.max(s.livingYears, 10);
-    const yearResults = [];
-    let buyCum = s.includeAcquisitionTax ? acquisitionTax : 0;
-    let breakevenYear = null;
-
-    for (let y = 1; y <= maxYears; y++) {
-      const jeonseCum = jeonseAnnualCost * y;
-      const buyInterestY = calcYearlyInterest(s.buyLoan, loanRate, y, s.loanType);
-      buyCum += Math.max(buyInterestY - houseGrowthAnnual, buyInterestY * 0.05); // 매매 누적은 이자 최소 5% 반영
-      const diff = jeonseCum - buyCum; // 양수 = 매매 유리
-      yearResults.push({ year: y, jeonseCumCost: jeonseCum, buyCumCost: buyCum, diff });
-
-      if (breakevenYear === null && diff >= 0) {
-        breakevenYear = y;
-      }
-    }
-
-    const finalResult = yearResults[s.livingYears - 1] || yearResults[yearResults.length - 1];
-    const finalDiff = finalResult.diff;
-    const betterOption = finalDiff > 0 ? 'BUY' : finalDiff < 0 ? 'JEONSE' : 'SAME';
-
-    // ── 집값 상승 순자산 ──
-    const houseFinalValue = s.buyPrice * Math.pow(1 + s.housePriceGrowthRate, s.livingYears);
-    const remainingLoan = calcFinalRemaining(s.buyLoan, loanRate, s.livingYears, s.loanType);
-    const buyFinalNetAsset = houseFinalValue - remainingLoan;
-
-    // ── 특례대출 절감액 ──
-    const normalInterestTotal = s.buyLoan * s.buyLoanRate * s.livingYears;
-    const specialInterestTotal = s.buyLoan * s.specialLoanRate * s.livingYears;
-    const specialLoanSaving = normalInterestTotal - specialInterestTotal;
-
-    return {
-      jeonseEquity, jeonseInterestAnnual, depositOpportunityCost, jeonseAnnualCost,
-      buyEquity, buyMonthlyPayment: monthlyPayment, buyInterestAnnual: buyInterestAnnual1,
-      acquisitionTax, buyAnnualNetCost,
-      yearResults: yearResults.slice(0, maxYears),
-      breakevenYear, finalDiff, betterOption,
-      houseFinalValue, buyFinalNetAsset,
-      specialLoanSaving,
-      loanRate,
-    };
   }
 
   function renderKpi(r, s) {
@@ -175,9 +64,19 @@
     // 월 실부담
     setEl('nrbJeonseMonthlyValue', fmtMonthly(r.jeonseAnnualCost / 12) + '/월');
     setEl('nrbBuyMonthlyValue', fmtMonthly(r.buyMonthlyPayment) + '/월');
+    // 매매 비용이 어디서 나오는지
+    setEl('nrbCostInterest', fmtMan(r.final.interestSum));
+    setEl('nrbCostOpportunity', fmtMan(r.final.opportunitySum));
+    setEl('nrbCostTax', fmtMan(r.acquisitionTax));
+    setEl('nrbCostGain', fmtMan(-r.final.priceGain));
+    setEl('nrbCostTotal', fmtMan(r.final.buyCumCost));
+    setEl('nrbCostJeonse', fmtMan(r.final.jeonseCumCost));
 
     // 손익분기
-    if (r.breakevenYear && r.breakevenYear <= s.livingYears) {
+    if (r.breakevenYear === 1) {
+      setEl('nrbBreakevenValue', '1년째');
+      setEl('nrbBreakevenSub', '처음부터 매매가 유리');
+    } else if (r.breakevenYear && r.breakevenYear <= s.livingYears) {
       setEl('nrbBreakevenValue', r.breakevenYear + '년째');
       setEl('nrbBreakevenSub', `${r.breakevenYear}년째부터 매매가 유리`);
     } else if (r.breakevenYear) {
@@ -199,16 +98,15 @@
   function renderMessage(r, s) {
     const el = document.getElementById('nrbResultMessage');
     if (!el) return;
-    const jeonseDepositMan = Math.round(s.jeonseDeposit / 10000);
-    const buyPriceMan = Math.round(s.buyPrice / 10000);
     const growthPct = (s.housePriceGrowthRate * 100).toFixed(1);
     const absManwon = Math.abs(Math.round(r.finalDiff / 10000));
-    const winLabel = r.betterOption === 'BUY' ? '매매' : r.betterOption === 'JEONSE' ? '전세' : '두 선택이 비슷합니다';
-    const breakText = r.breakevenYear
-      ? `${r.breakevenYear}년째부터 매매가 더 유리해집니다.`
-      : '입력 기간 내 전환점이 없습니다.';
-
-    el.textContent = `전세 보증금 ${Math.round(jeonseDepositMan / 10000)}억 / 매매가 ${Math.round(buyPriceMan / 10000)}억 기준, 집값이 연 ${growthPct}% 오른다고 가정하면 ${s.livingYears}년 거주 시 ${winLabel}가 약 ${absManwon.toLocaleString('ko-KR')}만원 저렴합니다. ${breakText}`;
+    const breakText = r.breakevenYear === null
+      ? '10년 안에는 매매가 유리해지지 않습니다.'
+      : r.breakevenYear === 1 ? '첫해부터 매매가 유리한 조건입니다.' : `${r.breakevenYear}년째부터 매매가 더 유리해집니다.`;
+    const verdict = r.betterOption === 'SAME'
+      ? '전세와 매매의 순비용이 비슷합니다'
+      : `${r.betterOption === 'BUY' ? '매매' : '전세'}가 약 ${fmtMan(Math.abs(r.finalDiff))} 저렴합니다`;
+    el.textContent = `전세 보증금 ${fmtMan(s.jeonseDeposit)}, 매매가 ${fmtMan(s.buyPrice)} 기준으로 집값이 연 ${growthPct}% 변한다고 가정하면 ${s.livingYears}년 거주 시 ${verdict}. ${breakText}`;
   }
 
   const TABLE_YEARS = [1, 3, 5, 10];
@@ -297,9 +195,9 @@
     const setEl = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
     setEl('nrbNormalRateLabel', `일반 금리 (${(s.buyLoanRate * 100).toFixed(1)}%) 적용 시 ${s.livingYears}년 이자`);
     setEl('nrbSpecialRateLabel', `특례금리 (${(s.specialLoanRate * 100).toFixed(1)}%) 적용 시 ${s.livingYears}년 이자`);
-    setEl('nrbNormalInterest', fmtMan(s.buyLoan * s.buyLoanRate * s.livingYears));
-    setEl('nrbSpecialInterest', fmtMan(s.buyLoan * s.specialLoanRate * s.livingYears));
-    setEl('nrbSpecialSaving', '+' + fmtMan(r.specialLoanSaving) + ' 절감');
+    setEl('nrbNormalInterest', fmtMan(r.normalInterest));
+    setEl('nrbSpecialInterest', fmtMan(r.specialInterest));
+    setEl('nrbSpecialSaving', r.specialLoanSaving >= 0 ? fmtMan(r.specialLoanSaving) + ' 절감' : fmtMan(-r.specialLoanSaving) + ' 더 냄');
   }
 
   function toggleSpecialLoanField(on) {
@@ -319,7 +217,7 @@
     state.buyLoanRate   = getPct(q('[data-nrb-input="buyLoanRate"]')?.value);
     state.loanType      = q('[data-nrb-input="loanType"]')?.value ?? 'equal-payment';
     state.livingYears   = sanitize(q('[data-nrb-input="livingYears"]')?.value, 5, 1, 20);
-    state.housePriceGrowthRate = getPct(q('[data-nrb-input="housePriceGrowthRate"]')?.value);
+    state.housePriceGrowthRate = sanitize(q('[data-nrb-input="housePriceGrowthRate"]')?.value, 0, -20, 20) / 100;
     state.depositReturnRate    = getPct(q('[data-nrb-input="depositReturnRate"]')?.value);
     state.includeAcquisitionTax = q('[data-nrb-input="includeAcquisitionTax"]')?.checked ?? true;
     state.isSpecialLoan         = q('[data-nrb-input="isSpecialLoan"]')?.checked ?? false;
@@ -429,7 +327,7 @@
 
   function refresh() {
     readInputs();
-    const r = calculate(state);
+    const r = calculateRentVsBuy(state);
     renderKpi(r, state);
     renderMessage(r, state);
     renderTable(r, state);

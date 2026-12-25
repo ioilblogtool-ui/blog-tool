@@ -6,10 +6,8 @@ import {
   DC_SCENARIOS,
   SALARY_GROWTH_PRESETS,
   FAQ,
-  calcDbRetirement,
-  calcDcRetirement,
-  fmtManwon,
 } from "../../data/retirementDcDbCalculator";
+import { calcDb, calcDc, formatManwon } from "../../../public/scripts/retirement-dc-db-core.js";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
@@ -23,7 +21,7 @@ const DESC  = "현재 연봉·근속연수·ETF 수익률을 입력하면 DB형 
 const defaultSalary = 6000;
 const defaultYears  = 20;
 const defaultGrowth = 3.5;
-const defaultDb     = calcDbRetirement(defaultSalary, defaultYears, defaultGrowth);
+const defaultDb     = calcDb(defaultSalary, defaultYears, defaultGrowth);
 ---
 
 <BaseLayout title={TITLE} description={DESC}>
@@ -53,7 +51,7 @@ const defaultDb     = calcDbRetirement(defaultSalary, defaultYears, defaultGrowt
           </div>
           <div class="rddc-quick-btns">
             {[4000,5000,6000,7000,8000,10000].map(v => (
-              <button type="button" class="rddc-quick-btn" data-val={v}>{fmtManwon(v)}</button>
+              <button type="button" class="rddc-quick-btn" data-val={v}>{formatManwon(v)}</button>
             ))}
           </div>
         </div>
@@ -199,16 +197,16 @@ const defaultDb     = calcDbRetirement(defaultSalary, defaultYears, defaultGrowt
           </thead>
           <tbody id="rddc-scenario-tbody">
             {DC_SCENARIOS.map(s => {
-              const dc = calcDcRetirement(defaultSalary, defaultYears, defaultGrowth, s.dcReturnRate);
+              const dc = calcDc(defaultSalary, defaultYears, defaultGrowth, s.dcReturnRate);
               const diff = dc - defaultDb;
               const win = diff > 0 ? "DC 유리" : "DB 유리";
               return (
                 <tr>
                   <td><strong>{s.label}</strong><br/><span class="rddc-cell-sub">{s.description}</span></td>
                   <td style={`color:${s.color};font-weight:700`}>{s.dcReturnRate}%</td>
-                  <td><strong>{fmtManwon(dc)}만</strong></td>
+                  <td><strong>{formatManwon(dc)}</strong></td>
                   <td class={diff > 0 ? "rddc-cell--pos" : "rddc-cell--neg"}>
-                    {diff > 0 ? "+" : ""}{fmtManwon(diff)}만
+                    {diff > 0 ? "+" : ""}{formatManwon(diff)}
                   </td>
                   <td>
                     <span class={`rddc-result-badge rddc-result-badge--${diff > 0 ? "dc" : "db"}`}>
@@ -221,7 +219,7 @@ const defaultDb     = calcDbRetirement(defaultSalary, defaultYears, defaultGrowt
           </tbody>
         </table>
       </div>
-      <p class="rddc-table-note">※ 연봉 {fmtManwon(defaultSalary)}만원, 근속 {defaultYears}년, 연봉 인상률 {defaultGrowth}% 기준. 입력 변경 시 자동 업데이트.</p>
+      <p class="rddc-table-note">※ 연봉 {formatManwon(defaultSalary)}, 남은 근속 {defaultYears}년, 연봉 인상률 {defaultGrowth}% 기준. 입력 변경 시 자동 업데이트.</p>
     </section>
 
     <!-- DC형 ETF 활용 가이드 -->
@@ -312,7 +310,7 @@ const defaultDb     = calcDbRetirement(defaultSalary, defaultYears, defaultGrowt
         "다만 DC형 전환 후 DB형으로 재전환은 일반적으로 불가능합니다. 전환 이후의 퇴직금은 본인이 운용한 수익률에 따라 결정되므로, 충분한 시뮬레이션과 장기 투자 계획을 세운 후에 신중하게 결정하는 것이 중요합니다.",
       ]}
       criteria={[
-        "DB형: 퇴직 직전 3개월 평균임금 × 근속연수 간이 계산",
+        "DB형: 마지막 해 연봉 ÷ 12 × 남은 근속연수 간이 계산. 이미 다닌 기간의 퇴직금은 포함하지 않음",
         "DC형: 매년 연봉/12 납입 + 복리 운용 수익 시뮬레이션",
         "이 계산기는 참고용이며 실제 퇴직금은 회사 규정에 따라 다를 수 있음",
         "ETF 수익률은 과거 실적 기반 추정치 — 미래 수익 보장 없음",
@@ -333,5 +331,5 @@ const defaultDb     = calcDbRetirement(defaultSalary, defaultYears, defaultGrowt
     window.RDDC_DC_SCENARIOS = dcScenarios;
     window.RDDC_SALARY_GROWTH_PRESETS = salaryGrowthPresets;
   </script>
-  <script src={withBase("scripts/retirement-dc-db-calculator.js")} defer></script>
+  <script type="module" src={withBase("scripts/retirement-dc-db-calculator.js?v=20261225")}></script>
 </BaseLayout>
