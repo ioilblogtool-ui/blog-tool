@@ -30,12 +30,6 @@ export const WBE_META = {
   updatedAt: "2026-12-06",
 };
 
-export const WBE_REGION_LABELS: Record<HouseholdRegion, string> = {
-  metro: "대도시",
-  city: "중소도시",
-  rural: "농어촌",
-};
-
 export const WBE_HOUSING_LABELS: Record<HousingType, string> = {
   rent: "월세",
   jeonse: "전세",
@@ -69,24 +63,6 @@ export const WBE_2026_THRESHOLDS: BenefitThreshold[] = Array.from({length:6}, (_
   const row = WELFARE_YEARS[2026].rows[i+1];
   return {householdSize:i+1,medianIncome:row.median.amount!,livelihood:row.livelihood.amount!,medical:row.medical.amount!,housing:row.housing.amount!,education:row.education.amount!};
 });
-
-export const WBE_ASSET_DEDUCTION_BY_REGION: Record<HouseholdRegion, number> = {
-  metro: 99000000,
-  city: 77000000,
-  rural: 53000000,
-};
-
-export const WBE_MONTHLY_CONVERSION_RATE = {
-  housingAsset: 0.0104,
-  generalAsset: 0.0104,
-  financialAsset: 0.0626,
-  carWarningOnly: true,
-};
-
-export const WBE_WORK_INCOME_DEDUCTION = {
-  basic: 0.3,
-  max: 600000,
-};
 
 export const WBE_PRESETS: WbePreset[] = [
   {

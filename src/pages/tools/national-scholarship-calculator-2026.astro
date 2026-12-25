@@ -13,6 +13,7 @@ import {
   NS_RELATED_LINKS,
   NS_CONFIG,
   NS_DEFAULT_INPUT,
+  NS_SCHOLARSHIP_AMOUNTS,
 } from "../../data/nationalScholarship2026";
 import { TUITION_NATIONAL_2026, TUITION_PRIVATE_2026 } from "../../data/universityTuition2026";
 
@@ -23,6 +24,7 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
 const siteBase = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/, "");
 const pageUrl = `${siteBase}/tools/${NS_META.slug}/`;
 const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-KR")}만원`;
+const amount = (value: number) => (value === Infinity ? "전액" : value > 0 ? man(value) : "미지원");
 const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`;
 ---
 
@@ -58,7 +60,7 @@ const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`
       <CalculatorHero
         eyebrow="국가장학금 계산"
         title={NS_META.title}
-        description="가구원 수·소득을 입력하면 2026년 학자금 지원구간과 예상 국가장학금 지원금을 바로 계산합니다."
+        description="가구 월 소득과 다자녀 여부를 입력하면 2026년 학자금 지원구간과 예상 국가장학금 지원금을 바로 계산합니다."
         badges={["국가장학금", "소득분위", "2026", "다자녀 혜택"]}
       />
       <InfoNotice
@@ -113,15 +115,15 @@ const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`
         </section>
 
         <section class="ns-input-section">
-          <h3>다자녀 여부</h3>
+          <h3>다자녀 여부 (자녀 3명 이상 가구)</h3>
           <div class="toggle-grid">
             <label class="mode-chip">
               <input type="radio" name="nsMultiChild" value="NONE" checked />
-              <span>없음</span>
+              <span>해당 없음</span>
             </label>
             <label class="mode-chip">
               <input type="radio" name="nsMultiChild" value="SECOND" />
-              <span>둘째</span>
+              <span>첫째·둘째</span>
             </label>
             <label class="mode-chip">
               <input type="radio" name="nsMultiChild" value="THIRD_OR_MORE" />
@@ -191,19 +193,19 @@ const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`
     <section class="ns-section">
       <div class="section-header">
         <p class="section-header__eyebrow">지원금표</p>
-        <h2>구간별 지원금액 (국가장학금 I유형)</h2>
+        <h2>구간별 연간 지원금액</h2>
       </div>
       <div class="ns-table-wrap">
         <table class="ns-table">
-          <thead><tr><th>구간</th><th>연간 지원금</th></tr></thead>
+          <thead><tr><th>구간</th><th>일반</th><th>첫째·둘째</th><th>셋째 이상</th></tr></thead>
           <tbody>
-            {NS_CONFIG.scholarshipAmounts.map((row) => (
-              <tr><td>{row.label}</td><td>{row.annualAmount > 0 ? man(row.annualAmount) : "미지원"}</td></tr>
+            {NS_SCHOLARSHIP_AMOUNTS.map((row) => (
+              <tr><td>{row.label}</td><td>{amount(row.NONE)}</td><td>{amount(row.SECOND)}</td><td>{amount(row.THIRD_OR_MORE)}</td></tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p class="ns-note">다자녀 가구: 첫째·둘째 1~3구간 610만 원 / 4~8구간 505만 원, 셋째 이상 자녀는 8구간까지 등록금 전액 지원(2026년 확대 적용).</p>
+      <p class="ns-note">첫째·둘째, 셋째 이상은 자녀가 3명 이상인 다자녀 가구의 금액입니다. 전액은 등록금 전액이며, 첫째·둘째도 다자녀 금액을 받습니다. 지원금은 실제 등록금을 넘지 않습니다.</p>
     </section>
 
     <section class="ns-section">
@@ -233,5 +235,5 @@ const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`
   </SimpleToolShell>
 
   <script id="ns-data" type="application/json" set:html={JSON.stringify(NS_CONFIG)} />
-  <script type="module" src={withBase("/scripts/national-scholarship-calculator-2026.js")}></script>
+  <script type="module" src={withBase("/scripts/national-scholarship-calculator-2026.js?v=20261225")}></script>
 </BaseLayout>

@@ -1,4 +1,5 @@
 import { readParam, writeParams } from "./url-state.js";
+import { calcNationalScholarship } from "./national-scholarship-core.js?v=20261225";
 
 (() => {
   const root = document.querySelector(".ns-page");
@@ -6,9 +7,6 @@ import { readParam, writeParams } from "./url-state.js";
   if (!root || !dataEl) return;
 
   const cfg = JSON.parse(dataEl.textContent || "{}");
-  const incomeBrackets = cfg.incomeBrackets || [];
-  const scholarshipAmounts = cfg.scholarshipAmounts || [];
-  const multiChild = cfg.multiChild || {};
 
   const $ = (selector) => root.querySelector(selector);
   const $$ = (selector) => Array.from(root.querySelectorAll(selector));
@@ -24,33 +22,6 @@ import { readParam, writeParams } from "./url-state.js";
 
   function man(value) {
     return `${Math.round(value / 10000).toLocaleString("ko-KR")}만원`;
-  }
-
-  function findIncomeBracket(monthlyIncome) {
-    const found = incomeBrackets.find((b) => b.monthlyIncomeCap !== null && monthlyIncome <= b.monthlyIncomeCap);
-    return found ? found.bracket : 10;
-  }
-
-  // calcNationalScholarship — nationalScholarship2026.ts의 로직과 1:1 대응, 값 변경 시 양쪽 동기화 필수
-  function calcNationalScholarship(input) {
-    const bracket = findIncomeBracket(input.householdMonthlyIncome);
-
-    let annualAmount =
-      scholarshipAmounts.find((r) => bracket >= r.minBracket && bracket <= r.maxBracket)?.annualAmount ?? 0;
-
-    if (input.multiChildStatus === "THIRD_OR_MORE" && bracket <= multiChild.THIRD_OR_MORE.fullTuitionUpToBracket) {
-      annualAmount = input.annualTuition;
-    } else if (input.multiChildStatus === "SECOND") {
-      if (bracket <= 3) annualAmount = multiChild.SECOND.upToBracket3;
-      else if (bracket <= 8) annualAmount = multiChild.SECOND.bracket4to8;
-    }
-
-    annualAmount = Math.min(annualAmount, input.annualTuition);
-
-    const tuitionCoverageRatio =
-      input.annualTuition > 0 ? Math.min(Math.round((annualAmount / input.annualTuition) * 100), 100) : 0;
-
-    return { bracket, annualAmount, tuitionCoverageRatio };
   }
 
   function getMultiChildStatus() {

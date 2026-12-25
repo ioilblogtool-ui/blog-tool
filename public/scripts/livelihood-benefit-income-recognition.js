@@ -1,3 +1,5 @@
+import { assetIncome, WORK_DEDUCTION_RATE } from "./livelihood-income-core.js?v=20261225";
+
 (() => {
   const root = document.querySelector(".lbirc-page");
   const dataEl = document.getElementById("lbirc-data");
@@ -50,26 +52,7 @@
 
   function calcWorkDeduction(s) {
     if (!s.applyWorkDeduction) return 0;
-    return Math.min(s.earnedIncome * cfg.workDeduction.basic, cfg.workDeduction.max);
-  }
-
-  function calcAssetMonthlyIncome(s) {
-    const totalAsset = s.housingAsset + s.generalAsset + s.financialAsset;
-    const basicAssetDeduction = cfg.assetDeductions[s.region] || 0;
-    const assetAfterDeduction = Math.max(totalAsset - s.debt - basicAssetDeduction, 0);
-    const ratio = totalAsset > 0 ? assetAfterDeduction / totalAsset : 0;
-    const housing = s.housingAsset * ratio * cfg.rates.housingAsset;
-    const general = s.generalAsset * ratio * cfg.rates.generalAsset;
-    const financial = s.financialAsset * ratio * cfg.rates.financialAsset;
-    return {
-      totalAsset,
-      basicAssetDeduction,
-      assetAfterDeduction,
-      housingMonthlyIncome: housing,
-      generalMonthlyIncome: general,
-      financialMonthlyIncome: financial,
-      assetMonthlyIncome: housing + general + financial,
-    };
+    return s.earnedIncome * WORK_DEDUCTION_RATE;
   }
 
   function calculate(s) {
@@ -77,7 +60,7 @@
     const grossIncome = s.earnedIncome + s.publicTransferIncome + s.otherIncome;
     const workDeduction = calcWorkDeduction(s);
     const incomeAfterDeduction = Math.max(grossIncome - workDeduction, 0);
-    const asset = calcAssetMonthlyIncome(s);
+    const asset = assetIncome(s);
     const incomeRecognized = incomeAfterDeduction + asset.assetMonthlyIncome;
     const gap = threshold.livelihood - incomeRecognized;
     const ratio = incomeRecognized / threshold.livelihood;
@@ -195,6 +178,11 @@
     params.set("pub", String(Math.round(state.publicTransferIncome)));
     params.set("ha", String(Math.round(state.housingAsset)));
     params.set("fa", String(Math.round(state.financialAsset)));
+    params.set("ga", String(Math.round(state.generalAsset)));
+    params.set("oth", String(Math.round(state.otherIncome)));
+    params.set("ht", state.housingType);
+    params.set("wd", state.applyWorkDeduction ? "1" : "0");
+    if (state.carValue) params.set("cv", String(Math.round(state.carValue)));
     if (state.debt) params.set("debt", String(Math.round(state.debt)));
     if (state.hasCar || state.carValue) params.set("car", "yes");
     history.replaceState({}, "", `${location.pathname}?${params.toString()}`);
@@ -202,10 +190,11 @@
 
   function restoreFromUrl() {
     const params = new URLSearchParams(location.search);
-    const map = { hh: "householdSize", rg: "region", inc: "earnedIncome", pub: "publicTransferIncome", ha: "housingAsset", fa: "financialAsset", debt: "debt" };
+    const map = { hh: "householdSize", rg: "region", inc: "earnedIncome", pub: "publicTransferIncome", ha: "housingAsset", fa: "financialAsset", debt: "debt", ga: "generalAsset", oth: "otherIncome", ht: "housingType", cv: "carValue" };
     Object.entries(map).forEach(([param, key]) => {
       if (params.has(param)) state[key] = numberKeys.includes(key) ? num(params.get(param)) : params.get(param);
     });
+    if (params.has("wd")) state.applyWorkDeduction = params.get("wd") === "1";
     if (params.get("car") === "yes") state.hasCar = true;
     Object.entries(state).forEach(([key, value]) => setControl(key, value));
   }

@@ -1,3 +1,5 @@
+import { assetIncome, WORK_DEDUCTION_RATE } from "./livelihood-income-core.js?v=20261225";
+
 (() => {
   const root = document.querySelector(".pwd-page");
   const dataEl = document.getElementById("pwd-data");
@@ -66,7 +68,7 @@
   function judgeBasicPension(s) {
     const householdType = s.isCouple ? "couple" : "single";
     const threshold = cfg.bpec.selectionThreshold[householdType];
-    const assetDeduction = cfg.bpec.basicAssetDeduction[s.region] ?? 0;
+    const assetDeduction = cfg.bpec.basicAssetDeduction[cfg.regions[s.region]?.pension] ?? 0;
 
     const myWorkIncome = Math.max(s.earnedIncome - cfg.bpec.workIncomeDeduction, 0) * cfg.bpec.workIncomeRate;
     const spouseWorkIncome = s.isCouple ? Math.max(s.spouseEarnedIncome - cfg.bpec.workIncomeDeduction, 0) * cfg.bpec.workIncomeRate : 0;
@@ -171,13 +173,15 @@
   function judgeLivelihoodGroup(s) {
     const householdSize = Math.max(1, Math.min(6, s.householdSize || (s.isCouple ? 2 : 1)));
     const threshold = cfg.wbe.thresholds.find((t) => t.householdSize === householdSize) || cfg.wbe.thresholds[0];
-    const assetDeduction = cfg.wbe.assetDeductionByRegion[s.region] ?? 0;
 
     const myEarned = s.earnedIncome + (s.isCouple ? s.spouseEarnedIncome : 0);
-    const incomeAfterDeduction = Math.max(myEarned - myEarned * 0.3, 0) + s.otherIncome + s.publicPension + (s.isCouple ? s.spouseOtherIncome + s.spousePublicPension : 0);
-    const totalAsset = s.realEstate + s.financialAsset + (s.isCouple ? s.spouseFinancialAsset : 0);
-    const assetBase = Math.max(totalAsset - s.debt - assetDeduction, 0);
-    const assetMonthlyIncome = assetBase * (cfg.wbe.rates.financialAsset ?? 0.0626);
+    const incomeAfterDeduction = Math.max(myEarned * (1 - WORK_DEDUCTION_RATE), 0) + s.otherIncome + s.publicPension + (s.isCouple ? s.spouseOtherIncome + s.spousePublicPension : 0);
+    const { assetMonthlyIncome } = assetIncome({
+      region: cfg.regions[s.region]?.livelihood,
+      housingAsset: s.realEstate,
+      financialAsset: s.financialAsset + (s.isCouple ? s.spouseFinancialAsset : 0),
+      debt: s.debt,
+    });
     const incomeRecognized = incomeAfterDeduction + assetMonthlyIncome;
 
     const defs = [
@@ -431,7 +435,7 @@
       age: num(params.get("age"), initialState.age),
       householdSize: num(params.get("hh"), initialState.householdSize),
       isCouple: params.get("couple") === "1",
-      region: params.get("region") || initialState.region,
+      region: cfg.regions[params.get("region")] ? params.get("region") : initialState.region,
       ltciGrade: params.get("ltci") || initialState.ltciGrade,
       earnedIncome: num(params.get("earned"), initialState.earnedIncome),
       publicPension: num(params.get("public"), initialState.publicPension),

@@ -1,5 +1,5 @@
 export type LtciGradeInput = "none" | "1" | "2" | "3" | "4" | "5" | "인지지원";
-export type PwdRegion = "metro" | "city" | "rural";
+export type PwdRegion = "seoul" | "metro" | "gyeonggi" | "city" | "rural";
 export type PwdJudgement = "likely" | "borderline" | "needsCheck" | "unlikely";
 export type PwdBenefitType = "cash" | "service" | "participation";
 
@@ -40,10 +40,21 @@ export const PWD_BENEFIT_TYPE_LABELS: Record<PwdBenefitType, string> = {
   participation: "참여·주거지원",
 };
 
+// 기초연금과 기초생활보장은 지역 구분이 달라 선택지마다 각각의 구분을 적어 둔다.
+export const PWD_REGIONS = {
+  seoul: { pension: "metro", livelihood: "metro" },
+  metro: { pension: "metro", livelihood: "city" },
+  gyeonggi: { pension: "city", livelihood: "gyeonggi" },
+  city: { pension: "city", livelihood: "rural" },
+  rural: { pension: "rural", livelihood: "rural" },
+} as const;
+
 export const PWD_REGION_LABELS: Record<PwdRegion, string> = {
-  metro: "대도시·특례시",
-  city: "중소도시",
-  rural: "농어촌",
+  seoul: "서울",
+  metro: "광역시·특례시",
+  gyeonggi: "경기도의 시(특례시 제외)",
+  city: "그 외 도의 시",
+  rural: "군 지역",
 };
 
 export const PWD_LTCI_GRADE_LABELS: Record<LtciGradeInput, string> = {
