@@ -1,3 +1,6 @@
+import { compareSavings } from "./youth-savings-core.js?v=20261225d";
+import { readParam, writeParams } from "./url-state.js";
+
 (() => {
   const root = document.querySelector("[data-ysm-root]");
   const configEl = document.getElementById("ysm-config");
@@ -7,12 +10,6 @@
   const tiers = config.leapIncomeTiers || [];
   const defaultInput = config.defaultInput || {};
   const won = new Intl.NumberFormat("ko-KR");
-  const TAX_RATE = 0.154;
-  const FUTURE_MONTHS = 36;
-  const FUTURE_LIMIT = 500000;
-  const LEAP_MONTHS = 60;
-  const LEAP_LIMIT = 700000;
-  const FUTURE_CONTRIBUTION_RATES = { general: 0.06, preferred: 0.12 };
 
   const byId = (id) => document.getElementById(id);
   const out = (key) => document.querySelector(`[data-ysm-output="${key}"]`);
@@ -20,16 +17,6 @@
   const roundWon = (value) => Math.round(value);
   const formatWon = (value) => `${won.format(roundWon(value))}원`;
   const formatManwon = (value) => `${won.format(Math.round(value / 10000))}만 원`;
-
-  function calculateInstallmentInterest({ monthlyContribution, months, annualRate }) {
-    const monthlyRate = annualRate / 100 / 12;
-    return roundWon(monthlyContribution * ((months * (months + 1)) / 2) * monthlyRate);
-  }
-
-  function calculateTax({ grossInterest, taxFree, includeTax }) {
-    if (taxFree || !includeTax) return 0;
-    return roundWon(grossInterest * TAX_RATE);
-  }
 
   function readInput() {
     const selectedProducts = [...root.querySelectorAll("[data-ysm-product]:checked")].map((item) => item.value);
@@ -48,127 +35,11 @@
     };
   }
 
-  function calculateFutureSavings(input) {
-    const appliedMonthly = Math.min(input.monthlyContribution, FUTURE_LIMIT);
-    const cappedAmount = Math.max(input.monthlyContribution - FUTURE_LIMIT, 0);
-    const principal = appliedMonthly * FUTURE_MONTHS;
-    const contributionRate = FUTURE_CONTRIBUTION_RATES[input.youthFutureType] || FUTURE_CONTRIBUTION_RATES.general;
-    const governmentContribution = roundWon(principal * contributionRate);
-    const annualRate = input.futureBaseRate + input.futureBonusRate;
-    const grossInterest = calculateInstallmentInterest({ monthlyContribution: appliedMonthly, months: FUTURE_MONTHS, annualRate });
-    const taxAmount = calculateTax({ grossInterest, taxFree: input.policyTaxFree, includeTax: input.includeTax });
-    const netInterest = grossInterest - taxAmount;
-    const maturityAmount = principal + governmentContribution + netInterest;
-
-    return {
-      productId: "future",
-      productName: input.youthFutureType === "preferred" ? "청년미래적금 우대형" : "청년미래적금 일반형",
-      months: FUTURE_MONTHS,
-      appliedMonthlyContribution: appliedMonthly,
-      cappedAmount,
-      principal,
-      annualRate,
-      grossInterest,
-      taxAmount,
-      netInterest,
-      governmentContribution,
-      taxSaving: input.policyTaxFree ? roundWon(grossInterest * TAX_RATE) : 0,
-      maturityAmount,
-      badges: ["공식", "추정"],
-      warnings: [
-        "청년미래적금 가입 자격과 우대형 여부는 실제 신청 시점에 확인해야 합니다.",
-        cappedAmount > 0 ? "청년미래적금은 월 50만 원 한도까지만 반영했습니다." : "",
-      ].filter(Boolean),
-    };
-  }
-
-  function calculateLeapSavings(input, tier) {
-    const appliedMonthly = Math.min(input.monthlyContribution, LEAP_LIMIT);
-    const cappedAmount = Math.max(input.monthlyContribution - LEAP_LIMIT, 0);
-    const principal = appliedMonthly * LEAP_MONTHS;
-    const monthlyRaw = Math.min(appliedMonthly, tier.contributionBaseAmount) * tier.contributionRate;
-    const monthlyGovernmentContribution = Math.min(monthlyRaw, tier.monthlyContributionMax);
-    const governmentContribution = roundWon(monthlyGovernmentContribution * LEAP_MONTHS);
-    const grossInterest = calculateInstallmentInterest({ monthlyContribution: appliedMonthly, months: LEAP_MONTHS, annualRate: input.leapAnnualRate });
-    const taxAmount = calculateTax({ grossInterest, taxFree: input.policyTaxFree, includeTax: input.includeTax });
-    const netInterest = grossInterest - taxAmount;
-    const maturityAmount = principal + governmentContribution + netInterest;
-
-    return {
-      productId: "leap",
-      productName: "청년도약계좌",
-      months: LEAP_MONTHS,
-      appliedMonthlyContribution: appliedMonthly,
-      cappedAmount,
-      principal,
-      annualRate: input.leapAnnualRate,
-      grossInterest,
-      taxAmount,
-      netInterest,
-      governmentContribution,
-      taxSaving: input.policyTaxFree ? roundWon(grossInterest * TAX_RATE) : 0,
-      maturityAmount,
-      badges: ["공식", "추정"],
-      warnings: [
-        "청년도약계좌 유지·전환 판단은 기존 납입 기간과 공식 전환 절차를 함께 확인해야 합니다.",
-        cappedAmount > 0 ? "청년도약계좌는 월 70만 원 한도까지만 반영했습니다." : "",
-      ].filter(Boolean),
-    };
-  }
-
-  function calculateRegularSavings(input) {
-    const principal = input.monthlyContribution * input.regularMonths;
-    const grossInterest = calculateInstallmentInterest({
-      monthlyContribution: input.monthlyContribution,
-      months: input.regularMonths,
-      annualRate: input.regularAnnualRate,
-    });
-    const taxAmount = calculateTax({ grossInterest, taxFree: false, includeTax: input.includeTax });
-    const netInterest = grossInterest - taxAmount;
-    const maturityAmount = principal + netInterest;
-
-    return {
-      productId: "regular",
-      productName: "일반 적금",
-      months: input.regularMonths,
-      appliedMonthlyContribution: input.monthlyContribution,
-      cappedAmount: 0,
-      principal,
-      annualRate: input.regularAnnualRate,
-      grossInterest,
-      taxAmount,
-      netInterest,
-      governmentContribution: 0,
-      taxSaving: 0,
-      maturityAmount,
-      badges: ["추정"],
-      warnings: ["일반 적금 금리와 세금은 은행별 상품 조건에 따라 달라질 수 있습니다."],
-    };
-  }
-
-  function calculateComparison(input) {
-    const tier = tiers.find((item) => item.id === input.leapIncomeTierId) || tiers[1] || tiers[0];
-    const results = [];
-    if (input.selectedProducts.includes("future")) results.push(calculateFutureSavings(input));
-    if (input.selectedProducts.includes("leap") && tier) results.push(calculateLeapSavings(input, tier));
-    if (input.selectedProducts.includes("regular")) results.push(calculateRegularSavings(input));
-
-    const sorted = [...results].sort((a, b) => b.maturityAmount - a.maturityAmount);
-    const best = sorted[0] || null;
-    const regular = results.find((item) => item.productId === "regular");
-    return {
-      results,
-      bestProductName: best?.productName || "비교 상품 없음",
-      bestMaturityAmount: best?.maturityAmount || 0,
-      additionalVsRegular: best && regular ? best.maturityAmount - regular.maturityAmount : 0,
-      totalGovernmentContribution: results.reduce((sum, item) => sum + item.governmentContribution, 0),
-      totalTaxSaving: results.reduce((sum, item) => sum + item.taxSaving, 0),
-      interpretation: best
-        ? `${best.productName}의 예상 만기 수령액이 가장 높습니다. 다만 정책 적금은 가입 자격과 우대조건 확인이 필요합니다.`
-        : "비교할 상품을 선택해 주세요.",
-      warnings: [...new Set(results.flatMap((item) => item.warnings))],
-    };
-  }
+  const WARNINGS = {
+    future: "청년미래적금은 해마다 6월과 12월에 신청을 받습니다. 가입 자격과 우대형 여부는 신청할 때 확인하세요.",
+    leap: "청년도약계좌는 신규 가입이 끝나 기존 가입자의 유지 여부를 볼 때 쓰세요.",
+    regular: "일반 적금 금리는 은행별 상품 조건에 따라 달라질 수 있습니다.",
+  };
 
   function renderTable(results) {
     const target = out("comparisonRows");
@@ -177,7 +48,7 @@
       <tr>
         <th scope="row">
           <strong>${item.productName}</strong>
-          <span>${item.badges.map((badge) => `<em class="ysm-badge ysm-badge--${badge.replace(" ", "-")}">${badge}</em>`).join("")}</span>
+          <span><em class="ysm-badge ysm-badge--추정">추정</em></span>
         </th>
         <td>${item.months}개월</td>
         <td>${formatManwon(item.appliedMonthlyContribution)}</td>
@@ -185,6 +56,7 @@
         <td>${formatManwon(item.netInterest)}</td>
         <td>${formatManwon(item.governmentContribution)}</td>
         <td><strong>${formatManwon(item.maturityAmount)}</strong></td>
+        <td>${item.equivalentRate.toFixed(1)}%</td>
       </tr>
     `).join("");
   }
@@ -198,16 +70,15 @@
   function renderDelta(results) {
     const target = out("deltaCards");
     if (!target) return;
-    const regular = results.find((item) => item.productId === "regular");
     target.innerHTML = results
       .filter((item) => item.productId !== "regular")
       .map((item) => {
-        const delta = regular ? item.maturityAmount - regular.maturityAmount : item.governmentContribution + item.taxSaving;
+        const delta = item.gainVsRegular;
         return `
           <article class="ysm-delta-card">
             <span>${item.productName}</span>
             <strong>${delta >= 0 ? "+" : ""}${formatManwon(delta)}</strong>
-            <p>일반 적금 대비 차액은 정부기여금, 비과세 효과, 금리 차이를 합산한 추정값입니다.</p>
+            <p>월 ${formatManwon(item.appliedMonthlyContribution)}을 ${item.months}개월 똑같이 넣은 일반 적금과의 차이입니다.</p>
           </article>
         `;
       })
@@ -215,15 +86,26 @@
   }
 
   function render() {
-    const result = calculateComparison(readInput());
-    out("bestAmount").textContent = formatManwon(result.bestMaturityAmount);
-    out("bestProduct").textContent = result.bestProductName;
-    out("additionalVsRegular").textContent = result.additionalVsRegular
-      ? `${result.additionalVsRegular >= 0 ? "+" : ""}${formatManwon(result.additionalVsRegular)}`
-      : "비교 기준 없음";
-    out("governmentContribution").textContent = formatManwon(result.totalGovernmentContribution);
-    out("taxSaving").textContent = formatWon(result.totalTaxSaving);
-    out("interpretation").textContent = result.interpretation;
+    const input = readInput();
+    const tier = tiers.find((item) => item.id === input.leapIncomeTierId) || tiers[0];
+    const { results, best } = compareSavings(input, tier);
+    out("bestAmount").textContent = best ? `연 ${best.equivalentRate.toFixed(1)}%` : "-";
+    out("bestProduct").textContent = best ? best.productName : "비교 상품 없음";
+    out("additionalVsRegular").textContent = best ? `${best.gainVsRegular > 0 ? "+" : ""}${formatManwon(best.gainVsRegular)}` : "-";
+    out("governmentContribution").textContent = best ? formatManwon(best.governmentContribution) : "-";
+    out("taxSaving").textContent = best ? formatWon(best.taxSaving) : "-";
+    out("interpretation").textContent = best
+      ? `${best.productName}의 혜택은 이자에 세금을 떼는 일반 적금으로 치면 연 ${best.equivalentRate.toFixed(1)}%와 같습니다. 만기가 다른 상품은 만기 금액이 아니라 이 금리로 비교해야 합니다.`
+      : "비교할 상품을 선택해 주세요.";
+    const result = {
+      results,
+      warnings: results.flatMap((item) => [WARNINGS[item.productId], item.cappedAmount > 0 ? `${item.productName}은 월 ${formatManwon(item.appliedMonthlyContribution)} 한도까지만 반영했습니다.` : ""]).filter(Boolean),
+    };
+    writeParams({
+      m: input.monthlyContribution, p: input.selectedProducts.join(","), ft: input.youthFutureType, lt: input.leapIncomeTierId,
+      fb: input.futureBaseRate, fp: input.futureBonusRate, lr: input.leapAnnualRate, rr: input.regularAnnualRate, rm: input.regularMonths,
+      tax: input.includeTax ? 1 : 0, free: input.policyTaxFree ? 1 : 0,
+    });
     renderTable(result.results);
     renderDelta(result.results);
     renderWarnings(result.warnings);
@@ -264,5 +146,21 @@
   });
   document.getElementById("resetYsmBtn")?.addEventListener("click", reset);
   document.getElementById("copyYsmLinkBtn")?.addEventListener("click", () => navigator.clipboard?.writeText(location.href));
-  applyPreset(defaultInput.monthlyContribution || 500000);
+
+  // 공유 링크 복원
+  [["ft", "ysm-future-type"], ["lt", "ysm-leap-tier"], ["fb", "ysm-future-base-rate"], ["fp", "ysm-future-bonus-rate"],
+    ["lr", "ysm-leap-rate"], ["rr", "ysm-regular-rate"], ["rm", "ysm-regular-months"]].forEach(([param, id]) => {
+    const value = readParam(param, "");
+    const el = byId(id);
+    if (!value || !el) return;
+    if (el.tagName === "SELECT" && ![...el.options].some((option) => option.value === value)) return;
+    el.value = value;
+  });
+  [["tax", "ysm-include-tax"], ["free", "ysm-policy-tax-free"]].forEach(([param, id]) => {
+    const value = readParam(param, "");
+    if (value) byId(id).checked = value === "1";
+  });
+  const products = readParam("p", "");
+  if (products) root.querySelectorAll("[data-ysm-product]").forEach((item) => { item.checked = products.split(",").includes(item.value); });
+  applyPreset(num(readParam("m", "")) || defaultInput.monthlyContribution || 500000);
 })();

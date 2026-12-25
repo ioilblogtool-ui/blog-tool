@@ -1,3 +1,6 @@
+import { SPOUSE_DEDUCTION, calcSpouseStockGift } from "./spouse-stock-gift-core.js?v=20261225d";
+import { GIFT_TAX_BRACKETS } from "./gift-tax-core.js";
+
 (() => {
   const root = document.querySelector("[data-ssg-root]");
   if (!root) return;
@@ -6,13 +9,7 @@
   const defaults = config.defaults || {};
   const scenarios = config.scenarios || [];
   const stockKinds = config.stockKinds || [];
-  const brackets = (config.brackets || []).map((item) => ({
-    ...item,
-    limit: item.limit === null ? Infinity : item.limit,
-  }));
   const won = new Intl.NumberFormat("ko-KR");
-  const spouseDeductionLimit = 600_000_000;
-  const selfReportCreditRate = 0.03;
 
   const out = (key) => document.querySelector(`[data-ssg-output="${key}"]`);
   const input = (key) => root.querySelector(`[data-ssg-input="${key}"]`);
@@ -58,70 +55,6 @@
     };
   }
 
-  function calcGiftTax(taxBase, applySelfReportCredit) {
-    if (taxBase <= 0) {
-      return { calculatedTax: 0, credit: 0, finalTax: 0, rate: 0, label: "비과세" };
-    }
-    const bracket = brackets.find((item) => taxBase <= item.limit) || brackets[brackets.length - 1];
-    const calculatedTax = Math.max(0, taxBase * bracket.rate - bracket.deduction);
-    const credit = applySelfReportCredit ? Math.floor(calculatedTax * selfReportCreditRate) : 0;
-    return {
-      calculatedTax,
-      credit,
-      finalTax: Math.max(0, calculatedTax - credit),
-      rate: bracket.rate,
-      label: bracket.label,
-    };
-  }
-
-  function calcCapitalGainTax(salePrice, costBasis, basicDeduction, taxRate) {
-    const gain = Math.max(0, salePrice - costBasis);
-    const taxableGain = Math.max(0, gain - basicDeduction);
-    const tax = taxableGain * taxRate;
-    return { gain, taxableGain, tax };
-  }
-
-  function calculate(data) {
-    const priorDeductionUsed = Math.min(data.priorSpouseGiftAmount, spouseDeductionLimit);
-    const remainingBeforeGift = Math.max(0, spouseDeductionLimit - priorDeductionUsed);
-    const currentDeduction = Math.min(data.giftValue, remainingBeforeGift);
-    const giftTaxBase = Math.max(0, data.giftValue - currentDeduction);
-    const giftTax = calcGiftTax(giftTaxBase, data.applySelfReportCredit);
-    const totalDeductionUsed = Math.min(spouseDeductionLimit, data.priorSpouseGiftAmount + data.giftValue);
-    const remainingDeduction = Math.max(0, spouseDeductionLimit - data.priorSpouseGiftAmount - data.giftValue);
-
-    const directSale = calcCapitalGainTax(
-      data.expectedSalePrice,
-      data.donorOriginalCost,
-      data.foreignStockBasicDeduction,
-      data.capitalGainTaxRate
-    );
-    const giftedCostBasis = data.holdingPeriod === "under_1y" ? data.donorOriginalCost : data.giftValue;
-    const giftedSale = calcCapitalGainTax(
-      data.expectedSalePrice,
-      giftedCostBasis,
-      data.foreignStockBasicDeduction,
-      data.capitalGainTaxRate
-    );
-    const totalGiftedTax = giftTax.finalTax + giftedSale.tax;
-    const estimatedSaving = directSale.tax - totalGiftedTax;
-
-    return {
-      priorDeductionUsed,
-      remainingBeforeGift,
-      currentDeduction,
-      giftTaxBase,
-      giftTax,
-      totalDeductionUsed,
-      remainingDeduction,
-      directSale,
-      giftedCostBasis,
-      giftedSale,
-      totalGiftedTax,
-      estimatedSaving,
-    };
-  }
-
   function set(key, value) {
     const el = out(key);
     if (el) el.textContent = value;
@@ -146,21 +79,23 @@
 
   function render() {
     const data = read();
-    const result = calculate(data);
+    const result = calcSpouseStockGift(data);
+    const { gift, comparable } = result;
+    const bracketRate = gift.bracketIndex >= 0 ? `${Math.round(GIFT_TAX_BRACKETS[gift.bracketIndex].rate * 100)}% 구간` : "";
     const stockKind = stockKinds.find((item) => item.value === data.stockKind);
 
     set("stockKindNote", stockKind?.note || "과세 구조를 확인하세요.");
-    set("estimatedSaving", fmtSigned(result.estimatedSaving));
-    set("savingNote", result.estimatedSaving > 0 ? "증여 후 매도 세금이 더 낮은 추정" : "증여 효과가 제한적이거나 추가 부담 가능");
-    set("giftTax", fmtWon(result.giftTax.finalTax));
-    set("giftTaxNote", result.giftTaxBase === 0 ? "6억 공제 한도 이내" : `${result.giftTax.label}, 신고공제 반영`);
+    set("estimatedSaving", comparable ? fmtSigned(result.estimatedSaving) : "계산하지 않음");
+    set("savingNote", !comparable ? "국내주식·ETF는 과세 방식이 달라 비교하지 않습니다" : result.estimatedSaving > 0 ? "증여 후 매도 세금이 더 낮은 추정" : "증여 효과가 제한적이거나 추가 부담 가능");
+    set("giftTax", fmtWon(gift.finalTax));
+    set("giftTaxNote", gift.finalTax === 0 ? "6억 공제 한도 이내" : gift.priorTax > 0 ? "이전 증여분 세금을 뺀 금액" : `${bracketRate}${data.applySelfReportCredit ? ", 신고공제 반영" : ""}`);
     set("remainingDeduction", fmtWon(result.remainingDeduction));
-    set("directSaleTax", data.stockKind === "foreign_stock" ? fmtWon(result.directSale.tax) : "별도 확인");
-    set("directSaleTaxNote", data.stockKind === "foreign_stock" ? "해외주식 22% 가정" : "국내주식·ETF 과세 유형 확인");
-    set("giftedSaleTax", data.stockKind === "foreign_stock" ? fmtWon(result.giftedSale.tax) : "별도 확인");
-    set("giftedSaleTaxNote", data.holdingPeriod === "under_1y" ? "1년 이내 취득가액 경고" : "증여 평가액 기준 가정");
-    set("giftTaxBase", fmtWon(result.giftTaxBase));
-    set("giftTaxBaseNote", result.giftTaxBase === 0 ? "과세표준 없음" : `${Math.round(result.giftTax.rate * 100)}% 구간`);
+    set("directSaleTax", comparable ? fmtWon(result.directSale.tax) : "별도 확인");
+    set("directSaleTaxNote", comparable ? "해외주식 22% 가정" : "대주주가 아니면 상장주식 장내 매도는 비과세");
+    set("giftedSaleTax", comparable ? fmtWon(result.giftedSale.tax) : "별도 확인");
+    set("giftedSaleTaxNote", !comparable ? "국내주식·ETF 과세 유형 확인" : result.carriedOver ? "증여자의 취득가액으로 계산" : "증여 평가액 기준");
+    set("giftTaxBase", fmtWon(gift.taxBase));
+    set("giftTaxBaseNote", gift.taxBase === 0 ? "과세표준 없음" : `${data.priorSpouseGiftAmount > 0 ? "10년 합산, " : ""}${bracketRate}`);
 
     renderWarning(data);
 
@@ -169,7 +104,7 @@
       if (data.stockKind !== "foreign_stock") {
         resultComment.textContent = "국내주식·ETF는 대주주 여부, 상장 지역, 배당소득·매매차익 과세 방식에 따라 달라질 수 있어 양도세 비교는 참고 안내로만 봐야 합니다.";
       } else if (data.holdingPeriod === "under_1y") {
-        resultComment.textContent = "1년 이내 매도 조건에서는 배우자의 증여 당시 평가액을 취득가액으로 인정받지 못할 수 있어 절세액이 거의 사라질 수 있습니다.";
+        resultComment.textContent = "1년 이내에 팔면 증여자의 원래 취득가액으로 양도차익을 계산하고 증여세 산출세액만 필요경비로 빼므로 절세 효과가 거의 사라집니다.";
       } else {
         resultComment.textContent = "증여 후 1년이 지난 뒤 매도하는 조건에서는 직접 매도와 증여 후 매도의 예상 세금 차이를 비교할 수 있습니다.";
       }
@@ -177,37 +112,37 @@
 
     const comparisonRows = out("comparisonRows");
     if (comparisonRows) {
-      comparisonRows.innerHTML = [
-        ["증여 없이 직접 매도", fmtWon(data.donorOriginalCost), fmtWon(result.directSale.gain), data.stockKind === "foreign_stock" ? fmtWon(result.directSale.tax) : "별도 확인"],
+      comparisonRows.innerHTML = (comparable ? [
+        ["증여 없이 직접 매도", fmtWon(data.donorOriginalCost), fmtWon(result.directSale.gain), fmtWon(result.directSale.tax)],
         [
           "배우자 증여 후 매도",
-          data.holdingPeriod === "under_1y" ? `${fmtWon(result.giftedCostBasis)} (이월 가능)` : fmtWon(result.giftedCostBasis),
+          `${fmtWon(result.giftedCostBasis)}${result.carriedOver ? " (이월과세)" : ""}`,
           fmtWon(result.giftedSale.gain),
-          data.stockKind === "foreign_stock" ? `${fmtWon(result.giftedSale.tax)} + 증여세 ${fmtWon(result.giftTax.finalTax)}` : `증여세 ${fmtWon(result.giftTax.finalTax)}`,
+          `${fmtWon(result.giftedSale.tax)} + 증여세 ${fmtWon(gift.finalTax)}`,
         ],
-      ]
+      ] : [["배우자 증여", "과세 유형 확인", "-", `증여세 ${fmtWon(gift.finalTax)}`]])
         .map(([label, basis, gain, tax]) => `<tr><td>${label}</td><td>${basis}</td><td>${gain}</td><td>${tax}</td></tr>`)
         .join("");
     }
 
-    const usedRatio = Math.min(1, result.totalDeductionUsed / spouseDeductionLimit);
+    const usedRatio = Math.min(1, result.totalDeductionUsed / SPOUSE_DEDUCTION);
     const bar = out("deductionBarUsed");
     if (bar) bar.style.width = `${(usedRatio * 100).toFixed(1)}%`;
     set("deductionUsedLabel", `사용 ${fmtShort(result.totalDeductionUsed)}`);
     set("deductionRemainLabel", `잔액 ${fmtShort(result.remainingDeduction)}`);
-    set("deductionDesc", `이번 증여에는 ${fmtWon(result.currentDeduction)} 공제가 적용되고, 공제 초과분 ${fmtWon(result.giftTaxBase)}에 대해 증여세를 계산합니다.`);
+    set("deductionDesc", `이번 증여에는 ${fmtWon(gift.currentDeduction)} 공제가 적용됩니다. 최근 10년 증여를 합친 과세표준은 ${fmtWon(gift.taxBase)}입니다.`);
 
     const breakdownRows = out("breakdownRows");
     if (breakdownRows) {
       const rows = [
         ["① 이번 증여 평가액", fmtWon(data.giftValue)],
         ["② 최근 10년 배우자 증여액", fmtWon(data.priorSpouseGiftAmount)],
-        ["③ 배우자 공제 한도", fmtWon(spouseDeductionLimit)],
-        ["④ 이번 증여 적용 공제", fmtWon(result.currentDeduction)],
-        ["⑤ 증여세 과세표준", fmtWon(result.giftTaxBase)],
-        ["⑥ 산출세액", fmtWon(result.giftTax.calculatedTax)],
-        ["⑦ 신고세액공제", data.applySelfReportCredit ? `▼ ${fmtWon(result.giftTax.credit)}` : "미적용"],
-        ["⑧ 예상 증여세", fmtWon(result.giftTax.finalTax)],
+        ["③ 배우자 공제 한도", fmtWon(SPOUSE_DEDUCTION)],
+        ["④ 합산 과세표준 (① + ② − ③)", fmtWon(gift.taxBase)],
+        ["⑤ 합산 산출세액", fmtWon(gift.totalTax)],
+        ["⑥ 이전 증여분 산출세액", gift.priorTax > 0 ? `▼ ${fmtWon(gift.priorTax)}` : "0원"],
+        ["⑦ 신고세액공제", data.applySelfReportCredit ? `▼ ${fmtWon(gift.discount)}` : "미적용"],
+        ["⑧ 예상 증여세", fmtWon(gift.finalTax)],
       ];
       breakdownRows.innerHTML = rows.map(([label, value]) => `<tr><td>${label}</td><td>${value}</td></tr>`).join("");
     }

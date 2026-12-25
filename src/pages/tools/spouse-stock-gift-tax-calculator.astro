@@ -11,7 +11,6 @@ import {
   SSG_DEFAULTS,
   SSG_DONORS,
   SSG_FAQ,
-  SSG_GIFT_TAX_BRACKETS,
   SSG_GUIDE_CARDS,
   SSG_HOLDING_PERIODS,
   SSG_META,
@@ -32,7 +31,6 @@ const config = {
   stockKinds: SSG_STOCK_KINDS,
   donors: SSG_DONORS,
   holdingPeriods: SSG_HOLDING_PERIODS,
-  brackets: SSG_GIFT_TAX_BRACKETS,
   scenarios: SSG_SCENARIOS,
 };
 
@@ -320,7 +318,7 @@ const jsonLd = {
           "배우자 증여재산공제는 10년 합산 6억 원으로 계산합니다 (상속세 및 증여세법 제53조).",
           "증여세는 공제 초과 과세표준에 5단계 누진세율(10~50%)과 누진공제를 적용하며, 신고세액공제(3%) 적용 여부를 선택할 수 있습니다.",
           "해외주식 양도세는 연간 기본공제 250만 원을 차감한 뒤 22%(지방소득세 포함) 세율을 기본값으로 사용합니다 (소득세법 제97조의2).",
-          "2025년 이후 증여분을 1년 이내 양도하는 경우, 양도가액에서 차감하는 취득가액을 증여자의 원래 취득가액으로 보는 이월과세 유사 규정을 반영합니다.",
+          "2025년 이후 증여분을 1년 이내 양도하는 경우, 취득가액을 증여자의 원래 취득가액으로 보고 증여세 산출세액을 필요경비로 빼는 이월과세를 반영합니다.",
           "국내주식과 ETF는 대주주 여부·상장 시장·과세 유형에 따라 양도세 구조가 달라질 수 있어, 이 계산기에서는 증여세와 1년 보유 경고를 중심으로 참고 정보만 제공합니다.",
         ]}
         faq={SSG_FAQ}
@@ -330,5 +328,5 @@ const jsonLd = {
   </SimpleToolShell>
 
   <script id="ssgConfig" type="application/json" set:html={JSON.stringify(config)}></script>
-  <script type="module" src={withBase("/scripts/spouse-stock-gift-tax-calculator.js")}></script>
+  <script type="module" src={withBase("/scripts/spouse-stock-gift-tax-calculator.js?v=20261225d")}></script>
 </BaseLayout>
