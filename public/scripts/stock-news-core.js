@@ -14,11 +14,26 @@ export const STOCKS = {
   semco: { name: "삼성전기", code: "009150" },
   samlife: { name: "삼성생명", code: "032830" },
   samct: { name: "삼성물산", code: "028260" },
-  // 국내에 상장된 미국 주식 ETF. 시세를 다른 자료(증권상품시세정보)에서 받는다
-  sp500: { name: "TIGER 미국S&P500", code: "360750", etf: true },
-  nasdaq100: { name: "TIGER 미국나스닥100", code: "133690", etf: true },
-  bigtech: { name: "TIGER 미국테크TOP10", code: "381170", etf: true },
-  usai: { name: "KODEX 미국AI테크TOP10", code: "485540", etf: true },
+  // 국내에 상장된 ETF. 시세를 다른 자료(증권상품시세정보)에서 받고, etf 값에 맞는 안내(ETF_NOTES)를 붙인다
+  sp500: { name: "TIGER 미국S&P500", code: "360750", etf: "us" },
+  nasdaq100: { name: "TIGER 미국나스닥100", code: "133690", etf: "us" },
+  bigtech: { name: "TIGER 미국테크TOP10", code: "381170", etf: "us" },
+  usai: { name: "KODEX 미국AI테크TOP10", code: "485540", etf: "us" },
+  gold: { name: "ACE KRX금현물", code: "411060", etf: "metal" },
+  goldh: { name: "KODEX 골드선물(H)", code: "132030", etf: "metal" },
+  silver: { name: "KODEX 은선물(H)", code: "144600", etf: "metal" },
+};
+export const ETF_NOTES = {
+  us: {
+    label: "미국 주식 ETF",
+    tab: "국내에 상장된 ETF의 가격입니다. 미국 지수 자체가 아니며 원/달러 환율이 함께 반영됩니다. 미국 증시의 밤사이 움직임은 다음 한국 거래일에 나타납니다.",
+    read: "ETF 가격에는 원/달러 환율과 한국 장중의 미국 지수 선물 움직임도 반영됩니다. 그래서 미국 지수의 등락률과 다를 수 있습니다.",
+  },
+  metal: {
+    label: "금·은 ETF",
+    tab: "국내에 상장된 ETF의 가격입니다. 금 현물 ETF에는 원/달러 환율이 함께 반영되고, 이름에 (H)가 붙은 선물 ETF는 환율 영향을 줄인 상품입니다. 해외의 밤사이 움직임은 다음 한국 거래일에 나타납니다.",
+    read: "국제 금·은 가격은 한국 장이 닫힌 뒤에도 움직입니다. 그래서 뉴스에 나온 국제 가격의 등락률과 ETF 등락률이 다를 수 있습니다.",
+  },
 };
 // 섹터 탭. 한 종목을 여러 섹터에 넣어도 된다
 export const SECTORS = {
@@ -28,6 +43,7 @@ export const SECTORS = {
   // 2026-12-23 종가 기준 시가총액 순서, 우선주 제외
   top: { name: "코스피 상위 10", stocks: ["samsung", "hynix", "square", "lges", "biologics", "semco", "hyundai", "samlife", "samct", "kb"] },
   usetf: { name: "미국 주식 ETF", stocks: ["sp500", "nasdaq100", "bigtech", "usai"] },
+  metal: { name: "금·은", stocks: ["gold", "goldh", "silver"] },
 };
 export const sectorOf = (stock) => Object.keys(SECTORS).find((id) => SECTORS[id].stocks.includes(stock));
 export const RANGES = { 1: 21, 3: 62, 6: 124, 12: 248 };

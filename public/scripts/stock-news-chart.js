@@ -1,4 +1,4 @@
-import { RANGES, SECTORS, STOCKS, formatDate, formatGap, formatPct, returnAfter, sectorOf } from "./stock-news-core.js?v=20261225j";
+import { ETF_NOTES, RANGES, SECTORS, STOCKS, formatDate, formatGap, formatPct, returnAfter, sectorOf } from "./stock-news-core.js?v=20261225k";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -109,7 +109,9 @@ function drawAssets() {
     const span = Math.max(...closes) - low || 1;
     item.querySelector(".snc-asset path").setAttribute("d", closes.map((v, i) => `${i ? "L" : "M"}${(2 + (i / (closes.length - 1)) * 80).toFixed(1)} ${(37 - ((v - low) / span) * 34).toFixed(1)}`).join(""));
   });
-  $("sncEtfNote").hidden = !STOCKS[state.stock].etf;
+  const { etf } = STOCKS[state.stock];
+  $("sncEtfNote").hidden = !etf;
+  if (etf) $("sncEtfNote").textContent = ETF_NOTES[etf].tab;
   $("sncNoFav").hidden = ids.length > 0;
   $("sncBody").hidden = !ids.length;
 }
@@ -301,7 +303,7 @@ function drawStory(list, news) {
     table.append(thead, body);
     const gap = returnAfter(p.closes, at, 1) - returnAfter(p.kospi, at, 1);
     box.append(table, el("p", "snc-story__read", etf
-      ? "ETF 가격에는 원/달러 환율과 한국 장중의 미국 지수 선물 움직임도 반영됩니다. 그래서 미국 지수의 등락률과 다를 수 있습니다."
+      ? ETF_NOTES[etf].read
       : Math.abs(gap) < 2
       ? "당일 움직임은 코스피와 비슷했습니다. 이 뉴스만의 영향으로 보기 어렵습니다."
       : `당일 등락률이 코스피보다 ${Math.abs(gap).toFixed(1)}%p ${gap > 0 ? "높았습니다" : "낮았습니다"}. 다른 소식이 함께 작용했을 수 있습니다.`));

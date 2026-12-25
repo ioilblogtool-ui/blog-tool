@@ -5,14 +5,20 @@ import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import { SNC_CATEGORIES, SNC_FAQ, SNC_INTRO, SNC_META as meta, SNC_NEWS, SNC_NOTES, SNC_RELATED } from "../../data/stockNewsChart";
-import { SECTORS, STOCKS, formatDate } from "../../../public/scripts/stock-news-core.js";
+import { ETF_NOTES, SECTORS, STOCKS, formatDate } from "../../../public/scripts/stock-news-core.js";
 import { withBase } from "../../utils/base";
 
 const canonicalUrl = `https://bigyocalc.com/reports/${meta.slug}/`;
 const news = [...SNC_NEWS].sort((a, b) => (a.date < b.date ? 1 : -1));
 const stockEntries = Object.entries(STOCKS);
 const domesticCount = stockEntries.filter(([, s]) => !("etf" in s)).length;
-const stockLabel = (ids: string[]) => ids.length === domesticCount ? "국내 종목 전체" : ids.length > 2 && ids.every((id) => "etf" in STOCKS[id as keyof typeof STOCKS]) ? "미국 주식 ETF" : ids.map((id) => STOCKS[id as keyof typeof STOCKS].name).join("·");
+const etfKind = (id: string) => (STOCKS as Record<string, { etf?: string }>)[id].etf;
+const stockLabel = (ids: string[]) => {
+  if (ids.length === domesticCount) return "국내 종목 전체";
+  const kind = etfKind(ids[0]);
+  if (kind && ids.length > 1) return ETF_NOTES[kind as keyof typeof ETF_NOTES].label;
+  return ids.map((id) => STOCKS[id as keyof typeof STOCKS].name).join("·");
+};
 const sectorEntries = Object.entries(SECTORS);
 const [firstSector, { stocks: firstStocks }] = sectorEntries[0];
 const firstStock = firstStocks[0] as keyof typeof STOCKS;
@@ -56,7 +62,7 @@ const jsonLd = {
     </ul>
     <p class="snc-empty snc-nofav" id="sncNoFav" hidden>관심 종목이 없습니다. 섹터에서 종목 옆 별을 누르면 여기에 모입니다.</p>
 
-    <p class="snc-etfnote" id="sncEtfNote" hidden>국내에 상장된 ETF의 가격입니다. 미국 지수 자체가 아니며 원/달러 환율이 함께 반영됩니다. 미국 증시의 밤사이 움직임은 다음 한국 거래일에 나타납니다.</p>
+    <p class="snc-etfnote" id="sncEtfNote" hidden></p>
 
     <div id="sncBody">
     <div class="snc-controls">
@@ -131,5 +137,5 @@ const jsonLd = {
     />
   </main>
   <script is:inline type="application/json" id="sncData" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
-  <script is:inline type="module" src={withBase("/scripts/stock-news-chart.js?v=20261225j")}></script>
+  <script is:inline type="module" src={withBase("/scripts/stock-news-chart.js?v=20261225k")}></script>
 </BaseLayout>
