@@ -2,8 +2,8 @@
 //   node scripts/check-stock-news-chart.mjs          자료·계산·서버 함수(가짜 응답)
 //   node scripts/check-stock-news-chart.mjs --live   실제 사이트 주가를 기사로 확인한 종가와 대조
 //   node scripts/check-stock-news-chart.mjs --live https://….pages.dev   미리보기 주소로 대조
-import { SNC_CATEGORIES, SNC_FAQ, SNC_INTRO, SNC_NEWS } from "../src/data/stockNewsChart.ts";
-import { STOCKS, formatGap, formatPct, joinRows, returnAfter } from "../public/scripts/stock-news-core.js";
+import { SNC_CATEGORIES, SNC_FAQ, SNC_INTRO, SNC_META, SNC_NEWS } from "../src/data/stockNewsChart.ts";
+import { RANGES, STOCKS, formatDate, formatGap, formatPct, joinRows, returnAfter } from "../public/scripts/stock-news-core.js";
 import { onRequestGet } from "../functions/api/stock-prices.js";
 
 const errors = [];
@@ -44,6 +44,13 @@ if (process.argv.includes("--live")) {
   for (const s of Object.keys(STOCKS)) check("종목별 뉴스 5건 이상", SNC_NEWS.filter((n) => n.stocks.includes(s)).length >= 5, s);
   check("소개 5문단·800자", SNC_INTRO.length >= 5 && SNC_INTRO.join("").length >= 800, SNC_INTRO.join("").length);
   check("FAQ 5개", SNC_FAQ.length >= 5);
+  check("뉴스는 날짜순으로 적음", SNC_NEWS.every((n, i) => i === 0 || SNC_NEWS[i - 1].date <= n.date));
+  for (const c of SNC_CATEGORIES) check("분류마다 뉴스가 있음", SNC_NEWS.some((n) => n.category === c), c);
+  // 계속 갱신하는 페이지라 제목·설명에 연도를 넣지 않는다
+  for (const k of ["title", "seoTitle", "description"]) check("연도 없음", !/20\d\d/.test(SNC_META[k]), k);
+  check("설명 80~120자", SNC_META.description.length >= 80 && SNC_META.description.length <= 120, SNC_META.description.length);
+  check("1년 보기는 받는 주가(380일) 안", RANGES[12] >= 240 && RANGES[12] < 252, RANGES[12]);
+  check("날짜 표기", formatDate("2027-01-06") === "2027년 1월 6일");
 
   // 2. 등락률
   const closes = [100, 90, 99, 120];
