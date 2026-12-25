@@ -1,3 +1,5 @@
+import { calcAcquisitionTax } from "./acquisition-tax-core.js?v=20261225e";
+
 (() => {
   const root = document.querySelector("[data-reat-root]");
   if (!root) return;
@@ -12,7 +14,6 @@
   const out = (key) => document.querySelector(`[data-reat-output="${key}"]`);
   const field = (key) => root.querySelector(`[data-reat-field="${key}"]`);
 
-  const PRICE_MIN = 1_000_000;
   const SIX_EOK = 600_000_000;
   const NINE_EOK = 900_000_000;
 
@@ -55,83 +56,11 @@
     return {
       acquisitionType: currentType(),
       propertyType: get("propertyType")?.value || "housing",
-      price: Math.max(numeric(get("price")?.value, defaults.price || 500_000_000, PRICE_MIN), PRICE_MIN),
+      price: numeric(get("price")?.value, 0, 0),
       houseCountAfter: Number(get("houseCountAfter")?.value || 1),
       isAdjusted: Boolean(get("isAdjusted")?.checked),
       giftAppraisalPrice: numeric(get("giftAppraisalPrice")?.value, 0, 0),
       area: numeric(get("area")?.value, defaults.area || 84, 1),
-    };
-  }
-
-  function normalRate(price) {
-    if (price <= SIX_EOK) return 0.01;
-    if (price <= NINE_EOK) return 0.01 + ((price - SIX_EOK) / (NINE_EOK - SIX_EOK)) * 0.02;
-    return 0.03;
-  }
-
-  function acquisitionRate(input) {
-    if (input.propertyType === "nonHousing") {
-      if (input.acquisitionType === "inherit") return { rate: 0.023, kind: "nonHousingInherit" };
-      if (input.acquisitionType === "gift") return { rate: 0.035, kind: "nonHousingGift" };
-      return { rate: 0.04, kind: "nonHousingBuy" };
-    }
-
-    if (input.acquisitionType === "inherit") return { rate: 0.028, kind: "inherit" };
-
-    if (input.acquisitionType === "gift") {
-      const standardPrice = input.giftAppraisalPrice || input.price;
-      if (input.isAdjusted && standardPrice >= 300_000_000) return { rate: 0.12, kind: "giftHeavy" };
-      return { rate: 0.035, kind: "gift" };
-    }
-
-    if (input.houseCountAfter >= 4) return { rate: 0.12, kind: "heavy12" };
-    if (input.houseCountAfter === 3) return { rate: input.isAdjusted ? 0.12 : 0.08, kind: input.isAdjusted ? "heavy12" : "heavy8" };
-    if (input.houseCountAfter === 2 && input.isAdjusted) return { rate: 0.08, kind: "heavy8" };
-    return { rate: normalRate(input.price), kind: "normal" };
-  }
-
-  function surtaxes(input, rateInfo, acquisitionTax) {
-    const isHousing = input.propertyType === "housing";
-    const isOver85 = isHousing && input.area > 85;
-    const isHeavy8 = rateInfo.kind === "heavy8";
-    const isHeavy12 = rateInfo.kind === "heavy12" || rateInfo.kind === "giftHeavy";
-
-    if (isHeavy12) {
-      return {
-        localEducationTax: input.price * 0.004,
-        localEducationBasis: "취득가액 × 0.4%",
-        ruralSpecialTax: isOver85 ? input.price * 0.01 : 0,
-        ruralBasis: isOver85 ? "취득가액 × 1.0%" : "85㎡ 이하 주택은 0원",
-      };
-    }
-
-    if (isHeavy8) {
-      return {
-        localEducationTax: input.price * 0.004,
-        localEducationBasis: "취득가액 × 0.4%",
-        ruralSpecialTax: isOver85 ? input.price * 0.006 : 0,
-        ruralBasis: isOver85 ? "취득가액 × 0.6%" : "85㎡ 이하 주택은 0원",
-      };
-    }
-
-    // 주택 유상거래(1~3%)는 지방교육세 = 취득세 × 10% (지방세법 §151①1호 가목 단서: 세율 × 50% × 20%)
-    if (rateInfo.kind === "normal") {
-      return {
-        localEducationTax: acquisitionTax * 0.1,
-        localEducationBasis: "취득세 × 10%",
-        ruralSpecialTax: isOver85 ? input.price * 0.002 : 0,
-        ruralBasis: isOver85 ? "취득가액 × 0.2%" : "85㎡ 이하 주택은 0원",
-      };
-    }
-
-    // 증여·상속·비주택: 지방교육세 = 취득가액 × (세율 − 2%) × 20%, 농어촌특별세 = 취득가액 × 0.2%
-    const eduRate = Math.max(0, rateInfo.rate - 0.02) * 0.2;
-    const hasRural = !isHousing || isOver85;
-    return {
-      localEducationTax: input.price * eduRate,
-      localEducationBasis: `취득가액 × ${Number((eduRate * 100).toFixed(2))}%`,
-      ruralSpecialTax: hasRural ? input.price * 0.002 : 0,
-      ruralBasis: hasRural ? "취득가액 × 0.2%" : "85㎡ 이하 주택은 0원",
     };
   }
 
@@ -144,34 +73,23 @@
     if (rateInfo.kind === "heavy8") list.push("중과세율 8% 구간으로 계산했습니다. 일시적 2주택 특례 여부는 별도 확인이 필요합니다.");
     if (rateInfo.kind === "heavy12") list.push("3주택 이상 또는 법인 등 12% 중과 가능 구간으로 계산했습니다.");
     if (rateInfo.kind === "giftHeavy") list.push("조정대상지역 내 공시가격 3억 원 이상 주택 증여 중과 가능 구간으로 계산했습니다.");
-    if (input.propertyType === "nonHousing") list.push("비주택은 용도와 과세표준 판단이 달라질 수 있어 지자체 확인이 필요합니다.");
+    if (input.propertyType !== "housing") list.push("비주택과 농지는 용도, 자경 기간, 감면에 따라 세액이 달라질 수 있어 지자체 확인이 필요합니다.");
     if (input.area > 85 && input.propertyType === "housing") list.push("전용면적 85㎡ 초과 주택으로 농어촌특별세를 반영했습니다.");
     list.push("생애최초·출산가구·일시적 2주택 등 감면 특례는 자동 반영하지 않았습니다.");
     return list;
   }
 
   function calculate(input) {
-    const rateInfo = acquisitionRate(input);
-    const acquisitionTax = input.price * rateInfo.rate;
-    const extra = surtaxes(input, rateInfo, acquisitionTax);
-    const totalTax = acquisitionTax + extra.localEducationTax + extra.ruralSpecialTax;
-    return {
-      ...rateInfo,
-      acquisitionTax,
-      localEducationTax: extra.localEducationTax,
-      localEducationBasis: extra.localEducationBasis,
-      ruralSpecialTax: extra.ruralSpecialTax,
-      ruralBasis: extra.ruralBasis,
-      totalTax,
-      notes: notes(input, rateInfo),
-    };
+    const result = calcAcquisitionTax(input);
+    return { ...result, notes: notes(input, result) };
   }
 
   function describe(input, result) {
     const typeLabel = { buy: "매매", gift: "증여", inherit: "상속" }[input.acquisitionType];
     const regionLabel = input.isAdjusted ? "조정대상지역" : "비조정지역";
-    const propertyLabel = input.propertyType === "housing" ? `주택 ${input.houseCountAfter}채 기준` : "비주택";
-    return `${money(input.price)} ${propertyLabel}을 ${typeLabel}(${regionLabel}, 전용 ${input.area}㎡)하는 경우 총 납부세액은 약 ${money(result.totalTax)}입니다.`;
+    const propertyLabel = input.propertyType === "housing" ? `주택${input.acquisitionType === "buy" ? ` ${input.houseCountAfter}채 기준` : ""}` : input.propertyType === "farmland" ? "농지" : "비주택";
+    if (input.price <= 0) return "취득가액을 입력하면 세금을 계산합니다.";
+    return `${money(input.price)} ${propertyLabel}${input.propertyType === "farmland" ? "를" : "을"} ${typeLabel}${input.propertyType === "housing" ? `(${input.acquisitionType === "inherit" ? "" : `${regionLabel}, `}전용 ${input.area}㎡)` : ""}하는 경우 총 납부세액은 약 ${money(result.totalTax)}입니다.`;
   }
 
   function renderBreakdown(input, result) {

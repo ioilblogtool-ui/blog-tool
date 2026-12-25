@@ -37,6 +37,8 @@
 
   function readState() {
     state.monthlyContribution = num($('[data-msc="monthlyContribution"]')?.value, defaults.monthlyContribution);
+    state.overLimit = state.monthlyContribution > limits.maxMonthlyContribution;
+    state.monthlyContribution = Math.min(state.monthlyContribution, limits.maxMonthlyContribution);
     state.months = Math.min(Math.max(num($('[data-msc="months"]')?.value, defaults.months), 1), limits.maxMonths);
     state.annualRate = num($('[data-msc="annualRate"]')?.value, defaults.annualRate);
     state.matchingRate = num($('[data-msc="matchingRate"]')?.value, defaults.matchingRate);
@@ -57,7 +59,7 @@
     $("#mscInterest").textContent = won(result.netInterest);
     $("#mscMatching").textContent = won(result.matching);
     $("#mscTotalPayout").textContent = won(result.total);
-    $("#mscSummaryText").textContent = `월 ${won(state.monthlyContribution)}을 ${state.months}개월 납입했을 때 예상 만기 수령액입니다.`;
+    $("#mscSummaryText").textContent = `월 ${won(state.monthlyContribution)}을 ${state.months}개월 납입했을 때 예상 만기 수령액입니다.${state.overLimit ? ` 개인별 한도인 월 ${won(limits.maxMonthlyContribution)}까지만 반영했습니다.` : ""}`;
 
     renderScenarioTable();
     updateUrl();
@@ -118,6 +120,7 @@
     button.addEventListener("click", () => {
       $$("[data-preset]").forEach((btn) => btn.classList.remove("is-active"));
       button.classList.add("is-active");
+      state.overLimit = false;
       state.months = num(button.dataset.presetMonths, defaults.months);
       state.monthlyContribution = num(button.dataset.presetContribution, defaults.monthlyContribution);
       Object.entries(state).forEach(([key, value]) => setControl(key, value));
@@ -145,5 +148,6 @@
   });
 
   restoreFromUrl();
+  readState();
   render();
 })();

@@ -16,11 +16,10 @@ export const WIC_META = {
     "2026년 기준 근로장려금 계산기로 가구유형, 총소득, 재산을 입력해 예상 지급액과 기한 후 신청 시 감액 여부를 확인하세요.",
   dataNote:
     "이 계산기는 국세청 근로장려금 산정표를 단순화한 모의계산입니다. 산정 구간과 금액은 매년 조정되며, 실제 지급액은 국세청 홈택스 심사 결과에 따라 달라질 수 있습니다.",
-  updatedAt: "2026-06-22",
+  updatedAt: "2026-12-25",
 };
 
-// ⚠️ 점증/평탄/점감 구간 경계값은 2026년 보도자료 종합 추정치입니다.
-// 실제 신청 전 반드시 국세청 홈택스 "근로·자녀장려금 모의계산"으로 재확인하세요.
+// 조세특례제한법 §100의5 구간. 실제 지급액은 시행령 산정표(구간별 금액)와 몇천 원 차이 날 수 있다.
 export interface WorkIncentiveBand {
   householdType: IncentiveHouseholdType;
   incomeLimit: number;
@@ -39,7 +38,7 @@ export const WIC_PRESETS = [
   {
     id: "single-low",
     label: "단독가구·연 1,200만 원",
-    summary: "1인 가구 평탄구간 예시",
+    summary: "1인 가구 점감구간 예시",
     input: { householdType: "single", applicantIncome: 12_000_000, spouseIncome: 0, applicationTiming: "regular" },
   },
   {
@@ -60,7 +59,7 @@ export const WIC_FAQ = [
   {
     question: "근로장려금 신청 기한을 놓쳤어요, 지금도 신청 가능한가요?",
     answer:
-      "네. 정기 신청 기간(5/1~6/1)이 지났어도 6월 2일부터 12월 1일까지 기한 후 신청이 가능합니다. 다만 산정액의 95%만 지급되어 5% 감액이 적용됩니다.",
+      "2025년 소득분은 정기 신청(5월 1일~6월 1일)을 놓쳤더라도 2026년 12월 1일까지 기한 후 신청을 받았고, 이제는 마감됐습니다. 2026년 소득분은 2027년 5월에 정기 신청합니다. 기한 후에 신청하면 산정액의 95%만 지급됩니다.",
   },
   {
     question: "집이 있으면 근로장려금을 못 받나요?",
