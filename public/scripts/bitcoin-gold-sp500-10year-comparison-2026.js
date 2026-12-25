@@ -12,32 +12,29 @@ const $ = (id) => document.getElementById(id);
 const state = {
   compareMode: seed?.calculatorDefaults?.compareMode || "growth",
   investmentAmount: seed?.calculatorDefaults?.investmentAmount || 1000000,
-  allocationPreset: seed?.calculatorDefaults?.allocationPreset || "balanced",
 };
 
 let primaryChart;
 
 const chartDescriptions = {
-  growth: "기본 보기에서는 2016=100 성장 곡선을 로그 스케일로 보여줍니다.",
-  drawdown: "최대 낙폭은 더 많이 벌었는가보다 얼마나 크게 흔들렸는가를 보여줍니다.",
-  recovery: "회복 기간은 고점에서 다시 원금권을 되찾는 데 얼마나 오래 걸렸는지 보여줍니다.",
-  real: "명목 수익, 실질 수익, 세후 추정 수익을 나란히 두면 체감 차이가 더 선명해집니다.",
+  growth: "2016년 말을 100으로 놓은 원화 가치입니다. 차이가 커서 세로 눈금은 10배씩 커집니다.",
+  drawdown: "가장 비쌌던 날부터 가장 많이 떨어진 날까지의 하락률입니다.",
+  recovery: "고점을 다시 넘을 때까지 걸린 달입니다. 회복 전인 금과 코스피는 지금까지 지난 달을 표시했습니다.",
+  real: "물가 상승률을 빼면 실제로 늘어난 구매력을 볼 수 있습니다. 세로 눈금은 10배씩 커집니다.",
 };
 
 function formatWon(value) {
   const safe = Math.round(Number(value) || 0);
-  if (safe >= 100000000) {
-    return `${(safe / 100000000).toFixed(1)}억원`;
-  }
-  if (safe >= 10000) {
-    return `${Math.round(safe / 10000).toLocaleString("ko-KR")}만원`;
-  }
-  return `${safe.toLocaleString("ko-KR")}원`;
+  if (safe < 100000) return `${safe.toLocaleString("ko-KR")}원`;
+  const man = Math.round(safe / 10000);
+  const eok = Math.floor(man / 10000);
+  const rest = man % 10000;
+  return eok ? `${eok.toLocaleString("ko-KR")}억${rest ? ` ${rest.toLocaleString("ko-KR")}만` : ""} 원` : `${man.toLocaleString("ko-KR")}만 원`;
 }
 
 function calcOutcome(amount, asset) {
   const safeAmount = Math.max(Number(amount) || 0, 0);
-  const multiple = asset.endValue / asset.startValue;
+  const { multiple } = asset;
   const finalAmount = Math.round(safeAmount * multiple);
   return {
     finalAmount,
@@ -50,15 +47,10 @@ function syncQuery() {
   const url = new URL(window.location.href);
   url.searchParams.set("mode", state.compareMode);
   url.searchParams.set("amount", String(state.investmentAmount));
-  url.searchParams.set("preset", state.allocationPreset);
   window.history.replaceState({}, "", url);
 }
 
-function applyPresetCardState() {
-  document.querySelectorAll("[data-preset-card]").forEach((card) => {
-    card.classList.toggle("is-active", card.dataset.presetCard === state.allocationPreset);
-  });
-}
+const powerOfTen = (value) => (Number.isInteger(Math.log10(value)) ? value.toLocaleString("ko-KR") : "");
 
 function getPrimaryConfig() {
   const labels = seed.growthSeries.map((item) => String(item.year));
@@ -73,8 +65,8 @@ function getPrimaryConfig() {
           data: seed.growthSeries.map((item) => item[asset.id]),
           borderColor: asset.color,
           backgroundColor: `${asset.color}22`,
-          tension: 0.3,
-          yAxisID: "y",
+          borderWidth: 2,
+          tension: 0,
         })),
       },
       options: buildDefaultOptions({
@@ -84,8 +76,9 @@ function getPrimaryConfig() {
         scales: {
           y: {
             type: "logarithmic",
-            min: 100,
-            title: { display: true, text: "지수 (2016=100, 로그)" },
+            min: 50,
+            title: { display: true, text: "2016년 말 = 100" },
+            ticks: { callback: powerOfTen },
           },
         },
       }),
@@ -99,10 +92,10 @@ function getPrimaryConfig() {
         labels: seed.snapshots.map((asset) => asset.label),
         datasets: [
           {
-            label: "최대 낙폭",
+            label: "최대 하락폭",
             data: seed.snapshots.map((asset) => asset.mdd),
             backgroundColor: seed.snapshots.map((asset) => asset.color),
-            borderRadius: 10,
+            borderRadius: 4,
           },
         ],
       },
@@ -111,9 +104,10 @@ function getPrimaryConfig() {
           legend: { display: false },
         },
         scales: {
+          x: { ticks: { autoSkip: false } },
           y: {
             max: 0,
-            title: { display: true, text: "MDD (%)" },
+            title: { display: true, text: "하락률 (%)" },
           },
         },
       }),
@@ -124,13 +118,13 @@ function getPrimaryConfig() {
     return {
       type: "bar",
       data: {
-        labels: seed.snapshots.map((asset) => asset.label),
+        labels: seed.snapshots.map((asset) => (asset.recoveredAt ? asset.label : [asset.label, "(회복 전)"])),
         datasets: [
           {
-            label: "회복 기간",
-            data: seed.snapshots.map((asset) => asset.recoveryMonths ?? 0),
-            backgroundColor: seed.snapshots.map((asset) => asset.color),
-            borderRadius: 10,
+            label: "회복 기간(개월)",
+            data: seed.snapshots.map((asset) => asset.recoveryMonths),
+            backgroundColor: seed.snapshots.map((asset) => (asset.recoveredAt ? asset.color : `${asset.color}66`)),
+            borderRadius: 4,
           },
         ],
       },
@@ -139,6 +133,7 @@ function getPrimaryConfig() {
           legend: { display: false },
         },
         scales: {
+          x: { ticks: { autoSkip: false } },
           y: {
             beginAtZero: true,
             title: { display: true, text: "개월" },
@@ -154,22 +149,16 @@ function getPrimaryConfig() {
       labels: seed.snapshots.map((asset) => asset.label),
       datasets: [
         {
-          label: "명목 수익률",
-          data: seed.snapshots.map((asset) => asset.totalReturnRate),
-          backgroundColor: seed.snapshots.map((asset) => `${asset.color}bb`),
-          borderRadius: 8,
+          label: "수익률",
+          data: seed.snapshots.map((asset) => asset.totalReturn),
+          backgroundColor: "#257de0",
+          borderRadius: 4,
         },
         {
-          label: "실질 수익률",
-          data: seed.snapshots.map((asset) => asset.inflationAdjustedReturnRate),
-          backgroundColor: "#1f9d74",
-          borderRadius: 8,
-        },
-        {
-          label: "세후 추정",
-          data: seed.snapshots.map((asset) => asset.afterTaxReturnRate),
-          backgroundColor: "#c26a18",
-          borderRadius: 8,
+          label: "물가 뺀 수익률",
+          data: seed.snapshots.map((asset) => asset.realReturn),
+          backgroundColor: "#f47230",
+          borderRadius: 4,
         },
       ],
     },
@@ -178,10 +167,12 @@ function getPrimaryConfig() {
         legend: { display: true, position: "bottom" },
       },
       scales: {
+        x: { ticks: { autoSkip: false } },
         y: {
           type: "logarithmic",
-          min: 1,
-          title: { display: true, text: "수익률 (%) - 로그" },
+          min: 10,
+          title: { display: true, text: "수익률 (%)" },
+          ticks: { callback: powerOfTen },
         },
       },
     }),
@@ -266,21 +257,10 @@ function bindAmountControls() {
   });
 }
 
-function bindPresetCards() {
-  document.querySelectorAll("[data-preset-card]").forEach((card) => {
-    card.addEventListener("click", () => {
-      state.allocationPreset = card.dataset.presetCard;
-      applyPresetCardState();
-      syncQuery();
-    });
-  });
-}
-
 function readQuery() {
   const url = new URL(window.location.href);
   const mode = url.searchParams.get("mode");
   const amount = Number(url.searchParams.get("amount"));
-  const preset = url.searchParams.get("preset");
 
   if (["growth", "drawdown", "recovery", "real"].includes(mode)) {
     state.compareMode = mode;
@@ -288,10 +268,6 @@ function readQuery() {
   if (Number.isFinite(amount) && amount > 0) {
     state.investmentAmount = amount;
   }
-  if (["aggressive", "balanced", "defensive"].includes(preset)) {
-    state.allocationPreset = preset;
-  }
-
   document.querySelectorAll("[data-compare-mode]").forEach((button) => {
     button.classList.toggle("is-active", button.dataset.compareMode === state.compareMode);
   });
@@ -301,14 +277,12 @@ function readQuery() {
   if ($("assetComparisonAmountInput")) {
     $("assetComparisonAmountInput").value = String(state.investmentAmount);
   }
-  applyPresetCardState();
 }
 
 if (seed && window.Chart) {
   readQuery();
   bindModeTabs();
   bindAmountControls();
-  bindPresetCards();
   renderPrimaryChart();
   renderSimulation();
 }
