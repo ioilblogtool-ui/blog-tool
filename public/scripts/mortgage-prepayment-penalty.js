@@ -1,3 +1,5 @@
+import { calculatePrepayment } from "./prepayment-penalty-core.js?v=20261225";
+
 (function () {
   "use strict";
 
@@ -13,9 +15,10 @@
     prepaymentMode: "full",
     remainingPrincipal: 300000000,
     partialAmount: 100000000,
-    penaltyRate: 0.014,
+    penaltyRate: 0.0065,
     loanTermMonths: 360,
-    remainingMonths: 24,
+    elapsedMonths: 12,
+    repayment: "annuity",
     annualRatePercent: 4.2,
   };
 
@@ -25,7 +28,8 @@
     partialAmountField: document.getElementById("mpcPartialAmountField"),
     penaltyRate: document.getElementById("mpcPenaltyRate"),
     loanTermMonths: document.getElementById("mpcLoanTermMonths"),
-    remainingMonths: document.getElementById("mpcRemainingMonths"),
+    elapsedMonths: document.getElementById("mpcElapsedMonths"),
+    repayment: document.getElementById("mpcRepayment"),
     annualRate: document.getElementById("mpcAnnualRate"),
     loanNote: document.getElementById("mpcLoanNote"),
     resultSummary: document.getElementById("mpcResultSummary"),
@@ -43,6 +47,7 @@
     dMonthlyInterest: document.getElementById("mpcDMonthlyInterest"),
     dRemainingMonths: document.getElementById("mpcDRemainingMonths"),
     dInterestSavings: document.getElementById("mpcDInterestSavings"),
+    dWaitInterest: document.getElementById("mpcDWaitInterest"),
     dNetSavings: document.getElementById("mpcDNetSavings"),
     resetBtn: document.getElementById("mpcResetBtn"),
     copyBtn: document.getElementById("mpcCopyLinkBtn"),
@@ -88,7 +93,8 @@
     state.partialAmount = parseWon(els.partialAmount?.value);
     state.penaltyRate = clampNumber(Number(els.penaltyRate?.value || 0) / 100, 0, 0.1);
     state.loanTermMonths = clampNumber(Number(els.loanTermMonths?.value || 1), 1, 600);
-    state.remainingMonths = clampNumber(Number(els.remainingMonths?.value || 0), 0, 600);
+    state.elapsedMonths = clampNumber(Number(els.elapsedMonths?.value || 0), 0, 600);
+    state.repayment = els.repayment?.value || "annuity";
     state.annualRatePercent = clampNumber(Number(els.annualRate?.value || 0), 0, 30);
   }
 
@@ -98,60 +104,38 @@
         ? s.remainingPrincipal
         : Math.min(s.partialAmount, s.remainingPrincipal);
 
-    const safeRemaining = Math.max(0, s.remainingMonths);
-    const safeTerm = Math.max(1, s.loanTermMonths);
-    const remainingRatio = Math.min(1, safeRemaining / safeTerm);
-    const prepaymentPenalty = prepaymentAmount * s.penaltyRate * remainingRatio;
-    const monthlyRate = s.annualRatePercent / 100 / 12;
-    const estimatedInterestSavings = prepaymentAmount * monthlyRate * safeRemaining;
-    const netSavings = estimatedInterestSavings - prepaymentPenalty;
-    const breakEvenMonths =
-      monthlyRate > 0 && prepaymentAmount > 0
-        ? prepaymentPenalty / (prepaymentAmount * monthlyRate)
-        : 0;
+    const result = calculatePrepayment({
+      amount: prepaymentAmount,
+      feeRate: s.penaltyRate,
+      termMonths: s.loanTermMonths,
+      elapsedMonths: s.elapsedMonths,
+      annualRate: s.annualRatePercent / 100,
+      repayment: s.repayment,
+    });
+    const { fee, waitInterest } = result;
 
-    let verdict = "불리";
+    let verdict = "기다리는 편";
     let verdictMod = "bad";
-    if (safeRemaining <= 0) {
+    let verdictCopy = `수수료가 없어질 때까지 ${result.feeRemaining}개월 동안 낼 이자(${fmtBig(waitInterest)})가 지금 낼 수수료(${fmtBig(fee)})보다 적습니다.`;
+    if (result.loanRemaining <= 0) {
       verdict = "만기 도래";
       verdictMod = "free";
-    } else if (s.penaltyRate <= 0 || prepaymentPenalty <= 0) {
+      verdictCopy = "대출 기간이 이미 끝난 조건입니다. 기간을 다시 확인하세요.";
+    } else if (fee <= 0) {
       verdict = "수수료 없음";
       verdictMod = "free";
-    } else if (netSavings > 0) {
-      const ratio = netSavings / Math.max(1, estimatedInterestSavings);
-      if (ratio > 0.2) {
-        verdict = "유리";
-        verdictMod = "good";
-      } else {
-        verdict = "소폭 유리";
-        verdictMod = "neutral";
-      }
+      verdictCopy = "수수료 없이 갚을 수 있는 조건으로 계산됩니다. 약정서의 면제 조건을 다시 확인하세요.";
+    } else if (waitInterest > fee * 1.2) {
+      verdict = "지금 유리";
+      verdictMod = "good";
+      verdictCopy = `수수료(${fmtBig(fee)})를 내더라도 지금 갚는 편이 낫습니다. 수수료가 없어질 때까지 ${result.feeRemaining}개월 기다리면 이자로 ${fmtBig(waitInterest)}을 냅니다.`;
+    } else if (waitInterest > fee) {
+      verdict = "소폭 유리";
+      verdictMod = "neutral";
+      verdictCopy = "기다리는 동안 낼 이자가 수수료보다 조금 많습니다. 차이가 크지 않으니 비상금과 다른 자금 계획도 함께 보세요.";
     }
 
-    const verdictCopy = {
-      free:
-        safeRemaining <= 0
-          ? "잔여 기간이 없거나 만기가 지난 조건입니다. 실제 면제 여부는 약정서와 금융기관에서 확인하세요."
-          : "수수료 없이 상환하는 조건으로 계산됩니다. 약정서의 면제 조건을 다시 확인하세요.",
-      good: `수수료(${fmtWon(prepaymentPenalty)})보다 이자 절감(${fmtBig(estimatedInterestSavings)})이 커서 단순 계산 기준 중도상환이 유리합니다.`,
-      neutral:
-        "절감 이자가 수수료보다 소폭 많지만 차이가 크지 않습니다. 비상금과 다른 자금 활용 계획도 함께 보세요.",
-      bad: `잔여 기간 기준 이자 절감(${fmtBig(estimatedInterestSavings)})보다 수수료(${fmtWon(prepaymentPenalty)}) 부담이 더 큽니다. 만기 또는 면제 시점까지 유지하는 선택도 검토하세요.`,
-    }[verdictMod];
-
-    return {
-      prepaymentAmount,
-      prepaymentPenalty,
-      estimatedInterestSavings,
-      netSavings,
-      breakEvenMonths,
-      remainingRatio,
-      monthlyInterest: prepaymentAmount * monthlyRate,
-      verdict,
-      verdictMod,
-      verdictCopy,
-    };
+    return { prepaymentAmount, ...result, verdict, verdictMod, verdictCopy };
   }
 
   function setText(node, value) {
@@ -179,8 +163,8 @@
   }
 
   function updateUI(result) {
-    setText(els.penaltyAmount, fmtBig(result.prepaymentPenalty));
-    setText(els.interestSavings, fmtBig(result.estimatedInterestSavings));
+    setText(els.penaltyAmount, fmtBig(result.fee));
+    setText(els.interestSavings, fmtBig(result.interestSaved));
     setText(els.netSavings, `${result.netSavings >= 0 ? "+" : ""}${fmtBig(result.netSavings)}`);
     setText(
       els.breakEvenMonths,
@@ -192,11 +176,12 @@
     );
     setText(els.dPrepaymentAmount, fmtWon(result.prepaymentAmount));
     setText(els.dPenaltyRate, `${(state.penaltyRate * 100).toFixed(3)}%`);
-    setText(els.dRemainingRatio, `${(result.remainingRatio * 100).toFixed(2)}%`);
-    setText(els.dPenalty, fmtWon(result.prepaymentPenalty));
+    setText(els.dRemainingRatio, `${result.feePeriod}개월 중 ${result.feeRemaining}개월`);
+    setText(els.dPenalty, fmtWon(result.fee));
     setText(els.dMonthlyInterest, fmtWon(result.monthlyInterest));
-    setText(els.dRemainingMonths, `${state.remainingMonths.toLocaleString("ko-KR")}개월`);
-    setText(els.dInterestSavings, fmtWon(result.estimatedInterestSavings));
+    setText(els.dRemainingMonths, `${result.loanRemaining.toLocaleString("ko-KR")}개월`);
+    setText(els.dInterestSavings, fmtWon(result.interestSaved));
+    setText(els.dWaitInterest, fmtWon(result.waitInterest));
     setText(els.dNetSavings, `${result.netSavings >= 0 ? "+" : ""}${fmtWon(result.netSavings)}`);
     updateVerdict(result);
   }
@@ -213,13 +198,17 @@
     });
   }
 
+  // 입력 중인 칸은 건드리지 않는다. 값을 지우거나 소수점을 찍는 도중에 바뀌면 입력할 수 없다
   function syncInputs() {
-    if (els.remainingPrincipal) els.remainingPrincipal.value = formatInputWon(state.remainingPrincipal);
-    if (els.partialAmount) els.partialAmount.value = formatInputWon(Math.min(state.partialAmount, state.remainingPrincipal));
-    if (els.penaltyRate) els.penaltyRate.value = (state.penaltyRate * 100).toFixed(3);
-    if (els.loanTermMonths) els.loanTermMonths.value = String(Math.round(state.loanTermMonths));
-    if (els.remainingMonths) els.remainingMonths.value = String(Math.round(state.remainingMonths));
-    if (els.annualRate) els.annualRate.value = Number(state.annualRatePercent).toFixed(3);
+    const editing = document.activeElement;
+    const setValue = (el, value) => { if (el && el !== editing) el.value = value; };
+    setValue(els.remainingPrincipal, formatInputWon(state.remainingPrincipal));
+    setValue(els.partialAmount, formatInputWon(Math.min(state.partialAmount, state.remainingPrincipal)));
+    setValue(els.penaltyRate, (state.penaltyRate * 100).toFixed(3));
+    setValue(els.loanTermMonths, String(Math.round(state.loanTermMonths)));
+    setValue(els.elapsedMonths, String(Math.round(state.elapsedMonths)));
+    setValue(els.repayment, state.repayment);
+    setValue(els.annualRate, Number(state.annualRatePercent).toFixed(3));
     if (els.partialAmountField) els.partialAmountField.hidden = state.prepaymentMode !== "partial";
     const preset = getLoanPreset(state.loanType);
     if (els.loanNote && preset) els.loanNote.textContent = preset.note;
@@ -233,7 +222,8 @@
       pa: String(Math.round(state.partialAmount)),
       pr: (state.penaltyRate * 100).toFixed(3),
       tm: String(Math.round(state.loanTermMonths)),
-      rm: String(Math.round(state.remainingMonths)),
+      em: String(Math.round(state.elapsedMonths)),
+      rt: state.repayment,
       ar: Number(state.annualRatePercent).toFixed(3),
     });
     window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
@@ -254,6 +244,8 @@
     state.loanType = preset.id;
     state.penaltyRate = preset.defaultPenaltyRate;
     state.loanTermMonths = preset.defaultLoanTermMonths;
+    state.elapsedMonths = preset.defaultElapsedMonths;
+    state.repayment = preset.defaultRepayment;
     state.annualRatePercent = preset.defaultRatePercent;
     state.activePresetId = "";
     syncInputs();
@@ -275,7 +267,8 @@
     state.remainingPrincipal = values.remainingPrincipal;
     state.penaltyRate = values.penaltyRate;
     state.loanTermMonths = values.loanTermMonths;
-    state.remainingMonths = values.remainingMonths;
+    state.elapsedMonths = values.elapsedMonths;
+    state.repayment = values.repayment;
     state.annualRatePercent = values.annualRatePercent;
     if (values.prepaymentAmount === "full") {
       state.prepaymentMode = "full";
@@ -290,15 +283,7 @@
   }
 
   function resetAll() {
-    const defaults = config.defaultInput || {};
-    state.loanType = defaults.loanType || "mortgage";
-    state.prepaymentMode = defaults.prepaymentMode || "full";
-    state.remainingPrincipal = defaults.remainingPrincipal || 300000000;
-    state.partialAmount = defaults.partialAmount || 100000000;
-    state.penaltyRate = defaults.penaltyRate || 0.014;
-    state.loanTermMonths = defaults.loanTermMonths || 360;
-    state.remainingMonths = defaults.remainingMonths || 24;
-    state.annualRatePercent = defaults.annualRatePercent || 4.2;
+    Object.assign(state, config.defaultInput || {});
     state.activePresetId = "";
     syncInputs();
     render();
@@ -313,7 +298,10 @@
     if (params.has("pa")) state.partialAmount = parseWon(params.get("pa"));
     if (params.has("pr")) state.penaltyRate = clampNumber(Number(params.get("pr")) / 100, 0, 0.1);
     if (params.has("tm")) state.loanTermMonths = clampNumber(Number(params.get("tm")), 1, 600);
-    if (params.has("rm")) state.remainingMonths = clampNumber(Number(params.get("rm")), 0, 600);
+    if (params.has("em")) state.elapsedMonths = clampNumber(Number(params.get("em")), 0, 600);
+    // 예전 공유 링크의 rm은 수수료가 남은 개월 수다
+    else if (params.has("rm")) state.elapsedMonths = Math.max(0, Math.min(state.loanTermMonths, 36) - clampNumber(Number(params.get("rm")), 0, 600));
+    if (["annuity", "equalPrincipal", "bullet"].includes(params.get("rt"))) state.repayment = params.get("rt");
     if (params.has("ar")) state.annualRatePercent = clampNumber(Number(params.get("ar")), 0, 30);
   }
 
@@ -344,12 +332,13 @@
 
   bindMoneyInput(els.remainingPrincipal);
   bindMoneyInput(els.partialAmount);
-  [els.penaltyRate, els.loanTermMonths, els.remainingMonths, els.annualRate].forEach((input) => {
+  [els.penaltyRate, els.loanTermMonths, els.elapsedMonths, els.repayment, els.annualRate].forEach((input) => {
     if (!input) return;
     input.addEventListener("input", () => {
       state.activePresetId = "";
       render();
     });
+    input.addEventListener("blur", () => setTimeout(syncInputs));
   });
 
   if (els.resetBtn) els.resetBtn.addEventListener("click", resetAll);

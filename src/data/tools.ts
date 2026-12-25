@@ -1066,8 +1066,8 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "mortgage-prepayment-penalty",
-    title: "중도상환 수수료 계산기",
-    description: "대출 잔여 원금, 수수료율, 잔여 기간을 입력하면 중도상환 수수료와 이자 절감액을 비교해 갚는 게 유리한지 바로 확인합니다.",
+    title: "중도상환수수료 계산기 2026 | 지금 갚으면 얼마인지 바로 계산",
+    description: "갚을 금액과 수수료율, 대출받은 지 지난 기간 입력하면 중도상환수수료와 줄어드는 이자를 바로 계산. 대출 시기별 은행 수수료율표와 기다릴 때 내는 이자 비교 포함.",
     order: 14.5,
     eyebrow: "대출 계산기",
     category: "realestate",
