@@ -4,11 +4,16 @@ export const STOCKS = {
   samsung: { name: "삼성전자", code: "005930" },
   hyundai: { name: "현대차", code: "005380" },
   kia: { name: "기아", code: "000270" },
+  kb: { name: "KB금융", code: "105560" },
+  shinhan: { name: "신한지주", code: "055550" },
+  hana: { name: "하나금융지주", code: "086790" },
+  woori: { name: "우리금융지주", code: "316140" },
 };
 // 섹터 탭. 한 종목을 여러 섹터에 넣어도 된다
 export const SECTORS = {
   semi: { name: "반도체", stocks: ["hynix", "samsung"] },
   auto: { name: "자동차·로봇", stocks: ["hyundai", "kia"] },
+  bank: { name: "은행", stocks: ["kb", "shinhan", "hana", "woori"] },
 };
 export const sectorOf = (stock) => Object.keys(SECTORS).find((id) => SECTORS[id].stocks.includes(stock));
 export const RANGES = { 1: 21, 3: 62, 6: 124, 12: 248 };
