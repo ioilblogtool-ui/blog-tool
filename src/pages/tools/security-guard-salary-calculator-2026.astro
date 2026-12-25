@@ -7,7 +7,7 @@ import NextSteps from "../../components/NextSteps.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
-import { MW27_CURRENT } from "../../data/minimumWage2027";
+import { MINIMUM_WAGE_2026 } from "../../data/minimumWage2026";
 import { GUARD_DEFAULTS, MAX_BREAK_HOURS, calcGuardPay } from "../../../public/scripts/security-guard-pay-core.js";
 import {
   SGSC_META,
@@ -31,12 +31,12 @@ const hours = (value: number) => `${Number(value.toFixed(1)).toLocaleString("ko-
 const initial = calcGuardPay({});
 const breakRows = SGSC_BREAK_EXAMPLES.map(([breakHours, nightBreakHours]) => {
   const pay = calcGuardPay({ breakHours, nightBreakHours });
-  return { breakHours, nightBreakHours, net: pay.netPay, gross: pay.grossPay, gross2027: calcGuardPay({ breakHours, nightBreakHours, hourlyWage: MW27_CURRENT.hourly }).grossPay };
+  return { breakHours, nightBreakHours, net: pay.netPay, gross: pay.grossPay, gross2026: calcGuardPay({ breakHours, nightBreakHours, hourlyWage: MINIMUM_WAGE_2026 }).grossPay };
 });
 const unapproved = calcGuardPay({ approved: false });
 const seoIntro = [
-  `격일제 아파트 경비는 24시간을 근무지에 있어도 24시간 치를 모두 받지는 않습니다. 휴게시간은 근로시간이 아니기 때문입니다. 하루 8시간을 쉬는 계약이라면 한 번에 16시간, 한 달에 약 ${hours(initial.monthlyHours)}이 급여를 받는 시간입니다. 2026년 최저임금으로 기본급은 ${won(initial.basePay)}입니다.`,
-  `여기에 야간수당이 붙습니다. 밤 10시부터 아침 6시까지 8시간 중 4시간을 쉬면 나머지 4시간에 시급의 50%인 5,160원씩을 더 받아 한 달에 ${won(initial.nightPremium)}입니다. 세전 월급은 ${won(initial.grossPay)}, 만 60~64세의 실수령은 약 ${won(initial.netPay)}으로 추정됩니다.`,
+  `격일제 아파트 경비는 24시간을 근무지에 있어도 24시간 치를 모두 받지는 않습니다. 휴게시간은 근로시간이 아니기 때문입니다. 하루 8시간을 쉬는 계약이라면 한 번에 16시간, 한 달에 약 ${hours(initial.monthlyHours)}이 급여를 받는 시간입니다. 2027년 최저임금으로 기본급은 ${won(initial.basePay)}입니다.`,
+  `여기에 야간수당이 붙습니다. 밤 10시부터 아침 6시까지 8시간 중 4시간을 쉬면 나머지 4시간에 시급의 50%인 5,350원씩을 더 받아 한 달에 ${won(initial.nightPremium)}입니다. 세전 월급은 ${won(initial.grossPay)}, 만 60~64세의 실수령은 약 ${won(initial.netPay)}으로 추정됩니다.`,
   "경비원은 감시적 근로자로 승인받아 야간수당이 없다고 안내받는 경우가 있습니다. 승인을 받으면 근로기준법의 근로시간·휴게·휴일 규정이 빠져 연장·휴일 가산수당과 주휴수당이 없습니다. 하지만 야간 가산수당과 연차휴가는 그대로 적용된다고 고용노동부가 답했습니다. 월급명세서에 야간수당 항목이 있는지 확인해 보세요.",
   `승인을 받지 않은 사업장이라면 하루 8시간을 넘는 근로에 50% 가산과 주휴수당이 더해집니다. 같은 격일제 조건에서 세전 ${won(unapproved.grossPay)}으로 승인 사업장보다 ${won(unapproved.grossPay - initial.grossPay)} 많습니다. 승인 여부는 근로계약서나 관리사무소에서 확인할 수 있습니다.`,
   "월급을 비교할 때는 휴게시간을 먼저 보세요. 최저임금이 올라도 휴게시간을 늘리면 월급은 그대로일 수 있습니다. 고용노동부는 감시적 근로자를 승인할 때 휴게시간이 근로시간보다 길어지지 않게 합니다. 그래서 이 계산기는 12시간까지만 받습니다. 쉬는 시간에 순찰이나 택배 응대를 했다면 근로시간으로 볼 수 있습니다.",
@@ -121,7 +121,7 @@ const moreLinks = SGSC_RELATED_LINKS.filter((link) => !nextStepHrefs.includes(li
             <label class="field">
               <span>시급</span>
               <input data-sgsc="hourlyWage" type="text" inputmode="numeric" class="input-number" value={GUARD_DEFAULTS.hourlyWage.toLocaleString("ko-KR")} />
-              <small>기본값은 2026년 최저임금입니다.</small>
+              <small>기본값은 2027년 최저임금입니다. 2026년 근무분은 10,320원으로 바꾸세요.</small>
             </label>
             <div class="sgsc-breaks" data-sgsc-breaks>
               <label class="field">
@@ -194,15 +194,15 @@ const moreLinks = SGSC_RELATED_LINKS.filter((link) => !nextStepHrefs.includes(li
       </div>
       <div class="table-wrap">
         <table class="result-table sgsc-table" id="sgscBreakTable">
-          <thead><tr><th>하루 휴게 (야간)</th><th>2026년 실수령</th><th>2026년 세전</th><th>2027년 세전</th></tr></thead>
+          <thead><tr><th>하루 휴게 (야간)</th><th>2027년 실수령</th><th>2027년 세전</th><th>2026년 세전</th></tr></thead>
           <tbody>
             {breakRows.map((row) => (
-              <tr><td>{row.breakHours}시간 ({row.nightBreakHours}시간)</td><td><strong>{won(row.net)}</strong></td><td>{won(row.gross)}</td><td>{won(row.gross2027)}</td></tr>
+              <tr><td>{row.breakHours}시간 ({row.nightBreakHours}시간)</td><td><strong>{won(row.net)}</strong></td><td>{won(row.gross)}</td><td>{won(row.gross2026)}</td></tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p class="sgsc-note">2027년은 확정된 최저임금 시급 {MW27_CURRENT.hourly.toLocaleString("ko-KR")}원으로 계산했습니다.</p>
+      <p class="sgsc-note">2027년은 시급 {GUARD_DEFAULTS.hourlyWage.toLocaleString("ko-KR")}원, 2026년은 {MINIMUM_WAGE_2026.toLocaleString("ko-KR")}원으로 계산했습니다.</p>
     </section>
 
     <section class="sgsc-section">
@@ -252,5 +252,5 @@ const moreLinks = SGSC_RELATED_LINKS.filter((link) => !nextStepHrefs.includes(li
     </Fragment>
   </SimpleToolShell>
 
-  <script type="module" src={withBase("/scripts/security-guard-salary-calculator-2026.js?v=20261225")}></script>
+  <script type="module" src={withBase("/scripts/security-guard-salary-calculator-2026.js?v=20261225-2027")}></script>
 </BaseLayout>

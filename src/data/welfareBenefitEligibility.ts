@@ -59,10 +59,12 @@ export const WBE_BENEFIT_LABELS: Record<SupportType, string> = {
 };
 
 // 기존 상세 계산기의 2026년 1~6인 값과 공개 형식을 유지한다.
-export const WBE_2026_THRESHOLDS: BenefitThreshold[] = Array.from({length:6}, (_, i) => {
-  const row = WELFARE_YEARS[2026].rows[i+1];
+const thresholdsOf = (year: 2026 | 2027): BenefitThreshold[] => Array.from({length:6}, (_, i) => {
+  const row = WELFARE_YEARS[year].rows[i+1];
   return {householdSize:i+1,medianIncome:row.median.amount!,livelihood:row.livelihood.amount!,medical:row.medical.amount!,housing:row.housing.amount!,education:row.education.amount!};
 });
+export const WBE_2026_THRESHOLDS = thresholdsOf(2026);
+export const WBE_2027_THRESHOLDS = thresholdsOf(2027);
 
 export const WBE_PRESETS: WbePreset[] = [
   {

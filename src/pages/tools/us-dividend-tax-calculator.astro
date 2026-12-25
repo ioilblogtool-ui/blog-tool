@@ -6,12 +6,19 @@ import InfoNotice from "../../components/InfoNotice.astro";
 import CompareCta from "../../components/CompareCta.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
-import { UDTA_STOCK_PRESETS, UDTA_META, UDTA_FAQS, UDTA_TAX_BRACKETS } from "../../data/usDividendTaxCalculator";
+import { UDTA_META, UDTA_FAQS, UDTA_BRACKET_LABELS } from "../../data/usDividendTaxCalculator";
+import { INCOME_BRACKETS, calcUsDividend } from "../../../public/scripts/us-dividend-tax-core.js";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
+const man = (value: number) => `${Math.round(value / 10_000).toLocaleString("ko-KR")}만원`;
+// 배당 1,000만원, 다른 금융소득 2,000만원일 때 다른 소득 수준별 추가 세금
+const exampleRows = [30_000_000, 50_000_000, 88_000_000, 150_000_000].map((otherTaxBase) => {
+  const r = calcUsDividend({ dividendUsd: 10_000, rate: 1_000, annualFinancial: 30_000_000, otherTaxBase });
+  return { other: man(otherTaxBase), extra: man(r.extraTaxKrw), net: man(r.netKrw) };
+});
 ---
 
 <BaseLayout
@@ -28,7 +35,6 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
   }}
 >
   <SiteHeader />
-  <script id="udtaConfig" type="application/json" set:html={JSON.stringify({ presets: UDTA_STOCK_PRESETS, brackets: UDTA_TAX_BRACKETS })} />
 
   <SimpleToolShell calculatorId="us-dividend-tax-calculator" pageClass="udta-page" resultFirst={false}>
     <Fragment slot="hero">
@@ -62,7 +68,7 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
           <h2 class="udta-section-title">받은 배당금 (달러)</h2>
           <div class="udta-field">
             <div class="udta-input-wrap">
-              <input id="udtaDividend" type="text" class="udta-input" data-udta-dividend value="1,000" inputmode="numeric" />
+              <input id="udtaDividend" type="text" class="udta-input" data-udta-dividend value="1,000" inputmode="decimal" />
               <span class="udta-unit">USD</span>
             </div>
             <div class="udta-hint" data-udta-krw-hint>—원 (환율 1,380원 기준)</div>
@@ -92,17 +98,14 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
           </div>
         </div>
 
-        <!-- 주식 종류 -->
         <div class="udta-section">
-          <h2 class="udta-section-title">종목 (선택)</h2>
-          <div class="udta-preset-list">
-            {UDTA_STOCK_PRESETS.map((p, i) => (
-              <label class={`udta-preset-item${i === 0 ? " active" : ""}`} data-udta-preset-label={p.id}>
-                <input type="radio" name="udtaStock" value={p.id} data-udta-preset checked={i === 0} />
-                <span>{p.name}</span>
-                {p.id !== "custom" && <span class="udta-yield-badge">배당률 {p.annualYieldPct}%</span>}
-              </label>
-            ))}
+          <h2 class="udta-section-title">금융소득 외 소득의 과세표준</h2>
+          <div class="udta-field">
+            <div class="udta-input-wrap">
+              <input id="udtaOther" type="text" class="udta-input" data-udta-other value="40,000,000" inputmode="numeric" />
+              <span class="udta-unit">원</span>
+            </div>
+            <div class="udta-hint">근로·사업소득에서 공제를 뺀 금액. 금융소득이 2,000만원을 넘을 때만 쓰입니다. 없으면 0</div>
           </div>
         </div>
       </article>
@@ -135,6 +138,24 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
         </div>
       </div>
     </div>
+
+    <section class="udta-breakdown">
+      <h2 class="udta-breakdown-title">종합과세가 되면 얼마나 더 낼까요?</h2>
+      <p class="udta-hint">다른 금융소득이 이미 2,000만원 있고 미국 배당 1,000만원을 더 받은 경우의 추정액입니다. 미국에서 뗀 150만원을 공제한 뒤 지방소득세까지 더했습니다.</p>
+      <div class="table-wrap">
+        <table class="result-table result-table--fit">
+          <thead><tr><th>다른 소득 과세표준</th><th>추가 세금</th><th>최종 실수령</th></tr></thead>
+          <tbody>{exampleRows.map((row) => <tr><td>{row.other}</td><td>{row.extra}</td><td>{row.net}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <h2 class="udta-breakdown-title">2026년 종합소득세율</h2>
+      <div class="table-wrap">
+        <table class="result-table result-table--fit">
+          <thead><tr><th>과세표준</th><th>세율</th><th>누진공제</th></tr></thead>
+          <tbody>{INCOME_BRACKETS.map((b, i) => <tr><td>{UDTA_BRACKET_LABELS[i]}</td><td>{Math.round(b.rate * 100)}%</td><td>{b.deduction ? man(b.deduction) : "없음"}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
 
     <CompareCta
       eyebrow="함께 쓰는 계산기"
@@ -177,4 +198,4 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
   </SimpleToolShell>
 </BaseLayout>
 
-<script src={withBase("scripts/us-dividend-tax-calculator.js")} defer></script>
+<script type="module" src={withBase("scripts/us-dividend-tax-calculator.js?v=20261225")}></script>

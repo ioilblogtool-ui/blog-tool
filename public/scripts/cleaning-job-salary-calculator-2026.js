@@ -18,7 +18,7 @@ import { calcMonthlyPay, won, getWeeklyHolidayEligible } from "./senior-job-shar
   function render() {
     const dailyHours = getRadioValue("cjscHours", 4);
     const weeklyDays = getRadioValue("cjscDays", 5);
-    const hourlyWage = num($('[data-cjsc="hourlyWage"]').value, 10320);
+    const hourlyWage = num($('[data-cjsc="hourlyWage"]').value, 10700);
 
     const calc = calcMonthlyPay(hourlyWage, dailyHours, weeklyDays);
     const eligible = getWeeklyHolidayEligible(calc.weeklyHours);

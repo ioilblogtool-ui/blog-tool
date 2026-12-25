@@ -6,23 +6,9 @@ export const UDTA_META = {
     "미국주식 배당금의 세금을 계산하세요. 미국 원천징수 15%, 국내 금융소득종합과세 2,000만원 기준 초과 시 추가 세금까지 자동 계산합니다.",
 } as const;
 
-export const UDTA_TAX_BRACKETS = [
-  { threshold: 12_000_000, rate: 0.06,  label: "1,200만원 이하 · 6%" },
-  { threshold: 46_000_000, rate: 0.15,  label: "1,200~4,600만원 · 15%" },
-  { threshold: 88_000_000, rate: 0.24,  label: "4,600~8,800만원 · 24%" },
-  { threshold: 150_000_000, rate: 0.35, label: "8,800만~1.5억 · 35%" },
-  { threshold: 300_000_000, rate: 0.38, label: "1.5억~3억 · 38%" },
-  { threshold: 500_000_000, rate: 0.40, label: "3억~5억 · 40%" },
-  { threshold: Infinity,    rate: 0.42, label: "5억 초과 · 42%" },
-];
-
-export const UDTA_STOCK_PRESETS = [
-  { id: "aapl",  name: "AAPL (Apple)",         annualYieldPct: 0.55 },
-  { id: "msft",  name: "MSFT (Microsoft)",      annualYieldPct: 0.75 },
-  { id: "jnj",   name: "JNJ (J&J)",             annualYieldPct: 3.2 },
-  { id: "ko",    name: "KO (Coca-Cola)",         annualYieldPct: 3.1 },
-  { id: "realty",name: "O (Realty Income)",      annualYieldPct: 5.8 },
-  { id: "custom",name: "직접 입력",              annualYieldPct: 3.0 },
+export const UDTA_BRACKET_LABELS = [
+  "1,400만원 이하", "1,400만~5,000만원", "5,000만~8,800만원", "8,800만~1.5억원",
+  "1.5억~3억원", "3억~5억원", "5억~10억원", "10억원 초과",
 ];
 
 export const UDTA_FAQS = [
@@ -39,7 +25,7 @@ export const UDTA_FAQS = [
   {
     question: "미국 원천징수 15%는 국내 세금 신고 시 공제받을 수 있나요?",
     answer:
-      "종합소득세 신고 대상이 되면 외국납부세액공제(미국에 납부한 15%)를 신청해 이중과세를 줄일 수 있습니다. 다만 공제 한도와 계산 방식이 복잡하므로 세무사 상담을 권장합니다.",
+      "종합소득세 신고 대상이 되면 외국납부세액공제(미국에 납부한 15%)를 신청해 이중과세를 줄일 수 있습니다. 공제 한도는 산출세액 중 국외 소득이 차지하는 비율만큼이며, 이 계산기도 그 한도를 반영합니다.",
   },
   {
     question: "배당금을 많이 받아도 세금이 안 늘어나게 하려면?",

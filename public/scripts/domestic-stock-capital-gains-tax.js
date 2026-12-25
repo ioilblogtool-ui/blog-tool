@@ -1,6 +1,8 @@
+import { calcStockTax } from "./domestic-stock-tax-core.js?v=20261225";
+
 const configEl = document.getElementById("domesticStockCapitalGainsTaxConfig");
 const config = JSON.parse(configEl?.textContent || "{}");
-const { DSCGT_RULES, DSCGT_DEFAULT_LOTS, DSCGT_SCENARIO_PRESETS } = config;
+const { DSCGT_DEFAULT_LOTS, DSCGT_SCENARIO_PRESETS } = config;
 
 const lotListEl = document.getElementById("dscgtLotList");
 const addLotBtn = document.getElementById("dscgtAddLotBtn");
@@ -84,80 +86,16 @@ function getTradeTypeLabel(value) {
   return "상장주식 장내거래";
 }
 
-function isAutoMajorShareholder(lot, buyAmount, sellAmount) {
-  if (lot.tradeType !== "listed") return false;
-  return Math.max(buyAmount, sellAmount) >= DSCGT_RULES.majorShareholderThresholdWon;
-}
-
-function isTaxableLot(lot, buyAmount, sellAmount) {
-  return lot.tradeType === "unlisted"
-    || lot.tradeType === "otc"
-    || (lot.tradeType === "listed" && (lot.isMajorShareholder || isAutoMajorShareholder(lot, buyAmount, sellAmount)));
-}
-
-function getTaxReason(lot, buyAmount, sellAmount) {
+function getTaxReason(lot) {
   if (lot.tradeType === "unlisted") return "비상장주식";
   if (lot.tradeType === "otc") return "장외거래";
-  if (isAutoMajorShareholder(lot, buyAmount, sellAmount)) return "50억원 이상 대주주 가능성";
+  if (lot.autoMajor) return "50억원 이상 대주주 가능성";
   if (lot.isMajorShareholder) return "대주주";
   return "일반 상장주식 장내거래";
 }
 
-function getLotRate(lot, taxableIncome) {
-  if (lot.holdingPeriod === "under1y") return DSCGT_RULES.shortTermRate;
-  if (taxableIncome > 300000000) return DSCGT_RULES.surchargeRate;
-  return DSCGT_RULES.generalRate;
-}
-
-function calculateLot(lot) {
-  const buyAmount = lot.averageBuyPrice * lot.quantity;
-  const sellAmount = lot.sellPrice * lot.quantity;
-  const capitalGain = sellAmount - buyAmount - lot.buyFee - lot.sellFee - lot.extraCost;
-  const autoMajorShareholder = isAutoMajorShareholder(lot, buyAmount, sellAmount);
-  return {
-    ...lot,
-    buyAmount,
-    sellAmount,
-    capitalGain,
-    autoMajorShareholder,
-    isTaxable: isTaxableLot(lot, buyAmount, sellAmount),
-    reason: getTaxReason(lot, buyAmount, sellAmount),
-  };
-}
-
 function calculate() {
-  const rows = state.lots.map(calculateLot);
-  const taxableRows = rows.filter((row) => row.isTaxable);
-  const profitTotal = taxableRows.reduce((sum, row) => sum + Math.max(0, row.capitalGain), 0);
-  const lossTotal = taxableRows.reduce((sum, row) => sum + Math.min(0, row.capitalGain), 0);
-  const netGain = profitTotal + lossTotal;
-  const taxableIncome = Math.max(0, netGain - DSCGT_RULES.basicDeduction);
-  const representativeRate = taxableRows.reduce((rate, row) => Math.max(rate, getLotRate(row, taxableIncome)), 0);
-  const nationalTax = taxableIncome * representativeRate;
-  const localTax = state.taxMode === "effective" ? nationalTax * DSCGT_RULES.localTaxRate : 0;
-  const totalTax = nationalTax + localTax;
-  const totalGain = rows.reduce((sum, row) => sum + row.capitalGain, 0);
-  const totalSellAmount = rows.reduce((sum, row) => sum + row.sellAmount, 0);
-  const totalSellFee = rows.reduce((sum, row) => sum + row.sellFee, 0);
-  const afterTaxProfit = netGain - totalTax;
-  const netReceipt = totalSellAmount - totalSellFee - totalTax;
-
-  return {
-    rows,
-    taxableRows,
-    profitTotal,
-    lossTotal,
-    netGain,
-    taxableIncome,
-    nationalTax,
-    localTax,
-    totalTax,
-    totalGain,
-    afterTaxProfit,
-    netReceipt,
-    representativeRate,
-    isTaxable: taxableRows.length > 0,
-  };
+  return calcStockTax(state.lots, { includeLocal: state.taxMode === "effective" });
 }
 
 function readLotsFromDom() {
@@ -173,6 +111,7 @@ function readLotsFromDom() {
     sellFee: parseMoneyValue(card.querySelector("[data-field='sellFee']")?.value),
     extraCost: parseMoneyValue(card.querySelector("[data-field='extraCost']")?.value),
     isMajorShareholder: card.querySelector("[data-field='isMajorShareholder']")?.checked || false,
+    isSmallBiz: card.querySelector("[data-field='isSmallBiz']")?.checked || false,
     holdingPeriod: card.querySelector("[data-field='holdingPeriod']")?.value || "over1y",
   }));
 }
@@ -207,6 +146,7 @@ function renderLots() {
         <label class="field"><span>매도 수수료</span><input class="input-number" data-field="sellFee" inputmode="numeric" value="${lot.sellFee.toLocaleString("ko-KR")}"></label>
         <label class="field"><span>기타 필요경비</span><input class="input-number" data-field="extraCost" inputmode="numeric" value="${lot.extraCost.toLocaleString("ko-KR")}"></label>
         <label class="dscgt-check"><input data-field="isMajorShareholder" type="checkbox" ${lot.isMajorShareholder ? "checked" : ""}><span>대주주 직접 체크</span></label>
+        <label class="dscgt-check"><input data-field="isSmallBiz" type="checkbox" ${lot.isSmallBiz ? "checked" : ""}><span>중소기업 주식</span></label>
       </div>
       <p class="dscgt-lot-card__status" data-lot-status>${getTradeTypeLabel(lot.tradeType)} 기준 확인 중</p>
     `;
@@ -242,7 +182,7 @@ function updateLotStatuses(result) {
     if (!status) return;
     const estimatedTradeAmount = Math.max(row.buyAmount, row.sellAmount);
     status.textContent = row.isTaxable
-      ? `${row.reason} 기준 과세 대상 가능성이 높습니다. 예상 양도차익 ${fmtWon(row.capitalGain)}`
+      ? `${getTaxReason(row)} 기준 과세 대상 가능성이 높습니다. 예상 양도차익 ${fmtWon(row.capitalGain)}`
       : `양도소득세 0원으로 보는 입력입니다. 상장주식 장내거래, 대주주 직접 체크 꺼짐, 추정 거래금액 ${fmtWon(estimatedTradeAmount)}로 50억원 미만이어서 과세대상 손익에서 제외했습니다. 실제 지분율 기준 대주주라면 체크를 켜세요.`;
     status.classList.toggle("is-taxable", row.isTaxable);
   });
@@ -267,12 +207,13 @@ function updateUI(result) {
   setText(resultEls.totalGain, fmtWon(result.totalGain));
   setText(resultEls.taxableIncome, fmtWon(result.taxableIncome));
   setText(resultEls.nationalTax, fmtWon(result.nationalTax));
+  setText(document.getElementById("dscgtRateNote"), result.groups.map((g) => g.label).join(" + ") || "과세 대상 이익 없음");
   setText(resultEls.totalTax, fmtWon(result.totalTax));
   setText(resultEls.afterTaxProfit, fmtWon(result.afterTaxProfit));
   setText(resultEls.profitTotal, fmtWon(result.profitTotal));
   setText(resultEls.lossTotal, fmtWon(result.lossTotal));
   setText(resultEls.netGain, fmtWon(result.netGain));
-  setText(resultEls.deduction, fmtWon(Math.min(Math.max(result.netGain, 0), DSCGT_RULES.basicDeduction)));
+  setText(resultEls.deduction, fmtWon(result.deduction));
   setText(resultEls.taxableIncomeRow, fmtWon(result.taxableIncome));
   setText(resultEls.localTax, fmtWon(result.localTax));
   setText(resultEls.netReceipt, fmtWon(result.netReceipt));

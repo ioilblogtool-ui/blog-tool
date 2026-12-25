@@ -156,7 +156,7 @@ import { assetIncome, WORK_DEDUCTION_RATE } from "./livelihood-income-core.js?v=
   function render(result) {
     $('[data-lbirc-result="incomeRecognized"]').textContent = manwon(result.incomeRecognized);
     $('[data-lbirc-result="threshold"]').textContent = manwon(result.threshold.livelihood);
-    $('[data-lbirc-result="thresholdMeta"]').textContent = `${state.householdSize}인 가구 기준`;
+    $('[data-lbirc-result="thresholdMeta"]').textContent = `2027년 ${state.householdSize}인 가구 기준`;
     $('[data-lbirc-result="benefit"]').textContent = manwon(result.estimatedBenefit);
     $('[data-lbirc-result="gap"]').textContent = result.gap >= 0 ? `${manwon(result.gap)} 낮음` : `${manwon(Math.abs(result.gap))} 초과`;
     $('[data-lbirc-result="judgement"]').textContent = result.judgement;
