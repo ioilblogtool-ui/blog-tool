@@ -4,7 +4,9 @@ import {
   dsBonusRule,
   dsProfitScenarios,
   estimateDsSpecialBonus,
+  formatTaiRate,
   rankPresets,
+  taiRates2026,
 } from "./samsungCompensation";
 
 export const SAMSUNG_BONUS_RANK_NET_META = {
@@ -14,10 +16,9 @@ export const SAMSUNG_BONUS_RANK_NET_META = {
   eyebrow: "Samsung Bonus Net Pay",
   description:
     "2026년 5월 타결된 삼성전자 DS 특별경영성과급을 메모리·공통조직·시스템LSI 소속별로 나눠, 사원부터 부장까지 세전·세후 금액을 추정해 비교합니다.",
-  dateModified: "2026-12-21",
+  dateModified: "2026-12-25",
 };
 
-const TAI_MONTHS = 1;
 const profitScenario = dsProfitScenarios[0];
 const bonusPool = profitScenario.operatingProfit * dsBonusRule.poolRate;
 
@@ -35,16 +36,32 @@ const formatWon = (value: number) => {
 
 const getDivision = (code: string) => divisions.find((division) => division.code === code);
 
+/** 2026년 TAI 실제 지급률. DS는 메모리 기준 */
+const getTaiRate = (divisionCode: string) => {
+  const rate = taiRates2026.find(
+    (row) => row.division === divisionCode && (divisionCode !== "DS" || row.dsUnit === "MEMORY"),
+  );
+  if (!rate) throw new Error(`2026년 TAI 지급률이 없는 사업부: ${divisionCode}`);
+  return rate;
+};
+
+const rateNote = (divisionCode: string) => {
+  const tai = getTaiRate(divisionCode);
+  const opi = Math.round((getDivision(divisionCode)?.actual2026Rate ?? 0) * 100);
+  return `OPI ${opi}% · TAI ${formatTaiRate(tai.firstHalf)} + ${formatTaiRate(tai.secondHalf)}`;
+};
+
 const featuredDivisions = [
-  { code: "DS", label: "DS 반도체", note: "2026 참고 OPI 47% 가정" },
-  { code: "MX", label: "MX", note: "2026 참고 OPI 50% 가정" },
-  { code: "SUPPORT", label: "공통/지원조직", note: "2026 참고 OPI 36% 가정" },
+  { code: "DS", label: "DS 메모리", note: rateNote("DS") },
+  { code: "MX", label: "MX", note: rateNote("MX") },
+  { code: "SUPPORT", label: "경영지원·삼성리서치", note: rateNote("SUPPORT") },
 ];
 
 const calculateBonus = (salary: number, divisionCode: string) => {
   const division = getDivision(divisionCode);
   const opi = salary * (division?.actual2026Rate ?? 0);
-  const tai = (salary / 12) * TAI_MONTHS;
+  const taiRate = getTaiRate(divisionCode);
+  const tai = (salary / 12) * (taiRate.firstHalf + taiRate.secondHalf);
   const gross = opi + tai;
   const net = netOf(salary, gross);
 
@@ -157,6 +174,11 @@ export const sourceLinks = [
     url: "https://www.sidae.com/article/2026100808522227529",
   },
   {
+    title: "2026년 하반기 TAI 지급률 보도",
+    desc: "12월 22일 공지된 사업부별 TAI 지급률과 상반기 비교",
+    url: "https://www.etoday.co.kr/news/view/2664124",
+  },
+  {
     title: "DS 인원·배분 비율 보도",
     desc: "DS 부문 인원 추정치와 메모리·공통조직 1 대 0.7 배분",
     url: "https://www.sedaily.com/article/20046582",
@@ -175,7 +197,7 @@ export const seoCriteria = [
   "직급별 연봉은 비교계산소가 정한 추천값이며, 삼성전자 공식 직급별 연봉표가 아닙니다.",
   `특별경영성과급은 ${agreementBasisText}으로, 재원 10.5% 중 40%는 DS 7만 8,000명, 60%는 메모리 2만 8,000명과 공통조직 3만 명이 1 대 0.7로 나눈다고 계산했습니다. 인원은 보도 추정치입니다.`,
   "개인별 금액은 1인 평균을 연봉 8,200만 원 기준으로 보고 연봉에 비례해 조정했습니다. 조합 추정치에 맞춘 가정입니다.",
-  "OPI는 2026년 초 사업부별 지급률, TAI는 연 1개월분으로 단순화했습니다. 특별경영성과급 표에는 OPI와 TAI가 들어 있지 않습니다.",
+  "OPI는 2026년 초 사업부별 지급률, TAI는 2026년 상·하반기 실제 지급률입니다. 연봉을 12로 나눈 금액을 월 기본급으로 보고 메모리 2개월분(100%+100%), MX와 경영지원·삼성리서치 0.75개월분(50%+25%)을 적용했습니다. 경영지원·삼성리서치의 OPI 36%는 보도된 34~39%의 중간값입니다. 특별경영성과급 표에는 OPI와 TAI가 들어 있지 않습니다.",
   "세후 금액은 2026년 세율과 보험료율로, 연봉에 해당 성과급만 더했을 때 늘어나는 세금과 보험료를 뺀 추정입니다. 부양가족 없는 1인 기준이며, OPI까지 함께 받으면 세율이 더 높아질 수 있습니다.",
 ];
 
