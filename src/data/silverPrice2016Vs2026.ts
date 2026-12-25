@@ -78,7 +78,7 @@ export const silverPrice2016Vs2026 = {
   ctaLinks: [
     {
       href: "/reports/gold-price-2016-vs-2026/",
-      label: "금값 2016년 6월 vs 2026년 6월 비교",
+      label: "금값 10년 비교 2026",
       description: "은값이 크게 오른 것처럼 금값도 10년 동안 얼마나 올랐는지 1돈 기준으로 비교합니다.",
     },
     {
