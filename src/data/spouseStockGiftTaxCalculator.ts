@@ -2,28 +2,19 @@ export type StockGiftKind = "foreign_stock" | "domestic_stock" | "etf";
 export type GiftDonor = "husband" | "wife";
 export type HoldingPeriod = "under_1y" | "over_1y";
 
-export interface GiftTaxBracket {
-  limit: number | null;
-  rate: number;
-  deduction: number;
-  label: string;
-}
-
 export const SSG_META = {
   slug: "spouse-stock-gift-tax-calculator",
   title: "부부간 주식 증여세 계산기",
   seoTitle: "부부간 주식 증여세 계산기: 배우자 6억원 공제와 해외주식 양도세 절세",
   description:
     "배우자에게 국내주식·해외주식·ETF를 증여할 때 10년 합산 6억원 공제, 예상 증여세, 해외주식 양도세 절세 효과와 1년 보유 규정을 함께 계산합니다.",
-  updatedAt: "2026-06-28",
+  updatedAt: "2026-12-25",
   caution:
     "이 계산기는 일반적인 부부간 주식 증여와 해외주식 양도세 비교를 위한 추정 도구입니다. 실제 증여재산 평가액, 취득가액, 환율, 수수료, 손익통산, 대주주 여부에 따라 결과가 달라질 수 있으므로 신고 전 세무 전문가와 확인하세요.",
 };
 
-export const SSG_SPOUSE_DEDUCTION_LIMIT = 600_000_000;
 export const SSG_FOREIGN_STOCK_BASIC_DEDUCTION = 2_500_000;
 export const SSG_FOREIGN_STOCK_TAX_RATE = 0.22;
-export const SSG_SELF_REPORT_CREDIT_RATE = 0.03;
 
 export const SSG_DEFAULTS = {
   stockKind: "foreign_stock" as StockGiftKind,
@@ -60,14 +51,6 @@ export const SSG_QUICK_AMOUNTS = [
   { label: "5억", value: 500_000_000 },
   { label: "6억", value: 600_000_000 },
   { label: "8억", value: 800_000_000 },
-];
-
-export const SSG_GIFT_TAX_BRACKETS: GiftTaxBracket[] = [
-  { limit: 100_000_000, rate: 0.1, deduction: 0, label: "1억 원 이하" },
-  { limit: 500_000_000, rate: 0.2, deduction: 10_000_000, label: "1억 초과~5억 이하" },
-  { limit: 1_000_000_000, rate: 0.3, deduction: 60_000_000, label: "5억 초과~10억 이하" },
-  { limit: 3_000_000_000, rate: 0.4, deduction: 160_000_000, label: "10억 초과~30억 이하" },
-  { limit: null, rate: 0.5, deduction: 460_000_000, label: "30억 초과" },
 ];
 
 export const SSG_SCENARIOS = [
@@ -149,7 +132,7 @@ export const SSG_FAQ = [
   {
     question: "부부간 주식 증여는 6억원까지 세금이 없나요?",
     answer:
-      "배우자 간 증여는 10년 합산 6억원까지 증여재산공제를 적용할 수 있습니다. 다만 최근 10년간 현금, 부동산, 주식 등 배우자에게 받은 다른 증여가 있다면 함께 합산해야 합니다.",
+      "배우자 간 증여는 10년 합산 6억원까지 증여재산공제를 적용할 수 있습니다. 다만 최근 10년간 현금, 부동산, 주식 등 배우자에게 받은 다른 증여가 있다면 함께 합산해 세율을 정하고, 이전 증여분에 해당하는 세금을 뺍니다. 8억원을 받은 뒤 5억원을 더 받으면 합산 과세표준 7억원에 30% 구간이 적용됩니다.",
   },
   {
     question: "해외주식도 배우자에게 증여할 수 있나요?",

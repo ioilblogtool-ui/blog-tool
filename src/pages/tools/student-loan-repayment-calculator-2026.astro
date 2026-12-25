@@ -141,7 +141,7 @@ const config = {
           <h3>졸업 후 예상 연봉</h3>
           <div class="form-grid">
             <label class="field">
-              <span>졸업 후 예상 연소득</span>
+              <span>졸업 후 예상 연봉 (세전 총급여)</span>
               <input data-slr="expectedAnnualIncome" type="text" inputmode="numeric" class="input-number" value={config.defaultInput.expectedAnnualIncome.toLocaleString("ko-KR")} />
               <small>2026년 상환기준소득은 연 {man(config.thresholdIncome)}입니다.</small>
             </label>
@@ -158,7 +158,7 @@ const config = {
       <div class="section-header">
         <p class="section-header__eyebrow">계산 결과 1</p>
         <h2>소득연계 의무상환액 (실제 제도)</h2>
-        <p>연소득이 상환기준소득을 넘는 만큼만 상환합니다.</p>
+        <p>연봉과 상환기준소득에서 근로소득공제를 뺀 차액에 상환율을 곱합니다.</p>
       </div>
       <div class="slr-kpi-grid">
         <article class="slr-kpi"><span>거치기간 이자</span><strong data-slr-result="graceInterest">-</strong></article>
@@ -166,7 +166,7 @@ const config = {
         <article class="slr-kpi slr-kpi--accent"><span>연 의무상환액</span><strong data-slr-result="annualMandatoryRepay">-</strong></article>
         <article class="slr-kpi slr-kpi--accent"><span>월 의무상환액</span><strong data-slr-result="monthlyMandatoryRepay">-</strong></article>
       </div>
-      <p class="slr-summary" data-slr-result="mandatoryPayoffNote">연 의무상환액 기준 단순 완제 예상 기간을 계산 중입니다.</p>
+      <p class="slr-summary" data-slr-result="mandatoryPayoffNote">다 갚는 데 걸리는 기간을 계산 중입니다.</p>
     </section>
 
     <section class="slr-section">
@@ -209,5 +209,5 @@ const config = {
   </SimpleToolShell>
 
   <script id="slr-data" type="application/json" set:html={JSON.stringify(config)} />
-  <script type="module" src={withBase("/scripts/student-loan-repayment-calculator-2026.js")}></script>
+  <script type="module" src={withBase("/scripts/student-loan-repayment-calculator-2026.js?v=20261225d")}></script>
 </BaseLayout>

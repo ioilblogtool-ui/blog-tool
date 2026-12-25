@@ -1,4 +1,5 @@
 import { readParam, writeParams } from "./url-state.js";
+import { calcLoanRepayment } from "./student-loan-core.js?v=20261225d";
 
 (() => {
   const root = document.querySelector(".slr-page");
@@ -7,7 +8,6 @@ import { readParam, writeParams } from "./url-state.js";
 
   const cfg = JSON.parse(dataEl.textContent || "{}");
   const THRESHOLD_INCOME = cfg.thresholdIncome;
-  const REPAYMENT_RATE = { UNDERGRAD: 0.2, GRAD: 0.25 };
 
   const $ = (selector) => root.querySelector(selector);
 
@@ -24,37 +24,6 @@ import { readParam, writeParams } from "./url-state.js";
     return document.querySelector('input[name="slrCourse"]:checked')?.value || "UNDERGRAD";
   }
 
-  // calcLoanRepayment — studentLoanRepaymentCalculator2026.ts의 로직과 1:1 대응
-  function calcLoanRepayment(input) {
-    const graceInterest = input.principal * (input.interestRate / 100) * input.graceYears;
-    const balanceAfterGrace = input.principal + graceInterest;
-
-    const rate = REPAYMENT_RATE[input.courseType];
-    const annualMandatoryRepay = Math.max((input.expectedAnnualIncome - THRESHOLD_INCOME) * rate, 0);
-    const monthlyMandatoryRepay = annualMandatoryRepay / 12;
-    const mandatoryPayoffYears = annualMandatoryRepay > 0 ? balanceAfterGrace / annualMandatoryRepay : null;
-
-    const monthlyRate = input.interestRate / 100 / 12;
-    const n = input.repayYears * 12;
-    const monthlyEqualPayment =
-      monthlyRate > 0
-        ? (balanceAfterGrace * monthlyRate * Math.pow(1 + monthlyRate, n)) / (Math.pow(1 + monthlyRate, n) - 1)
-        : balanceAfterGrace / n;
-    const totalEqualPaid = monthlyEqualPayment * n;
-    const totalEqualInterest = totalEqualPaid - balanceAfterGrace;
-
-    return {
-      graceInterest,
-      balanceAfterGrace,
-      annualMandatoryRepay,
-      monthlyMandatoryRepay,
-      mandatoryPayoffYears,
-      monthlyEqualPayment,
-      totalEqualPaid,
-      totalEqualInterest,
-    };
-  }
-
   function readState() {
     return {
       principal: num($('[data-slr="principal"]')?.value, cfg.defaultInput.principal),
@@ -68,7 +37,7 @@ import { readParam, writeParams } from "./url-state.js";
 
   function render() {
     const state = readState();
-    const result = calcLoanRepayment(state);
+    const result = calcLoanRepayment(state, THRESHOLD_INCOME);
 
     $('[data-slr-result="graceInterest"]').textContent = won(result.graceInterest);
     $('[data-slr-result="balanceAfterGrace"]').textContent = won(result.balanceAfterGrace);
@@ -81,9 +50,11 @@ import { readParam, writeParams } from "./url-state.js";
     const payoffEl = $('[data-slr-result="mandatoryPayoffNote"]');
     if (payoffEl) {
       payoffEl.textContent =
-        result.annualMandatoryRepay > 0
-          ? `연 의무상환액 기준 단순 완제 예상 기간(참고) 약 ${result.mandatoryPayoffYears.toFixed(1)}년`
-          : "예상 연소득이 상환기준소득 이하라 의무상환액이 발생하지 않습니다(소득 발생 시까지 유예).";
+        result.annualMandatoryRepay <= 0
+          ? "예상 연봉이 상환기준소득 이하라 의무상환액이 없습니다(소득이 생길 때까지 유예)."
+          : result.payoff
+            ? `연봉이 그대로라면 다 갚는 데 약 ${result.payoff.years.toFixed(1)}년 걸리고, 그동안 이자로 약 ${won(result.payoff.interestPaid)}을 냅니다.`
+            : "의무상환액이 한 해 이자보다 적어 이 금액만으로는 원금이 줄지 않습니다. 자발적 상환을 함께 고려하세요.";
     }
 
     writeParams({
