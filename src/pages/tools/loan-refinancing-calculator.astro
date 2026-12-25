@@ -8,7 +8,11 @@ import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
 import {
   LRC_DEFAULT_INPUT,
+  LRC_EXAMPLES,
+  LRC_EXAMPLE_GAPS,
   LRC_FAQ,
+  LRC_FEE_RATES,
+  LRC_FEE_SOURCES,
   LRC_INFO_LINES,
   LRC_LOAN_TYPE_PRESETS,
   LRC_META,
@@ -20,6 +24,13 @@ const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
+
+const formatMan = (value: number) => {
+  const man = Math.round(value / 10_000);
+  const eok = Math.floor(man / 10_000);
+  const rest = man % 10_000;
+  return eok ? `${eok}억${rest ? ` ${rest.toLocaleString("ko-KR")}만` : ""}원` : `${man.toLocaleString("ko-KR")}만원`;
+};
 
 const defaultLoan =
   LRC_LOAN_TYPE_PRESETS.find((item) => item.id === LRC_DEFAULT_INPUT.loanType) ??
@@ -193,7 +204,7 @@ const jsonLd = {
           <label class="lrc-field">
             <span>중도상환수수료율</span>
             <input id="lrcPenaltyRate" type="number" min="0" max="10" step="0.001" value="1.200" />
-            <small>예: 1.2%는 1.200 입력</small>
+            <small>대출받은 시기로 정해집니다. 2025년 1월 12일까지 1.2~1.4%, 그 뒤 주담대는 약 0.55~0.95%</small>
           </label>
           <label class="lrc-field">
             <span>수수료 남은 기간</span>
@@ -207,11 +218,12 @@ const jsonLd = {
           <label class="lrc-field">
             <span>수수료 면제 금액</span>
             <input id="lrcPenaltyExemptAmount" type="text" inputmode="numeric" value="0" />
+            <small>매년 원금 10%까지 면제하는 은행이 있음. 전액을 옮길 때도 되는지 확인</small>
           </label>
           <label class="lrc-field">
             <span>신규 대출 부대비용</span>
-            <input id="lrcNewLoanCosts" type="text" inputmode="numeric" value="0" />
-            <small>인지세, 보증료, 플랫폼 비용 등</small>
+            <input id="lrcNewLoanCosts" type="text" inputmode="numeric" value="75,000" />
+            <small>인지세 절반, 보증료 등. 인지세 고객 부담은 1억 초과~10억원 7만5천원</small>
           </label>
           <label class="lrc-field">
             <span>금리 시나리오 폭</span>
@@ -328,6 +340,46 @@ const jsonLd = {
 
     <section class="lrc-section">
       <div class="lrc-section__head">
+        <p class="lrc-section__eyebrow">예시표 · 추정</p>
+        <h2>금리가 이만큼 낮아지면 얼마나 아낄까</h2>
+        <p>현재 금리 4.8%, 남은 기간 20년, 원리금균등을 유지할 때 줄어드는 총이자에서 중도상환수수료(1.2%, 3년 중 1년 남음)와 인지세를 뺀 금액입니다.</p>
+      </div>
+      <div class="table-wrap" role="region" aria-label="금리 차이별 순절감액 표" tabindex="0">
+        <table class="lrc-table lrc-table--fit">
+          <thead><tr><th>대출 잔액</th>{LRC_EXAMPLE_GAPS.map((gap) => <th>{(gap * 100).toFixed(1)}%p 인하</th>)}<th>갈아타는 비용</th></tr></thead>
+          <tbody>
+            {LRC_EXAMPLES.map((row) => (
+              <tr><td>{formatMan(row.balance)}</td>{row.nets.map((net) => <td>{formatMan(net)}</td>)}<td>{formatMan(row.cost)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="lrc-section">
+      <div class="lrc-section__head">
+        <p class="lrc-section__eyebrow">수수료율</p>
+        <h2>대출받은 시기에 따라 수수료율이 다릅니다</h2>
+        <p>2025년 1월 13일부터 은행이 실제 비용만 받도록 제도가 바뀌었습니다. 예전에 받은 대출에는 예전 요율이 적용됩니다.</p>
+      </div>
+      <div class="table-wrap" role="region" aria-label="대출 시기별 중도상환수수료율 표" tabindex="0">
+        <table class="lrc-table lrc-table--text">
+          <thead><tr><th>대출받은 시기</th><th>국민은행 부동산담보</th><th>우리은행 부동산담보</th><th>신용대출</th></tr></thead>
+          <tbody>
+            {LRC_FEE_RATES.map((row) => (
+              <tr><td>{row.period}</td><td>{row.kb}</td><td>{row.woori}</td><td>{row.credit}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="lrc-note">
+        수수료 = 갚는 금액 × 수수료율 × 남은 부과 기간 ÷ 전체 부과 기간(최대 3년). 일부 은행은 한시적으로 면제하기도 하니 신청 전에 확인하세요. 출처:
+        {LRC_FEE_SOURCES.map((source, index) => <>{index > 0 && ", "}<a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></>)}
+      </p>
+    </section>
+
+    <section class="lrc-section">
+      <div class="lrc-section__head">
         <p class="lrc-section__eyebrow">체크포인트</p>
         <h2>대환 신청 전 확인할 것</h2>
       </div>
@@ -355,8 +407,10 @@ const jsonLd = {
         introTitle="대출 갈아타기 계산기 — 결과 읽는 법"
         intro={[
           "금리가 내려갔다는 뉴스를 보면 지금 받고 있는 대출을 갈아타야 하는지 고민하게 됩니다. 하지만 대출 갈아타기는 신규 금리가 낮다고 항상 유리한 것은 아닙니다. 중도상환수수료, 신규 대출 부대비용, 대출 기간 변화까지 함께 비교해야 실제 손익을 정확히 알 수 있습니다.",
-          "이 계산기는 기존 대출과 신규 대출 조건을 입력해 월 납입금 절감액, 총 이자 절감액, 수수료 회수 기간을 계산합니다. 신규 대출로 옮기면서 발생하는 중도상환수수료와 등기·법무 비용 등 부대비용을 절감액에서 차감한 뒤, 그 비용을 회수하는 데 몇 개월이 걸리는지까지 확인할 수 있습니다.",
+          "이 계산기는 기존 대출과 신규 대출 조건을 입력해 월 납입금 절감액, 총 이자 절감액, 수수료 회수 기간을 계산합니다. 신규 대출로 옮기면서 발생하는 중도상환수수료와 인지세 등 부대비용을 절감액에서 차감한 뒤, 그 비용을 회수하는 데 몇 개월이 걸리는지까지 확인할 수 있습니다.",
           "결과를 볼 때는 단순 금리 차이보다 수수료 회수 기간을 더 중요하게 봐야 합니다. 회수 기간이 남은 대출 기간보다 짧다면 갈아타는 것이 유리하지만, 회수 기간이 길게 나온다면 절감되는 이자보다 비용이 더 클 수 있어 갈아타지 않는 것이 나을 수도 있습니다.",
+          "수수료율은 대출을 언제 받았는지에 따라 크게 다릅니다. 2025년 1월 12일까지 받은 주택담보대출은 1.2~1.4%가 많지만, 그 뒤에 받은 대출은 은행에 따라 0.55~0.95% 수준입니다. 잔액 3억원, 부과 기간 3년 중 1년이 남았다면 1.2%일 때 수수료가 120만원, 0.55%일 때 55만원입니다.",
+          "남은 기간을 늘려 갈아타면 매달 내는 돈은 줄어도 총이자는 오히려 늘 수 있습니다. 비교할 때는 먼저 신규 대출 기간을 기존 남은 기간과 똑같이 맞춰 금리 효과만 보고, 그다음에 기간을 바꿔 보세요. 총이자가 늘어 손해인 조건이면 회수 기간 대신 회수되지 않는다고 표시합니다.",
           "다만 이 계산기는 입력한 금리와 조건을 기준으로 한 단순 비교이며, 실제 대출 승인 시 금리, 한도, 상환 방식은 개인의 신용 상태와 소득에 따라 달라질 수 있습니다. 최종 갈아타기 결정 전에는 여러 금융기관의 실제 견적을 비교해보는 것을 권장합니다.",
         ]}
         inputPoints={[
@@ -368,13 +422,12 @@ const jsonLd = {
           "입력값을 바탕으로 한 참고용 예상 계산입니다.",
           "실제 대환 가능 여부와 금리는 금융회사 심사, DSR, LTV, 신용점수, 소득에 따라 달라질 수 있습니다.",
           "신규 대출 기간을 늘리면 월 납입금은 줄어도 총이자가 증가할 수 있습니다.",
-          "제휴 링크가 포함되는 경우 별도 고지를 표시합니다.",
         ]}
         formulaTitle="계산 공식"
         formula={[
           "월 납입금은 상환 방식별로 원리금균등, 원금균등, 만기일시 공식을 적용합니다.",
           "순절감액 = 기존 잔여 총이자 - 신규 총이자 - 중도상환수수료 - 신규 부대비용입니다.",
-          "수수료 회수 기간 = 갈아타기 비용 ÷ 월 납입금 절감액입니다.",
+          "수수료 회수 기간 = 갈아타기 비용 ÷ 월 납입금 절감액입니다. 순절감액이 0원 이하이면 계산하지 않습니다.",
         ]}
         faqTitle="자주 묻는 질문"
         faq={faqItems}
@@ -391,5 +444,5 @@ const jsonLd = {
       presets: LRC_PRESETS,
     })}
   />
-  <script type="module" src={withBase("/scripts/loan-refinancing-calculator.js")}></script>
+  <script type="module" src={withBase("/scripts/loan-refinancing-calculator.js?v=20261225")}></script>
 </BaseLayout>
