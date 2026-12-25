@@ -14,6 +14,11 @@ export const STOCKS = {
   semco: { name: "삼성전기", code: "009150" },
   samlife: { name: "삼성생명", code: "032830" },
   samct: { name: "삼성물산", code: "028260" },
+  // 국내에 상장된 미국 주식 ETF. 시세를 다른 자료(증권상품시세정보)에서 받는다
+  sp500: { name: "TIGER 미국S&P500", code: "360750", etf: true },
+  nasdaq100: { name: "TIGER 미국나스닥100", code: "133690", etf: true },
+  bigtech: { name: "TIGER 미국테크TOP10", code: "381170", etf: true },
+  usai: { name: "KODEX 미국AI테크TOP10", code: "485540", etf: true },
 };
 // 섹터 탭. 한 종목을 여러 섹터에 넣어도 된다
 export const SECTORS = {
@@ -22,6 +27,7 @@ export const SECTORS = {
   bank: { name: "은행", stocks: ["kb", "shinhan", "hana", "woori"] },
   // 2026-12-23 종가 기준 시가총액 순서, 우선주 제외
   top: { name: "코스피 상위 10", stocks: ["samsung", "hynix", "square", "lges", "biologics", "semco", "hyundai", "samlife", "samct", "kb"] },
+  usetf: { name: "미국 주식 ETF", stocks: ["sp500", "nasdaq100", "bigtech", "usai"] },
 };
 export const sectorOf = (stock) => Object.keys(SECTORS).find((id) => SECTORS[id].stocks.includes(stock));
 export const RANGES = { 1: 21, 3: 62, 6: 124, 12: 248 };

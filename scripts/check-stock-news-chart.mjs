@@ -71,11 +71,15 @@ if (process.argv.includes("--live")) {
   const realFetch = globalThis.fetch;
   let calls = [];
   let fail = false;
-  globalThis.fetch = async (url) => {
+  let hang = 0;
+  globalThis.fetch = async (url, options) => {
     const u = new URL(url);
     calls.push(u);
+    if (hang-- > 0) return new Promise((_, reject) => options.signal.addEventListener("abort", () => reject(options.signal.reason)));
     if (fail) return new Response(`<error>${u.search}</error>`, { status: 500 });
-    const item = u.pathname.includes("getStockPriceInfo")
+    const item = u.pathname.includes("getETFPriceInfo")
+      ? [{ basDt: "20261113", srtnCd: "360750", clpr: "25120" }, { basDt: "20261112", srtnCd: "360750", clpr: "25000" }]
+      : u.pathname.includes("getStockPriceInfo")
       ? [{ basDt: "20261113", srtnCd: "000660", clpr: "1216000" }, { basDt: "20261112", srtnCd: "000660", clpr: "1254000" }, { basDt: "20261112", srtnCd: "0006600", clpr: "1" }]
       : [{ basDt: "20261113", idxNm: "코스피", clpr: "5290.53" }, { basDt: "20261112", idxNm: "코스피", clpr: "5342.73" }, { basDt: "20261112", idxNm: "코스피 200", clpr: "1" }];
     return Response.json({ response: { header: { resultCode: "00" }, body: { items: { item } } } });
@@ -96,6 +100,17 @@ if (process.argv.includes("--live")) {
   check("키를 그대로 전달", calls.length === 2 && calls.every((u) => u.searchParams.get("serviceKey") === KEY));
   await call("?stock=hynix&x=1");
   check("저장된 응답을 다시 씀", calls.length === 2, calls.length);
+  const etf = await (await call("?stock=sp500")).json();
+  check("ETF는 증권상품시세정보에서 받음", JSON.stringify(etf.rows) === '[["2026-11-12",25000,5342.73],["2026-11-13",25120,5290.53]]', JSON.stringify(etf.rows));
+  saved.clear();
+  hang = 6; // 주가와 코스피가 세 번씩 멈춤
+  const began = Date.now();
+  check("답이 멈추면 다시 불러 받음", (await call("?stock=hynix")).status === 200 && Date.now() - began < 6000);
+  saved.delete("https://x.test/api/stock-prices?stock=hynix");
+  hang = 0;
+  fail = true;
+  const old = await call("?stock=hynix");
+  check("실패하면 전에 받은 주가를 보여 주고 새로 저장하지 않음", old.status === 200 && old.headers.get("cache-control") === "no-store" && (await old.json()).rows.length === 2 && saved.size === 1);
   globalThis.fetch = realFetch;
 }
 
