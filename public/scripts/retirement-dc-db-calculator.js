@@ -2,44 +2,9 @@
  * retirement-dc-db-calculator.js
  * DB형 vs DC형 퇴직연금 전환 계산기
  * ============================================================ */
+import { calcDb, calcDc, formatManwon as fmt } from "./retirement-dc-db-core.js?v=20261225";
+
 (function () {
-  "use strict";
-
-  // ── 유틸 ─────────────────────────────────────────────────
-  function fmtManwon(v) {
-    if (isNaN(v) || v === 0) return "0만";
-    var neg = v < 0;
-    var abs = Math.abs(v);
-    var result;
-    if (abs >= 10000) {
-      var eok = Math.floor(abs / 10000);
-      var rem = Math.round((abs % 10000) / 1000);
-      result = rem > 0
-        ? eok.toLocaleString("ko-KR") + "억 " + rem + "천만"
-        : eok.toLocaleString("ko-KR") + "억";
-    } else {
-      result = Math.round(abs).toLocaleString("ko-KR") + "만";
-    }
-    return (neg ? "-" : "") + result;
-  }
-
-  function calcDb(salary, years, growthPct) {
-    var finalSalary = salary * Math.pow(1 + growthPct / 100, years);
-    return (finalSalary / 12) * years;
-  }
-
-  function calcDc(salary, years, growthPct, dcRatePct) {
-    var total = 0;
-    var s = salary;
-    var r = dcRatePct / 100;
-    for (var y = 1; y <= years; y++) {
-      var contribution = s / 12;
-      var remaining = years - y;
-      total += contribution * Math.pow(1 + r, remaining);
-      s *= (1 + growthPct / 100);
-    }
-    return total;
-  }
 
   // ── DOM 참조 ──────────────────────────────────────────────
   var salaryEl    = document.getElementById("rddc-salary");
@@ -76,16 +41,16 @@
     var diffPct = db > 0 ? (diff / db) * 100 : 0;
 
     // 결과 카드
-    if (dbAmountEl) dbAmountEl.textContent = fmtManwon(db) + "만원";
-    if (dcAmountEl) dcAmountEl.textContent = fmtManwon(dc) + "만원";
+    if (dbAmountEl) dbAmountEl.textContent = fmt(db);
+    if (dcAmountEl) dcAmountEl.textContent = fmt(dc);
     if (dcRateDisp) dcRateDisp.textContent = "연 " + dcRate + "% 운용 기준";
 
     // 바 차트
     var maxVal = Math.max(db, dc, 1);
     if (barDb) barDb.style.width = (db / maxVal * 100) + "%";
     if (barDc) barDc.style.width = (dc / maxVal * 100) + "%";
-    if (barDbVal) barDbVal.textContent = fmtManwon(db) + "만";
-    if (barDcVal) barDcVal.textContent = fmtManwon(dc) + "만";
+    if (barDbVal) barDbVal.textContent = fmt(db);
+    if (barDcVal) barDcVal.textContent = fmt(dc);
 
     // 승자 배너
     var absDiffPct = Math.abs(diffPct);
@@ -94,14 +59,14 @@
       if (absDiffPct < 3) {
         winnerBanner.classList.add("rddc-winner-banner--similar");
         if (winnerLabel) winnerLabel.textContent = "🤝 두 유형이 비슷합니다";
-        if (winnerDiff) winnerDiff.textContent = "차이 " + Math.abs(diff).toFixed(0) < 100 ? "소액" : fmtManwon(Math.abs(diff)) + "만";
+        if (winnerDiff) winnerDiff.textContent = "차이 " + fmt(Math.abs(diff));
       } else if (diff > 0) {
         winnerBanner.classList.add("rddc-winner-banner--dc");
-        if (winnerLabel) winnerLabel.textContent = "✅ DC형이 " + fmtManwon(diff) + "만 더 유리";
+        if (winnerLabel) winnerLabel.textContent = "✅ DC형이 " + fmt(diff) + " 더 유리";
         if (winnerDiff) winnerDiff.textContent = "(+" + diffPct.toFixed(1) + "%)";
       } else {
         winnerBanner.classList.add("rddc-winner-banner--db");
-        if (winnerLabel) winnerLabel.textContent = "✅ DB형이 " + fmtManwon(-diff) + "만 더 유리";
+        if (winnerLabel) winnerLabel.textContent = "✅ DB형이 " + fmt(-diff) + " 더 유리";
         if (winnerDiff) winnerDiff.textContent = "(" + diffPct.toFixed(1) + "%)";
       }
     }
@@ -135,15 +100,15 @@
         return "<tr>" +
           "<td><strong>" + s.label + "</strong><br><span class='rddc-cell-sub'>" + s.description + "</span></td>" +
           "<td style='color:" + s.color + ";font-weight:700'>" + s.dcReturnRate + "%</td>" +
-          "<td><strong>" + fmtManwon(dcVal) + "만</strong></td>" +
-          "<td class='" + cls + "'>" + (d > 0 ? "+" : "") + fmtManwon(d) + "만</td>" +
+          "<td><strong>" + fmt(dcVal) + "</strong></td>" +
+          "<td class='" + cls + "'>" + (d > 0 ? "+" : "") + fmt(d) + "</td>" +
           "<td><span class='rddc-result-badge rddc-result-badge--" + badgeCls + "'>" + win + "</span></td>" +
           "</tr>";
       }).join("");
     }
 
     if (scenarioMeta) {
-      scenarioMeta.textContent = "연봉 " + fmtManwon(salary) + "만 · 근속 " + years + "년 · 인상률 " + growth + "%";
+      scenarioMeta.textContent = "연봉 " + fmt(salary) + " · 남은 근속 " + years + "년 · 인상률 " + growth + "%";
     }
   }
 

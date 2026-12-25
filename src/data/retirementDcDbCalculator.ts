@@ -17,109 +17,13 @@ export interface SalaryGrowthPreset {
   description: string;
 }
 
-/** DB형 퇴직금 계산
- * 퇴직 직전 3개월 평균임금 × 근속연수
- * 연봉 인상이 있으면 마지막 연봉 기준
- */
-export function calcDbRetirement(
-  currentAnnualSalaryManwon: number,
-  yearsOfService: number,
-  annualSalaryGrowthPct: number
-): number {
-  // 퇴직 시점 연봉 계산 (현재 연봉 × (1 + 인상률)^잔여연수)
-  const finalAnnualSalary =
-    currentAnnualSalaryManwon * Math.pow(1 + annualSalaryGrowthPct / 100, yearsOfService);
-  // 퇴직금 = 퇴직 직전 평균임금(월급) × 30 × 근속연수 / 365
-  // 간이 계산: 최종 연봉 / 12 × 근속연수
-  return (finalAnnualSalary / 12) * yearsOfService;
-}
-
-/** DC형 퇴직금 계산
- * 매년 연봉의 1/12을 납입 + 복리 운용
- */
-export function calcDcRetirement(
-  currentAnnualSalaryManwon: number,
-  yearsOfService: number,
-  annualSalaryGrowthPct: number,
-  dcReturnRatePct: number
-): number {
-  let total = 0;
-  let salary = currentAnnualSalaryManwon;
-  const r = dcReturnRatePct / 100;
-
-  for (let y = 1; y <= yearsOfService; y++) {
-    // y년차 납입액 (연봉/12)
-    const contribution = salary / 12;
-    // 납입 후 남은 기간 복리 운용
-    const remainingYears = yearsOfService - y;
-    total += contribution * Math.pow(1 + r, remainingYears);
-    // 다음 해 연봉 인상
-    salary *= 1 + annualSalaryGrowthPct / 100;
-  }
-
-  return total;
-}
-
-/** 전환 유불리 판단 */
-export function getRecommendation(
-  dbAmount: number,
-  dcAmount: number,
-  dcReturnRate: number,
-  salaryGrowthRate: number
-): {
-  winner: "db" | "dc" | "similar";
-  diff: number;
-  diffPct: number;
-  reason: string;
-} {
-  const diff = dcAmount - dbAmount;
-  const diffPct = (diff / dbAmount) * 100;
-  const absDiffPct = Math.abs(diffPct);
-
-  if (absDiffPct < 3) {
-    return {
-      winner: "similar",
-      diff,
-      diffPct,
-      reason: "두 유형의 차이가 크지 않습니다. 투자 성향과 이직 계획에 따라 선택하세요.",
-    };
-  }
-
-  if (diff > 0) {
-    return {
-      winner: "dc",
-      diff,
-      diffPct,
-      reason: `DC형이 유리합니다. 운용 수익률(${dcReturnRate}%)이 연봉 인상률(${salaryGrowthRate}%)보다 높아 복리 효과가 큽니다.`,
-    };
-  }
-
-  return {
-    winner: "db",
-    diff,
-    diffPct,
-    reason: `DB형이 유리합니다. 연봉 인상률(${salaryGrowthRate}%)이 높아 퇴직 시점 임금 기준 계산이 더 유리합니다.`,
-  };
-}
-
-export function fmtManwon(v: number): string {
-  if (v < 0) return "-" + fmtManwon(-v);
-  if (v >= 10000) {
-    const eok = Math.floor(v / 10000);
-    const rem = Math.round((v % 10000) / 1000) * 1000;
-    if (rem > 0) return `${eok.toLocaleString("ko-KR")}억 ${(rem / 10000 * 10000 / 1000).toFixed(0)}천만`;
-    return `${eok.toLocaleString("ko-KR")}억`;
-  }
-  return `${Math.round(v).toLocaleString("ko-KR")}만`;
-}
-
 // ─── DC 수익률 시나리오 ──────────────────────────────────
 export const DC_SCENARIOS: DbDcScenario[] = [
   { dcReturnRate: 2.0,  label: "예금·채권",        description: "원금 보장형 상품 위주", color: "#94a3b8" },
   { dcReturnRate: 5.0,  label: "혼합형",            description: "주식 30% + 채권 70%",  color: "#60a5fa" },
   { dcReturnRate: 8.0,  label: "S&P500 ETF",        description: "미국 지수 ETF 중심",   color: "#34d399" },
   { dcReturnRate: 10.0, label: "나스닥100 ETF",      description: "기술주 ETF 중심",      color: "#f59e0b" },
-  { dcReturnRate: 12.0, label: "레버리지·고수익",    description: "공격형 — 변동성 큼",   color: "#f87171" },
+  { dcReturnRate: 12.0, label: "공격형 고수익",      description: "변동성이 큰 가정",   color: "#f87171" },
 ];
 
 // ─── 연봉 인상률 프리셋 ───────────────────────────────────
@@ -132,6 +36,14 @@ export const SALARY_GROWTH_PRESETS: SalaryGrowthPreset[] = [
 
 // ─── FAQ ─────────────────────────────────────────────────
 export const FAQ = [
+  {
+    q: "운용 수익률이 몇 %면 DC형이 유리한가요?",
+    a: "앞으로의 근속분만 보면 기준은 연봉 인상률입니다. 운용 수익률이 연봉 인상률과 같으면 두 제도의 퇴직금이 같고, 더 높으면 DC형, 더 낮으면 DB형이 유리합니다. 연봉 6,000만원에 매년 3.5% 오르고 20년 더 다닌다면 DB형은 약 1억 9,225만원이며, DC형은 연 3.5%를 넘게 굴려야 이보다 많아집니다.",
+  },
+  {
+    q: "이미 다닌 기간의 퇴직금은 어떻게 되나요?",
+    a: "이 계산기는 앞으로 다닐 기간만 비교합니다. DB형을 유지하면 이미 다닌 기간에도 퇴직 직전 임금이 적용되지만, DC형으로 바꾸면서 과거분까지 옮기면 전환 시점 임금으로 정산됩니다. 그래서 근속이 길고 앞으로 연봉이 많이 오를 사람은 결과보다 DB형이 더 유리할 수 있습니다.",
+  },
   {
     q: "DB형과 DC형 퇴직연금의 핵심 차이는?",
     a: "DB형(확정급여형)은 퇴직 직전 3개월 평균임금 × 근속연수로 퇴직금이 결정됩니다. 회사가 운용 위험을 부담합니다. DC형(확정기여형)은 매년 연봉의 1/12이 내 계좌에 입금되고, 내가 직접 ETF·펀드로 운용합니다. 운용 수익에 따라 퇴직금이 달라집니다.",
