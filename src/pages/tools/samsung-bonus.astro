@@ -19,6 +19,8 @@ import {
   opiModes,
   rankPresets,
   scenarioPresets,
+  taiRates2026,
+  formatTaiRate,
   yearOptions,
   SAMSUNG_NEXT_CALCULATOR,
   SAMSUNG_RELATED_CALCULATORS,
@@ -36,6 +38,7 @@ const config = {
   yearOptions,
   opiModes,
   scenarioPresets,
+  taiRates2026,
   dsBonusRule,
   dsBonusUnits,
   dsProfitScenarios,
@@ -205,6 +208,15 @@ const config = {
                 <small id="scenarioHint"></small>
               </label>
               <label class="field">
+                <span>TAI 기준</span>
+                <select id="taiSourceSelect">
+                  <option value="ACTUAL">2026년 실제 지급률</option>
+                  <option value="SCENARIO">시나리오 값</option>
+                  <option value="CUSTOM">직접 입력</option>
+                </select>
+                <small id="taiSourceHint"></small>
+              </label>
+              <label class="field">
                 <span>복지 금액</span>
                 <input id="benefitsInput" type="number" value={defaultBenefits} />
                 <small id="benefitsHint"></small>
@@ -242,12 +254,12 @@ const config = {
                 </label>
                 <label class="field">
                   <span>상반기 TAI</span>
-                  <input id="taiFirstHalfInput" type="number" value="0.5" step="0.01" />
+                  <input id="taiFirstHalfInput" type="number" min="0" max="1" value="1" step="0.005" />
                 </label>
                 <label class="field">
                   <span>하반기 TAI</span>
-                  <input id="taiSecondHalfInput" type="number" value="0.5" step="0.01" />
-                  <small>2026 상반기 실제: 메모리 1.0, 시스템LSI·파운드리 0.75, MX 0.5. 하반기는 발표 전입니다.</small>
+                  <input id="taiSecondHalfInput" type="number" min="0" max="1" value="1" step="0.005" />
+                  <small>월 기본급의 100%가 1입니다. 숫자를 바꾸면 TAI 기준이 '직접 입력'으로 바뀝니다.</small>
                 </label>
                 <label class="field">
                   <span>DS 직원 수</span>
@@ -434,6 +446,24 @@ const config = {
       </div>
     </section>
 
+    <section class="sb-section" id="tai-2026">
+      <div class="sb-section__head">
+        <p class="sb-section__eyebrow">2026년 TAI</p>
+        <h2>사업부별 TAI 지급률</h2>
+        <p class="sb-section__sub">월 기본급 대비 비율입니다. 상반기는 7월 8일, 하반기는 12월 24일이 지급일이며 사내 공지를 전한 보도를 기준으로 정리했습니다.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="result-table result-table--fit">
+          <thead><tr><th>소속</th><th>상반기</th><th>하반기</th></tr></thead>
+          <tbody>
+            {taiRates2026.map((row) => (
+              <tr><td>{row.unit}</td><td>{formatTaiRate(row.firstHalf)}</td><td>{formatTaiRate(row.secondHalf)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="content-section">
       <article class="panel rank-panel">
         <div class="panel-heading">
@@ -495,7 +525,7 @@ const config = {
         </article>
         <article class="logic-card">
           <strong>TAI = 연봉 ÷ 12 × (상반기 + 하반기)</strong>
-          <p>TAI는 프리셋 또는 직접 입력값을 반영합니다.</p>
+          <p>2026년은 소속별 실제 지급률, 2027·2028년은 시나리오 값을 씁니다. 직접 입력할 수도 있습니다.</p>
         </article>
         <article class="logic-card">
           <strong>총보상 = 연봉 + OPI + TAI + 복지</strong>
@@ -514,7 +544,7 @@ const config = {
         "직급별 연봉과 복지 금액은 공식 수치가 아니라 추천값(수정 가능)입니다.",
         "2026년 임금협약은 2026년 5월 27일 투표로 가결됐습니다. 합의 조건은 확정된 내용이고, 개인별 특별경영성과급은 추정값입니다.",
         "인원(DS 7만 8,000명, 메모리 2만 8,000명, 공통조직 3만 명)은 보도에 나온 어림수입니다. 실제 지급률은 2027년 2월에 안내될 예정입니다.",
-        "2026년 하반기 TAI 지급률은 2026년 12월 21일 현재 발표되지 않았습니다.",
+        "2026년 TAI 지급률은 7월 6일과 12월 22일 사내 공지를 전한 언론 보도 기준입니다. 계산기는 연봉을 12로 나눈 금액을 월 기본급으로 보므로 실제 지급액과 다를 수 있습니다.",
         "실수령 추정은 선택한 연도의 4대보험 요율(2028년은 2027년 요율)과 소득세율로, 부양가족 없는 1인 기준(월 식대 비과세 20만원)으로 계산합니다. 부부는 각자 계산해 더합니다. 세금과 공제 조건에 따라 달라질 수 있습니다."
       ]}
     />
@@ -618,7 +648,7 @@ const config = {
         ]}
         inputPoints={[
           "개인·부부 토글에 따라 입력 폼과 결과 문구가 함께 바뀝니다.",
-          "사업부별 OPI 차이를 먼저 반영하고, TAI는 프리셋 또는 직접 입력으로 조정할 수 있습니다.",
+          "사업부별 OPI 차이를 먼저 반영하고, TAI는 2026년 실제 지급률, 시나리오 값, 직접 입력 중에서 고를 수 있습니다.",
           "2026 합의 기준에서는 DS 소속과 영업이익 가정을 바꿔 특별경영성과급이 얼마나 달라지는지 비교합니다.",
           "연 총보상, 월 체감액, 실수령 추정, 직급별 예시 비교까지 한 화면에서 이어서 확인할 수 있습니다."
         ]}
@@ -626,7 +656,7 @@ const config = {
           "기존 OPI 기준 모드는 MX 50%, DS 47%, CSS 11%, 공통/지원 34~39%, VD·DA·네트워크·의료기기 12% 보도치를 참고했습니다.",
           "2026 합의 기준은 DS 영업이익의 10.5%를 재원으로 잡고, 40%는 DS 전원에게, 60%는 메모리와 공통조직에 1 대 0.7로 나눕니다. DS의 OPI는 상한인 연봉 50%로 봅니다.",
           "DS 영업이익 기본값은 2026년 1~3분기 실적 249.4조 원에 하나증권의 4분기 전망 126.8조 원을 더한 약 376조 원입니다. 370조 원으로 두면 연봉 8,200만 원 기준 메모리 약 7.2억 원(OPI 포함)으로, 조합이 추정한 약 7.5억 원보다 조금 적게 나옵니다.",
-          "TAI는 반기별 월 기준급 개념을 단순화해 상반기·하반기 비율 프리셋 또는 직접 입력으로 계산합니다.",
+          "TAI는 연봉을 12로 나눈 금액에 상반기와 하반기 지급률을 곱합니다. 2026년은 소속별 실제 지급률을 씁니다. VD·DA·네트워크·의료기기는 지급률이 서로 달라 시나리오 값으로 계산하므로, 표의 지급률을 직접 입력해야 정확합니다.",
           "직급별 추천 연봉과 복지 금액, 2027·2028 OPI 비율은 운영용 가정값이므로 사용자가 수정해서 보는 것이 전제입니다."
         ]}
         faq={[
@@ -635,7 +665,7 @@ const config = {
           { question: "DS 특별경영성과급은 언제 받나요?", answer: "2027년 3월 말에서 4월 초, 정기 주주총회 뒤에 지급될 예정입니다. 사업부별 지급률은 2027년 2월에 안내될 예정입니다. OPI는 보통 1월 말에 따로 지급됩니다." },
           { question: "2026년 성과급 합의는 확정됐나요?", answer: "네. 2026년 5월 27일 조합원 투표에서 찬성 73.7%로 가결됐습니다. 다만 지급액은 2026년 연간 실적과 사업부별 지급률이 나와야 정해집니다." },
           { question: "자사주 지급은 현금과 같은가요?", answer: "아닙니다. 세후 전액 자사주 지급 방식이며, 3분의 1은 바로, 3분의 1은 1년 뒤, 나머지는 2년 뒤에 팔 수 있습니다. 실제 체감 가치는 지급 시점과 주가에 따라 달라질 수 있습니다." },
-          { question: "2026년 TAI 지급률은 얼마인가요?", answer: "상반기는 메모리 100%, 시스템LSI·파운드리 75%, MX 50%로 2026년 7월에 지급됐습니다. 하반기 지급률은 2026년 12월 21일 현재 발표되지 않아, 시나리오 값이나 직접 입력으로 계산합니다." },
+          { question: "2026년 TAI 지급률은 얼마인가요?", answer: "메모리는 상반기와 하반기 모두 월 기본급의 100%입니다. 시스템LSI·파운드리는 두 번 모두 75%이고, MX와 VD는 상반기 50%에서 하반기 25%로, 생활가전은 25%에서 12.5%로 낮아졌습니다. 하반기 지급률은 12월 22일 공지됐고 지급일은 24일입니다." },
           { question: "직급별 연봉은 공식표인가요?", answer: "아닙니다. 직급별 연봉은 추천값(수정 가능)이며, 사용자가 자신의 상황에 맞게 바꾸는 것을 전제로 합니다." },
           { question: "부부 계산은 어떤 값을 합산하나요?", answer: "두 사람의 연봉, OPI, TAI, 복지, 총보상을 합산하고 월 평균 총보상과 1인당 평균 체감값까지 함께 보여줍니다." },
           { question: "실수령 추정은 정확한가요?", answer: "실수령 추정은 참고용입니다. 세금, 공제, 가족 구성, 성과급 과세 방식에 따라 실제 수령액은 달라질 수 있습니다." },
@@ -656,6 +686,6 @@ const config = {
 
   <script id="samsungCompensationConfig" type="application/json" set:html={JSON.stringify(config)}></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script type="module" src={withBase("/scripts/samsung-bonus.js?v=20261225")}></script>
+  <script type="module" src={withBase("/scripts/samsung-bonus.js?v=20261225-2")}></script>
 </BaseLayout>
 

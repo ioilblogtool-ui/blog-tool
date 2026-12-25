@@ -17,6 +17,7 @@ const {
   yearOptions,
   opiModes,
   scenarioPresets,
+  taiRates2026,
   dsBonusRule,
   dsBonusUnits,
   dsProfitScenarios,
@@ -50,6 +51,7 @@ const controls = {
   includeTai: $("includeTaiToggle"),
   includeBenefits: $("includeBenefitsToggle"),
   customOpiRate: $("customOpiRateInput"),
+  taiSource: $("taiSourceSelect"),
   taiFirstHalf: $("taiFirstHalfInput"),
   taiSecondHalf: $("taiSecondHalfInput"),
   includeNetEstimate: $("includeNetEstimateToggle"),
@@ -144,7 +146,8 @@ function updateHints() {
   setText("opiModeHint", opiMode.description);
 
   const preset = scenarioMap[controls.scenario?.value] || scenarioPresets[1];
-  setText("scenarioHint", `TAI 상반기 ${preset.taiFirstHalf.toFixed(2)} / 하반기 ${preset.taiSecondHalf.toFixed(2)}`);
+  setText("scenarioHint", `${preset.opiAdjustmentLabel} · TAI ${formatTaiPair({ first: preset.taiFirstHalf, second: preset.taiSecondHalf })}`);
+  setText("taiSourceHint", describeTaiSource());
 
   const benefit = toNumber(controls.benefits);
   setText("benefitsHint", getMode() === "COUPLE" ? `1인당 ${formatKoreanAmount(benefit)} / 부부 합산 ${formatKoreanAmount(benefit * 2)}` : `개인 복지 ${formatKoreanAmount(benefit)}`);
@@ -172,9 +175,11 @@ function normalizeControls() {
   }
   if (disableActual && actualInput?.checked && scenarioInput) scenarioInput.checked = true;
 
-  const preset = scenarioMap[controls.scenario?.value] || scenarioPresets[1];
-  if (document.activeElement !== controls.taiFirstHalf && controls.taiFirstHalf) controls.taiFirstHalf.value = String(preset.taiFirstHalf);
-  if (document.activeElement !== controls.taiSecondHalf && controls.taiSecondHalf) controls.taiSecondHalf.value = String(preset.taiSecondHalf);
+  if (controls.taiSource?.value !== "CUSTOM") {
+    const tai = resolveTai(controls.selfDivision?.value, controls.selfDsUnit?.value);
+    if (controls.taiFirstHalf) controls.taiFirstHalf.value = String(tai.first);
+    if (controls.taiSecondHalf) controls.taiSecondHalf.value = String(tai.second);
+  }
 
   updateHints();
 }
@@ -203,6 +208,36 @@ function calculateSpecialBonus(annualSalary, divisionCode, unitCode) {
   };
 }
 
+/** 상·하반기 TAI 지급률. 실제 지급률은 2026년만 있고, 없는 소속·연도는 시나리오 값을 쓴다. */
+function resolveTai(divisionCode, unitCode) {
+  const source = controls.taiSource?.value || "ACTUAL";
+  if (source === "CUSTOM") {
+    return { first: toNumber(controls.taiFirstHalf), second: toNumber(controls.taiSecondHalf), isActual: false };
+  }
+  if (source === "ACTUAL" && controls.targetYear?.value === "2026") {
+    const actual = taiRates2026.find((item) => item.division === divisionCode && (divisionCode !== "DS" || item.dsUnit === unitCode));
+    if (actual) return { first: actual.firstHalf, second: actual.secondHalf, isActual: true };
+  }
+  const preset = scenarioMap[controls.scenario?.value] || scenarioPresets[1];
+  return { first: preset.taiFirstHalf, second: preset.taiSecondHalf, isActual: false };
+}
+
+function formatTaiPair(tai) {
+  const percent = (rate) => `${Number((rate * 100).toFixed(1))}%`;
+  return `상반기 ${percent(tai.first)} / 하반기 ${percent(tai.second)}`;
+}
+
+function describeTaiSource() {
+  const source = controls.taiSource?.value || "ACTUAL";
+  if (source === "CUSTOM") return getMode() === "COUPLE" ? "아래 고급 설정의 값을 두 사람에게 똑같이 적용합니다." : "아래 고급 설정의 값을 씁니다.";
+  if (source === "SCENARIO") return "위 시나리오 값을 씁니다.";
+  if (controls.targetYear?.value !== "2026") return "아직 지급률이 없는 연도라 시나리오 값을 씁니다.";
+  const divisionCodes = [controls.selfDivision?.value];
+  if (getMode() === "COUPLE") divisionCodes.push(controls.spouseDivision?.value);
+  if (divisionCodes.includes("DEVICE")) return "VD·DA·네트워크·의료기기는 지급률이 서로 달라 시나리오 값을 씁니다. 아래 지급률 표를 보고 직접 입력하세요.";
+  return "소속별로 공지된 지급률을 씁니다.";
+}
+
 function resolveOpiRate(divisionCode) {
   const division = divisionMap[divisionCode] || divisions[0];
   const customRate = toNumber(controls.customOpiRate);
@@ -214,15 +249,14 @@ function resolveOpiRate(divisionCode) {
 
 function calculatePerson(annualSalary, divisionCode, unitCode) {
   const monthlyBase = annualSalary / 12;
-  const taiFirst = toNumber(controls.taiFirstHalf);
-  const taiSecond = toNumber(controls.taiSecondHalf);
+  const tai = resolveTai(divisionCode, unitCode);
   const special = calculateSpecialBonus(annualSalary, divisionCode, unitCode);
   const opiRate = resolveOpiRate(divisionCode);
   const useUnionMode = getOpiMode() === "UNION_DEMAND";
   const opiAmount = isChecked(controls.includeOpi)
     ? annualSalary * opiRate + (useUnionMode ? special.amount : 0)
     : 0;
-  const taiAmount = isChecked(controls.includeTai) ? monthlyBase * (taiFirst + taiSecond) : 0;
+  const taiAmount = isChecked(controls.includeTai) ? monthlyBase * (tai.first + tai.second) : 0;
   const benefitsAmount = isChecked(controls.includeBenefits) ? toNumber(controls.benefits) : 0;
   const totalComp = annualSalary + opiAmount + taiAmount + benefitsAmount;
 
@@ -230,6 +264,7 @@ function calculatePerson(annualSalary, divisionCode, unitCode) {
     annualSalary,
     opiRate,
     opiAmount,
+    tai,
     taiAmount,
     benefitsAmount,
     totalComp,
@@ -281,7 +316,7 @@ function renderSummary(result) {
   setText("opiSummary", formatKoreanAmount(result.totals.opiAmount));
   setText("opiSummaryNote", opiMode === "UNION_DEMAND" ? "특별성과급 포함 추정" : `${isCouple ? "합산" : divisionMap[controls.selfDivision?.value].actualLabel}`);
   setText("taiSummary", formatKoreanAmount(result.totals.taiAmount));
-  setText("taiSummaryNote", `상반기 ${controls.taiFirstHalf?.value} / 하반기 ${controls.taiSecondHalf?.value}`);
+  setText("taiSummaryNote", isCouple ? "두 사람 합산" : `${formatTaiPair(result.self.tai)}${result.self.tai.isActual ? " (실제)" : ""}`);
   setText("totalSummary", formatKoreanAmount(result.totals.totalComp));
   setText("totalSummaryNote", `복지 ${formatKoreanAmount(result.totals.benefitsAmount)}`);
   setText("monthlySummary", formatKoreanAmount(result.totals.monthlyCompView));
@@ -593,8 +628,7 @@ function resetPage() {
   if (controls.includeTai) controls.includeTai.checked = true;
   if (controls.includeBenefits) controls.includeBenefits.checked = true;
   if (controls.customOpiRate) controls.customOpiRate.value = "0";
-  if (controls.taiFirstHalf) controls.taiFirstHalf.value = "0.5";
-  if (controls.taiSecondHalf) controls.taiSecondHalf.value = "0.5";
+  if (controls.taiSource) controls.taiSource.value = "ACTUAL";
   if (controls.includeNetEstimate) controls.includeNetEstimate.checked = true;
   render();
 }
@@ -604,6 +638,13 @@ function resetPage() {
     if (select === controls.selfRank) syncRecommendedSalary(controls.selfRank, controls.selfSalary, "selfSalaryHint");
     if (select === controls.spouseRank) syncRecommendedSalary(controls.spouseRank, controls.spouseSalary, "spouseSalaryHint");
     render();
+  });
+});
+
+// 지급률을 직접 고치면 '직접 입력'으로 바꿔, 다른 칸을 건드려도 입력값이 남게 한다.
+[controls.taiFirstHalf, controls.taiSecondHalf].forEach((input) => {
+  input?.addEventListener("input", () => {
+    if (controls.taiSource) controls.taiSource.value = "CUSTOM";
   });
 });
 
@@ -624,6 +665,7 @@ function resetPage() {
   controls.includeTai,
   controls.includeBenefits,
   controls.customOpiRate,
+  controls.taiSource,
   controls.taiFirstHalf,
   controls.taiSecondHalf,
   controls.includeNetEstimate,
