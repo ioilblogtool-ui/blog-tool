@@ -96,8 +96,10 @@ function drawChart(list, selected) {
   const count = dates.length;
 
   const width = Math.max(260, box.clientWidth);
-  const left = 4;
-  const right = 52;
+  // 양 끝 뉴스의 번호도 날짜 바로 위에 놓이도록 번호 반지름만큼 여백을 둔다
+  const left = 14;
+  const right = 66;
+  const gridEnd = width - 52;
   const x = (i) => left + (i / (count - 1)) * (width - left - right);
 
   // 가까운 번호는 아래 줄로 내린다. 자리가 모자라면 코스피와 차이가 큰 뉴스부터 번호를 주고 나머지는 점만 찍는다
@@ -105,7 +107,7 @@ function drawChart(list, selected) {
   const gap = (at) => Math.abs((returnAfter(p.closes, at, 1) ?? 0) - (returnAfter(p.kospi, at, 1) ?? 0));
   const pins = list.flatMap((news) => {
     const at = p.dates.indexOf(news.date) - start;
-    return at < 0 ? [] : [{ news, at, px: Math.min(width - right - 13, Math.max(13, x(at))), py: null }];
+    return at < 0 ? [] : [{ news, at, px: x(at), py: null }];
   });
   [...pins].sort((a, b) => gap(b.at + start) - gap(a.at + start)).forEach((pin) => {
     for (let lane = 0; lane < MAX_LANES; lane++) {
@@ -147,8 +149,8 @@ function drawChart(list, selected) {
     add("rect", "snc-window", { x: x1, y: top - 8, width: x(Math.min(count - 1, active.at + 19)) - x1, height: bottom - top + 8 });
   }
   for (let v = low; v <= high + step / 2; v += step) {
-    add("line", compare && Math.abs(v) < step / 100 ? "snc-zero" : "snc-grid", { x1: left, x2: width - right, y1: y(v), y2: y(v) });
-    add("text", "snc-tick", { x: width - right + 8, y: y(v) + 4 }, compare ? `${Number(v.toFixed(1))}%` : v === 0 ? "0" : `${Number((v / 10000).toFixed(1))}만`);
+    add("line", compare && Math.abs(v) < step / 100 ? "snc-zero" : "snc-grid", { x1: 4, x2: gridEnd, y1: y(v), y2: y(v) });
+    add("text", "snc-tick", { x: gridEnd + 8, y: y(v) + 4 }, compare ? `${Number(v.toFixed(1))}%` : v === 0 ? "0" : `${Number((v / 10000).toFixed(1))}만`);
   }
   let lastLabel = -99;
   dates.forEach((date, i) => {
@@ -158,7 +160,7 @@ function drawChart(list, selected) {
     add("text", "snc-tick", { x: lastLabel, y: height - 6, "text-anchor": "middle" }, date.slice(5, 7) === "01" ? `${date.slice(0, 4)}년` : `${Number(date.slice(5, 7))}월`);
   });
   const path = (s) => s.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
-  pins.filter((pin) => pin.py != null || pin === active).forEach((pin) => add("line", pin === active ? "snc-stem is-active" : "snc-stem", { x1: pin.py == null ? x(pin.at) : pin.px, y1: pin.py == null ? top - 8 : pin.py + 13, x2: x(pin.at), y2: y(lines[0][pin.at]) }));
+  pins.filter((pin) => pin.py != null || pin === active).forEach((pin) => add("line", pin === active ? "snc-stem is-active" : "snc-stem", { x1: pin.px, y1: pin.py == null ? top - 8 : pin.py + 13, x2: pin.px, y2: y(lines[0][pin.at]) }));
   if (compare) add("path", "snc-line snc-line--kospi", { d: path(lines[1]) });
   add("path", "snc-line", { d: path(lines[0]) });
   pins.forEach((pin) => add("circle", "snc-dot", { cx: x(pin.at), cy: y(lines[0][pin.at]), r: pin === active ? 6 : 4 }));
