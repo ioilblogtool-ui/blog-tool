@@ -1,4 +1,4 @@
-import { RANGES, SECTORS, STOCKS, formatDate, formatGap, formatPct, returnAfter, sectorOf } from "./stock-news-core.js?v=20261225g";
+import { RANGES, SECTORS, STOCKS, formatDate, formatGap, formatPct, returnAfter, sectorOf } from "./stock-news-core.js?v=20261225h";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -84,6 +84,10 @@ async function fillTab() {
 
 function drawAssets() {
   const ids = tabStocks();
+  // 카드 순서를 탭에 적은 순서에 맞춘다
+  const shown = [...document.querySelectorAll("[data-asset]")].map((item) => item.dataset.asset).filter((id) => ids.includes(id));
+  if (shown.join() !== ids.join()) ids.forEach((id) => $("sncAssets").append(document.querySelector(`[data-asset="${id}"]`)));
+  $("sncAssets").classList.toggle("is-many", ids.length > 4);
   document.querySelectorAll("[data-asset]").forEach((item) => {
     const id = item.dataset.asset;
     item.hidden = !ids.includes(id);

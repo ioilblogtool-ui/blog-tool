@@ -8,12 +8,20 @@ export const STOCKS = {
   shinhan: { name: "신한지주", code: "055550" },
   hana: { name: "하나금융지주", code: "086790" },
   woori: { name: "우리금융지주", code: "316140" },
+  square: { name: "SK스퀘어", code: "402340" },
+  lges: { name: "LG에너지솔루션", code: "373220" },
+  biologics: { name: "삼성바이오로직스", code: "207940" },
+  semco: { name: "삼성전기", code: "009150" },
+  samlife: { name: "삼성생명", code: "032830" },
+  samct: { name: "삼성물산", code: "028260" },
 };
 // 섹터 탭. 한 종목을 여러 섹터에 넣어도 된다
 export const SECTORS = {
   semi: { name: "반도체", stocks: ["hynix", "samsung"] },
   auto: { name: "자동차·로봇", stocks: ["hyundai", "kia"] },
   bank: { name: "은행", stocks: ["kb", "shinhan", "hana", "woori"] },
+  // 2026-12-23 종가 기준 시가총액 순서, 우선주 제외
+  top: { name: "코스피 상위 10", stocks: ["samsung", "hynix", "square", "lges", "biologics", "semco", "hyundai", "samlife", "samct", "kb"] },
 };
 export const sectorOf = (stock) => Object.keys(SECTORS).find((id) => SECTORS[id].stocks.includes(stock));
 export const RANGES = { 1: 21, 3: 62, 6: 124, 12: 248 };
