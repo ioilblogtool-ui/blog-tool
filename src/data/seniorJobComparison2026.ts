@@ -1,4 +1,4 @@
-import { SJSC_JOB_PROFILES, SJSC_GOVERNMENT_JOBS, calcJobExample } from "./seniorJobSalaryCalculator2026";
+import { SJSC_GUARD_HOURS, SJSC_JOB_PROFILES, SJSC_GOVERNMENT_JOBS, calcJobExample } from "./seniorJobSalaryCalculator2026";
 
 export { SJSC_JOB_PROFILES, SJSC_GOVERNMENT_JOBS };
 
@@ -20,7 +20,7 @@ export const SJC_META = {
   seoDescription:
     "경비·미화·요양보호사·주차관리·노인일자리 월급, 준비기간, 체력부담을 한 화면에서 비교합니다. 노인일자리 공공형·사회서비스형 지원금 비교 포함.",
   description: "경비·미화·요양보호사·주차관리·노인일자리 월급, 준비기간, 체력부담을 한 화면에서 비교하는 리포트입니다.",
-  updatedAt: "2026-07-06",
+  updatedAt: "2026-12-25",
   dataNote:
     "민간 일자리(경비·미화·요양보호사·주차관리) 월급은 2026년 최저임금 기준 계산값이며 실제 채용 공고와 다를 수 있습니다. 노인일자리(공공형·사회서비스형)는 보건복지부·정부24 공고 기준 고정 지원금입니다. 두 성격의 숫자를 같은 기준으로 비교하지 않도록 표를 분리했습니다.",
 };
@@ -66,7 +66,7 @@ export const SJC_PATTERN_INSIGHTS: PatternInsight[] = [
   },
   {
     title: "야간근무 여부가 월급 계산 구조를 바꾼다",
-    description: "경비는 격일제 특성상 월 근무시간 자체가 다른 직업보다 훨씬 많아(약 360시간) 계산 예시상 월급이 높게 나오지만, 실제로는 야간·연장 수당 적용 여부에 따라 체감 금액이 크게 달라집니다.",
+    description: `경비는 24시간 격일제라 휴게시간을 빼도 월 근로시간이 약 ${SJSC_GUARD_HOURS}시간(하루 휴게 8시간 예시)으로 많고 야간수당이 붙어 계산 예시상 월급이 높습니다. 근로계약서의 휴게시간이 길어지면 금액이 줄어듭니다.`,
   },
   {
     title: "준비 기간과 채용 안정성은 별개 문제다",
@@ -124,7 +124,7 @@ export const SJC_FAQ: FaqItem[] = [
   },
   {
     question: "경비 계산 예시가 다른 직업보다 훨씬 높게 나오는 이유는?",
-    answer: "격일제(24시간 근무-24시간 휴무) 특성상 월 근무시간 자체가 약 360시간으로 다른 직업보다 훨씬 많기 때문입니다. 시간당 단가가 높은 것이 아니라 근무시간이 많아서 나오는 차이입니다.",
+    answer: `격일제로 일하면 하루 휴게 8시간을 빼도 월 근로시간이 약 ${SJSC_GUARD_HOURS}시간으로 다른 직업보다 많고, 밤에 일한 시간에 50% 야간수당이 붙기 때문입니다. 시급이 높아서 생기는 차이가 아닙니다. 휴게시간은 사업장마다 달라 실제 월급은 근로계약서로 확인해야 합니다.`,
   },
   {
     question: "체력이 약한 편인데 그래도 할 수 있는 일자리가 있나요?",

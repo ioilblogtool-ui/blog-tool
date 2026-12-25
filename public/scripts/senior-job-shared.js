@@ -25,15 +25,15 @@ export function calcMonthlyPay(hourlyWage, dailyHours, weeklyDays) {
   };
 }
 
-// job.fixedMonthlyHours가 있으면(격일제 등) 그 값을 그대로 쓰고,
+// job.fixedMonthly가 있으면(격일제 등) 그 값을 그대로 쓰고,
 // 없으면 dailyHoursPreset × weeklyDaysPreset × 4.345주 공식을 쓴다.
 // src/data/seniorJobSalaryCalculator2026.ts의 calcJobExample과 동일 로직 (TS↔JS 이중 구현).
 export function calcJobExample(job) {
-  if (job.fixedMonthlyHours) {
-    const basePay = job.hourlyWageDefault * job.fixedMonthlyHours;
-    return { weeklyHours: job.fixedMonthlyHours / WEEKS_PER_MONTH, monthlyHours: job.fixedMonthlyHours, basePay, weeklyHolidayPay: 0, total: basePay };
+  if (job.fixedMonthly) {
+    const { monthlyHours, basePay, nightPremium } = job.fixedMonthly;
+    return { weeklyHours: monthlyHours / WEEKS_PER_MONTH, monthlyHours, basePay, weeklyHolidayPay: 0, nightPremium, total: basePay + nightPremium };
   }
-  return calcMonthlyPay(job.hourlyWageDefault, job.dailyHoursPreset[0], job.weeklyDaysPreset[0] ?? 5);
+  return { nightPremium: 0, ...calcMonthlyPay(job.hourlyWageDefault, job.dailyHoursPreset[0], job.weeklyDaysPreset[0] ?? 5) };
 }
 
 export function won(value) {

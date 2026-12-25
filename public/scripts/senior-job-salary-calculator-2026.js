@@ -1,4 +1,4 @@
-import { calcJobExample, won, manwon } from "./senior-job-shared.js";
+import { calcJobExample, won, manwon } from "./senior-job-shared.js?v=20261225";
 import { readParam, readBool, writeParams } from "./url-state.js";
 
 (() => {
@@ -90,7 +90,8 @@ import { readParam, readBool, writeParams } from "./url-state.js";
     };
     set("monthlyHours", `${calc.monthlyHours.toFixed(1)}시간`);
     set("basePay", won(calc.basePay));
-    set("weeklyHolidayPay", calc.weeklyHolidayPay > 0 ? won(calc.weeklyHolidayPay) : "미적용");
+    const extra = calc.weeklyHolidayPay + calc.nightPremium;
+    set("weeklyHolidayPay", extra > 0 ? won(extra) : "미적용");
     set("total", won(calc.total));
   }
 
