@@ -1080,8 +1080,8 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "loan-refinancing-calculator",
-    title: "대출 갈아타기 계산기",
-    description: "현재 대출 잔액·금리·남은 기간과 신규 대출 금리, 중도상환수수료를 입력하면 월 납입금 절감액과 손익분기 시점을 계산합니다.",
+    title: "대출 갈아타기 계산기 2026 | 이자 절감액·수수료 바로 계산",
+    description: "대출 잔액과 현재·신규 금리 입력하면 월 납입금과 총이자 절감액, 중도상환수수료를 몇 달 만에 회수하는지 바로 계산. 2026년 은행 수수료율과 금리 차이별 예시표 포함.",
     order: 14.52,
     eyebrow: "대환대출 계산",
     category: "realestate",
