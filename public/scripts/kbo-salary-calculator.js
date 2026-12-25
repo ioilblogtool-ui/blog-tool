@@ -1,4 +1,5 @@
-import { estimateSalaryNet, PAYROLL_2026 } from "./payroll-estimate-2026-core.js?v=20261221";
+import { estimateSalaryNet, payrollRates } from "./payroll-estimate-2026-core.js?v=20261225";
+import { initPayrollYear } from "./payroll-year.js";
 import { formatTopPercent, leagueTopPercent } from "./kbo-league-rank-core.js?v=20261221";
 
 (() => {
@@ -11,6 +12,7 @@ import { formatTopPercent, leagueTopPercent } from "./kbo-league-rank-core.js?v=
   const distribution = config.distribution || [];
   const { lowest = 0, highest = Infinity } = config.salaryRange || {};
   const benchmarks = config.benchmarks || [];
+  const payrollYear = initPayrollYear(() => render(), ["salary", "signing", "years"]);
   const won = new Intl.NumberFormat("ko-KR");
 
   const out = (key) => document.querySelector(`[data-ksc-output="${key}"]`);
@@ -40,9 +42,9 @@ import { formatTopPercent, leagueTopPercent } from "./kbo-league-rank-core.js?v=
 
   // 세후 계산: 선수 연봉을 근로소득으로 보고 연봉 실수령 모듈과 같은 식을 쓴다
   function calcNet(annual) {
-    const P = PAYROLL_2026;
-    const pct = (rate) => `${+(rate * 100).toFixed(4)}%`;
-    const net = estimateSalaryNet(annual);
+    const P = payrollRates(payrollYear.value);
+    const pct = (rate) => `${+(rate * 100).toFixed(rate === P.longTermCareOnHealth ? 2 : 4)}%`;
+    const net = estimateSalaryNet(annual, { year: payrollYear.value });
     const rows = [
       ["국민연금", `과세 급여(월 ${won.format(P.pensionMaxBase / 10_000)}만원까지) × ${pct(P.pensionRate)}`, net.pension],
       ["건강보험", `과세 급여 × ${pct(P.healthRate)}`, net.health],
@@ -224,6 +226,7 @@ import { formatTopPercent, leagueTopPercent } from "./kbo-league-rank-core.js?v=
 
   // 리셋
   document.getElementById("resetKscBtn")?.addEventListener("click", () => {
+    payrollYear.reset();
     const def = config.defaults?.salary ?? 175_360_000;
     if (salaryInput) salaryInput.value = def.toLocaleString("ko-KR");
     if (salarySlider) salarySlider.value = def;
@@ -237,6 +240,7 @@ import { formatTopPercent, leagueTopPercent } from "./kbo-league-rank-core.js?v=
     const input = read();
     const url = new URL(location.href);
     url.searchParams.set("salary", String(input.salary));
+    url.searchParams.set("year", payrollYear.value);
     if (input.includeSigning && input.signing > 0) {
       url.searchParams.set("signing", String(input.signing));
       url.searchParams.set("years", String(input.signingYears));

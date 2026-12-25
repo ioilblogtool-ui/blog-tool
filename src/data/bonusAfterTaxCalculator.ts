@@ -107,6 +107,21 @@ export const BAT_INSURANCE_CONFIGS: SocialInsuranceYearConfig[] = [
       "성과급의 4대보험 반영 여부는 회사 급여 처리 방식에 따라 다를 수 있습니다.",
     ],
   },
+  {
+    year: 2027,
+    nationalPensionEmployeeRate: 5,
+    nationalPensionMonthlyIncomeMin: 410_000,
+    nationalPensionMonthlyIncomeMax: 6_590_000,
+    healthInsuranceEmployeeRate: 3.595,
+    longTermCareRateOnHealthInsurance: 13.9,
+    employmentInsuranceEmployeeRate: 0.9,
+    sourceLabel: "2027년 요율 추정 (고용보험은 현행 0.9%)",
+    sourceUpdatedAt: "2026-12-25",
+    notes: [
+      "국민연금 기준소득월액 상·하한은 2027년 6월까지의 값입니다.",
+      "고용보험은 인상 시행령이 공포되기 전이라 현행 요율을 씁니다.",
+    ],
+  },
 ];
 
 export const BAT_TAX_BRACKETS: SimpleIncomeTaxBracket[] = [

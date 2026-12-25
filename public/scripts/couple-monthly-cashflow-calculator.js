@@ -1,4 +1,5 @@
-import { estimateSalaryNet } from "./payroll-estimate-2026-core.js?v=20261221";
+import { estimateSalaryNet } from "./payroll-estimate-2026-core.js?v=20261225";
+import { initPayrollYear } from "./payroll-year.js";
 
 (() => {
   const root = document.querySelector(".cmc-page");
@@ -71,10 +72,12 @@ import { estimateSalaryNet } from "./payroll-estimate-2026-core.js?v=20261221";
     return `${Number((value || 0).toFixed(1)).toLocaleString("ko-KR")}%`;
   }
 
+  const payrollYear = initPayrollYear(() => refresh(), ["hs", "ws", "lb", "rt", "ch", "ta"]);
+
   // 한 사람의 연봉과 성과급을 합쳐 연봉 실수령 모듈로 계산한다. 부부는 각자 계산한 뒤 더한다.
   // 소득이 아주 적으면 국민연금 하한액이 월급보다 커질 수 있어 0원 아래로는 내리지 않는다.
   function monthlyNet(salary, bonus) {
-    return Math.max(0, estimateSalaryNet(salary + bonus).monthlyNet);
+    return Math.max(0, estimateSalaryNet(salary + bonus, { year: payrollYear.value }).monthlyNet);
   }
 
   function housingCost(s) {
@@ -275,6 +278,7 @@ import { estimateSalaryNet } from "./payroll-estimate-2026-core.js?v=20261221";
     params.set("rt", String(state.loanRate));
     params.set("ch", String(Math.round(state.children)));
     params.set("ta", String(Math.round(state.targetAssets)));
+    params.set("year", payrollYear.value);
     history.replaceState({}, "", `${location.pathname}?${params.toString()}`);
   }
 
@@ -326,6 +330,7 @@ import { estimateSalaryNet } from "./payroll-estimate-2026-core.js?v=20261221";
   });
 
   $("#cmcResetBtn")?.addEventListener("click", () => {
+    payrollYear.reset();
     state = { ...initialState };
     Object.entries(state).forEach(([key, value]) => setControl(key, value));
     refresh();

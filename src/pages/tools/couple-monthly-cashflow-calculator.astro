@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import PayrollYearField from "../../components/PayrollYearField.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
@@ -122,6 +123,7 @@ const moneyValue = (value: number) => value.toLocaleString("ko-KR");
               <span>아내 연간 성과급</span>
               <input data-cmc="wifeBonus" type="text" inputmode="numeric" value={moneyValue(CMC_CONFIG.defaultInput.wifeBonus)} />
             </label>
+            <PayrollYearField />
             <label class="field field-span-full">
               <span>기타 월 소득</span>
               <input data-cmc="otherMonthlyIncome" type="text" inputmode="numeric" value={moneyValue(CMC_CONFIG.defaultInput.otherMonthlyIncome)} />
@@ -398,5 +400,5 @@ const moneyValue = (value: number) => value.toLocaleString("ko-KR");
   </SimpleToolShell>
 
   <script id="cmc-data" type="application/json" set:html={JSON.stringify(CMC_CONFIG)} />
-  <script type="module" src={withBase("/scripts/couple-monthly-cashflow-calculator.js?v=20261221")}></script>
+  <script type="module" src={withBase("/scripts/couple-monthly-cashflow-calculator.js?v=20261225")}></script>
 </BaseLayout>

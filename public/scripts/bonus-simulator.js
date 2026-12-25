@@ -1,4 +1,5 @@
-﻿import { CHART_COLORS, formatKRW, buildDefaultOptions, makeLabelPlugin } from "./chart-config.js";
+import { defaultPayrollYear } from "./payroll-year.js";
+import { CHART_COLORS, formatKRW, buildDefaultOptions, makeLabelPlugin } from "./chart-config.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -468,7 +469,7 @@ function updateNextStepLinks(company, annualSalary, result) {
   const dcaCta = $("bonusSimulatorDcaCta");
 
   if (afterTaxCta) {
-    afterTaxCta.href = `/tools/bonus-after-tax-calculator/?bonus=${bonusAmount}&salary=${salary}&company=${companyParam}`;
+    afterTaxCta.href = `/tools/bonus-after-tax-calculator/?bonus=${bonusAmount}&salary=${salary}&company=${companyParam}&year=${defaultPayrollYear()}`;
   }
   if (dcaCta) {
     dcaCta.href = `/tools/dca-investment-calculator/?m=${monthlyInvest}&p=10&a=SP500,NASDAQ100,QQQ&fx=1&div=1`;

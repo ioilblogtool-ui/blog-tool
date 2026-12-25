@@ -2,7 +2,8 @@
  * bonus-etf-investment-calculator.js
  * 성과급으로 ETF 투자하면 월 배당금 얼마?
  * ============================================================ */
-import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261221";
+import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261225";
+import { initPayrollYear } from "./payroll-year.js";
 
 (function () {
   "use strict";
@@ -28,9 +29,11 @@ import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261221";
   }
 
   // ── 성과급 세후 계산 (만원 단위) ──────────────────────────
+  var payrollYear = initPayrollYear(function () { update(); });
+
   // 연봉에 성과급을 더했을 때 늘어나는 세금·4대보험만 성과급에서 뺀다
   function calcBonusTax(bonusManwon, salaryManwon) {
-    var result = estimateBonusNet({ annualSalary: salaryManwon * 10000, bonus: bonusManwon * 10000 });
+    var result = estimateBonusNet({ annualSalary: salaryManwon * 10000, bonus: bonusManwon * 10000, year: payrollYear.value });
     return {
       tax: Math.round(result.totalDeduction / 10000),
       net: Math.round(result.net / 10000),

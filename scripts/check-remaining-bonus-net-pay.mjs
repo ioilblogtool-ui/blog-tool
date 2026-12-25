@@ -5,9 +5,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { estimateBonusNet } from '../public/scripts/payroll-estimate-2026-core.js';
 
 const errors = [];
-const same = (name, actual, expected) => { if (actual !== expected) errors.push(`${name}: 화면 ${actual}, 모듈 ${expected}`); };
+const same = (name, actual, expected) => { if (actual !== expected) errors.push(`${year} ${name}: 화면 ${actual}, 모듈 ${expected}`); };
 const comma = (value) => value.toLocaleString('ko-KR');
-const net = (annualSalary, bonus) => estimateBonusNet({ annualSalary, bonus }).net;
+let year = '2026';
+const net = (annualSalary, bonus) => estimateBonusNet({ annualSalary, bonus, year }).net;
 
 const slugs = ['lg-bonus', 'posco-bonus-calculator', 'bonus-etf-investment-calculator', 'company-bonus-capacity-score-calculator'];
 const pages = {};
@@ -37,7 +38,7 @@ async function runScript(slug, { values = {}, texts = {} } = {}) {
     return elements.get(key);
   };
   globalThis.document = { querySelector: element, querySelectorAll: () => [], getElementById: (id) => element(`#${id}`) };
-  globalThis.location = { search: '', pathname: '/', href: 'http://localhost/' };
+  globalThis.location = { search: `?year=${year}`, pathname: '/', href: 'http://localhost/' };
   globalThis.window = { location: globalThis.location };
   await import(`../public/scripts/${slug}.js?run=${Math.random()}`);
   return element;
@@ -57,6 +58,7 @@ const rising = (name, amounts) => amounts.forEach((amount, i) => {
   if (i > 0 && amount < amounts[i - 1]) errors.push(`${name}: 성과급이 늘었는데 세후가 ${amounts[i - 1]}만원 → ${amount}만원으로 줄어듦`);
 });
 
+for (year of ['2026', '2027']) {
 // 1. LG(임협 타결금으로 총액 조절), 포스코(직접 입력 지급률로 총액 조절): 모든 직급
 {
   const text = config('lg-bonus', 'lgCompensationConfig');
@@ -127,6 +129,7 @@ for (const salary of [4000, 6000, 8800, 15_000]) {
   const [gross, shownNet] = ['grossBonus', 'netBonus'].map((name) => toMan(page(`[data-cbc-result="${name}"]`).textContent));
   const expected = net(70e6, gross * 1e4) / 1e4;
   if (gross <= 0 || Math.abs(shownNet - expected) > 1) errors.push(`회사 여력 점수: 세전 ${gross}만, 세후 화면 ${shownNet}만, 모듈 ${expected.toFixed(1)}만`);
+}
 }
 
 if (errors.length > 0) {

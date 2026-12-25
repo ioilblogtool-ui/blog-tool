@@ -17,6 +17,19 @@ export const PAYROLL_2026 = {
   localTaxRate: 0.1,
 };
 
+// 2027년: 국민연금 5%, 장기요양 0.9994%(건강보험료의 약 13.90%). 건강보험은 동결.
+// 고용보험은 인상 시행령이 공포되기 전이라 현행 0.9%, 국민연금 상·하한은 2027년 6월까지의 값이다.
+// 원본은 src/data/socialInsuranceRules.ts. 같은 값인지 scripts/check-payroll-year.mjs 로 확인한다.
+export const PAYROLL_2027 = { ...PAYROLL_2026, pensionRate: 0.05, longTermCareOnHealth: 9_994 / 71_900 };
+
+const PAYROLL_BY_YEAR = { 2026: PAYROLL_2026, 2027: PAYROLL_2027 };
+
+export function payrollRates(year = "2026") {
+  const rates = PAYROLL_BY_YEAR[year];
+  if (!rates) throw new RangeError(`지원하지 않는 요율 연도: ${year}`);
+  return rates;
+}
+
 // 종합소득세 기본세율 (소득세법 §55)
 export const INCOME_TAX_BRACKETS = [
   { limit: 14_000_000, rate: 0.06, cumDed: 0 },
@@ -92,8 +105,7 @@ export function annualDeterminedIncomeTax(totalPay, annualInsurance, { dependent
   return Math.max(0, calculatedTax - earnedIncomeTaxCredit(calculatedTax, totalPay) - childTaxCredit(children));
 }
 
-function annualInsurance(totalPay) {
-  const P = PAYROLL_2026;
+function annualInsurance(totalPay, P) {
   const monthly = totalPay / 12;
   const pension = monthly > 0 ? Math.min(P.pensionMaxBase, Math.max(P.pensionMinBase, monthly)) * P.pensionRate * 12 : 0;
   const health = totalPay * P.healthRate;
@@ -105,14 +117,14 @@ function annualInsurance(totalPay) {
 /**
  * 성과급 세후 추정 (연말정산 기준 증분 방식)
  * 연봉만 받았을 때와 연봉+성과급을 받았을 때의 연간 결정세액·보험료 차이를 성과급 몫으로 본다.
- * 국민연금은 기준소득월액 상한(월 659만원) 안에서 늘어나는 연간 보험료(다음 해 기준소득월액 반영분)로 근사한다.
+ * year: 요율 연도("2026"·"2027"). 국민연금은 기준소득월액 상한(월 659만원) 안에서 늘어나는 연간 보험료(다음 해 기준소득월액 반영분)로 근사한다.
  */
-export function estimateBonusNet({ annualSalary, bonus, nonTaxable = 0 }) {
-  const P = PAYROLL_2026;
+export function estimateBonusNet({ annualSalary, bonus, nonTaxable = 0, year = "2026" }) {
+  const P = payrollRates(year);
   const baseTaxable = Math.max(0, annualSalary - Math.min(P.mealNonTaxableMonthly * 12, annualSalary));
   const taxableBonus = Math.max(0, bonus - nonTaxable);
-  const before = annualInsurance(baseTaxable);
-  const after = annualInsurance(baseTaxable + taxableBonus);
+  const before = annualInsurance(baseTaxable, P);
+  const after = annualInsurance(baseTaxable + taxableBonus, P);
   const taxBefore = annualDeterminedIncomeTax(baseTaxable, before.total);
   const taxAfter = annualDeterminedIncomeTax(baseTaxable + taxableBonus, after.total);
   const incomeTax = floor10(Math.max(0, taxAfter - taxBefore));
@@ -137,15 +149,31 @@ export function estimateBonusNet({ annualSalary, bonus, nonTaxable = 0 }) {
   };
 }
 
+// 연봉 실수령액 계산기의 2027년 결과(four-insurance-core.js)와 같은 단수 처리: 기준소득월액 천원 미만, 국민연금 원 미만, 나머지 10원 미만 버림
+function monthlyInsurance2027(taxableMonthly) {
+  const basis = Math.round(taxableMonthly);
+  const P = PAYROLL_2027;
+  const pensionBase = basis > 0 ? Math.min(P.pensionMaxBase, Math.max(P.pensionMinBase, Math.floor(basis / 1_000) * 1_000)) : 0;
+  const cut10 = (amount, num, den) => Math.floor((amount * num) / (den * 10)) * 10;
+  const health = cut10(basis, 3_595, 100_000);
+  return {
+    pension: Math.floor((pensionBase * 5) / 100),
+    health,
+    longTermCare: cut10(health, 9_994, 71_900),
+    employment: cut10(basis, 9, 1_000),
+  };
+}
+
 /**
  * 연봉 → 월 실수령 추정 (연말정산 결정세액 ÷ 12 방식). 기본값은 1인 가구, 월 식대 비과세 20만원
  * 국세청 간이세액표와는 월별 원천징수액이 다를 수 있으나 연간 부담 기준으로는 가깝다.
  */
-export function estimateSalaryNet(annualSalary, { mealNonTaxable = true, dependents = 0, children = 0 } = {}) {
-  const P = PAYROLL_2026;
+export function estimateSalaryNet(annualSalary, { mealNonTaxable = true, dependents = 0, children = 0, year = "2026" } = {}) {
+  const P = payrollRates(year);
   const monthlyGross = Math.max(0, annualSalary) / 12;
   const nonTaxable = mealNonTaxable ? Math.min(P.mealNonTaxableMonthly, monthlyGross) : 0;
   const taxableMonthly = monthlyGross - nonTaxable;
+  if (P !== PAYROLL_2026) return salaryNetFromInsurance(monthlyGross, taxableMonthly, monthlyInsurance2027(taxableMonthly), { dependents, children });
 
   const pensionBase = taxableMonthly > 0 ? Math.min(P.pensionMaxBase, Math.max(P.pensionMinBase, taxableMonthly)) : 0;
   const pension = floor10(pensionBase * P.pensionRate);

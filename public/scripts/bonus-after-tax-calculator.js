@@ -1,4 +1,5 @@
-import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261207";
+import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261225";
+import { initPayrollYear } from "./payroll-year.js";
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -17,6 +18,7 @@ const {
 } = JSON.parse(configNode.textContent || "{}");
 
 const state = { ...defaultInput };
+const payrollYear = initPayrollYear(() => render(), ["bonus", "salary", "taxRate", "insurance"]);
 const numberFormatter = new Intl.NumberFormat("ko-KR");
 
 function parseNumber(value) {
@@ -112,7 +114,7 @@ function getIncomeTaxRate(input) {
 function calculateMarginal(input, grossAmount) {
   const total = input.bonusGrossAmount;
   const share = total > 0 ? grossAmount / total : 0;
-  const r = estimateBonusNet({ annualSalary: input.annualSalary, bonus: total, nonTaxable: input.nonTaxableAmount });
+  const r = estimateBonusNet({ annualSalary: input.annualSalary, bonus: total, nonTaxable: input.nonTaxableAmount, year: payrollYear.value });
   const ins = input.includeSocialInsurance;
   const incomeTax = r.incomeTax * share;
   const localIncomeTax = input.includeLocalIncomeTax ? r.localTax * share : 0;
@@ -139,7 +141,7 @@ function calculateMarginal(input, grossAmount) {
 
 function calculateForGross(input, grossAmount) {
   if (input.incomeTaxMode === "simple") return calculateMarginal(input, grossAmount);
-  const config = getYearConfig(input.taxYear);
+  const config = getYearConfig(payrollYear.value);
   const taxableBonus = getTaxableBonus(input, grossAmount);
   const incomeTaxRate = getIncomeTaxRate(input);
   const incomeTax = taxableBonus * incomeTaxRate / 100;
@@ -352,6 +354,7 @@ function init() {
     resetBtn.addEventListener("click", () => {
       Object.keys(state).forEach((key) => delete state[key]);
       Object.assign(state, defaultInput);
+      payrollYear.reset();
       syncInputsFromState();
       render();
     });
@@ -363,6 +366,7 @@ function init() {
       const url = new URL(window.location.href);
       url.searchParams.set("bonus", String(state.bonusGrossAmount));
       url.searchParams.set("salary", String(state.annualSalary));
+      url.searchParams.set("year", payrollYear.value);
       await navigator.clipboard?.writeText(url.toString());
       copyBtn.textContent = "링크 복사됨";
       setTimeout(() => { copyBtn.textContent = "링크 복사"; }, 1600);
