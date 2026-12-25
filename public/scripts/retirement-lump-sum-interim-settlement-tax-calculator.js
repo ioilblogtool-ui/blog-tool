@@ -303,7 +303,8 @@
 
   function setInputValue(name, value) {
     const el = input(name);
-    if (!el) return;
+    // 입력 중인 칸은 건드리지 않는다. 지우거나 소수점을 찍는 도중에 바뀌면 입력할 수 없다
+    if (!el || el === document.activeElement) return;
     if (el.dataset.format === "money") {
       el.value = won.format(Math.round(Number(value || 0)));
     } else {
@@ -351,6 +352,7 @@
     $$("[data-rist]").forEach((el) => {
       el.addEventListener("input", render);
       el.addEventListener("change", render);
+      el.addEventListener("blur", () => setTimeout(syncInputs));
     });
 
     const resetButton = document.getElementById("resetRistBtn");

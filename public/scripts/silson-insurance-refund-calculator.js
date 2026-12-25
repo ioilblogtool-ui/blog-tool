@@ -130,7 +130,8 @@
 
   function setMoneyInput(key) {
     const node = moneyInputMap[key];
-    if (node) node.value = fmtInputWon(state[key]);
+    // 입력 중인 칸은 건드리지 않는다. 지우는 도중에 0이 채워지면 입력할 수 없다
+    if (node && node !== document.activeElement) node.value = fmtInputWon(state[key]);
   }
 
   function getGenerationPreset(id) {
@@ -303,12 +304,13 @@
   }
 
   function syncInputs() {
+    const setRate = (el, rate) => { if (el && el !== document.activeElement) el.value = String(Number((rate * 100).toFixed(1))); };
     if (els.visitType) els.visitType.value = state.visitType;
     if (els.hospitalType) els.hospitalType.value = state.hospitalType;
     if (els.hasSpecialRider) els.hasSpecialRider.checked = state.hasSpecialNonCoveredRider;
-    if (els.coveredRate) els.coveredRate.value = String(Math.round(state.coveredCoinsuranceRate * 100));
-    if (els.nonCoveredRate) els.nonCoveredRate.value = String(Math.round(state.nonCoveredCoinsuranceRate * 100));
-    if (els.specialRate) els.specialRate.value = String(Math.round(state.specialNonCoveredCoinsuranceRate * 100));
+    setRate(els.coveredRate, state.coveredCoinsuranceRate);
+    setRate(els.nonCoveredRate, state.nonCoveredCoinsuranceRate);
+    setRate(els.specialRate, state.specialNonCoveredCoinsuranceRate);
     moneyKeys.forEach(setMoneyInput);
   }
 
@@ -442,6 +444,7 @@
         state.activePresetId = "";
         render();
       });
+      node.addEventListener("blur", () => setTimeout(syncInputs));
     });
   }
 
