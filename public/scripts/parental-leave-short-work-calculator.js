@@ -120,7 +120,13 @@ function calculateShortWorkPay(state) {
   const supportExtra = supportExtraBase * (extraHours / before);
   const supportExtraHitCap = supportExtraRawBase > supportExtraBase;
 
-  const governmentSupport = supportFirst + supportExtra;
+  // 고용보험법 시행령 제104조의4: 회사 지급액과 급여의 합이 월 통상임금을 넘으면 초과분을 급여에서 뺀다.
+  const supportBeforeReduction = supportFirst + supportExtra;
+  const supportReduction = Math.min(
+    Math.max(companyPay + supportBeforeReduction - state.monthlyOrdinaryWage, 0),
+    supportBeforeReduction
+  );
+  const governmentSupport = supportBeforeReduction - supportReduction;
   const estimatedMonthlyTotal = companyPay + governmentSupport;
   const deltaVsOriginal = estimatedMonthlyTotal - state.monthlyOrdinaryWage;
 
@@ -135,6 +141,7 @@ function calculateShortWorkPay(state) {
     supportExtraBase,
     supportExtra,
     supportExtraHitCap,
+    supportReduction,
     governmentSupport,
     estimatedMonthlyTotal,
     deltaVsOriginal
@@ -282,7 +289,7 @@ function updateSummary(state, result, scenarios) {
   $('plswCompanyPay').textContent = formatKoreanAmount(result.shortPay.companyPay);
   $('plswGovernmentSupport').textContent = formatKoreanAmount(result.shortPay.governmentSupport);
   $('plswEstimatedTotal').textContent = formatKoreanAmount(result.shortPay.estimatedMonthlyTotal);
-  $('plswDeltaCopy').textContent = result.shortPay.deltaVsOriginal >= 0
+  $('plswDeltaCopy').textContent = Math.abs(result.shortPay.deltaVsOriginal) < 1 ? '기존 월급과 같음' : result.shortPay.deltaVsOriginal >= 0
     ? `기존 월급 대비 ${formatKoreanAmount(result.shortPay.deltaVsOriginal)} 증가`
     : `기존 월급 대비 ${formatKoreanAmount(Math.abs(result.shortPay.deltaVsOriginal))} 감소`;
   const firstTenNote = result.shortPay.firstTenHours > 0 ? `최초 ${result.shortPay.firstTenHours}시간: ${formatKoreanAmount(result.shortPay.supportFirst)}${result.shortPay.supportFirstHitCap ? ' (상한 적용)' : ' (상한 미도달)'}` : '최초 10시간 구간 없음';
@@ -290,6 +297,9 @@ function updateSummary(state, result, scenarios) {
   $('plswPayNote').textContent = `회사 지급 ${formatKoreanAmount(result.shortPay.companyPay)} + 정부 지원 ${formatKoreanAmount(result.shortPay.governmentSupport)} 구조 · ${firstTenNote} · ${extraNote}`;
   $('plswReducedHoursLabel').textContent = `주 ${result.shortPay.reducedHours}시간 단축`;
 
+  const reductionNote = result.shortPay.supportReduction >= 1
+    ? ` 회사 지급액과 지원금의 합이 월 통상임금을 넘어 초과분 ${formatWon(result.shortPay.supportReduction)}을 지원금에서 뺐습니다.`
+    : '';
   const firstFormulaValue = $('plswFormulaFirstValue');
   const firstFormulaCode = $('plswFormulaFirstCode');
   const extraFormulaValue = $('plswFormulaExtraValue');
@@ -322,7 +332,7 @@ function updateSummary(state, result, scenarios) {
 
   if (formulaNote) {
     formulaNote.textContent = result.shortPay.reducedHours > 0
-      ? `최초 10시간 구간은 월 통상임금 100%에 250만원 상한을 먼저 비교하고, 추가 단축분은 월 통상임금 80%에 160만원 상한을 먼저 비교합니다. 두 구간 모두 기준액 하한은 50만원이며, 여기에 단축 전 주 근로시간 비율을 곱해 계산합니다. 현재 입력 기준 총 정부 지원금은 ${formatKoreanAmount(result.shortPay.governmentSupport)}입니다.`
+      ? `최초 10시간 구간은 월 통상임금 100%에 250만원 상한을 먼저 비교하고, 추가 단축분은 월 통상임금 80%에 160만원 상한을 먼저 비교합니다. 두 구간 모두 기준액 하한은 50만원이며, 여기에 단축 전 주 근로시간 비율을 곱해 계산합니다.${reductionNote} 현재 입력 기준 총 정부 지원금은 ${formatKoreanAmount(result.shortPay.governmentSupport)}입니다.`
       : '단축시간이 없어서 정부 지원금 계산식이 적용되지 않습니다.';
   }
 

@@ -365,7 +365,10 @@ const supportFirstTen = firstTenBase * (firstTenHours / weeklyHoursBefore);
 const extraBase = Math.min(Math.max(monthlyOrdinaryWage * 0.8, 500000), 1600000);
 const supportExtra = extraBase * (extraHours / weeklyHoursBefore);
 
-const governmentSupport = supportFirstTen + supportExtra;
+// 회사 지급액과 급여의 합이 통상임금을 넘으면 초과분을 뺀다 (시행령 제104조의4)
+const supportBeforeReduction = supportFirstTen + supportExtra;
+const supportReduction = Math.min(Math.max(companyPay + supportBeforeReduction - monthlyOrdinaryWage, 0), supportBeforeReduction);
+const governmentSupport = supportBeforeReduction - supportReduction;
 const estimatedMonthlyTotal = companyPay + governmentSupport;
 const deltaVsOriginal = estimatedMonthlyTotal - monthlyOrdinaryWage;
 ```
