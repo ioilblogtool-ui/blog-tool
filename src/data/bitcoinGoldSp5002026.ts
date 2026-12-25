@@ -1,355 +1,177 @@
-export type AssetId = "BTC" | "GOLD" | "SP500" | "NASDAQ100" | "KOSPI";
+// 2016년 말 → 2026년 12월 24일, 원화 기준. 비트코인 가격과 환율은 비트코인 연도별 리포트와 같은 값을 쓴다.
+import { BTC_AS_OF, BTC_YEARS } from "./bitcoinAnnualReturn.ts";
 
+export type AssetId = "BTC" | "GOLD" | "SP500" | "NASDAQ100" | "KOSPI";
 export type CompareMode = "growth" | "drawdown" | "recovery" | "real";
 
-export interface AssetSnapshot {
+const btcOf = (year: number) => BTC_YEARS.find((row) => row.year === year)!;
+const FX_START = btcOf(2016).usdKrw;
+const FX_END = btcOf(2026).usdKrw;
+const YEARS = 9.98;
+const CPI = { start: 96.34, end: 120.4 }; // 소비자물가지수(2020=100) 2016년 12월, 2026년 11월
+const CPI_MULTIPLE = CPI.end / CPI.start;
+const OUNCE_GRAM = 31.1034768;
+
+type RawAsset = {
   id: AssetId;
   label: string;
-  shortLabel: string;
+  color: string;
+  start: number; // 현지 통화
+  end: number;
+  won: boolean; // 원화로 거래되는 자산
+  // 아래 값은 원화로 바꾼 하루 마감 가격으로 계산
+  mdd: number;
+  mddFrom: string;
+  mddTo: string;
+  recoveredAt: string | null;
+  recoveryMonths: number; // 고점부터 회복까지. 회복 전이면 지금까지 지난 달
+  fromPeak: number;
+  volatility: number; // 월간 수익률의 연환산 표준편차
+};
+
+const RAW: RawAsset[] = [
+  { id: "BTC", label: "비트코인", color: "#f47230", start: btcOf(2016).endPrice, end: btcOf(2026).endPrice, won: false, mdd: -83.1, mddFrom: "2017년 12월", mddTo: "2018년 12월", recoveredAt: "2020년 11월", recoveryMonths: 35, fromPeak: -62.5, volatility: 73.6 },
+  { id: "GOLD", label: "금", color: "#f2a600", start: 1150, end: 3646.7, won: false, mdd: -38.6, mddFrom: "2026년 3월", mddTo: "2026년 11월", recoveredAt: null, recoveryMonths: 9, fromPeak: -36.3, volatility: 14.8 },
+  { id: "SP500", label: "S&P500", color: "#257de0", start: 2238.83, end: 7430.93, won: false, mdd: -29.9, mddFrom: "2020년 2월", mddTo: "2020년 3월", recoveredAt: "2020년 8월", recoveryMonths: 6, fromPeak: -14.2, volatility: 14.4 },
+  { id: "NASDAQ100", label: "나스닥100", color: "#00b894", start: 4863.62, end: 28003.51, won: false, mdd: -31.2, mddFrom: "2021년 12월", mddTo: "2022년 12월", recoveredAt: "2023년 6월", recoveryMonths: 18, fromPeak: -19.9, volatility: 18.4 },
+  { id: "KOSPI", label: "코스피", color: "#ee7fac", start: 2026.46, end: 5246.43, won: true, mdd: -48.5, mddFrom: "2026년 6월", mddTo: "2026년 11월", recoveredAt: null, recoveryMonths: 6, fromPeak: -42.4, volatility: 27.1 },
+];
+
+export type AssetSnapshot = RawAsset & {
   displayStart: string;
   displayEnd: string;
-  startValue: number;
-  endValue: number;
-  totalReturnRate: number;
+  multiple: number;
+  totalReturn: number;
   cagr: number;
-  mdd: number;
-  mddPeriodLabel: string;
-  recoveryMonths: number | null;
-  volatilityAnnual: number;
-  inflationAdjustedReturnRate: number;
-  afterTaxReturnRate: number;
-  accessSummary: string;
-  roleSummary: string;
-  color: string;
+  realReturn: number;
+};
+
+export function formatKoreanWon(value: number) {
+  const safe = Math.round(Number(value) || 0);
+  if (safe < 100_000) return `${safe.toLocaleString("ko-KR")}원`;
+  const man = Math.round(safe / 10_000);
+  const eok = Math.floor(man / 10_000);
+  const rest = man % 10_000;
+  return eok ? `${eok.toLocaleString("ko-KR")}억${rest ? ` ${rest.toLocaleString("ko-KR")}만` : ""} 원` : `${man.toLocaleString("ko-KR")}만 원`;
 }
+export const formatSignedPercent = (value: number) =>
+  `${value > 0 ? "+" : ""}${value.toLocaleString("ko-KR", { maximumFractionDigits: Math.abs(value) >= 100 ? 0 : 1 })}%`;
+export const formatRecoveryLabel = (asset: RawAsset) =>
+  asset.recoveredAt ? `${asset.recoveryMonths}개월` : `${asset.recoveryMonths}개월째 회복 전`;
 
-export interface GrowthPoint {
-  year: number;
-  BTC: number;
-  GOLD: number;
-  SP500: number;
-  NASDAQ100: number;
-  KOSPI: number;
-}
+const display = (asset: RawAsset, price: number, fx: number) => {
+  if (asset.id === "BTC") return formatKoreanWon(price * fx);
+  if (asset.id === "GOLD") return `1g ${(Math.round((price * fx) / OUNCE_GRAM / 100) * 100).toLocaleString("ko-KR")}원`;
+  return Math.round(price).toLocaleString("ko-KR");
+};
 
-export interface CorrelationRow {
-  label: string;
-  BTC: number;
-  GOLD: number;
-  SP500: number;
-  NASDAQ100: number;
-  KOSPI: number;
-}
+const snapshots: AssetSnapshot[] = RAW.map((asset) => {
+  const multiple = (asset.end / asset.start) * (asset.won ? 1 : FX_END / FX_START);
+  return {
+    ...asset,
+    displayStart: display(asset, asset.start, FX_START),
+    displayEnd: display(asset, asset.end, FX_END),
+    multiple,
+    totalReturn: (multiple - 1) * 100,
+    cagr: (multiple ** (1 / YEARS) - 1) * 100,
+    realReturn: (multiple / CPI_MULTIPLE - 1) * 100,
+  };
+});
+const by = (id: AssetId) => snapshots.find((asset) => asset.id === id)!;
+const [btc, gold, sp, ndx, kospi] = (["BTC", "GOLD", "SP500", "NASDAQ100", "KOSPI"] as const).map(by);
+const result = (asset: AssetSnapshot) => formatKoreanWon(asset.multiple * 1_000_000);
 
-export interface AllocationPreset {
-  id: "aggressive" | "balanced" | "defensive";
-  label: string;
-  note: string;
-  weights: Array<{ assetId: AssetId; weight: number }>;
-}
+export type GrowthPoint = { year: number } & Record<AssetId, number>;
 
-export interface AssetFaqItem {
-  q: string;
-  a: string;
-}
-
-const snapshots: AssetSnapshot[] = [
-  {
-    id: "BTC",
-    label: "비트코인",
-    shortLabel: "BTC",
-    displayStart: "52만원",
-    displayEnd: "1억 300만원",
-    startValue: 520000,
-    endValue: 103000000,
-    totalReturnRate: 19708,
-    cagr: 70.0,
-    mdd: -78,
-    mddPeriodLabel: "2017 고점 이후",
-    recoveryMonths: 38,
-    volatilityAnnual: 74,
-    inflationAdjustedReturnRate: 14820,
-    afterTaxReturnRate: 19500,
-    accessSummary: "원화 거래소 / 해외 거래소",
-    roleSummary: "압도적 성과 가능성이 있지만 경로 리스크가 가장 큰 자산",
-    color: "#f97316",
-  },
-  {
-    id: "GOLD",
-    label: "금",
-    shortLabel: "금",
-    displayStart: "4.5만원/g",
-    displayEnd: "14.8만원/g",
-    startValue: 45000,
-    endValue: 148000,
-    totalReturnRate: 229,
-    cagr: 12.6,
-    mdd: -18,
-    mddPeriodLabel: "2018~2019 조정",
-    recoveryMonths: 11,
-    volatilityAnnual: 15,
-    inflationAdjustedReturnRate: 151,
-    afterTaxReturnRate: 187,
-    accessSummary: "KRX 금 / 금 ETF / 금통장",
-    roleSummary: "수익률보다 방어력과 분산 역할이 강한 자산",
-    color: "#ca8a04",
-  },
-  {
-    id: "SP500",
-    label: "S&P500",
-    shortLabel: "S&P500",
-    displayStart: "2,043pt",
-    displayEnd: "6,639pt",
-    startValue: 2043,
-    endValue: 6639,
-    totalReturnRate: 225,
-    cagr: 12.4,
-    mdd: -24,
-    mddPeriodLabel: "2022 금리 급등기",
-    recoveryMonths: 17,
-    volatilityAnnual: 18,
-    inflationAdjustedReturnRate: 148,
-    afterTaxReturnRate: 188,
-    accessSummary: "미국 ETF / 국내 상장 미국지수 ETF",
-    roleSummary: "장기 우상향과 심리적 버티기 균형이 가장 좋은 대표 자산",
-    color: "#2563eb",
-  },
-  {
-    id: "NASDAQ100",
-    label: "나스닥100",
-    shortLabel: "나스닥100",
-    displayStart: "4,290pt",
-    displayEnd: "25,116pt",
-    startValue: 4290,
-    endValue: 25116,
-    totalReturnRate: 485,
-    cagr: 19.4,
-    mdd: -32,
-    mddPeriodLabel: "2022 성장주 조정",
-    recoveryMonths: 22,
-    volatilityAnnual: 24,
-    inflationAdjustedReturnRate: 356,
-    afterTaxReturnRate: 402,
-    accessSummary: "미국 ETF / 국내 상장 미국지수 ETF",
-    roleSummary: "기술주 집중 성장 덕분에 강했지만 변동성도 높은 자산",
-    color: "#7c3aed",
-  },
-  {
-    id: "KOSPI",
-    label: "코스피",
-    shortLabel: "코스피",
-    displayStart: "1,949pt",
-    displayEnd: "2,578pt",
-    startValue: 1949,
-    endValue: 2578,
-    totalReturnRate: 32,
-    cagr: 2.8,
-    mdd: -36,
-    mddPeriodLabel: "2022~2023 박스권",
-    recoveryMonths: 31,
-    volatilityAnnual: 19,
-    inflationAdjustedReturnRate: 6,
-    afterTaxReturnRate: 28,
-    accessSummary: "국내 지수 ETF / 대형주 ETF",
-    roleSummary: "환율과 업황 영향을 많이 받아 체감 성과가 약했던 자산",
-    color: "#dc2626",
-  },
-];
-
+// 각 해 마지막 날의 원화 가치. 2016년 말 = 100
 const growthSeries: GrowthPoint[] = [
   { year: 2016, BTC: 100, GOLD: 100, SP500: 100, NASDAQ100: 100, KOSPI: 100 },
-  { year: 2017, BTC: 620, GOLD: 112, SP500: 118, NASDAQ100: 130, KOSPI: 121 },
-  { year: 2018, BTC: 190, GOLD: 116, SP500: 111, NASDAQ100: 126, KOSPI: 104 },
-  { year: 2019, BTC: 330, GOLD: 138, SP500: 146, NASDAQ100: 168, KOSPI: 112 },
-  { year: 2020, BTC: 840, GOLD: 162, SP500: 173, NASDAQ100: 229, KOSPI: 146 },
-  { year: 2021, BTC: 1320, GOLD: 170, SP500: 223, NASDAQ100: 279, KOSPI: 162 },
-  { year: 2022, BTC: 610, GOLD: 184, SP500: 177, NASDAQ100: 188, KOSPI: 122 },
-  { year: 2023, BTC: 1190, GOLD: 204, SP500: 229, NASDAQ100: 292, KOSPI: 145 },
-  { year: 2024, BTC: 2130, GOLD: 218, SP500: 292, NASDAQ100: 407, KOSPI: 153 },
-  { year: 2025, BTC: 1760, GOLD: 242, SP500: 314, NASDAQ100: 503, KOSPI: 161 },
-  { year: 2026, BTC: 19808, GOLD: 329, SP500: 325, NASDAQ100: 585, KOSPI: 132 },
+  { year: 2017, BTC: 1274, GOLD: 100.7, SP500: 105.9, NASDAQ100: 116.6, KOSPI: 121.8 },
+  { year: 2018, BTC: 351.8, GOLD: 102.8, SP500: 103.5, NASDAQ100: 120.3, KOSPI: 100.7 },
+  { year: 2019, BTC: 710, GOLD: 126.8, SP500: 138.5, NASDAQ100: 172.4, KOSPI: 108.4 },
+  { year: 2020, BTC: 2702.5, GOLD: 148.7, SP500: 151.4, NASDAQ100: 239.1, KOSPI: 141.8 },
+  { year: 2021, BTC: 4723.8, GOLD: 157, SP500: 210.2, NASDAQ100: 331.3, KOSPI: 146.9 },
+  { year: 2022, BTC: 1785.3, GOLD: 166.2, SP500: 179.5, NASDAQ100: 235.5, KOSPI: 110.4 },
+  { year: 2023, BTC: 4672.7, GOLD: 193.2, SP500: 228.5, NASDAQ100: 371, KOSPI: 131 },
+  { year: 2024, BTC: 11832.9, GOLD: 282, SP500: 322.5, NASDAQ100: 530.4, KOSPI: 118.4 },
+  { year: 2025, BTC: 10838.9, GOLD: 453, SP500: 366.9, NASDAQ100: 623, KOSPI: 208 },
+  { year: 2026, BTC: 5658.5, GOLD: 353.3, SP500: 369.8, NASDAQ100: 641.5, KOSPI: 258.9 },
 ];
 
-const correlationMatrix: CorrelationRow[] = [
-  { label: "비트코인", BTC: 1.0, GOLD: 0.08, SP500: 0.32, NASDAQ100: 0.38, KOSPI: 0.24 },
-  { label: "금", BTC: 0.08, GOLD: 1.0, SP500: -0.11, NASDAQ100: -0.15, KOSPI: -0.06 },
-  { label: "S&P500", BTC: 0.32, GOLD: -0.11, SP500: 1.0, NASDAQ100: 0.92, KOSPI: 0.58 },
-  { label: "나스닥100", BTC: 0.38, GOLD: -0.15, SP500: 0.92, NASDAQ100: 1.0, KOSPI: 0.51 },
-  { label: "코스피", BTC: 0.24, GOLD: -0.06, SP500: 0.58, NASDAQ100: 0.51, KOSPI: 1.0 },
+// 원화 월간 수익률 119개월의 상관계수
+const correlationMatrix: ({ label: string } & Record<AssetId, number>)[] = [
+  { label: "비트코인", BTC: 1, GOLD: 0.05, SP500: 0.29, NASDAQ100: 0.29, KOSPI: 0.1 },
+  { label: "금", BTC: 0.05, GOLD: 1, SP500: 0.07, NASDAQ100: 0.07, KOSPI: 0.13 },
+  { label: "S&P500", BTC: 0.29, GOLD: 0.07, SP500: 1, NASDAQ100: 0.91, KOSPI: 0.49 },
+  { label: "나스닥100", BTC: 0.29, GOLD: 0.07, SP500: 0.91, NASDAQ100: 1, KOSPI: 0.55 },
+  { label: "코스피", BTC: 0.1, GOLD: 0.13, SP500: 0.49, NASDAQ100: 0.55, KOSPI: 1 },
 ];
 
-const allocationPresets: AllocationPreset[] = [
-  {
-    id: "aggressive",
-    label: "공격형",
-    note: "상승 탄력 우선. BTC와 나스닥 비중이 높아 하락 스트레스도 큽니다.",
-    weights: [
-      { assetId: "BTC", weight: 40 },
-      { assetId: "NASDAQ100", weight: 30 },
-      { assetId: "SP500", weight: 20 },
-      { assetId: "GOLD", weight: 10 },
-    ],
-  },
-  {
-    id: "balanced",
-    label: "균형형",
-    note: "장기 성장과 방어를 같이 보려는 사용자에게 가장 무난한 예시입니다.",
-    weights: [
-      { assetId: "BTC", weight: 20 },
-      { assetId: "GOLD", weight: 20 },
-      { assetId: "SP500", weight: 40 },
-      { assetId: "NASDAQ100", weight: 20 },
-    ],
-  },
-  {
-    id: "defensive",
-    label: "안정형",
-    note: "수익률보다 하락 스트레스를 낮추는 쪽에 초점을 둔 배분 예시입니다.",
-    weights: [
-      { assetId: "GOLD", weight: 25 },
-      { assetId: "SP500", weight: 45 },
-      { assetId: "NASDAQ100", weight: 20 },
-      { assetId: "BTC", weight: 10 },
-    ],
-  },
+// 매년 마지막 날 처음 비중으로 되돌린 경우. 거래 비용과 세금은 뺐다
+const mixes: { label: string; weights: [AssetId, number][]; multiple: number; mdd: number }[] = [
+  { label: "비트코인 10%", weights: [["SP500", 45], ["GOLD", 25], ["NASDAQ100", 20], ["BTC", 10]], multiple: 11.61, mdd: -28.5 },
+  { label: "비트코인 20%", weights: [["SP500", 40], ["GOLD", 20], ["NASDAQ100", 20], ["BTC", 20]], multiple: 21.36, mdd: -37.8 },
+  { label: "비트코인 40%", weights: [["BTC", 40], ["NASDAQ100", 30], ["SP500", 20], ["GOLD", 10]], multiple: 45.85, mdd: -50 },
 ];
 
 export const bitcoinGoldSp5002026 = {
   meta: {
     slug: "bitcoin-gold-sp500-10year-comparison-2026",
-    title: "비트코인 vs 금 vs S&P500 10년 수익 비교 2026 | 100만원이 얼마 됐을까?",
-    subtitle:
-      "2016~2026년 비트코인, 금, S&P500, 나스닥100, 코스피에 같은 돈을 투자했다면 현재 얼마가 됐을까? 누적수익률, 최대 낙폭(MDD), 회복 기간, 실질 수익, 세후 관점까지 함께 보는 인터랙티브 리포트입니다.",
-    methodology:
-      "비교 기준은 2016년 초와 2026년 4월 스냅샷을 연결한 원화 체감 기준 정적 데이터입니다. 미국 자산은 한국 투자자가 느끼는 원화 기준 결과를 읽기 쉽게 재구성했습니다.",
-    caution:
-      "세후 수익은 투자 수단별 실제 세금을 완벽히 반영한 값이 아니라 비교용 단순 추정입니다. 과거 수익률은 미래 수익을 보장하지 않으며, 이 페이지는 투자 권유가 아니라 비교 참고용 리포트입니다.",
-    updatedAt: "2026년 4월 기준 정리",
+    title: "비트코인 vs 금 vs S&P500 10년 수익 비교 2026 | 100만원 결과",
+    description: `10년 전 100만 원을 넣었다면 지금 비트코인 ${result(btc)}, 나스닥100 ${result(ndx)}, S&P500 ${result(sp)}, 금 ${result(gold)}. 하락폭과 회복 기간, 투자금별 계산 포함.`,
+    asOf: BTC_AS_OF,
+    updatedAt: "2026-12-25",
+    methodology: `2016년 마지막 날에 사서 ${BTC_AS_OF}까지 가지고 있었을 때를 원화로 비교합니다. 달러 자산은 살 때 환율 ${FX_START.toLocaleString("ko-KR")}원, 지금 환율 ${FX_END.toLocaleString("ko-KR")}원으로 바꿨습니다.`,
+    caution: "주가지수에는 배당이 빠져 있고, 수수료와 세금도 반영하지 않았습니다. 과거 기록이며 투자를 권하지 않습니다.",
   },
-  reportLead:
-    "지난 10년을 숫자로만 보면 비트코인이 압도적이지만, 최대 낙폭과 회복 기간까지 같이 보면 심리적으로 가장 버티기 쉬운 자산은 달랐습니다. 금은 방어력, S&P500은 균형, 나스닥100은 성장, 코스피는 체감 한계가 분명했던 흐름을 한 화면에서 비교합니다.",
+  reportLead: `가장 많이 불어난 것은 비트코인(${btc.multiple.toFixed(1)}배)이지만 중간에 ${Math.abs(btc.mdd)}% 떨어졌고 이전 고점을 되찾는 데 ${btc.recoveryMonths}개월이 걸렸습니다. 나스닥100은 ${ndx.multiple.toFixed(1)}배, S&P500은 ${sp.multiple.toFixed(1)}배, 금은 ${gold.multiple.toFixed(1)}배, 코스피는 ${kospi.multiple.toFixed(1)}배입니다.`,
   heroStats: [
-    { label: "100만원 결과 1위", value: "1억 9,808만원", note: "비트코인 기준" },
-    { label: "최대 낙폭 최악", value: "-78%", note: "비트코인 기준" },
-    { label: "변동성 최저", value: "15%", note: "금 기준" },
-    { label: "심리적 균형", value: "S&P500", note: "성과와 버티기의 중간점" },
-  ],
-  kpis: [
-    { label: "수익률 1위", value: "비트코인", sub: "+19,708%" },
-    { label: "실질 수익률 1위", value: "비트코인", sub: "+14,820%" },
-    { label: "방어력 대표", value: "금", sub: "MDD -18%" },
-    { label: "균형형 대표", value: "S&P500", sub: "수익·변동성 균형" },
-    { label: "성장형 대표", value: "나스닥100", sub: "+485%" },
-    { label: "체감 약세", value: "코스피", sub: "실질 수익 낮음" },
+    { label: "비트코인", value: result(btc), note: `최고가보다 ${Math.abs(btc.fromPeak)}% 낮음` },
+    { label: "나스닥100", value: result(ndx), note: `최고가보다 ${Math.abs(ndx.fromPeak)}% 낮음` },
+    { label: "S&P500", value: result(sp), note: `최고가보다 ${Math.abs(sp.fromPeak)}% 낮음` },
+    { label: "금", value: result(gold), note: `최고가보다 ${Math.abs(gold.fromPeak)}% 낮음` },
   ],
   snapshots,
   growthSeries,
   correlationMatrix,
-  allocationPresets,
+  mixes: mixes.map((mix) => ({
+    ...mix,
+    weightLabel: mix.weights.map(([id, weight]) => `${by(id).label} ${weight}%`).join(" · "),
+    resultLabel: formatKoreanWon(mix.multiple * 1_000_000),
+  })),
   patternNotes: [
-    {
-      title: "수익률 1등과 편한 투자 1등은 다릅니다",
-      body: "비트코인은 10년 누적 성과가 압도적이지만 하락폭과 회복 스트레스도 가장 컸습니다. 숫자상 최고 성과와 실제 버티기 쉬운 자산은 다를 수 있습니다.",
-    },
-    {
-      title: "금은 재미보다 방어력으로 읽어야 합니다",
-      body: "금은 수익률만 보면 지루하지만, 위기 구간에서 낙폭이 작고 다른 위험자산과의 상관이 낮아 포트폴리오 방어 자산으로 해석하는 편이 맞습니다.",
-    },
-    {
-      title: "S&P500은 긴 호흡에서 설득력이 큽니다",
-      body: "S&P500은 비트코인만큼 화려하지 않아도 회복력과 변동성, 실질 수익의 균형이 좋아 장기 보유 관점에서 가장 무난한 대표 자산으로 보입니다.",
-    },
-    {
-      title: "한국 투자자 체감은 환율과 수단에서 갈립니다",
-      body: "같은 미국 자산이라도 직접 미국 ETF를 사는지, 국내 상장 ETF를 사는지, 환율을 어떻게 체감하는지에 따라 실제 투자 경험은 달라집니다.",
-    },
+    { title: "비트코인은 언제 샀는지가 결과를 갈랐습니다", body: `2016년 말에 샀다면 ${btc.multiple.toFixed(1)}배지만, 2024년 말에 샀다면 지금 절반도 안 남습니다. 10년 수익률 하나로 판단하기 어려운 이유입니다.` },
+    { title: "금도 크게 떨어질 때가 있습니다", body: `금은 안전하다는 인식이 있지만 ${gold.mddFrom} 최고가에서 ${gold.mddTo}까지 원화로 ${Math.abs(gold.mdd)}% 내렸습니다. 지난 10년 동안 S&P500이 겪은 가장 큰 하락(${Math.abs(sp.mdd)}%)보다 큽니다.` },
+    { title: "S&P500은 하락폭이 가장 작고 회복이 가장 빨랐습니다", body: `코로나 때 ${Math.abs(sp.mdd)}% 내렸다가 ${sp.recoveryMonths}개월 만에 회복했습니다. 월별 흔들림도 다섯 자산 중 가장 작았습니다.` },
+    { title: "환율이 수익을 더했습니다", body: `원·달러 환율이 10년 동안 ${((FX_END / FX_START - 1) * 100).toFixed(1)}% 올라 달러 자산의 원화 수익이 그만큼 늘었습니다. 환율이 내리면 반대로 줄어듭니다.` },
   ],
-  references: {
-    official: [
-      { label: "BLS CPI", href: "https://www.bls.gov/cpi/" },
-      { label: "S&P Dow Jones Indices", href: "https://www.spglobal.com/spdji/" },
-      { label: "Nasdaq Indexes", href: "https://indexes.nasdaqomx.com/" },
-    ],
-    market: [
-      { label: "KRX 금시장", href: "http://gold.krx.co.kr/" },
-      { label: "한국거래소 ETF 정보", href: "https://data.krx.co.kr/" },
-      { label: "코스피 지수 정보", href: "https://data.krx.co.kr/" },
-    ],
-    next: [
-      { label: "적립식 투자 계산기", href: "/tools/dca-investment-calculator/" },
-      { label: "FIRE 계산기", href: "/tools/fire-calculator/" },
-      { label: "반도체 ETF 비교 2026", href: "/reports/semiconductor-etf-2026/" },
-    ],
-  },
+  sources: [
+    { label: "Coin Metrics 비트코인 일별 가격", href: "https://docs.coinmetrics.io/api/v4/" },
+    { label: "FRED S&P500", href: "https://fred.stlouisfed.org/series/SP500" },
+    { label: "FRED 나스닥100", href: "https://fred.stlouisfed.org/series/NASDAQ100" },
+    { label: "Yahoo Finance 금 선물", href: "https://finance.yahoo.com/quote/GC=F/history/" },
+    { label: "Yahoo Finance 코스피", href: "https://finance.yahoo.com/quote/%5EKS11/history/" },
+    { label: "FRED 원·달러 환율", href: "https://fred.stlouisfed.org/series/DEXKOUS" },
+    { label: "2026년 11월 소비자물가동향", href: "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791854" },
+  ],
   relatedLinks: [
+    { label: "비트코인 연도별 가격", href: "/reports/bitcoin-annual-return-history/" },
+    { label: "금값 10년 비교", href: "/reports/gold-price-2016-vs-2026/" },
     { label: "적립식 투자 계산기", href: "/tools/dca-investment-calculator/" },
-    { label: "FIRE 계산기", href: "/tools/fire-calculator/" },
-    { label: "반도체 ETF 비교 2026", href: "/reports/semiconductor-etf-2026/" },
+  ],
+  intro: [
+    `10년 전에 100만 원을 넣었다면 지금 얼마일지를 다섯 자산으로 비교합니다. ${BTC_AS_OF} 기준 비트코인은 ${result(btc)}, 나스닥100은 ${result(ndx)}, S&P500은 ${result(sp)}, 금은 ${result(gold)}, 코스피는 ${result(kospi)}입니다. 모두 원화로 바꾼 값이라 환율 변화가 들어 있습니다.`,
+    `최대 하락폭은 가장 비쌌던 날부터 가장 많이 떨어진 날까지의 하락률입니다. 회복 기간은 그 고점을 다시 넘을 때까지 걸린 시간이고, 금과 코스피는 2026년에 시작된 하락이 가장 커서 아직 회복하지 못했습니다. 최종 수익률이 높은 자산이라도 크게 떨어졌을 때 중간에 팔았다면 결과는 전혀 달라집니다.`,
+    `물가를 뺀 수익률은 소비자물가지수로 계산했습니다. 2016년 12월부터 2026년 11월까지 물가가 약 ${((CPI_MULTIPLE - 1) * 100).toFixed(0)}% 올랐으므로, 100만 원이 125만 원이 되어야 겨우 본전입니다. 코스피의 수익률 ${formatSignedPercent(kospi.totalReturn)}도 물가를 빼면 ${formatSignedPercent(kospi.realReturn)}로 줄어듭니다. 그래프의 물가 반영 탭에서 다섯 자산을 비교할 수 있습니다.`,
+    "주가지수에는 배당이 빠져 있습니다. 배당을 다시 투자했다면 S&P500은 약 4.4배, 나스닥100은 약 6.8배로 늘어납니다. 실제 상품의 수수료와 세금, 국내 거래소와 해외의 가격 차이는 반영하지 않았으므로 자산별 성격을 비교하는 참고 자료로 보고, 실제 투자 전에는 상품별 비용을 확인하세요.",
   ],
   faq: [
-    {
-      q: "지난 10년 수익률 1위는 무조건 비트코인인가요?",
-      a: "이 페이지 기준으로는 그렇지만, 중요한 건 최종 수익률 하나만이 아닙니다. 비트코인은 중간 낙폭과 회복 기간이 매우 커서 실제 체감은 전혀 다를 수 있습니다.",
-    },
-    {
-      q: "금은 왜 계속 비교 대상에 들어가나요?",
-      a: "금은 수익률 경쟁보다 방어력과 분산 효과에서 의미가 큽니다. 위험자산이 흔들리는 구간에서 심리적 완충 역할을 하기 때문에 장기 비교에서 빠지지 않습니다.",
-    },
-    {
-      q: "S&P500과 나스닥100 중 장기투자는 뭐가 더 좋나요?",
-      a: "나스닥100은 성장 탄력이 더 강했지만 변동성도 컸습니다. S&P500은 성과와 버티기 난이도 균형이 좋아 더 넓은 사용자에게 무난한 축으로 읽을 수 있습니다.",
-    },
-    {
-      q: "환율까지 반영한 수익률인가요?",
-      a: "네. 이 리포트는 한국 투자자 체감을 위해 원화 기준 결과를 읽기 쉽게 정리했습니다. 다만 실제 투자 수단별 체결 환율과 비용은 다를 수 있습니다.",
-    },
-    {
-      q: "세후 수익은 실제와 똑같나요?",
-      a: "아닙니다. 코인, 금, 해외 ETF, 국내 ETF의 과세 구조가 모두 다르기 때문에 이 페이지에서는 비교를 위한 단순 추정치만 제공합니다.",
-    },
-    {
-      q: "2026년 지금 들어가도 늦지 않았나요?",
-      a: "이 페이지는 진입 타이밍을 단정하지 않습니다. 다만 현재 가격대에서 중요한 질문은 무엇을 살지보다 어떤 하락을 견딜 수 있는 비중으로 살지에 가깝습니다.",
-    },
-  ] satisfies AssetFaqItem[],
-  calculatorDefaults: {
-    compareMode: "growth" as CompareMode,
-    investmentAmount: 1_000_000,
-    allocationPreset: "balanced" as AllocationPreset["id"],
-  },
+    { q: "10년 전에 비트코인을 100만 원어치 샀다면 지금 얼마인가요?", a: `2016년 마지막 날에 샀다면 ${BTC_AS_OF} 기준 약 ${result(btc)}입니다. 2025년 10월 최고가보다는 원화로 ${Math.abs(btc.fromPeak)}% 줄어든 금액입니다.` },
+    { q: "금과 S&P500 중 10년 수익률은 어느 쪽이 높나요?", a: `S&P500이 ${formatSignedPercent(sp.totalReturn)}, 금이 ${formatSignedPercent(gold.totalReturn)}로 S&P500이 조금 높습니다. 배당까지 다시 투자했다면 차이는 더 벌어집니다. 2025년 말까지는 금이 앞섰지만 2026년에 금값이 크게 내리며 뒤집혔습니다.` },
+    { q: "다섯 자산 중 가장 덜 떨어진 것은 무엇인가요?", a: `S&P500입니다. 원화 기준 최대 하락폭은 S&P500 ${sp.mdd}%, 나스닥100 ${ndx.mdd}%, 금 ${gold.mdd}%, 코스피 ${kospi.mdd}%, 비트코인 ${btc.mdd}%입니다.` },
+    { q: "코스피는 10년 동안 얼마나 올랐나요?", a: `2016년 말 ${kospi.displayStart}에서 ${BTC_AS_OF} ${kospi.displayEnd}까지 ${formatSignedPercent(kospi.totalReturn)}입니다. 다섯 자산 중 가장 낮고, ${kospi.mddFrom} 최고가보다 ${Math.abs(kospi.fromPeak)}% 낮습니다.` },
+    { q: "환율까지 반영한 수익률인가요?", a: `네. 비트코인, 금, S&P500, 나스닥100은 달러 가격에 원·달러 환율을 곱했습니다. 환율은 ${FX_START.toLocaleString("ko-KR")}원에서 ${FX_END.toLocaleString("ko-KR")}원으로 올랐습니다.` },
+    { q: "비트코인과 주식은 같이 움직이나요?", a: "월별 수익률의 상관계수가 S&P500과 0.29로 약하게 같이 움직였습니다. 1에 가까울수록 같이, 0에 가까울수록 따로 움직인다는 뜻입니다. S&P500과 나스닥100은 0.91로 거의 함께 움직여 둘을 나눠 사도 분산 효과가 작습니다." },
+  ],
+  calculatorDefaults: { compareMode: "growth" as CompareMode, investmentAmount: 1_000_000 },
 };
-
-export function formatKoreanWon(value: number) {
-  const safe = Math.round(Number(value) || 0);
-  if (safe >= 100_000_000) {
-    return `${(safe / 100_000_000).toFixed(1)}억원`;
-  }
-  if (safe >= 10_000) {
-    return `${Math.round(safe / 10_000).toLocaleString("ko-KR")}만원`;
-  }
-  return `${safe.toLocaleString("ko-KR")}원`;
-}
-
-export function formatSignedPercent(value: number) {
-  const rounded = Number(value.toFixed(1));
-  return `${rounded > 0 ? "+" : ""}${rounded.toLocaleString("ko-KR")}%`;
-}
-
-export function formatRecoveryLabel(months: number | null) {
-  return months == null ? "미회복" : `${months}개월`;
-}
-
-export function calcInvestmentOutcome(amount: number, asset: AssetSnapshot) {
-  const safeAmount = Math.max(Number(amount) || 0, 0);
-  const multiple = asset.endValue / asset.startValue;
-  const finalAmount = Math.round(safeAmount * multiple);
-  const profitAmount = finalAmount - safeAmount;
-
-  return {
-    finalAmount,
-    profitAmount,
-    multiple,
-    finalLabel: formatKoreanWon(finalAmount),
-    profitLabel: formatKoreanWon(profitAmount),
-  };
-}
