@@ -15,7 +15,13 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
 
 // 빌드 시 예시표 — 브라우저 계산기와 같은 모듈(payroll-estimate-2026-core.js)을 쓴다
 
-const man = (won: number) => `${Math.round(won / 10_000).toLocaleString("ko-KR")}만원`;
+const man = (won: number) => {
+  const total = Math.round(won / 10_000);
+  const eok = Math.floor(total / 10_000);
+  const rest = total % 10_000;
+  if (!eok) return `${total.toLocaleString("ko-KR")}만원`;
+  return rest ? `${eok}억 ${rest.toLocaleString("ko-KR")}만원` : `${eok}억원`;
+};
 const EXAMPLE_CASES: Array<[number, number]> = [
   [40_000_000, 3], [40_000_000, 10], [50_000_000, 5], [50_000_000, 10], [50_000_000, 20],
   [60_000_000, 10], [60_000_000, 20], [80_000_000, 10], [80_000_000, 20], [100_000_000, 30],
@@ -31,6 +37,16 @@ const e5k10 = ex(50_000_000, 10);
 const e5k20 = ex(50_000_000, 20);
 const e8k20 = ex(80_000_000, 20);
 const flat6 = e5k5.gross * 0.06;
+
+// 퇴직금을 연금으로 매년 똑같이 나눠 받을 때 내는 퇴직소득세 비율 (2026년 수령분부터 20년 초과 구간 50%)
+const pensionTaxShare = (payYears: number) =>
+  Array.from({ length: payYears }, (_, i) => (i < 10 ? 0.7 : i < 20 ? 0.6 : 0.5)).reduce((a, b) => a + b, 0) / payYears;
+const PENSION_YEARS = [10, 20, 30];
+const pensionRows = [e5k10, e5k20, e8k20, ex(100_000_000, 30)].map((e) => ({
+  ...e,
+  byYears: PENSION_YEARS.map((payYears) => e.totalTax * pensionTaxShare(payYears)),
+}));
+const e8k20Saving = e8k20.totalTax * (1 - pensionTaxShare(20));
 ---
 
 <BaseLayout
@@ -136,7 +152,7 @@ const flat6 = e5k5.gross * 0.06;
         <p class="panel-heading__summary">근속연수와 상여 반영 여부에 따라 평균임금과 퇴직금 규모가 얼마나 달라지는지 빠르게 확인합니다. 퇴직소득세는 근속연수공제·환산급여공제·연분연승법으로 자동 계산합니다.</p>
       </div>
       <div class="table-wrap">
-        <table class="result-table">
+        <table class="result-table result-table--fit">
           <thead>
             <tr>
               <th>항목</th>
@@ -182,6 +198,35 @@ const flat6 = e5k5.gross * 0.06;
       </div>
     </section>
 
+    <section class="content-section">
+      <div class="section-header section-header--compact">
+        <p class="section-header__eyebrow">예시표 · 추정</p>
+        <h2>퇴직금을 연금으로 나눠 받으면 세금이 얼마나 줄까</h2>
+        <p>IRP로 옮긴 퇴직금을 매년 같은 금액으로 나눠 받을 때 퇴직금 원금에 붙는 세금의 합계입니다. 2026년 수령분부터 20년을 넘는 구간은 퇴직소득세의 50%만 냅니다.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="result-table result-table--fit">
+          <thead>
+            <tr>
+              <th>연봉·근속</th>
+              <th>일시금 세금</th>
+              {PENSION_YEARS.map((payYears) => <th>{payYears}년 연금</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {pensionRows.map((e) => (
+              <tr>
+                <td>{man(e.annualSalary)}·{e.years}년</td>
+                <td>{man(e.totalTax)}</td>
+                {e.byYears.map((tax) => <td>{man(tax)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>1~10년차는 70%, 11~20년차는 60%, 21년차부터는 50%를 적용했습니다. 계좌에서 불어난 수익에 붙는 세금은 넣지 않았고, 연금수령한도를 넘겨 찾은 금액은 이 감면을 받지 못합니다.</p>
+    </section>
+
     <InfoNotice
       title="안내"
       lines={[
@@ -200,7 +245,7 @@ const flat6 = e5k5.gross * 0.06;
           `이 구조 때문에 퇴직금의 실효세율은 생각보다 훨씬 낮습니다. 연봉 5,000만원으로 5년 근무하면 세전 퇴직금은 약 ${man(e5k5.gross)}이고 퇴직소득세와 지방세를 합친 세금은 ${e5k5.totalTax.toLocaleString("ko-KR")}원(실효세율 ${e5k5.effectiveTaxRate.toFixed(2)}%)입니다. 흔히 쓰는 '6% 정도 뗀다'는 가정을 적용하면 세금이 약 ${man(flat6)}으로 계산돼 실제보다 몇 배 크게 잡힙니다.`,
           `근속연수가 길수록 공제가 커져 실효세율이 크게 오르지 않습니다. 같은 연봉 5,000만원 기준으로 10년 근무 시 세전 ${man(e5k10.gross)}에 세금 ${e5k10.totalTax.toLocaleString("ko-KR")}원(${e5k10.effectiveTaxRate.toFixed(2)}%), 20년 근무 시 세전 ${man(e5k20.gross)}에 세금 ${e5k20.totalTax.toLocaleString("ko-KR")}원(${e5k20.effectiveTaxRate.toFixed(2)}%)입니다. 연봉 8,000만원·20년이면 세전 ${man(e8k20.gross)}에 세금 ${e8k20.totalTax.toLocaleString("ko-KR")}원(${e8k20.effectiveTaxRate.toFixed(2)}%)으로, 금액이 커져도 세율은 한 자릿수 초반에 머무릅니다.`,
           "세법상 근속연수는 1년 미만의 끝수를 1년으로 올려 계산합니다. 그래서 4년 1개월 근무와 5년 근무는 세금 계산상 같은 5년으로 취급되지만, 퇴직금 자체는 실제 재직일수에 비례해 늘어납니다. 퇴사 시점을 고민한다면 근속연수 입력값을 소수점으로 바꿔 보며 세전 금액과 세금이 각각 어떻게 움직이는지 비교해 보세요.",
-          "퇴직금을 IRP(개인형 퇴직연금) 계좌로 받아 55세 이후 연금으로 나눠 받으면, 연금 수령 10년차까지는 퇴직소득세의 70%, 그 이후는 60%만 연금소득세로 내게 되어 일시금보다 세금이 줄어듭니다. 다만 수령 한도와 중도 인출 조건이 있어 개인 상황에 따라 유리함이 달라지므로, 이 계산기의 세후 금액은 일시금 수령 기준으로 보면 됩니다.",
+          `퇴직금을 IRP(개인형 퇴직연금) 계좌로 받아 55세 이후 연금으로 나눠 받으면, 연금 수령 10년차까지는 퇴직소득세의 70%, 11~20년차는 60%, 20년을 넘으면 50%만 내면 됩니다. 50% 구간은 2026년 수령분부터 새로 생겼습니다. 연봉 8,000만원·20년 근속이라면 20년에 걸쳐 나눠 받을 때 일시금보다 세금이 약 ${man(e8k20Saving)} 줄어듭니다. 다만 연금수령한도와 중도 인출 조건이 있어 개인 상황에 따라 유리함이 달라지므로, 이 계산기의 세후 금액은 일시금 수령 기준으로 보면 됩니다.`,
         ]}
         inputPoints={[
           "현재 연봉과 근속연수만 넣어도 세전 퇴직금·퇴직소득세·세후 실수령액이 바로 계산됩니다.",
@@ -219,7 +264,8 @@ const flat6 = e5k5.gross * 0.06;
           { question: "퇴직소득세는 몇 %나 떼나요?", answer: `정해진 단일 세율이 없고 근속연수와 금액에 따라 달라집니다. 연봉 5,000만원·5년이면 약 ${e5k5.effectiveTaxRate.toFixed(1)}%, 10년이면 약 ${e5k10.effectiveTaxRate.toFixed(1)}% 수준으로, 근속연수공제와 환산급여공제 때문에 근로소득세보다 훨씬 낮습니다. 위 예시표에서 연봉·근속별 실효세율을 확인할 수 있습니다.` },
           { question: "1년 미만 근무해도 퇴직금을 받나요?", answer: "근로자퇴직급여 보장법상 계속근로기간이 1년 미만이거나 4주 평균 주 15시간 미만이면 법정 퇴직금 지급 대상이 아닙니다. 회사 규정으로 별도 지급하는 경우도 있으니 취업규칙을 확인하세요. 계산기는 근속 1년 미만이면 세금을 계산하지 않습니다." },
           { question: "상여금과 연차수당도 퇴직금에 들어가나요?", answer: "정기적·일률적으로 지급되는 상여금은 평균임금에 포함되며, 퇴직 전 1년간 받은 금액의 3/12을 더하는 방식으로 반영합니다. 전년도 미사용 연차에 대한 수당도 같은 방식으로 포함됩니다. 경영성과에 따라 비정기적으로 받는 성과급은 회사 규정과 판례에 따라 포함 여부가 달라질 수 있어 계산기에서 포함·제외를 바꿔 볼 수 있습니다." },
-          { question: "퇴직금은 언제까지 받아야 하나요?", answer: "사용자는 퇴직일로부터 14일 이내에 퇴직금을 지급해야 하며, 당사자 합의가 있으면 기일을 연장할 수 있습니다. 퇴직금은 원칙적으로 IRP 계좌로 이전되며, 55세 이후 연금으로 받으면 퇴직소득세의 30~40%가 감면됩니다." },
+          { question: "퇴직금은 언제까지 받아야 하나요?", answer: "사용자는 퇴직일로부터 14일 이내에 퇴직금을 지급해야 하며, 당사자 합의가 있으면 기일을 연장할 수 있습니다. 퇴직금은 원칙적으로 IRP 계좌로 받습니다. 55세 이후에 퇴직하거나 퇴직금이 300만원 이하이면 일반 계좌로도 받을 수 있습니다." },
+          { question: "퇴직금을 일시금과 연금 중 어떻게 받는 게 유리한가요?", answer: "세금만 보면 연금이 적습니다. 55세 이후 IRP에서 연금으로 받으면 퇴직소득세를 10년차까지 30%, 11~20년차 40%, 20년 초과 구간 50% 깎아 줍니다(20년 초과 50%는 2026년 수령분부터). 대신 돈이 오래 묶이고 수령 한도를 넘겨 찾으면 감면이 없으므로, 당장 쓸 돈이 필요한지와 함께 판단하세요." },
           { question: "근속연수를 4년 1개월로 넣으면 세금은 어떻게 되나요?", answer: "세법상 근속연수는 1년 미만 끝수를 1년으로 올리기 때문에 4년 1개월은 5년으로 계산됩니다. 반면 퇴직금은 실제 재직기간에 비례하므로, 근속연수를 4.1과 5로 각각 넣어 보면 세전 금액과 세금이 어떻게 다르게 움직이는지 확인할 수 있습니다." },
         ]}
         related={[
@@ -229,6 +275,7 @@ const flat6 = e5k5.gross * 0.06;
           { href: "/tools/health-insurance-premium-calculator/", label: "건강보험료 계산기" },
           { href: "/tools/retirement-lump-sum-interim-settlement-tax-calculator/", label: "퇴직금 중간정산 세금 계산기" },
           { href: "/tools/irp-pension-calculator/", label: "IRP 연금 계산기" },
+          { href: "/reports/retirement-pension-dc-db-irp-2026/", label: "퇴직연금 DB·DC·IRP 비교" },
           { href: "/tools/retirement-fund-depletion/", label: "은퇴자금 고갈 계산기" }
         ]}
       />
