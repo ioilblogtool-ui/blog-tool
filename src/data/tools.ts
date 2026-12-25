@@ -328,16 +328,16 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "doctor-salary-calculator",
-    title: "의사 연봉·실수령 계산기",
-    description: "근무 형태(전공의·전임의·봉직의·교수·개원의)와 전공과, 수련단계를 입력하면 2026년 기준 연봉과 월 실수령액 범위를 추정하는 페이지",
+    title: "의사 연봉 실수령 계산기",
+    description: "세전 연봉을 넣으면 월 실수령액을, 세후 월급(네트)을 넣으면 세전 연봉을 계산합니다. 병원별·전공과별 평균 연봉도 볼 수 있습니다.",
     order: 1.68,
     eyebrow: "의사 연봉",
     category: "calculator",
     iframeReady: true,
-    badges: ["신규", "의사", "연봉"],
+    badges: ["의사", "연봉"],
     previewStats: [
-      { label: "봉직의 연봉", value: "약 1.2억~3억" },
-      { label: "기준", value: "2026 추정" }
+      { label: "의사 평균 연봉", value: "2억 8,518만 원" },
+      { label: "기준", value: "2023년 조사" }
     ]
   },
   {

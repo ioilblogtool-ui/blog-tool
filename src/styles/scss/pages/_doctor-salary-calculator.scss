@@ -1,6 +1,8 @@
 .dsc-page {
   .dsc-preset-grid {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 12px;
     gap: 8px;
   }
 
@@ -30,55 +32,10 @@
 
     &:hover,
     &.is-active {
-      border-color: #2563eb;
-      background: #eff6ff;
+      border-color: var(--color-brand-primary);
+      background: var(--color-brand-tint);
       transform: translateY(-1px);
     }
-  }
-
-  .dsc-worktype-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-
-  .dsc-worktype-btn {
-    display: grid;
-    gap: 4px;
-    padding: 10px;
-    border: 1.5px solid #e3e1d8;
-    border-radius: 10px;
-    background: #fff;
-    text-align: left;
-    cursor: pointer;
-    transition: border-color 0.16s, background 0.16s, color 0.16s;
-
-    strong {
-      font-size: 13px;
-      font-weight: 800;
-      color: #374151;
-    }
-
-    span {
-      font-size: 12px;
-      color: var(--color-text-muted);
-    }
-
-    &:hover,
-    &.is-active {
-      border-color: #2563eb;
-      background: #eff6ff;
-
-      strong,
-      span {
-        color: #2563eb;
-      }
-    }
-  }
-
-  .field.is-hidden {
-    display: none;
   }
 
   .dsc-result-grid {
@@ -101,8 +58,8 @@
     background: #fff;
 
     &--main {
-      border-color: #2563eb;
-      background: #eef6ff;
+      border-color: var(--color-brand-primary);
+      background: var(--color-brand-tint);
     }
 
     span {
@@ -120,36 +77,9 @@
     }
 
     small {
-      color: #2563eb;
+      color: var(--color-brand-primary);
       font-size: 12px;
       font-weight: 800;
-    }
-  }
-
-  .dsc-detail-note {
-    margin: 12px 0 0;
-    padding-top: 12px;
-    border-top: 1px solid #ece9df;
-    font-size: 13px;
-    color: var(--color-text-muted);
-    line-height: 1.6;
-  }
-
-  .dsc-allowance-list {
-    margin: 0;
-    padding-left: 18px;
-    display: grid;
-    gap: 6px;
-    font-size: 13px;
-    color: #4b5563;
-    line-height: 1.6;
-
-    strong {
-      color: #374151;
-    }
-
-    span {
-      color: var(--color-text-muted);
     }
   }
 
@@ -160,35 +90,62 @@
 
   .dsc-table {
     width: 100%;
-    min-width: 520px;
     border-collapse: collapse;
     font-size: 13px;
+    font-variant-numeric: tabular-nums;
 
-    th,
-    td {
-      padding: 11px 10px;
+    th, td {
+      padding: 10px 8px;
       border-bottom: 1px solid #ece9df;
-      text-align: left;
-      vertical-align: middle;
+      text-align: right;
+      word-break: keep-all;
     }
+    th:first-child { text-align: left; }
+    thead th { color: #374151; background: #f7f7f2; font-size: 12px; }
+    &__year { display: block; font-weight: 400; font-size: 12px; color: var(--color-text-muted); }
+  }
 
-    th {
-      color: #374151;
-      background: #f7f7f2;
-      font-size: 12px;
-      font-weight: 800;
-    }
+  .dsc-mode {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin: 12px 0;
+    padding: 0;
+    border: 0;
+    font-size: 14px;
 
-    td:nth-child(2),
-    td:nth-child(3) {
-      font-weight: 800;
-      color: #111827;
-      white-space: nowrap;
-    }
+    legend { margin-bottom: 8px; font-weight: 700; }
+    label { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer; }
+  }
 
-    tr.is-selected {
-      background: #eff6ff;
-    }
+  .dsc-family {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .dsc-message,
+  .dsc-note {
+    margin: 8px 0 12px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .dsc-breakdown {
+    width: 100%;
+    margin-top: 16px;
+    border-collapse: collapse;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+
+    caption { padding-bottom: 6px; text-align: left; font-weight: 700; }
+    th, td { padding: 9px 0; border-bottom: 1px solid #ece9df; }
+    th { text-align: left; font-weight: 400; color: var(--color-text-muted); }
+    td { text-align: right; }
+    &__total th, &__total td { border-bottom: 0; font-weight: 800; color: #111827; }
   }
 
   @media (max-width: 640px) {
@@ -198,10 +155,6 @@
 
     .dsc-result-card strong {
       font-size: 18px;
-    }
-
-    .dsc-worktype-grid {
-      grid-template-columns: minmax(0, 1fr);
     }
   }
 }

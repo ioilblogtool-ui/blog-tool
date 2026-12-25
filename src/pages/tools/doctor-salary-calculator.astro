@@ -7,39 +7,11 @@ import NextSteps from "../../components/NextSteps.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
-import {
-  DSC_ALLOWANCES,
-  DSC_DEFAULT_INPUT,
-  DSC_FAQ,
-  DSC_PRESETS,
-  DSC_RELATED_LINKS,
-  DSC_RESIDENT_STEPS,
-  DSC_SPECIALTIES,
-  DSC_TRAINEE_STAGES,
-  DSC_WORK_TYPES,
-  DSC_META,
-} from "../../data/doctorSalaryCalculator";
+import { withBase } from "../../utils/base";
+import { DSC_FAQ, DSC_INTRO, DSC_META, DSC_PRESETS, DSC_RELATED_LINKS, DSC_SPECIALTIES } from "../../data/doctorSalaryCalculator";
+import { formatMan } from "../../data/doctorSalary2026";
 
-const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
-  ? import.meta.env.BASE_URL
-  : `${import.meta.env.BASE_URL}/`;
-const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
-
-const config = {
-  workTypes: DSC_WORK_TYPES,
-  traineeStages: DSC_TRAINEE_STAGES,
-  residentSteps: DSC_RESIDENT_STEPS,
-  specialties: DSC_SPECIALTIES,
-  allowances: DSC_ALLOWANCES,
-  defaultInput: DSC_DEFAULT_INPUT,
-  presets: DSC_PRESETS,
-};
-
-const faqSchema = DSC_FAQ.map((item) => ({
-  "@type": "Question",
-  name: item.question,
-  acceptedAnswer: { "@type": "Answer", text: item.answer },
-}));
+const num = (n: number) => n.toLocaleString("ko-KR");
 ---
 
 <BaseLayout
@@ -54,7 +26,6 @@ const faqSchema = DSC_FAQ.map((item) => ({
     operatingSystem: "All",
     description: DSC_META.seoDescription,
     url: `${(import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/, "")}/tools/doctor-salary-calculator/`,
-    mainEntity: { "@type": "FAQPage", mainEntity: faqSchema },
   }}
 >
   <SiteHeader />
@@ -63,16 +34,14 @@ const faqSchema = DSC_FAQ.map((item) => ({
     <Fragment slot="hero">
       <CalculatorHero
         eyebrow="의사 연봉"
-        title="의사 연봉·실수령 계산기"
-        description="근무 형태(전공의·전임의·봉직의·교수·개원의)와 전공과를 선택하면 2026년 기준 연봉과 월 실수령액 범위를 추정합니다."
-        badges={["2026 추정", "전공별 비교", "수련단계별"]}
+        title="의사 연봉 실수령 계산기"
+        description="세전 연봉을 넣으면 월 실수령액이, 세후 월급(네트)을 넣으면 세전 연봉이 나옵니다."
       />
       <InfoNotice
         title="계산 전 확인"
         lines={[
-          DSC_META.dataNote,
-          "연봉·실수령액은 범위(최소~최대) 또는 단일 추정값으로 표시되며, 실제 금액은 병원·지역·성과급 구조에 따라 달라질 수 있습니다.",
-          "전공의·전임의는 수련단계별 급여(수당포함, 세전 추정)를, 봉직의·개원의·교수는 월 실수령(추정)을 기준으로 표시합니다.",
+          "병원에서 월급을 받는 의사 기준입니다. 의원을 직접 운영하는 원장은 세금 계산이 다릅니다.",
+          "2026년 소득세와 4대보험으로 계산한 추정액이라 실제 급여명세서와 조금 다를 수 있습니다.",
         ]}
       />
     </Fragment>
@@ -83,178 +52,108 @@ const faqSchema = DSC_FAQ.map((item) => ({
 
     <Fragment slot="aside">
       <article class="panel">
-        <div class="panel-heading">
-          <div>
-            <p class="panel-heading__eyebrow">빠른 입력</p>
-            <h2 class="panel__title">자주 찾는 케이스</h2>
-          </div>
-          <p class="panel-heading__summary">대표 케이스를 먼저 선택한 뒤 근무 형태·전공과·수련단계를 조정하세요.</p>
-        </div>
-        <div class="dsc-preset-grid">
-          {DSC_PRESETS.map((preset, index) => (
-            <button
-              type="button"
-              class={`dsc-preset-btn${index === 0 ? " is-active" : ""}`}
-              data-preset={preset.id}
-            >
-              <strong>{preset.label}</strong>
-              <span>{preset.description}</span>
-            </button>
-          ))}
+        <h2 class="panel__title">내 급여</h2>
+        <fieldset class="dsc-mode">
+          <legend>어떤 금액을 알고 있나요?</legend>
+          <label><input type="radio" name="dscMode" value="gross" checked /> 세전 연봉</label>
+          <label><input type="radio" name="dscMode" value="net" /> 세후 월급(네트)</label>
+        </fieldset>
+        <label class="field">
+          <span id="dscAmountLabel">세전 연봉 (만 원)</span>
+          <input id="dscAmount" type="text" inputmode="numeric" class="input-number" value={num(DSC_PRESETS[0].amount)} aria-describedby="dscMessage" />
+        </label>
+        <p id="dscMessage" class="dsc-message" role="status" hidden></p>
+        <div class="dsc-family">
+          <label class="field">
+            <span>나를 뺀 부양가족 (명)</span>
+            <input id="dscDependents" type="number" min="0" max="10" class="input-number" value="0" />
+          </label>
+          <label class="field">
+            <span>그중 8세 이상 자녀 (명)</span>
+            <input id="dscChildren" type="number" min="0" max="0" class="input-number" value="0" />
+          </label>
         </div>
       </article>
 
       <article class="panel">
-        <div class="panel-heading">
-          <div>
-            <p class="panel-heading__eyebrow">기본 조건</p>
-            <h2 class="panel__title">근무 형태·전공과 입력</h2>
-          </div>
-          <p class="panel-heading__summary">근무 형태에 따라 전공과 또는 수련단계 선택이 활성화됩니다.</p>
-        </div>
-
-        <div class="dsc-worktype-grid" role="group" aria-label="근무 형태 선택">
-          {DSC_WORK_TYPES.map((type) => (
-            <button type="button" class="dsc-worktype-btn" data-work-type={type.id}>
-              <strong>{type.name}</strong>
-              <span>{type.badge}</span>
+        <h2 class="panel__title">평균 금액으로 채우기</h2>
+        <div class="dsc-preset-grid">
+          {DSC_PRESETS.map((p, i) => (
+            <button type="button" class:list={["dsc-preset-btn", i === 0 && "is-active"]} data-preset={i} aria-pressed={i === 0 ? "true" : "false"}>
+              <strong>{p.label}</strong>
+              <span>{p.note} {formatMan(p.amount)}</span>
             </button>
           ))}
         </div>
-
-        <label class="field is-hidden" id="dscStageField">
-          <span>수련 단계</span>
-          <select data-dsc="residentStage" class="input-number">
-            {DSC_TRAINEE_STAGES.map((step) => (
-              <option value={step.stage}>{step.label}</option>
-            ))}
-          </select>
-        </label>
-
-        <label class="field" id="dscSpecialtyField">
-          <span>전공과</span>
-          <select data-dsc="specialtyId" class="input-number">
-            {DSC_SPECIALTIES.map((row) => (
-              <option value={row.specialty}>{row.specialty}</option>
-            ))}
-          </select>
-        </label>
       </article>
     </Fragment>
 
-    <section class="dsc-summary-panel panel">
-      <div class="panel-heading">
-        <div>
-          <p class="panel-heading__eyebrow">결과</p>
-          <h2 class="panel__title"><strong id="dscWorkTypeLabel">봉직의</strong> 연봉·실수령 추정</h2>
-        </div>
-        <p class="panel-heading__summary" id="dscSummaryText">근무 형태·전공과·수련단계에 따른 연봉·월 실수령을 추정합니다.</p>
-      </div>
-
+    <section class="panel" aria-labelledby="dscResultTitle">
+      <h2 class="panel__title" id="dscResultTitle">계산 결과</h2>
       <div class="dsc-result-grid" aria-live="polite">
         <article class="dsc-result-card dsc-result-card--main">
-          <span id="dscMonthlyLabel">월 실수령 (추정)</span>
-          <strong id="dscMonthlyValue">-</strong>
-          <small>추정</small>
-        </article>
-        <article class="dsc-result-card dsc-result-card--main">
-          <span>연봉 (세전, 추정)</span>
-          <strong id="dscAnnualValue">-</strong>
-          <small>추정</small>
+          <span id="dscMainLabel">월 실수령</span>
+          <strong id="dscMain">-</strong>
         </article>
         <article class="dsc-result-card">
-          <span>상세 구분</span>
-          <strong id="dscDetailLabel">-</strong>
+          <span id="dscSubLabel">세전 연봉</span>
+          <strong id="dscSub">-</strong>
+        </article>
+        <article class="dsc-result-card">
+          <span>매달 빠지는 세금·보험료</span>
+          <strong id="dscDeduction">-</strong>
         </article>
       </div>
-      <p class="dsc-detail-note" id="dscDetailNote"></p>
+      <table class="dsc-breakdown">
+        <caption>한 달 급여 내역</caption>
+        <tbody>
+          <tr><th scope="row">세전 월급</th><td id="dscGrossMonthly">-</td></tr>
+          <tr><th scope="row">소득세·지방소득세</th><td id="dscTax">-</td></tr>
+          <tr><th scope="row">국민연금</th><td id="dscPension">-</td></tr>
+          <tr><th scope="row">건강보험·장기요양보험</th><td id="dscHealth">-</td></tr>
+          <tr><th scope="row">고용보험</th><td id="dscEmployment">-</td></tr>
+          <tr class="dsc-breakdown__total"><th scope="row">월 실수령</th><td id="dscNetMonthly">-</td></tr>
+        </tbody>
+      </table>
     </section>
 
-    <!-- 다음 행동 -->
     <NextSteps
       title="이 결과로 이어서 확인하기"
       steps={[
         { href: "/tools/salary-tier/", label: "내 연봉은 직장인 상위 몇 %?", description: "계산된 연봉을 넣으면 전체 분포에서 위치를 봅니다." },
-        { href: "/reports/doctor-salary-2026/", label: "의사 연봉 비교 리포트", description: "전공과·병원 규모별 연봉 차이를 봅니다." },
+        { href: "/reports/doctor-salary-2026/", label: "의사 연봉 비교 리포트", description: "전공과와 병원 규모별 연봉 차이를 봅니다." },
       ]}
     />
 
-    <section class="panel">
-      <div class="panel-heading">
-        <div>
-          <p class="panel-heading__eyebrow">수당 구조</p>
-          <h2 class="panel__title">의사 수당 종류</h2>
-        </div>
-        <p class="panel-heading__summary">근무 형태·전공에 따라 적용 여부와 금액이 달라질 수 있습니다.</p>
-      </div>
-      <ul class="dsc-allowance-list" id="dscAllowanceNotes"></ul>
-    </section>
-
-    <section class="panel">
-      <div class="panel-heading">
-        <div>
-          <p class="panel-heading__eyebrow">전공과 비교</p>
-          <h2 class="panel__title">전공과별 봉직의·개원의 연봉</h2>
-        </div>
-        <p class="panel-heading__summary">선택한 전공과를 기준으로 다른 전공과와 연봉 범위를 비교합니다.</p>
-      </div>
+    <section class="panel" aria-labelledby="dscSpecialtyTitle">
+      <h2 class="panel__title" id="dscSpecialtyTitle">전공과별 의원 의사 연봉</h2>
+      <p class="dsc-note">정부 조사에서 공개된 가장 최근 연도의 금액입니다. 2020년은 코로나19로 환자가 줄었던 해라 2022년 금액과 순위를 바로 비교하기 어렵습니다. 월 실수령은 월급으로 받는다고 보고 계산했습니다.</p>
       <div class="dsc-table-wrap">
         <table class="dsc-table">
-          <thead>
-            <tr>
-              <th>전공과</th>
-              <th>봉직의 연봉 (추정)</th>
-              <th>개원의 연봉 (추정)</th>
-              <th>수요</th>
-            </tr>
-          </thead>
-          <tbody id="dscSpecialtyRows"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-heading">
-        <div>
-          <p class="panel-heading__eyebrow">수련 단계 비교</p>
-          <h2 class="panel__title">전공의·전임의 단계별 급여</h2>
-        </div>
-        <p class="panel-heading__summary">인턴부터 전임의(펠로우)까지 단계별 월급(수당포함)·연봉 추정치입니다.</p>
-      </div>
-      <div class="dsc-table-wrap">
-        <table class="dsc-table">
-          <thead>
-            <tr>
-              <th>단계</th>
-              <th>월 급여 (수당포함, 추정)</th>
-              <th>연봉 (추정)</th>
-            </tr>
-          </thead>
-          <tbody id="dscResidentRows"></tbody>
+          <thead><tr><th>전공과</th><th>평균 연봉</th><th>월 실수령(추정)</th></tr></thead>
+          <tbody>
+            {DSC_SPECIALTIES.map((s) => (
+              <tr><th scope="row">{s.name}<span class="dsc-table__year">{s.year}년 조사</span></th><td>{formatMan(s.annual).replaceAll(" ", "\u00a0")}</td><td>{num(s.net)}만&nbsp;원</td></tr>
+            ))}
+          </tbody>
         </table>
       </div>
     </section>
 
     <Fragment slot="seo">
       <SeoContent
-        introTitle="의사 연봉, 왜 근무 형태마다 이렇게 다를까?"
-        intro={[
-          "의사 연봉이 궁금해지는 시점은 보통 셋 중 하나입니다. 전공의 수련을 마치고 봉직의·전임의·개원 중 어느 길을 갈지 고민할 때, 다른 병원이나 다른 전공과로 이동을 검토할 때, 또는 의대 진학을 고려하는 학생이나 보호자가 졸업 후 소득 구조를 가늠해볼 때입니다. 의사 연봉은 '평균 얼마'라는 한 줄로 정리하기 어렵습니다. 전공의·전임의·봉직의·교수·개원의 등 근무 형태에 따라 급여 구조 자체가 다르고, 같은 봉직의·개원의라도 전공과에 따라 연봉이 2~3배 이상 차이 날 수 있기 때문에 본인의 상황에 맞는 구간을 따로 확인할 필요가 있습니다.",
-          "이 계산기가 추정치를 산출하는 방식은 근무 형태별로 다릅니다. 전공의·전임의는 인턴부터 전임의(펠로우)까지 수련단계별 급여(기본급+수당 포함, 세전 추정) 테이블을 기준으로 계산하고, 봉직의·개원의·교수는 전공과 10개의 연봉 범위 데이터에서 월 실수령(추정)을 역산합니다. 봉직의는 연봉의 약 70%, 개원의는 약 65%를 실수령 비율로 적용해 세전 연봉과 체감 월급의 차이를 좁혀서 보여주는 구조입니다. 수련단계와 전공과를 분리해서 다루는 이유는 두 집단의 급여 결정 요인이 완전히 다르기 때문입니다.",
-          "결과를 읽을 때는 먼저 표시된 값이 범위인지 단일 추정값인지 확인하세요. 전공과 비교표에서 본인이 선택한 전공과가 상대적으로 높은 쪽인지 낮은 쪽인지를 보면 과별 수요와 개원 시장 상황을 함께 가늠할 수 있습니다. 예를 들어 개원 사례가 적은 응급의학과처럼 특정 전공과는 비교 대상이 제한적이라 전체 근무형태 범위를 대신 참고해야 한다는 점도 함께 봐야 합니다. 수련단계 비교표에서는 인턴에서 전임의로 올라갈수록 급여가 어떻게 변하는지, 그 변화가 본인의 수련 계획과 맞는지 견주어 보는 것이 유용합니다.",
-          "이 계산기는 보건복지부 의료인력 실태조사, 전공의 수련 규정, 병원 공시 급여, 개원의 실태조사를 종합한 추정 모델이며 특정 병원이나 개인의 실제 급여를 보장하지 않습니다. 실수령 비율은 단순화한 가정이라 개인의 소득공제, 부양가족, 4대보험 조건에 따라 실제 세후 금액은 달라질 수 있고, 개원의는 매출 규모와 운영비 구조에 따른 변동이 훨씬 큽니다. 이직이나 개원, 진로 결정처럼 중요한 의사결정 전에는 해당 병원의 공시 자료나 동료 의사의 실제 사례를 통해 별도로 확인하시길 권합니다.",
-        ]}
+        faqMicrodata
+        introTitle="의사 연봉과 네트 월급 비교하는 법"
+        intro={DSC_INTRO}
         inputPoints={[
-          "근무 형태(전공의·전임의·봉직의·교수·개원의)를 선택하면 해당 형태의 연봉 구조가 반영됩니다.",
-          "전공의를 선택하면 인턴부터 R4까지 수련단계를 선택할 수 있습니다.",
-          "봉직의·개원의를 선택하면 10개 전공과 중 하나를 선택해 전공과별 연봉 범위가 반영됩니다.",
-          "전공과 비교표와 수련단계 비교표에서 선택한 조건이 다른 항목과 비교되어 강조 표시됩니다.",
+          "세전 연봉과 세후 월급 중 알고 있는 금액을 고릅니다.",
+          "금액을 만 원 단위로 적습니다. 2억 원이면 20,000입니다.",
+          "부양가족과 자녀 수를 넣으면 세금 공제가 반영됩니다.",
         ]}
         criteria={[
-          "연봉·실수령액은 보건복지부 의료인력 실태조사, 전공의 수련 규정, 병원 공시 급여, 개원의 실태조사를 종합한 추정치입니다.",
-          "봉직의 월 실수령은 연봉의 약 70%, 개원의는 약 65%를 적용한 추정치이며 실제 세후 금액은 소득·세액공제에 따라 달라집니다.",
-          "전공의·전임의 '월 급여'는 기본급+수당을 포함한 세전 추정치로, 실수령과는 차이가 있습니다.",
-          "개원 사례가 거의 없는 전공과(응급의학과 등)는 봉직의·전체 근무형태 범위를 기준으로 표시합니다.",
+          "월 식대 20만 원을 비과세로 보고, 2026년 소득세율과 4대보험료율을 적용했습니다.",
+          "소득세는 연말정산까지 마친 한 해 세금을 12로 나눈 금액입니다. 카드 사용액 같은 추가 공제는 넣지 않았습니다.",
+          "평균 연봉은 보건복지부 보건의료인력 실태조사와 대한전공의협의회 조사에서 가져왔습니다.",
         ]}
         faq={DSC_FAQ}
         related={DSC_RELATED_LINKS}
@@ -262,6 +161,6 @@ const faqSchema = DSC_FAQ.map((item) => ({
     </Fragment>
   </SimpleToolShell>
 
-  <script id="dscConfig" type="application/json" set:html={JSON.stringify(config)} />
-  <script type="module" src={withBase("/scripts/doctor-salary-calculator.js")}></script>
+  <script id="dscConfig" type="application/json" set:html={JSON.stringify(DSC_PRESETS)} />
+  <script type="module" src={withBase("/scripts/doctor-salary-calculator.js?v=20261225")}></script>
 </BaseLayout>
