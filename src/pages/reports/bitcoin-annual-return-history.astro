@@ -6,6 +6,8 @@ import InfoNotice from "../../components/InfoNotice.astro";
 import NextSteps from "../../components/NextSteps.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import {
+  BTC_AS_OF,
+  BTC_INTRO,
   BTC_META,
   BTC_YEARS,
   BTC_HALVINGS,
@@ -15,6 +17,10 @@ import {
   BTC_FAQ,
   BTC_RELATED_LINKS,
   BTC_SOURCE_LINKS,
+  formatKrw,
+  formatPct,
+  formatUsd,
+  gainPct,
 } from "../../data/bitcoinAnnualReturn";
 
 const siteBase = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/, "");
@@ -26,22 +32,12 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
 
 const simulatorData = JSON.stringify(BTC_SIMULATOR_YEARS);
 
-const formatUsd = (v: number) =>
-  v >= 1000
-    ? "$" + v.toLocaleString("en-US", { maximumFractionDigits: 0 })
-    : "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-const formatPct = (v: number) => {
-  const sign = v > 0 ? "+" : "";
-  return sign + v.toLocaleString("en-US", { maximumFractionDigits: 0 }) + "%";
-};
-
 const jsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: BTC_META.title,
-    description: BTC_META.description,
+    description: BTC_META.seoDescription,
     dateModified: BTC_META.updatedAt,
     mainEntityOfPage: reportUrl,
     author: { "@type": "Organization", name: "비교계산소" },
@@ -74,13 +70,13 @@ const jsonLd = [
     class="container page-shell report-page btc-return-page"
     data-report="bitcoin-annual-return-history"
     data-simulator={simulatorData}
-    data-current-price={BTC_KPI.currentPrice}
+    data-current-krw={BTC_KPI.currentKrw}
   >
     <CalculatorHero
       eyebrow="암호화폐 리포트"
       title={BTC_META.title}
-      description="2011년부터 연도별 시작가·종가·수익률, 반감기 사이클, 폭락 구간, 투자 시뮬레이터까지 한눈에 정리합니다."
-      badges={["비트코인", "연도별 수익률", "반감기", "2026 기준"]}
+      description="그 해 비트코인이 얼마였는지 달러와 원화로 찾고, 그때 샀다면 지금 얼마인지 계산해 보세요."
+      badges={["연도별 가격", "원화 환산", "수익률", "2026년 12월 기준"]}
     />
 
     <InfoNotice
@@ -95,14 +91,14 @@ const jsonLd = [
     <section class="content-section btc-kpi-section" aria-labelledby="btc-kpi-title">
       <div class="btc-section-heading">
         <p>핵심 지표</p>
-        <h2 id="btc-kpi-title">비트코인, 숫자로 먼저 봅니다</h2>
-        <span>{BTC_KPI.currentPriceDate} 기준</span>
+        <h2 id="btc-kpi-title">지금은 최고가보다 {Math.abs(BTC_KPI.fromPeakPct)}% 낮습니다</h2>
+        <span>{BTC_AS_OF} 하루 마감 가격 기준</span>
       </div>
       <div class="btc-kpi-grid">
         <article class="btc-kpi-card">
-          <span class="btc-kpi-label">현재가 (추정)</span>
-          <strong class="btc-kpi-value">{formatUsd(BTC_KPI.currentPrice)}</strong>
-          <small>2026년 6월 기준</small>
+          <span class="btc-kpi-label">최근 가격</span>
+          <strong class="btc-kpi-value">{formatKrw(BTC_KPI.currentKrw)}</strong>
+          <small>{formatUsd(BTC_KPI.currentPrice)}</small>
         </article>
         <article class="btc-kpi-card">
           <span class="btc-kpi-label">역대 최고가</span>
@@ -110,26 +106,52 @@ const jsonLd = [
           <small>{BTC_KPI.allTimeHighDate}</small>
         </article>
         <article class="btc-kpi-card btc-kpi-card--best">
-          <span class="btc-kpi-label">역대 최고 연간 수익</span>
+          <span class="btc-kpi-label">가장 많이 오른 해</span>
           <strong class="btc-kpi-value btc-positive">{formatPct(BTC_KPI.bestYear.returnPct)}</strong>
           <small>{BTC_KPI.bestYear.year}년</small>
         </article>
         <article class="btc-kpi-card btc-kpi-card--worst">
-          <span class="btc-kpi-label">역대 최대 연간 손실</span>
+          <span class="btc-kpi-label">가장 많이 내린 해</span>
           <strong class="btc-kpi-value btc-negative">{formatPct(BTC_KPI.worstYear.returnPct)}</strong>
           <small>{BTC_KPI.worstYear.year}년</small>
         </article>
-        <article class="btc-kpi-card">
-          <span class="btc-kpi-label">현재까지 채굴량</span>
-          <strong class="btc-kpi-value">{BTC_KPI.minedSupply.toLocaleString()} BTC</strong>
-          <small>총 발행 한도의 {BTC_KPI.minedPct}%</small>
-        </article>
-        <article class="btc-kpi-card">
-          <span class="btc-kpi-label">반감기 이후 1년 평균 수익</span>
-          <strong class="btc-kpi-value btc-positive">+{BTC_KPI.halvingAvgReturn1Y}%</strong>
-          <small>1~3차 반감기 평균 (참고)</small>
-        </article>
       </div>
+    </section>
+
+    <!-- 연도별 가격표 -->
+    <section class="content-section btc-table-section" aria-labelledby="btc-table-title">
+      <div class="btc-section-heading">
+        <p>연도별 기록</p>
+        <h2 id="btc-table-title">연도별 비트코인 가격과 수익률</h2>
+        <span>그 해 마지막 날 가격입니다. 2026년은 {BTC_AS_OF} 가격이고, 원화는 해마다 연말 환율로 바꿨습니다.</span>
+      </div>
+      <div class="table-wrap btc-table-wrap" role="region" aria-label="연도별 비트코인 가격과 수익률 표" tabindex="0">
+        <table class="btc-annual-table">
+          <caption>비트코인 연도별 가격과 수익률 (2011~2026)</caption>
+          <thead>
+            <tr><th>연도</th><th>연말 가격</th><th>연간 수익률</th><th>그 해 최고가</th><th>주요 사건</th></tr>
+          </thead>
+          <tbody>
+            {[...BTC_YEARS].reverse().map((row) => (
+              <tr class:list={[row.highlight && "btc-halving-row"]}>
+                <td class="btc-year-cell">
+                  <strong>{row.year}</strong>
+                  {row.highlight && <span class="btc-halving-badge">반감기</span>}
+                  {row.isPartial && <span class="btc-estimate-badge">진행 중</span>}
+                </td>
+                <td class="btc-price-cell"><strong>{formatKrw(row.endKrw)}</strong><small>{formatUsd(row.endPrice)}</small></td>
+                <td class:list={["btc-return-cell", row.returnPct >= 0 ? "btc-positive" : "btc-negative"]}>{formatPct(row.returnPct)}</td>
+                <td class="btc-price-cell"><strong>{formatUsd(row.high)}</strong><small>{row.highDate}</small></td>
+                <td class="btc-event-cell">{row.keyEvent}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="btc-table-note">
+        최고가는 하루 마감 가격 기준이라 장중 최고가보다 조금 낮습니다. 출처:
+        {BTC_SOURCE_LINKS.map((link, i) => <>{i > 0 && ", "}<a href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a></>)}
+      </p>
     </section>
 
     <!-- 다음 행동 -->
@@ -141,66 +163,12 @@ const jsonLd = [
       ]}
     />
 
-    <!-- 연도별 수익률 테이블 -->
-    <section class="content-section btc-table-section" aria-labelledby="btc-table-title">
-      <div class="btc-section-heading">
-        <p>연도별 기록</p>
-        <h2 id="btc-table-title">2011년부터 2026년까지 연도별 가격과 수익률</h2>
-        <span>매년 1월 1일 시작가 → 12월 31일 종가 기준. 🔶 반감기 해.</span>
-      </div>
-      <div class="table-wrap btc-table-wrap">
-        <table class="btc-annual-table">
-          <caption>비트코인 연도별 가격·수익률 기록 (2011~2026)</caption>
-          <thead>
-            <tr>
-              <th>연도</th>
-              <th>연초가 (USD)</th>
-              <th>연말가 (USD)</th>
-              <th>연간 수익률</th>
-              <th>수익률 바</th>
-              <th>주요 이벤트</th>
-            </tr>
-          </thead>
-          <tbody>
-            {BTC_YEARS.map((row) => {
-              const isPos = row.returnPct >= 0;
-              const barWidth = Math.min(Math.abs(row.returnPct) / 55, 100);
-              return (
-                <tr class:list={[row.highlight && "btc-halving-row", row.isEstimate && "btc-estimate-row"]}>
-                  <td class="btc-year-cell">
-                    <strong>{row.year}</strong>
-                    {row.highlight && <span class="btc-halving-badge">🔶 반감기</span>}
-                    {row.isEstimate && <span class="btc-estimate-badge">추정</span>}
-                  </td>
-                  <td class="btc-price-cell">{formatUsd(row.startPrice)}</td>
-                  <td class="btc-price-cell">{formatUsd(row.endPrice)}</td>
-                  <td class:list={["btc-return-cell", isPos ? "btc-positive" : "btc-negative"]}>
-                    {formatPct(row.returnPct)}
-                  </td>
-                  <td class="btc-bar-cell" aria-hidden="true">
-                    <div class:list={["btc-bar-track"]}>
-                      <div
-                        class:list={["btc-bar-fill", isPos ? "btc-bar-fill--pos" : "btc-bar-fill--neg"]}
-                        style={`width:${barWidth}%`}
-                      />
-                    </div>
-                  </td>
-                  <td class="btc-event-cell">{row.keyEvent}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <p class="btc-table-note">※ 2025·2026년 수치는 추정·참고값입니다. 2026년은 6월 기준 YTD.</p>
-    </section>
-
     <!-- 투자 시뮬레이터 -->
     <section class="content-section btc-simulator-section" aria-labelledby="btc-sim-title">
       <div class="btc-section-heading">
         <p>투자 시뮬레이터</p>
         <h2 id="btc-sim-title">그때 얼마 투자했다면 지금 얼마일까?</h2>
-        <span>연초에 매수 후 2026년 6월 기준 현재까지 보유 가정 (환율 미반영)</span>
+        <span>그 해 초에 사서 {BTC_AS_OF}까지 가지고 있었다고 가정합니다.</span>
       </div>
       <div class="btc-simulator-box">
         <div class="btc-sim-inputs">
@@ -208,7 +176,7 @@ const jsonLd = [
             <label for="btc-sim-year">투자 시작 연도</label>
             <select id="btc-sim-year">
               {BTC_SIMULATOR_YEARS.map((y) => (
-                <option value={y.year}>{y.year}년 (연초 {formatUsd(y.startPrice)})</option>
+                <option value={y.year} selected={y.year === 2020}>{y.year}년 초 ({formatKrw(y.startKrw)})</option>
               ))}
             </select>
           </div>
@@ -219,11 +187,11 @@ const jsonLd = [
         </div>
         <div class="btc-sim-result" id="btc-sim-result" aria-live="polite">
           <div class="btc-sim-result-row">
-            <span>투자 당시 BTC 취득량 (추정)</span>
+            <span>살 수 있던 비트코인</span>
             <strong id="btc-sim-btc-amount">—</strong>
           </div>
           <div class="btc-sim-result-row">
-            <span>현재 평가금액 (추정)</span>
+            <span>현재 평가금액</span>
             <strong id="btc-sim-current-krw" class="btc-sim-highlight">—</strong>
           </div>
           <div class="btc-sim-result-row">
@@ -236,8 +204,7 @@ const jsonLd = [
           </div>
         </div>
         <p class="btc-sim-note">
-          ※ USD 기준 단순 계산입니다. 원화 환율, 거래 수수료, 세금은 반영하지 않습니다.
-          실제 투자 성과와 다를 수 있습니다.
+          살 때와 지금의 원화 가격으로 계산해 환율 변화가 들어 있습니다. 거래 수수료와 세금, 국내외 가격 차이는 뺐으므로 참고용으로만 보세요.
         </p>
       </div>
     </section>
@@ -246,8 +213,8 @@ const jsonLd = [
     <section class="content-section btc-halving-section" aria-labelledby="btc-halving-title">
       <div class="btc-section-heading">
         <p>반감기 사이클</p>
-        <h2 id="btc-halving-title">4번의 반감기 — 공급이 줄었을 때 시장은 어떻게 반응했나</h2>
-        <span>반감기 1년 전 가격 대비 이후 최고가까지의 변화입니다.</span>
+        <h2 id="btc-halving-title">반감기 1년 뒤 상승 폭은 매번 달랐습니다</h2>
+        <span>채굴 보상이 절반으로 줄어든 날의 가격과 비교했습니다.</span>
       </div>
       <div class="btc-halving-grid">
         {BTC_HALVINGS.map((h) => (
@@ -263,20 +230,16 @@ const jsonLd = [
             </div>
             <div class="btc-halving-stats">
               <div class="btc-halving-stat">
-                <span>반감기 시점 가격</span>
+                <span>반감기 날 가격</span>
                 <strong>{formatUsd(h.priceAtHalving)}</strong>
               </div>
               <div class="btc-halving-stat">
-                <span>이후 최고가</span>
-                <strong class="btc-positive">{formatUsd(h.peakPrice)}</strong>
+                <span>1년 뒤</span>
+                <strong>{formatUsd(h.price1YearAfter)} <em>{formatPct(gainPct(h.priceAtHalving, h.price1YearAfter))}</em></strong>
               </div>
               <div class="btc-halving-stat">
-                <span>최고가 달성</span>
-                <strong>{h.peakDate}</strong>
-              </div>
-              <div class="btc-halving-stat">
-                <span>반감기 전 1년 대비 최고가</span>
-                <strong class="btc-positive">+{h.returnFrom1YearBefore.toLocaleString()}%</strong>
+                <span>이후 최고가 ({h.peakDate})</span>
+                <strong>{formatUsd(h.peakPrice)} <em>{formatPct(gainPct(h.priceAtHalving, h.peakPrice))}</em></strong>
               </div>
             </div>
             <p class="btc-halving-note">{h.note}</p>
@@ -290,7 +253,7 @@ const jsonLd = [
       <div class="btc-section-heading">
         <p>주요 폭락 구간</p>
         <h2 id="btc-mdd-title">비트코인은 어떤 이유로, 얼마나 떨어졌나</h2>
-        <span>고점 대비 저점 낙폭(MDD)과 회복까지 걸린 시간입니다.</span>
+        <span>하루 마감 가격으로 잰 고점 대비 하락률과, 이전 고점을 되찾은 때입니다.</span>
       </div>
       <div class="btc-mdd-grid">
         {BTC_MDD_EVENTS.map((ev) => (
@@ -300,16 +263,16 @@ const jsonLd = [
               <span class="btc-mdd-period">{ev.period}</span>
             </div>
             <div class="btc-mdd-drawdown">
-              <span class="btc-mdd-pct btc-negative">{ev.drawdownPct}%</span>
+              <span class="btc-mdd-pct btc-negative">{formatPct(gainPct(ev.peakPrice, ev.troughPrice))}</span>
               <span class="btc-mdd-prices">
                 {formatUsd(ev.peakPrice)} → {formatUsd(ev.troughPrice)}
               </span>
             </div>
             <div class="btc-mdd-recovery">
               {ev.recoveryDate ? (
-                <span>회복: {ev.recoveryDate} ({ev.recoveryMonths}개월 소요)</span>
+                <span>회복: {ev.recoveryDate}</span>
               ) : (
-                <span class="btc-mdd-no-recovery">미회복 (전고점 기준)</span>
+                <span class="btc-mdd-no-recovery">아직 회복하지 못함</span>
               )}
             </div>
             <p class="btc-mdd-cause">{ev.cause}</p>
@@ -335,26 +298,21 @@ const jsonLd = [
     </section>
 
     <SeoContent
-      introTitle="비트코인 수익률 자주 묻는 질문"
-      intro={[
-        "비트코인 투자를 고민할 때 가장 먼저 보게 되는 것이 과거 연도별 수익률입니다. 하지만 한 해의 등락만 보면 비트코인 특유의 큰 변동성을 제대로 이해하기 어렵습니다. 이 리포트는 비트코인이 등장한 이후 연도별 수익률을 한눈에 정리해 장기 흐름을 파악할 수 있게 만든 페이지입니다.",
-        BTC_META.dataNote,
-        "비트코인은 2009년 사토시 나카모토가 최초 채굴을 시작한 이후 2011년부터 공개 시장 거래가 활성화됐습니다. 이후 4년 주기의 반감기 사이클을 거치며 급등과 급락을 반복해왔고, 이 패턴을 이해하면 단기 등락에 흔들리지 않고 장기 흐름을 가늠하는 데 도움이 됩니다.",
-        "이 리포트의 연도별 수익률은 특정 시점의 가격을 기준으로 한 결과이며, 매수·매도 시점이 며칠만 달라져도 실제 체감 수익률은 크게 달라질 수 있습니다. 과거 수익률이 미래 수익을 보장하지 않는다는 점을 반드시 고려해 투자 결정을 내리시기 바랍니다.",
-      ]}
+      introTitle="비트코인 연도별 가격 읽는 법"
+      intro={BTC_INTRO}
       inputPoints={[
-        "연도별 시작가·종가·수익률을 확인할 수 있습니다.",
-        "반감기 사이클 4회의 가격 변화 패턴을 비교합니다.",
-        "투자 시뮬레이터로 특정 연도 투자 시 현재 가치를 추정합니다.",
+        "연도별 연말 가격을 달러와 원화로 확인할 수 있습니다.",
+        "네 번의 반감기 이후 가격 변화를 비교합니다.",
+        "투자한 해와 금액을 넣으면 현재 가치를 계산합니다.",
       ]}
       criteria={[
-        "가격 데이터 출처: CoinGecko, CoinMarketCap",
-        "반감기 블록 정보: BitcoinBlockHalf",
-        "2025·2026년 수치는 추정값입니다.",
+        "가격과 발행량: Coin Metrics 하루 마감 값",
+        "원화 환산: 미국 연준이 고시한 원·달러 환율의 연말 값",
+        "FRED의 코인베이스 가격과 대조해 연말 값 차이가 최대 약 1%인 것을 확인했습니다.",
       ]}
       faq={BTC_FAQ.map((f) => ({ question: f.question, answer: f.answer }))}
     />
   </main>
 
-  <script src="/scripts/bitcoin-annual-return-history.js" defer></script>
+  <script src="/scripts/bitcoin-annual-return-history.js?v=20261225" defer></script>
 </BaseLayout>

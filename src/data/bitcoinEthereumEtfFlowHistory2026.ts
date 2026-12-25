@@ -1,4 +1,4 @@
-import { BTC_YEARS } from "./bitcoinAnnualReturn";
+import { BTC_PRICE_JUNE_2026, BTC_YEARS } from "./bitcoinAnnualReturn";
 import { ethereumReturnRows } from "./ethereumHistoricalReturns20152026";
 
 // ── 타입 ──────────────────────────────────────────
@@ -55,7 +55,6 @@ export type RelatedLink = {
 
 // 가격은 기존 리포트 데이터를 그대로 인용 — 새 숫자를 만들지 않음
 const btc2024 = BTC_YEARS.find((y) => y.year === 2024)!;
-const btc2026 = BTC_YEARS.find((y) => y.year === 2026)!;
 const eth2024 = ethereumReturnRows.find((y) => y.year === 2024)!;
 const eth2026 = ethereumReturnRows.find((y) => y.year === 2026)!;
 
@@ -121,8 +120,8 @@ export const BEF_ISSUER_FLOWS: IssuerFlow[] = [
 export const BEF_PRICE_COMPARISON: PriceComparisonRow[] = [
   {
     asset: "BTC",
-    launchPriceLabel: `$${btc2024.startPrice.toLocaleString("en-US")} (2024년 초)`,
-    currentPriceLabel: `$${btc2026.endPrice.toLocaleString("en-US")}`,
+    launchPriceLabel: `$${Math.round(btc2024.startPrice).toLocaleString("en-US")} (2024년 초)`,
+    currentPriceLabel: `$${BTC_PRICE_JUNE_2026.toLocaleString("en-US")}`,
     cumulativeLabel: "여전히 플러스",
   },
   {

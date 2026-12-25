@@ -1,4 +1,4 @@
-import { BTC_YEARS } from "./bitcoinAnnualReturn";
+import { BTC_PRICE_JUNE_2026, BTC_YEARS } from "./bitcoinAnnualReturn";
 import { ethereumReturnRows } from "./ethereumHistoricalReturns20152026";
 
 // ── 타입 ──────────────────────────────────────────
@@ -117,13 +117,13 @@ export const BVS_PRICE_HISTORY: YearPriceRow[] = [
   {
     year: 2023,
     label: "2023년 (연초 → 연말)",
-    btcRange: `${usd(btc2023.startPrice)} → ${usd(btc2023.endPrice)} (${pct(btc2023.returnPct)})`,
+    btcRange: `${usd(Math.round(btc2023.startPrice))} → ${usd(Math.round(btc2023.endPrice))} (${pct(Math.round(btc2023.returnPct))})`,
     ethRange: `${usd(eth2023.startPrice!)} → ${usd(eth2023.endPrice)} (${pct(Math.round(eth2023.returnRate!))})`,
   },
   {
     year: 2026,
-    label: "2026년 (연초 → 현재, YTD)",
-    btcRange: `${usd(btc2026.startPrice)} → ${usd(btc2026.endPrice)} (${pct(btc2026.returnPct)})`,
+    label: "2026년 (연초 → 6월 말)",
+    btcRange: `${usd(Math.round(btc2026.startPrice))} → ${usd(BTC_PRICE_JUNE_2026)} (${pct(Math.round((BTC_PRICE_JUNE_2026 / btc2026.startPrice - 1) * 100))})`,
     ethRange: `${usd(eth2026.startPrice!)} → ${usd(eth2026.endPrice)} (${pct(Math.round(eth2026.returnRate!))})`,
   },
 ];
