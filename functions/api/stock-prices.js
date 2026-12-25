@@ -6,7 +6,8 @@ const API = "https://apis.data.go.kr/1160100";
 const DAYS_BACK = 380;
 const CACHE_SECONDS = 3600;
 const BACKUP_SECONDS = 7 * 86400;
-const HEDGE_MS = 2500;
+const HEDGE_MS = 1500;
+const ATTEMPTS = 4;
 
 const compact = (date) => date.toISOString().slice(0, 10).replaceAll("-", "");
 const json = (body, status, cache) => new Response(JSON.stringify(body), {
@@ -16,7 +17,7 @@ const json = (body, status, cache) => new Response(JSON.stringify(body), {
 
 async function load(path, params, key, pick, signal) {
   const query = new URLSearchParams({ serviceKey: key, resultType: "json", numOfRows: "1000", pageNo: "1", ...params });
-  const response = await fetch(`${API}/${path}?${query}`, { signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]) });
+  const response = await fetch(`${API}/${path}?${query}`, { signal: AbortSignal.any([signal, AbortSignal.timeout(6000)]) });
   if (!response.ok) throw new Error(`upstream ${response.status}`);
   const data = await response.json();
   const result = data?.response ?? data; // 명세에는 header·body 만 적혀 있어 바깥 묶음이 없어도 읽는다
@@ -28,19 +29,21 @@ async function load(path, params, key, pick, signal) {
   ]);
 }
 
-// 공공데이터가 가끔 실패하거나 답 없이 멈춘다. 실패하면 바로, 답이 없으면 2.5초 뒤에 한 번 더 부르고 먼저 온 답을 쓴다
-async function loadTwice(...args) {
+// 공공데이터 서버에 접속이 안 될 때가 있다(522). 접속만 되면 1초 안에 답하므로,
+// 답이 없으면 1.5초마다(실패하면 바로) 새로 불러 최대 4번 시도하고 먼저 온 답을 쓴다
+async function loadRetry(...args) {
   const done = new AbortController();
-  let timer;
-  const first = load(...args, done.signal);
-  const second = new Promise((resolve) => {
-    timer = setTimeout(resolve, HEDGE_MS);
-    first.catch(resolve);
-  }).then(() => load(...args, done.signal));
+  const tries = [];
   try {
-    return await Promise.any([first, second]);
+    for (let i = 0; i < ATTEMPTS; i++) {
+      const attempt = load(...args, done.signal);
+      tries.push(attempt);
+      const wait = new Promise((resolve) => { setTimeout(resolve, HEDGE_MS); attempt.catch(resolve); });
+      const winner = await Promise.race([Promise.any(tries).catch(() => null), wait.then(() => null)]);
+      if (winner) return winner;
+    }
+    return await Promise.any(tries);
   } finally {
-    clearTimeout(timer);
     done.abort();
   }
 }
@@ -63,8 +66,8 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const pricePath = etf ? "GetSecuritiesProductInfoService_V3/getETFPriceInfo_V3" : "GetStockSecuritiesInfoService_V3/getStockPriceInfo_V3";
   try {
     const [stock, index] = await Promise.all([
-      loadTwice(pricePath, { likeSrtnCd: code, beginBasDt, endBasDt }, env.DATA_GO_KR_KEY, (item) => item.srtnCd === code),
-      loadTwice("GetMarketIndexInfoService_V3/getStockMarketIndex_V3", { idxNm: "코스피", beginBasDt, endBasDt }, env.DATA_GO_KR_KEY, (item) => item.idxNm === "코스피"),
+      loadRetry(pricePath, { likeSrtnCd: code, beginBasDt, endBasDt }, env.DATA_GO_KR_KEY, (item) => item.srtnCd === code),
+      loadRetry("GetMarketIndexInfoService_V3/getStockMarketIndex_V3", { idxNm: "코스피", beginBasDt, endBasDt }, env.DATA_GO_KR_KEY, (item) => item.idxNm === "코스피"),
     ]);
     const rows = joinRows(stock, index);
     if (rows.length < 2) throw new Error("no rows");

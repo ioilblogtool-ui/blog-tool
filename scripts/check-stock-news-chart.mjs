@@ -103,9 +103,9 @@ if (process.argv.includes("--live")) {
   const etf = await (await call("?stock=sp500")).json();
   check("ETF는 증권상품시세정보에서 받음", JSON.stringify(etf.rows) === '[["2026-11-12",25000,5342.73],["2026-11-13",25120,5290.53]]', JSON.stringify(etf.rows));
   saved.clear();
-  hang = 2;
+  hang = 6; // 주가와 코스피가 세 번씩 멈춤
   const began = Date.now();
-  check("답이 멈추면 다시 불러 받음", (await call("?stock=hynix")).status === 200 && Date.now() - began < 4000);
+  check("답이 멈추면 다시 불러 받음", (await call("?stock=hynix")).status === 200 && Date.now() - began < 6000);
   saved.delete("https://x.test/api/stock-prices?stock=hynix");
   hang = 0;
   fail = true;
