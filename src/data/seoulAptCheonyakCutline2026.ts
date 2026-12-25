@@ -509,7 +509,7 @@ const relatedLinks: RelatedLink[] = [
   { label: "내집마련 자금 계산기", href: "/tools/home-purchase-fund/", description: "분양가와 대출 가능액, 필요 현금을 먼저 계산합니다." },
   { label: "전월세 전환율 계산기", href: "/tools/jeonwolse-conversion/", description: "청약 대기 중 전세·월세 대안을 같은 기준으로 비교합니다." },
   { label: "서울 집값 2016 vs 2026 리포트", href: "/reports/seoul-housing-2016-vs-2026/", description: "서울 주거비 흐름과 청약 대안의 큰 맥락을 봅니다." },
-  { label: "서울 25개 구 전월세 전환 지도", href: "/reports/seoul-jeonwolse-ratio-2026/", description: "청약 대기 중 임차 선택지 변화를 지역별로 확인합니다." },
+  { label: "서울 전월세 비중 2026", href: "/reports/seoul-jeonwolse-ratio-2026/", description: "청약 대기 중 임차 선택지 변화를 지역별로 확인합니다." },
 ];
 
 const sourceLinks: SourceLink[] = [

@@ -4,298 +4,257 @@ import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
-import { seoulJeonwolseRatio2026, getTopDistricts, getBottomDistricts } from "../../data/seoulJeonwolseRatio2026";
+import { cityRows, districtRows, groupRows, seoulJeonwolseRatio2026 as report } from "../../data/seoulJeonwolseRatio2026";
+import { formatManwon } from "../../data/seoulHousing2016Vs2026";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
 
-const report = seoulJeonwolseRatio2026;
-const latestPoint = report.citySeries[report.citySeries.length - 1];
-const topLease = getTopDistricts("leaseRatio", 5);
-const bottomLease = getBottomDistricts("leaseRatio", 5);
-const defaultDistrict = report.districtRows[0];
-const faqItems = report.faq.map((item) => ({ question: item.q, answer: item.a }));
+const latest = cityRows[cityRows.length - 1];
+const previous = cityRows[cityRows.length - 2];
+const oldest = cityRows[0];
+const pct = (value: number) => `${value.toFixed(1)}%`;
+const signed = (value: number, unit: string) => `${value > 0 ? "+" : ""}${value.toFixed(1)}${unit}`;
+const top = districtRows[0];
+const bottom = districtRows[districtRows.length - 1];
+const over50 = (key: "y2021" | "y2026") => districtRows.filter((row) => row[key] > 50).length;
+const fastest = [...districtRows].sort((a, b) => b.change - a.change)[0];
+const yearChange = (key: "jeonse" | "rent") => (latest[key] / previous[key] - 1) * 100;
+const { conversion } = report;
+const extraRent = (deposit: number) => (deposit * conversion.rate) / 100 / 12;
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Report",
   headline: report.meta.title,
-  description: report.meta.subtitle,
+  description: report.meta.description,
   inLanguage: "ko-KR",
-  dateModified: "2026-04-14",
+  dateModified: report.meta.updatedAt,
   mainEntityOfPage: `https://bigyocalc.com/reports/${report.meta.slug}/`,
-  publisher: {
-    "@type": "Organization",
-    name: "비교계산소",
-    url: "https://bigyocalc.com",
-  },
+  publisher: { "@type": "Organization", name: "비교계산소", url: "https://bigyocalc.com" },
 };
 ---
 
-<BaseLayout title={report.meta.title} description={report.meta.subtitle} jsonLd={jsonLd}>
+<BaseLayout title={report.meta.title} description={report.meta.description} jsonLd={jsonLd}>
   <SiteHeader />
 
   <main class="container page-shell report-page sjr-page">
     <CalculatorHero
-      eyebrow="서울 부동산 리포트"
-      title="서울 25개 구 전월세 전환 지도"
-      description="전세는 어디서 빠르게 줄고 있고, 월세와 반전세는 어떤 구에서 더 빨리 늘고 있는지 2026 최신 공개 기준으로 비교합니다."
+      eyebrow="서울 주거 리포트"
+      title="서울 전월세 비중 2026"
+      description="아파트 전월세 거래에서 월세가 얼마나 늘었는지 25개 구별로 비교합니다."
     />
 
     <InfoNotice
       title="비교 기준 안내"
-      lines={[
-        "2026 수치는 연간 확정치가 아니라 2026-04-14 기준 최신 공개 자료를 정리한 YTD 참고값입니다.",
-        "서울시 공개 전월세 실거래 및 전월세 전환율 통계를 같은 기준일로 맞춰 비교했습니다.",
-        "구별 비교는 같은 기준일과 같은 해석 기준으로 읽어야 하며, 실제 계약 조건은 개별 주택 유형과 입지에 따라 달라질 수 있습니다.",
-      ]}
+      lines={[report.meta.methodology, report.meta.caution]}
     />
 
     <section class="content-section sjr-hero-board">
       <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">Editor&apos;s Brief</p>
-        <h2>서울 전월세 시장은 전세 중심에서 혼합 구조로 이동 중입니다</h2>
-        <p>{report.heroSummary}</p>
-      </div>
-      <div class="sjr-chip-row">
-        <span>서울 전세 비중 {latestPoint.leaseRatio}%</span>
-        <span>서울 월세 비중 {latestPoint.monthlyRatio}%</span>
-        <span class="is-accent">평균 전환율 {latestPoint.conversionRate.toFixed(1)}%</span>
-      </div>
-      <div class="sjr-brief-grid">
-        <article class="sjr-brief-card">
-          <p>전세가 가장 많이 남은 구</p>
-          <strong>{topLease[0].district}</strong>
-          <span>전세 비중 {topLease[0].leaseRatio2026}%</span>
-        </article>
-        <article class="sjr-brief-card">
-          <p>전세 비중이 가장 낮은 구</p>
-          <strong>{bottomLease[0].district}</strong>
-          <span>전세 비중 {bottomLease[0].leaseRatio2026}%</span>
-        </article>
-        <article class="sjr-brief-card is-accent">
-          <p>월세 전환 fastest</p>
-          <strong>관악</strong>
-          <span>월세 비중 +13%p</span>
-        </article>
-      </div>
-    </section>
-
-    <section class="content-section sjr-kpi-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">핵심 지표</p>
-        <h2>먼저 봐야 할 숫자 4개</h2>
+        <p class="section-header__eyebrow">2026년 1~10월</p>
+        <h2>서울 아파트 전월세의 {pct(latest.rentShare)}가 월세입니다</h2>
+        <p>2016년에는 {pct(oldest.rentShare)}였습니다. 전세 거래가 1년 새 {Math.abs(yearChange("jeonse")).toFixed(1)}% 줄면서 월세가 전세보다 많아졌습니다.</p>
       </div>
       <div class="sjr-kpi-grid">
-        {report.kpis.map((item) => (
-          <article class={`sjr-kpi-card ${item.tone ? `is-${item.tone}` : ""}`}>
-            <p>{item.label}</p>
-            <strong>{item.value}</strong>
-            <span>{item.sub}</span>
-          </article>
-        ))}
+        <article class="sjr-kpi-card is-warn">
+          <p>월세 비중이 가장 높은 구</p>
+          <strong>{top.name} {pct(top.y2026)}</strong>
+          <span>2021년 {pct(top.y2021)}</span>
+        </article>
+        <article class="sjr-kpi-card is-accent">
+          <p>전세가 가장 많이 남은 구</p>
+          <strong>{bottom.name} {pct(100 - bottom.y2026)}</strong>
+          <span>월세 비중 {pct(bottom.y2026)}</span>
+        </article>
+        <article class="sjr-kpi-card">
+          <p>월세가 절반을 넘는 구</p>
+          <strong>25곳 중 {over50("y2026")}곳</strong>
+          <span>2021년 {over50("y2021")}곳</span>
+        </article>
       </div>
     </section>
 
-    <section class="content-section sjr-city-chart-section">
+    <section class="content-section">
       <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">서울 전체 구조</p>
-        <h2>2021 vs 2026, 서울 전월세 구조가 어떻게 바뀌었는지</h2>
-        <p id="sjrCityChartDesc">전세·월세·반전세 비중을 한 번에 비교한 차트입니다.</p>
+        <p class="section-header__eyebrow">우리 구 확인</p>
+        <h2>구를 고르면 10년 변화를 보여드립니다</h2>
       </div>
-      <div class="sjr-chart-grid">
-        <div class="sjr-chart-panel">
-          <div class="sjr-chart-meta-row">
-            <span>stacked bar</span>
-            <span>2021 vs 2026</span>
-          </div>
-          <div class="sjr-chart-wrap">
-            <canvas id="sjrStructureChart"></canvas>
-          </div>
-        </div>
-        <div class="sjr-chart-panel">
-          <div class="sjr-chart-meta-row">
-            <span>line</span>
-            <span>2021 → 2026</span>
-          </div>
-          <div class="sjr-chart-wrap">
-            <canvas id="sjrTrendChart"></canvas>
-          </div>
-        </div>
+      <label class="sjr-field" for="sjrDistrict">
+        <span>자치구</span>
+        <select id="sjrDistrict">
+          {[...districtRows].sort((a, b) => a.name.localeCompare(b.name, "ko")).map((row) => (
+            <option value={row.name} selected={row.name === top.name}>{row.name}</option>
+          ))}
+        </select>
+      </label>
+      <div class="sjr-kpi-grid" aria-live="polite">
+        <article class="sjr-kpi-card is-warn">
+          <p>2026년 월세 비중</p>
+          <strong id="sjrNow">{pct(top.y2026)}</strong>
+          <span id="sjrRank">25개 구 중 1위</span>
+        </article>
+        <article class="sjr-kpi-card">
+          <p>2021년과 비교</p>
+          <strong id="sjrChange">{signed(top.change, "%p")}</strong>
+          <span id="sjrPast">2016년 {pct(top.y2016)}, 2021년 {pct(top.y2021)}</span>
+        </article>
+        <article class="sjr-kpi-card">
+          <p>2026년 1~10월 거래</p>
+          <strong id="sjrRent">월세 {top.count.rent.toLocaleString("ko-KR")}건</strong>
+          <span id="sjrJeonse">전세 {top.count.jeonse.toLocaleString("ko-KR")}건</span>
+        </article>
       </div>
     </section>
 
-    <section class="content-section sjr-district-board-section">
+    <section class="content-section">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">25개 구 비교</p>
-        <h2>구별 전세 잔존율과 월세 전환 흐름을 카드로 보기</h2>
-        <p>카드를 누르면 해석 패널이 바뀝니다. 서울 전체 평균이 아니라 구 단위 체감 차이를 읽는 섹션입니다.</p>
+        <h2>{fastest.name}는 5년 새 월세 비중이 {fastest.change.toFixed(1)}%p 늘었습니다</h2>
       </div>
-      <div class="sjr-district-feature" id="sjrDistrictFeature">
-        <article class="sjr-feature-card">
-          <p class="sjr-feature-card__eyebrow">선택한 자치구</p>
-          <h3 id="sjrDistrictName">{defaultDistrict.district}</h3>
-          <strong id="sjrDistrictLease">전세 비중 {defaultDistrict.leaseRatio2026}%</strong>
-          <span id="sjrDistrictTags">{defaultDistrict.tags.join(" · ")}</span>
-          <p id="sjrDistrictInterpretation">{defaultDistrict.interpretation}</p>
-          <p id="sjrDistrictDelta"><strong>2021 대비</strong> 전세 {defaultDistrict.leaseRatio2026 - defaultDistrict.leaseRatio2021}p, 월세 {defaultDistrict.monthlyRatio2026 - defaultDistrict.monthlyRatio2021}p</p>
-        </article>
+      <div class="sjr-tab-row" role="group" aria-label="정렬 기준">
+        <button type="button" class="sjr-chip-button is-active" data-sort="y2026" aria-pressed="true">월세 비중 순</button>
+        <button type="button" class="sjr-chip-button" data-sort="change" aria-pressed="false">많이 늘어난 순</button>
       </div>
-      <div class="sjr-district-grid">
-        {report.districtRows.map((item, index) => (
-          <button
-            type="button"
-            class={`sjr-district-card ${index === 0 ? "is-active" : ""}`}
-            data-district={item.district}
-          >
-            <span>{item.district}</span>
-            <strong>{item.leaseRatio2026}%</strong>
-            <small>전세</small>
-            <em>{item.monthlyRatio2026}% 월세</em>
-          </button>
-        ))}
-      </div>
-    </section>
-
-    <section class="content-section sjr-ranking-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">TOP 5 / BOTTOM 5</p>
-        <h2>전세 잔존율, 월세 전환 속도, 반전세 비중으로 다시 정렬</h2>
-        <p id="sjrRankingDesc">기본 보기는 전세 잔존율 기준입니다.</p>
-      </div>
-      <div class="sjr-tab-row" id="sjrRankingTabs">
-        <button type="button" class="sjr-chip-button is-active" data-ranking-mode="leaseRatio">전세 잔존율</button>
-        <button type="button" class="sjr-chip-button" data-ranking-mode="monthlyGrowth">월세 증가폭</button>
-        <button type="button" class="sjr-chip-button" data-ranking-mode="semiMonthlyRatio">반전세 비중</button>
-      </div>
-      <div class="sjr-ranking-grid">
-        <article class="sjr-ranking-card">
-          <div class="sjr-ranking-card__head">
-            <p>TOP 5</p>
-            <span id="sjrTopMetricLabel">전세 비중 높은 순</span>
-          </div>
-          <div id="sjrTopList" class="sjr-ranking-list"></div>
-        </article>
-        <article class="sjr-ranking-card">
-          <div class="sjr-ranking-card__head">
-            <p>BOTTOM 5</p>
-            <span id="sjrBottomMetricLabel">전세 비중 낮은 순</span>
-          </div>
-          <div id="sjrBottomList" class="sjr-ranking-list"></div>
-        </article>
-      </div>
-    </section>
-
-    <section class="content-section sjr-group-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">지역군 비교</p>
-        <h2>강남3구와 노도강은 전월세 구조가 어떻게 다른가</h2>
-      </div>
-      <div class="sjr-group-grid">
-        {report.groupCompare.map((item) => (
-          <article class="sjr-group-card">
-            <p>{item.title}</p>
-            <div class="sjr-group-metrics">
-              <span>전세 {item.leaseRatio2026}%</span>
-              <span>월세 {item.monthlyRatio2026}%</span>
-              <span>반전세 {item.semiMonthlyRatio2026}%</span>
-            </div>
-            <strong>평균 보증금 {item.avgDepositEok.toFixed(1)}억 / 월세 {item.avgMonthlyManwon}만원</strong>
-            <p>{item.summary}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section class="content-section sjr-band-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">보증금 규모별 전환율</p>
-        <h2>보증금이 낮을수록 월세화 압력이 더 큽니다</h2>
-      </div>
-      <div class="sjr-band-grid">
-        {report.depositBands.map((item) => (
-          <article class="sjr-band-card">
-            <p>{item.label}</p>
-            <strong>{item.conversionRate.toFixed(1)}%</strong>
-            <span>{item.summary}</span>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section class="content-section sjr-scenario-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">임차인 체감</p>
-        <h2>전세가 줄어드는 것이 실제 부담으로 번역되는 방식</h2>
-      </div>
-      <div class="sjr-scenario-grid">
-        {report.tenantScenarios.map((item) => (
-          <article class="sjr-scenario-card">
-            <p>{item.title}</p>
-            <strong>보증금 {item.beforeDepositEok.toFixed(1)}억 → {item.afterDepositEok.toFixed(1)}억</strong>
-            <span>월세 {item.monthlyManwon}만원 / 연 {item.annualBurdenManwon.toLocaleString("ko-KR")}만원</span>
-            <p>{item.summary}</p>
-          </article>
-        ))}
-      </div>
-      <div class="sjr-highlight-grid">
-        {report.districtHighlights.map((item) => (
-          <article class="sjr-highlight-card">
-            <p>{item.district}</p>
-            <strong>{item.title}</strong>
-            <span>{item.signal}</span>
-            <p>{item.summary}</p>
-            <small>{item.why}</small>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section class="content-section sjr-source-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">출처와 다음 이동</p>
-        <h2>공식 자료와 연결 계산기</h2>
-      </div>
-      <div class="sjr-source-grid">
-        <article class="sjr-source-panel">
-          <h3>공식 자료</h3>
-          <div class="sjr-link-list">
-            {report.sourceLinks.map((item) => (
-              <a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a>
+      <div class="sjr-table-wrap">
+        <table class="sjr-table">
+          <thead><tr><th>구</th><th>2016년</th><th>2021년</th><th>2026년</th><th>5년 변화</th></tr></thead>
+          <tbody id="sjrRows">
+            {districtRows.map((row) => (
+              <tr data-y2026={row.y2026} data-change={row.change}>
+                <td>{row.name}</td>
+                <td>{pct(row.y2016)}</td>
+                <td>{pct(row.y2021)}</td>
+                <td class="is-now">{pct(row.y2026)}</td>
+                <td>{signed(row.change, "%p")}</td>
+              </tr>
             ))}
-          </div>
-        </article>
-        <article class="sjr-source-panel">
-          <h3>관련 계산기</h3>
-          <div class="sjr-link-list">
-            {report.relatedLinks.map((item) => (
-              <a href={withBase(item.href)}>{item.label}</a>
-            ))}
-          </div>
-        </article>
+          </tbody>
+        </table>
       </div>
+      <p class="sjr-note">전월세 거래 가운데 월세의 비중입니다. 100%에서 빼면 전세 비중입니다.</p>
+    </section>
+
+    <section class="content-section">
+      <div class="section-header section-header--compact">
+        <p class="section-header__eyebrow">서울 전체</p>
+        <h2>2019년까지 줄던 월세가 2020년부터 늘었습니다</h2>
+      </div>
+      <div class="sjr-chart-panel">
+        <div class="sjr-chart-wrap">
+          <canvas id="sjrCityChart" role="img" aria-label="서울 아파트 월세 비중 막대그래프. 아래 표에 같은 값이 있습니다."></canvas>
+        </div>
+      </div>
+      <div class="sjr-table-wrap">
+        <table class="sjr-table">
+          <thead><tr><th>1~10월</th><th>전세</th><th>월세</th><th>월세 비중</th></tr></thead>
+          <tbody>
+            {cityRows.map((row) => (
+              <tr>
+                <td>{row.year}</td>
+                <td>{row.jeonse.toLocaleString("ko-KR")}건</td>
+                <td>{row.rent.toLocaleString("ko-KR")}건</td>
+                <td class="is-now">{pct(row.rentShare)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <div class="section-header section-header--compact">
+        <p class="section-header__eyebrow">지역 비교</p>
+        <h2>노도강의 월세 비중이 강남 3구보다 빠르게 늘었습니다</h2>
+      </div>
+      <div class="sjr-table-wrap">
+        <table class="sjr-table">
+          <thead><tr><th>지역</th><th>2016년</th><th>2021년</th><th>2026년</th></tr></thead>
+          <tbody>
+            {groupRows.map((row) => (
+              <tr>
+                <td>{row.name}<br /><small>{row.members}</small></td>
+                <td>{pct(row.y2016)}</td>
+                <td>{pct(row.y2021)}</td>
+                <td class="is-now">{pct(row.y2026)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <div class="section-header section-header--compact">
+        <p class="section-header__eyebrow">월세로 바꾸면</p>
+        <h2>보증금 1억 원을 낮추면 월세는 약 {extraRent(10_000).toFixed(1)}만 원입니다</h2>
+        <p>한국부동산원이 조사한 {conversion.label} 서울 주택 전월세전환율 연 {conversion.rate}%로 계산했습니다.</p>
+      </div>
+      <div class="sjr-table-wrap">
+        <table class="sjr-table">
+          <thead><tr><th>낮춘 보증금</th><th>한 달 월세</th><th>1년</th></tr></thead>
+          <tbody>
+            {conversion.loweredDepositsManwon.map((deposit) => (
+              <tr>
+                <td>{formatManwon(deposit)}</td>
+                <td class="is-now">{extraRent(deposit).toFixed(1)}만 원</td>
+                <td>{formatManwon(extraRent(deposit) * 12)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="sjr-note">시장 평균으로 계산한 참고값입니다. 계약 기간 중이나 갱신할 때 보증금을 월세로 바꾸면 법정 상한이 따로 있으니 전월세 전환율 계산기로 확인하세요.</p>
+    </section>
+
+    <section class="content-section">
+      <div class="section-header section-header--compact">
+        <p class="section-header__eyebrow">이어서 보기</p>
+        <h2>내 조건으로 더 계산해 보세요</h2>
+      </div>
+      <div class="sjr-tab-row">
+        {report.relatedLinks.map((item) => <a class="button button--secondary" href={withBase(item.href)}>{item.label}</a>)}
+      </div>
+    </section>
+
+    <section class="content-section">
+      <div class="section-header section-header--compact">
+        <p class="section-header__eyebrow">출처</p>
+        <h2>수치를 확인한 곳</h2>
+      </div>
+      <ul class="sjr-source-list">
+        {report.sources.map((item) => (
+          <li>
+            <a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a>
+            <span>{item.description}</span>
+          </li>
+        ))}
+      </ul>
     </section>
 
     <SeoContent
       faqMicrodata
-      introTitle="서울 전월세 전환 리포트 읽는 법"
+      introTitle="서울 전월세 비중을 읽는 방법"
       intro={[
-        "전세를 구하다가 매물이 자꾸 월세나 반전세로 바뀌어 있는 걸 느낀 적이 있을 것입니다. 이 리포트는 서울시 공개 데이터를 기준으로 25개 구의 전세 비중, 월세 비중, 반전세 비중이 어떻게 달라졌는지 빠르게 비교하도록 만든 페이지입니다.",
-        "핵심은 서울 평균만 보는 것이 아니라 어느 구에서 전세가 더 빨리 줄고, 어디서 월세와 반전세가 더 빠르게 늘었는지 구 단위로 읽는 데 있습니다. 구별로 전월세 전환 속도가 다르게 나타나기 때문에, 본인이 관심 있는 지역의 변화를 따로 확인하는 것이 중요합니다.",
-        "전세 비중이 빠르게 줄어드는 지역은 전세대출 부담 증가나 집주인의 월세 선호 같은 여러 요인이 복합적으로 작용한 결과일 수 있습니다. 구별 변화 속도를 비교해보면 향후 거주지 선택에도 참고할 수 있는 신호를 얻을 수 있습니다.",
-        "이 리포트의 비중 데이터는 서울시 공개 자료를 기준으로 정리한 참고용 값이며, 같은 기준일과 같은 해석 기준으로 봐야 하고 실제 개별 주택 거래 조건과는 차이가 있을 수 있습니다.",
+        `서울 아파트 전월세 거래에서 월세의 비중은 2016년 ${pct(oldest.rentShare)}에서 2019년 ${pct(cityRows[3].rentShare)}까지 줄었다가 2026년 ${pct(latest.rentShare)}로 늘었습니다. 2026년에는 월세가 ${latest.rent.toLocaleString("ko-KR")}건, 전세가 ${latest.jeonse.toLocaleString("ko-KR")}건 거래됐습니다.`,
+        `구마다 차이가 큽니다. ${top.name}는 전월세 거래 세 건 가운데 두 건이 월세이고, ${bottom.name}는 전세가 ${pct(100 - bottom.y2026)}로 더 많습니다. 전세를 찾는다면 전세 비중뿐 아니라 실제 전세 거래 건수도 함께 보세요. 거래가 많은 구에서 고를 수 있는 집도 많은 편입니다.`,
+        `5년 동안 가장 많이 바뀐 곳은 ${fastest.name}입니다. 2021년 ${pct(fastest.y2021)}이던 월세 비중이 ${pct(fastest.y2026)}가 됐습니다. 금천구는 2021년에 이미 58.4%로 높아 5년 동안 0.6%p만 늘었습니다.`,
+        "월세 비중이 높다고 월세가 싸거나 비싸다는 뜻은 아닙니다. 새 아파트 입주나 공공임대 계약이 한꺼번에 신고되면 한 구의 비중이 크게 움직일 수 있습니다. 계약 전에는 관심 있는 단지의 실거래가를 따로 확인하세요.",
       ]}
       criteria={[
-        "2026 수치는 2026년 4월 14일 기준 최신 공개 자료를 정리한 참고용 값입니다.",
-        "구별 비교는 같은 기준일과 같은 해석 기준으로 봐야 하며, 실제 개별 주택 거래 조건과는 차이가 있을 수 있습니다.",
-        "보증금 규모별 전환율과 임차인 시나리오는 구조 이해를 돕기 위한 해석용 정보입니다.",
+        "모든 해의 1~10월 계약을 같은 방법으로 세어 비교합니다.",
+        "월세에는 보증부 월세와 반전세를 넣습니다.",
+        "아파트만 세므로 원룸, 빌라, 오피스텔의 비중과는 다릅니다.",
+        "강남 3구와 노도강은 구별 비중의 평균이 아니라 거래 건수를 합쳐 계산합니다.",
       ]}
-      faq={faqItems}
+      faq={report.faq.map((item) => ({ question: item.q, answer: item.a }))}
+      related={report.relatedLinks}
     />
   </main>
 
-  <script id="seoulJeonwolseRatio2026Data" type="application/json" set:html={JSON.stringify(report)}></script>
+  <script id="seoulJeonwolseRatio2026Data" type="application/json" set:html={JSON.stringify({ districtRows, cityRows })}></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script type="module" src={withBase("/scripts/seoul-jeonwolse-ratio-2026.js")}></script>
 </BaseLayout>

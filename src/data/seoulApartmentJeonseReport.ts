@@ -1,3 +1,5 @@
+import { rentShareOf, seoulAptDealsMeta, seoulDistrictDeals, seoulLeaseByYear } from "./seoulApartmentDeals.ts";
+
 export interface JeonsePricePoint {
   label: string;
   manwon: number;
@@ -27,10 +29,10 @@ export const seoulApartmentJeonseReport = {
     slug: "seoul-apartment-jeonse-report",
     title: "서울 아파트 전세 2026 | 평균 전셋값·월세 비중 한눈에 비교",
     description:
-      "서울 아파트 평균 전셋값은 2026년 11월 6억 4,998만 원으로 1년 새 10.6% 올랐습니다. 월세 비중 51%, 전세대출 금리 4.63%까지 비교하고 내 전세대출 이자를 바로 계산하세요.",
+      "서울 아파트 평균 전셋값은 2026년 11월 6억 4,998만 원으로 1년 새 10.6% 올랐습니다. 월세 비중 51.7%, 전세대출 금리 4.63%까지 비교하고 내 전세대출 이자를 바로 계산하세요.",
     updatedAt: "2026-12-25",
     methodology:
-      "현재 전셋값과 월세는 한국부동산원, 2015년부터의 전셋값 흐름은 KB부동산, 월세 비중은 서울부동산정보광장, 대출 금리는 한국은행 통계입니다. 모두 각 기관 발표를 전한 기사에서 확인했습니다.",
+      "현재 전셋값과 월세는 한국부동산원, 2015년부터의 전셋값 흐름은 KB부동산, 월세 비중은 서울부동산정보광장의 매년 1~10월 계약, 대출 금리는 한국은행 통계입니다.",
     caution:
       "한국부동산원과 KB부동산은 조사 대상이 달라 같은 달에도 평균이 다릅니다. 두 기관의 금액을 섞어 비교하지 마세요. 평균값이라 내가 찾는 동네와 면적의 가격과도 다를 수 있습니다.",
   },
@@ -57,43 +59,19 @@ export const seoulApartmentJeonseReport = {
     { label: "2026년 11월", manwon: 73_607, note: "2015년 말의 약 1.9배" },
   ] satisfies JeonsePricePoint[],
   // 서울 아파트 전월세 거래 중 월세(보증부 월세·반전세 포함) 비중
-  rentShare: [
-    { label: "2015년", rentShare: 32.9 },
-    { label: "2020년", rentShare: 31.4 },
-    { label: "2021년", rentShare: 38.5 },
-    { label: "2022년(12월 11일까지)", rentShare: 41.7 },
-    { label: "2025년", rentShare: 44.5 },
-    { label: "2026년(1~9월)", rentShare: 51.0 },
-  ] satisfies RentSharePoint[],
+  rentShare: seoulLeaseByYear.map((item) => ({ label: `${item.year}년`, rentShare: rentShareOf(item) })) satisfies RentSharePoint[],
   yearOnYear: [
     { label: "평균 전셋값", period: "11월", before: "5억 8,757만 원", now: "6억 4,998만 원", change: "+10.6%" },
     { label: "평균 월세", period: "9월", before: "144만 3천 원", now: "166만 1천 원", change: "+15.1%" },
-    { label: "전세 거래", period: "1~9월", before: "11만 6,272건", now: "8만 4,287건", change: "-27.5%" },
-    { label: "월세 거래", period: "1~9월", before: "9만 310건", now: "8만 7,740건", change: "-2.8%" },
-    { label: "월세 비중", period: "1~9월", before: "43.7%", now: "51.0%", change: "+7.3%p" },
+    { label: "전세 거래", period: "1~10월", before: "12만 8,851건", now: "9만 8,683건", change: "-23.4%" },
+    { label: "월세 거래", period: "1~10월", before: "10만 952건", now: "10만 5,627건", change: "+4.6%" },
+    { label: "월세 비중", period: "1~10월", before: "43.9%", now: "51.7%", change: "+7.8%p" },
     { label: "전세 매물", period: "12월 20일", before: "2만 4,301건", now: "2만 3,116건", change: "-4.9%" },
   ] satisfies YearOnYearRow[],
-  // 2026년 1~9월 월세 비중. 기사에 수치가 나온 18개 구만 싣는다.
-  districtRentShare: [
-    { name: "종로구", share: 65.6 },
-    { name: "중랑구", share: 64.9 },
-    { name: "구로구", share: 63.1 },
-    { name: "중구", share: 59.6 },
-    { name: "금천구", share: 58.7 },
-    { name: "용산구", share: 56.9 },
-    { name: "동대문구", share: 56.7 },
-    { name: "관악구", share: 56.1 },
-    { name: "마포구", share: 54.1 },
-    { name: "강남구", share: 54.0 },
-    { name: "강북구", share: 53.0 },
-    { name: "광진구", share: 52.6 },
-    { name: "영등포구", share: 50.2 },
-    { name: "동작구", share: 46.0 },
-    { name: "강서구", share: 45.6 },
-    { name: "도봉구", share: 44.7 },
-    { name: "성북구", share: 44.7 },
-    { name: "양천구", share: 42.1 },
-  ],
+  // 2026년 1~10월 구별 월세 비중
+  districtRentShare: seoulDistrictDeals
+    .map((item) => ({ name: item.name, share: rentShareOf(item.lease.y2026) }))
+    .sort((a, b) => b.share - a.share),
   // 한국부동산원 주간 조사, 2026년 초부터 9월 셋째 주까지 누적 전셋값 상승률
   districtJeonseRise: [
     { name: "성북구", rise: 13.32 },
@@ -147,9 +125,8 @@ export const seoulApartmentJeonseReport = {
     { label: "KB부동산 2022년 최고 전셋값(한국경제)", href: "https://www.hankyung.com/article/2026020939236", description: "2022년 6월 전셋값" },
     { label: "KB부동산 2020년 전셋값(이투데이)", href: "https://www.etoday.co.kr/news/view/1969215", description: "2020년 8월 전셋값" },
     { label: "KB부동산 2015년 전셋값(한국일보)", href: "https://www.hankookilbo.com/news/article/201601110897760794", description: "2015년 12월 전셋값" },
-    { label: "2026년 월세 비중(한국경제TV)", href: "https://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202610200066", description: "1~9월 거래량, 구별 월세 비중, 9월 평균 월세" },
-    { label: "2020~2022년 월세 비중(매일신문)", href: "https://www.imaeil.com/page/view/2022121117564645132", description: "서울부동산정보광장 집계" },
-    { label: "2015년 월세 비중(서울신문)", href: "https://www.seoul.co.kr/news/economy/2016/01/03/20160103800024", description: "서울부동산정보광장 집계" },
+    { ...seoulAptDealsMeta.source, description: "연도별·구별 전세와 월세 거래량" },
+    { label: "한국부동산원 9월 평균 월세(한국경제TV)", href: "https://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202610200066", description: "2025년과 2026년 9월 평균 월세" },
     { label: "구별 전셋값 상승률(딜사이트)", href: "https://dealsite.co.kr/articles/169831", description: "2026년 9월 셋째 주까지 누적" },
     { label: "한국은행 10월 대출 금리(직썰)", href: "https://www.ziksir.com/news/articleView.html?idxno=154637", description: "2026년 9월과 10월 전세대출 금리" },
     { label: "5월 전세대출 금리와 4월 전세 매물(센머니)", href: "https://www.senmoney.co.kr/news/articleView.html?idxno=39774", description: "한국은행과 아실 집계" },
@@ -164,7 +141,7 @@ export const seoulApartmentJeonseReport = {
     {
       question: "서울에서 전세보다 월세가 더 많나요?",
       answer:
-        "2026년 1~9월 서울 아파트 전월세 거래 가운데 월세가 51.0%로 전세보다 많았습니다. 종전 연간 최고는 2025년의 44.5%였습니다. 여기서 월세에는 보증금이 큰 반전세도 들어갑니다.",
+        "2026년 1~10월 서울 아파트 전월세 거래 가운데 월세가 51.7%로 전세보다 많았습니다. 1년 전 같은 기간에는 43.9%였습니다. 여기서 월세에는 보증금이 큰 반전세도 들어갑니다.",
     },
     {
       question: "전세대출 1억 원을 받으면 이자가 얼마인가요?",
