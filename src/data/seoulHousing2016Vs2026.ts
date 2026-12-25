@@ -1,152 +1,110 @@
-﻿export type SeoulHousingKpi = {
-  label: string;
-  value: string;
-  sub: string;
-  accent?: "up" | "neutral";
-};
+import { rentShareOf, seoulLeaseByYear } from "./seoulApartmentDeals.ts";
 
-export type SeoulHousingSeriesItem = {
+export interface HousingPricePoint {
   year: number;
-  saleEok: number;
+  saleManwon: number;
+  jeonseManwon: number;
+}
+
+export interface HousingPirPoint {
+  year: number;
   pir: number;
-  jeonseEok: number;
-  rentDepositEok: number;
-  rentMonthlyManwon: number;
-};
+  priceManwon: number;
+  incomeManwon: number;
+}
 
-export type SeoulHousingCompareRow = {
-  label: string;
-  value2016: string;
-  value2026: string;
-  changeLabel: string;
-};
-
-export type SeoulHousingDistrictCard = {
-  slug: string;
-  districtName: string;
-  priceEok: number;
-  summary: string;
-  note: string;
-};
+const lease2016 = seoulLeaseByYear[0];
+const lease2026 = seoulLeaseByYear[seoulLeaseByYear.length - 1];
 
 export const seoulHousing2016Vs2026 = {
   meta: {
     slug: "seoul-housing-2016-vs-2026",
-    title: "서울 집값 2016 vs 2026 비교 | 매매·전세·월세 10년 변화",
-    subtitle:
-      "서울 평균 매매가, 전세가, 월세, PIR을 기준으로 2016년과 2026년의 주거비 변화를 한 화면에서 비교하고, 내 연봉 기준 체감 부담까지 바로 확인하는 리포트입니다.",
+    title: "서울 집값 2016 vs 2026 | 아파트 매매·전세·월세 10년 비교",
+    description:
+      "서울 아파트 평균 매매가는 2016년 5억 9,511만 원에서 2026년 16억 4,198만 원으로 2.76배가 됐습니다. 전세·월세·25개 구 변화를 비교하고 내 연봉의 몇 배인지 바로 계산하세요.",
+    updatedAt: "2026-12-25",
     methodology:
-      "이 리포트는 서울 평균 매매가, 전세가, 월세, PIR과 구별 대표 가격을 공개 자료와 기사 정리값 기준으로 비교계산소 리포트 형식에 맞게 재구성한 참고용 콘텐츠입니다.",
+      "매매가와 전셋값은 KB부동산의 매년 11월 서울 아파트 평균, 월세는 한국부동산원 평균, 구별 가격과 월세 비중은 서울부동산정보광장의 1~10월 계약입니다.",
     caution:
-      "서울 평균값과 특정 구 대표 단지·대표 가격은 같은 성격의 수치가 아니므로 분리해서 해석해야 합니다. 체감 계산은 추정치이며 실제 대출, 자산, 가구 소득 구조에 따라 달라질 수 있습니다.",
-    updatedAt: "2026년 4월 기준 정리",
+      "모두 아파트만 다룹니다. 기관마다 조사 방식이 달라 금액을 섞어 비교하지 마세요. 평균은 비싼 아파트가 끌어올리므로 내가 찾는 집의 가격과 다를 수 있습니다.",
   },
-  reportLead:
-    "서울 평균 매매가는 2016년 4.1억원에서 2026년 10.3억원으로 올라 10년 사이 2배 이상 커졌습니다. 전세와 월세도 함께 상승했고, PIR은 11.9배에서 25.6배로 높아져 집값 자체보다 연봉 대비 부담이 더 가파르게 악화된 구조를 보여줍니다.",
-  kpis: [
-    { label: "서울 평균 매매가 상승", value: "+152%", sub: "4.1억 → 10.3억", accent: "up" },
-    { label: "서울 평균 전세가 상승", value: "+115%", sub: "2.6억 → 5.6억", accent: "up" },
-    { label: "PIR", value: "25.6배", sub: "2016년 11.9배 대비 2.1배 수준", accent: "up" },
-    { label: "월세 전환 비중", value: "64%", sub: "2016년 41% 대비 +23%p", accent: "up" },
-    { label: "서울 평균 월세", value: "+88%", sub: "62만 → 117만원", accent: "up" },
-    { label: "강남 3구 상단 체감", value: "60.8억", sub: "서초 상단 대표 가격 기준", accent: "neutral" },
-  ] satisfies SeoulHousingKpi[],
-  coreSeries: [
-    { year: 2016, saleEok: 4.1, pir: 11.9, jeonseEok: 2.6, rentDepositEok: 0.42, rentMonthlyManwon: 62 },
-    { year: 2018, saleEok: 5.9, pir: 15.1, jeonseEok: 3.8, rentDepositEok: 0.65, rentMonthlyManwon: 74 },
-    { year: 2020, saleEok: 8.1, pir: 20.8, jeonseEok: 5.2, rentDepositEok: 1.0, rentMonthlyManwon: 88 },
-    { year: 2021, saleEok: 9.4, pir: 24.1, jeonseEok: 5.4, rentDepositEok: 1.05, rentMonthlyManwon: 95 },
-    { year: 2022, saleEok: 9.8, pir: 23.5, jeonseEok: 5.4, rentDepositEok: 1.1, rentMonthlyManwon: 105 },
-    { year: 2024, saleEok: 9.8, pir: 24.9, jeonseEok: 5.4, rentDepositEok: 1.2, rentMonthlyManwon: 113 },
-    { year: 2026, saleEok: 10.3, pir: 25.6, jeonseEok: 5.6, rentDepositEok: 1.3, rentMonthlyManwon: 117 },
-  ] satisfies SeoulHousingSeriesItem[],
-  compareRows: [
-    { label: "서울 평균 매매가", value2016: "4.1억", value2026: "10.3억", changeLabel: "+152%" },
-    { label: "서울 평균 전세가", value2016: "2.6억", value2026: "5.6억", changeLabel: "+115%" },
-    { label: "서울 평균 월세 보증금", value2016: "4,200만", value2026: "1.3억", changeLabel: "+210%" },
-    { label: "서울 평균 월세", value2016: "62만원", value2026: "117만원", changeLabel: "+88%" },
-    { label: "PIR", value2016: "11.9배", value2026: "25.6배", changeLabel: "+13.7배p" },
-    { label: "월세 전환 비중", value2016: "41%", value2026: "64%", changeLabel: "+23%p" },
-    { label: "연봉 대비 전세 배수", value2016: "7.5배", value2026: "14.3배", changeLabel: "+6.8배p" },
-  ] satisfies SeoulHousingCompareRow[],
-  districtCards: [
-    { slug: "seocho", districtName: "서초구", priceEok: 51.3, summary: "서울 상단 체감을 가장 강하게 끌어올리는 구간입니다.", note: "원베일리 84㎡ 평균가 60.8억대 참고" },
-    { slug: "gangnam", districtName: "강남구", priceEok: 39.3, summary: "평균값과 대표 단지 체감이 모두 높은 핵심 상단 구간입니다.", note: "대치·개포권 중심의 상단 형성" },
-    { slug: "songpa", districtName: "송파구", priceEok: 32.7, summary: "대단지 비교가 가능한 대표 실수요 체감 구간입니다.", note: "잠실권 대단지 평균 반영" },
-    { slug: "mapo", districtName: "마포구", priceEok: 23.9, summary: "비강남권 중 상단 체감이 빠르게 형성된 구간입니다.", note: "아현·공덕·염리권 포함" },
-    { slug: "seongdong", districtName: "성동구", priceEok: 23.0, summary: "서울숲과 옥수 축이 평균을 끌어올리는 구조입니다.", note: "성수·금호권 체감 반영" },
-    { slug: "gangdong", districtName: "강동구", priceEok: 20.4, summary: "신축 공급 영향으로 비교군이 풍부한 구간입니다.", note: "고덕권 신축 단지 기준" },
-  ] satisfies SeoulHousingDistrictCard[],
-  patternNotes: [
-    { title: "2021년", body: "서울 평균 매매가가 가장 빠르게 뛰던 구간입니다. 저금리와 유동성, 공급 불안 심리가 겹치며 체감 급등이 강하게 형성됐습니다." },
-    { title: "25.6배", body: "PIR은 가격 자체보다 부담 악화를 더 선명하게 보여줍니다. 평균 직장인 기준으로 서울 평균 주택이 더 멀어진 구조입니다." },
-    { title: "64%", body: "전세에서 월세로의 전환 비중이 커졌습니다. 초기 목돈 부담이 높은 전세보다 매달 현금 유출이 생기는 월세 구조가 빠르게 확산됐습니다." },
-    { title: "구별 편차", body: "서울 평균만 보면 체감이 뭉개질 수 있습니다. 서초·강남·송파 상단과 마포·성동·강동의 가격 차이를 따로 읽어야 합니다." },
+  // KB부동산 월간 평균가격(서울 아파트), 매년 11월
+  prices: [
+    { year: 2016, saleManwon: 59_511, jeonseManwon: 41_947 },
+    { year: 2017, saleManwon: 65_193, jeonseManwon: 43_943 },
+    { year: 2018, saleManwon: 81_343, jeonseManwon: 46_289 },
+    { year: 2019, saleManwon: 84_777, jeonseManwon: 47_003 },
+    { year: 2020, saleManwon: 102_767, jeonseManwon: 56_068 },
+    { year: 2021, saleManwon: 123_729, jeonseManwon: 66_244 },
+    { year: 2022, saleManwon: 128_220, jeonseManwon: 65_980 },
+    { year: 2023, saleManwon: 120_039, jeonseManwon: 58_421 },
+    { year: 2024, saleManwon: 126_233, jeonseManwon: 62_757 },
+    { year: 2025, saleManwon: 148_890, jeonseManwon: 66_146 },
+    { year: 2026, saleManwon: 164_198, jeonseManwon: 73_607 },
+  ] satisfies HousingPricePoint[],
+  // 한국부동산원 서울 아파트 평균 월세
+  rent: {
+    before: { label: "2016년 1월", manwon: 90.5 },
+    now: { label: "2026년 11월", manwon: 170.3 },
+  },
+  rentShare: { y2016: rentShareOf(lease2016), y2026: rentShareOf(lease2026) },
+  // KB아파트담보대출 PIR(서울), 매년 3분기. 국민은행에서 대출받아 집을 산 가구의 중위 집값과 중위 소득
+  pir: [
+    { year: 2016, pir: 9.0, priceManwon: 44_900, incomeManwon: 5_000 },
+    { year: 2017, pir: 8.8, priceManwon: 47_000, incomeManwon: 5_395 },
+    { year: 2018, pir: 10.1, priceManwon: 47_500, incomeManwon: 4_684 },
+    { year: 2019, pir: 10.9, priceManwon: 62_250, incomeManwon: 5_726 },
+    { year: 2020, pir: 12.2, priceManwon: 66_000, incomeManwon: 5_397 },
+    { year: 2021, pir: 13.6, priceManwon: 77_000, incomeManwon: 5_652 },
+    { year: 2022, pir: 14.5, priceManwon: 82_875, incomeManwon: 5_701 },
+    { year: 2023, pir: 12.8, priceManwon: 84_500, incomeManwon: 6_593 },
+    { year: 2024, pir: 11.2, priceManwon: 92_500, incomeManwon: 8_236 },
+    { year: 2025, pir: 10.6, priceManwon: 92_500, incomeManwon: 8_689 },
+    { year: 2026, pir: 10.7, priceManwon: 89_000, incomeManwon: 8_304 },
+  ] satisfies HousingPirPoint[],
+  defaultIncomeManwon: 5_000,
+  sources: [
+    { label: "KB부동산 데이터허브", href: "https://data.kbland.kr/", description: "서울 아파트 평균 매매가와 전셋값, 매년 11월" },
+    { label: "KB부동산 소득 대비 주택가격(PIR)", href: "https://data.kbland.kr/kbstats/pir", description: "서울 KB아파트담보대출 PIR, 매년 3분기" },
+    { label: "서울부동산정보광장 아파트 동향", href: "https://land.seoul.go.kr/land/rtms/aptTrend.do", description: "구별 평균 거래금액, 전세·월세 거래량" },
+    { label: "한국부동산원 2016년 1월 월세(문화일보)", href: "https://www.munhwa.com/article/11555595", description: "2016년 1월 서울 아파트 평균 월세" },
+    { label: "한국부동산원 2026년 11월 월세(메트로신문)", href: "https://www.metroseoul.co.kr/article/20261215500499", description: "2026년 11월 서울 아파트 평균 월세" },
   ],
-  structureBox: {
-    title: "전세에서 월세로 이동한 시장 구조",
-    body:
-      "전세는 초기 목돈 부담이 크지만 월 고정비가 상대적으로 낮고, 월세는 보증금 부담이 낮아 보여도 매달 현금 유출이 생깁니다. 서울에서는 전세가와 월세 보증금이 함께 올라가면서 전세·월세 모두 부담스러워진 구조가 나타났고, 결과적으로 주거 방식 선택 자체가 더 어려워졌습니다.",
-  },
-  references: {
-    official: [
-      { label: "국토교통부 주거누리", href: "https://www.myhome.go.kr/" },
-      { label: "국토교통부 실거래가 공개시스템", href: "https://rt.molit.go.kr/" },
-      { label: "통계청 국가통계포털", href: "https://kosis.kr/" },
-    ],
-    market: [
-      { label: "KB부동산", href: "https://kbland.kr/" },
-      { label: "네이버 부동산", href: "https://new.land.naver.com/" },
-      { label: "호갱노노", href: "https://hogangnono.com/" },
-    ],
-    finance: [
-      { label: "부동산 매매 자금 계산기", href: "/tools/home-purchase-fund/" },
-      { label: "가구 소득 계산기", href: "/tools/household-income/" },
-      { label: "연봉 실수령 계산기", href: "/tools/salary/" },
-    ],
-  },
   relatedLinks: [
-    { label: "부동산 매매 자금 계산기", href: "/tools/home-purchase-fund/" },
-    { label: "서울 국평 아파트 가격 비교 리포트", href: "/reports/seoul-84-apartment-prices/" },
-    { label: "결혼비용 2016 vs 2026 리포트", href: "/reports/wedding-cost-2016-vs-2026/" },
+    { label: "주택 구매 자금 계산기", href: "/tools/home-purchase-fund/", description: "집을 살 때 필요한 현금과 대출을 확인합니다." },
+    { label: "서울 아파트 전세 2026", href: "/reports/seoul-apartment-jeonse-report/", description: "평균 전셋값과 전세대출 이자를 확인합니다." },
+    { label: "서울 전월세 비중 2026", href: "/reports/seoul-jeonwolse-ratio-2026/", description: "25개 구의 전세와 월세 비율을 비교합니다." },
+    { label: "서울 국평 아파트 가격 비교", href: "/reports/seoul-84-apartment-prices/", description: "전용 84㎡ 가격을 구별로 비교합니다." },
   ],
   faq: [
-    { q: "PIR은 무엇인가요?", a: "PIR은 Price to Income Ratio의 약자로, 연소득 대비 집값 배수를 뜻합니다. 서울 평균 PIR 25.6배는 평균 직장인이 연봉을 모두 모아도 서울 평균 주택에 닿기 어려운 구조임을 보여주는 비교 지표입니다." },
-    { q: "서울 집값은 왜 10년 사이 이렇게 많이 올랐나요?", a: "저금리, 유동성, 공급 불안, 지역 선호 집중이 겹치며 가격이 크게 상승했습니다. 다만 이 리포트의 핵심은 가격 상승 자체보다 연봉 대비 부담과 주거 방식 변화가 함께 악화됐다는 점입니다." },
-    { q: "전세보다 월세가 더 많아진 이유는 무엇인가요?", a: "전세 보증금 자체가 크게 오르면서 초기 목돈 부담이 커졌고, 임대차 구조 변화와 금리 환경 영향으로 월세 전환 비중이 높아졌습니다. 그래서 지금은 전세와 월세 모두 각각 다른 방식으로 부담을 키우는 구조입니다." },
-    { q: "구별 가격 카드와 서울 평균은 같은 기준인가요?", a: "아닙니다. 서울 평균은 도시 전체 평균값이고, 구 카드 값은 대표 구간 체감을 보여주는 비교용 요약값입니다. 특정 대표 단지나 상단 사례를 포함하기 때문에 서울 평균과 직접 1:1 대응해서 보지 않는 것이 좋습니다." },
-    { q: "내 연봉 기준 체감 계산은 공식 계산인가요?", a: "아닙니다. 이 계산은 서울 평균 매매가, 전세가, 월세를 연봉 기준으로 단순 환산한 추정 비교입니다. 실제 자산, 대출 한도, 맞벌이 여부, 보유 현금에 따라 체감은 크게 달라질 수 있습니다." },
+    {
+      q: "서울 아파트값은 10년 동안 얼마나 올랐나요?",
+      a: "KB부동산 기준 평균 매매가는 2016년 11월 5억 9,511만 원에서 2026년 11월 16억 4,198만 원으로 2.76배가 됐습니다. 같은 기간 평균 전셋값은 4억 1,947만 원에서 7억 3,607만 원으로 1.75배가 됐습니다.",
+    },
+    {
+      q: "계속 오르기만 했나요?",
+      a: "아닙니다. 매년 11월 기준 평균 매매가는 2022년 12억 8,220만 원에서 2023년 12억 39만 원으로 6.4% 내렸습니다. 전셋값은 2021년 6억 6,244만 원에서 2023년 5억 8,421만 원까지 내렸다가 다시 올랐습니다.",
+    },
+    {
+      q: "전세를 끼고 살 때 필요한 돈은 얼마나 늘었나요?",
+      a: "평균 매매가에서 평균 전셋값을 뺀 차이는 2016년 1억 7,564만 원에서 2026년 9억 591만 원으로 커졌습니다. 전셋값이 매매가의 70.5%에서 44.8%로 낮아졌기 때문입니다. 세금과 중개보수는 뺀 단순 계산이고, 지금은 토지거래허가구역의 실거주 의무 때문에 서울에서 전세를 끼고 사기 어렵습니다.",
+    },
+    {
+      q: "PIR은 무엇인가요?",
+      a: "집값이 가구의 1년 소득의 몇 배인지 나타내는 숫자입니다. KB아파트담보대출 PIR은 국민은행에서 대출받아 아파트를 산 가구만 봅니다. 서울은 2016년 3분기 9.0배에서 2022년 3분기 14.5배까지 올랐다가 2026년 3분기 10.7배로 내려왔습니다.",
+    },
+    {
+      q: "가장 많이 오른 구는 어디인가요?",
+      a: "실제 거래된 아파트의 평균 금액으로 보면 성동구가 5억 7,562만 원에서 18억 1,926만 원으로 3.16배가 돼 가장 많이 올랐습니다. 도봉구는 1.93배로 가장 적게 올랐습니다. 그해에 어떤 집이 많이 팔렸는지에 따라 달라지는 값입니다.",
+    },
   ],
-  calculatorDefaults: {
-    annualIncomeManwon: 5000,
-    avgSale2016Manwon: 41000,
-    avgSale2026Manwon: 103000,
-    avgJeonse2026Manwon: 56000,
-    avgMonthlyRent2026Manwon: 117,
-  },
 };
 
-export function formatEok(value: number) {
-  return `${value.toFixed(1)}억`;
-}
-
-export function formatManwon(value: number) {
-  return `${Math.round(value).toLocaleString("ko-KR")}만원`;
-}
-
-export function calcHousingFeelings(annualIncomeManwon: number, defaults = seoulHousing2016Vs2026.calculatorDefaults) {
-  const safeIncome = Math.max(annualIncomeManwon || 0, 1);
-  const sale2016Years = +(defaults.avgSale2016Manwon / safeIncome).toFixed(1);
-  const sale2026Years = +(defaults.avgSale2026Manwon / safeIncome).toFixed(1);
-  const jeonse2026Years = +(defaults.avgJeonse2026Manwon / safeIncome).toFixed(1);
-  const annualRent2026Manwon = defaults.avgMonthlyRent2026Manwon * 12;
-  const annualRentShare = Math.round((annualRent2026Manwon / safeIncome) * 100);
-
-  return {
-    sale2016Years,
-    sale2026Years,
-    jeonse2026Years,
-    annualRent2026Manwon,
-    annualRentShare,
-  };
+/** 만 원 단위 금액을 "5억 9,511만 원"으로 바꾼다. */
+export function formatManwon(value: number): string {
+  const rounded = Math.round(value);
+  const eok = Math.floor(rounded / 10_000);
+  const man = rounded % 10_000;
+  if (eok === 0) return `${man.toLocaleString("ko-KR")}만 원`;
+  return man === 0 ? `${eok}억 원` : `${eok}억 ${man.toLocaleString("ko-KR")}만 원`;
 }

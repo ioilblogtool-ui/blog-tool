@@ -32,7 +32,7 @@ expect(faq.includes(formatManwon(kb['2026년 11월'].manwon)), 'FAQ에 KB 11월 
 const row = Object.fromEntries(r.yearOnYear.map((x) => [x.label, x]));
 const num = (s) => { const m = s.match(/^(?:(\d+)만 ?)?([\d,]+)?/); return Number(m[1] ?? 0) * 10000 + Number((m[2] ?? '0').replace(/,/g, '')); };
 const change = (x) => ((num(x.now) / num(x.before) - 1) * 100).toFixed(1);
-for (const key of ['전세 거래', '월세 거래', '전세 매물']) expect(row[key].change === `${change(row[key])}%`, `${key} 증감률 ${change(row[key])}%`);
+for (const key of ['전세 거래', '월세 거래', '전세 매물']) expect(row[key].change === `${change(row[key]) > 0 ? '+' : ''}${change(row[key])}%`, `${key} 증감률 ${change(row[key])}%`);
 const share = (when) => ((num(row['월세 거래'][when]) / (num(row['월세 거래'][when]) + num(row['전세 거래'][when]))) * 100).toFixed(1);
 expect(row['월세 비중'].before === `${share('before')}%` && row['월세 비중'].now === `${share('now')}%`, `월세 비중 ${share('before')} → ${share('now')}`);
 expect(r.rentShare.at(-1).rentShare.toFixed(1) === share('now') && faq.includes(`${share('now')}%`), '최근 월세 비중이 표와 다름');
