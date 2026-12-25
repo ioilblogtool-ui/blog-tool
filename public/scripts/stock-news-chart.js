@@ -10,6 +10,7 @@ const el = (tag, cls, text) => {
 const tone = (v) => (v == null || Math.abs(v) < 0.05 ? "" : v > 0 ? "is-up" : "is-down");
 const RANGE_LABEL = { 1: "1개월", 3: "3개월", 6: "6개월", 12: "1년" };
 const RANGE_DAYS = { 1: 31, 3: 92, 6: 184, 12: 366 };
+const MAX_LANES = 4;
 const STORE_KEY = "snc-stock";
 
 const NEWS = JSON.parse($("sncData").textContent).sort((a, b) => (a.date < b.date ? -1 : 1));
@@ -99,18 +100,24 @@ function drawChart(list, selected) {
   const right = 52;
   const x = (i) => left + (i / (count - 1)) * (width - left - right);
 
-  // 가까운 번호는 겹치지 않게 아래 줄로 내린다
+  // 가까운 번호는 아래 줄로 내린다. 자리가 모자라면 코스피와 차이가 큰 뉴스부터 번호를 주고 나머지는 점만 찍는다
   const lanes = [];
+  const gap = (at) => Math.abs((returnAfter(p.closes, at, 1) ?? 0) - (returnAfter(p.kospi, at, 1) ?? 0));
   const pins = list.flatMap((news) => {
     const at = p.dates.indexOf(news.date) - start;
-    if (at < 0) return [];
-    const px = Math.min(width - right - 13, Math.max(13, x(at)));
-    let lane = 0;
-    while (lanes[lane] != null && px - lanes[lane] < 32) lane++;
-    lanes[lane] = px;
-    return [{ news, at, px, py: 16 + lane * 32 }];
+    return at < 0 ? [] : [{ news, at, px: Math.min(width - right - 13, Math.max(13, x(at))), py: null }];
   });
-  // 번호가 세 줄을 넘으면 그만큼 키워 주가 선이 눌리지 않게 한다
+  [...pins].sort((a, b) => gap(b.at + start) - gap(a.at + start)).forEach((pin) => {
+    for (let lane = 0; lane < MAX_LANES; lane++) {
+      lanes[lane] ??= [];
+      if (lanes[lane].some((px) => Math.abs(px - pin.px) < 32)) continue;
+      lanes[lane].push(pin.px);
+      pin.py = 16 + lane * 32;
+      break;
+    }
+  });
+  const numbered = pins.filter((pin) => pin.py != null);
+  // 번호가 네 줄이면 그만큼 키워 주가 선이 눌리지 않게 한다
   const height = (width < 480 ? 330 : 480) + Math.max(0, lanes.length - 3) * 32;
   const top = 20 + Math.max(1, lanes.length) * 32;
   const bottom = height - 26;
@@ -141,17 +148,17 @@ function drawChart(list, selected) {
   }
   for (let v = low; v <= high + step / 2; v += step) {
     add("line", compare && Math.abs(v) < step / 100 ? "snc-zero" : "snc-grid", { x1: left, x2: width - right, y1: y(v), y2: y(v) });
-    add("text", "snc-tick", { x: width - right + 8, y: y(v) + 4 }, compare ? `${Number(v.toFixed(1))}%` : `${Number((v / 10000).toFixed(1))}만`);
+    add("text", "snc-tick", { x: width - right + 8, y: y(v) + 4 }, compare ? `${Number(v.toFixed(1))}%` : v === 0 ? "0" : `${Number((v / 10000).toFixed(1))}만`);
   }
   let lastLabel = -99;
   dates.forEach((date, i) => {
     if (i === 0 || date.slice(0, 7) === dates[i - 1].slice(0, 7)) return;
     if (x(i) - lastLabel < 40 || x(i) > width - right - 14) return;
     lastLabel = x(i);
-    add("text", "snc-tick", { x: lastLabel, y: height - 6, "text-anchor": "middle" }, date.slice(5, 7) === "01" ? `${date.slice(0, 4)}년` : `${Number(date.slice(5, 7))}월`);
+    add("text", "snc-tick", { x: Math.max(22, lastLabel), y: height - 6, "text-anchor": "middle" }, date.slice(5, 7) === "01" ? `${date.slice(0, 4)}년` : `${Number(date.slice(5, 7))}월`);
   });
   const path = (s) => s.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
-  pins.forEach((pin) => add("line", pin === active ? "snc-stem is-active" : "snc-stem", { x1: pin.px, y1: pin.py + 13, x2: x(pin.at), y2: y(lines[0][pin.at]) }));
+  pins.filter((pin) => pin.py != null || pin === active).forEach((pin) => add("line", pin === active ? "snc-stem is-active" : "snc-stem", { x1: pin.py == null ? x(pin.at) : pin.px, y1: pin.py == null ? top - 8 : pin.py + 13, x2: x(pin.at), y2: y(lines[0][pin.at]) }));
   if (compare) add("path", "snc-line snc-line--kospi", { d: path(lines[1]) });
   add("path", "snc-line", { d: path(lines[0]) });
   pins.forEach((pin) => add("circle", "snc-dot", { cx: x(pin.at), cy: y(lines[0][pin.at]), r: pin === active ? 6 : 4 }));
@@ -173,7 +180,7 @@ function drawChart(list, selected) {
   });
   svg.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
 
-  const buttons = pins.map((pin) => {
+  const buttons = numbered.map((pin) => {
     const no = stockNews().indexOf(pin.news) + 1;
     const button = el("button", "snc-pin", no);
     button.type = "button";
@@ -191,7 +198,9 @@ function drawChart(list, selected) {
   quote.querySelector("span").replaceChildren(`${RANGE_LABEL[state.range]} 동안 `, el("b", tone(change), formatPct(change)), ` · ${formatDate(dates.at(-1))} 종가`);
   $("sncLegend").replaceChildren(...(compare
     ? [[STOCKS[state.stock].name, ""], ["코스피", "is-kospi"]].map(([name, cls]) => { const item = el("span"); item.append(el("i", cls), name); return item; })
-    : ["번호를 누르면 뉴스가 바뀝니다. 색칠한 구간은 뉴스 뒤 20거래일입니다."]));
+    : [numbered.length < pins.length
+      ? "번호를 누르면 뉴스가 바뀝니다. 자리가 좁은 뉴스는 점만 찍었고, 아래 목록에서 고를 수 있습니다."
+      : "번호를 누르면 뉴스가 바뀝니다. 색칠한 구간은 뉴스 뒤 20거래일입니다."]));
 }
 
 function drawStory(list, news) {
