@@ -585,17 +585,10 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "overseas-travel-cost-compare-2026",
-    title: "일본·동남아·유럽 해외여행 비용 비교 2026",
-    description: "도쿄, 오사카, 방콕, 하노이, 파리 등 주요 도시의 항공권·숙소·식비·교통비를 기준으로 2026년 해외여행 총비용을 비교하는 리포트입니다.",
+    title: "해외여행 비용 비교 2026 | 일본·동남아·유럽·국내 총액",
+    description: "도쿄·방콕·파리 등 8개 도시의 2인 여행 총비용을 항공권·숙박·식비로 나눠 비교합니다. 성수기와 비수기 차이, 제주·부산 등 국내여행과의 비용 비교표도 포함.",
     order: 28,
     badges: ["여행", "비용비교", "2026"],
-  },
-  {
-    slug: "domestic-vs-overseas-travel-cost-2026",
-    title: "2026 국내 여행 vs 해외 여행 총비용 비교",
-    description: "제주, 부산, 강원과 일본, 베트남, 괌의 2박 3일 2인 기준 여행 총비용을 교통·숙박·식비·액티비티까지 같은 기준으로 비교하는 리포트입니다.",
-    order: 28.2,
-    badges: ["여행", "국내vs해외", "2026"],
   },
   {
     slug: "korea-flight-price-comparison-2026",
@@ -722,13 +715,6 @@ export const reports: ReportMeta[] = [
     description: "국민연금, 퇴직연금, 연금저축·IRP 데이터를 기준으로 직장인의 노후 준비 현실과 은퇴 후 부족액을 분석합니다.",
     order: 35,
     badges: ["노후", "국민연금", "2026"],
-  },
-  {
-    slug: "travel-peak-offpeak-cost-comparison-2026",
-    title: "2026 여행 성수기 vs 비수기 항공·숙박 실비용 비교",
-    description: "일본, 동남아, 유럽, 제주 여행을 성수기와 비수기로 나눠 항공권·숙박비·총비용 차이를 비교합니다.",
-    order: 36,
-    badges: ["여행", "성수기", "2026"],
   },
   {
     slug: "seoul-apartment-price-2026",
