@@ -36,10 +36,17 @@
 
       const pct = Math.max(4, Math.round((simRow.monthlyReceiveMan / maxReceive) * 100));
       const bar = rowEl.querySelector('.pbjc-bar-row__bar');
-      const val = rowEl.querySelector('.pbjc-bar-row__val');
+      const num = rowEl.querySelector('.pbjc-bar-row__num');
+      const est = rowEl.querySelector('.pbjc-est');
+      // 군인 10년처럼 연금이 없고 일시금만 받는 경우
+      const noPension = simRow.monthlyReceiveMan === null;
 
-      if (bar) bar.style.width = pct + '%';
-      if (val) val.childNodes[0].textContent = simRow.monthlyReceiveMan.toLocaleString('ko-KR') + '만 원';
+      if (bar) {
+        bar.hidden = noPension;
+        bar.style.width = pct + '%';
+      }
+      if (num) num.textContent = noPension ? '일시금' : simRow.monthlyReceiveMan.toLocaleString('ko-KR') + '만 원';
+      if (est) est.hidden = noPension;
     });
   }
 
@@ -63,7 +70,7 @@
       label: pension.nameShort,
       data: termSimulations.map((sim) => {
         const row = sim.rows.find((r) => r.pensionId === pension.id);
-        return row ? row.monthlyReceiveMan : 0;
+        return row ? row.monthlyReceiveMan : null; // null이면 막대를 그리지 않는다
       }),
       backgroundColor: pension.color + 'cc',
       borderColor: pension.color,
