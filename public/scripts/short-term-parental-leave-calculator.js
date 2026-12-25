@@ -47,7 +47,7 @@
       ratio = 1.0;
       cap = cfg.sixPlusSixCaps[s.sixPlusSixMonthNumber - 1];
     } else {
-      const tier = getGeneralTier(s.generalLeaveMonthNumber);
+      const tier = getGeneralTier(s.hasUsedGeneralLeaveThisYear ? s.generalLeaveMonthNumber : 1) // 사용 이력이 없으면 1개월차;
       ratio = tier.ratio;
       cap = tier.cap;
     }
@@ -62,7 +62,7 @@
     const leaveAllowance = dailyAllowance * days;
     const totalPay = workDaysPay + leaveAllowance;
     const reductionAmount = s.monthlyWage - totalPay;
-    const reductionRate = reductionAmount / s.monthlyWage;
+    const reductionRate = s.monthlyWage > 0 ? reductionAmount / s.monthlyWage : 0;
 
     let reductionBadge = "minor";
     if (reductionRate > 0.3) reductionBadge = "large";

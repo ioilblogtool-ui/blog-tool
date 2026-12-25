@@ -1,4 +1,4 @@
-import { calcGiftTax } from "./gift-tax-core.js?v=20261207";
+import { calcGiftTax } from "./gift-tax-core.js?v=20261225e";
 
 (() => {
   const root = document.querySelector("[data-gtc-root]");
@@ -57,12 +57,12 @@ import { calcGiftTax } from "./gift-tax-core.js?v=20261207";
   function render() {
     const input = read();
     const rel = getRelation(input.relation);
-    const totalGift = input.giftAmount + input.priorGiftAmount;
     // 10년 합산과세: (이번 + 10년 내 증여 − 공제)에 세율을 매기고, 이전 증여분 산출세액(기납부세액)을 뺀다
     const r = calcGiftTax({
       giftAmount: input.giftAmount,
       priorGiftAmount: input.priorGiftAmount,
       deduction: rel.deduction,
+      extraDeduction: rel.extraDeduction || 0,
       selfReport: input.selfReport,
     });
     const { remainingDeduction, currentDeduction, taxBase, rate, bracketIndex, calculatedTax, discount, finalTax } = r;
@@ -90,7 +90,7 @@ import { calcGiftTax } from "./gift-tax-core.js?v=20261207";
     const msgEl = out("message");
     if (msgEl) {
       if (finalTax === 0) {
-        msgEl.textContent = `공제 한도(${fmtExact(rel.deduction)}) 이내 증여로 증여세가 없습니다.`;
+        msgEl.textContent = "공제 범위 안이라 이번 증여로 낼 증여세가 없습니다.";
         msgEl.className = "gtc-result-message gtc-result-message--ok";
       } else {
         const effRate = ((finalTax / input.giftAmount) * 100).toFixed(1);
@@ -108,7 +108,7 @@ import { calcGiftTax } from "./gift-tax-core.js?v=20261207";
         ["③", `증여재산 공제 한도 (${rel.label})`, fmtExact(rel.deduction)],
         ["④", `공제 잔액 (③ - 기사용분)`, fmtExact(remainingDeduction)],
         ["⑤", `적용 공제액 (min ①, ④)`, fmtExact(currentDeduction)],
-        ["⑥", input.priorGiftAmount > 0 ? "합산 과세표준 (① + ② - ③)" : "과세표준 (① - ⑤)", fmtExact(taxBase)],
+        ["⑥", input.priorGiftAmount > 0 ? rel.extraDeduction ? "합산 과세표준 (이전 증여분 + ① - ⑤)" : "합산 과세표준 (① + ② - ③)" : "과세표준 (① - ⑤)", fmtExact(taxBase)],
       ];
       if (calculatedTax > 0) {
         if (input.priorGiftAmount > 0) {
@@ -121,7 +121,7 @@ import { calcGiftTax } from "./gift-tax-core.js?v=20261207";
         rows.push(["·", `신고세액공제 (3%)`, input.selfReport ? `▼ ${fmtExact(discount)}` : "미적용"]);
         rows.push(["·", "최종 납부세액", fmtExact(finalTax)]);
       } else {
-        rows.push(["⑦", "납부세액", taxBase > 0 ? "0원 (과세표준 50만원 미만)" : "0원 (공제 한도 이내)"]);
+        rows.push(["⑦", "납부세액", taxBase <= 0 ? "0원 (공제 한도 이내)" : taxBase < 500_000 ? "0원 (과세표준 50만원 미만)" : "0원 (이번 증여분은 모두 공제)"]);
       }
       tbody.innerHTML = rows
         .map(
@@ -132,7 +132,7 @@ import { calcGiftTax } from "./gift-tax-core.js?v=20261207";
     }
 
     // quota bar
-    const usedTotal = Math.min(totalGift, rel.deduction);
+    const usedTotal = r.usedDeduction + currentDeduction;
     const quotaRatio = rel.deduction > 0 ? Math.min(1, usedTotal / rel.deduction) : 1;
     const barEl = out("quotaBarUsed");
     if (barEl) barEl.style.width = `${(quotaRatio * 100).toFixed(1)}%`;

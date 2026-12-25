@@ -1,3 +1,5 @@
+import { monthsToTarget } from "./early-retirement-core.js?v=20261225e";
+
 (() => {
   const root = document.querySelector("[data-era-root]");
   if (!root) return;
@@ -44,25 +46,12 @@
     };
   }
 
-  function monthsToTarget(input, target) {
-    if (input.assets >= target) return 0;
-    const saving = input.income - input.expense;
-    if (saving <= 0) return null;
-    const monthlyRate = (1 + input.returnRate / 100) ** (1 / 12) - 1;
-    let assets = input.assets;
-    for (let month = 1; month <= 1200; month += 1) {
-      assets = assets * (1 + monthlyRate) + saving;
-      if (assets >= target) return month;
-    }
-    return null;
-  }
-
   function calculate(input) {
     const saving = input.income - input.expense;
     const savingRate = input.income > 0 ? (saving / input.income) * 100 : 0;
     const netRetireExpense = Math.max(input.retireExpense - input.pension - input.passive, 0);
     const required = (netRetireExpense * 12) / (input.withdrawal / 100) * (1 + input.margin / 100);
-    const months = monthsToTarget(input, required);
+    const months = monthsToTarget({ assets: input.assets, saving, returnRate: input.returnRate, target: required });
     const gap = Math.max(required - input.assets, 0);
     return { saving, savingRate, required, gap, months, age: months === null ? null : input.currentAge + months / 12 };
   }
@@ -119,13 +108,15 @@
     const input = read();
     const result = calculate(input);
     out("age").textContent = retirementAgeLabel(result.age);
-    out("years").textContent = result.months === null ? "저축 여력 필요" : period(result.months);
+    out("years").textContent = result.months === null ? "도달 어려움" : period(result.months);
     out("required").textContent = money(result.required);
     out("gap").textContent = money(result.gap);
     out("saving").textContent = money(result.saving);
     out("rate").textContent = `${result.savingRate.toFixed(1)}%`;
     out("message").textContent = result.months === null
-      ? "현재 월 저축액이 0원 이하라 목표 은퇴자산 도달이 어렵습니다. 지출 조정이나 추가 소득을 먼저 점검하세요."
+      ? result.saving <= 0
+        ? "지금은 저축 없이 투자수익만으로 목표에 닿기 어렵습니다. 지출 조정이나 추가 소득을 먼저 점검하세요."
+        : "지금 속도로는 100년 안에 목표 은퇴자산에 닿기 어렵습니다. 생활비, 저축액, 수익률 가정을 다시 살펴보세요."
       : `현재 조건이 유지되면 약 ${Math.floor(result.months / 12)}년 뒤 목표 은퇴자산에 도달하는 것으로 추정됩니다.`;
     renderScenarios(input);
   }

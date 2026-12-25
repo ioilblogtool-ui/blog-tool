@@ -177,7 +177,7 @@ const jsonLd = {
         <article class="op-result-card">
           <p>산출세액</p>
           <strong data-gtc-output="calculatedTax">-</strong>
-          <span>누진공제 적용 전</span>
+          <span>신고세액공제 전</span>
         </article>
         <article class="op-result-card">
           <p>신고세액공제</p>
@@ -287,9 +287,7 @@ const jsonLd = {
             <span class="gtc-relation-card__amount">
               {r.deduction === 0
                 ? "공제 없음"
-                : r.deduction >= 100_000_000
-                ? `${(r.deduction / 100_000_000).toFixed(0)}억원`
-                : `${(r.deduction / 10_000).toLocaleString("ko-KR")}만원`}
+                : wonText(r.deduction)}
             </span>
             <p>{r.note}</p>
           </article>
@@ -380,7 +378,7 @@ const jsonLd = {
             <li>공제 한도는 10년마다 리셋됩니다.</li>
             <li>자녀가 태어나면 미성년 공제(2,000만원) 활용</li>
             <li>만 19세 이후 성인 공제(5,000만원) 추가 활용</li>
-            <li>조부모가 손주에게 증여 시 별도 한도 적용</li>
+            <li>부모와 조부모의 증여는 공제 한도를 함께 씁니다</li>
           </ul>
         </article>
         <article class="gtc-tip-card">
@@ -406,7 +404,7 @@ const jsonLd = {
           <ul>
             <li>취득세 별도 발생 (증여 취득세율 3.5% 기본)</li>
             <li>조정대상지역 주택은 취득세 중과 가능</li>
-            <li>증여 후 5년 내 양도 시 이월과세 적용 검토</li>
+            <li>증여 후 10년 내 양도 시 이월과세 적용(2022년 이전 증여분은 5년, 주식은 1년)</li>
             <li>재산가액은 시가 기준(감정평가 권장)</li>
           </ul>
         </article>
@@ -450,5 +448,5 @@ const jsonLd = {
     relations: GTC_RELATIONS,
     brackets: GTC_TAX_BRACKETS.map(b => ({ ...b, limit: b.limit === Infinity ? null : b.limit })),
   })}></script>
-  <script type="module" src={withBase("/scripts/gift-tax-calculator.js")}></script>
+  <script type="module" src={withBase("/scripts/gift-tax-calculator.js?v=20261225e")}></script>
 </BaseLayout>

@@ -18,7 +18,7 @@ export const GTC_DEFAULTS = {
 export const GTC_RELATIONS = [
   { value: "spouse", label: "배우자", deduction: 600_000_000, note: "10년간 6억 공제" },
   { value: "child_adult", label: "성인 자녀 (만 19세 이상)", deduction: 50_000_000, note: "10년간 5,000만 공제" },
-  { value: "child_marriage", label: "자녀 혼인·출산 증여 (부모→성인 자녀)", deduction: 150_000_000, note: "기본 5,000만 + 혼인·출산 1억 공제" },
+  { value: "child_marriage", label: "자녀 혼인·출산 증여 (부모→성인 자녀)", deduction: 150_000_000, extraDeduction: 100_000_000, note: "기본 5,000만 + 혼인·출산 1억 공제(이번에 처음 쓰는 경우)" },
   { value: "child_minor", label: "미성년 자녀 (만 19세 미만)", deduction: 20_000_000, note: "10년간 2,000만 공제" },
   { value: "parent", label: "부모 → 자녀 외 직계비속", deduction: 50_000_000, note: "10년간 5,000만 공제" },
   { value: "ascendant", label: "자녀 → 부모 (직계존속)", deduction: 50_000_000, note: "10년간 5,000만 공제" },

@@ -96,9 +96,13 @@ function runScenario(input, overrides = {}) {
   );
   const principal = currentTotalBalance + state.monthlyContribution * accumulationMonths;
   const expectedGain = Math.max(0, futureValue - principal);
+  // 은퇴 뒤 연금을 늦게 시작하면 그동안 추가 납입 없이 운용한다
+  const deferMonths = Math.max(0, (state.annuityStartAge - state.retireAge) * 12);
+  const deferRate = state.applyPostRetirementReturn ? state.postRetirementReturnRate : 0;
+  const startValue = calculateFutureValue(futureValue, 0, deferRate, deferMonths);
   const annuityMonths = Math.max(1, state.annuityPeriod * 12);
   const annuity = calculateMonthlyAnnuity(
-    futureValue,
+    startValue,
     annuityMonths,
     state.postRetirementReturnRate,
     state.applyPostRetirementReturn
@@ -109,6 +113,8 @@ function runScenario(input, overrides = {}) {
     futureValue,
     principal,
     expectedGain,
+    startValue,
+    deferMonths,
     annuityMonths,
     monthlyAnnuity: annuity,
     lumpSum: futureValue,
@@ -161,7 +167,7 @@ function renderSummary(result) {
   $("ipcExpectedGain").textContent = formatManwon(result.expectedGain);
   $("ipcMonthlyAnnuity").textContent = formatManwon(result.monthlyAnnuity);
   $("ipcMonthlyAnnuitySub").textContent =
-    `${result.input.annuityPeriod}년 기준 월 추정 수령액 · ${result.input.applyPostRetirementReturn ? "은퇴 후 운용 반영" : "보수적 단순 분할"}`;
+    `${result.input.annuityStartAge}세부터 ${result.input.annuityPeriod}년 기준 월 추정 수령액 · ${result.input.applyPostRetirementReturn ? "은퇴 후 운용 반영" : "보수적 단순 분할"}${result.deferMonths > 0 && !result.input.applyPostRetirementReturn ? " (늦게 받는 동안 늘지 않는다고 가정)" : ""}`;
 }
 
 function renderComparison(input) {

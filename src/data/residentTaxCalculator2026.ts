@@ -16,30 +16,12 @@ export interface ResidentTaxInput {
   // 사업소 공통(개인사업자·법인)
   businessFloorArea: number;
   isPollutionFacility: boolean;
+  isLargeCity: boolean; // 인구 50만 이상 시
   // 종업원분
   last12MonthsPayroll: number;
   currentMonthPayroll: number;
   dueMonth: number;
   dueDay: number;
-}
-
-export interface ResidentTaxResult {
-  individualBaseTax: number;
-  individualEduTax: number;
-  individualTotal: number;
-  isBusinessSubject: boolean;
-  businessBasicTax: number;
-  isFloorTaxApplied: boolean;
-  businessFloorTax: number;
-  businessEduTax: number;
-  businessTotal: number;
-  monthlyAveragePayroll: number;
-  isEmployeeTaxTarget: boolean;
-  employeeTax: number;
-  totalTax: number;
-  daysUntilDue: number;
-  dueLabel: string;
-  statusLabel: string;
 }
 
 export const RESIDENT_TAX_META = {
@@ -48,9 +30,9 @@ export const RESIDENT_TAX_META = {
   seoTitle: "주민세 계산기 2026 | 개인분·사업소분·종업원분 바로 계산",
   seoDescription:
     "과세표준액·자본금·연면적·급여총액을 입력하면 개인분·사업소분·종업원분 예상 세액과 지방교육세를 바로 계산합니다. 계산 과정과 신고 대상 판정 포함.",
-  updatedAt: "2026-07-23",
+  updatedAt: "2026-12-25",
   dataNote:
-    "사업소분 기본세액은 개인사업자 5만원, 법인은 자본금 구간별 5만~20만원이 표준세율입니다. 기본세액의 25%가 지방교육세로 추가되고, 사업소 연면적이 330㎡를 초과하면 초과분이 아닌 전체 연면적에 세액을 적용합니다. 실제 세액은 지자체 조례와 고지서·위택스 신고 결과가 우선합니다.",
+    "사업소분 기본세액은 개인사업자 5만원, 법인은 자본금 구간별 5만~20만원이 표준세율입니다. 기본세액의 10%(인구 50만 이상 시는 25%)가 지방교육세로 추가되고, 사업소 연면적이 330㎡를 초과하면 초과분이 아닌 전체 연면적에 세액을 적용합니다. 실제 세액은 지자체 조례와 고지서·위택스 신고 결과가 우선합니다.",
 };
 
 export const RESIDENT_TAX_DEFAULT_INPUT: ResidentTaxInput = {
@@ -64,6 +46,7 @@ export const RESIDENT_TAX_DEFAULT_INPUT: ResidentTaxInput = {
   capitalAmount: 500_000_000,
   businessFloorArea: 120,
   isPollutionFacility: false,
+  isLargeCity: true,
   last12MonthsPayroll: 0,
   currentMonthPayroll: 0,
   dueMonth: 8,
@@ -139,66 +122,6 @@ export const RESIDENT_TAX_RULES = [
   { label: "종업원분", period: "매월분 다음 달 10일까지 신고·납부", target: "최근 12개월 월평균 급여 1억 8천만원 초과 사업주", note: "해당 월 급여총액의 0.5%" },
 ];
 
-function getCorporationBasicTax(capitalAmount: number, corporationType: ResidentCorporationType): number {
-  if (corporationType === "other") return 50_000;
-  if (capitalAmount > 5_000_000_000) return 200_000;
-  if (capitalAmount > 3_000_000_000) return 100_000;
-  return 50_000;
-}
-
-export function calcResidentTax(input: ResidentTaxInput, today = new Date("2026-07-23T00:00:00+09:00")): ResidentTaxResult {
-  const isIndividual = input.taxpayerType === "individual";
-  const isIndividualBusiness = input.taxpayerType === "individualBusiness";
-  const isCorporation = input.taxpayerType === "corporation";
-
-  const individualBaseTax = isIndividual && !input.isIndividualExempt ? input.individualBaseTax : 0;
-  const individualEduTax = Math.round(individualBaseTax * 0.25);
-  const individualTotal = individualBaseTax + individualEduTax;
-
-  const revenueBase = input.isVatExempt ? input.totalRevenue : input.vatBase;
-  const isIndividualBusinessTaxable = isIndividualBusiness && revenueBase >= 80_000_000;
-  const isBusinessSubject = isCorporation || isIndividualBusinessTaxable;
-
-  const businessBasicTax = isBusinessSubject
-    ? isCorporation
-      ? getCorporationBasicTax(input.capitalAmount, input.corporationType)
-      : 50_000
-    : 0;
-
-  const isFloorTaxApplied = isBusinessSubject && input.businessFloorArea > 330;
-  const floorRate = input.isPollutionFacility ? 500 : 250;
-  const businessFloorTax = isFloorTaxApplied ? Math.round(input.businessFloorArea * floorRate) : 0;
-  const businessEduTax = Math.round(businessBasicTax * 0.25);
-  const businessTotal = businessBasicTax + businessFloorTax + businessEduTax;
-
-  const monthlyAveragePayroll = !isIndividual ? input.last12MonthsPayroll / 12 : 0;
-  const isEmployeeTaxTarget = monthlyAveragePayroll > 180_000_000;
-  const employeeTax = isEmployeeTaxTarget ? Math.round(input.currentMonthPayroll * 0.005) : 0;
-
-  const totalTax = individualTotal + businessTotal + employeeTax;
-  const dueDate = new Date(Date.UTC(2026, input.dueMonth - 1, input.dueDay, 15));
-  const daysUntilDue = Math.ceil((dueDate.getTime() - today.getTime()) / 86_400_000);
-
-  return {
-    individualBaseTax,
-    individualEduTax,
-    individualTotal,
-    isBusinessSubject,
-    businessBasicTax,
-    isFloorTaxApplied,
-    businessFloorTax,
-    businessEduTax,
-    businessTotal,
-    monthlyAveragePayroll,
-    isEmployeeTaxTarget,
-    employeeTax,
-    totalTax,
-    daysUntilDue,
-    dueLabel: `2026년 ${input.dueMonth}월 ${input.dueDay}일`,
-    statusLabel: daysUntilDue >= 0 ? `마감까지 ${daysUntilDue}일` : "납부기한 경과",
-  };
-}
-
 export const RESIDENT_TAX_FAQ = [
   {
     question: "개인사업자는 개인분과 사업소분을 모두 내나요?",
@@ -223,7 +146,7 @@ export const RESIDENT_TAX_FAQ = [
   {
     question: "지방교육세는 어떻게 계산하나요?",
     answer:
-      "개인분 주민세 본세와 사업소분 기본세액의 25%가 지방교육세로 부과됩니다. 사업소분의 연면적 세액에는 지방교육세를 다시 곱하지 않습니다.",
+      "개인분 주민세 본세와 사업소분 기본세액의 10%가 지방교육세로 부과되며, 서울·광역시처럼 인구 50만 명 이상인 시는 25%입니다. 사업소분 기본세액 5만 원이라면 지방교육세는 5,000원 또는 1만 2,500원입니다. 사업소분의 연면적 세액에는 지방교육세를 다시 곱하지 않습니다.",
   },
   {
     question: "종업원분 기준의 1억 8천만원에 이번 달 급여만 넣나요?",
@@ -250,17 +173,17 @@ export const RESIDENT_TAX_FAQ = [
 export const RESIDENT_TAX_SEO_CONTENT = {
   introTitle: "주민세, 개인분·사업소분·종업원분을 나눠 봐야 합니다",
   intro: [
-    "주민세는 개인분, 사업소분, 종업원분으로 구분됩니다. 개인분은 매년 7월 1일 현재 주소를 둔 개인에게 고지되며, 사업소분은 사업소를 둔 일정 규모 이상의 개인사업자와 법인이 신고·납부합니다. 사업소분은 기본세액, 사업소 연면적 세액, 기본세액의 25%인 지방교육세를 합산해 계산합니다. 종업원분은 최근 12개월 급여총액의 월평균이 1억 8천만원을 초과하는 사업장이 해당 월 급여총액의 0.5%를 신고·납부합니다.",
+    "주민세는 개인분, 사업소분, 종업원분으로 구분됩니다. 개인분은 매년 7월 1일 현재 주소를 둔 개인에게 고지되며, 사업소분은 사업소를 둔 일정 규모 이상의 개인사업자와 법인이 신고·납부합니다. 사업소분은 기본세액, 사업소 연면적 세액, 기본세액의 10%(인구 50만 이상 시 25%)인 지방교육세를 합산해 계산합니다. 종업원분은 최근 12개월 급여총액의 월평균이 1억 8천만원을 초과하는 사업장이 해당 월 급여총액의 0.5%를 신고·납부합니다.",
     "이 계산기는 일반 개인, 개인사업자, 법인 사업소를 선택해 2026년 예상 주민세를 계산합니다. 개인분은 본세와 지방교육세를 함께 표시하고, 사업소분은 직전 연도 매출 기준(개인사업자) 또는 자본금 구간(법인)에 따라 기본세액을 자동으로 판정합니다. 사업소 연면적이 330㎡를 초과하면 전체 연면적 기준으로 면적 세액을 계산하고, 종업원분은 최근 12개월 급여총액과 해당 월 급여총액을 나눠 입력해 대상 여부와 실제 납부액을 함께 보여줍니다.",
     "개인분 세액과 사업소분 세율은 지방자치단체 조례, 사업자 유형, 법인 자본금, 사업소 면적 및 감면 여부에 따라 달라질 수 있습니다. 계산 결과는 예상액이며 실제 고지서, 위택스 신고 결과와 관할 지방자치단체 안내가 우선합니다.",
     "개인분 주민세는 매년 7월 1일이 과세기준일이며 8월 16일부터 31일 사이에 납부합니다. 사업소분은 개인사업자·법인 모두 같은 7월 1일 기준으로 8월 1일부터 31일까지 신고·납부하며, 종업원분만 매월분을 다음 달 10일까지 별도로 신고·납부하는 구조입니다.",
-    "법인 사업소분 기본세액은 자본금 30억원 이하이면 5만원, 30억원 초과 50억원 이하이면 10만원, 50억원을 초과하면 20만원이 표준세율로 적용되며, 그 밖의 법인은 자본금과 무관하게 5만원이 적용됩니다. 여기에 기본세액의 25%가 지방교육세로 추가되어 최종 사업소분 세액이 결정됩니다.",
+    "법인 사업소분 기본세액은 자본금 30억원 이하이면 5만원, 30억원 초과 50억원 이하이면 10만원, 50억원을 초과하면 20만원이 표준세율로 적용되며, 그 밖의 법인은 자본금과 무관하게 5만원이 적용됩니다. 여기에 기본세액의 10%(인구 50만 이상 시 25%)가 지방교육세로 추가되어 최종 사업소분 세액이 결정됩니다.",
   ],
   criteria: [
     "사업소분 기본세액은 개인사업자 5만원, 법인은 자본금 구간별 5만~20만원을 표준세율로 적용합니다.",
     "사업소 연면적이 330㎡를 초과하면 초과분이 아닌 전체 연면적에 ㎡당 250원(오염물질 배출 사업소는 500원)을 적용합니다.",
     "종업원분은 최근 12개월 급여총액의 월평균이 1억 8천만원을 초과할 때만 해당 월 급여총액의 0.5%를 적용합니다.",
-    "개인분과 사업소분 기본세액에는 기본세액의 25%에 해당하는 지방교육세를 더합니다.",
+    "개인분과 사업소분 기본세액에는 지방교육세 10%(인구 50만 이상 시 25%)를 더합니다.",
     "실제 세액은 지자체 조례, 감면 대상 여부, 위택스 신고 결과에 따라 달라질 수 있습니다.",
   ],
   inputPoints: [

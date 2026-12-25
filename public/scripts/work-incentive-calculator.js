@@ -21,6 +21,7 @@
   };
   let state = { ...initialState };
 
+  const ASSET_KEYS = ["housing", "deposit", "savings", "securities", "vehicle", "other"];
   const numberKeys = [
     "applicantIncome",
     "spouseIncome",
@@ -179,8 +180,7 @@
     params.set("at", state.applicationTiming);
     params.set("inc", String(Math.round(state.applicantIncome)));
     if (state.spouseIncome) params.set("sinc", String(Math.round(state.spouseIncome)));
-    const totalAsset = sumAssets(state);
-    if (totalAsset) params.set("asset", String(Math.round(totalAsset)));
+    ASSET_KEYS.forEach((key) => params.set(key, String(Math.round(state[key]))));
     history.replaceState({}, "", `${location.pathname}?${params.toString()}`);
   }
 
@@ -190,6 +190,7 @@
     if (params.has("at")) state.applicationTiming = params.get("at");
     if (params.has("inc")) state.applicantIncome = num(params.get("inc"));
     if (params.has("sinc")) state.spouseIncome = num(params.get("sinc"));
+    ASSET_KEYS.forEach((key) => { if (params.has(key)) state[key] = num(params.get(key)); });
     Object.entries(state).forEach(([key, value]) => setControl(key, value));
   }
 

@@ -23,7 +23,7 @@ export const IRP_RULES = {
   minAnnuityStartAge: 55,
   maxAnnuityStartAge: 80,
   minMonthlyContribution: 0,
-  maxMonthlyContribution: 3000000,
+  maxMonthlyContribution: 1500000,
   minReturnRate: 0,
   maxReturnRate: 0.12,
   defaultCurrencyStep: 10000,
