@@ -10,17 +10,6 @@ export interface CalculatorMeta {
   caution: string;
 }
 
-export interface TaxRules {
-  taxYear: number;
-  basicDeduction: number;
-  generalRate: number;
-  surchargeRate: number;
-  shortTermRate: number;
-  localTaxRate: number;
-  majorShareholderThresholdWon: number;
-  kficsRepealed: boolean;
-}
-
 export interface StockLotInput {
   id: string;
   assetName: string;
@@ -32,6 +21,7 @@ export interface StockLotInput {
   sellFee: number;
   extraCost: number;
   isMajorShareholder: boolean;
+  isSmallBiz?: boolean;
   holdingPeriod: HoldingPeriodType;
 }
 
@@ -65,20 +55,9 @@ export const DSCGT_META: CalculatorMeta = {
   title: "국내주식 양도소득세 계산기",
   description:
     "2026 기준 국내주식 양도소득세 체계로 대주주, 비상장주식, 장외거래의 예상 세액을 계산합니다.",
-  updatedAt: "2026-04-18",
+  updatedAt: "2026-12-25",
   caution:
     "금융투자소득세는 폐지되었고, 현재는 기존 주식 양도소득세 체계를 기준으로 계산하는 참고용 도구입니다.",
-};
-
-export const DSCGT_RULES: TaxRules = {
-  taxYear: 2026,
-  basicDeduction: 2_500_000,
-  generalRate: 0.2,
-  surchargeRate: 0.25,
-  shortTermRate: 0.3,
-  localTaxRate: 0.1,
-  majorShareholderThresholdWon: 5_000_000_000,
-  kficsRepealed: true,
 };
 
 export const DSCGT_DEFAULT_LOTS: StockLotInput[] = [
@@ -175,6 +154,11 @@ export const DSCGT_GUIDE_POINTS = [
 ];
 
 export const DSCGT_FAQ: FaqItem[] = [
+  {
+    question: "국내주식 양도소득세율은 몇 %인가요?",
+    answer:
+      "대주주는 과세표준 3억원까지 20%, 3억원을 넘는 부분은 25%입니다. 중소기업이 아닌 회사 주식을 1년 미만 보유한 대주주는 30%입니다. 대주주가 아닌 사람이 비상장주식이나 장외거래로 판 경우는 20%, 중소기업 주식이면 10%입니다. 여기에 지방소득세가 세액의 10%만큼 붙습니다.",
+  },
   {
     question: "국내 상장주식을 팔면 항상 양도소득세가 나오나요?",
     answer:

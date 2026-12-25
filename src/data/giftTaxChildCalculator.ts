@@ -9,25 +9,6 @@ export const PAGE_META = {
   updatedAt: "2026년 6월 기준",
 };
 
-export interface GiftTaxBracket {
-  maxBase: number | null; // null = 무제한 (30억 초과)
-  rate: number;
-  deduction: number;
-}
-
-export const GIFT_TAX_BRACKETS: GiftTaxBracket[] = [
-  { maxBase: 100_000_000, rate: 0.1, deduction: 0 },
-  { maxBase: 500_000_000, rate: 0.2, deduction: 10_000_000 },
-  { maxBase: 1_000_000_000, rate: 0.3, deduction: 60_000_000 },
-  { maxBase: 3_000_000_000, rate: 0.4, deduction: 160_000_000 },
-  { maxBase: null, rate: 0.5, deduction: 460_000_000 },
-];
-
-export const MINOR_BASIC_DEDUCTION = 20_000_000;
-export const ADULT_BASIC_DEDUCTION = 50_000_000;
-export const MARRIAGE_BIRTH_MAX_DEDUCTION = 100_000_000;
-export const MINOR_AGE_THRESHOLD = 19;
-
 export interface LifetimeGiftPlanStep {
   stage: string;
   strategy: string;
@@ -37,7 +18,7 @@ export interface LifetimeGiftPlanStep {
 export const LIFETIME_GIFT_PLAN: LifetimeGiftPlanStep[] = [
   { stage: "출생~미성년", strategy: "자녀 명의 계좌 증여", taxFreeAmount: "2,000만원" },
   { stage: "성년 이후", strategy: "대학·사회초년생 자금", taxFreeAmount: "5,000만원" },
-  { stage: "결혼 시", strategy: "혼인 추가공제 활용", taxFreeAmount: "1억원" },
+  { stage: "결혼 시", strategy: "혼인 추가공제 활용", taxFreeAmount: "추가 1억원" },
   { stage: "출산 시", strategy: "출산 추가공제 검토", taxFreeAmount: "혼인·출산 합산 1억원" },
   { stage: "주택 구입 시", strategy: "기존 증여 이력 합산 체크", taxFreeAmount: "초과분 과세" },
 ];
@@ -61,7 +42,7 @@ export const PAGE_FAQ = [
   },
   {
     question: "조부모가 손주에게 증여하면 한도는 얼마인가요?",
-    answer: "직계존속 증여 공제는 수증자(자녀) 기준으로 10년간 합산됩니다. 부모와 조부모가 각각 따로 공제를 받는 것이 아니라, 자녀가 받은 전체 증여액을 기준으로 동일한 공제 한도를 공유합니다.",
+    answer: "직계존속 증여 공제는 수증자(자녀) 기준으로 10년간 합산됩니다. 부모와 조부모가 각각 따로 공제를 받는 것이 아니라, 자녀가 받은 전체 증여액을 기준으로 동일한 공제 한도를 공유합니다. 부모가 살아 있는데 조부모가 손주에게 바로 증여하면 세금이 30%(미성년자가 20억원을 넘게 받으면 40%) 더 붙으며, 이 할증은 계산 결과에 들어 있지 않습니다.",
   },
   {
     question: "아기 주식계좌에 2,000만원 넣으면 신고해야 하나요?",
