@@ -46,7 +46,7 @@ $btc-negative: #dc2626;
   // KPI 카드
   .btc-kpi-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
   }
 
@@ -92,7 +92,7 @@ $btc-negative: #dc2626;
 
   .btc-annual-table {
     width: 100%;
-    min-width: 700px;
+    min-width: 640px;
     border-collapse: collapse;
 
     caption {
@@ -127,10 +127,6 @@ $btc-negative: #dc2626;
     background: #fff8ee !important;
   }
 
-  .btc-estimate-row {
-    opacity: 0.8;
-  }
-
   .btc-year-cell {
     white-space: nowrap;
     strong { font-weight: 900; color: $btc-heading; }
@@ -160,32 +156,15 @@ $btc-negative: #dc2626;
     color: $btc-heading;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
+
+    strong, small { display: block; }
+    small { font-size: 12px; color: $btc-muted; }
   }
 
   .btc-return-cell {
     font-weight: 900;
     font-size: 14px;
     white-space: nowrap;
-  }
-
-  .btc-bar-cell {
-    min-width: 100px;
-  }
-
-  .btc-bar-track {
-    height: 8px;
-    background: #f3f4f6;
-    border-radius: 4px;
-    overflow: hidden;
-  }
-
-  .btc-bar-fill {
-    height: 100%;
-    border-radius: 4px;
-    transition: width 0.3s ease;
-
-    &--pos { background: $btc-positive; }
-    &--neg { background: $btc-negative; }
   }
 
   .btc-event-cell {
@@ -348,6 +327,7 @@ $btc-negative: #dc2626;
 
     span { font-size: 12px; color: $btc-muted; }
     strong { font-size: 15px; font-weight: 900; color: $btc-heading; }
+    em { font-style: normal; color: #166534; }
   }
 
   .btc-halving-note {
@@ -462,7 +442,12 @@ $btc-negative: #dc2626;
   }
 
   @media (max-width: 640px) {
-    .btc-kpi-grid { grid-template-columns: 1fr; }
+    .btc-kpi-value { font-size: 20px; }
+    .btc-kpi-card { padding: 14px; }
+    .btc-annual-table th, .btc-annual-table td { padding: 10px; }
+    .btc-sim-result-row { align-items: center; }
+    .btc-sim-highlight { font-size: 20px !important; }
+    .btc-sim-result-row strong { text-align: right; }
     .btc-halving-grid { grid-template-columns: 1fr; }
     .btc-mdd-grid { grid-template-columns: 1fr; }
     .btc-related-grid { grid-template-columns: 1fr; }
