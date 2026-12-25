@@ -1,6 +1,8 @@
 // 내집마련 자금 계산기 — 클라이언트 스크립트
 // 모든 수치는 추정값·참고용입니다. 실제 대출 조건은 반드시 금융기관에서 확인하세요.
 
+import { OWNERSHIPS, REGIONS, effectiveTerm, fundsFor, monthlyPayment, policyLimit as policyLimitFor, regionKey } from "./home-loan-core.js?v=20261225b";
+
 // ── 설정 로드 ─────────────────────────────────────────────────────────────────
 const configEl = document.getElementById("hpfConfig");
 const { PRESETS } = JSON.parse(configEl?.textContent || "{}");
@@ -59,77 +61,6 @@ function fmtMan(wonVal) {
   return `${Math.round(man).toLocaleString("ko-KR")}만원`;
 }
 
-// ── 계산 함수 ─────────────────────────────────────────────────────────────────
-
-// LTV 비율표 (%)
-const LTV_RATES = {
-  overheated:  { none: 50, one: 40, two_plus: 0  },
-  regulated:   { none: 70, one: 60, two_plus: 30 },
-  unregulated: { none: 70, one: 60, two_plus: 50 },
-};
-
-function getLTV(regionType, ownershipType) {
-  return (LTV_RATES[regionType] || LTV_RATES.regulated)[ownershipType] || 0;
-}
-
-function getPolicyLimit(regionType, price) {
-  if (regionType === "unregulated") return Infinity;
-  if (price <= 1500000000) return 600000000;
-  if (price <= 2500000000) return 400000000;
-  return 200000000;
-}
-
-function calcAcquisitionTax(price, ownershipType, regionType) {
-  // 다주택 중과
-  if (ownershipType === "two_plus") {
-    if (regionType !== "unregulated") {
-      return price * 0.12 * 1.1; // 12% + 지방교육세
-    }
-    return price * 0.08 * 1.1;  // 비규제 다주택 8%
-  }
-  if (ownershipType === "one" && regionType !== "unregulated") {
-    return price * 0.08 * 1.1;  // 2주택 조정 8%
-  }
-
-  // 일반세율 (1주택 또는 비규제 추가)
-  const SIX_EOK  = 600000000;
-  const NINE_EOK = 900000000;
-  let baseRate;
-  if (price <= SIX_EOK) {
-    baseRate = 0.01;
-  } else if (price <= NINE_EOK) {
-    baseRate = 0.01 + ((price - SIX_EOK) / (NINE_EOK - SIX_EOK)) * 0.02;
-  } else {
-    baseRate = 0.03;
-  }
-  return price * baseRate * 1.1;
-}
-
-function calcBrokerageFee(price) {
-  const LIMITS = [
-    { max: 50000000,   rate: 0.006, cap: 250000   },
-    { max: 200000000,  rate: 0.005, cap: 800000   },
-    { max: 900000000,  rate: 0.004, cap: Infinity },
-    { max: 1200000000, rate: 0.005, cap: Infinity },
-    { max: 1500000000, rate: 0.006, cap: Infinity },
-    { max: Infinity,   rate: 0.007, cap: Infinity },
-  ];
-  for (const bracket of LIMITS) {
-    if (price <= bracket.max) {
-      return Math.min(price * bracket.rate, bracket.cap);
-    }
-  }
-  return price * 0.007;
-}
-
-function calcMonthlyPayment(loan, annualRate, termYears) {
-  if (loan <= 0) return 0;
-  const r = annualRate / 100 / 12;
-  const n = termYears * 12;
-  if (r === 0) return loan / n;
-  return loan * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
-}
-
 // ── 입력값 읽기 ───────────────────────────────────────────────────────────────
 function getRegionType() {
   const checked = document.querySelector('input[name="hpfRegion"]:checked');
@@ -157,48 +88,43 @@ function updateRateLabel(val) {
 }
 
 function updateAllLabels() {
-  updatePriceLabel(parseFloat(priceSlider.value));
-  updateCashLabel(parseFloat(cashSlider.value));
+  updatePriceLabel(parseFloat(priceInput.value) || 0);
+  updateCashLabel(parseFloat(cashInput.value) || 0);
   updateRateLabel(rateSlider.value);
 }
 
 // ── 메인 계산 함수 ────────────────────────────────────────────────────────────
 function calculate() {
   // 입력값 수집
-  const priceMan     = parseFloat(priceSlider.value) || 100000;
+  const priceMan     = parseFloat(priceInput.value) || 0;
   const price        = priceMan * 10000;                       // 원
   const rate         = parseFloat(rateSlider.value) || 4.0;
-  const term         = parseInt(termSelect.value, 10) || 30;
-  const cashMan      = parseFloat(cashSlider.value) || 0;
+  const selectedTerm = parseInt(termSelect.value, 10) || 30;
+  const cashMan      = parseFloat(cashInput.value) || 0;
   const cash         = cashMan * 10000;                        // 원
   const regCostMan   = parseFloat(regCostInput.value) || 0;
   const regionType   = getRegionType();
   const ownershipType = getOwnershipType();
 
   // 대출 계산
-  const ltv          = getLTV(regionType, ownershipType);
-  const ltvLoan      = Math.floor(price * ltv / 100);
-  const policyLimit  = getPolicyLimit(regionType, price);
-  const maxLoan      = Math.min(ltvLoan, policyLimit);
-
-  // 부대비용 계산
-  const acquisitionTax   = calcAcquisitionTax(price, ownershipType, regionType);
-  const brokerageFee     = calcBrokerageFee(price);
+  const term         = effectiveTerm(regionType, selectedTerm);
+  const { ltv, maxLoan, limitedBy, tax: acquisitionTax, brokerage: brokerageFee, selfFund } =
+    fundsFor(price, { region: regionType, ownership: ownershipType });
+  const policyLimit  = policyLimitFor(regionType, price);
   const registrationCost = regCostMan * 10000;
 
   const totalAdditional  = acquisitionTax + brokerageFee + registrationCost;
-  const selfFund         = price - maxLoan;                    // 자기자본 (순수)
   const minCashNeeded    = selfFund + totalAdditional;         // 총 필요 현금
   const cashDiff         = cash - minCashNeeded;
 
   // 월 상환액
-  const monthly = calcMonthlyPayment(maxLoan, rate, term);
+  const monthly = monthlyPayment(maxLoan, rate, term);
 
   // ── KPI 카드 업데이트 ────────────────────────────────────────────────────
   elMaxLoan.textContent     = fmtBig(maxLoan);
   elMaxLoanNote.textContent = ltv === 0
     ? "대출 불가 (LTV 0%)"
-    : `LTV ${ltv}% · 정책 한도 반영`;
+    : limitedBy === "LTV" ? `LTV ${ltv}% 기준` : `총액 한도 ${fmtBig(policyLimit)} 기준`;
 
   elMinCash.textContent     = fmtBig(minCashNeeded);
   elMinCashNote.textContent = "취득세+중개보수+등기비 포함";
@@ -216,7 +142,7 @@ function calculate() {
 
   elMonthly.textContent     = maxLoan > 0 ? fmtBig(Math.round(monthly)) : "대출 없음";
   elMonthlyNote.textContent = maxLoan > 0
-    ? `${rate.toFixed(1)}% · ${term}년 원리금균등`
+    ? `${rate.toFixed(1)}% · ${term}년 원리금균등${term < selectedTerm ? " (수도권·규제지역은 30년까지)" : ""}`
     : "LTV 0% — 전액 자기자본";
 
   // ── 상세 내역 테이블 ─────────────────────────────────────────────────────
@@ -251,22 +177,16 @@ function calculate() {
   elBreakdown.innerHTML = html;
 
   // ── LTV 안내 박스 ────────────────────────────────────────────────────────
-  const regionLabels = {
-    overheated:  "투기과열지구 + 토허제",
-    regulated:   "조정대상지역",
-    unregulated: "비규제지역",
-  };
-  const ownershipLabels = { none: "무주택", one: "1주택", two_plus: "2주택 이상" };
   const policyLimitText = policyLimit === Infinity
-    ? "정책 한도 없음"
-    : `정책 한도 ${fmtBig(policyLimit)}`;
+    ? "총액 한도 없음"
+    : `총액 한도 ${fmtBig(policyLimit)}`;
 
   elLtvDetail.textContent =
-    `${regionLabels[regionType]} · ${ownershipLabels[ownershipType]} → LTV ${ltv}% (${policyLimitText})`;
+    `${REGIONS[regionType].label} · ${OWNERSHIPS[ownershipType]} → LTV ${ltv}% (${policyLimitText})`;
 
   // ── 토허제 경고 ──────────────────────────────────────────────────────────
   if (toheojeWarning) {
-    toheojeWarning.hidden = regionType !== "overheated";
+    toheojeWarning.hidden = regionType !== "regulated";
   }
 
   // ── 결과 요약 문구 ────────────────────────────────────────────────────────
@@ -282,8 +202,8 @@ function calculate() {
 function saveParams() {
   try {
     const params = new URLSearchParams({
-      price:     priceSlider.value,
-      cash:      cashSlider.value,
+      price:     priceInput.value,
+      cash:      cashInput.value,
       rate:      rateSlider.value,
       term:      termSelect.value,
       regCost:   regCostInput.value,
@@ -316,7 +236,7 @@ function loadParams() {
       regCostInput.value = params.get("regCost");
     }
     if (params.has("region")) {
-      const r = document.querySelector(`input[name="hpfRegion"][value="${params.get("region")}"]`);
+      const r = document.querySelector(`input[name="hpfRegion"][value="${regionKey(params.get("region"))}"]`);
       if (r) r.checked = true;
     }
     if (params.has("ownership")) {

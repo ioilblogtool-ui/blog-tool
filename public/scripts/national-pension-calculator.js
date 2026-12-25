@@ -1,4 +1,5 @@
 import { clampIncome, estimateMonthlyPension, estimateTotalContribution, premiumRateForYear } from "./national-pension-core.js?v=20261207";
+import { claimRate, crossoverAge, normalPensionAge } from "./pension-claim-core.js?v=20261225b";
 
 const configEl = document.getElementById("npcConfig");
 const { defaults = {}, rules = {}, incomePresets = [] } = JSON.parse(configEl?.textContent || "{}");
@@ -84,24 +85,12 @@ function estimateNormalPension(input, contributionYears) {
 }
 
 function calcPensionByClaimType(normalPension, input) {
-  const earlyMonths = Math.max(0, (rules.normalStartAge - rules.earlyStartAge) * 12);
-  const earlyFactor = Math.max(0, 1 - earlyMonths * rules.earlyDeductPerMonth);
-  const deferMonths = Math.min(rules.maxDeferYears, input.deferYears || 0) * 12;
-  const deferFactor = 1 + deferMonths * rules.deferBonusPerMonth;
-
+  const normalAge = normalPensionAge(2026 - input.currentAge);
+  const at = (startAge) => ({ startAge, monthlyPension: Math.round(normalPension * claimRate(startAge, normalAge)) });
   return {
-    early: {
-      startAge: rules.earlyStartAge,
-      monthlyPension: Math.round(normalPension * earlyFactor),
-    },
-    normal: {
-      startAge: rules.normalStartAge,
-      monthlyPension: Math.round(normalPension),
-    },
-    deferred: {
-      startAge: rules.normalStartAge + Math.min(rules.maxDeferYears, input.deferYears || 0),
-      monthlyPension: Math.round(normalPension * deferFactor),
-    },
+    early: at(normalAge - 5),
+    normal: at(normalAge),
+    deferred: at(normalAge + Math.min(rules.maxDeferYears, input.deferYears || 0)),
   };
 }
 
@@ -111,9 +100,10 @@ function calcBreakeven(totalContribution, monthlyPension, pensionStartAge) {
   return Math.round((pensionStartAge + monthsNeeded / 12) * 10) / 10;
 }
 
-function calcRealPension(nominalPension, yearsUntilPension, inflationRate) {
+// 예상액은 2026년 가치다. 받을 때 통장에 찍힐 금액은 그동안 오른 물가를 곱한다.
+function calcNominalPension(pension, yearsUntilPension, inflationRate) {
   const factor = Math.pow(1 + inflationRate / 100, Math.max(0, yearsUntilPension));
-  return Math.round(nominalPension / factor);
+  return Math.round(pension * factor);
 }
 
 function calcTotalPayout(monthlyPension, pensionStartAge, lifeExpectancy) {
@@ -134,7 +124,6 @@ function calculate(input) {
   const totalContribution = calcTotalContribution(input, incomeForEstimate, contribution.contributionYears);
   const normalPension = estimateNormalPension({ ...input, monthlyIncome: incomeForEstimate }, contribution.contributionYears);
   const scenarios = calcPensionByClaimType(normalPension, input);
-  const yearsUntilPension = Math.max(0, rules.normalStartAge - input.currentAge);
 
   return {
     contributionYears: contribution.contributionYears,
@@ -144,7 +133,6 @@ function calculate(input) {
     normalPension,
     scenarios,
     isEligible: contribution.contributionYears >= rules.minContributionYears,
-    realPension: calcRealPension(normalPension, yearsUntilPension, input.inflationRate || defaults.inflationRate),
     totalPayoutByClaim: {
       early: calcTotalPayout(scenarios.early.monthlyPension, scenarios.early.startAge, input.lifeExpectancy),
       normal: calcTotalPayout(scenarios.normal.monthlyPension, scenarios.normal.startAge, input.lifeExpectancy),
@@ -163,9 +151,9 @@ function claimKey(type) {
 }
 
 function claimLabel(type, result) {
-  if (type === "early") return "조기수령 60세 기준";
+  if (type === "early") return `조기수령 ${result.scenarios.early.startAge}세 기준`;
   if (type === "deferred") return `연기수령 ${result.scenarios.deferred.startAge}세 기준`;
-  return "정상수령 65세 기준";
+  return `정상수령 ${result.scenarios.normal.startAge}세 기준`;
 }
 
 function guideMessages(state, result, activeMonthlyPension) {
@@ -357,7 +345,10 @@ function syncModeVisibility() {
   $("npcPremiumField")?.classList.toggle("is-hidden", state.incomeMode !== "premium");
   $("npcDeferControl").hidden = state.claimType !== "deferred";
   $("npcEndAgeDisplay").textContent = `${state.endAge}세`;
-  $("npcDeferredLabel").textContent = `${rules.normalStartAge + state.deferYears}세`;
+  const normalAge = normalPensionAge(2026 - state.currentAge);
+  $("npcEarlyLabel").textContent = `${normalAge - 5}세`;
+  $("npcNormalLabel").textContent = `${normalAge}세`;
+  $("npcDeferredLabel").textContent = `${normalAge + state.deferYears}세`;
 }
 
 function render() {
@@ -371,15 +362,22 @@ function render() {
   const activeTotalPayout = result.totalPayoutByClaim[activeKey];
   const shortfall = calcShortfall(activeMonthlyPension, state.targetMonthlyExpense);
   const yearsUntilActive = Math.max(0, activeScenario.startAge - state.currentAge);
-  const activeRealPension = calcRealPension(activeMonthlyPension, yearsUntilActive, state.inflationRate);
+  const activeNominalPension = calcNominalPension(activeMonthlyPension, yearsUntilActive, state.inflationRate);
   const enrichedResult = { ...result, activeTotalPayout };
 
   $("npcIneligibleNotice").hidden = result.isEligible;
   $("npcMonthlyPension").textContent = formatManWon(activeMonthlyPension);
-  $("npcRealPension").textContent = formatManWon(activeRealPension);
+  $("npcRealPension").textContent = formatManWon(activeNominalPension);
   $("npcTotalContribution").textContent = formatManWon(result.totalContribution);
   $("npcContributionYears").textContent = String(result.contributionYears);
   $("npcBreakevenAge").textContent = activeBreakeven ? formatAge(activeBreakeven) : "계산 불가";
+  // 두 수령 방식의 누적액이 같아지는 나이. 연기를 골랐으면 정상과, 아니면 조기와 정상을 비교한다.
+  const { early, normal, deferred } = result.scenarios;
+  const [first, second] = state.claimType === "deferred" ? [normal, deferred] : [early, normal];
+  const rateOf = (scenario) => claimRate(scenario.startAge, normal.startAge);
+  const crossAge = crossoverAge(first.startAge, rateOf(first), second.startAge, rateOf(second));
+  $("npcCrossAge").textContent = crossAge ? formatAge(Math.round(crossAge * 10) / 10) : "계산 불가";
+  $("npcCrossNote").textContent = `이 나이보다 오래 받으면 ${second.startAge}세가 ${first.startAge}세보다 유리`;
   $("npcTotalPayout").textContent = formatManWon(activeTotalPayout);
   $("npcLifeLabel").textContent = `${state.lifeExpectancy}세`;
   $("npcClaimLabel").textContent = claimLabel(state.claimType, result);
