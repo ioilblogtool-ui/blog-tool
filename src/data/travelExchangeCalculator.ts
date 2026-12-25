@@ -143,5 +143,5 @@ export const TEC_RELATED_LINKS = [
   { href: "/tools/travel-savings-goal-calculator/", label: "여행 적금 목표 계산기" },
   { href: "/tools/travel-expense-split/", label: "여행 경비 분담 계산기" },
   { href: "/tools/flight-cheapest-timing-calculator/", label: "항공권 최저가 시기 계산기" },
-  { href: "/reports/travel-peak-offpeak-cost-comparison-2026/", label: "성수기 vs 비수기 여행비 비교" },
+  { href: "/reports/overseas-travel-cost-compare-2026/#season", label: "성수기 vs 비수기 여행비 비교" },
 ];

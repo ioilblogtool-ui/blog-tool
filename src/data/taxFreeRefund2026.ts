@@ -493,7 +493,7 @@ export const TFRR_RELATED_LINKS = [
   { href: "/tools/tax-free-refund-calculator/", label: "택스프리 환급액 계산기" },
   { href: "/reports/travel-card-vs-exchange-2026/", label: "트래블카드 vs 환전 vs ATM 비교" },
   { href: "/tools/travel-exchange-calculator/", label: "여행 환전 손익 계산기" },
-  { href: "/reports/travel-peak-offpeak-cost-comparison-2026/", label: "여행 성수기·비수기 비용 비교" },
+  { href: "/reports/overseas-travel-cost-compare-2026/#season", label: "여행 성수기·비수기 비용 비교" },
   { href: "/tools/overseas-travel-cost/", label: "해외여행 경비 계산기" },
 ];
 
