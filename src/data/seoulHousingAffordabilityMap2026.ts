@@ -157,7 +157,7 @@ export const SHAA_TIER_LABELS: Record<AffordabilityTier, string> = {
 export const SHAA_RELATED_LINKS = [
   { href: "/reports/seoul-housing-2016-vs-2026/", label: "서울 집값 2016 vs 2026 비교", description: "서울 평균 매매가·전세가·PIR의 10년 변화" },
   { href: "/reports/seoul-jeonwolse-ratio-2026/", label: "서울 25개 구 전월세 전환 지도", description: "구별 전세 축소·월세화 흐름 비교" },
-  { href: "/reports/seoul-apartment-jeonse-report/", label: "전세 사라지는 서울 아파트", description: "전세 비중 감소의 구조적 원인" },
+  { href: "/reports/seoul-apartment-jeonse-report/", label: "서울 아파트 전세 2026", description: "평균 전셋값과 월세 비중, 전세대출 이자 비교" },
   { href: "/tools/home-purchase-fund/", label: "부동산 매매 자금 계산기", description: "정확한 대출 한도·취득세까지 포함한 자금 계산" },
 ];
 
