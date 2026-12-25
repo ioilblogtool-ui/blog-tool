@@ -83,7 +83,7 @@ const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-K
             <p class="panel-heading__eyebrow">2026 기준</p>
             <h2 class="panel__title">단독 {man(BPEC_SELECTION_THRESHOLD.single)} · 부부 {man(BPEC_SELECTION_THRESHOLD.couple)}</h2>
           </div>
-          <p class="panel-heading__summary">기초연금은 소득인정액이 선정기준액보다 낮아야 수급 가능 구간으로 봅니다.</p>
+          <p class="panel-heading__summary">기초연금은 소득인정액이 선정기준액 이하여야 수급 가능 구간으로 봅니다.</p>
         </div>
       </article>
 
@@ -134,14 +134,19 @@ const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-K
           <h3 id="bpec-income-title">월 소득</h3>
           <div class="form-grid">
             <label class="field">
-              <span>월 근로·사업소득</span>
+              <span>본인 월 근로소득</span>
               <input data-bpec="earnedIncome" type="text" inputmode="numeric" class="input-number" value="0" />
-              <small>116만원까지는 소득평가액에 반영되지 않습니다.</small>
+              <small>116만원을 빼고 남은 금액의 70%만 반영합니다.</small>
+            </label>
+            <label class="field" hidden>
+              <span>배우자 월 근로소득</span>
+              <input data-bpec="spouseEarnedIncome" type="text" inputmode="numeric" class="input-number" value="0" />
+              <small>배우자도 116만원 공제를 따로 받습니다.</small>
             </label>
             <label class="field">
-              <span>공적연금 등 기타소득</span>
+              <span>공적연금·사업소득 등 기타소득</span>
               <input data-bpec="publicPensionIncome" type="text" inputmode="numeric" class="input-number" value="300,000" />
-              <small>국민연금, 공무원연금 등 수령액을 그대로 입력합니다.</small>
+              <small>국민연금, 사업, 이자, 임대소득은 공제 없이 전액 반영합니다(부부 합산).</small>
             </label>
           </div>
         </section>
@@ -179,7 +184,7 @@ const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-K
       <div class="bpec-kpi-grid">
         <article class="bpec-kpi bpec-kpi--main"><span>소득인정액 추정</span><strong data-bpec-result="incomeRecognized">-</strong><small>자가 점검용 추정</small></article>
         <article class="bpec-kpi"><span>선정기준액</span><strong data-bpec-result="threshold">-</strong><small>2026년 기준</small></article>
-        <article class="bpec-kpi bpec-kpi--accent"><span>예상 기초연금액</span><strong data-bpec-result="benefit">-</strong><small>국민연금 연계 감액 미반영</small></article>
+        <article class="bpec-kpi bpec-kpi--accent"><span>예상 기초연금액</span><strong data-bpec-result="benefit">-</strong><small data-bpec-result="benefitNote">국민연금 연계 감액 미반영</small></article>
         <article class="bpec-kpi"><span>기준까지 차이</span><strong data-bpec-result="gap">-</strong><small data-bpec-result="judgement">확인 중</small></article>
       </div>
     </section>
@@ -226,5 +231,5 @@ const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-K
   </SimpleToolShell>
 
   <script id="bpec-data" type="application/json" set:html={JSON.stringify(BPEC_CONFIG)} />
-  <script type="module" src={withBase("/scripts/basic-pension-eligibility-calculator.js")}></script>
+  <script type="module" src={withBase("/scripts/basic-pension-eligibility-calculator.js?v=20261225c")}></script>
 </BaseLayout>

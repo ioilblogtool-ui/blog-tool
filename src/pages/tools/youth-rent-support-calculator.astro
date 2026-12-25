@@ -80,7 +80,7 @@ const pageUrl = `${siteBase}/tools/${YRSC_META.slug}/`;
             <p class="panel-heading__eyebrow">2026 기준</p>
             <h2 class="panel__title">월 최대 20만원 · 최대 24개월(480만원)</h2>
           </div>
-          <p class="panel-heading__summary">2026년부터 상시 신청 전환 — 연중 언제든 신청할 수 있습니다.</p>
+          <p class="panel-heading__summary">2026년 접수는 5월 29일에 끝났습니다. 2027년 모집은 공고 전이며 본인 소득 기준이 완화될 예정입니다.</p>
         </div>
       </article>
 
@@ -128,6 +128,10 @@ const pageUrl = `${siteBase}/tools/${YRSC_META.slug}/`;
               <input type="checkbox" data-yrsc="hasLeaseContract" checked />
               <span>임대차계약을 맺고 월세로 거주 중입니다</span>
             </label>
+            <label class="checkbox-option">
+              <input type="checkbox" data-yrsc="isIndependent" />
+              <span>결혼했거나 미혼부모이거나, 중위소득 50% 이상을 벌며 따로 생활합니다</span>
+            </label>
           </div>
         </section>
 
@@ -135,8 +139,9 @@ const pageUrl = `${siteBase}/tools/${YRSC_META.slug}/`;
           <h3 id="yrsc-youth-title">청년가구(본인) 기준</h3>
           <div class="form-grid">
             <label class="field">
-              <span>본인 월소득</span>
+              <span>본인 월 근로·사업소득 (세전)</span>
               <input data-yrsc="monthlyIncome" type="text" inputmode="numeric" class="input-number" value="1,300,000" />
+              <small>30%를 뺀 금액으로 판정합니다.</small>
             </label>
             <label class="field">
               <span>본인 재산(총재산가액)</span>
@@ -146,17 +151,17 @@ const pageUrl = `${siteBase}/tools/${YRSC_META.slug}/`;
         </section>
 
         <section class="yrsc-input-section" aria-labelledby="yrsc-origin-title">
-          <h3 id="yrsc-origin-title">원가구(부모님 등) 기준</h3>
+          <h3 id="yrsc-origin-title">원가구(본인 + 부모님) 기준</h3>
           <div class="form-grid">
             <label class="field">
               <span>원가구 가구원수</span>
               <select data-yrsc="originHouseholdSize">
-                {[1, 2, 3, 4, 5, 6].map((size) => <option value={size} selected={size === 4}>{size}인</option>)}
+                {[2, 3, 4, 5, 6].map((size) => <option value={size} selected={size === 4}>{size}인</option>)}
               </select>
-              <small>부모님 등 원가구의 가구원수입니다(중위소득 100% 기준이 가구원수별로 다릅니다).</small>
+              <small>본인과 부모님을 더한 인원입니다. 30세 이상이거나 위 예외에 해당하면 원가구는 보지 않습니다.</small>
             </label>
             <label class="field">
-              <span>원가구 월소득</span>
+              <span>원가구 월 근로·사업소득 (세전, 본인 포함)</span>
               <input data-yrsc="originMonthlyIncome" type="text" inputmode="numeric" class="input-number" value="4,000,000" />
             </label>
             <label class="field">
@@ -210,6 +215,7 @@ const pageUrl = `${siteBase}/tools/${YRSC_META.slug}/`;
         <article class="yrsc-kpi yrsc-kpi--main"><span>예상 월 지원금</span><strong data-yrsc-result="monthlyAmount">-</strong></article>
         <article class="yrsc-kpi yrsc-kpi--accent"><span>예상 최대 총 지원금(24개월)</span><strong data-yrsc-result="maxTotal">-</strong></article>
       </div>
+      <p data-yrsc-result="note"></p>
     </section>
 
     <section class="yrsc-section">
@@ -241,5 +247,5 @@ const pageUrl = `${siteBase}/tools/${YRSC_META.slug}/`;
   </SimpleToolShell>
 
   <script id="yrsc-data" type="application/json" set:html={JSON.stringify(YRSC_CONFIG)} />
-  <script type="module" src={withBase("/scripts/youth-rent-support-calculator.js")}></script>
+  <script type="module" src={withBase("/scripts/youth-rent-support-calculator.js?v=20261225c")}></script>
 </BaseLayout>

@@ -1,3 +1,5 @@
+import { convertAssets, evaluateIncome, judge } from "./basic-pension-core.js?v=20261225c";
+
 (() => {
   const root = document.querySelector(".bpec-page");
   const dataEl = document.getElementById("bpec-data");
@@ -11,6 +13,7 @@
     householdType: "single",
     region: "metro",
     earnedIncome: 0,
+    spouseEarnedIncome: 0,
     publicPensionIncome: 300000,
     generalAsset: 150000000,
     financialAsset: 10000000,
@@ -19,7 +22,7 @@
   };
   let state = { ...initialState };
 
-  const numberKeys = ["earnedIncome", "publicPensionIncome", "generalAsset", "financialAsset", "debt"];
+  const numberKeys = ["earnedIncome", "spouseEarnedIncome", "publicPensionIncome", "generalAsset", "financialAsset", "debt"];
   const boolKeys = ["hasLuxuryAsset"];
 
   function num(value, fallback = 0) {
@@ -35,39 +38,32 @@
     return `${Math.round(value / 10000).toLocaleString("ko-KR")}만 원`;
   }
 
-  // 소득평가액 = 0.7 × (근로소득 - 116만원, 최소 0) + 기타소득(국민연금 등)
-  function calcIncomeEvaluation(s) {
-    const earnedAfterDeduction = Math.max(s.earnedIncome - cfg.workIncomeDeduction, 0);
-    const earnedEvaluated = earnedAfterDeduction * cfg.workIncomeRate;
-    return earnedEvaluated + s.publicPensionIncome;
-  }
-
-  // 재산의 소득환산액 = [{(일반재산 - 기본재산공제액) + (금융재산 - 2000만원) - 부채} × 4% ÷ 12]
-  function calcAssetConversion(s) {
-    const basicDeduction = cfg.basicAssetDeduction[s.region] || 0;
-    const generalAfterDeduction = Math.max(s.generalAsset - basicDeduction, 0);
-    const financialAfterDeduction = Math.max(s.financialAsset - cfg.financialAssetDeduction, 0);
-    const netAsset = Math.max(generalAfterDeduction + financialAfterDeduction - s.debt, 0);
-    const monthlyConverted = (netAsset * cfg.assetConversionRateAnnual) / 12;
-    return { basicDeduction, generalAfterDeduction, financialAfterDeduction, netAsset, monthlyConverted };
-  }
-
   function calculate(s) {
-    const incomeEvaluation = calcIncomeEvaluation(s);
-    const asset = calcAssetConversion(s);
-    const incomeRecognized = incomeEvaluation + asset.monthlyConverted;
+    const isCouple = s.householdType === "couple";
+    const incomeEvaluation = evaluateIncome({
+      earned: isCouple ? [s.earnedIncome, s.spouseEarnedIncome] : [s.earnedIncome],
+      other: s.publicPensionIncome,
+      deduction: cfg.workIncomeDeduction,
+      rate: cfg.workIncomeRate,
+    });
+    const asset = convertAssets({
+      general: s.generalAsset,
+      financial: s.financialAsset,
+      debt: s.debt,
+      basicDeduction: cfg.basicAssetDeduction[s.region] || 0,
+      financialDeduction: cfg.financialAssetDeduction,
+      annualRate: cfg.assetConversionRateAnnual,
+    });
+    const incomeRecognized = incomeEvaluation + asset.monthly;
     const threshold = cfg.selectionThreshold[s.householdType];
-    const gap = threshold - incomeRecognized;
-    const ratio = incomeRecognized / threshold;
-
-    let judgement = "기준 초과 (수급 어려움)";
-    if (ratio <= 0.9) judgement = "수급 가능성 높음";
-    else if (ratio <= 1.0) judgement = "경계 구간 (조사 결과에 따라 달라질 수 있음)";
-
-    const maxBenefit = cfg.maxBenefit[s.householdType];
-    const estimatedBenefit = incomeRecognized < threshold ? maxBenefit : 0;
-
-    return { incomeEvaluation, asset, incomeRecognized, threshold, gap, ratio, judgement, estimatedBenefit };
+    const perPerson = cfg.maxBenefit[s.householdType];
+    return {
+      isCouple, perPerson, incomeEvaluation, asset, incomeRecognized, threshold,
+      gap: threshold - incomeRecognized,
+      ratio: incomeRecognized / threshold,
+      judgement: judge(incomeRecognized, threshold),
+      estimatedBenefit: incomeRecognized <= threshold ? perPerson * (isCouple ? 2 : 1) : 0,
+    };
   }
 
   function readState() {
@@ -96,9 +92,9 @@
     if (!breakdown) return;
     const items = [
       ["소득평가액", result.incomeEvaluation],
-      ["재산 소득환산액", result.asset.monthlyConverted],
-      ["기본재산공제 후 일반재산", result.asset.generalAfterDeduction],
-      ["금융재산공제 후 금융재산", result.asset.financialAfterDeduction],
+      ["재산 소득환산액", result.asset.monthly],
+      ["기본재산공제 후 일반재산", result.asset.generalAfter],
+      ["금융재산공제 후 금융재산", result.asset.financialAfter],
     ];
     const total = Math.max(result.incomeRecognized, 1);
     breakdown.innerHTML = items.map(([label, value]) => {
@@ -128,6 +124,10 @@
     $('[data-bpec-result="incomeRecognized"]').textContent = won(result.incomeRecognized);
     $('[data-bpec-result="threshold"]').textContent = won(result.threshold);
     $('[data-bpec-result="benefit"]').textContent = won(result.estimatedBenefit);
+    $('[data-bpec-result="benefitNote"]').textContent = result.isCouple
+      ? `둘 다 받을 때 합계 (1인당 ${won(result.perPerson)}). 한 명만 받으면 ${won(cfg.maxBenefit.single)}`
+      : "국민연금 연계 감액 미반영";
+    $('[data-bpec="spouseEarnedIncome"]').closest("label").hidden = !result.isCouple;
     $('[data-bpec-result="gap"]').textContent = result.gap >= 0 ? `${won(result.gap)} 낮음` : `${won(Math.abs(result.gap))} 초과`;
     $('[data-bpec-result="judgement"]').textContent = result.judgement;
     const fill = Math.min(Math.max(result.ratio * 100, 0), 100);
@@ -141,6 +141,7 @@
     params.set("ht", state.householdType);
     params.set("rg", state.region);
     params.set("inc", String(Math.round(state.earnedIncome)));
+    if (state.householdType === "couple") params.set("sinc", String(Math.round(state.spouseEarnedIncome)));
     params.set("pub", String(Math.round(state.publicPensionIncome)));
     params.set("ga", String(Math.round(state.generalAsset)));
     params.set("fa", String(Math.round(state.financialAsset)));
@@ -151,7 +152,7 @@
 
   function restoreFromUrl() {
     const params = new URLSearchParams(location.search);
-    const map = { ht: "householdType", rg: "region", inc: "earnedIncome", pub: "publicPensionIncome", ga: "generalAsset", fa: "financialAsset", debt: "debt" };
+    const map = { ht: "householdType", rg: "region", inc: "earnedIncome", sinc: "spouseEarnedIncome", pub: "publicPensionIncome", ga: "generalAsset", fa: "financialAsset", debt: "debt" };
     Object.entries(map).forEach(([param, key]) => {
       if (params.has(param)) state[key] = numberKeys.includes(key) ? num(params.get(param)) : params.get(param);
     });

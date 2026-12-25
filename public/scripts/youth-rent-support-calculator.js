@@ -1,3 +1,6 @@
+import { evaluateYouthRent } from "./youth-rent-core.js?v=20261225c";
+import { readParam, writeParams } from "./url-state.js";
+
 (() => {
   const root = document.querySelector(".yrsc-page");
   const dataEl = document.getElementById("yrsc-data");
@@ -14,6 +17,7 @@
     isHomeless: true,
     livesSeparately: true,
     hasLeaseContract: true,
+    isIndependent: false,
     monthlyIncome: 1300000,
     originHouseholdSize: 4,
     originMonthlyIncome: 4000000,
@@ -32,41 +36,6 @@
     return `${Math.round(value).toLocaleString("ko-KR")}원`;
   }
 
-  function calculate(s) {
-    const isAgeEligible = s.age >= cfg.minAge && s.age <= cfg.maxAge;
-    const isBasicEligible = s.isHomeless && s.livesSeparately && s.hasLeaseContract;
-
-    const youthIncomeLimit = cfg.medianIncome1Person * cfg.youthIncomeRate;
-    const originHouseholdSize = Math.min(Math.max(s.originHouseholdSize || 4, 1), 6);
-    const originMedianIncome = cfg.originMedianIncomeBySize[originHouseholdSize] || cfg.originMedianIncomeBySize[4];
-    const originIncomeLimit = originMedianIncome * cfg.originIncomeRate;
-    const isYouthIncomeEligible = s.monthlyIncome <= youthIncomeLimit;
-    const isOriginIncomeEligible = s.originMonthlyIncome <= originIncomeLimit;
-
-    const isYouthAssetEligible = s.youthAsset <= cfg.youthAssetLimit;
-    const isOriginAssetEligible = s.originAsset <= cfg.originAssetLimit;
-
-    const isExcluded = s.excludedReason !== "none";
-
-    const monthlyAmount = isExcluded ? 0 : Math.min(s.monthlyRent, cfg.monthlyCap);
-    const maxTotalAmount = monthlyAmount * cfg.maxMonths;
-
-    const coreEligible =
-      isAgeEligible && isBasicEligible &&
-      isYouthIncomeEligible && isOriginIncomeEligible &&
-      isYouthAssetEligible && isOriginAssetEligible &&
-      !isExcluded;
-
-    return {
-      isAgeEligible, isBasicEligible,
-      isYouthIncomeEligible, isOriginIncomeEligible,
-      isYouthAssetEligible, isOriginAssetEligible,
-      isExcluded,
-      monthlyAmount, maxTotalAmount,
-      judgement: isExcluded ? "excluded" : coreEligible ? "likely" : "partial",
-    };
-  }
-
   function judgementLabel(level) {
     if (level === "excluded") return "제외 대상";
     if (level === "likely") return "가능성 높음";
@@ -78,6 +47,7 @@
     state.isHomeless = $('[data-yrsc="isHomeless"]')?.checked ?? true;
     state.livesSeparately = $('[data-yrsc="livesSeparately"]')?.checked ?? true;
     state.hasLeaseContract = $('[data-yrsc="hasLeaseContract"]')?.checked ?? true;
+    state.isIndependent = $('[data-yrsc="isIndependent"]')?.checked ?? false;
     state.monthlyIncome = num($('[data-yrsc="monthlyIncome"]')?.value);
     state.originHouseholdSize = num($('[data-yrsc="originHouseholdSize"]')?.value, 4);
     state.originMonthlyIncome = num($('[data-yrsc="originMonthlyIncome"]')?.value);
@@ -97,20 +67,29 @@
 
   function render(result) {
     $('[data-yrsc-result="judgement"]').textContent = judgementLabel(result.judgement);
-    $('[data-yrsc-result="ageCheck"]').textContent = result.isAgeEligible ? "충족" : "미충족";
-    $('[data-yrsc-result="basicCheck"]').textContent = result.isBasicEligible ? "충족" : "미충족";
-    $('[data-yrsc-result="youthIncomeCheck"]').textContent = result.isYouthIncomeEligible ? "충족" : "미충족";
-    $('[data-yrsc-result="originIncomeCheck"]').textContent = result.isOriginIncomeEligible ? "충족" : "미충족";
-    $('[data-yrsc-result="youthAssetCheck"]').textContent = result.isYouthAssetEligible ? "충족" : "미충족";
-    $('[data-yrsc-result="originAssetCheck"]').textContent = result.isOriginAssetEligible ? "충족" : "미충족";
+    const { checks } = result;
+    const mark = (key, ok, text) => { $(`[data-yrsc-result="${key}"]`).textContent = text || (ok ? "충족" : "미충족"); };
+    mark("ageCheck", checks.age);
+    mark("basicCheck", checks.basic);
+    mark("youthIncomeCheck", checks.youthIncome);
+    mark("originIncomeCheck", checks.originIncome, result.originExempt ? "보지 않음" : "");
+    mark("youthAssetCheck", checks.youthAsset);
+    mark("originAssetCheck", checks.originAsset, result.originExempt ? "보지 않음" : "");
     $('[data-yrsc-result="excludedCheck"]').textContent = result.isExcluded ? "제외 사유 있음" : "해당 없음";
     $('[data-yrsc-result="monthlyAmount"]').textContent = won(result.monthlyAmount);
-    $('[data-yrsc-result="maxTotal"]').textContent = won(result.maxTotalAmount);
+    $('[data-yrsc-result="maxTotal"]').textContent = won(result.monthlyAmount * cfg.maxMonths);
+    const notes = [`본인 소득은 30%를 뺀 ${won(result.youthEvaluated)}으로 봅니다.`];
+    if (result.judgement === "partial") notes.push(`조건을 모두 채우면 월 ${won(result.monthlyIfMet)}을 받을 수 있습니다.`);
+    if (!checks.youthIncome) notes.push(result.youthIncome2027
+      ? "본인 소득은 2027년 예정 기준(월 274만 원, 공제 없음)으로는 충족합니다."
+      : "본인 소득은 2027년 예정 기준(월 274만 원, 공제 없음)으로도 넘습니다.");
+    $('[data-yrsc-result="note"]').textContent = notes.join(" ");
   }
 
   function refresh() {
     readState();
-    render(calculate(state));
+    render(evaluateYouthRent(state, cfg));
+    writeParams(Object.fromEntries(Object.entries(state).map(([key, value]) => [key, typeof value === "boolean" ? Number(value) : value])));
   }
 
   $$("[data-yrsc]").forEach((el) => {
@@ -144,5 +123,13 @@
     }
   });
 
+  // 공유 링크 복원
+  Object.keys(initialState).forEach((key) => {
+    const raw = readParam(key, "");
+    if (raw === "") return;
+    const kind = typeof initialState[key];
+    setControl(key, kind === "boolean" ? raw === "1" : kind === "number" ? num(raw) : raw);
+  });
+  if ($('[data-yrsc="excludedReason"]')?.selectedIndex === -1) setControl("excludedReason", "none");
   refresh();
 })();

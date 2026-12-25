@@ -1,4 +1,6 @@
-﻿const $ = (id) => document.getElementById(id);
+﻿import { buildTimeline, dayBeforeBirthday, shortWorkMaxMonths } from "./leave-short-work-core.js?v=20261225c";
+
+const $ = (id) => document.getElementById(id);
 
 function parseConfig() {
   try {
@@ -28,14 +30,6 @@ function formatKoreanAmount(value) {
 
 function formatMonths(value) {
   return `${Number(value || 0).toFixed(Number(value || 0) % 1 === 0 ? 0 : 1)}개월`;
-}
-
-function addYears(dateString, years) {
-  const date = new Date(dateString);
-  if (Number.isNaN(date.getTime())) return '-';
-  const result = new Date(date);
-  result.setFullYear(result.getFullYear() + years);
-  return result.toISOString().slice(0, 10);
 }
 
 function getNumber(id) {
@@ -80,12 +74,6 @@ function determineLeaveMaxMonths(state) {
     months: POLICY.parentalLeaveDefaultMonths || 12,
     reason: '현재 입력 기준으로는 기본 12개월 한도로 계산'
   };
-}
-
-function getLeavePayForMonth(monthlyWage, monthNumber) {
-  if (monthNumber <= 3) return Math.min(monthlyWage, 2500000);
-  if (monthNumber <= 6) return Math.min(monthlyWage, 2000000);
-  return Math.min(monthlyWage * 0.8, 1600000);
 }
 
 function calculateShortWorkPay(state) {
@@ -153,16 +141,13 @@ function calculate(state) {
   const leaveUsedMonths = Math.min(Math.max(state.leaveUsedMonths, 0), leaveMaxMonths);
   const leaveRemainingMonths = Math.max(leaveMaxMonths - leaveUsedMonths, 0);
 
-  const shortMaxMonths = Math.min(
-    POLICY.shortWorkMaxMonths || 36,
-    (POLICY.shortWorkBaseMonths || 12) + leaveRemainingMonths * 2
-  );
+  const shortMaxMonths = shortWorkMaxMonths(leaveUsedMonths);
   const shortUsedMonths = Math.min(Math.max(state.shortWorkUsedMonths, 0), shortMaxMonths);
   const shortRemainingMonths = Math.max(shortMaxMonths - shortUsedMonths, 0);
 
   const shortPay = calculateShortWorkPay(state);
-  const leaveExpiry = addYears(state.childBirthDate, 8);
-  const shortExpiry = addYears(state.childBirthDate, 12);
+  const leaveExpiry = dayBeforeBirthday(state.childBirthDate, 9);
+  const shortExpiry = dayBeforeBirthday(state.childBirthDate, 13);
 
   let warning = '';
   if (state.weeklyHoursAfter < (POLICY.weeklyHoursMinAfterReduction || 15) || state.weeklyHoursAfter > (POLICY.weeklyHoursMaxAfterReduction || 35)) {
@@ -184,90 +169,40 @@ function calculate(state) {
   };
 }
 
+const SCENARIOS = [
+  { code: 'LEAVE_FIRST', label: '휴직 우선', insight: '돌봄 시간을 먼저 확보하고 이후 단축근무로 이어가는 흐름' },
+  { code: 'SHORT_FIRST', label: '단축 우선', insight: '월수입을 지키면서 휴직은 나중으로 남겨두는 흐름' },
+  { code: 'MIXED', label: '혼합 사용', insight: '계획한 휴직의 절반만 쓰고 단축근무로 옮겨가는 흐름' },
+];
+
 function buildScenarios(state, result) {
-  const remainingLeave = result.leaveRemainingMonths;
-  const remainingShort = result.shortRemainingMonths;
-  const leavePayMonth1 = getLeavePayForMonth(state.monthlyOrdinaryWage, 1);
-  const leavePayMonth7 = getLeavePayForMonth(state.monthlyOrdinaryWage, 7);
-  const shortPay = result.shortPay.estimatedMonthlyTotal;
-
-  const rows = [
-    {
-      code: 'LEAVE_FIRST',
-      label: '휴직 우선',
-      monthly: remainingLeave > 0 ? leavePayMonth1 : shortPay,
-      leave: `${formatMonths(Math.min(Math.max(state.plannedLeaveMonths, 1), remainingLeave || state.plannedLeaveMonths))} 먼저 사용`,
-      short: remainingShort > 0 ? `${formatMonths(remainingShort)} 이어 사용 가능` : '추가 단축근무 여유 적음',
-      insight: '돌봄 시간을 먼저 확보하고 이후 유연근무로 이어가는 흐름'
-    },
-    {
-      code: 'SHORT_FIRST',
-      label: '단축 우선',
-      monthly: shortPay,
-      leave: remainingLeave > 0 ? `${formatMonths(remainingLeave)} 남겨둘 수 있음` : '남은 휴직 여유 적음',
-      short: remainingShort > 0 ? `${formatMonths(remainingShort)} 바로 활용` : '단축근무 여유 적음',
-      insight: '현금흐름 방어가 상대적으로 좋은 구조'
-    },
-    {
-      code: 'MIXED',
-      label: '혼합 사용',
-      monthly: Math.round((Math.min(leavePayMonth7, shortPay) + shortPay) / 2),
-      leave: remainingLeave > 0 ? `${formatMonths(Math.min(remainingLeave, Math.max(1, state.plannedLeaveMonths / 2)))} 분산 사용` : '남은 휴직 여유 적음',
-      short: remainingShort > 0 ? `${formatMonths(Math.min(remainingShort, 12))} 혼합 적용` : '단축근무 여유 적음',
-      insight: '휴직과 단축근무를 나눠 써서 리스크를 분산하는 흐름'
-    }
-  ];
-
-  const auto = [...rows].sort((a, b) => b.monthly - a.monthly)[0];
-  const best = state.scenarioMode === 'AUTO' ? auto.code : state.scenarioMode;
-
-  return {
-    rows,
-    bestCode: best,
-    bestRow: rows.find((row) => row.code === best) || auto,
-    autoRow: auto
-  };
-}
-
-function buildTimeline(state, result, scenarios) {
-  const bestCode = scenarios.bestCode;
-  const leaveMonthsPlanned = Math.min(result.leaveRemainingMonths, Math.max(state.plannedLeaveMonths, 0));
-  const shortMonthsPlanned = Math.min(result.shortRemainingMonths, 12);
-  const rows = [];
-
-  for (let month = 1; month <= 12; month += 1) {
-    let status = '복직';
-    let companyPay = state.monthlyOrdinaryWage;
-    let support = 0;
-
-    if ((bestCode === 'LEAVE_FIRST' || bestCode === 'MIXED') && month <= leaveMonthsPlanned) {
-      status = '육아휴직';
-      companyPay = 0;
-      support = getLeavePayForMonth(state.monthlyOrdinaryWage, month);
-    } else if (bestCode === 'SHORT_FIRST' && month <= shortMonthsPlanned) {
-      status = '단축근무';
-      companyPay = result.shortPay.companyPay;
-      support = result.shortPay.governmentSupport;
-    } else if (bestCode === 'LEAVE_FIRST' && month > leaveMonthsPlanned && month <= leaveMonthsPlanned + shortMonthsPlanned) {
-      status = '단축근무';
-      companyPay = result.shortPay.companyPay;
-      support = result.shortPay.governmentSupport;
-    } else if (bestCode === 'MIXED' && month % 2 === 0 && month <= leaveMonthsPlanned + shortMonthsPlanned) {
-      status = '단축근무';
-      companyPay = result.shortPay.companyPay;
-      support = result.shortPay.governmentSupport;
-    }
-
-    rows.push({
-      month,
-      status,
-      companyPay: Math.round(companyPay),
-      support: Math.round(support),
-      total: Math.round(companyPay + support)
+  const canShorten = result.shortPay.reducedHours > 0;
+  const rows = SCENARIOS.map((scenario) => {
+    const timeline = buildTimeline({
+      code: scenario.code,
+      wage: state.monthlyOrdinaryWage,
+      householdType: state.householdType,
+      leaveUsed: result.leaveUsedMonths,
+      leaveRemaining: result.leaveRemainingMonths,
+      shortUsed: result.shortUsedMonths,
+      plannedLeave: state.plannedLeaveMonths,
+      shortPay: canShorten ? result.shortPay : null
     });
-  }
+    const count = (status) => timeline.filter((row) => row.status === status).length;
+    const leaveMonths = count('육아휴직');
+    const shortMonths = count('단축근무');
+    return {
+      ...scenario,
+      timeline,
+      monthly: timeline.reduce((sum, row) => sum + row.total, 0) / timeline.length,
+      leave: leaveMonths > 0 ? `${leaveMonths}개월 사용` : result.leaveRemainingMonths > 0 ? `쓰지 않고 ${formatMonths(result.leaveRemainingMonths)} 남김` : '남은 휴직 없음',
+      short: shortMonths > 0 ? `${shortMonths}개월 사용` : '사용 안 함'
+    };
+  });
 
-  return rows;
+  const autoRow = rows.reduce((best, row) => (row.monthly > best.monthly ? row : best));
+  const bestCode = state.scenarioMode === 'AUTO' ? autoRow.code : state.scenarioMode;
+  return { rows, bestCode, bestRow: rows.find((row) => row.code === bestCode) || autoRow, autoRow };
 }
 
 function updateSummary(state, result, scenarios) {
@@ -283,8 +218,8 @@ function updateSummary(state, result, scenarios) {
   $('plswEligibilityValue').textContent = `${result.leaveMaxMonths}개월`;
   $('plswEligibilityReason').textContent = result.leaveMaxMonths === 18 ? '연장 조건 충족' : '기본 한도 적용';
   $('plswShortTotalValue').textContent = formatMonths(result.shortMaxMonths);
-  $('plswShortReason').textContent = result.leaveRemainingMonths > 0 ? '미사용 휴직 2배 가산' : '기본 12개월 기준';
-  $('plswEligibilityNote').textContent = result.warning || `${result.leaveInfo.reason} · 단축근무는 기본 12개월 + 남은 육아휴직 ${formatMonths(result.leaveRemainingMonths)}의 2배를 반영했습니다.`;
+  $('plswShortReason').textContent = result.shortMaxMonths > 12 ? '기본 1년 중 미사용분 2배 가산' : '기본 12개월 기준';
+  $('plswEligibilityNote').textContent = result.warning || `${result.leaveInfo.reason} · 단축근무는 12개월에 기본 육아휴직 1년 중 쓰지 않은 ${formatMonths(Math.max(12 - result.leaveUsedMonths, 0))}의 2배를 더했습니다.`;
 
   $('plswCompanyPay').textContent = formatKoreanAmount(result.shortPay.companyPay);
   $('plswGovernmentSupport').textContent = formatKoreanAmount(result.shortPay.governmentSupport);
@@ -343,7 +278,7 @@ function updateSummary(state, result, scenarios) {
   if (firstBar) firstBar.style.flex = String(Math.max(firstRatio, result.shortPay.reducedHours > 0 ? 1 : 0));
   if (extraBar) extraBar.style.flex = String(Math.max(extraRatio, result.shortPay.extraHours > 0 ? 1 : 0));
 
-  $('plswScenarioNote').textContent = `자동 추천은 ${scenarios.autoRow.label} 시나리오입니다. 현재 선택은 ${scenarios.bestRow.label}입니다.`;
+  $('plswScenarioNote').textContent = `앞으로 12개월 월수입 평균이 가장 높은 것은 ${scenarios.autoRow.label}입니다. 현재 선택은 ${scenarios.bestRow.label}입니다.`;
 }
 
 function renderScenarioTable(scenarios) {
@@ -489,10 +424,9 @@ function render() {
   syncHints(state);
   const result = calculate(state);
   const scenarios = buildScenarios(state, result);
-  const timelineRows = buildTimeline(state, result, scenarios);
   updateSummary(state, result, scenarios);
   renderScenarioTable(scenarios);
-  renderTimeline(timelineRows, scenarios);
+  renderTimeline(scenarios.bestRow.timeline, scenarios);
   syncQuery(state);
 }
 

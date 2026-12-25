@@ -141,8 +141,8 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
         { label: "남은 단축근무", id: "plswShortRemainSummary" },
         { label: "단축근무 예상 월 수령", id: "plswShortPaySummary" },
         { label: "추천 전략", id: "plswBestStrategySummary" },
-        { label: "육아휴직 사용 가능 종료", id: "plswLeaveExpirySummary" },
-        { label: "단축근무 사용 가능 종료", id: "plswShortExpirySummary" }
+        { label: "육아휴직 신청 기한(나이)", id: "plswLeaveExpirySummary" },
+        { label: "단축근무 신청 기한(나이)", id: "plswShortExpirySummary" }
       ]}
     />
 
@@ -244,7 +244,7 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
           <thead>
             <tr>
               <th>시나리오</th>
-              <th>월 수령액</th>
+              <th>12개월 월평균</th>
               <th>휴직 구조</th>
               <th>단축 구조</th>
               <th class="plsw-col-insight">해석</th>
@@ -287,7 +287,8 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
       title="안내"
       lines={[
         "육아휴직 18개월 연장은 부모 각각 3개월 이상 사용, 한부모 가정, 중증 장애아동 부모 조건을 단순화해 반영합니다.",
-        "육아기 근로시간 단축은 기본 12개월에 미사용 육아휴직의 2배를 가산하고 최대 36개월까지만 계산합니다.",
+        "육아기 근로시간 단축은 기본 12개월에, 육아휴직 1년 중 쓰지 않은 기간의 2배를 더해 최대 36개월까지 계산합니다.",
+        "신청 기한은 나이 기준이며, 초등학교 2학년(육아휴직)·6학년(단축) 이하라면 그 뒤에도 신청할 수 있습니다.",
         "단축근무 급여는 2026년 상한 구조를 반영한 모의계산이며, 실제 회사 지급 규정과 신청 승인 결과에 따라 달라질 수 있습니다."
       ]}
     />
@@ -348,7 +349,7 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
         ]}
         criteria={[
           "육아휴직은 기본 12개월, 부모 각각 3개월 이상 사용 또는 한부모·중증 장애아동 부모는 18개월로 계산합니다.",
-          "육아기 근로시간 단축은 기본 12개월에 미사용 육아휴직 2배를 가산하고 최대 36개월까지만 계산합니다.",
+          "육아기 근로시간 단축은 기본 12개월에, 육아휴직 1년 중 쓰지 않은 기간의 2배를 더해 최대 36개월까지 계산합니다. 늘어난 6개월은 가산하지 않습니다.",
           "회사 지급액과 단축근무 급여의 합이 월 통상임금을 넘으면 초과분을 급여에서 뺍니다.",
           "단축근무 급여는 2026년 상한 구조를 반영한 모의계산으로, 실제 수령액은 사업장 규정과 승인 결과에 따라 달라질 수 있습니다."
         ]}
@@ -361,7 +362,7 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
 
   <script is:inline type="application/json" id="plsw-config" set:html={JSON.stringify({ defaults: DEFAULT_INPUT, policy: POLICY_CONSTANTS })}></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script type="module" src={withBase("/scripts/parental-leave-short-work-calculator.js")}></script>
+  <script type="module" src={withBase("/scripts/parental-leave-short-work-calculator.js?v=20261225c")}></script>
 </BaseLayout>
 
 
