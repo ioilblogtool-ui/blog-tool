@@ -15,7 +15,7 @@ export const POLICY_CONSTANTS = {
   shortWorkMaxMonths: 36,
   shortWorkFirstTenCap: 2500000,
   shortWorkExtraCap: 1600000,
-  shortWorkMinSupport: 500000,
+  shortWorkMinBase: 500000,
   weeklyHoursMinAfterReduction: 15,
   weeklyHoursMaxAfterReduction: 35
 } as const;
@@ -80,7 +80,7 @@ export const PAGE_FAQ = [
   {
     question: '단축근무 급여 상한 250만원은 어떻게 적용되나요?',
     answer:
-      '2026년 기준으로 최초 10시간 단축분은 월 상한 250만원, 그 외 추가 단축분은 월 상한 160만원 구조를 적용합니다. 회사 지급분과 합산한 예상 월 수령액을 보여줍니다.'
+      '2026년 기준으로 최초 10시간 단축분은 월 상한 250만원, 그 외 추가 단축분은 월 상한 160만원 구조를 적용합니다. 상한과 하한 50만원은 급여 기준액에 적용한 뒤 단축시간 비율을 곱하므로, 단축시간이 짧으면 실제 급여는 50만원보다 적을 수 있습니다. 회사 지급분과 합산한 예상 월 수령액을 보여줍니다.'
   },
   {
     question: '실제 회사에서 받는 금액과 같나요?',
