@@ -50,6 +50,19 @@ const yearlyRows = report.yearPoints.map((point, index, list) => {
 
 const biggestUp = [...yearlyRows].slice(1).sort((a, b) => b.yoyKrw - a.yoyKrw)[0];
 const biggestDown = [...yearlyRows].slice(1).sort((a, b) => a.yoyKrw - b.yoyKrw)[0];
+const monthlyRows = report.monthPoints.map((point, index, list) => {
+  const prev = list[index - 1] ?? report.previousMonth;
+  const krwPerDon = calcGoldMetrics(point.priceUsdOz, point.usdKrw).krwPerDon;
+  return { ...point, krwPerDon, mom: calcChangeRate(calcGoldMetrics(prev.priceUsdOz, prev.usdKrw).krwPerDon, krwPerDon) };
+});
+const peakMonth = [...monthlyRows].sort((a, b) => b.krwPerDon - a.krwPerDon)[0];
+const lastMonth = monthlyRows[monthlyRows.length - 1];
+const dropFromPeak = calcChangeRate(peakMonth.krwPerDon, lastMonth.krwPerDon);
+const fxChange = calcChangeRate(base.startUsdKrw, base.endUsdKrw);
+const current = report.current;
+const krxPerDon = current.krxPerGram * report.constants.donGram;
+const roundTripLoss = current.retailBuyDon - current.retailSellDon;
+const roundTripLossRate = (roundTripLoss / current.retailBuyDon) * 100;
 const investmentRows = report.investmentCases.map((item) => {
   const finalAmount = item.amount * multipleKrw;
   return {
@@ -61,10 +74,10 @@ const investmentRows = report.investmentCases.map((item) => {
 const maxBar = Math.max(...yearlyRows.map((row) => row.metrics.krwPerDon));
 
 const seoIntro = [
-  "금은 한국인이 유난히 친숙하게 느끼는 실물자산입니다. 돌반지, 예물, 순금 한 돈, 금 통장, KRX 금시장처럼 일상 언어와 투자 언어가 함께 쓰입니다. 그래서 금값이 오르면 단순히 국제 원자재 가격이 오른 것이 아니라 '내가 10년 전에 사뒀다면 얼마가 됐을까'라는 체감 질문으로 이어집니다.",
-  "2016년 6월과 2026년 6월을 비교하면 국제 금값은 약 3.4배, 원화 1돈 환산 가격은 약 3.9배로 커졌습니다. 같은 금이라도 한국 투자자에게는 달러 금값 상승과 원달러 환율 상승이 함께 작용했기 때문에 체감 상승률이 더 크게 보입니다.",
-  "다만 금값은 매년 일정하게 오른 자산이 아닙니다. 2017~2018년에는 거의 정체됐고, 2020년 팬데믹과 2024~2025년 중앙은행 매입·달러 대체 자산 논리가 강해진 구간에서 상승이 집중됐습니다. 그래서 이 리포트는 총수익률뿐 아니라 매년 몇 퍼센트씩 움직였는지를 같이 보여줍니다.",
-  "실물 금 투자자는 원재료 가격만 보면 안 됩니다. 순금 1돈 원재료 환산가와 실제 금은방 매입가는 다를 수 있고, 부가세·세공비·매입매도 스프레드가 수익률을 깎습니다. 장기 보유 목적이라면 실물 금, KRX 금시장, 금 ETF의 비용 구조를 나눠 보는 것이 좋습니다.",
+  `금 1돈의 원재료 가격은 ${base.startLabel} 평균 약 ${formatManwon(startMetrics.krwPerDon)}에서 ${base.endLabel} 평균 약 ${formatManwon(endMetrics.krwPerDon)}으로 ${multipleKrw.toFixed(2)}배가 됐습니다. 같은 기간 달러로 본 국제 금값은 ${multipleUsd.toFixed(2)}배입니다. 원달러 환율이 ${formatPercent(fxChange)} 올라 원화로 본 상승률이 더 큽니다.`,
+  `오름세가 계속 이어진 것은 아닙니다. 2017년과 2018년에는 환율이 내려 원화 금값이 떨어졌고, 상승은 2024년과 2025년에 몰렸습니다. 2026년에는 ${peakMonth.month}월 평균 약 ${formatManwon(peakMonth.krwPerDon)}에서 ${lastMonth.month}월 약 ${formatManwon(lastMonth.krwPerDon)}으로 ${formatPercent(Math.abs(dropFromPeak))} 내렸습니다. 언제 샀는지에 따라 결과가 크게 달라집니다.`,
+  `실물 금은 사고파는 가격 차이도 큽니다. ${current.dateLabel} 순금 1돈은 살 때 ${formatWon(current.retailBuyDon)}, 팔 때 ${formatWon(current.retailSellDon)}입니다. 사자마자 팔면 ${formatWon(roundTripLoss)}을 잃는 셈이라, 금값이 오른 만큼 그대로 이익이 되지 않습니다.`,
+  "한국거래소 금시장에서 금을 사고팔 때는 부가세가 붙지 않고, 실물로 찾을 때 10%가 붙습니다. 금 ETF는 실물을 보관할 필요가 없는 대신 운용 보수가 있습니다. 오래 보유할 생각이라면 가격뿐 아니라 이런 비용도 함께 비교하세요.",
 ];
 
 const jsonLd = {
@@ -76,7 +89,7 @@ const jsonLd = {
       description: report.meta.description,
       dateModified: report.meta.updatedAt,
       inLanguage: "ko-KR",
-      about: ["금값", "금 투자", "2016년 금값", "2026년 금값", "10년 수익률"],
+      about: ["금값", "금 1돈 가격", "2016년 금값", "2026년 금값", "10년 수익률"],
       mainEntityOfPage: `https://bigyocalc.com/reports/${report.meta.slug}/`,
     },
     {
@@ -100,8 +113,8 @@ const jsonLd = {
   <main class="container page-shell report-page gold-price-report-page">
     <CalculatorHero
       eyebrow="금값 10년 비교"
-      title="금값 2016년 6월 vs 2026년 6월"
-      description="한국인이 좋아하는 금, 10년 동안 얼마나 올랐고 매년 몇 퍼센트씩 움직였는지 1돈·원화·투자금 기준으로 계산했습니다."
+      title="금값 10년 비교 2026"
+      description="금 1돈이 10년 동안 얼마나 올랐는지, 올해 들어 언제부터 내렸는지 월평균 가격으로 비교합니다."
     />
 
     <InfoNotice
@@ -111,33 +124,33 @@ const jsonLd = {
 
     <section class="content-section gold-hero-board">
       <div class="gold-hero-copy">
-        <p class="gold-section-eyebrow">Editor's Brief</p>
-        <h2>10년 전 금 1돈은 약 {formatManwon(startMetrics.krwPerDon)}, 지금은 약 {formatManwon(endMetrics.krwPerDon)}입니다</h2>
+        <p class="gold-section-eyebrow">10년 전과 비교</p>
+        <h2>금 1돈, 10년 사이 약 {formatManwon(startMetrics.krwPerDon)}에서 {formatManwon(endMetrics.krwPerDon)}으로 올랐습니다</h2>
         <p>
-          국제 금값만 보면 약 {multipleUsd.toFixed(2)}배지만, 원화로 환산한 순금 1돈 가격은 약 {multipleKrw.toFixed(2)}배입니다.
-          금값 상승에 환율 효과까지 더해져 한국인이 체감하는 금값 상승률이 더 커졌습니다.
+          {base.startLabel}과 {base.endLabel}의 월평균 원재료 가격입니다. 원화로는 {multipleKrw.toFixed(2)}배, 달러로는 {multipleUsd.toFixed(2)}배가 됐습니다.
+          올해 {peakMonth.month}월 평균 약 {formatManwon(peakMonth.krwPerDon)}까지 올랐다가 {formatPercent(Math.abs(dropFromPeak))} 내려온 가격입니다.
         </p>
         <div class="gold-hero-chip-row">
-          <span>달러 금값 {formatPercent(usdTotalReturn, true)}</span>
           <span>원화 1돈 {formatPercent(krwTotalReturn, true)}</span>
-          <span>연평균 원화 {formatPercent(krwCagr)}</span>
+          <span>달러 금값 {formatPercent(usdTotalReturn, true)}</span>
+          <span>연평균 원화 {formatPercent(krwCagr, true)}</span>
         </div>
       </div>
       <div class="gold-hero-stats">
-        <article>
-          <p>2016년 6월 국제 금값</p>
-          <strong>{formatUsd(base.startUsdOz)}</strong>
-          <span>트로이온스당 대표값</span>
-        </article>
         <article class="is-accent">
-          <p>2026년 6월 국제 금값</p>
-          <strong>{formatUsd(base.endUsdOz)}</strong>
-          <span>최근 공개 정산가 기준 대표값</span>
+          <p>순금 1돈 살 때</p>
+          <strong>{formatWon(current.retailBuyDon)}</strong>
+          <span>{current.dateLabel} 금은방 시세, 부가세 포함</span>
         </article>
         <article>
-          <p>10년 연평균 상승률</p>
-          <strong>{formatPercent(krwCagr)}</strong>
-          <span>원화 1돈 환산 기준</span>
+          <p>순금 1돈 팔 때</p>
+          <strong>{formatWon(current.retailSellDon)}</strong>
+          <span>바로 되팔면 {formatWon(roundTripLoss)}({formatPercent(roundTripLossRate)}) 손해</span>
+        </article>
+        <article>
+          <p>한국거래소 금시장 1돈 환산</p>
+          <strong>{formatWon(krxPerDon)}</strong>
+          <span>{current.dateLabel}, 1g {formatWon(current.krxPerGram)}</span>
         </article>
       </div>
     </section>
@@ -154,7 +167,7 @@ const jsonLd = {
     <section class="content-section gold-kpi-section">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">핵심 숫자</p>
-        <h2>검색해서 바로 알고 싶은 답 6개</h2>
+        <h2>금값 10년을 숫자 6개로 보면</h2>
       </div>
       <div class="gold-kpi-grid">
         <article class="gold-kpi-card">
@@ -168,24 +181,24 @@ const jsonLd = {
           <span>{formatWon(startMetrics.krwPerDon)} → {formatWon(endMetrics.krwPerDon)}</span>
         </article>
         <article class="gold-kpi-card">
-          <p>달러 CAGR</p>
+          <p>달러 연평균 상승률</p>
           <strong>{formatPercent(usdCagr)}</strong>
           <span>10년 복리 기준</span>
         </article>
         <article class="gold-kpi-card">
-          <p>원화 CAGR</p>
+          <p>원화 연평균 상승률</p>
           <strong>{formatPercent(krwCagr)}</strong>
           <span>환율 반영 1돈 기준</span>
         </article>
         <article class="gold-kpi-card">
           <p>가장 많이 오른 해</p>
           <strong>{biggestUp.year}년</strong>
-          <span>원화 1돈 전년 대비 {formatPercent(biggestUp.yoyKrw, true)}</span>
+          <span>연평균 1돈, 전년 대비 {formatPercent(biggestUp.yoyKrw, true)}</span>
         </article>
         <article class="gold-kpi-card">
           <p>가장 약했던 해</p>
           <strong>{biggestDown.year}년</strong>
-          <span>원화 1돈 전년 대비 {formatPercent(biggestDown.yoyKrw, true)}</span>
+          <span>연평균 1돈, 전년 대비 {formatPercent(biggestDown.yoyKrw, true)}</span>
         </article>
       </div>
     </section>
@@ -193,13 +206,13 @@ const jsonLd = {
     <section class="content-section gold-compare-section">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">2016 vs 2026</p>
-        <h2>1온스, 1g, 1돈으로 바꿔 보면 체감이 다릅니다</h2>
-        <p>실물 금을 보는 한국 사용자에게는 트로이온스보다 1돈 가격이 더 직관적입니다.</p>
+        <h2>1온스, 1g, 1돈 가격 비교</h2>
+        <p>국제 금값은 1트로이온스(약 31.1g) 가격으로 발표됩니다. 1돈은 3.75g입니다.</p>
       </div>
       <div class="gold-compare-grid">
         <article class="gold-compare-card">
-          <p class="gold-compare-card__year">2016년 6월</p>
-          <h3>금값이 아직 100만원대였던 시기</h3>
+          <p class="gold-compare-card__year">{base.startLabel} 평균</p>
+          <h3>1돈에 약 {formatManwon(startMetrics.krwPerDon)}</h3>
           <ul>
             <li><span>국제 금값</span><strong>{formatUsd(base.startUsdOz)}/oz</strong></li>
             <li><span>원화 1g</span><strong>{formatWon(startMetrics.krwPerGram)}</strong></li>
@@ -208,8 +221,8 @@ const jsonLd = {
           </ul>
         </article>
         <article class="gold-compare-card gold-compare-card--current">
-          <p class="gold-compare-card__year">2026년 6월</p>
-          <h3>금 1돈이 70만원대 원재료 가격으로 보이는 시기</h3>
+          <p class="gold-compare-card__year">{base.endLabel} 평균</p>
+          <h3>1돈에 약 {formatManwon(endMetrics.krwPerDon)}</h3>
           <ul>
             <li><span>국제 금값</span><strong>{formatUsd(base.endUsdOz)}/oz</strong></li>
             <li><span>원화 1g</span><strong>{formatWon(endMetrics.krwPerGram)}</strong></li>
@@ -224,8 +237,8 @@ const jsonLd = {
     <section class="content-section gold-year-section">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">연도별 상승률</p>
-        <h2>금값은 매년 똑같이 오른 게 아니라 몇 번의 큰 파동으로 올랐습니다</h2>
-        <p>2016년을 0%로 놓고, 매년 6월 무렵 대표 가격과 원화 1돈 환산 변화를 함께 봅니다.</p>
+        <h2>원화 금값이 전년보다 내린 해도 세 번 있었습니다</h2>
+        <p>연평균 국제 금값과 연평균 환율로 계산했습니다. 2026년은 1~11월 평균입니다.</p>
       </div>
       <div class="gold-year-chart" aria-label="연도별 원화 1돈 가격 막대그래프">
         {yearlyRows.map((row) => (
@@ -269,11 +282,43 @@ const jsonLd = {
       </div>
     </section>
 
+    <section class="content-section gold-month-section">
+      <div class="section-header section-header--compact">
+        <p class="section-header__eyebrow">2026년 월별 금값</p>
+        <h2>올해는 {peakMonth.month}월에 가장 높았고 {lastMonth.month}월까지 {formatPercent(Math.abs(dropFromPeak))} 내렸습니다</h2>
+        <p>월평균 원재료 가격입니다. 하반기에는 국제 금값과 환율이 함께 내려 원화 금값이 더 크게 떨어졌습니다.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="gold-year-table">
+          <thead>
+            <tr>
+              <th>월</th>
+              <th>국제 금값</th>
+              <th>원달러</th>
+              <th>원화 1돈</th>
+              <th>전월 대비</th>
+            </tr>
+          </thead>
+          <tbody>
+            {monthlyRows.map((row) => (
+              <tr class={row.month === peakMonth.month ? "is-current" : ""}>
+                <td><strong>{row.month}월</strong></td>
+                <td>{formatUsd(row.priceUsdOz)}</td>
+                <td>{row.usdKrw.toLocaleString("ko-KR")}원</td>
+                <td>{formatWon(row.krwPerDon)}</td>
+                <td class={row.mom >= 0 ? "is-up" : "is-down"}>{formatPercent(row.mom, true)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="content-section gold-investment-section">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">투자금 환산</p>
-        <h2>2016년 6월에 금을 샀다면 지금 얼마가 됐을까?</h2>
-        <p>원화 1돈 환산 기준 상승률을 그대로 적용한 단순 계산입니다. 실물 거래 비용과 세금은 제외했습니다.</p>
+        <h2>2016년 11월에 금을 샀다면 얼마가 됐을까?</h2>
+        <p>2026년 11월 평균 원재료 가격으로 계산한 값입니다. 금은방에서 샀다면 부가세와 팔 때 가격 차이만큼 줄어듭니다.</p>
       </div>
       <div class="gold-investment-grid">
         {investmentRows.map((row) => (
@@ -289,24 +334,20 @@ const jsonLd = {
     <section class="content-section gold-context-section">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">왜 올랐나</p>
-        <h2>금값 10년 상승을 만든 네 가지 배경</h2>
+        <h2>금값을 움직인 세 가지</h2>
       </div>
       <div class="gold-context-grid">
         <article>
-          <strong>1. 위기 때마다 안전자산 수요가 붙었습니다</strong>
-          <p>2016년 브렉시트, 2020년 팬데믹, 2022년 전쟁과 인플레이션, 2024~2026년 지정학 리스크가 금 수요를 반복적으로 자극했습니다.</p>
+          <strong>1. 불안할 때 금을 찾는 수요</strong>
+          <p>전쟁이나 감염병처럼 경제가 불안할 때 금을 사려는 사람이 늘어납니다. 코로나19가 퍼진 2020년에는 연평균 금값이 달러로 27% 올랐습니다.</p>
         </article>
         <article>
-          <strong>2. 중앙은행 매입이 구조적 수요로 작용했습니다</strong>
-          <p>2020년대 들어 금은 단순 장신구가 아니라 외환보유고와 달러 대체 자산의 성격이 강해졌습니다. 이 흐름이 고점권 가격을 지지했습니다.</p>
+          <strong>2. 각국 중앙은행의 매입</strong>
+          <p>여러 나라 중앙은행이 외환보유액에서 금을 늘려 왔습니다. 2024년과 2025년에 금값이 크게 오른 배경으로 자주 꼽힙니다.</p>
         </article>
         <article>
-          <strong>3. 한국인은 환율 효과까지 같이 맞았습니다</strong>
-          <p>국제 금값이 달러로 오르는 동안 원달러 환율도 높아졌습니다. 그래서 한국에서 보는 1g, 1돈 가격은 달러 금값보다 더 크게 오른 것처럼 보입니다.</p>
-        </article>
-        <article>
-          <strong>4. 실물 금은 심리적 가격 저항이 늦게 옵니다</strong>
-          <p>돌반지와 예물 문화 때문에 한국에서는 금이 투자상품이면서 선물·상징재입니다. 가격이 올라도 일정 수요가 남는 점이 체감 가격을 더 단단하게 만듭니다.</p>
+          <strong>3. 원달러 환율</strong>
+          <p>국제 금값은 달러로 정해지므로 환율이 오르면 원화 금값도 오릅니다. 10년 사이 환율은 {formatPercent(fxChange)} 올랐습니다. 반대로 올해 하반기에는 환율이 내려 원화 금값을 더 끌어내렸습니다.</p>
         </article>
       </div>
     </section>
@@ -314,7 +355,7 @@ const jsonLd = {
     <section class="content-section gold-cta-section">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">같이 보면 좋은 10년 콘텐츠</p>
-        <h2>금값만 보면 절반입니다. 집값, 연봉, 주식과 같이 봐야 체감이 됩니다</h2>
+        <h2>집값, 연봉, 주식은 얼마나 올랐을까요?</h2>
       </div>
       <div class="gold-cta-grid">
         {report.ctaLinks.map((link) => (
@@ -329,8 +370,8 @@ const jsonLd = {
     <section class="content-section gold-source-section">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">출처와 한계</p>
-        <h2>금값 데이터는 기준에 따라 조금씩 달라질 수 있습니다</h2>
-        <p>국제 금값은 LBMA, 현물, 선물, 월평균, 종가 기준에 따라 숫자가 달라집니다. 이 리포트는 검색 사용자가 10년 변화를 이해하기 위한 대표값 비교입니다.</p>
+        <h2>어떤 가격을 썼는지 확인하세요</h2>
+        <p>10년 비교와 월별 표는 월평균, 연도별 표는 연평균입니다. 하루 종가나 선물 가격과는 다릅니다. 국내 시세는 2026년 12월 24일 하루의 값이며 상승률 계산에는 쓰지 않았습니다.</p>
       </div>
       <div class="gold-source-grid">
         {report.sourceLinks.map((source) => (
@@ -343,17 +384,17 @@ const jsonLd = {
     </section>
 
     <SeoContent
-      introTitle="금값 10년 비교에서 놓치면 안 되는 포인트"
+      introTitle="금값 10년 비교를 읽는 방법"
       intro={seoIntro}
       inputPoints={[
-        "2016년 6월과 2026년 6월 금값을 국제 달러 기준과 한국 원화 1돈 기준으로 나눠 확인할 수 있습니다.",
-        "매년 몇 퍼센트씩 올랐는지 전년 대비 상승률을 표로 정리했습니다.",
-        "100만원, 500만원, 1000만원, 1억원을 2016년에 금으로 보유했다면 현재 얼마가 됐는지 단순 환산했습니다.",
-        "비트코인, S&P500, 서울 집값, 평균 연봉·자산 10년 비교 리포트로 이어지는 내부 비교 경로를 제공합니다.",
+        "2016년 11월과 2026년 11월의 금 1온스, 1g, 1돈 가격을 비교할 수 있습니다.",
+        "2016년부터 2026년까지 연평균 금값과 전년 대비 상승률을 볼 수 있습니다.",
+        "2026년 1월부터 11월까지 월평균 금값과 환율을 볼 수 있습니다.",
+        "100만 원부터 1억 원까지, 10년 전에 금을 샀다면 얼마가 됐는지 볼 수 있습니다.",
       ]}
       criteria={[
-        "국제 금값은 트로이온스당 달러 가격을 기준으로 합니다.",
-        "원화 금값은 국제 금값에 대표 원달러 환율을 곱한 뒤 1g과 1돈으로 환산합니다.",
+        "국제 금값은 세계은행이 발표하는 1트로이온스당 월평균 달러 가격입니다.",
+        "원화 금값은 국제 금값에 같은 기간 평균 원달러 환율을 곱한 뒤 1g과 1돈으로 바꿉니다.",
         "1돈은 3.75g, 1트로이온스는 약 31.1035g으로 계산합니다.",
         "실물 금 판매가는 부가세, 세공비, 매입·매도 스프레드가 붙어 원재료 환산가와 다를 수 있습니다.",
       ]}

@@ -83,7 +83,7 @@ export const samsungStock2016Vs2026 = {
     },
     {
       href: "/reports/gold-price-2016-vs-2026/",
-      label: "금값 2016년 6월 vs 2026년 6월 비교",
+      label: "금값 10년 비교 2026",
       description: "같은 10년 동안 한국인이 좋아하는 금은 얼마나 올랐는지 삼성전자와 비교해 볼 수 있습니다.",
     },
     {

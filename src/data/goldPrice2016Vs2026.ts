@@ -5,6 +5,12 @@ export interface GoldYearPoint {
   note: string;
 }
 
+export interface GoldMonthPoint {
+  month: number;
+  priceUsdOz: number;
+  usdKrw: number;
+}
+
 export interface GoldFaqItem {
   question: string;
   answer: string;
@@ -16,14 +22,14 @@ const DON_GRAM = 3.75;
 export const goldPrice2016Vs2026 = {
   meta: {
     slug: "gold-price-2016-vs-2026",
-    title: "금값 2016년 6월 vs 2026년 6월 비교｜10년 수익률·1돈 가격·연평균 상승률",
+    title: "금값 10년 비교 2026 | 금 1돈 가격·수익률 한눈에 비교",
     description:
-      "2016년 6월과 2026년 6월 금값을 달러, 원화, 1g, 1돈, 투자금 기준으로 비교하고 매년 몇 퍼센트씩 올랐는지 정리한 금값 10년 리포트입니다.",
-    updatedAt: "2026-06-20",
+      "금 1돈 원재료 가격은 2016년 11월 약 17만 원에서 2026년 11월 약 62만 원으로 올랐습니다. 연도별 상승률과 2026년 월별 금값, 살 때와 팔 때 가격 차이를 비교표로 제공합니다.",
+    updatedAt: "2026-12-25",
     methodology:
-      "국제 금값은 트로이온스당 달러 가격을 기준으로 하고, 원화 환산은 해당 시점의 대표 원달러 환율을 적용했습니다. 국내 실물 금 매입가는 부가세, 세공비, 매입·매도 스프레드가 붙을 수 있어 원재료 환산가와 다릅니다.",
+      "10년 비교는 세계은행이 발표하는 월평균 국제 금값에 같은 달 평균 원달러 환율을 곱해 1돈(3.75g)으로 바꾼 값입니다. 환율은 유럽중앙은행의 유로 기준 환율로 계산했습니다.",
     caution:
-      "이 리포트는 투자 권유가 아니라 과거 가격 비교용 콘텐츠입니다. 2026년 6월 20일은 토요일이므로 최신 국제 금값은 2026년 6월 16~19일 공개 가격을 참고한 대표값으로 표시했습니다.",
+      "부가세와 세공비가 빠진 원재료 가격이라 금은방에서 살 때 내는 돈보다 낮습니다. 과거 가격을 비교하는 글이며 투자를 권하지 않습니다.",
   },
   constants: {
     troyOunceGram: TROY_OUNCE_GRAM,
@@ -31,42 +37,64 @@ export const goldPrice2016Vs2026 = {
   },
   sourceLinks: [
     {
-      label: "World Gold Council 금 가격 데이터",
-      href: "https://www.gold.org/goldhub/data/gold-prices",
-      description: "1978년 이후 금 가격 평균과 주요 통화 기준 데이터를 제공하는 금 가격 데이터 페이지입니다.",
+      label: "세계은행 원자재 가격(Pink Sheet)",
+      href: "https://www.worldbank.org/en/research/commodity-markets",
+      description: "월평균·연평균 국제 금값의 출처입니다. 2026년 12월호에 11월 평균까지 실려 있습니다.",
     },
     {
-      label: "LBMA Precious Metal Prices",
-      href: "https://www.lbma.org.uk/prices-and-data/precious-metal-prices",
-      description: "금·은·백금·팔라듐 가격과 벤치마크 정보를 확인할 수 있는 LBMA 가격 데이터 페이지입니다.",
+      label: "유럽중앙은행 기준 환율",
+      href: "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      description: "유로당 원화 환율을 유로당 달러 환율로 나눠 원달러 월평균을 계산했습니다.",
     },
     {
-      label: "Dow Jones Market Data / WSJ 2026년 6월 금 선물 정산가",
-      href: "https://www.wsj.com/finance/commodities-futures/gold-edges-higher-extending-gains-after-u-s-iran-ceasefire-79496232",
-      description: "2026년 6월 중순 Comex 금 정산가와 52주 고점·저점 정보를 확인한 기사입니다.",
+      label: "12월 24일 금은방·한국거래소 시세(톱스타뉴스)",
+      href: "https://www.topstarnews.net/news/articleView.html?idxno=16308727",
+      description: "순금 1돈을 살 때와 팔 때 가격, 한국거래소 금시장 1g 가격을 확인한 기사입니다.",
     },
   ],
   baseCompare: {
-    startLabel: "2016년 6월",
-    endLabel: "2026년 6월",
-    startUsdOz: 1290,
-    endUsdOz: 4330.9,
-    startUsdKrw: 1168,
-    endUsdKrw: 1368,
+    startLabel: "2016년 11월",
+    endLabel: "2026년 11월",
+    startUsdOz: 1238,
+    endUsdOz: 3821,
+    startUsdKrw: 1163.7,
+    endUsdKrw: 1340.2,
   },
+  // 하루 시세. 월평균과 섞어 상승률을 계산하지 않는다.
+  current: {
+    dateLabel: "2026년 12월 24일",
+    retailBuyDon: 690_000,
+    retailSellDon: 608_000,
+    krxPerGram: 157_540,
+  },
+  // 연평균. 2026년은 1~11월 평균.
   yearPoints: [
-    { year: 2016, priceUsdOz: 1290, usdKrw: 1168, note: "브렉시트 투표 전후 안전자산 선호" },
-    { year: 2017, priceUsdOz: 1244, usdKrw: 1144, note: "달러 약세와 완만한 금 반등" },
-    { year: 2018, priceUsdOz: 1252, usdKrw: 1108, note: "미국 금리 인상 부담" },
-    { year: 2019, priceUsdOz: 1409, usdKrw: 1176, note: "무역분쟁과 금리 인하 기대" },
-    { year: 2020, priceUsdOz: 1771, usdKrw: 1203, note: "팬데믹 충격과 유동성 확대" },
-    { year: 2021, priceUsdOz: 1770, usdKrw: 1144, note: "백신 이후 위험자산 선호 회복" },
-    { year: 2022, priceUsdOz: 1817, usdKrw: 1292, note: "인플레이션, 전쟁, 강달러" },
-    { year: 2023, priceUsdOz: 1919, usdKrw: 1305, note: "긴축 막바지와 중앙은행 매입" },
-    { year: 2024, priceUsdOz: 2327, usdKrw: 1376, note: "금리 인하 기대와 사상 최고가 경신" },
-    { year: 2025, priceUsdOz: 3274, usdKrw: 1365, note: "중앙은행 수요와 달러 대체 자산 논리" },
-    { year: 2026, priceUsdOz: 4331, usdKrw: 1368, note: "1월 고점 이후 조정, 여전히 고가권" },
+    { year: 2016, priceUsdOz: 1249, usdKrw: 1161.1, note: "비교 기준" },
+    { year: 2017, priceUsdOz: 1258, usdKrw: 1130.4, note: "달러 금값은 제자리, 환율이 내려 원화로는 하락" },
+    { year: 2018, priceUsdOz: 1269, usdKrw: 1100.4, note: "환율이 더 내려 원화로는 2년 연속 하락" },
+    { year: 2019, priceUsdOz: 1393, usdKrw: 1165.7, note: "금값과 환율이 함께 상승" },
+    { year: 2020, priceUsdOz: 1770, usdKrw: 1179.9, note: "코로나19 확산기에 큰 폭 상승" },
+    { year: 2021, priceUsdOz: 1800, usdKrw: 1144.6, note: "달러 금값은 소폭 상승, 원화로는 소폭 하락" },
+    { year: 2022, priceUsdOz: 1801, usdKrw: 1291.8, note: "달러 금값은 그대로, 환율이 올라 원화로는 상승" },
+    { year: 2023, priceUsdOz: 1943, usdKrw: 1306.7, note: "완만한 상승" },
+    { year: 2024, priceUsdOz: 2388, usdKrw: 1363.8, note: "상승 폭 확대" },
+    { year: 2025, priceUsdOz: 3442, usdKrw: 1422.1, note: "10년 중 가장 크게 오른 해" },
+    { year: 2026, priceUsdOz: 4445, usdKrw: 1438.8, note: "1~11월 평균. 2월을 정점으로 하락" },
   ] satisfies GoldYearPoint[],
+  previousMonth: { priceUsdOz: 4309, usdKrw: 1466.8 },
+  monthPoints: [
+    { month: 1, priceUsdOz: 4753, usdKrw: 1457.1 },
+    { month: 2, priceUsdOz: 5020, usdKrw: 1448.2 },
+    { month: 3, priceUsdOz: 4856, usdKrw: 1490.8 },
+    { month: 4, priceUsdOz: 4721, usdKrw: 1481.3 },
+    { month: 5, priceUsdOz: 4587, usdKrw: 1490.8 },
+    { month: 6, priceUsdOz: 4228, usdKrw: 1530.1 },
+    { month: 7, priceUsdOz: 4073, usdKrw: 1490.8 },
+    { month: 8, priceUsdOz: 4411, usdKrw: 1402.9 },
+    { month: 9, priceUsdOz: 4319, usdKrw: 1358.4 },
+    { month: 10, priceUsdOz: 4105, usdKrw: 1336.5 },
+    { month: 11, priceUsdOz: 3821, usdKrw: 1340.2 },
+  ] satisfies GoldMonthPoint[],
   investmentCases: [
     { label: "100만원", amount: 1_000_000 },
     { label: "500만원", amount: 5_000_000 },
@@ -102,29 +130,29 @@ export const goldPrice2016Vs2026 = {
   ],
   faq: [
     {
-      question: "2016년 6월 금값과 2026년 6월 금값은 몇 배 차이인가요?",
+      question: "10년 전 금 1돈은 얼마였나요?",
       answer:
-        "국제 금값 대표값 기준으로는 트로이온스당 약 1,290달러에서 약 4,331달러로 올라 약 3.36배가 됐습니다. 원화 환산 기준으로는 원달러 환율 상승까지 겹쳐 약 3.9배 수준으로 체감됩니다.",
+        "2016년 11월 평균 국제 금값과 환율로 계산하면 1돈에 약 17만 원입니다. 10년 뒤인 2026년 11월 평균은 약 62만 원으로 약 3.6배입니다. 부가세와 세공비를 뺀 원재료 가격입니다.",
     },
     {
-      question: "금값은 매년 꾸준히 올랐나요?",
+      question: "지금 금 1돈은 얼마인가요?",
       answer:
-        "아닙니다. 2017~2018년처럼 정체되거나 약세였던 구간도 있었고, 2020년·2024년·2025년에 상승이 집중됐습니다. 10년 수익률은 좋지만 매년 같은 속도로 오른 자산은 아닙니다.",
+        "2026년 12월 24일 순금 1돈은 살 때 69만 원, 팔 때 60만 8천 원으로 보도됐습니다. 한국거래소 금시장 가격은 1g에 15만 7,540원으로, 1돈으로 바꾸면 약 59만 원입니다. 시세는 매일 바뀌므로 거래 전에 다시 확인하세요.",
     },
     {
-      question: "한국에서 금값 상승이 더 크게 느껴지는 이유는 무엇인가요?",
+      question: "금을 사서 바로 팔면 얼마나 손해인가요?",
       answer:
-        "국제 금값이 달러 기준으로 올랐고, 같은 기간 원달러 환율도 높아졌기 때문입니다. 여기에 실물 금은 부가세, 세공비, 매입·매도 스프레드가 붙어 체감 가격이 더 높게 느껴질 수 있습니다.",
+        "12월 24일 가격으로 1돈을 69만 원에 사서 60만 8천 원에 팔면 8만 2천 원, 약 11.9%를 잃습니다. 살 때 가격에는 부가세가 들어 있지만 팔 때는 돌려받지 못하기 때문입니다. 본전을 찾으려면 팔 때 가격이 약 13.5% 올라야 합니다.",
     },
     {
-      question: "금 1돈 가격은 국제 금값만으로 계산하면 되나요?",
+      question: "금값은 매년 올랐나요?",
       answer:
-        "순금 원재료 환산가는 국제 금값을 1g, 1돈으로 바꿔 계산할 수 있습니다. 다만 실제 금은방 매입 가격은 부가세, 세공비, 브랜드 마진, 거래 스프레드가 붙으므로 원재료 환산가와 다릅니다.",
+        "아닙니다. 원화로 바꾼 연평균 금값은 2017년, 2018년, 2021년에 전년보다 내렸습니다. 2026년에도 월평균 기준으로 2월에 약 88만 원까지 올랐다가 11월에는 약 62만 원으로 내려왔습니다.",
     },
     {
-      question: "지금 금을 사도 될까요?",
+      question: "금은방 가격이 국제 금값보다 비싼 이유는 무엇인가요?",
       answer:
-        "이 리포트만으로 매수 여부를 결정하면 안 됩니다. 금은 배당이나 이자가 없는 자산이고, 고점권에서는 조정 위험도 큽니다. 포트폴리오 방어 자산으로 어느 정도 비중을 둘지 관점에서 접근하는 편이 안전합니다.",
+        "국제 금값을 1돈으로 바꾼 가격에는 부가세 10%와 판매 마진이 들어 있지 않습니다. 반지나 목걸이처럼 가공한 제품은 세공비도 더 붙습니다.",
     },
   ] satisfies GoldFaqItem[],
 };
