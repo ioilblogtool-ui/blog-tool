@@ -1,3 +1,4 @@
+import { AMOUNTS, INCOME_CAPS } from "../../public/scripts/national-scholarship-core.js";
 import { TUITION_PRIVATE_2026 } from "./universityTuition2026";
 
 export type MultiChildStatus = "NONE" | "SECOND" | "THIRD_OR_MORE";
@@ -12,82 +13,20 @@ export interface IncomeBracket {
 // ⚠️ 가구원수별 세분화 없이 확인된 대표값. 가구원 수 입력은 결과 요약에 컨텍스트로만 표시하며
 //    구간 산정 계산에는 반영하지 않는다(design doc 0-7 참고). 정확한 가구원수별 경곗값은
 //    실제 서비스 확대 시 kosaf.go.kr에서 재확인 필요.
-export const NS_INCOME_BRACKETS: IncomeBracket[] = [
-  { bracket: 1, monthlyIncomeCap: 1_948_421, medianIncomeRatio: "30%" },
-  { bracket: 2, monthlyIncomeCap: 3_247_369, medianIncomeRatio: "50%" },
-  { bracket: 3, monthlyIncomeCap: 4_546_317, medianIncomeRatio: "70%" },
-  { bracket: 4, monthlyIncomeCap: 5_845_264, medianIncomeRatio: "90%" },
-  { bracket: 5, monthlyIncomeCap: 6_494_738, medianIncomeRatio: "100%" },
-  { bracket: 6, monthlyIncomeCap: 8_443_159, medianIncomeRatio: "130%" },
-  { bracket: 7, monthlyIncomeCap: 9_742_107, medianIncomeRatio: "150%" },
-  { bracket: 8, monthlyIncomeCap: 12_989_476, medianIncomeRatio: "200%" },
-  { bracket: 9, monthlyIncomeCap: 19_484_214, medianIncomeRatio: "300%" },
-  { bracket: 10, monthlyIncomeCap: null, medianIncomeRatio: "300% 초과" },
-];
+const MEDIAN_RATIOS = ["30%", "50%", "70%", "90%", "100%", "130%", "150%", "200%", "300%", "300% 초과"];
+export const NS_INCOME_BRACKETS: IncomeBracket[] = MEDIAN_RATIOS.map((medianIncomeRatio, i) => ({
+  bracket: i + 1,
+  monthlyIncomeCap: INCOME_CAPS[i] ?? null,
+  medianIncomeRatio,
+}));
 
-export interface ScholarshipAmountRow {
-  minBracket: number;
-  maxBracket: number;
-  annualAmount: number; // 원 단위, 0이면 미지원
-  label: string;
-}
-
-// 국가장학금 I유형 구간별 연간 지원금액 — 다수 소스 교차 확인(공공데이터포털·정부24·대학 공지 종합)
-export const NS_SCHOLARSHIP_AMOUNTS: ScholarshipAmountRow[] = [
-  { minBracket: 1, maxBracket: 3, annualAmount: 6_000_000, label: "1~3구간" },
-  { minBracket: 4, maxBracket: 6, annualAmount: 4_400_000, label: "4~6구간" },
-  { minBracket: 7, maxBracket: 8, annualAmount: 3_600_000, label: "7~8구간" },
-  { minBracket: 9, maxBracket: 9, annualAmount: 1_000_000, label: "9구간" },
-  { minBracket: 10, maxBracket: 10, annualAmount: 0, label: "10구간(미지원)" },
-];
-
-// 다자녀 가구 특례 (2026년부터 확대 적용)
-export const NS_MULTI_CHILD = {
-  SECOND: { upToBracket3: 6_100_000, bracket4to8: 5_050_000 },
-  THIRD_OR_MORE: { fullTuitionUpToBracket: 8 }, // 8구간까지 등록금 전액
-};
-
-export function findIncomeBracket(monthlyIncome: number): number {
-  const found = NS_INCOME_BRACKETS.find(
-    (b) => b.monthlyIncomeCap !== null && monthlyIncome <= b.monthlyIncomeCap
-  );
-  return found ? found.bracket : 10;
-}
+export const NS_SCHOLARSHIP_AMOUNTS = AMOUNTS;
 
 export interface NsInput {
   householdSize: number; // 표시·컨텍스트용, 구간 산정에는 미반영
   householdMonthlyIncome: number;
   multiChildStatus: MultiChildStatus;
   annualTuition: number;
-}
-
-export interface NsResult {
-  bracket: number;
-  annualAmount: number;
-  tuitionCoverageRatio: number; // 0~100(%)
-}
-
-// public/scripts/national-scholarship-calculator-2026.js와 1:1 대응 로직 — 값 변경 시 양쪽 동기화 필수
-export function calcNationalScholarship(input: NsInput): NsResult {
-  const bracket = findIncomeBracket(input.householdMonthlyIncome);
-
-  let annualAmount =
-    NS_SCHOLARSHIP_AMOUNTS.find((r) => bracket >= r.minBracket && bracket <= r.maxBracket)?.annualAmount ?? 0;
-
-  if (input.multiChildStatus === "THIRD_OR_MORE" && bracket <= NS_MULTI_CHILD.THIRD_OR_MORE.fullTuitionUpToBracket) {
-    annualAmount = input.annualTuition; // 등록금 전액
-  } else if (input.multiChildStatus === "SECOND") {
-    if (bracket <= 3) annualAmount = NS_MULTI_CHILD.SECOND.upToBracket3;
-    else if (bracket <= 8) annualAmount = NS_MULTI_CHILD.SECOND.bracket4to8;
-  }
-
-  // 지원금은 등록금을 초과하지 않음
-  annualAmount = Math.min(annualAmount, input.annualTuition);
-
-  const tuitionCoverageRatio =
-    input.annualTuition > 0 ? Math.min(Math.round((annualAmount / input.annualTuition) * 100), 100) : 0;
-
-  return { bracket, annualAmount, tuitionCoverageRatio };
 }
 
 export const NS_DEFAULT_INPUT: NsInput = {
@@ -102,10 +41,10 @@ export const NS_META = {
   title: "국가장학금 계산기 2026",
   seoTitle: "국가장학금 계산기 2026 | 소득분위별 예상 지원금 바로 계산",
   seoDescription:
-    "가구원 수·소득·재산을 입력하면 2026년 학자금 지원구간(1~10구간)과 예상 국가장학금 지원금을 바로 계산합니다. 다자녀 가구 혜택 비교 포함.",
-  updatedAt: "2026-07-15",
+    "가구 월 소득과 다자녀 여부를 입력하면 2026년 학자금 지원구간(1~10구간)과 예상 국가장학금 지원금을 바로 계산합니다. 다자녀 가구 혜택 비교 포함.",
+  updatedAt: "2026-12-25",
   dataNote:
-    "실제 소득인정액은 금융재산·부채·형제자매 수 등을 반영해 한국장학재단이 산정합니다. 이 계산은 월 소득 기준의 단순 추정이며 실제 지원구간과 다를 수 있습니다. 정확한 구간은 한국장학재단 학자금 지원구간 산정 신청 후 확인하세요.",
+    "실제 소득인정액은 금융재산·부채·형제자매 수 등을 반영해 한국장학재단이 산정합니다. 이 계산은 월 소득 기준의 단순 추정이며 실제 지원구간과 다를 수 있습니다. 정확한 구간은 한국장학재단 학자금 지원구간 산정 신청 후 확인하세요. 2027년 1학기부터는 지원구간이 5개로 개편되므로 이 계산은 2026년 학기에만 맞습니다.",
 };
 
 export const NS_FAQ = [
@@ -122,7 +61,7 @@ export const NS_FAQ = [
   {
     question: "다자녀 가구는 얼마나 더 받나요?",
     answer:
-      "2026년부터 다자녀 가구는 첫째·둘째 1~3구간 610만 원, 4~8구간 505만 원까지 지원되며 셋째 이상 자녀는 8구간까지 등록금 전액이 지원됩니다.",
+      "자녀가 3명 이상인 가구라면 첫째·둘째는 1~3구간 610만 원, 4~6구간 505만 원, 7~8구간 465만 원, 9구간 135만 원까지 받습니다. 셋째 이상은 8구간까지 등록금 전액, 9구간은 200만 원까지입니다. 자녀가 2명인 가구는 다자녀가 아니라 일반 금액을 적용합니다.",
   },
   {
     question: "국가장학금 I유형과 II유형은 뭐가 다른가요?",
@@ -132,7 +71,7 @@ export const NS_FAQ = [
   {
     question: "9구간, 10구간도 받을 수 있는 지원이 있나요?",
     answer:
-      "9구간은 연 100만 원(학기당 50만 원)이 지원되며, 다자녀 가구는 8구간까지 확대 지원됩니다. 10구간은 국가장학금 I유형 지원 대상에서 제외됩니다.",
+      "9구간은 연 100만 원(학기당 50만 원)이 지원되며, 자녀 3명 이상 가구는 첫째·둘째 135만 원, 셋째 이상 200만 원까지 받습니다. 10구간은 국가장학금 I유형 지원 대상에서 제외됩니다.",
   },
   {
     question: "2026년 국가장학금 규모는 얼마나 되나요?",
@@ -158,7 +97,7 @@ export const NS_SEO_CONTENT = {
     "학자금 지원구간은 가구원 수와 소득·재산을 반영한 '소득인정액'을 기준중위소득과 비교해 1~10구간으로 나뉩니다. 2026년 기준 월 소득인정액이 194만 8,421원 이하면 1구간(기준중위소득 30%), 649만 4,738원 이하면 5구간(기준중위소득 100%)입니다. 이 계산기는 입력한 가구 소득을 이 경곗값과 비교해 예상 구간을 산출하고, 구간별 지원금액표와 매칭해 연간 예상 지원금을 계산합니다.",
     "구간이 낮을수록(1~3구간) 지원금이 크다는 점이 핵심입니다. 1~3구간은 연 최대 600만 원, 4~6구간은 440만 원, 7~8구간은 360만 원, 9구간은 100만 원이 지원되며 10구간은 지원 대상에서 제외됩니다. 다자녀 가구는 셋째 이상 자녀부터 8구간까지 등록금 전액이 지원되므로, 형제자매 수가 많다면 예상보다 훨씬 많은 지원을 받을 수 있습니다.",
     "이 계산기는 월 소득만으로 구간을 추정하는 단순화된 계산이며, 실제 학자금 지원구간은 금융재산·부채·자동차 가액 등을 종합한 소득인정액으로 한국장학재단이 별도 산정합니다. 정확한 구간과 지원금은 한국장학재단 홈페이지에서 학자금 지원구간 산정 신청 후 확인해야 하며, 이 결과는 신청 전 대략적인 예상치로만 활용하세요.",
-    "다자녀 가구는 지원 규모가 더 큽니다. 첫째·둘째는 1~3구간 610만 원, 4~8구간 505만 원까지 지원되고, 셋째 이상 자녀는 8구간까지 등록금 전액이 지원됩니다. 계산기에서 다자녀 여부를 선택하면 이 확대된 기준이 자동으로 반영되므로, 형제자매가 많은 가구라면 일반 구간표만 보고 지원금을 과소평가하지 않도록 다자녀 옵션을 꼭 확인하는 것이 좋습니다.",
+    "다자녀 가구는 지원 규모가 더 큽니다. 자녀가 3명 이상인 가구의 첫째·둘째는 1~3구간 610만 원, 4~6구간 505만 원, 7~8구간 465만 원, 9구간 135만 원까지 지원되고, 셋째 이상 자녀는 8구간까지 등록금 전액이 지원됩니다. 계산기에서 다자녀 여부를 선택하면 이 확대된 기준이 자동으로 반영되므로, 형제자매가 많은 가구라면 일반 구간표만 보고 지원금을 과소평가하지 않도록 다자녀 옵션을 꼭 확인하는 것이 좋습니다.",
   ],
   inputPoints: [
     "가구 월 소득을 입력하면 2026년 학자금 지원구간 경곗값과 즉시 비교해 예상 구간을 보여줍니다.",
@@ -169,7 +108,7 @@ export const NS_SEO_CONTENT = {
     "소득인정액 경곗값은 2026년 한국장학재단 공식 발표 기준입니다.",
     "이 계산은 월 소득만 반영하며, 실제 산정에 포함되는 재산·부채·자동차 가액은 반영하지 않습니다.",
     "가구원 수는 결과 요약에 표시만 되며 구간 산정 계산 자체에는 반영하지 않습니다.",
-    "구간별 지원금액표는 다수 소스 교차 확인 수치이며 실제 금액과 차이가 있을 수 있습니다.",
+    "구간별 지원금액은 한국장학재단 2026년 지원구간 안내표를 따릅니다.",
   ],
 };
 
@@ -193,7 +132,5 @@ export const NS_RELATED_LINKS = [
 
 export const NS_CONFIG = {
   incomeBrackets: NS_INCOME_BRACKETS,
-  scholarshipAmounts: NS_SCHOLARSHIP_AMOUNTS,
-  multiChild: NS_MULTI_CHILD,
   defaultInput: NS_DEFAULT_INPUT,
 };

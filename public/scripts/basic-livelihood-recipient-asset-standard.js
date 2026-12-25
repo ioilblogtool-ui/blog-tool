@@ -1,3 +1,5 @@
+import { assetIncome, WORK_DEDUCTION_RATE } from "./livelihood-income-core.js?v=20261225";
+
 (() => {
   const root = document.querySelector(".blas-page");
   const dataEl = document.getElementById("blas-data");
@@ -45,24 +47,18 @@
 
   function calcWorkDeduction(s) {
     if (!s.applyWorkDeduction) return 0;
-    return Math.min(s.earnedIncome * cfg.workDeduction.basic, cfg.workDeduction.max);
+    return s.earnedIncome * WORK_DEDUCTION_RATE;
   }
 
   function calculate(s) {
     const threshold = thresholdFor(s.householdSize);
-    const basicAssetDeduction = cfg.assetDeductions[s.region] || 0;
     const financialTotal = s.financialAsset + s.insuranceRefundAsset;
-    const totalAsset = s.housingAsset + s.generalAsset + financialTotal;
+    const {
+      totalAsset, basicAssetDeduction, assetAfterDeduction: assetAfterBasicDeduction,
+      recognizedHousing, recognizedGeneral, recognizedFinancial,
+      housingMonthlyIncome, generalMonthlyIncome, financialMonthlyIncome, assetMonthlyIncome,
+    } = assetIncome({ ...s, financialAsset: financialTotal });
     const assetAfterDebt = Math.max(totalAsset - s.debt, 0);
-    const assetAfterBasicDeduction = Math.max(assetAfterDebt - basicAssetDeduction, 0);
-    const ratio = totalAsset > 0 ? assetAfterBasicDeduction / totalAsset : 0;
-    const recognizedHousing = s.housingAsset * ratio;
-    const recognizedGeneral = s.generalAsset * ratio;
-    const recognizedFinancial = financialTotal * ratio;
-    const housingMonthlyIncome = recognizedHousing * cfg.rates.housingAsset;
-    const generalMonthlyIncome = recognizedGeneral * cfg.rates.generalAsset;
-    const financialMonthlyIncome = recognizedFinancial * cfg.rates.financialAsset;
-    const assetMonthlyIncome = housingMonthlyIncome + generalMonthlyIncome + financialMonthlyIncome;
     const incomeAfterDeduction = Math.max(s.earnedIncome + s.publicTransferIncome - calcWorkDeduction(s), 0);
     const incomeRecognized = incomeAfterDeduction + assetMonthlyIncome;
     const assetShare = incomeRecognized > 0 ? assetMonthlyIncome / incomeRecognized : 0;

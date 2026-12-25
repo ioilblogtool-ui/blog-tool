@@ -1,8 +1,4 @@
-import {
-  WBE_ASSET_DEDUCTION_BY_REGION,
-  WBE_MONTHLY_CONVERSION_RATE,
-  WBE_WORK_INCOME_DEDUCTION,
-} from "./welfareBenefitEligibility";
+import { WBE_REGION_LABELS } from "./livelihoodRegions";
 
 import { WELFARE_CONFIG } from "./welfareThresholds";
 import { resolveThreshold } from "../../public/scripts/welfare-benefit-eligibility-core.js";
@@ -18,11 +14,7 @@ export const HBIRC_META = {
   updatedAt: "2026-12-07",
 };
 
-export const HBIRC_REGION_LABELS = {
-  metro: "대도시",
-  city: "중소도시",
-  rural: "농어촌",
-};
+export const HBIRC_REGION_LABELS = WBE_REGION_LABELS;
 
 export const HBIRC_HOUSING_LABELS = {
   rent: "월세",
@@ -103,6 +95,7 @@ export const HBIRC_PRESETS = [
       householdSize: 1,
       region: "rural",
       housingType: "own",
+      earnedIncome: 0,
       publicTransferIncome: 700000,
       houseAge: 22,
       repairGrade: "major",
@@ -203,9 +196,6 @@ export const HBIRC_CONFIG = {
       return { householdSize, housing: amount('housing'), livelihood: amount('livelihood'), medical: amount('medical') };
     }),
   ])),
-  assetDeductions: WBE_ASSET_DEDUCTION_BY_REGION,
-  rates: WBE_MONTHLY_CONVERSION_RATE,
-  workDeduction: WBE_WORK_INCOME_DEDUCTION,
   standardRent: HBIRC_STANDARD_RENT,
   repairTable: HBIRC_REPAIR_TABLE,
   presets: HBIRC_PRESETS,

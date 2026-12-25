@@ -1,0 +1,51 @@
+// 생계급여(와 같은 식을 쓰는 계산기)·자녀장려금·국가장학금 계산식을 공식 표와 대조한다.
+//   npm run build && node scripts/check-welfare-calculators.mjs
+import { readFileSync } from "node:fs";
+import { assetIncome } from "../public/scripts/livelihood-income-core.js";
+import { perChildAmount } from "../public/scripts/child-incentive-core.js";
+import { calcNationalScholarship } from "../public/scripts/national-scholarship-core.js";
+
+const errors = [];
+const eq = (name, actual, expected) => {
+  if (!(Math.abs(actual - expected) <= 1)) errors.push(`${name}: ${actual} (기대 ${expected})`);
+};
+
+// 재산의 소득환산액: 쉬운법령 예시(세종시, 주거용 1억 6,600만 + 일반 3,000만)
+const asset = (o) => assetIncome({ region: "metro", ...o }).assetMonthlyIncome;
+eq("세종시 공식 예시", asset({ region: "city", housingAsset: 166e6, generalAsset: 30e6 }), 50e6 * 0.0417 + 69e6 * 0.0104);
+eq("서울 일반재산 1.2억", asset({ generalAsset: 120e6 }), 21e6 * 0.0417);
+eq("부채는 주거용부터", asset({ housingAsset: 110e6, financialAsset: 30e6, debt: 16e6 }), 20e6 * 0.0626);
+eq("생활준비금 500만원", asset({ housingAsset: 99e6, financialAsset: 5e6 }), 0);
+
+// 자녀장려금: 시행령 별표 11의2 산정표 값
+for (const [income, single, dual] of [
+  [21_000_000, 1_000_000, 1_000_000], [25_500_000, 955_000, 995_000], [30_000_000, 909_000, 945_000],
+  [40_000_000, 807_000, 834_000], [40_300_000, 807_000, 834_000], [50_000_000, 705_000, 723_000],
+  [60_000_000, 603_000, 612_000], [69_500_000, 506_000, 506_000], [70_000_000, 0, 0],
+]) {
+  eq(`자녀장려금 홑벌이 ${income}`, perChildAmount(income, "single"), single);
+  eq(`자녀장려금 맞벌이 ${income}`, perChildAmount(income, "dual"), dual);
+}
+
+const ns = (income, status, tuition = 8_000_000) =>
+  calcNationalScholarship({ householdMonthlyIncome: income, multiChildStatus: status, annualTuition: tuition }).annualAmount;
+eq("7구간 다자녀 둘째", ns(9_000_000, "SECOND"), 4_650_000);
+eq("5구간 다자녀 둘째", ns(6_000_000, "SECOND"), 5_050_000);
+eq("9구간 다자녀 둘째", ns(15_000_000, "SECOND"), 1_350_000);
+eq("9구간 다자녀 셋째", ns(15_000_000, "THIRD_OR_MORE"), 2_000_000);
+eq("8구간 다자녀 셋째", ns(12_000_000, "THIRD_OR_MORE"), 8_000_000);
+eq("등록금보다 많이 받지 않음", ns(1_000_000, "NONE", 4_000_000), 4_000_000);
+eq("10구간", ns(20_000_000, "THIRD_OR_MORE"), 0);
+
+const page = (slug) => readFileSync(`dist/tools/${slug}/index.html`, "utf8");
+if (!page("child-incentive-calculator").includes("80만 7,000원")) errors.push("자녀장려금 예시표에 80만 7,000원이 없음");
+if (!page("national-scholarship-calculator-2026").includes("465만원")) errors.push("장학금 표에 465만원이 없음");
+for (const slug of ["livelihood-benefit-income-recognition", "housing-benefit-income-recognition", "basic-livelihood-recipient-asset-standard"]) {
+  if (!page(slug).includes("광역시·세종·창원")) errors.push(`${slug}: 지역 구분이 4개가 아님`);
+}
+
+if (errors.length) {
+  console.error(`복지 계산기 검사 실패 ${errors.length}건\n- ${errors.join("\n- ")}`);
+  process.exit(1);
+}
+console.log("복지 계산기 계산식 검사 통과");

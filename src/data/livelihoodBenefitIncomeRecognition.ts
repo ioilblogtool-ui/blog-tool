@@ -1,9 +1,7 @@
 import {
   WBE_2027_THRESHOLDS,
-  WBE_ASSET_DEDUCTION_BY_REGION,
-  WBE_MONTHLY_CONVERSION_RATE,
-  WBE_WORK_INCOME_DEDUCTION,
 } from "./welfareBenefitEligibility";
+import { WBE_REGION_LABELS } from "./livelihoodRegions";
 
 export const LBIRC_META = {
   slug: "livelihood-benefit-income-recognition",
@@ -16,11 +14,7 @@ export const LBIRC_META = {
   updatedAt: "2026-12-25",
 };
 
-export const LBIRC_REGION_LABELS = {
-  metro: "대도시",
-  city: "중소도시",
-  rural: "농어촌",
-};
+export const LBIRC_REGION_LABELS = WBE_REGION_LABELS;
 
 export const LBIRC_HOUSING_LABELS = {
   rent: "월세",
@@ -45,14 +39,14 @@ export const LBIRC_PRESETS = [
   {
     id: "family-four-borderline",
     label: "4인 경계 가구",
-    summary: "월소득 250만 원 · 금융재산 500만 원",
-    input: { householdSize: 4, region: "metro", earnedIncome: 2500000, financialAsset: 5000000 },
+    summary: "월소득 310만 원 · 금융재산 500만 원",
+    input: { householdSize: 4, region: "metro", earnedIncome: 3100000, financialAsset: 5000000 },
   },
   {
     id: "senior-alone",
     label: "노인 단독 가구",
-    summary: "공적 이전소득 70만 원 · 농어촌 자가",
-    input: { householdSize: 1, region: "rural", housingType: "own", publicTransferIncome: 700000, housingAsset: 40000000 },
+    summary: "공적 이전소득 70만 원 · 군 지역 자가",
+    input: { householdSize: 1, region: "rural", housingType: "own", earnedIncome: 0, publicTransferIncome: 700000, housingAsset: 40000000 },
   },
 ];
 
@@ -75,7 +69,12 @@ export const LBIRC_FAQ = [
   {
     question: "재산이 있으면 생계급여를 받을 수 없나요?",
     answer:
-      "재산이 있다고 무조건 제외되는 것은 아닙니다. 지역별 기본재산액, 재산 종류, 부채 인정 여부, 자동차 용도 등을 함께 봅니다.",
+      "재산이 있다고 무조건 제외되는 것은 아닙니다. 기본재산액(서울 9,900만 원, 경기 8,000만 원, 광역시·세종·창원 7,700만 원, 그 외 5,300만 원)과 부채를 먼저 뺍니다. 남은 재산에는 주거용 월 1.04%, 일반재산 월 4.17%, 금융재산 월 6.26%를 곱해 소득으로 봅니다.",
+  },
+  {
+    question: "일하는 소득은 얼마나 빼주나요?",
+    answer:
+      "근로·사업소득의 30%를 빼며 상한 금액은 없습니다. 월급이 200만 원이면 140만 원만 소득으로 봅니다. 34세 이하 청년이나 65세 이상, 등록장애인은 일정 금액을 먼저 더 빼주므로 실제 소득인정액이 이 계산보다 낮을 수 있습니다.",
   },
   {
     question: "자동차가 있으면 어떻게 표시되나요?",
@@ -114,6 +113,7 @@ export const LBIRC_SEO_CONTENT = {
   ],
   criteria: [
     "선정기준은 보건복지부 고시 제2026-157호의 2027년 금액이며, 2026년 12월까지는 4인 가구 기준이 2,078,316원입니다.",
+    "재산은 기본재산액과 부채를 주거용, 일반, 금융재산 순서로 빼고 금융재산에서는 생활준비금 500만 원을 더 뺍니다.",
     "소득인정액 계산은 실제 제도를 단순화한 자가 점검용 추정입니다.",
     "자동차, 부채, 재산 특례는 실제 조사에서 달라질 수 있어 확인 필요로 표시합니다.",
     "최종 수급 여부는 복지로 또는 주민센터에서 확인해야 합니다.",
@@ -122,9 +122,6 @@ export const LBIRC_SEO_CONTENT = {
 
 export const LBIRC_CONFIG = {
   thresholds: WBE_2027_THRESHOLDS,
-  assetDeductions: WBE_ASSET_DEDUCTION_BY_REGION,
-  rates: WBE_MONTHLY_CONVERSION_RATE,
-  workDeduction: WBE_WORK_INCOME_DEDUCTION,
   presets: LBIRC_PRESETS,
   labels: {
     regions: LBIRC_REGION_LABELS,
