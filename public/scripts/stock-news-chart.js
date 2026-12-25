@@ -153,9 +153,9 @@ function drawChart(list, selected) {
   let lastLabel = -99;
   dates.forEach((date, i) => {
     if (i === 0 || date.slice(0, 7) === dates[i - 1].slice(0, 7)) return;
-    if (x(i) - lastLabel < 40 || x(i) > width - right - 14) return;
-    lastLabel = x(i);
-    add("text", "snc-tick", { x: Math.max(22, lastLabel), y: height - 6, "text-anchor": "middle" }, date.slice(5, 7) === "01" ? `${date.slice(0, 4)}년` : `${Number(date.slice(5, 7))}월`);
+    if (x(i) - lastLabel < 46 || x(i) > width - right - 14) return;
+    lastLabel = Math.max(22, x(i));
+    add("text", "snc-tick", { x: lastLabel, y: height - 6, "text-anchor": "middle" }, date.slice(5, 7) === "01" ? `${date.slice(0, 4)}년` : `${Number(date.slice(5, 7))}월`);
   });
   const path = (s) => s.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
   pins.filter((pin) => pin.py != null || pin === active).forEach((pin) => add("line", pin === active ? "snc-stem is-active" : "snc-stem", { x1: pin.py == null ? x(pin.at) : pin.px, y1: pin.py == null ? top - 8 : pin.py + 13, x2: x(pin.at), y2: y(lines[0][pin.at]) }));
