@@ -351,7 +351,7 @@ intro={[
 
 ### 8-B. 구조화 데이터
 - `BaseLayout`에 JSON-LD 자동 삽입됨 — 별도 구현 불필요
-- FAQ 데이터를 SeoContent에 넘기면 FAQ 스키마 자동 적용
+- FAQ 스키마는 페이지당 하나만: `jsonLd`에 `FAQPage`를 넣거나, 넣지 않았으면 `SeoContent`에 `faqMicrodata`를 켠다 (`scripts/check-seo-content.mjs`가 검사)
 
 ### 8-C. URL
 - 모두 소문자 케밥케이스: `/tools/salary/`, `/reports/it-salary-top10/`

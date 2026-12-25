@@ -1,6 +1,6 @@
 // 주가와 뉴스 함께 보기. 선정 기준: docs/plan/202612/stock-news-chart.md
 export type StockId = "hynix" | "samsung";
-export const SNC_CATEGORIES = ["실적", "경영진", "상장·계약", "시장"] as const;
+export const SNC_CATEGORIES = ["실적", "반도체 업황", "경영진", "상장·주주환원", "시장 전체"] as const;
 export type SncCategory = (typeof SNC_CATEGORIES)[number];
 
 export type SncNews = {
@@ -20,9 +20,10 @@ export type SncNews = {
 
 export const SNC_META = {
   slug: "stock-news-chart",
-  title: "삼성전자·SK하이닉스 주가와 뉴스 2026",
-  seoTitle: "삼성전자·SK하이닉스 주가와 뉴스 2026 | 급등락한 날 정리",
-  description: "삼성전자와 SK하이닉스 주가 차트에 실적, 젠슨 황 사임·복귀, 수출통제 같은 주요 뉴스를 날짜별로 겹쳤습니다. 뉴스 당일과 5·20거래일 뒤 등락률을 코스피와 비교하세요.",
+  title: "삼성전자·SK하이닉스 주가와 반도체 뉴스",
+  // 계속 갱신하는 페이지라 제목에 연도를 넣지 않는다 (CLAUDE.md 타이틀 규칙의 예외)
+  seoTitle: "삼성전자·SK하이닉스 주가와 반도체 뉴스 | 급등락한 날 정리",
+  description: "삼성전자·SK하이닉스 주가 차트에 실적, 마이크론·엔비디아·TSMC 소식, D램 가격, 수출통제 뉴스를 날짜별로 겹쳤습니다. 뉴스 당일과 5·20거래일 뒤 등락률을 코스피와 비교하세요.",
   ogImage: "/og/reports/stock-news-chart.png",
   updatedAt: "2026-12-25",
 } as const;
@@ -30,23 +31,36 @@ export const SNC_META = {
 const BOTH: StockId[] = ["hynix", "samsung"];
 
 export const SNC_NEWS: SncNews[] = [
+  { id: "dram-price-0106", date: "2026-01-06", category: "반도체 업황", stocks: BOTH, title: "서버용 D램 1분기 가격, 60~70% 인상 제시", summary: "삼성전자와 SK하이닉스가 클라우드 업체에 전 분기보다 60~70% 높은 서버용 D램 가격을 제시했다고 1월 5일 장 마감 뒤 보도됐습니다.", source: { label: "한국경제", url: "https://www.hankyung.com/article/2026010528761" } },
+  { id: "samsung-hbm4", date: "2026-02-12", category: "반도체 업황", stocks: ["samsung"], title: "삼성전자, HBM4 양산 출하 발표", summary: "AI 가속기에 들어가는 6세대 고대역폭메모리(HBM4)를 양산해 출하한다고 밝혔습니다. 회사는 세계 최초라고 설명했습니다.", source: { label: "삼성전자 뉴스룸", url: "https://news.samsung.com/kr/삼성전자-세계-최초-업계-최고-성능의-hbm4-양산-출하" }, reportedClose: { samsung: 178600, kospi: 5522.27 } },
+  { id: "circuit-breaker-0304", date: "2026-03-04", category: "시장 전체", stocks: BOTH, title: "코스피 12% 급락, 서킷브레이커", summary: "중동 전쟁이 번질 수 있다는 걱정으로 이틀 연속 급락했습니다. 반도체뿐 아니라 자동차, 조선, 금융 등 대부분의 대형주가 함께 떨어졌습니다.", source: { label: "인베스트조선", url: "https://www.investchosun.com/site/data/html_dir/2026/03/04/2026030480129.html" }, reportedClose: { kospi: 5093.54 } },
+  { id: "samsung-q1-prelim", date: "2026-04-07", category: "실적", stocks: ["samsung"], title: "삼성전자 1분기 잠정 영업이익 57.2조 원", summary: "매출은 133조 원이었습니다. 영업이익은 1년 전보다 755%, 직전 분기보다 185% 늘었습니다.", source: { label: "삼성전자 뉴스룸", url: "https://news.samsung.com/kr/삼성전자-2026년-1분기-잠정실적-발표" } },
+  { id: "hynix-q1", date: "2026-04-23", category: "실적", stocks: ["hynix"], title: "SK하이닉스 1분기 영업이익 37.6조 원", summary: "매출은 52.6조 원으로 처음 50조 원을 넘었고, 영업이익률은 72%였습니다. 영업이익은 직전 분기의 약 2배입니다.", source: { label: "SK하이닉스 뉴스룸", url: "https://news.skhynix.co.kr/q1-2026-business-results/" } },
+  { id: "kospi-crash-0623", date: "2026-06-23", category: "시장 전체", stocks: BOTH, title: "코스피 하루 910포인트 급락", summary: "코스피가 9.99% 내려 하루 하락 폭으로 역대 가장 컸습니다. 외국인은 5.8조 원어치를 팔았고 개인은 11조 원어치를 샀습니다.", source: { label: "서울신문", url: "https://m.seoul.co.kr/news/economy/securities/2026/06/24/20260624002002" }, reportedClose: { kospi: 8203.84 } },
+  { id: "micron-q3", date: "2026-06-25", announced: "2026-06-24", category: "반도체 업황", stocks: BOTH, title: "마이크론 분기 매출 415억 달러, 사상 최대", summary: "3~5월 매출이 1년 전의 4배를 넘었습니다. 마이크론은 두 회사와 같은 메모리 반도체를 만들어 업황을 가늠하는 지표로 쓰입니다.", source: { label: "MTN", url: "https://news.mtn.co.kr/news-detail/2026062515391418703" }, reportedClose: { hynix: 2917000, samsung: 358500, kospi: 8930.3 } },
   { id: "samsung-q2-prelim", date: "2026-07-07", category: "실적", stocks: ["samsung"], title: "삼성전자 2분기 잠정 영업이익 89.4조 원", summary: "매출 171조 원, 영업이익 89.4조 원으로 당시 분기 기준 역대 최대였습니다. 사업부별 실적은 7월 30일에 공개됐습니다.", source: { label: "비교계산소 정리", url: "/reports/samsung-q2-earnings-bonus-outlook-2026/" } },
-  { id: "hynix-adr", date: "2026-07-13", announced: "2026-07-10", category: "상장·계약", stocks: ["hynix"], title: "SK하이닉스, 나스닥에 ADR 상장", summary: "공모가는 1주당 149달러, 조달 규모는 약 265억 달러였습니다. 새 주식을 발행해 기존 주주의 지분율은 그만큼 낮아졌습니다.", source: { label: "비교계산소 정리", url: "/tools/sk-hynix-adr-premium-calculator/" } },
-  { id: "hynix-liquidation", date: "2026-07-28", category: "시장", stocks: ["hynix"], title: "개장 전 이상 체결 뒤 급락", summary: "개장 전 시장에서 단 1주가 하한가 수준에 체결됐고, 이 가격을 쓰던 해외 파생상품에서 약 826억 원이 강제 청산됐습니다.", source: { label: "파이낸셜뉴스", url: "https://www.fnnews.com/news/202607291318553622" }, reportedClose: { hynix: 1550000 } },
+  { id: "hynix-adr", date: "2026-07-13", announced: "2026-07-10", category: "상장·주주환원", stocks: ["hynix"], title: "SK하이닉스, 나스닥에 ADR 상장", summary: "공모가는 1주당 149달러, 조달 규모는 약 265억 달러였습니다. 새 주식을 발행해 기존 주주의 지분율은 그만큼 낮아졌습니다.", source: { label: "비교계산소 정리", url: "/tools/sk-hynix-adr-premium-calculator/" } },
+  { id: "hynix-liquidation", date: "2026-07-28", category: "시장 전체", stocks: ["hynix"], title: "개장 전 이상 체결 뒤 급락", summary: "개장 전 시장에서 단 1주가 하한가 수준에 체결됐고, 이 가격을 쓰던 해외 파생상품에서 약 826억 원이 강제 청산됐습니다.", source: { label: "파이낸셜뉴스", url: "https://www.fnnews.com/news/202607291318553622" }, reportedClose: { hynix: 1550000 } },
   { id: "samsung-q2-final", date: "2026-07-30", category: "실적", stocks: ["samsung"], title: "삼성전자 2분기 확정, 반도체 이익 89.2조 원", summary: "전체 영업이익 89.5조 원 가운데 반도체(DS) 부문이 89.2조 원이었습니다.", source: { label: "비교계산소 정리", url: "/reports/samsung-q2-earnings-bonus-outlook-2026/" } },
   { id: "hynix-chairman-buy", date: "2026-07-30", category: "경영진", stocks: ["hynix"], title: "최태원 회장, SK하이닉스 주식 첫 개인 매수", summary: "보통주 3,620주, 약 48억 원어치를 장내에서 샀습니다. 책임경영 차원으로 알려졌습니다.", source: { label: "뉴시스", url: "https://www.newsis.com/view/NISX20260730_0003730593" }, reportedClose: { hynix: 1322000 } },
-  { id: "chip-rally-0731", date: "2026-07-31", category: "시장", stocks: BOTH, title: "반도체주 폭등, SK하이닉스 상한가", summary: "미국 필라델피아 반도체지수가 8% 넘게 오른 다음 날입니다. SK하이닉스는 가격제한폭이 30%로 넓어진 2015년 뒤 처음 상한가를 기록했고 삼성전자도 20%대로 올랐습니다.", source: { label: "머니투데이", url: "https://www.mt.co.kr/stock/2026/07/31/2026073114355560595" }, reportedClose: { hynix: 1718000 } },
+  { id: "chip-rally-0731", date: "2026-07-31", category: "반도체 업황", stocks: BOTH, title: "반도체주 폭등, SK하이닉스 상한가", summary: "미국 필라델피아 반도체지수가 8% 넘게 오른 다음 날입니다. SK하이닉스는 가격제한폭이 30%로 넓어진 2015년 뒤 처음 상한가를 기록했고 삼성전자도 20%대로 올랐습니다.", source: { label: "머니투데이", url: "https://www.mt.co.kr/stock/2026/07/31/2026073114355560595" }, reportedClose: { hynix: 1718000 } },
+  { id: "hynix-buyback", date: "2026-08-20", category: "상장·주주환원", stocks: ["hynix"], title: "SK하이닉스, 자사주 약 40조 원 매입·소각 발표", summary: "보통주 2,407만 주를 장내에서 사들여 모두 없애기로 했습니다. 전날 장 마감 뒤 공시해 이날부터 거래에 반영됐습니다.", source: { label: "경제일보", url: "https://news.nate.com/view/20260820n30879" }, reportedClose: { kospi: 6852.58 } },
+  { id: "micron-q4", date: "2026-10-01", announced: "2026-09-30", category: "반도체 업황", stocks: BOTH, title: "마이크론 분기 매출 542억 달러, 전망도 상회", summary: "매출이 1년 전의 4배를 넘었습니다. 다음 분기 매출은 615억 달러로 전망해 시장 예상보다 높았습니다.", source: { label: "아시아경제", url: "https://view.asiae.co.kr/article/2026100105502097221" }, reportedClose: { hynix: 1833000, samsung: 276000, kospi: 6971.35 } },
   { id: "samsung-q3-prelim", date: "2026-10-08", category: "실적", stocks: ["samsung"], title: "삼성전자 3분기 잠정 영업이익 107.4조 원", summary: "1년 전보다 782.5% 늘었습니다. 같은 날 외국인과 기관은 코스피에서 2조 원대를 함께 팔았습니다.", source: { label: "삼성전자 뉴스룸", url: "https://news.samsung.com/kr/삼성전자-2026년-3분기-잠정실적-발표" }, reportedClose: { kospi: 6625.93 } },
-  { id: "china-memory-1013", date: "2026-10-13", category: "시장", stocks: BOTH, title: "중국 메모리 경쟁 우려, 매도 사이드카", summary: "중국 CXMT가 서버용 DDR5를 연내 내놓겠다고 밝힌 뒤 반도체 대형주 매도가 커졌습니다. 코스피는 장중 6,100선 아래로 내려갔습니다.", source: { label: "머니투데이", url: "https://www.mt.co.kr/stock/2026/10/13/2026101309193659450" }, reportedClose: { kospi: 6035.35 } },
-  { id: "circuit-breaker-1015", date: "2026-10-15", category: "시장", stocks: BOTH, title: "코스피 7%대 급락, 서킷브레이커", summary: "낮 12시 38분 코스피 거래가 20분간 멈췄습니다. 외국인은 하루에 3조 6,241억 원을 순매도했습니다.", source: { label: "아시아경제", url: "https://core.asiae.co.kr/article/2026101515453239955" }, reportedClose: { hynix: 1262000, samsung: 210000, kospi: 5554.22 } },
-  { id: "hynix-subsidiary-ipo", date: "2026-10-23", category: "상장·계약", stocks: ["hynix"], title: "SK하이닉스, 자회사 상장 검토 중단", summary: "장중 크게 밀리던 코스피가 이 발표 뒤 낙폭을 되돌렸다고 보도됐습니다.", source: { label: "재경일보", url: "https://news.jkn.co.kr/post/1044830" }, reportedClose: { kospi: 5550.3 } },
+  { id: "china-memory-1013", date: "2026-10-13", category: "반도체 업황", stocks: BOTH, title: "중국 메모리 경쟁 우려, 매도 사이드카", summary: "중국 CXMT가 서버용 DDR5를 연내 내놓겠다고 밝힌 뒤 반도체 대형주 매도가 커졌습니다. 코스피는 장중 6,100선 아래로 내려갔습니다.", source: { label: "머니투데이", url: "https://www.mt.co.kr/stock/2026/10/13/2026101309193659450" }, reportedClose: { kospi: 6035.35 } },
+  { id: "circuit-breaker-1015", date: "2026-10-15", category: "시장 전체", stocks: BOTH, title: "코스피 7%대 급락, 서킷브레이커", summary: "낮 12시 38분 코스피 거래가 20분간 멈췄습니다. 외국인은 하루에 3조 6,241억 원을 순매도했습니다.", source: { label: "아시아경제", url: "https://core.asiae.co.kr/article/2026101515453239955" }, reportedClose: { hynix: 1262000, samsung: 210000, kospi: 5554.22 } },
+  { id: "tsmc-q3", date: "2026-10-16", announced: "2026-10-15", category: "반도체 업황", stocks: BOTH, title: "TSMC 3분기 순이익 69% 증가", summary: "매출은 467억 달러였고, AI 서버용 등 고성능 컴퓨팅이 68%를 차지했습니다. 한국 장이 끝날 무렵 나와 다음 거래일에 표시했습니다.", source: { label: "머니투데이", url: "https://www.mt.co.kr/world/2026/10/15/2026101515165126157" } },
+  { id: "hynix-subsidiary-ipo", date: "2026-10-23", category: "상장·주주환원", stocks: ["hynix"], title: "SK하이닉스, 자회사 상장 검토 중단", summary: "장중 크게 밀리던 코스피가 이 발표 뒤 낙폭을 되돌렸다고 보도됐습니다.", source: { label: "재경일보", url: "https://news.jkn.co.kr/post/1044830" }, reportedClose: { kospi: 5550.3 } },
   { id: "hynix-q3", date: "2026-10-28", category: "실적", stocks: ["hynix"], title: "SK하이닉스 3분기 영업이익 83.3조 원", summary: "매출은 104.6조 원으로 처음 100조 원을 넘었습니다. 직전 분기보다 매출은 32%, 영업이익은 38% 늘었습니다.", source: { label: "SK하이닉스 뉴스룸", url: "https://news.skhynix.co.kr/q3-2026-business-results/" } },
   { id: "samsung-q3-final", date: "2026-10-29", category: "실적", stocks: ["samsung"], title: "삼성전자 3분기 확정, 반도체 이익 106.5조 원", summary: "매출 195.3조 원, 영업이익 107.4조 원으로 확정됐습니다. 반도체(DS) 부문 이익이 대부분을 차지했습니다.", source: { label: "삼성전자 뉴스룸", url: "https://news.samsung.com/kr/삼성전자-2026년-3분기-실적-발표" } },
+  { id: "us-election-1105", date: "2026-11-05", category: "반도체 업황", stocks: BOTH, title: "미국 중간선거 뒤 AI 데이터센터 규제 우려", summary: "선거 결과로 AI 데이터센터 규제가 강해질 수 있다는 걱정이 커지며 반도체주가 급락했습니다. 오전에 매도 사이드카가 발동됐습니다.", source: { label: "문화일보", url: "https://www.munhwa.com/article/11629128" }, reportedClose: { hynix: 1264000, samsung: 201500, kospi: 5383.8 } },
   { id: "nvidia-ceo-exit", date: "2026-11-13", announced: "2026-11-12", category: "경영진", stocks: BOTH, title: "젠슨 황 엔비디아 CEO 사임", summary: "엔비디아 이사회가 사임을 수리하고 콜레트 크레스 CFO에게 임시 CEO를 맡겼습니다. 코스피는 장중 3% 넘게 올랐다가 하락으로 마감했습니다.", source: { label: "NVIDIA 발표", url: "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-CEO-Transition/default.aspx" }, reportedClose: { hynix: 1216000, samsung: 206000, kospi: 5290.53 } },
-  { id: "nvidia-q3", date: "2026-11-18", announced: "2026-11-17", category: "실적", stocks: BOTH, title: "엔비디아 3분기 매출 1,158억 달러", summary: "1년 전보다 103% 늘었습니다. 데이터센터 매출은 1,076억 달러였고, 다음 분기 매출은 1,300억 달러(±3%)로 전망했습니다.", source: { label: "NVIDIA 실적 발표", url: "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx" } },
+  { id: "nvidia-q3", date: "2026-11-18", announced: "2026-11-17", category: "반도체 업황", stocks: BOTH, title: "엔비디아 3분기 매출 1,158억 달러", summary: "1년 전보다 103% 늘었습니다. 데이터센터 매출은 1,076억 달러였고, 다음 분기 매출은 1,300억 달러(±3%)로 전망했습니다.", source: { label: "NVIDIA 실적 발표", url: "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx" } },
   { id: "nvidia-ceo-return", date: "2026-11-24", announced: "2026-11-23", category: "경영진", stocks: BOTH, title: "젠슨 황, 11일 만에 엔비디아 CEO 복귀", summary: "엔비디아 이사회가 젠슨 황을 다시 CEO로 선임했다고 밝혔습니다. 엔비디아 주가는 미국에서 31% 넘게 올랐습니다.", source: { label: "아이뉴스24", url: "https://www.inews24.com/view/2029992" }, reportedClose: { hynix: 1158000, samsung: 189400, kospi: 5006.03 } },
-  { id: "openai-revenue-1204", date: "2026-12-04", category: "시장", stocks: BOTH, title: "오픈AI 매출 정체 보도, 코스피 5% 급락", summary: "오픈AI 매출이 목표에 못 미친다는 보도로 AI 수요 걱정이 커졌고 외국인이 대량으로 팔았습니다. 오후에 매도 사이드카가 발동됐습니다.", source: { label: "세계일보", url: "https://www.segye.com/newsView/20261207500858" }, reportedClose: { hynix: 1253000, samsung: 188800, kospi: 5241.55 } },
-  { id: "us-export-control-1222", date: "2026-12-22", announced: "2026-12-21", category: "시장", stocks: BOTH, title: "미국 하원, 대중국 반도체 수출통제 강화안 통과", summary: "첨단 AI 반도체의 중국 수출을 더 제한하고, 동맹국의 장비 수출도 미국 수준으로 맞추게 하는 내용입니다. 시행 여부는 아직 정해지지 않았습니다.", source: { label: "이투데이", url: "https://www.etoday.co.kr/news/view/2664117" }, reportedClose: { hynix: 1182000, samsung: 178900, kospi: 5173.41 } },
+  { id: "openai-revenue-1204", date: "2026-12-04", category: "반도체 업황", stocks: BOTH, title: "오픈AI 매출 정체 보도, 코스피 5% 급락", summary: "오픈AI 매출이 목표에 못 미친다는 보도로 AI 수요 걱정이 커졌고 외국인이 대량으로 팔았습니다. 오후에 매도 사이드카가 발동됐습니다.", source: { label: "세계일보", url: "https://www.segye.com/newsView/20261207500858" }, reportedClose: { hynix: 1253000, samsung: 188800, kospi: 5241.55 } },
+  { id: "ai-funding-1211", date: "2026-12-11", category: "반도체 업황", stocks: BOTH, title: "AI 데이터센터 자금 조달 차질", summary: "AI 데이터센터 사업들이 자금을 구하지 못해 차질을 빚는다는 소식이 급락 배경으로 보도됐습니다. 외국인은 두 종목을 1.8조 원 넘게 팔았습니다.", source: { label: "재경일보", url: "https://news.jkn.co.kr/post/1159307" }, reportedClose: { hynix: 1165000, samsung: 175900 } },
+  { id: "micron-q1-fy27", date: "2026-12-18", announced: "2026-12-17", category: "반도체 업황", stocks: BOTH, title: "마이크론 분기 매출 636억 달러, 시간외 주가는 하락", summary: "매출이 시장 예상을 넘었지만 발표 뒤 시간외 거래에서 7% 내렸습니다. 이미 높아진 기대에 못 미쳤다는 해석이 나왔습니다.", source: { label: "재경일보", url: "https://news.jkn.co.kr/post/1176531" }, reportedClose: { hynix: 1225000, samsung: 178100 } },
+  { id: "us-export-control-1222", date: "2026-12-22", announced: "2026-12-21", category: "반도체 업황", stocks: BOTH, title: "미국 하원, 대중국 반도체 수출통제 강화안 통과", summary: "첨단 AI 반도체의 중국 수출을 더 제한하고, 동맹국의 장비 수출도 미국 수준으로 맞추게 하는 내용입니다. 시행 여부는 아직 정해지지 않았습니다.", source: { label: "이투데이", url: "https://www.etoday.co.kr/news/view/2664117" }, reportedClose: { hynix: 1182000, samsung: 178900, kospi: 5173.41 } },
 ];
 
 export const SNC_NOTES = [
@@ -56,18 +70,21 @@ export const SNC_NOTES = [
 ];
 
 export const SNC_INTRO = [
-  "2026년 하반기 삼성전자와 SK하이닉스 주가는 실적보다 바깥 소식에 더 크게 흔들린 날이 많았습니다. 삼성전자는 10월 8일 3분기 잠정 영업이익 107.4조 원을 발표했지만, 같은 날 코스피는 2.62% 내렸습니다. SK하이닉스도 10월 28일 매출 104.6조 원으로 처음 100조 원을 넘겼습니다. 좋은 실적과 주가 상승이 늘 같은 날 오지는 않습니다.",
-  "엔비디아 소식은 두 종목에 함께 영향을 줄 수 있어 양쪽 차트에 모두 표시했습니다. 젠슨 황의 사임은 미국 시간 11월 12일에 발표돼 한국 증시에서는 11월 13일부터 거래에 반영됐습니다. 그날 SK하이닉스는 3.03% 내린 121만 6,000원, 삼성전자는 0.96% 내린 20만 6,000원에 마감했습니다.",
-  "복귀 소식이 전해진 11월 24일에는 반대로 움직였습니다. SK하이닉스는 6.73%, 삼성전자는 6.70% 올랐습니다. 다만 같은 날 코스피도 6.32% 올랐습니다. 두 종목만 특별히 오른 것이 아니라 시장 전체가 함께 움직였다는 점을 봐야 합니다.",
-  "그래서 이 페이지는 종목의 등락률 옆에 코스피 등락률과 차이를 함께 적습니다. 예를 들어 12월 22일 SK하이닉스는 5.21%, 코스피는 2.21% 내려 차이가 3.0%포인트였습니다. 시장보다 더 크게 움직인 날과 시장을 따라간 날을 나눠 볼 수 있습니다.",
-  "뉴스는 실적, 경영진, 상장·계약, 시장으로 나눴습니다. 회사 발표가 있으면 회사 자료를, 없으면 날짜와 내용을 확인한 언론 보도를 연결했습니다. 한국 장이 끝난 뒤 미국에서 나온 소식은 다음 한국 거래일에 표시했고, 현지 발표일도 함께 적었습니다. 확인된 소식만 골라 계속 추가합니다.",
+  "삼성전자와 SK하이닉스는 모두 메모리 반도체 비중이 큰 회사입니다. 그래서 회사 자체 소식뿐 아니라 마이크론 실적, D램 가격, 엔비디아와 TSMC의 AI 반도체 수요, 미국의 수출 규제 같은 업계 소식에도 함께 움직이는 날이 많습니다. 이 페이지는 두 회사 소식과 반도체 업계 소식을 한 차트에 모아 계속 갱신합니다.",
+  "같은 종류의 뉴스라도 반응은 다릅니다. 마이크론이 역대 최대 매출을 발표한 2026년 6월 25일 SK하이닉스는 13.06% 올랐습니다. 하지만 다시 최대 매출을 발표한 12월 18일에는 0.08% 오르는 데 그쳤고 삼성전자는 0.50% 내렸습니다. 좋은 실적이 이미 주가에 반영돼 있으면 발표 뒤에도 크게 오르지 않을 수 있습니다.",
+  "두 종목이 늘 같이 움직이는 것도 아닙니다. 삼성전자가 HBM4 양산 출하를 발표한 2026년 2월 12일 삼성전자는 6.44%, SK하이닉스는 3.26% 올랐습니다. 회사별 소식이 나온 날에는 종목을 바꿔 가며 차이를 비교해 보세요.",
+  "시장 전체가 움직인 날도 구분해야 합니다. 젠슨 황이 엔비디아 CEO로 복귀한 2026년 11월 24일 SK하이닉스는 6.73%, 삼성전자는 6.70% 올랐지만 코스피도 6.32% 올랐습니다. 반대로 12월 22일에는 SK하이닉스가 5.21%, 코스피가 2.21% 내려 차이가 3.0%포인트였습니다. 그래서 종목 등락률 옆에 코스피 등락률과 차이를 함께 적습니다.",
+  "뉴스는 실적, 반도체 업황, 경영진, 상장·주주환원, 시장 전체로 나눴습니다. 회사 발표가 있으면 회사 자료를, 없으면 날짜와 내용을 확인한 언론 보도를 연결했습니다. 한국 장이 끝난 뒤 해외에서 나온 소식은 다음 한국 거래일에 표시하고 현지 발표일도 함께 적었습니다.",
 ];
 
 export const SNC_FAQ = [
+  { question: "어떤 뉴스를 골라 표시하나요?", answer: "분기 실적처럼 정기적으로 중요한 소식과, 두 종목이나 코스피가 크게 움직인 날의 주요 소식을 고릅니다. 날짜와 내용을 원문으로 확인할 수 있어야 하고, 움직인 이유가 보도마다 엇갈리는 날은 넣지 않습니다." },
+  { question: "마이크론 실적이 왜 삼성전자와 SK하이닉스 주가에 영향을 주나요?", answer: "마이크론은 두 회사와 같은 D램과 낸드플래시를 만드는 미국 회사입니다. 실적 발표 시기가 달라 메모리 가격과 수요를 먼저 가늠하는 지표로 쓰입니다. 다만 이미 기대가 주가에 반영돼 있으면 실적이 좋아도 주가가 내릴 수 있습니다." },
   { question: "젠슨 황 사임 때 SK하이닉스 주가는 얼마나 떨어졌나요?", answer: "한국 증시에 반영된 2026년 11월 13일 SK하이닉스는 3.03% 내린 121만 6,000원에 마감했습니다. 장중에는 5% 넘게 오르기도 했습니다. 같은 날 코스피는 0.98%, 삼성전자는 0.96% 내렸습니다." },
-  { question: "뉴스가 나온 날과 차트에 표시된 날이 왜 다른가요?", answer: "미국에서 나온 소식은 한국 장이 끝난 뒤인 경우가 많습니다. 이때는 한국 투자자가 처음 거래할 수 있는 다음 거래일에 표시합니다. 현지 발표일은 뉴스 상세에 따로 적었습니다." },
+  { question: "뉴스가 나온 날과 차트에 표시된 날이 왜 다른가요?", answer: "해외 소식은 한국 장이 끝난 뒤 나오는 경우가 많습니다. 이때는 한국 투자자가 처음 거래할 수 있는 다음 거래일에 표시합니다. 현지 발표일은 뉴스 상세에 따로 적었습니다." },
   { question: "5거래일과 20거래일 등락률은 어떻게 계산하나요?", answer: "뉴스가 반영되기 바로 전 거래일의 종가를 기준으로 합니다. 반영일을 첫날로 세어 다섯 번째와 스무 번째 거래일의 종가와 비교합니다. 아직 그만큼 지나지 않은 뉴스는 '아직 없음'으로 표시합니다." },
   { question: "주가는 언제 바뀌나요?", answer: "거래일 하루에 한 번 바뀝니다. 금융위원회 공공데이터가 다음 영업일 오후 1시 이후에 올라오기 때문에 하루 늦습니다. 지금 가격은 증권사 앱에서 확인하세요." },
+  { question: "1년보다 오래된 뉴스도 볼 수 있나요?", answer: "차트는 최근 1년까지 보여 줍니다. 그보다 오래된 뉴스는 '날짜별 뉴스 요약'에 남겨 둡니다." },
   { question: "다른 종목도 볼 수 있나요?", answer: "지금은 SK하이닉스와 삼성전자를 볼 수 있습니다. 확인된 뉴스가 충분히 모인 국내 종목부터 같은 페이지에 추가합니다. 미국 종목은 주가를 공개할 권리가 필요해 아직 넣지 않았습니다." },
 ];
 
