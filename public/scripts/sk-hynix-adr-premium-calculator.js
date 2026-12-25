@@ -44,6 +44,7 @@ function formatWon(value) {
 
 function formatPercent(value) {
   if (!Number.isFinite(value)) return "-";
+  if (Math.abs(value) < 0.005) return "0.00%";
   const sign = value > 0 ? "+" : "";
   return `${sign}${value.toFixed(2)}%`;
 }
@@ -59,12 +60,8 @@ function calculate({ krxPrice, fxRate, adsPrice }) {
   const premiumPercent = krxPrice > 0 ? (premiumAmount / krxPrice) * 100 : 0;
   const direction = premiumPercent > 0.01 ? "premium" : premiumPercent < -0.01 ? "discount" : "neutral";
 
-  const netSpreadPercent =
-    direction === "premium"
-      ? premiumPercent - ROUND_TRIP_FEE_PERCENT
-      : direction === "discount"
-        ? premiumPercent + ROUND_TRIP_FEE_PERCENT
-        : 0;
+  // 어느 쪽이 비싸든 가격 차이에서 왕복 환전비용을 뺀 값이 남는 몫이다
+  const netSpreadPercent = Math.max(0, Math.abs(premiumPercent) - ROUND_TRIP_FEE_PERCENT);
 
   return {
     impliedShareValueKrw: Math.round(impliedShareValueKrw),
@@ -82,13 +79,13 @@ const directionBadgeLabels = {
 };
 
 const directionLabels = {
-  premium: (pct) => `나스닥 SKHY가 국내보다 ${Math.abs(pct).toFixed(2)}% 비쌉니다 (김치프리미엄)`,
-  discount: (pct) => `나스닥 SKHY가 국내보다 ${Math.abs(pct).toFixed(2)}% 쌉니다 (디스카운트)`,
+  premium: (pct) => `나스닥 SKHY가 국내보다 ${Math.abs(pct).toFixed(2)}% 비쌉니다 (역김치프리미엄)`,
+  discount: (pct) => `나스닥 SKHY가 국내보다 ${Math.abs(pct).toFixed(2)}% 쌉니다 (김치프리미엄)`,
   neutral: () => "국내 주가와 SKHY 환산가가 거의 같습니다",
 };
 
-function netSpreadLabel(netSpreadPercent, direction) {
-  if (direction === "neutral" || Math.abs(netSpreadPercent) < 0.01) {
+function netSpreadLabel(netSpreadPercent) {
+  if (netSpreadPercent < 0.01) {
     return "실익 거의 없음";
   }
   return formatPercent(netSpreadPercent);
@@ -165,13 +162,11 @@ function render() {
   resultEls.impliedValue.textContent = formatWon(result.impliedShareValueKrw);
   resultEls.premiumAmount.textContent = formatWon(result.premiumAmount);
   resultEls.fxApplied.textContent = formatFx(state.fxRate);
-  resultEls.netSpread.textContent = netSpreadLabel(result.netSpreadPercent, result.direction);
+  resultEls.netSpread.textContent = netSpreadLabel(result.netSpreadPercent);
 
   resultEls.netSpreadCard?.classList.remove("skadr-stat-card--positive", "skadr-stat-card--negative");
   if (result.netSpreadPercent > 0.01) {
     resultEls.netSpreadCard?.classList.add("skadr-stat-card--positive");
-  } else if (result.netSpreadPercent < -0.01) {
-    resultEls.netSpreadCard?.classList.add("skadr-stat-card--negative");
   }
 
   renderChart(state.krxPrice, result.impliedShareValueKrw, result.direction);

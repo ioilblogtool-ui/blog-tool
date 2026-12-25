@@ -2359,16 +2359,16 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "sk-hynix-adr-premium-calculator",
-    title: "SK하이닉스 ADR 계산기 2026 | 김치프리미엄 바로 계산",
+    title: "SK하이닉스 ADR 계산기 2026 | SKHY 프리미엄·세금 비교",
     description:
-      "국내 주가와 나스닥 SKHY 주가·환율 입력하면 SK하이닉스 김치프리미엄(할증·할인) % 바로 계산. ADS 10주=보통주 1주 비율 자동 반영.",
+      "국내 주가와 나스닥 SKHY 주가·환율을 입력하면 SK하이닉스 ADR 프리미엄(할증·할인) % 바로 계산. 국내 주식과 SKHY의 양도세·환전 비용 비교표 포함.",
     order: 71.5,
     eyebrow: "ADR 프리미엄 계산",
     category: "투자·재테크",
     badges: ["신규", "SK하이닉스", "ADR"],
     previewStats: [
-      { label: "핵심 결과", value: "김치프리미엄 %" },
-      { label: "기준", value: "매일 바뀌는 환율·SKHY 주가 반영" },
+      { label: "핵심 결과", value: "SKHY 프리미엄 %" },
+      { label: "기준", value: "직접 입력한 환율·주가" },
     ],
   },
   {
