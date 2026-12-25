@@ -1,225 +1,288 @@
-﻿---
+---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
-import { seoulApartmentJeonseReport, findBudgetScenario } from "../../data/seoulApartmentJeonseReport";
+import {
+  formatManwon,
+  monthlyInterest,
+  seoulApartmentJeonseReport as report,
+} from "../../data/seoulApartmentJeonseReport";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
 
-const report = seoulApartmentJeonseReport;
-const latestPoint = report.marketSeries[report.marketSeries.length - 1];
-const firstPoint = report.marketSeries[0];
-const defaultBudget = 30000;
-const defaultScenario = findBudgetScenario(defaultBudget);
-const defaultDistrict = report.districtCards[0];
-const faqItems = report.faq.map((item) => ({ question: item.q, answer: item.a }));
+const { reb, rates, kbPoints, rentShare, calculator } = report;
+const jeonseRise = (reb.jeonseManwon / reb.jeonseYearAgoManwon - 1) * 100;
+const latestShare = rentShare[rentShare.length - 1];
+const firstKb = kbPoints[0];
+const latestKb = kbPoints[kbPoints.length - 1];
+const lowKb = kbPoints.find((point) => point.label === "2023년 7월") ?? firstKb;
+const kbMultiple = latestKb.manwon / firstKb.manwon;
+const kbFromLow = (latestKb.manwon / lowKb.manwon - 1) * 100;
+const defaultLoan = calculator.depositManwon - calculator.cashManwon;
+const defaultMonthly = monthlyInterest(defaultLoan, rates.jeonseLoan);
+const defaultDiff = defaultMonthly - monthlyInterest(defaultLoan, rates.low);
+const man1 = (value: number) => `${value.toLocaleString("ko-KR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}만 원`;
+const clientData = { kbPoints, rentShare, lowRate: rates.low };
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      headline: report.meta.title,
+      description: report.meta.description,
+      dateModified: report.meta.updatedAt,
+      inLanguage: "ko-KR",
+      about: ["서울 아파트 전세", "평균 전셋값", "월세 비중", "전세대출 금리"],
+      mainEntityOfPage: `https://bigyocalc.com/reports/${report.meta.slug}/`,
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: report.faq.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+      })),
+    },
+  ],
+};
 ---
 
-<BaseLayout title={report.meta.title} description={report.meta.subtitle}>
+<BaseLayout title={report.meta.title} description={report.meta.description} jsonLd={jsonLd}>
   <SiteHeader />
 
   <main class="container page-shell report-page jeonse-report-page">
     <CalculatorHero
       eyebrow="서울 주거 리포트"
-      title="전세 사라지는 서울 아파트"
-      description="신혼부부가 찾던 역세권 전세가 왜 더 어려워졌는지, 서울 평균 변화와 지역 체감으로 비교합니다."
+      title="서울 아파트 전세 2026"
+      description="평균 전셋값이 얼마나 올랐는지, 월세가 얼마나 늘었는지, 전세대출 이자가 한 달에 얼마인지 확인합니다."
     />
 
     <InfoNotice
       title="비교 기준 안내"
-      lines={[report.meta.methodology, report.meta.caution, report.meta.updatedAt]}
+      lines={[report.meta.methodology, report.meta.caution, `기준 업데이트: ${report.meta.updatedAt}`]}
     />
 
     <section class="content-section jr-hero-board">
       <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">Editor&apos;s Brief</p>
-        <h2>서울 전세 시장은 가격보다 선택지가 더 빠르게 줄었습니다</h2>
-        <p>{report.heroSummary}</p>
-      </div>
-      <div class="jr-chip-row">
-        <span>2016 전세가 {firstPoint.jeonseEok.toFixed(1)}억</span>
-        <span>2026 전세가 {latestPoint.jeonseEok.toFixed(1)}억</span>
-        <span class="is-accent">전세 비중 {latestPoint.jeonseShare}%</span>
+        <p class="section-header__eyebrow">{reb.monthLabel} 기준</p>
+        <h2>서울 아파트 평균 전셋값은 {formatManwon(reb.jeonseManwon)}, 1년 새 {jeonseRise.toFixed(1)}% 올랐습니다</h2>
+        <p>
+          올해 1~9월 전월세 거래에서는 월세가 {latestShare.rentShare.toFixed(1)}%로 전세보다 많았습니다.
+          전세대출 금리도 올라 보증금을 빌려 전세를 구하는 부담이 커졌습니다.
+        </p>
       </div>
       <div class="jr-kpi-grid jr-kpi-grid--hero">
-        <article class="jr-kpi-card">
-          <p>2016 서울 평균 전세가</p>
-          <strong>{firstPoint.jeonseEok.toFixed(1)}억</strong>
-          <span>전세 비중 {firstPoint.jeonseShare}%</span>
+        <article class="jr-kpi-card is-warn">
+          <p>평균 전셋값</p>
+          <strong>{formatManwon(reb.jeonseManwon)}</strong>
+          <span>중위 {formatManwon(reb.jeonseMedianManwon)}, 한국부동산원</span>
         </article>
         <article class="jr-kpi-card">
-          <p>2026 서울 평균 전세가</p>
-          <strong>{latestPoint.jeonseEok.toFixed(1)}억</strong>
-          <span>전세 비중 {latestPoint.jeonseShare}%</span>
+          <p>평균 월세</p>
+          <strong>월 {reb.rentMonthlyManwon.toFixed(1)}만 원</strong>
+          <span>보증금 {formatManwon(reb.rentDepositManwon)}, 한국부동산원</span>
         </article>
-        <article class="jr-kpi-card">
-          <p>2026 전세대출 참고금리</p>
-          <strong>{latestPoint.estimatedJeonseLoanRate.toFixed(1)}%</strong>
-          <span>전세가 80% 대출 시 연 {latestPoint.loanInterest80Manwon.toLocaleString("ko-KR")}만원</span>
+        <article class="jr-kpi-card is-accent">
+          <p>전세대출 평균 금리</p>
+          <strong>연 {rates.jeonseLoan.toFixed(2)}%</strong>
+          <span>{rates.jeonseLoanLabel} 새로 나간 대출, 한국은행</span>
         </article>
       </div>
     </section>
 
-    <section class="content-section jr-kpi-section">
+    <section class="content-section jr-loan-section" id="jrLoan">
       <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">핵심 지표</p>
-        <h2>먼저 봐야 할 숫자 5개</h2>
+        <p class="section-header__eyebrow">전세대출 이자 계산</p>
+        <h2>내 전세대출 이자는 한 달에 얼마일까요?</h2>
+        <p>처음 값은 서울 평균 전셋값에 가까운 6억 5,000만 원과 내 돈 3억 원입니다.</p>
       </div>
-      <div class="jr-kpi-grid">
-        {report.kpis.map((item) => (
-          <article class={`jr-kpi-card ${item.tone ? `is-${item.tone}` : ""}`}>
-            <p>{item.label}</p>
-            <strong>{item.value}</strong>
-            <span>{item.sub}</span>
-          </article>
-        ))}
+      <div class="jr-calc-fields">
+        <label class="jr-field" for="jrDeposit">
+          <span>전세 보증금(만 원)</span>
+          <input type="number" id="jrDeposit" min="0" step="1000" inputmode="numeric" value={calculator.depositManwon} />
+        </label>
+        <label class="jr-field" for="jrCash">
+          <span>내 돈(만 원)</span>
+          <input type="number" id="jrCash" min="0" step="1000" inputmode="numeric" value={calculator.cashManwon} />
+        </label>
+        <label class="jr-field" for="jrRate">
+          <span>대출 금리(연 %)</span>
+          <input type="number" id="jrRate" min="0" max="20" step="0.01" inputmode="decimal" value={rates.jeonseLoan} />
+        </label>
+      </div>
+      <div class="jr-kpi-grid" aria-live="polite">
+        <article class="jr-kpi-card">
+          <p>필요한 대출</p>
+          <strong id="jrLoanAmount">{formatManwon(defaultLoan)}</strong>
+          <span>보증금에서 내 돈을 뺀 금액</span>
+        </article>
+        <article class="jr-kpi-card is-warn">
+          <p>한 달 이자</p>
+          <strong id="jrMonthly">{man1(defaultMonthly)}</strong>
+          <span id="jrYearly">1년에 {formatManwon(defaultMonthly * 12)}</span>
+        </article>
+        <article class="jr-kpi-card is-accent">
+          <p>{rates.lowLabel} 금리({rates.low.toFixed(2)}%)와 비교</p>
+          <strong id="jrDiff">월 +{man1(defaultDiff)}</strong>
+          <span>같은 금액을 빌렸을 때 이자 차이</span>
+        </article>
+      </div>
+      <p class="jr-table-note">원금은 만기에 갚고 이자만 내는 경우입니다. 대출 한도는 소득, 보증기관, 주택 보유 여부에 따라 달라 필요한 금액을 모두 빌리지 못할 수 있습니다.</p>
+      <div class="table-wrap jr-table-wrap">
+        <table class="jr-table jr-table--compact">
+          <thead>
+            <tr>
+              <th>대출금</th>
+              <th>{rates.lowLabel}<br />{rates.low.toFixed(2)}%</th>
+              <th>{rates.jeonseLoanLabel}<br />{rates.jeonseLoan.toFixed(2)}%</th>
+            </tr>
+          </thead>
+          <tbody>
+            {report.loanExamples.map((loan) => (
+              <tr>
+                <td>{formatManwon(loan)}</td>
+                <td>월 {man1(monthlyInterest(loan, rates.low))}</td>
+                <td class="is-now">월 {man1(monthlyInterest(loan, rates.jeonseLoan))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </section>
 
     <section class="content-section jr-market-section">
       <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">시장 흐름</p>
-        <h2>전세가는 오르는데 전세 비중은 내려가는 흐름</h2>
-        <p id="jrMarketChartDesc">서울 평균 전세가와 전세 비중을 같은 흐름으로 묶어 보여주는 차트입니다.</p>
+        <p class="section-header__eyebrow">전셋값 흐름</p>
+        <h2>2023년에 내렸다가 {kbFromLow.toFixed(1)}% 올라 7억 원을 넘었습니다</h2>
+        <p>KB부동산 월평균입니다. 위의 한국부동산원 금액과는 조사 대상이 다릅니다.</p>
       </div>
       <div class="jr-chart-panel">
-        <div class="jr-chart-meta-row">
-          <span>전세가 line</span>
-          <span>전세 비중 bar</span>
-          <span>2016→2026</span>
-        </div>
         <div class="jr-chart-wrap">
-          <canvas id="jrMarketChart"></canvas>
+          <canvas id="jrPriceChart" role="img" aria-label="KB부동산 서울 아파트 평균 전셋값 막대그래프. 아래 표에 같은 값이 있습니다."></canvas>
         </div>
       </div>
       <div class="table-wrap jr-table-wrap">
-        <table class="jr-table">
+        <table class="jr-table jr-table--compact">
           <thead>
             <tr>
-              <th>연도</th>
-              <th>서울 평균 전세가</th>
-              <th>서울 평균 매매가</th>
-              <th>전세 비중</th>
-              <th>월세 보증금</th>
-              <th>평균 월세</th>
+              <th>시점</th>
+              <th>평균 전셋값</th>
+              <th>설명</th>
             </tr>
           </thead>
           <tbody>
-            {report.marketSeries.map((item) => (
+            {kbPoints.map((item) => (
               <tr>
-                <td>{item.year}</td>
-                <td>{item.jeonseEok.toFixed(1)}억</td>
-                <td>{item.saleEok.toFixed(1)}억</td>
-                <td>{item.jeonseShare}%</td>
-                <td>{item.rentDepositEok.toFixed(2)}억</td>
-                <td>{item.rentMonthlyManwon.toLocaleString("ko-KR")}만원</td>
+                <td>{item.label}</td>
+                <td>{formatManwon(item.manwon)}</td>
+                <td>{item.note}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <p class="jr-table-note">흐름이 바뀐 달만 골랐으므로 막대 사이의 기간이 일정하지 않습니다.</p>
     </section>
 
     <section class="content-section jr-secondary-chart-section">
       <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">주거 방식 비교</p>
-        <h2>전세·반전세·월세 흐름을 탭으로 비교</h2>
-        <p id="jrSecondaryChartDesc">기본 보기는 서울 평균 전세가 흐름입니다.</p>
-      </div>
-      <div class="jr-tab-row" id="jrSecondaryTabs">
-        <button type="button" class="jr-chip-button is-active" data-secondary-mode="jeonse">전세</button>
-        <button type="button" class="jr-chip-button" data-secondary-mode="semiJeonse">반전세</button>
-        <button type="button" class="jr-chip-button" data-secondary-mode="wolse">월세</button>
+        <p class="section-header__eyebrow">월세 비중</p>
+        <h2>전월세 거래의 절반 이상이 월세입니다</h2>
+        <p>서울 아파트 전월세 거래 가운데 월세의 비중입니다. 보증금이 큰 반전세도 월세에 들어갑니다.</p>
       </div>
       <div class="jr-chart-panel">
-        <div class="jr-chart-meta-row">
-          <span id="jrSecondaryChartUnit">전세가 (억원)</span>
-          <span>탭 전환 가능</span>
-        </div>
         <div class="jr-chart-wrap jr-chart-wrap--secondary">
-          <canvas id="jrSecondaryChart"></canvas>
+          <canvas id="jrShareChart" role="img" aria-label="서울 아파트 월세 비중 막대그래프. 아래 표에 같은 값이 있습니다."></canvas>
         </div>
-      </div>
-    </section>
-
-    <section class="content-section jr-loan-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">전세대출 금리</p>
-        <h2>각 연도별 금리 환경과 80% 대출 시 전세 이자</h2>
-        <p>기준금리는 한국은행 공개값 기준이며, 전세대출 금리는 시장 환경을 반영한 참고 추정치입니다.</p>
-      </div>
-      <div class="jr-kpi-grid">
-        <article class="jr-kpi-card is-accent">
-          <p>2026 기준금리</p>
-          <strong>{latestPoint.policyRate.toFixed(2)}%</strong>
-          <span>한국은행 2026-02-26 발표 기준</span>
-        </article>
-        <article class="jr-kpi-card is-warn">
-          <p>2026 전세대출 참고금리</p>
-          <strong>{latestPoint.estimatedJeonseLoanRate.toFixed(1)}%</strong>
-          <span>상품·신용도별 차이 가능</span>
-        </article>
-        <article class="jr-kpi-card">
-          <p>전세가 80% 대출 연이자</p>
-          <strong>{latestPoint.loanInterest80Manwon.toLocaleString("ko-KR")}만원</strong>
-          <span>서울 평균 전세가 기준 추정</span>
-        </article>
       </div>
       <div class="table-wrap jr-table-wrap">
-        <table class="jr-table">
+        <table class="jr-table jr-table--compact">
           <thead>
             <tr>
-              <th>연도</th>
-              <th>기준금리</th>
-              <th>전세대출 참고금리</th>
-              <th>서울 평균 전세가</th>
-              <th>전세가 80% 대출금</th>
-              <th>연간 이자</th>
+              <th>기간</th>
+              <th>월세</th>
+              <th>전세</th>
             </tr>
           </thead>
           <tbody>
-            {report.marketSeries.map((item) => (
+            {rentShare.map((item) => (
               <tr>
-                <td>{item.year}</td>
-                <td>{item.policyRate.toFixed(2)}%</td>
-                <td class="is-now">{item.estimatedJeonseLoanRate.toFixed(1)}%</td>
-                <td>{item.jeonseEok.toFixed(1)}억</td>
-                <td>{(item.jeonseEok * 0.8).toFixed(2)}억</td>
-                <td>{item.loanInterest80Manwon.toLocaleString("ko-KR")}만원</td>
+                <td>{item.label}</td>
+                <td>{item.rentShare.toFixed(1)}%</td>
+                <td>{(100 - item.rentShare).toFixed(1)}%</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <p class="jr-table-note">각 시점에 보도된 값입니다. 늦게 신고된 계약이 더해지면 나중에 조금 달라질 수 있습니다.</p>
     </section>
 
     <section class="content-section jr-compare-section">
       <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">예전 vs 지금</p>
-        <h2>같은 예산인데 어떤 조건이 바뀌었는지 비교합니다</h2>
+        <p class="section-header__eyebrow">1년 전과 비교</p>
+        <h2>전세 거래는 27.5% 줄고 월세는 15.1% 올랐습니다</h2>
       </div>
       <div class="table-wrap jr-table-wrap">
-        <table class="jr-table">
+        <table class="jr-table jr-table--compact">
           <thead>
             <tr>
               <th>항목</th>
-              <th>예전</th>
-              <th>지금</th>
-              <th>실수요자 영향</th>
+              <th>2025년</th>
+              <th>2026년</th>
+              <th>변화</th>
             </tr>
           </thead>
           <tbody>
-            {report.conditionRows.map((item) => (
+            {report.yearOnYear.map((item) => (
               <tr>
-                <td>{item.label}</td>
+                <td>{item.label}<br /><small>{item.period}</small></td>
                 <td>{item.before}</td>
-                <td class="is-now">{item.now}</td>
-                <td>{item.impact}</td>
+                <td>{item.now}</td>
+                <td class="is-now">{item.change}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="jr-table-note">전셋값과 월세는 한국부동산원, 거래량과 월세 비중은 서울부동산정보광장, 전세 매물은 아실 집계입니다.</p>
+    </section>
+
+    <section class="content-section jr-district-section">
+      <div class="section-header section-header--compact">
+        <p class="section-header__eyebrow">구별 비교</p>
+        <h2>종로·중랑·구로구는 월세가 60%를 넘습니다</h2>
+        <p>2026년 1~9월 월세 비중입니다. 기사에 수치가 나온 {report.districtRentShare.length}개 구만 실었습니다.</p>
+      </div>
+      <ul class="jr-share-list">
+        {report.districtRentShare.map((item) => (
+          <li>
+            <span>{item.name}</span>
+            <span class="jr-share-list__track"><i style={`width:${item.share}%`}></i></span>
+            <strong>{item.share.toFixed(1)}%</strong>
+          </li>
+        ))}
+      </ul>
+      <h3>전셋값은 강북 지역에서 더 많이 올랐습니다</h3>
+      <div class="table-wrap jr-table-wrap">
+        <table class="jr-table jr-table--compact">
+          <thead>
+            <tr>
+              <th>구</th>
+              <th>2026년 전셋값 상승률(9월 셋째 주까지)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {report.districtJeonseRise.map((item) => (
+              <tr>
+                <td>{item.name}</td>
+                <td>+{item.rise.toFixed(2)}%</td>
               </tr>
             ))}
           </tbody>
@@ -227,49 +290,38 @@ const faqItems = report.faq.map((item) => ({ question: item.q, answer: item.a })
       </div>
     </section>
 
-    <section class="content-section jr-district-section">
+    <section class="content-section jr-rate-section">
       <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">지역 체감</p>
-        <h2>강서·강동·강북에서 느끼는 변화를 빠르게 보기</h2>
+        <p class="section-header__eyebrow">금리</p>
+        <h2>기준금리는 {rates.baseRate.toFixed(2)}%, 전세대출 금리는 {rates.jeonseLoan.toFixed(2)}%입니다</h2>
+        <p>기준금리는 {rates.baseRateDate}에 3.00%에서 올랐습니다. 전세대출 금리는 10월 평균이라 11월 인상은 아직 반영되지 않았습니다.</p>
       </div>
-      <div class="jr-district-controls" id="jrDistrictControls">
-        {report.districtCards.map((item, index) => (
-          <button
-            type="button"
-            class={`jr-chip-button ${index === 0 ? "is-active" : ""}`}
-            data-district-key={item.key}
-          >
-            {item.name}
-          </button>
-        ))}
-      </div>
-      <div class="jr-district-feature" id="jrDistrictFeature">
-        <article class="jr-district-feature-card">
-          <p class="jr-district-feature-card__eyebrow">현재 선택 지역</p>
-          <h3 id="jrDistrictName">{defaultDistrict.name}</h3>
-          <strong id="jrDistrictTagline">{defaultDistrict.tagline}</strong>
-          <span id="jrDistrictCommute">{defaultDistrict.commuteFit}</span>
-          <p id="jrDistrictSummary">{defaultDistrict.summary}</p>
-          <p id="jrDistrictThenNow"><strong>예전 vs 지금</strong> {defaultDistrict.thenVsNow}</p>
-          <p id="jrDistrictCompromise"><strong>양보 포인트</strong> {defaultDistrict.compromise.join(", ")}</p>
-        </article>
-      </div>
-      <div class="jr-district-grid">
-        {report.districtCards.map((item, index) => (
-          <article class={`jr-district-card ${index === 0 ? "is-active" : ""}`} data-district-panel={item.key}>
-            <p>{item.name}</p>
-            <strong>{item.tagline}</strong>
-            <span>{item.commuteFit}</span>
-            <p>{item.summary}</p>
-          </article>
-        ))}
+      <div class="table-wrap jr-table-wrap">
+        <table class="jr-table jr-table--compact">
+          <thead>
+            <tr>
+              <th>시점</th>
+              <th>기준금리(월말)</th>
+              <th>전세대출 평균</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rates.history.map((item) => (
+              <tr>
+                <td>{item.label}</td>
+                <td>{item.baseRate.toFixed(2)}%</td>
+                <td class="is-now">{item.jeonseLoan.toFixed(2)}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </section>
 
     <section class="content-section jr-cause-section">
       <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">왜 어려워졌나</p>
-        <h2>전세가 줄어든 이유 4가지</h2>
+        <p class="section-header__eyebrow">왜 구하기 어려울까</p>
+        <h2>전세가 줄어든 이유 세 가지</h2>
       </div>
       <div class="jr-card-grid jr-card-grid--2col">
         {report.causes.map((item) => (
@@ -281,66 +333,10 @@ const faqItems = report.faq.map((item) => ({ question: item.q, answer: item.a })
       </div>
     </section>
 
-    <section class="content-section jr-shift-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">수요자 변화</p>
-        <h2>신혼부부와 무주택 수요자는 이렇게 움직입니다</h2>
-      </div>
-      <div class="jr-card-grid jr-card-grid--3col">
-        {report.behaviorShifts.map((item) => (
-          <article class="jr-info-card">
-            <p>{item.title}</p>
-            <span>{item.summary}</span>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section class="content-section jr-budget-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">예산 체감</p>
-        <h2>예산 기준으로 전세·반전세·월세 선택지를 비교합니다</h2>
-        <p>입력값은 방향 제시용이며 실제 매물 추천이나 대출 심사를 대체하지 않습니다.</p>
-      </div>
-      <div class="jr-budget-box">
-        <div class="jr-budget-controls">
-          <label class="jr-field" for="jrBudgetInput">
-            <span>예산 또는 보증금</span>
-            <input type="number" id="jrBudgetInput" min="0" step="1000" value={defaultBudget} />
-          </label>
-          <div class="jr-mode-row" id="jrModeButtons">
-            <button type="button" class="jr-chip-button is-active" data-budget-mode="deposit">보증금 기준</button>
-            <button type="button" class="jr-chip-button" data-budget-mode="monthlyTotal">월 고정비 기준</button>
-          </div>
-        </div>
-        <div class="jr-budget-summary">
-          <article class="jr-kpi-card jr-kpi-card--summary">
-            <p>기본 구간</p>
-            <strong id="jrScenarioGuide">{defaultScenario.depositGuide}</strong>
-            <span id="jrScenarioCta">{defaultScenario.recommendedCta}</span>
-          </article>
-        </div>
-        <div class="jr-budget-grid">
-          <article class="jr-budget-card">
-            <p>전세</p>
-            <strong id="jrResultJeonse">{defaultScenario.jeonseResult}</strong>
-          </article>
-          <article class="jr-budget-card">
-            <p>반전세</p>
-            <strong id="jrResultSemiJeonse">{defaultScenario.semiJeonseResult}</strong>
-          </article>
-          <article class="jr-budget-card">
-            <p>월세</p>
-            <strong id="jrResultWolse">{defaultScenario.wolseResult}</strong>
-          </article>
-        </div>
-      </div>
-    </section>
-
     <section class="content-section jr-cta-section">
       <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">관련 이동</p>
-        <h2>계산기와 다른 리포트로 이어보기</h2>
+        <p class="section-header__eyebrow">이어서 계산하기</p>
+        <h2>내 조건으로 전세와 월세를 비교해 보세요</h2>
       </div>
       <div class="button-group">
         {report.relatedLinks.map((item) => (
@@ -349,25 +345,41 @@ const faqItems = report.faq.map((item) => ({ question: item.q, answer: item.a })
       </div>
     </section>
 
+    <section class="content-section jr-source-section">
+      <div class="section-header section-header--compact">
+        <p class="section-header__eyebrow">출처</p>
+        <h2>수치를 확인한 곳</h2>
+      </div>
+      <ul class="jr-source-list">
+        {report.sources.map((item) => (
+          <li>
+            <a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a>
+            <span>{item.description}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
     <SeoContent
-      introTitle="서울 아파트 전세 리포트 읽는 법"
+      introTitle="서울 아파트 전세 통계를 읽는 방법"
       intro={[
-        "전세를 구하다 보면 예전보다 조건이 훨씬 까다로워졌다는 걸 체감하게 됩니다. 이 리포트는 서울 아파트 전세가 왜 체감상 더 어려워졌는지, 가격 상승과 전세 비중 감소, 지역별 실수요 체감까지 한 화면에서 읽도록 만든 비교 페이지입니다.",
-        "핵심은 전세 가격 자체보다 같은 예산에서 어떤 조건을 잃게 되었는지, 그리고 왜 반전세와 월세까지 같이 봐야 하는 구조가 되었는지를 함께 이해하는 것입니다. 전세 비중이 줄어든 지역일수록 같은 예산으로 구할 수 있는 매물의 조건이 더 좁아지는 경향이 있습니다.",
-        "지역별 실수요 체감을 비교해보면 같은 서울이라도 전세 시장 변화의 속도가 다르게 나타난다는 것을 확인할 수 있습니다. 예산 시나리오를 함께 살펴보면 본인의 예산으로 어떤 선택지가 남아 있는지 가늠하는 데 참고할 수 있습니다.",
-        "이 리포트의 가격과 비중 데이터는 공개된 통계를 기준으로 정리한 참고치이며, 실제 매물 조건과 가격은 시점과 단지에 따라 달라질 수 있습니다. 실제 계약 전에는 최신 매물 정보를 직접 확인하는 것을 권장합니다.",
+        `서울 아파트 평균 전셋값은 한국부동산원 기준 ${reb.monthLabel} ${formatManwon(reb.jeonseManwon)}입니다. 같은 달 평균 매매가격 ${formatManwon(reb.saleManwon)}의 ${reb.jeonseRatio}%입니다. 비싼 아파트가 평균을 끌어올리기 때문에, 집을 찾을 때는 중위 전셋값 ${formatManwon(reb.jeonseMedianManwon)}도 함께 보는 편이 좋습니다.`,
+        `긴 흐름은 KB부동산 통계로 볼 수 있습니다. ${firstKb.label} ${formatManwon(firstKb.manwon)}이던 평균 전셋값은 ${latestKb.label} ${formatManwon(latestKb.manwon)}으로 ${kbMultiple.toFixed(2)}배가 됐습니다. 계속 오른 것은 아닙니다. 2022년 6월부터 2023년 7월까지는 1억 원 넘게 내렸습니다.`,
+        `월세 비중이 커진 것은 월세 거래가 크게 늘어서가 아닙니다. 2026년 1~9월 월세 거래는 1년 전보다 2.8% 줄었고, 전세 거래는 27.5% 줄었습니다. 전세 거래가 훨씬 빠르게 줄면서 월세가 차지하는 몫이 커졌습니다.`,
+        `전세가 월세보다 항상 싼 것도 아닙니다. 보증금 ${formatManwon(calculator.depositManwon)} 가운데 ${formatManwon(defaultLoan)}을 연 ${rates.jeonseLoan}%로 빌리면 한 달 이자가 약 ${man1(defaultMonthly)}입니다. 여기에 내 돈 ${formatManwon(calculator.cashManwon)}을 예금했을 때 받을 이자도 비용으로 더해 월세와 비교하세요.`,
       ]}
       criteria={[
-        "서울 평균값과 지역 체감 카드는 같은 성격의 수치가 아니므로 구분해서 읽어야 합니다.",
-        "이 페이지의 예산 시나리오는 방향 제시용 비교이며 실제 매물 추천이 아닙니다.",
-        "금리와 전세대출 항목 중 기준금리는 한국은행 공개값 기준, 전세대출 금리는 시장 환경을 반영한 참고 추정치입니다.",
+        "한국부동산원과 KB부동산의 평균 전셋값은 조사 대상이 달라 서로 비교하지 않습니다.",
+        "월세 비중은 보증부 월세와 반전세를 월세에 넣어 계산한 값입니다.",
+        "전세대출 금리는 은행이 그달 새로 내준 대출의 평균이며, 정책 대출이나 개인별 금리와 다릅니다.",
+        "대출 이자는 원금을 갚지 않고 이자만 내는 방식으로 계산합니다.",
       ]}
-      faq={faqItems}
+      faq={report.faq}
       related={report.relatedLinks}
     />
   </main>
 
-  <script id="seoulApartmentJeonseReportData" type="application/json" set:html={JSON.stringify(report)}></script>
+  <script id="seoulApartmentJeonseReportData" type="application/json" set:html={JSON.stringify(clientData)}></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script type="module" src={withBase("/scripts/seoul-apartment-jeonse-report.js")}></script>
 </BaseLayout>

@@ -1,220 +1,205 @@
-﻿export type HousingMode = "jeonse" | "semiJeonse" | "wolse";
-export type BudgetMode = "deposit" | "monthlyTotal";
-export type DistrictKey = "gangseo" | "gangdong" | "gangbuk";
-
-export interface SeoulApartmentJeonseMeta {
-  slug: string;
-  title: string;
-  subtitle: string;
-  methodology: string;
-  caution: string;
-  updatedAt: string;
-}
-
-export interface SeoulApartmentJeonseKpi {
+export interface JeonsePricePoint {
   label: string;
-  value: string;
-  sub: string;
-  tone?: "neutral" | "warn" | "accent";
+  manwon: number;
+  note: string;
 }
 
-export interface SeoulApartmentJeonseMarketPoint {
-  year: number;
-  jeonseEok: number;
-  saleEok: number;
-  jeonseShare: number;
-  rentDepositEok: number;
-  rentMonthlyManwon: number;
-  semiJeonseDepositEok: number;
-  semiJeonseMonthlyManwon: number;
-  policyRate: number;
-  estimatedJeonseLoanRate: number;
-  loanInterest80Manwon: number;
-}
-
-export interface SeoulApartmentJeonseDistrictCard {
-  key: DistrictKey;
-  name: string;
-  tagline: string;
-  commuteFit: string;
-  summary: string;
-  thenVsNow: string;
-  compromise: string[];
-}
-
-export interface SeoulApartmentJeonseConditionRow {
+export interface RentSharePoint {
   label: string;
+  rentShare: number;
+}
+
+export interface YearOnYearRow {
+  label: string;
+  period: string;
   before: string;
   now: string;
-  impact: string;
+  change: string;
 }
 
-export interface SeoulApartmentJeonseCauseCard {
-  title: string;
-  description: string;
-}
-
-export interface SeoulApartmentJeonseBehaviorShiftCard {
-  title: string;
-  summary: string;
-}
-
-export interface SeoulApartmentJeonseBudgetScenario {
-  budgetMin: number;
-  budgetMax: number;
-  depositGuide: string;
-  jeonseResult: string;
-  semiJeonseResult: string;
-  wolseResult: string;
-  recommendedCta: string;
-}
-
-export interface SeoulApartmentJeonseFaqItem {
-  q: string;
-  a: string;
-}
-
-export interface SeoulApartmentJeonseRelatedLink {
-  label: string;
-  href: string;
+export interface JeonseFaqItem {
+  question: string;
+  answer: string;
 }
 
 export const seoulApartmentJeonseReport = {
   meta: {
     slug: "seoul-apartment-jeonse-report",
-    title: "전세 사라지는 서울 아파트 | 신혼부부가 찾던 역세권 전세는 왜 없어졌나",
-    subtitle:
-      "서울 아파트 전세가 왜 체감상 더 어려워졌는지, 평균 전세가와 전세 비중 변화, 강서·강동·강북 실수요 지역 기준으로 정리한 비교 리포트입니다.",
+    title: "서울 아파트 전세 2026 | 평균 전셋값·월세 비중 한눈에 비교",
+    description:
+      "서울 아파트 평균 전셋값은 2026년 11월 6억 4,998만 원으로 1년 새 10.6% 올랐습니다. 월세 비중 51%, 전세대출 금리 4.63%까지 비교하고 내 전세대출 이자를 바로 계산하세요.",
+    updatedAt: "2026-12-25",
     methodology:
-      "이 리포트는 서울 아파트 전세 시장을 공개 통계와 기사 정리값 기준으로 비교계산소 리포트 형식에 맞게 재구성한 참고용 콘텐츠입니다.",
+      "현재 전셋값과 월세는 한국부동산원, 2015년부터의 전셋값 흐름은 KB부동산, 월세 비중은 서울부동산정보광장, 대출 금리는 한국은행 통계입니다. 모두 각 기관 발표를 전한 기사에서 확인했습니다.",
     caution:
-      "서울 평균값, 지역 체감, 개별 매물 가격은 서로 다른 성격의 정보입니다. 금리와 전세대출 항목 중 기준금리는 한국은행 공개값을 참고했고, 전세대출 금리는 시장 환경을 반영한 참고 추정치입니다.",
-    updatedAt: "2026년 4월 기준 정리",
-  } satisfies SeoulApartmentJeonseMeta,
-  heroSummary:
-    "서울 아파트 전세는 단순히 비싸진 것을 넘어, 신혼부부가 많이 찾는 역세권·적정 면적·실거주 가능한 조건의 선택지가 함께 줄어든 시장으로 바뀌었습니다. 그래서 지금은 전세만 보던 방식에서 반전세, 월세, 심지어 매매 가능성까지 함께 검토하는 흐름이 강해졌습니다.",
-  kpis: [
-    { label: "서울 평균 전세가", value: "5.8억", sub: "2016년 3.1억 대비 +87%", tone: "warn" },
-    { label: "서울 평균 매매가", value: "11.2억", sub: "전세와 함께 매매 거리도 확대", tone: "warn" },
-    { label: "전세 비중", value: "43%", sub: "2016년 61% 대비 -18%p", tone: "accent" },
-    { label: "전세대출 참고금리", value: "3.9%", sub: "2026 기준 추정 참고치", tone: "accent" },
-    { label: "역세권 전세 체감", value: "희소", sub: "신축·준신축 선호 구간에서 더 강함", tone: "neutral" },
-  ] satisfies SeoulApartmentJeonseKpi[],
-  marketSeries: [
-    { year: 2016, jeonseEok: 3.1, saleEok: 5.2, jeonseShare: 61, rentDepositEok: 0.5, rentMonthlyManwon: 72, semiJeonseDepositEok: 1.9, semiJeonseMonthlyManwon: 43, policyRate: 1.25, estimatedJeonseLoanRate: 2.7, loanInterest80Manwon: 670 },
-    { year: 2018, jeonseEok: 3.8, saleEok: 6.7, jeonseShare: 58, rentDepositEok: 0.7, rentMonthlyManwon: 81, semiJeonseDepositEok: 2.3, semiJeonseMonthlyManwon: 49, policyRate: 1.75, estimatedJeonseLoanRate: 3.4, loanInterest80Manwon: 1034 },
-    { year: 2020, jeonseEok: 4.9, saleEok: 8.9, jeonseShare: 53, rentDepositEok: 0.95, rentMonthlyManwon: 95, semiJeonseDepositEok: 2.9, semiJeonseMonthlyManwon: 58, policyRate: 0.5, estimatedJeonseLoanRate: 2.4, loanInterest80Manwon: 941 },
-    { year: 2022, jeonseEok: 5.6, saleEok: 10.7, jeonseShare: 47, rentDepositEok: 1.15, rentMonthlyManwon: 111, semiJeonseDepositEok: 3.2, semiJeonseMonthlyManwon: 76, policyRate: 3.25, estimatedJeonseLoanRate: 5.2, loanInterest80Manwon: 2330 },
-    { year: 2024, jeonseEok: 5.7, saleEok: 10.9, jeonseShare: 45, rentDepositEok: 1.25, rentMonthlyManwon: 118, semiJeonseDepositEok: 3.3, semiJeonseMonthlyManwon: 82, policyRate: 3.0, estimatedJeonseLoanRate: 4.3, loanInterest80Manwon: 1961 },
-    { year: 2026, jeonseEok: 5.8, saleEok: 11.2, jeonseShare: 43, rentDepositEok: 1.35, rentMonthlyManwon: 124, semiJeonseDepositEok: 3.4, semiJeonseMonthlyManwon: 88, policyRate: 2.5, estimatedJeonseLoanRate: 3.9, loanInterest80Manwon: 1810 },
-  ] satisfies SeoulApartmentJeonseMarketPoint[],
-  districtCards: [
-    {
-      key: "gangseo",
-      name: "강서",
-      tagline: "서울 서남권 실수요 대안지",
-      commuteFit: "마곡·여의도·김포공항 축 출퇴근 수요",
-      summary:
-        "예전에는 서울 안에서 그나마 예산을 맞추기 쉬운 전세 대안지로 많이 찾았지만, 지금은 역세권·준신축 조건을 붙이면 선택지가 빠르게 줄어드는 체감이 강합니다.",
-      thenVsNow: "예전에는 전세 단독 탐색이 가능했지만, 지금은 면적이나 연식을 함께 양보해야 하는 경우가 늘었습니다.",
-      compromise: ["역세권 거리", "준공 연식", "전용면적"],
-    },
-    {
-      key: "gangdong",
-      name: "강동",
-      tagline: "신축 선호가 강한 동남권 외곽 축",
-      commuteFit: "잠실·강남 접근성과 신축 선호가 동시에 작동",
-      summary:
-        "신축 단지 선호가 강하고 서울 동남권 접근성이 있어 실수요가 꾸준하지만, 전세만으로 보기는 점점 어려워지고 반전세까지 같이 보는 흐름이 커졌습니다.",
-      thenVsNow: "예전보다 같은 예산에서 신축 전세 접근이 어려워져 구축 또는 반전세 검토가 늘었습니다.",
-      compromise: ["신축 여부", "단지 규모", "전세 단독 선택"],
-    },
-    {
-      key: "gangbuk",
-      name: "강북",
-      tagline: "예산 방어를 기대하고 찾는 북부 생활권",
-      commuteFit: "성북·노원·미아권 등 예산 방어형 탐색 수요",
-      summary:
-        "상대적으로 예산 부담을 낮추려는 수요가 많이 몰리지만, 서울 안에서 전세를 유지하려는 수요가 함께 유입되며 체감 선택지는 생각보다 넓지 않습니다.",
-      thenVsNow: "예산은 맞춰도 역세권, 상태, 면적 중 하나는 예전보다 더 크게 양보해야 하는 경우가 많습니다.",
-      compromise: ["역세권 체감", "주택 상태", "생활권 우선순위"],
-    },
-  ] satisfies SeoulApartmentJeonseDistrictCard[],
-  conditionRows: [
-    { label: "같은 예산 기준", before: "전세 단독 탐색 가능", now: "반전세·월세 병행 필요", impact: "검색 단계부터 선택 구조가 달라짐" },
-    { label: "역세권 접근성", before: "핵심 조건 유지 가능", now: "도보 거리 양보 빈도 증가", impact: "출퇴근 체감 비용 상승" },
-    { label: "전용면적", before: "실거주 적정 면적 가능", now: "소형 위주 검토 확대", impact: "신혼부부 체감 압박 증가" },
-    { label: "준공 연식", before: "준신축까지 탐색 가능", now: "구축 선택 비중 확대", impact: "상태와 비용의 교환 심화" },
-    { label: "대안 검토", before: "전세 중심 판단", now: "월세·매매 병행 판단", impact: "의사결정이 복잡해짐" },
-  ] satisfies SeoulApartmentJeonseConditionRow[],
+      "한국부동산원과 KB부동산은 조사 대상이 달라 같은 달에도 평균이 다릅니다. 두 기관의 금액을 섞어 비교하지 마세요. 평균값이라 내가 찾는 동네와 면적의 가격과도 다를 수 있습니다.",
+  },
+  // 한국부동산원 전국주택가격동향조사, 서울 아파트
+  reb: {
+    monthLabel: "2026년 11월",
+    jeonseManwon: 64_998,
+    jeonseYearAgoManwon: 58_757,
+    jeonseMedianManwon: 57_700,
+    saleManwon: 136_408,
+    jeonseRatio: 52.6,
+    rentMonthlyManwon: 170.3,
+    rentDepositManwon: 19_598,
+  },
+  // KB부동산 월간 평균 전셋값. 부동산원 금액과 섞지 않는다.
+  kbPoints: [
+    { label: "2015년 12월", manwon: 37_800, note: "3억 원대 후반" },
+    { label: "2020년 8월", manwon: 51_011, note: "처음 5억 원을 넘음" },
+    { label: "2022년 6월", manwon: 67_792, note: "당시 최고" },
+    { label: "2023년 7월", manwon: 56_981, note: "하락 뒤 저점" },
+    { label: "2025년 10월", manwon: 65_736, note: "저점에서 15.4% 오름" },
+    { label: "2026년 4월", manwon: 68_147, note: "2022년 최고를 넘음" },
+    { label: "2026년 9월", manwon: 72_253, note: "7억 원대" },
+    { label: "2026년 11월", manwon: 73_607, note: "2015년 말의 약 1.9배" },
+  ] satisfies JeonsePricePoint[],
+  // 서울 아파트 전월세 거래 중 월세(보증부 월세·반전세 포함) 비중
+  rentShare: [
+    { label: "2015년", rentShare: 32.9 },
+    { label: "2020년", rentShare: 31.4 },
+    { label: "2021년", rentShare: 38.5 },
+    { label: "2022년(12월 11일까지)", rentShare: 41.7 },
+    { label: "2025년", rentShare: 44.5 },
+    { label: "2026년(1~9월)", rentShare: 51.0 },
+  ] satisfies RentSharePoint[],
+  yearOnYear: [
+    { label: "평균 전셋값", period: "11월", before: "5억 8,757만 원", now: "6억 4,998만 원", change: "+10.6%" },
+    { label: "평균 월세", period: "9월", before: "144만 3천 원", now: "166만 1천 원", change: "+15.1%" },
+    { label: "전세 거래", period: "1~9월", before: "11만 6,272건", now: "8만 4,287건", change: "-27.5%" },
+    { label: "월세 거래", period: "1~9월", before: "9만 310건", now: "8만 7,740건", change: "-2.8%" },
+    { label: "월세 비중", period: "1~9월", before: "43.7%", now: "51.0%", change: "+7.3%p" },
+    { label: "전세 매물", period: "12월 20일", before: "2만 4,301건", now: "2만 3,116건", change: "-4.9%" },
+  ] satisfies YearOnYearRow[],
+  // 2026년 1~9월 월세 비중. 기사에 수치가 나온 18개 구만 싣는다.
+  districtRentShare: [
+    { name: "종로구", share: 65.6 },
+    { name: "중랑구", share: 64.9 },
+    { name: "구로구", share: 63.1 },
+    { name: "중구", share: 59.6 },
+    { name: "금천구", share: 58.7 },
+    { name: "용산구", share: 56.9 },
+    { name: "동대문구", share: 56.7 },
+    { name: "관악구", share: 56.1 },
+    { name: "마포구", share: 54.1 },
+    { name: "강남구", share: 54.0 },
+    { name: "강북구", share: 53.0 },
+    { name: "광진구", share: 52.6 },
+    { name: "영등포구", share: 50.2 },
+    { name: "동작구", share: 46.0 },
+    { name: "강서구", share: 45.6 },
+    { name: "도봉구", share: 44.7 },
+    { name: "성북구", share: 44.7 },
+    { name: "양천구", share: 42.1 },
+  ],
+  // 한국부동산원 주간 조사, 2026년 초부터 9월 셋째 주까지 누적 전셋값 상승률
+  districtJeonseRise: [
+    { name: "성북구", rise: 13.32 },
+    { name: "노원구", rise: 12.78 },
+    { name: "강북구", rise: 10.34 },
+    { name: "도봉구", rise: 10.17 },
+    { name: "서초구", rise: 4.33 },
+    { name: "강남구", rise: 2.26 },
+  ],
+  // 한국은행. 전세대출은 예금은행 신규취급액 가중평균
+  rates: {
+    baseRate: 3.25,
+    baseRateDate: "2026년 11월 26일",
+    jeonseLoan: 4.63,
+    jeonseLoanLabel: "2026년 10월",
+    history: [
+      { label: "2025년 12월", baseRate: 2.5, jeonseLoan: 3.99 },
+      { label: "2026년 5월", baseRate: 2.5, jeonseLoan: 3.97 },
+      { label: "2026년 9월", baseRate: 3.0, jeonseLoan: 4.57 },
+      { label: "2026년 10월", baseRate: 3.0, jeonseLoan: 4.63 },
+    ],
+    lowLabel: "2026년 5월",
+    low: 3.97,
+  },
+  loanExamples: [10_000, 20_000, 30_000, 40_000],
+  calculator: { depositManwon: 65_000, cashManwon: 30_000 },
   causes: [
-    { title: "금리 환경 변화", description: "전세 자금 조달 비용과 임대인의 자금 운용 방식이 바뀌면서 전세 구조 자체의 매력이 줄었습니다." },
-    { title: "전세사기 이후 신뢰 저하", description: "보증금 안전성에 대한 불안이 커지며 임차인과 임대인 모두 전세를 보는 방식이 보수적으로 바뀌었습니다." },
-    { title: "임대인의 월세 선호 확대", description: "목돈 대신 안정적인 현금 흐름을 택하는 임대인이 늘면서 반전세와 월세 비중이 커졌습니다." },
-    { title: "좋은 입지 물량 경쟁 심화", description: "역세권·신축·생활권이 좋은 구간에 수요가 몰리면서 체감상 전세가 더 빨리 사라지는 것처럼 느껴집니다." },
-  ] satisfies SeoulApartmentJeonseCauseCard[],
-  behaviorShifts: [
-    { title: "전세 단독 탐색에서 혼합 탐색으로 이동", summary: "실수요자는 전세만 보지 않고 반전세와 월세까지 같이 열어두는 경우가 많아졌습니다." },
-    { title: "입지·면적·연식 중 하나를 양보", summary: "같은 예산 안에서 서울을 유지하려면 예전보다 주거 조건을 더 많이 조정해야 합니다." },
-    { title: "일부 수요는 매매 가능성까지 병행 검토", summary: "전세 가격이 높아지며 차라리 매매 가능성을 같이 보자는 판단이 늘었습니다." },
-  ] satisfies SeoulApartmentJeonseBehaviorShiftCard[],
-  budgetScenarios: [
     {
-      budgetMin: 0,
-      budgetMax: 20000,
-      depositGuide: "보증금 2억 이하 구간",
-      jeonseResult: "서울 아파트 전세 단독 선택지는 매우 제한적입니다.",
-      semiJeonseResult: "반전세 위주로 검토해야 하며 입지나 면적 양보가 필요합니다.",
-      wolseResult: "월세 중심 탐색이 현실적이며 월 고정비 부담 관리가 중요합니다.",
-      recommendedCta: "전세 vs 월세 비교 계산기로 월 부담을 먼저 확인해보세요.",
+      title: "나와 있는 전세가 적습니다",
+      description:
+        "토지거래허가구역에서 집을 산 사람은 직접 들어가 살아야 합니다. 세를 놓을 수 있는 집이 그만큼 줄어듭니다. 전세 매물은 2026년 4월 1만 5천 건대까지 줄었다가 12월에 2만 3천 건 안팎으로 늘었습니다.",
     },
     {
-      budgetMin: 20001,
-      budgetMax: 40000,
-      depositGuide: "보증금 2억~4억 구간",
-      jeonseResult: "서울 외곽 또는 구축 위주의 제한적 전세 검토가 가능합니다.",
-      semiJeonseResult: "강서·강북권 중심으로 반전세 선택지가 상대적으로 넓습니다.",
-      wolseResult: "직주근접을 우선하면 월세 병행 검토가 더 현실적입니다.",
-      recommendedCta: "반전세와 월세를 같이 비교해 총 주거비를 보는 편이 좋습니다.",
+      title: "전세대출이 비싸고 까다로워졌습니다",
+      description:
+        "전세대출 평균 금리는 2026년 5월 3.97%에서 10월 4.63%로 올랐습니다. 대출 규제도 강해져 보증금을 다 마련하지 못한 사람이 월세나 반전세로 옮겨 갑니다.",
     },
     {
-      budgetMin: 40001,
-      budgetMax: 70000,
-      depositGuide: "보증금 4억~7억 구간",
-      jeonseResult: "서울 내 전세 선택지가 생기지만 역세권·신축은 여전히 경쟁이 강합니다.",
-      semiJeonseResult: "조건을 높이고 싶다면 반전세가 더 유연한 대안이 됩니다.",
-      wolseResult: "월세를 택하면 입지와 상태를 조금 더 확보할 수 있습니다.",
-      recommendedCta: "전세 유지와 월 고정비 중 무엇이 더 유리한지 계산기로 확인해보세요.",
+      title: "보증금을 돌려받지 못할까 걱정합니다",
+      description:
+        "전세사기를 겪은 뒤로 큰 보증금을 맡기는 일을 꺼리는 사람이 늘었습니다. 계약 전에 등기부등본과 전세보증금 반환보증 가입 여부를 확인하세요.",
     },
-    {
-      budgetMin: 70001,
-      budgetMax: 999999,
-      depositGuide: "보증금 7억 이상 구간",
-      jeonseResult: "서울 전세 선택 폭은 넓어지지만 선호 지역 신축은 여전히 가격 장벽이 있습니다.",
-      semiJeonseResult: "입지나 상품성을 우선할 때 반전세가 대안이 될 수 있습니다.",
-      wolseResult: "월세 선택은 입지와 단지 선호를 높이는 전략으로 작동할 수 있습니다.",
-      recommendedCta: "매매 가능성까지 포함해 자금 계획을 같이 보는 편이 좋습니다.",
-    },
-  ] satisfies SeoulApartmentJeonseBudgetScenario[],
+  ],
+  sources: [
+    { label: "한국부동산원 11월 전셋값·월세(메트로신문)", href: "https://www.metroseoul.co.kr/article/20261215500499", description: "평균 전셋값과 매매가격, 평균 월세와 보증금" },
+    { label: "한국부동산원 11월 중위 전셋값(포쓰저널)", href: "http://www.4th.kr/news/articleView.html?idxno=2124189", description: "중위 전셋값과 전세가율" },
+    { label: "한국부동산원 1년 전 전셋값(KMJ)", href: "https://www.kmjournal.net/news/articleView.html?idxno=14668", description: "2025년 11월과 2026년 11월 비교" },
+    { label: "KB부동산 11월 전셋값과 전세 매물(헤럴드경제)", href: "https://biz.heraldcorp.com/article/10975034", description: "2025년 10월·2026년 11월 전셋값, 12월 20일 매물" },
+    { label: "KB부동산 9월 전셋값(이투데이)", href: "https://www.etoday.co.kr/news/view/2629808", description: "2023년 7월 저점과 2026년 9월 전셋값" },
+    { label: "KB부동산 4월 전셋값(한국경제)", href: "https://www.hankyung.com/article/2026042816476", description: "2026년 4월 최고치 경신" },
+    { label: "KB부동산 2022년 최고 전셋값(한국경제)", href: "https://www.hankyung.com/article/2026020939236", description: "2022년 6월 전셋값" },
+    { label: "KB부동산 2020년 전셋값(이투데이)", href: "https://www.etoday.co.kr/news/view/1969215", description: "2020년 8월 전셋값" },
+    { label: "KB부동산 2015년 전셋값(한국일보)", href: "https://www.hankookilbo.com/news/article/201601110897760794", description: "2015년 12월 전셋값" },
+    { label: "2026년 월세 비중(한국경제TV)", href: "https://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202610200066", description: "1~9월 거래량, 구별 월세 비중, 9월 평균 월세" },
+    { label: "2020~2022년 월세 비중(매일신문)", href: "https://www.imaeil.com/page/view/2022121117564645132", description: "서울부동산정보광장 집계" },
+    { label: "2015년 월세 비중(서울신문)", href: "https://www.seoul.co.kr/news/economy/2016/01/03/20160103800024", description: "서울부동산정보광장 집계" },
+    { label: "구별 전셋값 상승률(딜사이트)", href: "https://dealsite.co.kr/articles/169831", description: "2026년 9월 셋째 주까지 누적" },
+    { label: "한국은행 10월 대출 금리(직썰)", href: "https://www.ziksir.com/news/articleView.html?idxno=154637", description: "2026년 9월과 10월 전세대출 금리" },
+    { label: "5월 전세대출 금리와 4월 전세 매물(센머니)", href: "https://www.senmoney.co.kr/news/articleView.html?idxno=39774", description: "한국은행과 아실 집계" },
+    { label: "2025년 12월 전세대출 금리(아이뉴스24)", href: "https://www.inews24.com/view/1932271", description: "한국은행 집계" },
+  ],
   faq: [
-    { q: "왜 서울 전세가 줄어든 것처럼 느껴지나요?", a: "가격 상승만이 아니라 전세 비중 감소, 월세 전환 확대, 선호 입지 경쟁 심화가 동시에 나타나기 때문입니다. 그래서 체감상 찾을 수 있는 전세가 더 빠르게 줄어든 것처럼 느껴집니다." },
-    { q: "역세권 전세가 특히 더 어려운 이유는 뭔가요?", a: "출퇴근 편의, 생활 인프라, 신축 선호가 겹치는 구간에는 수요가 집중됩니다. 서울 전세 선택지가 줄어들수록 이런 지역은 체감상 가장 먼저 부족해집니다." },
-    { q: "전세 대신 반전세를 봐야 하는 기준은 뭔가요?", a: "보증금을 더 올리기 어렵지만 서울 안에서 입지나 상태를 유지하고 싶다면 반전세를 같이 보는 편이 현실적입니다. 다만 월 고정비가 생기므로 총 주거비 비교가 필요합니다." },
-    { q: "서울 외곽으로 가면 해결되나요?", a: "일부 예산 구간에서는 선택지가 넓어질 수 있지만, 역세권 접근성이나 면적, 연식 중 하나를 양보하게 되는 경우가 많습니다. 완전한 해결보다는 조건 재조정에 가깝습니다." },
-    { q: "지금은 전세보다 매매를 같이 봐야 하나요?", a: "전세 가격 자체가 높아진 구간에서는 일부 수요가 매매 가능성을 병행 검토하는 것이 자연스럽습니다. 다만 대출 여력, 보유 현금, 거주 기간을 함께 봐야 합니다." },
-  ] satisfies SeoulApartmentJeonseFaqItem[],
+    {
+      question: "서울 아파트 평균 전셋값은 얼마인가요?",
+      answer:
+        "한국부동산원 기준 2026년 11월 6억 4,998만 원입니다. 1년 전보다 6,241만 원, 10.6% 올랐습니다. KB부동산 기준으로는 같은 달 7억 3,607만 원입니다. 두 기관은 조사하는 아파트가 달라 금액이 다릅니다. 가격순으로 가운데에 있는 중위 전셋값은 한국부동산원 기준 5억 7,700만 원입니다.",
+    },
+    {
+      question: "서울에서 전세보다 월세가 더 많나요?",
+      answer:
+        "2026년 1~9월 서울 아파트 전월세 거래 가운데 월세가 51.0%로 전세보다 많았습니다. 종전 연간 최고는 2025년의 44.5%였습니다. 여기서 월세에는 보증금이 큰 반전세도 들어갑니다.",
+    },
+    {
+      question: "전세대출 1억 원을 받으면 이자가 얼마인가요?",
+      answer:
+        "2026년 10월 은행 평균 금리 4.63%로 계산하면 1년에 463만 원, 한 달에 약 38만 6천 원입니다. 5월 평균 금리 3.97%일 때보다 한 달에 약 5만 5천 원 많습니다. 실제 금리는 신용도와 상품에 따라 다릅니다.",
+    },
+    {
+      question: "전셋값이 가장 많이 오른 곳은 어디인가요?",
+      answer:
+        "2026년 초부터 9월 셋째 주까지 성북구가 13.32%, 노원구가 12.78% 올랐습니다. 같은 기간 서울 평균은 약 8%, 강남구는 2.26%였습니다. 상대적으로 전셋값이 낮은 지역이 더 많이 올랐습니다.",
+    },
+    {
+      question: "서울 아파트 월세는 얼마인가요?",
+      answer:
+        "한국부동산원 기준 2026년 11월 평균은 보증금 1억 9,598만 원에 월 170만 3천 원입니다. 관리비는 들어 있지 않습니다. 전세와 월세 가운데 어느 쪽이 유리한지는 보증금, 대출 금리, 내 돈의 예금 이자를 함께 넣어 비교해야 합니다.",
+    },
+  ] satisfies JeonseFaqItem[],
   relatedLinks: [
-    { label: "서울 집값 2016 vs 2026 리포트", href: "/reports/seoul-housing-2016-vs-2026/" },
-    { label: "가구 소득 계산기", href: "/tools/household-income/" },
-    { label: "주택 구매 자금 계산기", href: "/tools/home-purchase-fund/" },
-  ] satisfies SeoulApartmentJeonseRelatedLink[],
-} as const;
+    { label: "전세 vs 월세 계산기", href: "/tools/jeonse-vs-wolse-calculator/", description: "보증금과 금리를 넣어 어느 쪽이 유리한지 비교합니다." },
+    { label: "전월세 전환율 계산기", href: "/tools/jeonwolse-conversion/", description: "보증금을 월세로 돌릴 때 법정 상한을 확인합니다." },
+    { label: "대출 금리 변동 계산기", href: "/tools/loan-interest-rate-change-calculator/", description: "금리가 오르면 이자가 얼마나 늘어나는지 계산합니다." },
+    { label: "주택 구매 자금 계산기", href: "/tools/home-purchase-fund/", description: "집을 살 때 필요한 현금과 대출을 확인합니다." },
+  ],
+};
 
-export function findBudgetScenario(budgetValue: number) {
-  return (
-    seoulApartmentJeonseReport.budgetScenarios.find(
-      (scenario) => budgetValue >= scenario.budgetMin && budgetValue <= scenario.budgetMax,
-    ) ?? seoulApartmentJeonseReport.budgetScenarios[0]
-  );
+/** 만 원 단위 금액을 "6억 4,998만 원"으로 바꾼다. */
+export function formatManwon(value: number): string {
+  const rounded = Math.round(value);
+  const eok = Math.floor(rounded / 10_000);
+  const man = rounded % 10_000;
+  if (eok === 0) return `${man.toLocaleString("ko-KR")}만 원`;
+  return man === 0 ? `${eok}억 원` : `${eok}억 ${man.toLocaleString("ko-KR")}만 원`;
 }
 
+/** 대출금(만 원)과 연 금리(%)로 한 달 이자(만 원)를 계산한다. */
+export function monthlyInterest(loanManwon: number, rate: number): number {
+  return (loanManwon * rate) / 100 / 12;
+}
