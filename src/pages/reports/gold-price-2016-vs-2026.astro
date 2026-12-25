@@ -38,7 +38,7 @@ const yearlyRows = report.yearPoints.map((point, index, list) => {
   const yoyUsd = prev ? calcChangeRate(prev.priceUsdOz, point.priceUsdOz) : 0;
   const prevMetrics = prev ? calcGoldMetrics(prev.priceUsdOz, prev.usdKrw) : null;
   const yoyKrw = prevMetrics ? calcChangeRate(prevMetrics.krwPerDon, metrics.krwPerDon) : 0;
-  const indexed = calcChangeRate(startMetrics.krwPerDon, metrics.krwPerDon);
+  const indexed = calcChangeRate(calcGoldMetrics(list[0].priceUsdOz, list[0].usdKrw).krwPerDon, metrics.krwPerDon);
   return {
     ...point,
     metrics,

@@ -14,6 +14,7 @@ import {
   formatWon,
   silverPrice2016Vs2026,
 } from "../../data/silverPrice2016Vs2026";
+import { calcGoldMetrics, goldPrice2016Vs2026 } from "../../data/goldPrice2016Vs2026";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
@@ -37,7 +38,7 @@ const yearlyRows = report.yearPoints.map((point, index, list) => {
   const yoyUsd = prev ? calcChangeRate(prev.priceUsdOz, point.priceUsdOz) : 0;
   const prevMetrics = prev ? calcSilverMetrics(prev.priceUsdOz, prev.usdKrw) : null;
   const yoyKrw = prevMetrics ? calcChangeRate(prevMetrics.krwPerDon, metrics.krwPerDon) : 0;
-  const indexed = calcChangeRate(startMetrics.krwPerDon, metrics.krwPerDon);
+  const indexed = calcChangeRate(calcSilverMetrics(list[0].priceUsdOz, list[0].usdKrw).krwPerDon, metrics.krwPerDon);
   return {
     ...point,
     metrics,
@@ -49,6 +50,22 @@ const yearlyRows = report.yearPoints.map((point, index, list) => {
 
 const biggestUp = [...yearlyRows].slice(1).sort((a, b) => b.yoyKrw - a.yoyKrw)[0];
 const biggestDown = [...yearlyRows].slice(1).sort((a, b) => a.yoyKrw - b.yoyKrw)[0];
+const monthlyRows = report.monthPoints.map((point, index, list) => {
+  const prev = list[index - 1] ?? report.previousMonth;
+  const { krwPerDon, krwPerKg } = calcSilverMetrics(point.priceUsdOz, point.usdKrw);
+  return { ...point, krwPerDon, krwPerKg, mom: calcChangeRate(calcSilverMetrics(prev.priceUsdOz, prev.usdKrw).krwPerKg, krwPerKg) };
+});
+const peakMonth = [...monthlyRows].sort((a, b) => b.krwPerKg - a.krwPerKg)[0];
+const lastMonth = monthlyRows[monthlyRows.length - 1];
+const dropFromPeak = calcChangeRate(peakMonth.krwPerKg, lastMonth.krwPerKg);
+const fxChange = calcChangeRate(base.startUsdKrw, base.endUsdKrw);
+const current = report.current;
+const roundTripLoss = current.retailBuyDon - current.retailSellDon;
+const roundTripLossRate = (roundTripLoss / current.retailBuyDon) * 100;
+const goldBase = goldPrice2016Vs2026.baseCompare;
+const goldMultiple =
+  calcGoldMetrics(goldBase.endUsdOz, goldBase.endUsdKrw).krwPerDon /
+  calcGoldMetrics(goldBase.startUsdOz, goldBase.startUsdKrw).krwPerDon;
 const investmentRows = report.investmentCases.map((item) => {
   const finalAmount = item.amount * multipleKrw;
   return {
@@ -60,10 +77,10 @@ const investmentRows = report.investmentCases.map((item) => {
 const maxBar = Math.max(...yearlyRows.map((row) => row.metrics.krwPerKg));
 
 const seoIntro = [
-  "은은 금보다 덜 화려해 보이지만, 가격 움직임은 훨씬 거칠 수 있습니다. 한국에서는 금처럼 1돈 단위로 말하기도 하고, 실버바나 은괴는 1kg 단위로 보는 경우도 많아 실제 체감 가격을 계산하기가 쉽지 않습니다.",
-  "2016년 6월과 2026년 6월을 비교하면 국제 은값은 약 4배, 원화 1돈 환산가는 약 4.7배로 커졌습니다. 같은 기간 원달러 환율 상승이 겹치면서 한국인이 체감하는 은값 상승률은 달러 은값 상승률보다 더 크게 보입니다.",
-  "은값 상승은 금과 같은 안전자산 수요만으로 설명하기 어렵습니다. 태양광, 전기차, 전자부품, 전력망, AI 데이터센터 관련 설비처럼 산업 수요가 함께 붙었고, 공급 부족 이슈가 겹치면서 2025~2026년에 상승 속도가 빨라졌습니다.",
-  "다만 은은 금보다 변동성이 큰 자산입니다. 2026년 초 고점 이후 조정 폭도 컸고, 실물 은은 부가세와 스프레드 부담이 커서 시세가 올라도 실제 손익은 다르게 나올 수 있습니다. 그래서 이 리포트는 수익률만이 아니라 매년 흔들린 폭과 거래 비용까지 함께 보도록 설계했습니다.",
+  `은 1kg의 원재료 가격은 ${base.startLabel} 평균 약 ${formatManwon(startMetrics.krwPerKg)}에서 ${base.endLabel} 평균 약 ${formatManwon(endMetrics.krwPerKg)}으로 ${multipleKrw.toFixed(2)}배가 됐습니다. 같은 기간 달러로 본 국제 은값은 ${multipleUsd.toFixed(2)}배입니다. 원달러 환율이 ${formatPercent(fxChange)} 올라 원화로 본 상승률이 더 큽니다.`,
+  `은값은 오르내림이 큽니다. 2026년 ${peakMonth.month}월에는 1kg 평균이 약 ${formatManwon(peakMonth.krwPerKg)}이었지만 ${lastMonth.month}월에는 약 ${formatManwon(lastMonth.krwPerKg)}으로 ${formatPercent(Math.abs(dropFromPeak))} 내렸습니다. 10년 전에 산 사람은 이익이지만 올해 초에 산 사람은 절반 넘게 잃은 셈입니다.`,
+  `같은 달끼리 비교하면 금이 은보다 더 올랐습니다. 원화 기준으로 금은 ${goldMultiple.toFixed(2)}배, 은은 ${multipleKrw.toFixed(2)}배입니다. 은은 산업용으로 많이 쓰여 경기와 기술 투자에 따라 가격이 더 크게 움직입니다.`,
+  `실물 은은 사고파는 가격 차이도 큽니다. ${current.dateLabel} 은 1돈은 살 때 ${formatWon(current.retailBuyDon)}, 팔 때 ${formatWon(current.retailSellDon)}입니다. 사자마자 팔면 ${formatPercent(roundTripLossRate)}를 잃습니다. 은을 오래 보유할 생각이라면 시세뿐 아니라 이 차이와 보관 방법도 함께 확인하세요.`,
 ];
 
 const jsonLd = {
@@ -99,8 +116,8 @@ const jsonLd = {
   <main class="container page-shell report-page silver-price-report-page">
     <CalculatorHero
       eyebrow="은값 10년 비교"
-      title="은값 2016년 6월 vs 2026년 6월"
-      description="금값만 오른 줄 알았는데 은값도 크게 뛰었습니다. 10년 동안 은 1돈, 1kg, 투자금 기준으로 얼마나 올랐고 매년 몇 퍼센트씩 움직였는지 계산했습니다."
+      title="은값 10년 비교 2026"
+      description="은 1돈과 1kg이 10년 동안 얼마나 올랐는지, 올해 들어 얼마나 내렸는지 월평균 가격으로 비교합니다."
     />
 
     <InfoNotice
@@ -110,33 +127,33 @@ const jsonLd = {
 
     <section class="content-section silver-hero-board">
       <div class="silver-hero-copy">
-        <p class="silver-section-eyebrow">Editor's Brief</p>
-        <h2>10년 전 은 1kg은 약 {formatManwon(startMetrics.krwPerKg)}, 지금은 약 {formatManwon(endMetrics.krwPerKg)}입니다</h2>
+        <p class="silver-section-eyebrow">10년 전과 비교</p>
+        <h2>은 1kg, 10년 사이 약 {formatManwon(startMetrics.krwPerKg)}에서 {formatManwon(endMetrics.krwPerKg)}으로 올랐습니다</h2>
         <p>
-          국제 은값은 {multipleUsd.toFixed(2)}배, 원화 1돈 기준은 {multipleKrw.toFixed(2)}배로 커졌습니다.
-          은은 금보다 산업 수요 비중이 높아 상승 구간에서는 빠르게 뛰지만, 조정 구간에서는 더 크게 흔들릴 수 있습니다.
+          {base.startLabel}과 {base.endLabel}의 월평균 원재료 가격입니다. 원화로는 {multipleKrw.toFixed(2)}배, 달러로는 {multipleUsd.toFixed(2)}배가 됐습니다.
+          올해 {peakMonth.month}월 평균 약 {formatManwon(peakMonth.krwPerKg)}까지 올랐다가 {formatPercent(Math.abs(dropFromPeak))} 내려온 가격입니다.
         </p>
         <div class="silver-hero-chip-row">
+          <span>원화 1kg {formatPercent(krwTotalReturn, true)}</span>
           <span>달러 은값 {formatPercent(usdTotalReturn, true)}</span>
-          <span>원화 1돈 {formatPercent(krwTotalReturn, true)}</span>
-          <span>연평균 원화 {formatPercent(krwCagr)}</span>
+          <span>연평균 원화 {formatPercent(krwCagr, true)}</span>
         </div>
       </div>
       <div class="silver-hero-stats">
-        <article>
-          <p>2016년 6월 국제 은값</p>
-          <strong>{formatUsd(base.startUsdOz)}</strong>
-          <span>트로이온스당 대표값</span>
-        </article>
         <article class="is-accent">
-          <p>2026년 6월 국제 은값</p>
-          <strong>{formatUsd(base.endUsdOz)}</strong>
-          <span>최근 공개 정산가 대표값</span>
+          <p>은 1돈 살 때</p>
+          <strong>{formatWon(current.retailBuyDon)}</strong>
+          <span>{current.dateLabel} 한국금거래소 시세</span>
         </article>
         <article>
-          <p>10년 연평균 상승률</p>
-          <strong>{formatPercent(krwCagr)}</strong>
-          <span>원화 1돈 환산 기준</span>
+          <p>은 1돈 팔 때</p>
+          <strong>{formatWon(current.retailSellDon)}</strong>
+          <span>바로 되팔면 {formatWon(roundTripLoss)}({formatPercent(roundTripLossRate)}) 손해</span>
+        </article>
+        <article>
+          <p>같은 기간 금과 비교</p>
+          <strong>은 {multipleKrw.toFixed(2)}배</strong>
+          <span>금은 {goldMultiple.toFixed(2)}배, 원화 월평균 기준</span>
         </article>
       </div>
     </section>
@@ -144,7 +161,7 @@ const jsonLd = {
     <section class="content-section silver-kpi-section">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">핵심 숫자</p>
-        <h2>은값 검색자가 바로 알고 싶은 6가지</h2>
+        <h2>은값 10년을 숫자 6개로 보면</h2>
       </div>
       <div class="silver-kpi-grid">
         <article class="silver-kpi-card">
@@ -160,22 +177,22 @@ const jsonLd = {
         <article class="silver-kpi-card">
           <p>은 1kg 환산</p>
           <strong>{formatManwon(endMetrics.krwPerKg)}</strong>
-          <span>원재료 환산가 기준</span>
+          <span>{base.endLabel} 평균, 원재료 가격</span>
         </article>
         <article class="silver-kpi-card">
-          <p>달러 CAGR</p>
+          <p>달러 연평균 상승률</p>
           <strong>{formatPercent(usdCagr)}</strong>
           <span>10년 복리 기준</span>
         </article>
         <article class="silver-kpi-card">
           <p>가장 많이 오른 해</p>
           <strong>{biggestUp.year}년</strong>
-          <span>원화 1돈 전년 대비 {formatPercent(biggestUp.yoyKrw, true)}</span>
+          <span>1~11월 평균, 전년 대비 {formatPercent(biggestUp.yoyKrw, true)}</span>
         </article>
         <article class="silver-kpi-card">
-          <p>가장 흔들린 해</p>
+          <p>가장 약했던 해</p>
           <strong>{biggestDown.year}년</strong>
-          <span>원화 1돈 전년 대비 {formatPercent(biggestDown.yoyKrw, true)}</span>
+          <span>연평균, 전년 대비 {formatPercent(biggestDown.yoyKrw, true)}</span>
         </article>
       </div>
     </section>
@@ -183,13 +200,13 @@ const jsonLd = {
     <section class="content-section silver-compare-section">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">2016 vs 2026</p>
-        <h2>은은 1돈보다 1kg으로 보면 상승 체감이 더 큽니다</h2>
-        <p>은 제품은 소액으로는 1돈, 실버바는 1kg 단위로 보는 경우가 많아 두 단위를 함께 환산했습니다.</p>
+        <h2>1온스, 1돈, 1kg 가격 비교</h2>
+        <p>국제 은값은 1트로이온스(약 31.1g) 가격으로 발표됩니다. 1돈은 3.75g입니다.</p>
       </div>
       <div class="silver-compare-grid">
         <article class="silver-compare-card">
-          <p class="silver-compare-card__year">2016년 6월</p>
-          <h3>은 1kg이 60만원대였던 시기</h3>
+          <p class="silver-compare-card__year">{base.startLabel} 평균</p>
+          <h3>1kg에 약 {formatManwon(startMetrics.krwPerKg)}</h3>
           <ul>
             <li><span>국제 은값</span><strong>{formatUsd(base.startUsdOz)}/oz</strong></li>
             <li><span>원화 1g</span><strong>{formatWon(startMetrics.krwPerGram)}</strong></li>
@@ -198,8 +215,8 @@ const jsonLd = {
           </ul>
         </article>
         <article class="silver-compare-card silver-compare-card--current">
-          <p class="silver-compare-card__year">2026년 6월</p>
-          <h3>은 1kg이 300만원대 원재료 가격으로 보이는 시기</h3>
+          <p class="silver-compare-card__year">{base.endLabel} 평균</p>
+          <h3>1kg에 약 {formatManwon(endMetrics.krwPerKg)}</h3>
           <ul>
             <li><span>국제 은값</span><strong>{formatUsd(base.endUsdOz)}/oz</strong></li>
             <li><span>원화 1g</span><strong>{formatWon(endMetrics.krwPerGram)}</strong></li>
@@ -214,8 +231,8 @@ const jsonLd = {
     <section class="content-section silver-year-section">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">연도별 상승률</p>
-        <h2>은값은 꾸준히 오른 게 아니라, 급등과 조정을 반복했습니다</h2>
-        <p>2016년을 기준으로 매년 6월 무렵 대표 가격과 원화 1kg 환산 변화를 함께 봅니다.</p>
+        <h2>원화 은값이 전년보다 내린 해도 세 번 있었습니다</h2>
+        <p>연평균 국제 은값과 연평균 환율로 계산했습니다. 2026년은 1~11월 평균이라 11월 가격보다 훨씬 높습니다.</p>
       </div>
       <div class="silver-year-chart" aria-label="연도별 원화 1kg 은값 막대 그래프">
         {yearlyRows.map((row) => (
@@ -259,11 +276,45 @@ const jsonLd = {
       </div>
     </section>
 
+    <section class="content-section silver-month-section">
+      <div class="section-header section-header--compact">
+        <p class="section-header__eyebrow">2026년 월별 은값</p>
+        <h2>올해는 {peakMonth.month}월에 가장 높았고 {lastMonth.month}월까지 {formatPercent(Math.abs(dropFromPeak))} 내렸습니다</h2>
+        <p>월평균 원재료 가격입니다. 하반기에는 환율까지 내려 원화 은값이 더 떨어졌습니다.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="silver-year-table">
+          <thead>
+            <tr>
+              <th>월</th>
+              <th>국제 은값</th>
+              <th>원달러</th>
+              <th>원화 1돈</th>
+              <th>원화 1kg</th>
+              <th>전월 대비</th>
+            </tr>
+          </thead>
+          <tbody>
+            {monthlyRows.map((row) => (
+              <tr class={row.month === peakMonth.month ? "is-current" : ""}>
+                <td><strong>{row.month}월</strong></td>
+                <td>{formatUsd(row.priceUsdOz)}</td>
+                <td>{row.usdKrw.toLocaleString("ko-KR")}원</td>
+                <td>{formatWon(row.krwPerDon)}</td>
+                <td>{formatManwon(row.krwPerKg)}</td>
+                <td class={row.mom >= 0 ? "is-up" : "is-down"}>{formatPercent(row.mom, true)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="content-section silver-investment-section">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">투자금 환산</p>
-        <h2>2016년 6월에 은을 샀다면 지금 얼마가 됐을까?</h2>
-        <p>원화 1돈 환산 상승률을 그대로 적용한 단순 계산입니다. 실제 거래 비용, 세금, 보관비, 스프레드는 제외했습니다.</p>
+        <h2>2016년 11월에 은을 샀다면 얼마가 됐을까?</h2>
+        <p>2026년 11월 평균 원재료 가격으로 계산한 값입니다. 실물로 샀다면 부가세와 팔 때 가격 차이만큼 줄어듭니다.</p>
       </div>
       <div class="silver-investment-grid">
         {investmentRows.map((row) => (
@@ -279,24 +330,24 @@ const jsonLd = {
     <section class="content-section silver-context-section">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">왜 올랐나</p>
-        <h2>은값 10년 상승을 만든 4가지 배경</h2>
+        <h2>은값을 움직인 네 가지</h2>
       </div>
       <div class="silver-context-grid">
         <article>
-          <strong>1. 금을 따라가는 귀금속 수요가 붙었습니다</strong>
-          <p>금값이 급등하면 상대적으로 저렴한 은도 함께 주목받습니다. 은은 소액 접근성이 좋아 개인 투자 수요가 빠르게 붙을 수 있습니다.</p>
+          <strong>1. 금과 함께 움직이는 투자 수요</strong>
+          <p>금값이 오르면 값이 싼 은을 찾는 사람도 늘어납니다. 2020년과 2025년에는 금과 은의 연평균 가격이 함께 크게 올랐습니다.</p>
         </article>
         <article>
-          <strong>2. 태양광과 전기차 수요가 가격을 밀었습니다</strong>
-          <p>은은 전도성이 뛰어나 태양광 패널, 전기차, 전자부품, 전력망 설비에 쓰입니다. 이 산업 수요가 금과 다른 은의 핵심 포인트입니다.</p>
+          <strong>2. 태양광과 전자부품 수요</strong>
+          <p>은은 전기가 잘 통해 태양광 패널, 전기차, 전자부품에 쓰입니다. 산업에서 쓰는 양이 많아 경기가 나빠지면 금보다 더 크게 내릴 수 있습니다.</p>
         </article>
         <article>
-          <strong>3. 공급은 생각보다 빠르게 늘기 어렵습니다</strong>
-          <p>은은 다른 금속을 캐는 과정에서 부산물로 나오는 비중이 커서, 가격이 오른다고 은 공급만 즉시 크게 늘리기 어렵다는 평가가 많습니다.</p>
+          <strong>3. 빨리 늘리기 어려운 공급</strong>
+          <p>은은 구리, 납, 아연 같은 다른 금속을 캘 때 함께 나오는 양이 많습니다. 그래서 은값이 올라도 생산량을 바로 늘리기 어렵습니다.</p>
         </article>
         <article>
-          <strong>4. 한국 투자자는 환율 효과까지 같이 받았습니다</strong>
-          <p>달러 은값 상승에 원달러 환율 상승이 겹치면 원화 은값은 더 크게 움직입니다. 그래서 국내 체감 상승률은 국제 은값 상승률보다 커질 수 있습니다.</p>
+          <strong>4. 원달러 환율</strong>
+          <p>국제 은값은 달러로 정해지므로 환율이 오르면 원화 은값도 오릅니다. 10년 사이 환율은 {formatPercent(fxChange)} 올랐습니다. 올해 하반기에는 환율이 내려 원화 은값을 더 끌어내렸습니다.</p>
         </article>
       </div>
     </section>
@@ -304,7 +355,7 @@ const jsonLd = {
     <section class="content-section silver-cta-section">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">같이 보면 좋은 10년 콘텐츠</p>
-        <h2>은값만 보면 절반입니다. 금, 집값, 월급, 주식과 같이 봐야 체감됩니다</h2>
+        <h2>금값, 집값, 연봉은 얼마나 올랐을까요?</h2>
       </div>
       <div class="silver-cta-grid">
         {report.ctaLinks.map((link) => (
@@ -319,8 +370,8 @@ const jsonLd = {
     <section class="content-section silver-source-section">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">출처와 한계</p>
-        <h2>은값은 기준 시점과 상품 형태에 따라 숫자가 달라질 수 있습니다</h2>
-        <p>국제 은값은 LBMA, 현물, 선물, 평균가, 정산가 기준에 따라 조금씩 달라집니다. 이 리포트는 검색 사용자가 10년 변화를 이해하기 위한 대표값 비교입니다.</p>
+        <h2>어떤 가격을 썼는지 확인하세요</h2>
+        <p>10년 비교와 월별 표는 월평균, 연도별 표는 연평균입니다. 하루 종가나 선물 가격과는 다릅니다. 국내 시세는 2026년 12월 24일 하루의 값이며 상승률 계산에는 쓰지 않았습니다.</p>
       </div>
       <div class="silver-source-grid">
         {report.sourceLinks.map((source) => (
@@ -333,17 +384,17 @@ const jsonLd = {
     </section>
 
     <SeoContent
-      introTitle="은값 10년 비교에서 꼭 봐야 할 포인트"
+      introTitle="은값 10년 비교를 읽는 방법"
       intro={seoIntro}
       inputPoints={[
-        "2016년 6월과 2026년 6월 은값을 국제 달러 기준과 한국 원화 기준으로 나눠 확인할 수 있습니다.",
-        "은 1돈 가격, 은 1kg 가격, 100만원부터 1억원까지 투자금 환산값을 함께 정리했습니다.",
-        "매년 몇 퍼센트씩 올랐는지 전년 대비 상승률과 2016년 대비 누적 상승률을 표로 확인할 수 있습니다.",
-        "금값, 비트코인, S&P500, 서울 집값, 평균 연봉·자산 리포트로 이어지는 내부 비교 경로를 제공합니다.",
+        "2016년 11월과 2026년 11월의 은 1온스, 1g, 1돈, 1kg 가격을 비교할 수 있습니다.",
+        "2016년부터 2026년까지 연평균 은값과 전년 대비 상승률을 볼 수 있습니다.",
+        "2026년 1월부터 11월까지 월평균 은값과 환율을 볼 수 있습니다.",
+        "100만 원부터 1억 원까지, 10년 전에 은을 샀다면 얼마가 됐는지 볼 수 있습니다.",
       ]}
       criteria={[
-        "국제 은값은 트로이온스당 달러 가격을 기준으로 합니다.",
-        "원화 은값은 국제 은값에 대표 원달러 환율을 곱한 뒤 1g, 1돈, 1kg으로 환산합니다.",
+        "국제 은값은 세계은행이 발표하는 1트로이온스당 월평균 달러 가격입니다.",
+        "원화 은값은 국제 은값에 같은 기간 평균 원달러 환율을 곱한 뒤 1g, 1돈, 1kg으로 바꿉니다.",
         "1돈은 3.75g, 1트로이온스는 약 31.1035g, 1kg은 1000g으로 계산합니다.",
         "실물 은 매매가는 부가세, 제조비, 프리미엄, 매입·매도 스프레드가 붙어 원재료 환산가와 다를 수 있습니다.",
       ]}
