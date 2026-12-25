@@ -1275,10 +1275,10 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "senior-job-comparison-2026",
-    title: "경비 vs 미화 vs 요양보호사 2026 | 60대 일자리 월급 한눈에 비교",
+    title: "경비 vs 미화 vs 요양보호사 2027 | 60대 일자리 월급 한눈에 비교",
     description: "경비·미화·요양보호사·주차관리·노인일자리 월급, 준비기간, 체력부담을 한 화면에서 비교합니다. 노인일자리 공공형·사회서비스형 지원금 비교 포함.",
     order: 67,
-    badges: ["60대 일자리", "경비", "미화", "요양보호사", "2026"],
+    badges: ["60대 일자리", "경비", "미화", "요양보호사", "2027"],
   },
   {
     slug: "samsung-ai-modular-home-2026",

@@ -321,7 +321,7 @@ export const COMPARE_ITEMS: CompareItem[] = [
     categoryId: "welfare",
     criteria: ["소득인정액", "생계급여", "선정기준"],
     badges: [{ label: "신규", tone: "new" }, { label: "복지급여", tone: "official" }],
-    stats: [{ label: "기준", value: "2026" }, { label: "결과", value: "소득인정액" }],
+    stats: [{ label: "기준", value: "2027" }, { label: "결과", value: "소득인정액" }],
     ctaLabel: "소득인정액 계산",
     priority: 1.3,
   },

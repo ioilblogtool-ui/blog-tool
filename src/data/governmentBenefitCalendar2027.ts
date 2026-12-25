@@ -63,7 +63,7 @@ export const BENEFITS: Benefit[] = [
     summary: '소득인정액과 가구 요건을 기준으로 확인합니다. 부모와 따로 사는 일부 20대 청년의 분리 지급은 2027년 예산에 반영됐으며, 세부 적용 요건은 공식 안내를 확인하세요.',
     schedules: [{ kind: 'rolling', label: '생계급여 신청', channel: '주소지 읍·면·동 행정복지센터 방문' }],
     sources: ['livelihood', 'criteria', 'budget'],
-    related: [incomeTool, { label: '생계급여 소득인정액 계산 · 2026년 기준', href: '/tools/livelihood-benefit-income-recognition/' }],
+    related: [incomeTool, { label: '생계급여 소득인정액 계산', href: '/tools/livelihood-benefit-income-recognition/' }],
   },
   {
     id: 'housing', title: '주거급여', audiences: ['lowIncome'],
