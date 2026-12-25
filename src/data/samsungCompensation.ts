@@ -91,6 +91,35 @@ export const scenarioPresets: ScenarioPreset[] = [
   { code: "AGGRESSIVE", label: "공격적", opiAdjustmentLabel: "강한 업황 가정", taiFirstHalf: 1, taiSecondHalf: 1 }
 ];
 
+export interface TaiRate {
+  unit: string;
+  firstHalf: number;
+  secondHalf: number;
+  /** 계산기에서 자동으로 적용할 소속. 없으면 표에만 보여준다 */
+  division?: DivisionCode;
+  dsUnit?: string;
+}
+
+/**
+ * 2026년 TAI 실제 지급률 (월 기본급 대비).
+ * 상반기: 2026-07-06 공지·07-08 지급, 하반기: 2026-12-22 공지·12-24 지급. 사내 공지를 전한 언론 보도 기준.
+ */
+export const taiRates2026: TaiRate[] = [
+  { unit: "메모리", firstHalf: 1, secondHalf: 1, division: "DS", dsUnit: "MEMORY" },
+  { unit: "DS 공통조직", firstHalf: 1, secondHalf: 1, division: "DS", dsUnit: "COMMON" },
+  { unit: "CSS", firstHalf: 1, secondHalf: 1, division: "CSS" },
+  { unit: "시스템LSI·파운드리", firstHalf: 0.75, secondHalf: 0.75, division: "DS", dsUnit: "LSI_FOUNDRY" },
+  { unit: "의료기기", firstHalf: 0.75, secondHalf: 0.625 },
+  { unit: "네트워크", firstHalf: 0.5, secondHalf: 0.625 },
+  { unit: "한국총괄", firstHalf: 0.75, secondHalf: 0.375 },
+  { unit: "MX", firstHalf: 0.5, secondHalf: 0.25, division: "MX" },
+  { unit: "VD", firstHalf: 0.5, secondHalf: 0.25 },
+  { unit: "경영지원·삼성리서치", firstHalf: 0.5, secondHalf: 0.25, division: "SUPPORT" },
+  { unit: "DA(생활가전)", firstHalf: 0.25, secondHalf: 0.125 }
+];
+
+export const formatTaiRate = (rate: number) => `${Number((rate * 100).toFixed(1))}%`;
+
 /** DS 부문 특별경영성과급 규칙 (2026-05-27 타결). 인원은 보도 추정치. */
 export const dsBonusRule = {
   poolRate: 0.105,
@@ -162,7 +191,7 @@ export const factAnchors = [
   { label: "지급 시기", value: "2027년 3월 말~4월 초", note: "주주총회 뒤 예정. 지급률은 2월 안내 예정" },
   { label: "DX·CSS", value: "600만 원", note: "자사주 1회 지급" },
   { label: "2026 상반기 TAI", value: "메모리 100%", note: "시스템LSI·파운드리 75%, MX 50%" },
-  { label: "2026 하반기 TAI", value: "발표 전", note: "2026년 12월 21일 확인 기준" }
+  { label: "2026 하반기 TAI", value: "메모리 100%", note: "시스템LSI·파운드리 75%, MX 25%. 12월 24일 지급" }
 ];
 
 export const comparisonCards = [
@@ -219,6 +248,11 @@ export const SAMSUNG_EXTERNAL_REFERENCE_LINKS = [
     title: "DS 특별성과급 지급 기준 보도",
     desc: "지급 시기, 산정 방식, 조합의 1인당 추정액을 정리한 2026년 10월 8일 시대 보도",
     url: "https://www.sidae.com/article/2026100808522227529",
+  },
+  {
+    title: "2026년 하반기 TAI 지급률 보도",
+    desc: "12월 22일 공지된 사업부별 지급률을 상반기와 함께 정리한 이투데이 보도",
+    url: "https://www.etoday.co.kr/news/view/2664124",
   },
   {
     title: "국세청 근로소득 원천징수 안내",
