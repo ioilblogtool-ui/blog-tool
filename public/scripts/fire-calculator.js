@@ -1,4 +1,12 @@
-﻿const configEl = document.getElementById("fireConfig");
+﻿import {
+  formatManwonText,
+  parseManwon,
+  simulateProjection,
+  simulateRetirementDepletion,
+  wonToManwonText,
+} from "./fire-core.js?v=20261225f";
+
+const configEl = document.getElementById("fireConfig");
 const { FIRE_DEFAULT_INPUT, FIRE_CAGR_BENCHMARKS, FIRE_LEGEND_INVESTORS } = JSON.parse(configEl?.textContent || "{}");
 
 const fields = {
@@ -71,19 +79,9 @@ function roundToUnit(value, unit = 10000) {
   return Math.round(value / unit) * unit;
 }
 
-function parseMoneyValue(raw) {
-  const manwon = Math.max(0, parseInt(String(raw || "").replace(/[^\d]/g, ""), 10) || 0);
-  return manwon * 10000;
-}
+// 금액 칸의 단위는 언제나 만원이다. 크기를 보고 원·만원을 추측하지 않는다.
+const parseMoneyValue = (raw) => parseManwon(raw) * 10000;
 
-function formatMoneyValue(value) {
-  const raw = String(value ?? "").replace(/[^\d]/g, "");
-  if (!raw) return "";
-  const numeric = Number(raw);
-  if (!Number.isFinite(numeric)) return "";
-  const manwon = numeric >= 100000 ? Math.round(numeric / 10000) : numeric;
-  return manwon.toLocaleString("ko-KR");
-}
 function fmtBig(n) {
   if (!Number.isFinite(n)) return "-";
   const abs = Math.abs(Math.round(n));
@@ -119,14 +117,14 @@ function fmtChartMoneyFromMan(manValue) {
 function getInput() {
   const currentAge = clamp(parseInt(fields.currentAge?.value || FIRE_DEFAULT_INPUT.currentAge, 10) || FIRE_DEFAULT_INPUT.currentAge, 20, 70);
   const targetRetireAge = clamp(parseInt(fields.targetRetireAge?.value || FIRE_DEFAULT_INPUT.targetRetireAge, 10) || FIRE_DEFAULT_INPUT.targetRetireAge, currentAge + 1, 90);
-  const currentNetWorth = parseMoneyValue(fields.currentNetWorth?.value || FIRE_DEFAULT_INPUT.currentNetWorth);
-  const monthlyExpense = parseMoneyValue(fields.monthlyExpense?.value || FIRE_DEFAULT_INPUT.monthlyExpense);
-  const monthlyInvestment = parseMoneyValue(fields.monthlyInvestment?.value || FIRE_DEFAULT_INPUT.monthlyInvestment);
-  const annualReturnRate = clamp((parseFloat(fields.annualReturnRate?.value || FIRE_DEFAULT_INPUT.annualReturnRate * 100) || 0) / 100, 0.01, 0.2);
+  const currentNetWorth = parseMoneyValue(fields.currentNetWorth?.value);
+  const monthlyExpense = parseMoneyValue(fields.monthlyExpense?.value);
+  const monthlyInvestment = parseMoneyValue(fields.monthlyInvestment?.value);
+  const annualReturnRate = clamp((parseFloat(fields.annualReturnRate?.value || FIRE_DEFAULT_INPUT.annualReturnRate * 100) || 0) / 100, 0.01, 0.3);
   const inflationRate = clamp((parseFloat(fields.inflationRate?.value || FIRE_DEFAULT_INPUT.inflationRate * 100) || 0) / 100, 0, 0.12);
   const withdrawalRate = clamp(parseFloat(fields.withdrawalRate?.value || FIRE_DEFAULT_INPUT.withdrawalRate), 0.03, 0.04);
-  const monthlyPassiveIncome = parseMoneyValue(fields.monthlyPassiveIncome?.value || 0);
-  const monthlyPension = parseMoneyValue(fields.monthlyPension?.value || 0);
+  const monthlyPassiveIncome = parseMoneyValue(fields.monthlyPassiveIncome?.value);
+  const monthlyPension = parseMoneyValue(fields.monthlyPension?.value);
   const fireMode = fields.fireMode?.value === "COUPLE" ? "COUPLE" : "SINGLE";
 
   return {
@@ -146,7 +144,7 @@ function getInput() {
 
 function formatMoneyFields() {
   moneyFieldKeys.forEach((key) => {
-    if (fields[key]) fields[key].value = formatMoneyValue(fields[key].value);
+    if (fields[key]) fields[key].value = formatManwonText(fields[key].value) || "0";
   });
 }
 
@@ -163,112 +161,6 @@ function renderAmountHints(input) {
   amountHintEls.monthlyExpense.textContent = fmtInlineMoney(input.monthlyExpense);
   amountHintEls.monthlyPassiveIncome.textContent = fmtInlineMoney(input.monthlyPassiveIncome);
   amountHintEls.monthlyPension.textContent = fmtInlineMoney(input.monthlyPension);
-}
-
-function baseMetrics(input) {
-  const annualExpense = input.monthlyExpense * 12;
-  const netAnnualExpense = Math.max((input.monthlyExpense - input.monthlyPassiveIncome - input.monthlyPension) * 12, 0);
-  const targetFireAsset = input.withdrawalRate > 0 ? netAnnualExpense / input.withdrawalRate : 0;
-  return { annualExpense, netAnnualExpense, targetFireAsset };
-}
-
-function simulateProjection(input, overrideMonthlyInvestment) {
-  const metrics = baseMetrics(input);
-  const monthlyRate = input.annualReturnRate / 12;
-  const monthlyInflation = input.inflationRate / 12;
-  const monthlyInvestment = overrideMonthlyInvestment === undefined ? input.monthlyInvestment : overrideMonthlyInvestment;
-  const maxMonths = Math.max((80 - input.currentAge) * 12, 12);
-  const targetMonths = Math.max((input.targetRetireAge - input.currentAge) * 12, 12);
-
-  let projectedAsset = input.currentNetWorth;
-  let targetAsset = metrics.targetFireAsset;
-  let expectedRetireAge = projectedAsset >= targetAsset ? input.currentAge : null;
-  let expectedRetireYear = projectedAsset >= targetAsset ? new Date().getFullYear() : null;
-  let achievedMonth = projectedAsset >= targetAsset ? 0 : null;
-  const projections = [{ age: input.currentAge, year: new Date().getFullYear(), projectedAsset: Math.round(projectedAsset), targetAsset: Math.round(targetAsset) }];
-
-  let targetAtDesired = targetAsset;
-  let projectedAtDesired = projectedAsset;
-
-  for (let month = 1; month <= maxMonths; month += 1) {
-    projectedAsset = projectedAsset * (1 + monthlyRate) + monthlyInvestment;
-    targetAsset = targetAsset * (1 + monthlyInflation);
-
-    if (month === targetMonths) {
-      targetAtDesired = targetAsset;
-      projectedAtDesired = projectedAsset;
-    }
-
-    if (achievedMonth === null && projectedAsset >= targetAsset) {
-      achievedMonth = month;
-      expectedRetireAge = input.currentAge + month / 12;
-      expectedRetireYear = new Date().getFullYear() + month / 12;
-    }
-
-    if (month % 12 === 0) {
-      projections.push({
-        age: input.currentAge + month / 12,
-        year: new Date().getFullYear() + month / 12,
-        projectedAsset: Math.round(projectedAsset),
-        targetAsset: Math.round(targetAsset),
-      });
-    }
-  }
-
-  const assetAtExpected = achievedMonth === null
-    ? projectedAtDesired
-    : projections.find((item) => Math.abs(item.age - Math.round(expectedRetireAge * 10) / 10) < 0.51)?.projectedAsset ?? projectedAsset;
-  const targetAtExpected = achievedMonth === null
-    ? targetAtDesired
-    : projections.find((item) => Math.abs(item.age - Math.round(expectedRetireAge * 10) / 10) < 0.51)?.targetAsset ?? targetAsset;
-
-  return {
-    ...metrics,
-    projections,
-    expectedRetireAge,
-    expectedRetireYear,
-    shortageAmount: Math.max(targetAtDesired - projectedAtDesired, 0),
-    projectedAtDesired,
-    targetAtDesired,
-    assetAtExpected,
-    targetAtExpected,
-  };
-}
-
-
-function simulateRetirementDepletion(input, result) {
-  const monthlyRate = input.annualReturnRate / 12;
-  const monthlyInflation = input.inflationRate / 12;
-  const maxMonths = Math.max((80 - input.targetRetireAge) * 12, 12);
-  let asset = Math.max(result.projectedAtDesired, 0);
-  let monthlyNeed = Math.max(input.monthlyExpense - input.monthlyPassiveIncome - input.monthlyPension, 0);
-  let depletedAge = asset <= 0 ? input.targetRetireAge : null;
-  const points = [{ age: input.targetRetireAge, asset: Math.round(asset), annualNeed: Math.round(monthlyNeed * 12) }];
-
-  for (let month = 1; month <= maxMonths; month += 1) {
-    asset = asset * (1 + monthlyRate) - monthlyNeed;
-    monthlyNeed = monthlyNeed * (1 + monthlyInflation);
-
-    if (asset <= 0 && depletedAge === null) {
-      asset = 0;
-      depletedAge = input.targetRetireAge + month / 12;
-    }
-
-    if (month % 12 === 0 || asset === 0) {
-      points.push({
-        age: input.targetRetireAge + month / 12,
-        asset: Math.round(Math.max(asset, 0)),
-        annualNeed: Math.round(monthlyNeed * 12),
-      });
-    }
-
-    if (asset === 0) break;
-  }
-
-  return {
-    points,
-    depletedAge,
-  };
 }
 
 function calculateAdditionalMonthlyNeeded(input, baseResult) {
@@ -333,7 +225,7 @@ function loadFromUrlParams() {
     net: ["currentNetWorth", 0, 100000000000],
     exp: ["monthlyExpense", 0, 100000000],
     inv: ["monthlyInvestment", 0, 100000000],
-    r: ["annualReturnRate", 1, 20],
+    r: ["annualReturnRate", 1, 30],
     infl: ["inflationRate", 0, 12],
     pi: ["monthlyPassiveIncome", 0, 100000000],
     pen: ["monthlyPension", 0, 100000000],
@@ -344,7 +236,7 @@ function loadFromUrlParams() {
     if (raw === null || !fields[fieldKey]) return;
     const value = Number(raw);
     if (!Number.isFinite(value)) return;
-    if (moneyFieldKeys.includes(fieldKey)) fields[fieldKey].value = formatMoneyValue(clamp(value, min, max));
+    if (moneyFieldKeys.includes(fieldKey)) fields[fieldKey].value = wonToManwonText(clamp(value, min, max));
     else fields[fieldKey].value = String(clamp(value, min, max));
   });
 
@@ -388,9 +280,9 @@ function renderKpis(input, result, additionalMonthlyNeeded, fireType, retirement
   if (additionalMonthlyNote) additionalMonthlyNote.textContent = additionalMonthlyNeeded > 0 ? "목표 시점에 맞추려면 추가 적립 필요" : "현재 투자금으로도 목표 시점 충족";
   const depletionAgeRounded = retirementResult.depletedAge === null ? null : Math.round(retirementResult.depletedAge * 10) / 10;
   if (depletionAgeValue) depletionAgeValue.textContent = depletionAgeRounded === null ? "80세+" : `${depletionAgeRounded}세`;
-  if (depletionAgeNote) depletionAgeNote.textContent = depletionAgeRounded === null ? "80세까지 자산 유지" : "재정 수명 차트 기준 자산 소진 시점";
+  if (depletionAgeNote) depletionAgeNote.textContent = `${depletionAgeRounded === null ? "80세까지 자산 유지" : "자산이 0원이 되는 시점"} · 은퇴 첫 달 필요액 ${fmtBig(retirementResult.startMonthlyNeed)}`;
   if (monthlyWithdrawValue) monthlyWithdrawValue.textContent = fmtBig(monthlyWithdrawable);
-  if (monthlyWithdrawNote) monthlyWithdrawNote.textContent = "예상 도달 자산 기준 월 인출 가능액";
+  if (monthlyWithdrawNote) monthlyWithdrawNote.textContent = "목표에 도달한 시점의 금액 기준(오늘 가치 아님)";
   if (fireTypeValue) fireTypeValue.textContent = fireType.label;
   if (fireTypeNote) fireTypeNote.textContent = fireType.note;
 
@@ -577,7 +469,7 @@ function runCalculation() {
 function resetAll() {
   Object.entries(FIRE_DEFAULT_INPUT).forEach(([key, value]) => {
     if (!fields[key]) return;
-    if (moneyFieldKeys.includes(key)) fields[key].value = formatMoneyValue(value);
+    if (moneyFieldKeys.includes(key)) fields[key].value = wonToManwonText(value);
     else if (["annualReturnRate", "inflationRate"].includes(key)) fields[key].value = (value * 100).toFixed(1);
     else fields[key].value = String(value);
   });
@@ -601,7 +493,7 @@ async function copyLink() {
 Object.entries(fields).forEach(([key, field]) => {
   if (!field) return;
   field.addEventListener("input", () => {
-    if (moneyFieldKeys.includes(key)) field.value = formatMoneyValue(parseMoneyValue(field.value));
+    if (moneyFieldKeys.includes(key)) field.value = formatManwonText(field.value);
     runCalculation();
   });
   field.addEventListener("change", runCalculation);
@@ -623,7 +515,7 @@ quickValueButtons.forEach((button) => {
     const target = button.getAttribute("data-quick-target");
     const value = Number(button.getAttribute("data-quick-value") || 0);
     if (!target || !fields[target] || !Number.isFinite(value)) return;
-    fields[target].value = formatMoneyValue(value);
+    fields[target].value = wonToManwonText(value);
     runCalculation();
   });
 });
@@ -632,7 +524,7 @@ presetGrid?.querySelectorAll("[data-preset-code]").forEach((button) => {
   button.addEventListener("click", () => {
     const monthlyExpense = parseInt(button.getAttribute("data-monthly-expense") || "0", 10);
     if (fields.monthlyExpense && monthlyExpense > 0) {
-      fields.monthlyExpense.value = formatMoneyValue(monthlyExpense);
+      fields.monthlyExpense.value = wonToManwonText(monthlyExpense);
       runCalculation();
     }
   });

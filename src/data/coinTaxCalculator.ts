@@ -1,12 +1,13 @@
 export const CTC_RULES = {
-  taxStartDateLabel: "2027년 1월 1일 이후 양도·대여분",
+  taxStartDateLabel: "2029년 1월 1일 이후 양도·대여분",
+  taxStartYear: 2029,
   basicDeduction: 2_500_000,
   incomeTaxRate: 0.2,
   localTaxRate: 0.02,
   effectiveTaxRate: 0.22,
   defaultBuyFeeRate: 0.0005,
   defaultSellFeeRate: 0.0005,
-  defaultTaxYear: 2027,
+  defaultTaxYear: 2029,
 };
 
 export const CTC_DEFAULT_INPUT = {
@@ -66,7 +67,7 @@ export const CTC_SCENARIO_PRESETS = [
       assetName: "XRP",
       averageBuyPrice: 1_000,
       quantity: 5_000,
-      sellPrice: 1_510,
+      sellPrice: 1_500,
       buyFeeRate: 0.0005,
       sellFeeRate: 0.0005,
       extraCost: 0,
@@ -78,7 +79,7 @@ export const CTC_FAQ = [
   {
     question: "코인 세금은 언제부터 적용되나요?",
     answer:
-      "국세청 공개 안내 기준으로 가상자산소득 과세는 2027년 1월 1일 이후 양도·대여분부터 적용되는 흐름을 반영했습니다. 실제 신고 시점에는 최신 법령과 공지 변경 여부를 함께 확인하는 편이 안전합니다.",
+      "2029년 1월 1일 이후 양도·대여분부터입니다. 2026년 12월 2일 국회 본회의에서 시행일을 2027년에서 2년 더 미루는 소득세법 개정안이 통과됐습니다. 2028년까지 판 코인의 차익에는 이 세금이 붙지 않습니다. 이번이 네 번째 유예라 시행 전에 다시 바뀔 수 있으니 매도 전에 최신 법령을 확인하세요.",
   },
   {
     question: "250만원 기본공제는 어떻게 반영되나요?",
@@ -94,6 +95,11 @@ export const CTC_FAQ = [
     question: "22% 세율이 왜 기본값인가요?",
     answer:
       "국세 20%에 지방소득세를 반영한 체감 계산값으로 22%를 기본값으로 제공합니다. 필요하면 화면에서 국세 20% 기준으로 바로 전환해서 비교할 수 있습니다.",
+  },
+  {
+    question: "손실이 난 해의 손실은 다음 해에 빼 주나요?",
+    answer:
+      "이번 개정으로 2029년 이후 생긴 가상자산 순손실을 신고하면 다음 해부터 3년 동안 가상자산 소득에서 뺄 수 있게 됩니다. 이 계산기는 한 번의 매도만 계산하므로 이월한 손실은 반영하지 않습니다.",
   },
   {
     question: "여러 코인을 한 번에 계산할 수 있나요?",
@@ -139,6 +145,13 @@ export const CTC_NEXT_CONTENT = {
 };
 
 export const CTC_SOURCE_LINKS = [
+  {
+    href: "https://biz.sbs.co.kr/amp/article/20000350436",
+    label: "가상자산 과세 2년 유예 보도",
+    source: "SBS Biz",
+    title: "가상자산 과세 2029년부터… 소득세법 본회의 통과",
+    desc: "2026년 12월 2일 국회를 통과한 과세 유예 내용을 확인할 수 있습니다.",
+  },
   {
     href: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=238935&mi=40370",
     label: "국세청 가상자산소득 과세 개요",

@@ -1,3 +1,5 @@
+import { calcCoinDca, formatPrice, formatPriceText, parsePrice } from "./coin-price-core.js?v=20261225f";
+
 (() => {
   const configEl = document.getElementById("coinDcaCalculatorConfig");
   const config = JSON.parse(configEl?.textContent || "{}");
@@ -36,22 +38,6 @@
 
   let state = { ...defaultInput };
 
-  function numberOnly(value) {
-    return String(value || "").replace(/[^\d.-]/g, "");
-  }
-
-  function sanitize(value, fallback, min, max) {
-    const n = Number(numberOnly(value));
-    if (!Number.isFinite(n) || n < min) return fallback;
-    if (typeof max === "number") return Math.min(n, max);
-    return n;
-  }
-
-  function formatInput(value) {
-    const n = Number(numberOnly(value));
-    return Number.isFinite(n) ? Math.round(n).toLocaleString("ko-KR") : "";
-  }
-
   function fmtWon(value) {
     const rounded = Math.round(value);
     return `${rounded.toLocaleString("ko-KR")}원`;
@@ -85,70 +71,26 @@
     return "";
   }
 
+  // 입력 중에는 칸의 글자를 기본값으로 바꾸지 않는다. 읽지 못한 값은 null 로 두고 안내만 띄운다.
   function readInputs() {
     state.coinName = String(els.coin?.value || "").trim() || "코인";
-    state.monthlyAmount = sanitize(els.monthly?.value, defaultInput.monthlyAmount, 1000);
-    state.months = Math.round(sanitize(els.months?.value, defaultInput.months, 1, 120));
-    state.currentPrice = sanitize(els.price?.value, defaultInput.currentPrice, 1);
-    const rawStart = String(els.startPrice?.value || "").trim();
-    state.startPrice = rawStart ? sanitize(rawStart, null, 1) : null;
+    state.monthlyAmount = parsePrice(els.monthly?.value);
+    state.months = Math.min(120, Math.round(Number(els.months?.value) || 0));
+    state.currentPrice = parsePrice(els.price?.value);
+    state.startPrice = parsePrice(els.startPrice?.value) || null;
   }
 
   function writeInputs(next) {
     state = { ...state, ...next };
     if (els.coin) els.coin.value = state.coinName || "";
-    if (els.monthly) els.monthly.value = Math.round(state.monthlyAmount).toLocaleString("ko-KR");
+    if (els.monthly) els.monthly.value = formatPriceText(state.monthlyAmount);
     if (els.months) els.months.value = String(Math.round(state.months));
-    if (els.price) els.price.value = Math.round(state.currentPrice).toLocaleString("ko-KR");
-    if (els.startPrice) {
-      els.startPrice.value = state.startPrice ? Math.round(state.startPrice).toLocaleString("ko-KR") : "";
-    }
-  }
-
-  function calculate(input) {
-    const effectiveStart = input.startPrice ?? input.currentPrice;
-    const months = Math.max(1, Math.round(input.months));
-    let totalCoins = 0;
-    const monthlyData = [];
-
-    for (let i = 0; i < months; i += 1) {
-      const t = months === 1 ? 0 : i / (months - 1);
-      const price = effectiveStart + (input.currentPrice - effectiveStart) * t;
-      const coinsThisMonth = input.monthlyAmount / price;
-      totalCoins += coinsThisMonth;
-      const totalInvested = input.monthlyAmount * (i + 1);
-
-      monthlyData.push({
-        month: i + 1,
-        price,
-        coinsThisMonth,
-        totalCoins,
-        totalInvested,
-        avgBuyPrice: totalInvested / totalCoins,
-      });
-    }
-
-    const totalInvested = input.monthlyAmount * months;
-    const avgBuyPrice = totalInvested / totalCoins;
-    const currentValue = totalCoins * input.currentPrice;
-    const profitLoss = currentValue - totalInvested;
-    const returnRate = totalInvested > 0 ? (profitLoss / totalInvested) * 100 : 0;
-
-    return {
-      totalInvested,
-      totalCoins,
-      avgBuyPrice,
-      currentValue,
-      profitLoss,
-      returnRate,
-      breakEvenPrice: avgBuyPrice,
-      monthlyData,
-      simpleMode: input.startPrice === null || input.startPrice === input.currentPrice,
-    };
+    if (els.price) els.price.value = formatPriceText(state.currentPrice);
+    if (els.startPrice) els.startPrice.value = state.startPrice ? formatPriceText(state.startPrice) : "";
   }
 
   function renderKpi(result) {
-    if (els.avgPrice) els.avgPrice.textContent = fmtWon(result.avgBuyPrice);
+    if (els.avgPrice) els.avgPrice.textContent = formatPrice(result.avgBuyPrice);
     if (els.totalInvested) els.totalInvested.textContent = fmtCompactWon(result.totalInvested);
     if (els.currentValue) els.currentValue.textContent = fmtCompactWon(result.currentValue);
     if (els.returnRate) {
@@ -178,11 +120,11 @@
   function renderMessage(result) {
     if (!els.message) return;
     const coin = escapeHtml(state.coinName || "코인");
-    const startText = state.startPrice ? `${fmtCompactWon(state.startPrice)}부터 ` : "";
+    const startText = state.startPrice ? `${state.startPrice >= 10000 ? fmtCompactWon(state.startPrice) : formatPrice(state.startPrice)}부터 ` : "";
     const direction = result.profitLoss > 0 ? "수익 구간" : result.profitLoss < 0 ? "손실 구간" : "손익분기 구간";
     const modeNote = result.simpleMode
       ? "시작가를 입력하지 않아 전 기간을 현재가로 매수한 단순 모드입니다. 이 결과는 수익률보다 보유 수량 확인에 가깝습니다."
-      : `평균 매수가는 약 ${fmtWon(result.avgBuyPrice)}이며 현재가 대비 ${fmtRate(result.returnRate)}의 세전 수익률로 추정됩니다.`;
+      : `평균 매수가는 약 ${formatPrice(result.avgBuyPrice)}이며 현재가 대비 ${fmtRate(result.returnRate)}의 세전 수익률로 추정됩니다.`;
 
     els.message.innerHTML = `
       <strong>${coin} DCA 결과는 ${direction}입니다.</strong>
@@ -209,7 +151,7 @@
       const cls = classify(profit);
       return `
         <tr class="${row.current ? "is-current" : ""}">
-          <td>${row.label} (${fmtWon(price)})</td>
+          <td>${row.label} (${formatPrice(price)})</td>
           <td>${fmtCompactWon(value)}</td>
           <td class="${cls}">${profit >= 0 ? "+" : ""}${fmtCompactWon(profit)}</td>
           <td class="${cls}">${fmtRate(rate)}</td>
@@ -234,10 +176,10 @@
       return `
         <tr>
           <td>${item.month}개월차</td>
-          <td>${fmtWon(item.price)}</td>
+          <td>${formatPrice(item.price)}</td>
           <td>${fmtCoin(item.coinsThisMonth)}</td>
           <td>${fmtCoin(item.totalCoins)}</td>
-          <td>${fmtWon(item.avgBuyPrice)}</td>
+          <td>${formatPrice(item.avgBuyPrice)}</td>
         </tr>
       `;
     }).join("");
@@ -254,8 +196,8 @@
     params.set("coin", state.coinName);
     params.set("monthly", Math.round(state.monthlyAmount));
     params.set("months", Math.round(state.months));
-    params.set("price", Math.round(state.currentPrice));
-    if (state.startPrice) params.set("start", Math.round(state.startPrice));
+    params.set("price", state.currentPrice);
+    if (state.startPrice) params.set("start", state.startPrice);
     history.replaceState(null, "", `${location.pathname}?${params.toString()}`);
   }
 
@@ -264,10 +206,10 @@
     if (!params.toString()) return false;
     const next = {
       coinName: params.get("coin") || defaultInput.coinName,
-      monthlyAmount: sanitize(params.get("monthly"), defaultInput.monthlyAmount, 1000),
-      months: Math.round(sanitize(params.get("months"), defaultInput.months, 1, 120)),
-      currentPrice: sanitize(params.get("price"), defaultInput.currentPrice, 1),
-      startPrice: params.get("start") ? sanitize(params.get("start"), null, 1) : null,
+      monthlyAmount: parsePrice(params.get("monthly")) || defaultInput.monthlyAmount,
+      months: Math.min(120, Math.max(1, Math.round(Number(params.get("months")) || defaultInput.months))),
+      currentPrice: parsePrice(params.get("price")) || defaultInput.currentPrice,
+      startPrice: params.has("price") ? parsePrice(params.get("start")) || null : defaultInput.startPrice,
     };
     writeInputs(next);
     return true;
@@ -275,23 +217,22 @@
 
   function render() {
     readInputs();
-    writeInputs(state);
 
-    if (state.monthlyAmount < 1000) {
+    if (!(state.monthlyAmount >= 1000)) {
       setError("월 적립액은 1,000원 이상 입력하세요.");
       return;
     }
-    if (state.months < 1) {
+    if (!(state.months >= 1)) {
       setError("적립 기간은 1개월 이상 입력하세요.");
       return;
     }
-    if (state.currentPrice < 1) {
-      setError("현재 코인 가격은 1원 이상 입력하세요.");
+    if (!(state.currentPrice > 0)) {
+      setError("현재 코인 가격을 입력하세요. 0.5원처럼 소수점도 됩니다.");
       return;
     }
 
     setError("");
-    const result = calculate(state);
+    const result = calcCoinDca(state);
     renderKpi(result);
     renderMessage(result);
     renderScenarioTable(result);
@@ -337,9 +278,13 @@
 
   function bindEvents() {
     qa("[data-cdca-input]").forEach((input) => {
-      input.addEventListener("input", render);
+      const key = input.dataset.cdcaInput;
+      input.addEventListener("input", () => {
+        if (["monthly", "price", "startPrice"].includes(key)) input.value = formatPriceText(input.value);
+        render();
+      });
       input.addEventListener("change", () => {
-        if (input.dataset.cdcaInput !== "coin") input.value = formatInput(input.value);
+        if (key === "months") input.value = String(Math.min(120, Math.max(1, Math.round(Number(input.value) || defaultInput.months))));
         render();
       });
     });
