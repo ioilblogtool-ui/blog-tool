@@ -1,308 +1,107 @@
-const $ = (selector) => document.querySelector(selector);
-const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+import { fromGross, fromNet, maxNetMan, MAX_ANNUAL_MAN, MAX_FAMILY } from "./doctor-salary-core.js?v=20261225";
 
-const configNode = document.getElementById("dscConfig");
+const $ = (id) => document.getElementById(id);
+const presets = JSON.parse($("dscConfig").textContent);
+const DEFAULT = { mode: presets[0].mode, amount: presets[0].amount, dependents: 0, children: 0 };
+const state = { ...DEFAULT };
 
-if (!configNode) {
-  throw new Error("doctor salary calculator config is missing");
-}
+const num = (n) => Math.round(n).toLocaleString("ko-KR");
+const formatWon = (won) => {
+  const man = Math.round(won / 10_000);
+  const eok = Math.floor(man / 10_000);
+  const rest = man % 10_000;
+  return `${eok ? `${eok}억 ` : ""}${rest || !eok ? `${num(rest)}만 원` : "원"}`;
+};
+const digits = (text) => Number(String(text).replace(/[^\d]/g, "")) || 0;
+const clampInt = (value, max) => Math.min(max, Math.max(0, Math.floor(Number(value) || 0)));
 
-const { workTypes, traineeStages, residentSteps, specialties, allowances, defaultInput, presets } = JSON.parse(
-  configNode.textContent || "{}"
-);
+function render({ keepAmount = false } = {}) {
+  const family = { dependents: state.dependents, children: state.children };
+  const isNet = state.mode === "net";
+  const max = isNet ? maxNetMan(family) : MAX_ANNUAL_MAN;
+  const over = state.amount > max;
 
-const state = { ...defaultInput };
-const numberFormatter = new Intl.NumberFormat("ko-KR");
-
-const EMPLOYEE_NET_RATIO = 0.7;
-const SELF_EMPLOYED_NET_RATIO = 0.65;
-
-function formatMan(value) {
-  const amount = Math.round(Number(value || 0));
-  const eok = Math.floor(amount / 100000000);
-  const man = Math.floor((amount % 100000000) / 10000);
-
-  if (eok > 0 && man > 0) return `${eok}억 ${numberFormatter.format(man)}만`;
-  if (eok > 0) return `${eok}억`;
-  return `${numberFormatter.format(man)}만`;
-}
-
-function formatRangeWon(range) {
-  const [min, max] = range;
-  if (min === max) return `약 ${formatMan(min)}원`;
-  return `약 ${formatMan(min)} ~ ${formatMan(max)}원`;
-}
-
-function withTopicParticle(word) {
-  const lastChar = word.charCodeAt(word.length - 1);
-  if (lastChar < 0xac00 || lastChar > 0xd7a3) return `${word}는`;
-  const hasJongseong = (lastChar - 0xac00) % 28 !== 0;
-  return hasJongseong ? `${word}은` : `${word}는`;
-}
-
-function setText(selector, value) {
-  const element = $(selector);
-  if (element) element.textContent = value;
-}
-
-function getWorkType(id) {
-  return workTypes.find((t) => t.id === id) || workTypes[0];
-}
-
-function getSpecialty(name) {
-  return specialties.find((s) => s.specialty === name) || specialties[0];
-}
-
-function getResidentStep(stage) {
-  return residentSteps.find((s) => s.stage === stage) || residentSteps[0];
-}
-
-function calculate(input) {
-  const workType = getWorkType(input.workTypeId);
-  let annualRange;
-  let monthlyRange;
-  let monthlyLabel;
-  let detailLabel;
-  let detailNote;
-
-  if (input.workTypeId === "trainee") {
-    const step = getResidentStep(input.residentStage);
-    annualRange = [step.annualEstimate, step.annualEstimate];
-    monthlyRange = [step.monthlyTotal, step.monthlyTotal];
-    monthlyLabel = "월 급여 (수당포함, 세전 추정)";
-    detailLabel = step.label;
-    detailNote = step.note;
-  } else if (input.workTypeId === "fellow") {
-    const step = getResidentStep("fellow");
-    annualRange = [step.annualEstimate, step.annualEstimate];
-    monthlyRange = [step.monthlyTotal, step.monthlyTotal];
-    monthlyLabel = "월 급여 (수당포함, 세전 추정)";
-    detailLabel = step.label;
-    detailNote = step.note;
-  } else if (input.workTypeId === "employee" || input.workTypeId === "self_employed") {
-    const specialty = getSpecialty(input.specialtyId);
-    const isEmployee = input.workTypeId === "employee";
-    const specialtyRange = isEmployee
-      ? [specialty.employeeAnnualMin, specialty.employeeAnnualMax]
-      : [specialty.selfEmployedMin, specialty.selfEmployedMax];
-
-    if (specialtyRange[0] === 0 && specialtyRange[1] === 0) {
-      annualRange = [workType.annualMin, workType.annualMax];
-      detailNote = `${withTopicParticle(specialty.specialty)} 개원 사례가 거의 없어 ${workType.name} 전체 범위로 표시합니다.`;
-    } else {
-      annualRange = specialtyRange;
-      detailNote = specialty.note;
-    }
-
-    const ratio = isEmployee ? EMPLOYEE_NET_RATIO : SELF_EMPLOYED_NET_RATIO;
-    monthlyRange = [Math.round((annualRange[0] / 12) * ratio), Math.round((annualRange[1] / 12) * ratio)];
-    monthlyLabel = "월 실수령 (추정)";
-    detailLabel = specialty.specialty;
-  } else {
-    annualRange = [workType.annualMin, workType.annualMax];
-    monthlyRange = [workType.monthlyNetMin, workType.monthlyNetMax];
-    monthlyLabel = "월 실수령 (추정)";
-    detailLabel = workType.badge;
-    detailNote = workType.description;
-  }
-
-  return { workType, annualRange, monthlyRange, monthlyLabel, detailLabel, detailNote };
-}
-
-function renderAllowanceNotes() {
-  const target = $("#dscAllowanceNotes");
-  if (!target) return;
-
-  target.innerHTML = allowances
-    .map(
-      (item) => `
-      <li><strong>${item.name}</strong> — ${item.amount} <span>(${item.condition})</span></li>
-    `
-    )
-    .join("");
-}
-
-function renderSpecialtyTable(input) {
-  const target = $("#dscSpecialtyRows");
-  if (!target) return;
-
-  const showSelf = input.workTypeId === "self_employed";
-  const isSpecialtyRelevant = input.workTypeId === "employee" || input.workTypeId === "self_employed";
-
-  target.innerHTML = specialties
-    .map((row) => {
-      const isSelected = isSpecialtyRelevant && row.specialty === input.specialtyId;
-      const selfRange =
-        row.selfEmployedMin === 0 && row.selfEmployedMax === 0
-          ? "개원 사례 거의 없음"
-          : formatRangeWon([row.selfEmployedMin, row.selfEmployedMax]);
-      return `
-        <tr class="${isSelected ? "is-selected" : ""}">
-          <td><strong>${row.specialty}</strong></td>
-          <td>${formatRangeWon([row.employeeAnnualMin, row.employeeAnnualMax])}</td>
-          <td>${selfRange}</td>
-          <td>${row.demandLevel}</td>
-        </tr>
-      `;
-    })
-    .join("");
-
-  void showSelf;
-}
-
-function renderResidentTable(input) {
-  const target = $("#dscResidentRows");
-  if (!target) return;
-
-  const isResident = input.workTypeId === "trainee" || input.workTypeId === "fellow";
-  const selectedStage = input.workTypeId === "fellow" ? "fellow" : input.residentStage;
-
-  target.innerHTML = residentSteps
-    .map((step) => {
-      const isSelected = isResident && step.stage === selectedStage;
-      return `
-        <tr class="${isSelected ? "is-selected" : ""}">
-          <td><strong>${step.label}</strong></td>
-          <td>${formatMan(step.monthlyTotal)}원</td>
-          <td>${formatMan(step.annualEstimate)}원</td>
-        </tr>
-      `;
-    })
-    .join("");
-}
-
-function syncInputsFromState() {
-  $$(".dsc-worktype-btn").forEach((button) => {
-    button.classList.toggle("is-active", button.dataset.workType === state.workTypeId);
+  document.querySelectorAll('input[name="dscMode"]').forEach((el) => { el.checked = el.value === state.mode; });
+  document.querySelectorAll("[data-preset]").forEach((el) => {
+    const p = presets[Number(el.dataset.preset)];
+    const active = p.mode === state.mode && p.amount === state.amount;
+    el.classList.toggle("is-active", active);
+    el.setAttribute("aria-pressed", String(active));
   });
+  $("dscAmountLabel").textContent = isNet ? "세후 월급 (만 원)" : "세전 연봉 (만 원)";
+  if (!keepAmount) $("dscAmount").value = state.amount ? num(state.amount) : "";
+  $("dscDependents").value = state.dependents;
+  $("dscChildren").value = state.children;
+  $("dscChildren").max = state.dependents;
 
-  const stageField = $("#dscStageField");
-  const specialtyField = $("#dscSpecialtyField");
+  const error = !state.amount ? "금액을 입력하면 바로 계산합니다." : over ? `${num(max)}만 원까지 계산할 수 있습니다.` : "";
+  $("dscMessage").textContent = error;
+  $("dscMessage").hidden = !error;
 
-  if (stageField) stageField.classList.toggle("is-hidden", state.workTypeId !== "trainee");
-  if (specialtyField) {
-    specialtyField.classList.toggle(
-      "is-hidden",
-      !(state.workTypeId === "employee" || state.workTypeId === "self_employed")
-    );
+  const r = error ? null : isNet ? fromNet(state.amount, family) : fromGross(state.amount, family);
+  const set = (id, value) => { $(id).textContent = r ? value(r) : "-"; };
+  $("dscMainLabel").textContent = isNet ? "필요한 세전 연봉" : "월 실수령";
+  $("dscSubLabel").textContent = isNet ? "월 실수령" : "세전 연봉";
+  set(isNet ? "dscMain" : "dscSub", (x) => formatWon(x.annual));
+  set(isNet ? "dscSub" : "dscMain", (x) => formatWon(x.monthlyNet));
+  set("dscDeduction", (x) => formatWon(x.deductions));
+  set("dscGrossMonthly", (x) => `${num(x.monthlyGross)}원`);
+  set("dscTax", (x) => `${num(x.incomeTax + x.localTax)}원`);
+  set("dscPension", (x) => `${num(x.pension)}원`);
+  set("dscHealth", (x) => `${num(x.health + x.longTermCare)}원`);
+  set("dscEmployment", (x) => `${num(x.employment)}원`);
+  set("dscNetMonthly", (x) => `${num(x.monthlyNet)}원`);
+}
+
+function readUrl() {
+  const p = new URLSearchParams(window.location.search);
+  const amount = digits(p.get("amount"));
+  if (!amount) return;
+  state.mode = p.get("mode") === "net" ? "net" : "gross";
+  state.amount = amount;
+  state.dependents = clampInt(p.get("dep"), MAX_FAMILY);
+  state.children = clampInt(p.get("child"), state.dependents);
+}
+
+document.querySelectorAll('input[name="dscMode"]').forEach((el) => el.addEventListener("change", () => {
+  // 금액은 유지하지 않고, 지금 결과에 해당하는 금액으로 바꾼다
+  const family = { dependents: state.dependents, children: state.children };
+  const valid = state.amount && state.amount <= (state.mode === "net" ? maxNetMan(family) : MAX_ANNUAL_MAN);
+  if (valid) {
+    state.amount = el.value === "net"
+      ? Math.floor(fromGross(state.amount, family).monthlyNet / 10_000)
+      : Math.round(fromNet(state.amount, family).annual / 10_000);
   }
-
-  const stageSelect = $('[data-dsc="residentStage"]');
-  const specialtySelect = $('[data-dsc="specialtyId"]');
-
-  if (stageSelect) stageSelect.value = state.residentStage;
-  if (specialtySelect) specialtySelect.value = state.specialtyId;
-}
-
-function render() {
-  const result = calculate(state);
-
-  setText("#dscMonthlyLabel", result.monthlyLabel);
-  setText("#dscMonthlyValue", formatRangeWon(result.monthlyRange));
-  setText("#dscAnnualValue", formatRangeWon(result.annualRange));
-  setText("#dscDetailLabel", result.detailLabel);
-  setText("#dscDetailNote", result.detailNote || "");
-  setText("#dscWorkTypeLabel", result.workType.name);
-
-  const monthlyName = result.monthlyLabel.replace(" (추정)", "").replace(" (수당포함, 세전 추정)", "");
-  setText(
-    "#dscSummaryText",
-    `${result.workType.name} (${result.detailLabel}) 기준 연봉은 ${formatRangeWon(result.annualRange)}, ${withTopicParticle(monthlyName)} ${formatRangeWon(result.monthlyRange)}으로 추정됩니다.`
-  );
-
-  renderSpecialtyTable(state);
-  renderResidentTable(state);
-  syncInputsFromState();
-}
-
-function applyPreset(id) {
-  const preset = presets.find((item) => item.id === id);
-  if (!preset) return;
-
-  Object.assign(state, preset.input);
-
-  $$(".dsc-preset-btn").forEach((button) => {
-    button.classList.toggle("is-active", button.dataset.preset === id);
-  });
-
+  state.mode = el.value;
   render();
-}
-
-function applyQueryParams() {
-  const params = new URLSearchParams(window.location.search);
-
-  const workTypeId = params.get("workTypeId");
-  if (workTypeId && workTypes.some((t) => t.id === workTypeId)) state.workTypeId = workTypeId;
-
-  const specialtyId = params.get("specialtyId");
-  if (specialtyId && specialties.some((s) => s.specialty === specialtyId)) state.specialtyId = specialtyId;
-
-  const residentStage = params.get("residentStage");
-  if (residentStage && traineeStages.some((s) => s.stage === residentStage)) state.residentStage = residentStage;
-}
-
-function init() {
-  applyQueryParams();
-  syncInputsFromState();
-
-  $$(".dsc-worktype-btn").forEach((button) => {
-    button.addEventListener("click", () => {
-      state.workTypeId = button.dataset.workType;
-      render();
-    });
-  });
-
-  const stageSelect = $('[data-dsc="residentStage"]');
-  if (stageSelect) {
-    stageSelect.addEventListener("change", () => {
-      state.residentStage = stageSelect.value;
-      render();
-    });
-  }
-
-  const specialtySelect = $('[data-dsc="specialtyId"]');
-  if (specialtySelect) {
-    specialtySelect.addEventListener("change", () => {
-      state.specialtyId = specialtySelect.value;
-      render();
-    });
-  }
-
-  $$(".dsc-preset-btn").forEach((button) => {
-    button.addEventListener("click", () => applyPreset(button.dataset.preset));
-  });
-
-  const resetBtn = document.getElementById("dscResetBtn");
-  if (resetBtn) {
-    resetBtn.addEventListener("click", () => {
-      Object.keys(state).forEach((key) => delete state[key]);
-      Object.assign(state, defaultInput);
-
-      $$(".dsc-preset-btn").forEach((button, index) => {
-        button.classList.toggle("is-active", index === 0);
-      });
-
-      render();
-    });
-  }
-
-  const copyBtn = document.getElementById("dscCopyBtn");
-  if (copyBtn) {
-    copyBtn.addEventListener("click", async () => {
-      const url = new URL(window.location.href);
-      url.searchParams.set("workTypeId", state.workTypeId);
-      url.searchParams.set("specialtyId", state.specialtyId);
-      url.searchParams.set("residentStage", state.residentStage);
-      await navigator.clipboard?.writeText(url.toString());
-      copyBtn.textContent = "링크 복사됨";
-      setTimeout(() => {
-        copyBtn.textContent = "링크 복사";
-      }, 1600);
-    });
-  }
-
-  renderAllowanceNotes();
+}));
+$("dscAmount").addEventListener("input", (e) => { state.amount = digits(e.target.value); render({ keepAmount: true }); });
+$("dscAmount").addEventListener("blur", () => render());
+$("dscDependents").addEventListener("change", (e) => {
+  state.dependents = clampInt(e.target.value, MAX_FAMILY);
+  state.children = Math.min(state.children, state.dependents);
   render();
-}
+});
+$("dscChildren").addEventListener("change", (e) => { state.children = clampInt(e.target.value, state.dependents); render(); });
+document.querySelectorAll("[data-preset]").forEach((el) => el.addEventListener("click", () => {
+  const { mode, amount } = presets[Number(el.dataset.preset)];
+  Object.assign(state, { mode, amount });
+  render();
+}));
+$("dscResetBtn").addEventListener("click", () => { Object.assign(state, DEFAULT); render(); });
+$("dscCopyBtn").addEventListener("click", async (e) => {
+  const url = new URL(window.location.pathname, window.location.origin);
+  url.search = new URLSearchParams({ mode: state.mode, amount: state.amount, dep: state.dependents, child: state.children }).toString();
+  const button = e.currentTarget;
+  const label = button.textContent;
+  try {
+    await navigator.clipboard.writeText(url.toString());
+    button.textContent = "링크 복사됨";
+  } catch {
+    button.textContent = "복사하지 못했습니다";
+  }
+  setTimeout(() => { button.textContent = label; }, 1600);
+});
 
-init();
+readUrl();
+render();

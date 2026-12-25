@@ -5,290 +5,216 @@ import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import NextSteps from "../../components/NextSteps.astro";
 import SeoContent from "../../components/SeoContent.astro";
+import { withBase } from "../../utils/base";
 import {
-  DR_META,
-  DR_HERO_STATS,
-  DOCTOR_TYPES,
-  RESIDENT_STEPS,
-  SPECIALTY_ROWS,
-  HOSPITAL_TYPES,
-  DOCTOR_ALLOWANCES,
-  TOTAL_COMP,
-  DOCTOR_FAQ,
+  DR_META, DR_INTRO, DR_SOURCES, DOCTOR_AVG_2023, DOCTOR_FAQ, HOSPITAL_ROWS, OTHER_JOBS_2023,
+  OWNER_2020, EMPLOYED_2020, MALE_2020, FEMALE_2020, MOEL_DOCTOR, SPECIALTY_ROWS,
+  RESIDENT_ROWS, RESIDENT_NET_AVG_2022, RESIDENT_HOURLY_AVG_2026, RESIDENT_SPECIALTY_2022, MINIMUM_WAGE_2026, MONTHLY_HOURS,
+  PROFESSOR_ROWS, baseMonthlyMan, formatMan, monthlyNetMan,
 } from "../../data/doctorSalary2026";
 
-const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
-  ? import.meta.env.BASE_URL
-  : `${import.meta.env.BASE_URL}/`;
-const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
-
-const fmt = (n: number) => Math.round(n / 10_000).toLocaleString("ko-KR");
-const fmtWon = (n: number) => n.toLocaleString("ko-KR");
-
-const surgicalSpecialties = SPECIALTY_ROWS.filter((s) => s.category === "surgical");
-const internalSpecialties = SPECIALTY_ROWS.filter((s) => s.category === "internal");
-const otherSpecialties = SPECIALTY_ROWS.filter((s) => s.category === "support" || s.category === "other");
-
-const faqItems = DOCTOR_FAQ.map((f) => ({ question: f.q, answer: f.a }));
-
-const chartLabels = RESIDENT_STEPS.map((s) => s.label);
-const chartData   = RESIDENT_STEPS.map((s) => Math.round(s.annualEstimate / 10_000));
-
-const allowanceFixed       = DOCTOR_ALLOWANCES.filter((a) => a.type === "fixed");
-const allowancePerformance = DOCTOR_ALLOWANCES.filter((a) => a.type === "performance");
-const allowanceSpecial     = DOCTOR_ALLOWANCES.filter((a) => a.type === "special");
+const num = (n: number) => n.toLocaleString("ko-KR");
+/** 좁은 표에서 금액이 두 줄로 갈라지지 않게 한다 */
+const won = (man: number) => formatMan(man).replaceAll(" ", "\u00a0");
+const eok = (man: number) => `${(man / 10_000).toFixed(2)}억`;
+const net = (man: number) => `${num(monthlyNetMan(man))}만\u00a0원`;
+const hospital = (id: string) => HOSPITAL_ROWS.find((h) => h.id === id)!;
+const chartRows = SPECIALTY_ROWS.filter((s) => s.clinic2020);
+const [topA, topB] = RESIDENT_SPECIALTY_2022.highest;
+const [lowA, lowB] = RESIDENT_SPECIALTY_2022.lowest;
+const sources = Object.values(DR_SOURCES);
 ---
 
 <BaseLayout title={DR_META.title} description={DR_META.description}>
   <SiteHeader />
 
   <main class="container page-shell report-page dr-page">
-
-    <!-- A. Hero -->
     <CalculatorHero
       eyebrow="직업·연봉 리포트"
-      title="의사 연봉 실수령액 완전 정리 2026"
-      description="전공의·봉직의·개원의·교수별 연봉 비교 · 전공과별 수입 격차 · 수련 단계별 급여까지 한눈에"
+      title="의사 연봉 2026"
+      description={`의사 평균 연봉은 ${formatMan(DOCTOR_AVG_2023)}입니다. 일하는 병원과 전공과, 인턴·레지던트 연차별로 얼마나 다른지 비교했습니다.`}
     />
 
-    <!-- B. InfoNotice -->
     <InfoNotice
-      title="데이터 기준 안내"
+      title="금액을 볼 때 확인하세요"
       lines={[
-        "수련 단계별 급여는 전공의 수련규정 및 병원 공시 급여 기준 추정치입니다.",
-        "봉직의·개원의 연봉은 보건복지부 의료인력 실태조사 및 업계 공개 자료 기반 추정치로 병원·전공·지역별 편차가 매우 큽니다.",
-        "세후 실수령은 미혼·부양가족 없음 기준이며, 개인 공제 조건에 따라 달라집니다.",
-        "개원의 수입은 비용(임대·인건비·재료비) 차감 전 매출 기준이 아닌, 실질 소득 추정치입니다.",
+        "연봉은 세전 금액이고, 조사한 연도를 표마다 적었습니다. 가장 최근 정부 조사는 2023년 연봉입니다.",
+        "월 실수령은 연봉을 모두 월급으로 받는 1인 가구로 보고 2026년 세금과 4대보험을 뺀 추정액입니다.",
       ]}
     />
 
-    <!-- C. Hero KPI -->
-    <section class="content-section dr-kpi-section" aria-label="핵심 지표">
+    <section class="content-section" aria-label="핵심 금액">
       <div class="dr-kpi-grid">
         <div class="dr-kpi-card">
-          <p class="dr-kpi-card__label">전공의 1년차 월 수령</p>
-          <p class="dr-kpi-card__value">약 {fmt(DR_HERO_STATS.residentY1Monthly * 12 / 12)}만 원</p>
-          <span class="ts-badge ts-badge--estimate">추정</span>
-          <p class="dr-kpi-card__sub">수당 포함 기준</p>
+          <p class="dr-kpi-card__label">의사 평균 연봉</p>
+          <p class="dr-kpi-card__value">{won(DOCTOR_AVG_2023)}</p>
+          <p class="dr-kpi-card__sub">2023년, 월 실수령 약 {net(DOCTOR_AVG_2023)}</p>
         </div>
         <div class="dr-kpi-card">
-          <p class="dr-kpi-card__label">봉직의 평균 연봉</p>
-          <p class="dr-kpi-card__value">약 {fmt(DR_HERO_STATS.employeeAvgAnnual)}만 원</p>
-          <span class="ts-badge ts-badge--estimate">추정</span>
-          <p class="dr-kpi-card__sub">전공·병원 평균</p>
+          <p class="dr-kpi-card__label">동네 의원 의사</p>
+          <p class="dr-kpi-card__value">{won(hospital("clinic").annual)}</p>
+          <p class="dr-kpi-card__sub">2023년, 원장 포함</p>
         </div>
         <div class="dr-kpi-card">
-          <p class="dr-kpi-card__label">개원의 평균 수입</p>
-          <p class="dr-kpi-card__value">약 {fmt(DR_HERO_STATS.selfEmployedAvgAnnual)}만 원</p>
-          <span class="ts-badge ts-badge--estimate">추정</span>
-          <p class="dr-kpi-card__sub">전공·입지 편차 극대</p>
+          <p class="dr-kpi-card__label">상급종합병원 의사</p>
+          <p class="dr-kpi-card__value">{won(hospital("tertiary").annual)}</p>
+          <p class="dr-kpi-card__sub">2023년, 전공의 제외</p>
         </div>
         <div class="dr-kpi-card">
-          <p class="dr-kpi-card__label">대학병원 교수 평균</p>
-          <p class="dr-kpi-card__value">약 {fmt(DR_HERO_STATS.professorAvgAnnual)}만 원</p>
-          <span class="ts-badge ts-badge--estimate">추정</span>
-          <p class="dr-kpi-card__sub">연구비 미포함</p>
+          <p class="dr-kpi-card__label">인턴·레지던트 월급</p>
+          <p class="dr-kpi-card__value">{RESIDENT_NET_AVG_2022}만&nbsp;원</p>
+          <p class="dr-kpi-card__sub">2022년, 세후 평균</p>
         </div>
       </div>
     </section>
 
-    <!-- 다음 행동 -->
     <NextSteps
       title="내 조건으로 이어서 확인하기"
       steps={[
-        { href: "/tools/doctor-salary-calculator/", label: "근무 형태·전공별 실수령 계산", description: "인턴부터 개원의까지 월 실수령을 추정합니다." },
+        { href: "/tools/doctor-salary-calculator/", label: "의사 연봉 실수령 계산", description: "세전 연봉이나 세후 월급(네트)을 넣어 서로 바꿔 봅니다." },
         { href: "/reports/nurse-salary-2026/", label: "간호사 연봉과 비교", description: "병원 규모와 연차별 연봉을 정리했습니다." },
       ]}
     />
 
-    <!-- D. 근무 형태별 비교 -->
-    <section class="content-section" aria-labelledby="dr-type-title">
-      <div class="section-header--compact">
-        <p class="section-header__eyebrow">근무 형태별 비교</p>
-        <h2 id="dr-type-title">전공의 · 봉직의 · 개원의 · 교수 — 어느 쪽이 유리할까?</h2>
-        <p>카드를 클릭하면 장단점 상세를 볼 수 있습니다.</p>
-      </div>
-
-      <div class="dr-type-grid" id="dr-type-grid">
-        {DOCTOR_TYPES.map((dt) => (
-          <div
-            class="dr-type-card"
-            data-type-id={dt.id}
-            role="button"
-            tabindex="0"
-            aria-expanded="false"
-          >
-            <div class="dr-type-bar" style={`background: var(${dt.colorVar})`}></div>
-            <div class="dr-type-card__body">
-              <div class="dr-type-card__header">
-                <strong>{dt.name}</strong>
-                <span class="ts-badge ts-badge--ref">{dt.badge}</span>
-              </div>
-              <p class="dr-type-card__desc">{dt.description}</p>
-              <p class="dr-type-card__range">
-                연봉 <strong>{fmt(dt.annualMin)}~{fmt(dt.annualMax)}만 원</strong>
-                <span class="ts-badge ts-badge--estimate" style="margin-left:4px">추정</span>
-              </p>
-              <p class="dr-type-card__net">
-                월 실수령 약 <strong>{fmt(dt.monthlyNetMin * 12 / 12)}~{fmt(dt.monthlyNetMax * 12 / 12)}만 원</strong>
-              </p>
-              <button class="dr-type-card__toggle" aria-label={`${dt.name} 상세 보기`}>
-                장단점 보기 <span class="dr-toggle-icon">▼</span>
-              </button>
-            </div>
-
-            <div class="dr-type-panel" hidden>
-              <div class="dr-type-panel__cols">
-                <div class="dr-type-panel__col dr-type-panel__col--pros">
-                  <p class="dr-type-panel__col-title">장점</p>
-                  <ul>{dt.pros.map((p) => <li>{p}</li>)}</ul>
-                </div>
-                <div class="dr-type-panel__col dr-type-panel__col--cons">
-                  <p class="dr-type-panel__col-title">단점</p>
-                  <ul>{dt.cons.map((c) => <li>{c}</li>)}</ul>
-                </div>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <!-- E. 수련 단계별 급여 -->
-    <section class="content-section" aria-labelledby="dr-resident-title">
-      <div class="section-header--compact">
-        <p class="section-header__eyebrow">수련 단계별 급여</p>
-        <h2 id="dr-resident-title">인턴 → 레지던트 → 전임의 단계별 급여 <span class="ts-badge ts-badge--estimate">추정</span></h2>
-        <p>당직수당·휴일수당 포함 추정치입니다. 병원·전공별로 실제 수령액은 달라집니다.</p>
-      </div>
-
-      <div class="dr-resident-table-wrap">
-        <table class="dr-resident-table">
-          <thead>
-            <tr>
-              <th>단계</th>
-              <th>월 기본급</th>
-              <th>월 수당 (추정)</th>
-              <th>월 합계</th>
-              <th>연 추정 수령</th>
-            </tr>
-          </thead>
-          <tbody>
-            {RESIDENT_STEPS.map((s) => (
-              <tr class={s.stage === "R1" ? "dr-row--highlight" : ""}>
-                <td>
-                  <strong>{s.label}</strong>
-                  <p class="dr-resident-note">{s.note}</p>
-                </td>
-                <td>{fmtWon(s.monthlyBase)}원</td>
-                <td>{fmtWon(s.monthlyAllowance)}원</td>
-                <td><strong>{fmtWon(s.monthlyTotal)}원</strong></td>
-                <td>
-                  약 {fmt(s.annualEstimate)}만 원
-                  <span class="ts-badge ts-badge--estimate">추정</span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div class="dr-chart-wrap">
-        <canvas id="dr-resident-chart"
-          data-labels={JSON.stringify(chartLabels)}
-          data-values={JSON.stringify(chartData)}
-        ></canvas>
-      </div>
-    </section>
-
-    <!-- F. 전공별 연봉 비교 -->
-    <section class="content-section" aria-labelledby="dr-specialty-title">
-      <div class="section-header--compact">
-        <p class="section-header__eyebrow">전공별 연봉 비교</p>
-        <h2 id="dr-specialty-title">전공과별 봉직의 · 개원의 연봉 비교 <span class="ts-badge ts-badge--estimate">추정</span></h2>
-        <p>봉직의는 병원 고용 기준, 개원의는 경영 비용 차감 후 실질 소득 추정치입니다.</p>
-      </div>
-
-      <div class="dr-specialty-tabs" role="tablist" aria-label="전공 계열">
-        <button class="dr-specialty-tab is-active" data-tab="surgical" aria-selected="true">외과계</button>
-        <button class="dr-specialty-tab" data-tab="internal" aria-selected="false">내과계</button>
-        <button class="dr-specialty-tab" data-tab="other" aria-selected="false">지원·기타</button>
-      </div>
-
-      {[
-        { key: "surgical", rows: surgicalSpecialties, hidden: false },
-        { key: "internal", rows: internalSpecialties, hidden: true },
-        { key: "other",    rows: otherSpecialties,    hidden: true },
-      ].map(({ key, rows, hidden }) => (
-        <div class="dr-specialty-table-wrap" data-tab={key} {...(hidden ? { hidden: true } : {})}>
-          <table class="dr-specialty-table">
-            <thead>
-              <tr>
-                <th>전공</th>
-                <th>봉직의 연봉</th>
-                <th>개원의 수입</th>
-                <th>수요</th>
-                <th>비고</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr>
-                  <td><strong>{row.specialty}</strong></td>
-                  <td>
-                    {fmt(row.employeeAnnualMin)}~{fmt(row.employeeAnnualMax)}만
-                    <span class="ts-badge ts-badge--estimate">추정</span>
-                  </td>
-                  <td>
-                    {row.selfEmployedMin === 0
-                      ? "—"
-                      : `${fmt(row.selfEmployedMin)}~${fmt(row.selfEmployedMax)}만`
-                    }
-                    {row.selfEmployedMin > 0 && <span class="ts-badge ts-badge--estimate">추정</span>}
-                  </td>
-                  <td>
-                    <span class={`dr-demand dr-demand--${row.demandLevel === "매우 높음" ? "very-high" : row.demandLevel === "높음" ? "high" : row.demandLevel === "중간" ? "mid" : "low"}`}>
-                      {row.demandLevel}
-                    </span>
-                  </td>
-                  <td class="dr-specialty-note">{row.note}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ))}
-    </section>
-
-    <!-- G. 병원 유형별 비교 -->
     <section class="content-section" aria-labelledby="dr-hospital-title">
       <div class="section-header--compact">
-        <p class="section-header__eyebrow">병원 유형별 비교</p>
-        <h2 id="dr-hospital-title">상급종합 vs 종합 vs 중소병원 — 급여·워라밸 차이</h2>
-        <p>연봉이 높다고 무조건 유리하지 않습니다. 업무 강도·안정성·성장성을 함께 비교하세요.</p>
+        <p class="section-header__eyebrow">일하는 곳</p>
+        <h2 id="dr-hospital-title">의사 연봉은 중소병원이 가장 높습니다</h2>
+        <p>2023년에 주 40시간 이상 일한 의사의 평균입니다. 인턴과 레지던트는 뺐습니다.</p>
       </div>
-      <div class="dr-hospital-table-wrap">
-        <table class="dr-hospital-table">
-          <thead>
-            <tr>
-              <th>병원 유형</th>
-              <th>연봉 범위</th>
-              <th>특징</th>
-              <th>업무 강도</th>
-              <th>안정성</th>
-            </tr>
-          </thead>
+      <div class="dr-table-wrap">
+        <table class="dr-table">
+          <thead><tr><th>일하는 곳</th><th>평균 연봉</th><th>월 실수령 <span class="ts-badge ts-badge--estimate">추정</span></th></tr></thead>
           <tbody>
-            {HOSPITAL_TYPES.map((h) => (
+            {HOSPITAL_ROWS.map((h) => (
               <tr>
-                <td><strong>{h.type}</strong></td>
-                <td>
-                  {h.employeeRange}억
-                  <span class="ts-badge ts-badge--estimate">추정</span>
-                </td>
-                <td>{h.characteristics}</td>
-                <td>{h.workload}</td>
-                <td>{h.stability}</td>
+                <th scope="row">{h.name}<span class="dr-table__note">{h.detail}</span></th>
+                <td>{won(h.annual)}</td>
+                <td>{net(h.annual)}</td>
+              </tr>
+            ))}
+            <tr class="dr-row--highlight">
+              <th scope="row">의사 전체</th>
+              <td>{won(DOCTOR_AVG_2023)}</td>
+              <td>{net(DOCTOR_AVG_2023)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="dr-footnote">의원에는 직접 운영하는 원장이 많습니다. 원장은 사업소득세를 내므로 실제 실수령은 표와 다릅니다.</p>
+    </section>
+
+    <section class="content-section" aria-labelledby="dr-specialty-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">전공과</p>
+        <h2 id="dr-specialty-title">전공과별 의사 연봉</h2>
+        <p>2020년 의원 의사의 연봉이 높은 순서입니다. 2022년 금액은 여섯 과만 찾을 수 있었습니다.</p>
+      </div>
+      <div class="dr-chart-wrap">
+        <canvas
+          id="dr-specialty-chart"
+          role="img"
+          aria-label="2020년 전공과별 의원 의사 연봉 막대그래프. 금액은 아래 표와 같습니다."
+          data-labels={JSON.stringify(chartRows.map((s) => s.name))}
+          data-values={JSON.stringify(chartRows.map((s) => s.clinic2020))}
+        ></canvas>
+      </div>
+      <div class="dr-table-wrap">
+        <table class="dr-table">
+          <thead><tr><th>전공과</th><th>의원 의사<br />2020년</th><th>의원 의사<br />2022년</th><th>전문의 전체<br />2020년</th></tr></thead>
+          <tbody>
+            {SPECIALTY_ROWS.map((s) => (
+              <tr>
+                <th scope="row">{s.name}</th>
+                {[s.clinic2020, s.clinic2022, s.specialist2020].map((v) => <td>{v ? eok(v) : <span class="dr-empty">자료 없음</span>}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="dr-footnote">전문의 전체는 의원과 병원에서 일하는 전문의를 모두 합친 평균입니다. 흉부외과 의원은 50여 곳뿐이고 하지정맥류처럼 특정 수술을 주로 하는 곳이 많아 평균이 높게 나왔습니다.</p>
+    </section>
+
+    <section class="content-section" aria-labelledby="dr-resident-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">수련 중인 의사</p>
+        <h2 id="dr-resident-title">인턴·레지던트 월급</h2>
+        <p>2022년 조사는 통장에 들어온 세후 월급이고, 2026년 조사는 당직비를 뺀 세전 시급입니다. 두 금액을 바로 빼서 비교할 수는 없습니다.</p>
+      </div>
+      <div class="dr-table-wrap">
+        <table class="dr-table">
+          <thead><tr><th>연차</th><th>세후 월급<br />2022년</th><th>통상시급<br />2026년</th><th>당직비 뺀 세전 월급<br />2026년</th></tr></thead>
+          <tbody>
+            {RESIDENT_ROWS.map((r) => (
+              <tr>
+                <th scope="row">{r.name}</th>
+                <td>{r.net2022}만&nbsp;원</td>
+                <td>{num(r.hourly2026)}원</td>
+                <td>약 {baseMonthlyMan(r.hourly2026)}만&nbsp;원</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul class="dr-points">
+        <li>2026년 평균 통상시급은 {num(RESIDENT_HOURLY_AVG_2026)}원으로 최저임금 {num(MINIMUM_WAGE_2026)}원의 {(RESIDENT_HOURLY_AVG_2026 / MINIMUM_WAGE_2026).toFixed(2)}배입니다.</li>
+        <li>2022년 세후 월급은 {topA[0]}({topA[1]}만 원)와 {topB[0]}({topB[1]}만 원)가 높았고, {lowA[0]}({lowA[1]}만 원)와 {lowB[0]}({lowB[1]}만 원)가 낮았습니다.</li>
+        <li>세전 월급은 통상시급에 월 {MONTHLY_HOURS}시간을 곱했습니다. 실제 월급에는 당직과 시간외수당이 더해집니다.</li>
+      </ul>
+    </section>
+
+    <section class="content-section" aria-labelledby="dr-owner-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">개원의와 봉직의</p>
+        <h2 id="dr-owner-title">개원의가 봉직의보다 {formatMan(OWNER_2020 - EMPLOYED_2020)} 많았습니다</h2>
+        <p>봉직의는 병원에서 월급을 받는 의사로, 페이닥터라고도 부릅니다. 이렇게 나눈 금액은 2020년 조사가 가장 최근입니다.</p>
+      </div>
+      <div class="dr-table-wrap">
+        <table class="dr-table">
+          <thead><tr><th>구분</th><th>평균 연봉</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">개원의</th><td>{won(OWNER_2020)}</td></tr>
+            <tr><th scope="row">봉직의</th><td>{won(EMPLOYED_2020)}</td></tr>
+            <tr><th scope="row">남자 의사</th><td>{won(MALE_2020)}</td></tr>
+            <tr><th scope="row">여자 의사</th><td>{won(FEMALE_2020)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="dr-footnote">더 최근 자료로는 고용노동부의 {MOEL_DOCTOR.year}년 조사가 있습니다. 월급을 받는 의사·치과의사·한의사·수의사의 평균은 월 {num(MOEL_DOCTOR.monthly)}만 원, 연 {formatMan(MOEL_DOCTOR.annual)}입니다.</p>
+    </section>
+
+    <section class="content-section" aria-labelledby="dr-professor-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">대학병원 교수</p>
+        <h2 id="dr-professor-title">국립대병원 교수와 계약직 의사 연봉</h2>
+        <p>2025년에 책정된 평균입니다. 지방 국립대병원은 계약직 의사의 연봉이 교수보다 높습니다.</p>
+      </div>
+      <div class="dr-table-wrap">
+        <table class="dr-table dr-table--text">
+          <thead><tr><th>병원</th><th>정규직 교수</th><th>계약직 의사</th></tr></thead>
+          <tbody>
+            {PROFESSOR_ROWS.map((p) => <tr><th scope="row">{p.hospital}</th><td>{p.professor}</td><td>{p.contract}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p class="dr-footnote">겸직교수가 대학에서 따로 받는 급여까지 포함한 금액인지는 자료에 나와 있지 않습니다.</p>
+    </section>
+
+    <section class="content-section" aria-labelledby="dr-jobs-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">다른 의료 직업</p>
+        <h2 id="dr-jobs-title">치과의사·한의사·약사·간호사와 비교</h2>
+        <p>같은 정부 조사의 2023년 평균 연봉입니다.</p>
+      </div>
+      <div class="dr-table-wrap">
+        <table class="dr-table">
+          <thead><tr><th>직업</th><th>평균 연봉</th><th>월 실수령 <span class="ts-badge ts-badge--estimate">추정</span></th></tr></thead>
+          <tbody>
+            {OTHER_JOBS_2023.map((j) => (
+              <tr>
+                <th scope="row">{j.href ? <a href={withBase(j.href)}>{j.name}</a> : j.name}</th>
+                <td>{won(j.annual)}</td>
+                <td>{net(j.annual)}</td>
               </tr>
             ))}
           </tbody>
@@ -296,161 +222,35 @@ const allowanceSpecial     = DOCTOR_ALLOWANCES.filter((a) => a.type === "special
       </div>
     </section>
 
-    <!-- H. 수당 구조 -->
-    <section class="content-section" aria-labelledby="dr-allowance-title">
+    <section class="content-section" aria-labelledby="dr-source-title">
       <div class="section-header--compact">
-        <p class="section-header__eyebrow">수당 구조</p>
-        <h2 id="dr-allowance-title">의사 수당·인센티브 구조</h2>
-        <p>기본 연봉 외 수당이 실수령에 큰 영향을 미칩니다.</p>
+        <p class="section-header__eyebrow">출처</p>
+        <h2 id="dr-source-title">금액을 가져온 자료</h2>
       </div>
-
-      <div class="ts-allowance-tabs" role="tablist" aria-label="수당 유형">
-        <button class="ts-allowance-tab is-active" data-tab="fixed"       aria-selected="true">고정 수당</button>
-        <button class="ts-allowance-tab"             data-tab="performance" aria-selected="false">성과 인센티브</button>
-        <button class="ts-allowance-tab"             data-tab="special"    aria-selected="false">특수 수당</button>
-      </div>
-
-      <div class="ts-allowance-list" data-tab="fixed">
-        {allowanceFixed.map((a) => (
-          <div class="ts-allowance-card">
-            <div class="ts-allowance-card__top">
-              <strong>{a.name}</strong>
-              <span class="ts-allowance-card__amount">{a.amount}</span>
-            </div>
-            <p class="ts-allowance-card__cond">{a.condition}</p>
-          </div>
-        ))}
-      </div>
-      <div class="ts-allowance-list" data-tab="performance" hidden>
-        {allowancePerformance.map((a) => (
-          <div class="ts-allowance-card">
-            <div class="ts-allowance-card__top">
-              <strong>{a.name}</strong>
-              <span class="ts-allowance-card__amount">{a.amount}</span>
-            </div>
-            <p class="ts-allowance-card__cond">{a.condition}</p>
-          </div>
-        ))}
-      </div>
-      <div class="ts-allowance-list" data-tab="special" hidden>
-        {allowanceSpecial.map((a) => (
-          <div class="ts-allowance-card">
-            <div class="ts-allowance-card__top">
-              <strong>{a.name}</strong>
-              <span class="ts-allowance-card__amount">{a.amount}</span>
-            </div>
-            <p class="ts-allowance-card__cond">{a.condition}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <!-- I. 총보상 패키지 -->
-    <section class="content-section" aria-labelledby="dr-comp-title">
-      <div class="section-header--compact">
-        <p class="section-header__eyebrow">커리어 단계별 수입</p>
-        <h2 id="dr-comp-title">의사 커리어 단계별 예상 수입 <span class="ts-badge ts-badge--estimate">추정</span></h2>
-        <p>의대 졸업 후 실제로 '버는 의사'가 되기까지의 현실적 흐름입니다.</p>
-      </div>
-      <div class="dr-comp-table-wrap">
-        <table class="dr-comp-table">
-          <thead>
-            <tr>
-              <th>단계</th>
-              <th>시기</th>
-              <th>연 수입 범위</th>
-              <th>비고</th>
-            </tr>
-          </thead>
-          <tbody>
-            {TOTAL_COMP.map((row) => (
-              <tr>
-                <td><strong>{row.label}</strong></td>
-                <td>{row.stage}</td>
-                <td>
-                  약 {fmt(row.annualMin)}~{fmt(row.annualMax)}만 원
-                  <span class="ts-badge ts-badge--estimate">추정</span>
-                </td>
-                <td class="dr-comp-note">{row.note}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p class="dr-comp-footnote">
-        ※ 의대 6년 + 인턴 1년 + 레지던트 3~4년 = 졸업 후 최소 10~11년 후 전문의 취득.
-        <span class="ts-badge ts-badge--ref">참고</span>
-      </p>
-    </section>
-
-    <!-- K. 관련 콘텐츠 -->
-    <section class="content-section" aria-labelledby="dr-related-title">
-      <div class="section-header--compact">
-        <p class="section-header__eyebrow">내부 연결</p>
-        <h2 id="dr-related-title">같이 보면 좋은 계산기·리포트</h2>
-      </div>
-      <div class="ts-link-grid">
-        <a class="ts-link-card" href={withBase("/tools/doctor-salary-calculator/")}>
-          <span class="ts-link-card__eyebrow">계산기</span>
-          <strong>의사 연봉·실수령 계산기</strong>
-          <p>근무 형태·전공과·수련단계별 연봉과 월 실수령을 추정합니다.</p>
-        </a>
-        <a class="ts-link-card" href={withBase("/tools/salary/")}>
-          <span class="ts-link-card__eyebrow">계산기</span>
-          <strong>연봉 실수령 계산기</strong>
-          <p>연봉을 입력하면 세후 실수령액을 바로 확인합니다.</p>
-        </a>
-        <a class="ts-link-card" href={withBase("/tools/salary-tier/")}>
-          <span class="ts-link-card__eyebrow">계산기</span>
-          <strong>연봉 티어 계산기</strong>
-          <p>의사 연봉이 전체 직장인 분포 어느 구간인지 확인.</p>
-        </a>
-        <a class="ts-link-card" href={withBase("/reports/nurse-salary-2026/")}>
-          <span class="ts-link-card__eyebrow">관련 리포트</span>
-          <strong>간호사 연차별 연봉 2026</strong>
-          <p>의료직 연봉 시리즈 — 간호사 편.</p>
-        </a>
-        <a class="ts-link-card" href={withBase("/reports/teacher-salary-2026/")}>
-          <span class="ts-link-card__eyebrow">관련 리포트</span>
-          <strong>교사 연봉·호봉 완전 정리 2026</strong>
-          <p>공직·교육직 연봉 비교.</p>
-        </a>
-        <a class="ts-link-card" href={withBase("/reports/it-salary-top10/")}>
-          <span class="ts-link-card__eyebrow">관련 리포트</span>
-          <strong>IT 업계 신입 초봉 TOP 10</strong>
-          <p>의료직 vs IT 직군 연봉 비교 참고.</p>
-        </a>
-        <a class="ts-link-card" href={withBase("/reports/")}>
-          <span class="ts-link-card__eyebrow">리포트 모음</span>
-          <strong>전체 비교 리포트 보기</strong>
-          <p>다른 직업·자산·생활 리포트까지 탐색.</p>
-        </a>
-      </div>
+      <ul class="dr-points">
+        {sources.map((s) => <li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>: {s.note}</li>)}
+      </ul>
     </section>
 
     <SeoContent
       faqMicrodata
-      introTitle="의사 연봉 실수령액 완전 정리 2026 — 비교계산소 해설"
-      intro={[
-        "의사 연봉은 '평균'으로 이야기하기 어려운 직업입니다. 전공의(레지던트) 시절에는 월 400~500만 원 수준이지만, 전문의 취득 후 봉직의로 전환하면 연봉 1.5억~2.5억, 개원에 성공하면 3억~10억 이상까지도 가능합니다.",
-        "핵심 변수는 전공과와 근무 형태입니다. 성형외과·피부과·안과 등 미용 비급여 비중이 높은 전공은 개원 시 수입이 크게 올라가는 반면, 소아청소년과·산부인과는 저출생 영향으로 개원 수익성이 하락하고 있습니다.",
-        "의대 졸업 후 전문의가 되기까지 최소 10~11년이 소요됩니다. 이 기간 동안 높은 교육비와 낮은 전공의 급여를 감안하면, 의사의 '고연봉'은 진입 장벽과 긴 수련 기간에 대한 보상이기도 합니다.",
-        "이 리포트의 연봉 수치는 수련 단계별 급여 규정과 병원 공시 자료를 기준으로 정리한 추정치입니다. 실제 개인의 수입은 근무 병원, 전공과, 개원 여부와 지역에 따라 크게 달라질 수 있어 참고용으로만 활용하시기 바랍니다.",
-      ]}
+      introTitle="의사 연봉을 읽는 법"
+      intro={DR_INTRO}
       criteria={[
-        "수련 단계별 급여는 전공의 수련규정 및 병원 공시 급여 기준 추정치",
-        "봉직의·개원의 연봉은 보건복지부 의료인력 실태조사 기반 추정치",
-        "세후 실수령은 미혼·부양가족 없음 기준 추정치",
-        "개원의 수입은 경영 비용 차감 후 실질 소득 추정치",
-        "전공별 연봉은 평균적 경향이며 병원·지역·경력에 따라 편차 매우 큼",
+        "일하는 곳별 연봉과 다른 의료 직업은 보건복지부 2023년 조사입니다. 건강보험료를 매기는 월급(보수월액)으로 계산했고, 너무 크거나 작은 상·하위 1% 값은 조정한 평균입니다.",
+        "전공과별 연봉은 2020년과 2022년, 개원의·봉직의와 남녀 평균은 2020년 조사입니다.",
+        "월 실수령은 1인 가구, 월 식대 20만 원 비과세, 2026년 세율과 4대보험료율로 계산한 추정액입니다.",
       ]}
-      faq={faqItems}
+      faq={DOCTOR_FAQ.map((f) => ({ question: f.q, answer: f.a }))}
       related={[
-        { href: "/reports/police-salary-2026/", label: "경찰관 계급별 연봉 2026" },
+        { href: "/tools/doctor-salary-calculator/", label: "의사 연봉 실수령 계산기" },
+        { href: "/reports/pharmacist-salary-2026/", label: "약사 연봉 2026" },
+        { href: "/reports/professor-salary-2026/", label: "교수 연봉 2026" },
+        { href: "/tools/salary-tier/", label: "내 연봉은 상위 몇 %일까" },
       ]}
     />
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="/scripts/doctor-salary-2026.js" defer></script>
+  <script is:inline src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script is:inline src={withBase("/scripts/doctor-salary-2026.js?v=20261225")} defer></script>
 </BaseLayout>
