@@ -1,91 +1,18 @@
 // 내집마련 자금 계산기 — 데이터 파일
 // 모든 수치는 추정값·참고용입니다. 실제 대출 조건은 반드시 금융기관에서 확인하세요.
 
+import { REGIONS } from "../../public/scripts/home-loan-core.js";
+
 export const PAGE_META = {
   title: "내집마련 자금 계산기 — 규제지역·토허제별 LTV·취득세 총비용",
   subtitle: "매매가와 지역 유형을 입력하면 LTV 기반 최대 대출 가능액, 취득세·중개보수 포함 총 필요 현금, 월 상환액을 바로 계산합니다.",
-  methodology: "LTV·취득세율·중개보수 요율은 2026년 3월 기준 정책 참고값입니다. 실제 대출 가능액은 DSR·소득 심사 결과에 따라 다를 수 있습니다.",
+  methodology: "대출 규제·취득세율·중개보수 요율은 2026년 12월 기준입니다. 실제 대출 가능액은 DSR·소득 심사 결과에 따라 다를 수 있습니다.",
   caution: "이 계산기는 참고용 추정값을 제공합니다. 실제 대출·세금·비용은 금융기관 및 세무 전문가를 통해 반드시 확인하세요.",
-  updatedAt: "2026년 3월 기준",
+  updatedAt: "2026년 12월 기준",
 };
 
-// 지역 유형
-export type RegionType = "overheated" | "regulated" | "unregulated";
-export type OwnershipType = "none" | "one" | "two_plus";
-
-// LTV 비율 (%)
-export const LTV_RATES: Record<RegionType, Record<OwnershipType, number>> = {
-  overheated:   { none: 50, one: 40, two_plus: 0  },
-  regulated:    { none: 70, one: 60, two_plus: 30 },
-  unregulated:  { none: 70, one: 60, two_plus: 50 },
-};
-
-// 정책상 주담대 한도 (수도권·규제지역 기준, 원)
-export function getPolicyLoanLimit(regionType: RegionType, price: number): number {
-  if (regionType === "unregulated") return Infinity;
-  if (price <= 1500000000) return 600000000;   // 15억 이하 → 6억
-  if (price <= 2500000000) return 400000000;   // 25억 이하 → 4억
-  return 200000000;                             // 25억 초과 → 2억
-}
-
-// 취득세 계산 (지방교육세 포함, 농특세 미반영)
-export function calcAcquisitionTax(
-  price: number,
-  ownershipType: OwnershipType,
-  regionType: RegionType
-): number {
-  // 다주택 중과
-  if (ownershipType === "two_plus") {
-    if (regionType !== "unregulated") {
-      return price * 0.12 * 1.1; // 3주택 이상 조정: 12% × 1.1
-    }
-    return price * 0.08 * 1.1;  // 비규제 다주택: 8% × 1.1
-  }
-  if (ownershipType === "one" && regionType !== "unregulated") {
-    return price * 0.08 * 1.1;  // 2주택 조정: 8% × 1.1
-  }
-
-  // 1주택(또는 1주택→비규제 추가): 일반세율
-  let baseRate: number;
-  const SIX_EOK  = 600000000;
-  const NINE_EOK = 900000000;
-  if (price <= SIX_EOK) {
-    baseRate = 0.01;
-  } else if (price <= NINE_EOK) {
-    // 비례 구간: 1% + (price - 6억) / (3억) × 2%
-    baseRate = 0.01 + ((price - SIX_EOK) / (NINE_EOK - SIX_EOK)) * 0.02;
-  } else {
-    baseRate = 0.03;
-  }
-  return price * baseRate * 1.1;
-}
-
-// 중개보수 (상한 요율 기준)
-export function calcBrokerageFee(price: number): number {
-  const LIMITS = [
-    { max: 50000000,    rate: 0.006, cap: 250000   },
-    { max: 200000000,   rate: 0.005, cap: 800000   },
-    { max: 900000000,   rate: 0.004, cap: Infinity },
-    { max: 1200000000,  rate: 0.005, cap: Infinity },
-    { max: 1500000000,  rate: 0.006, cap: Infinity },
-    { max: Infinity,    rate: 0.007, cap: Infinity },
-  ];
-  for (const bracket of LIMITS) {
-    if (price <= bracket.max) {
-      return Math.min(price * bracket.rate, bracket.cap);
-    }
-  }
-  return price * 0.007;
-}
-
-// 월 원리금균등상환
-export function calcMonthlyPayment(loan: number, annualRate: number, termYears: number): number {
-  if (loan <= 0) return 0;
-  const r = annualRate / 100 / 12;
-  const n = termYears * 12;
-  if (r === 0) return loan / n;
-  return loan * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
-}
+export type RegionType = keyof typeof REGIONS;
+export type OwnershipType = "first" | "none" | "one" | "two_plus";
 
 // 프리셋 4종
 export const PRESETS = [
@@ -93,7 +20,7 @@ export const PRESETS = [
     id: "seoul_premium",
     label: "🔴 서울 고가",
     price: 3000000000,
-    regionType: "overheated" as RegionType,
+    regionType: "regulated" as RegionType,
     ownershipType: "none" as OwnershipType,
     cash: 1000000000,
     rate: 4.0,
@@ -121,27 +48,15 @@ export const PRESETS = [
   },
   {
     id: "unregulated",
-    label: "🟢 비규제",
+    label: "🟢 지방 비규제",
     price: 500000000,
-    regionType: "unregulated" as RegionType,
+    regionType: "local" as RegionType,
     ownershipType: "none" as OwnershipType,
     cash: 150000000,
     rate: 4.0,
     term: 30,
   },
 ];
-
-export const REGION_LABELS: Record<RegionType, string> = {
-  overheated:   "투기과열지구 + 토허제",
-  regulated:    "조정대상지역",
-  unregulated:  "비규제지역",
-};
-
-export const OWNERSHIP_LABELS: Record<OwnershipType, string> = {
-  none:      "무주택",
-  one:       "1주택",
-  two_plus:  "2주택 이상",
-};
 
 // 제휴 상품 (쿠팡파트너스 — 이사 준비 용품)
 export const AFFILIATE_PRODUCTS = [
@@ -173,6 +88,10 @@ export const AFFILIATE_PRODUCTS = [
 
 export const PAGE_FAQ = [
   {
+    question: "서울에서 10억 원 아파트를 사려면 현금이 얼마나 필요한가요?",
+    answer: "무주택자라면 규제지역 LTV 40%로 4억 원까지 빌릴 수 있어 집값 6억 원에 취득세 3,300만 원과 중개보수 500만 원, 등기비를 더한 약 6억 3,900만 원이 필요합니다. 생애최초라면 LTV가 70%지만 총액 한도 6억 원에 걸려 약 4억 3,700만 원이 필요합니다.",
+  },
+  {
     question: "토허제(토지거래허가구역)란 무엇인가요?",
     answer: "규제지역 중 토지 거래 시 구청 허가가 필요한 구역입니다. 매수 전 허가가 필요하고 실거주 의무가 붙을 수 있어 갭투자 목적 매수는 제한될 수 있습니다.",
   },
@@ -182,15 +101,15 @@ export const PAGE_FAQ = [
   },
   {
     question: "스트레스 DSR이 뭔가요?",
-    answer: "실제 금리 외에 추가 금리 스트레스를 반영해 대출 한도를 계산하는 제도입니다. 2026년 3월 현재 3단계가 시행 중이라 실제 대출 가능액이 LTV 기준보다 더 적을 수 있습니다.",
+    answer: "대출 심사 때 실제 금리에 가산 금리를 더해 상환액을 계산하는 제도입니다. 2026년 12월 현재 수도권과 규제지역 주택담보대출은 3%p, 지방은 0.75%p(2027년 6월 30일까지)를 더합니다. 소득이 낮으면 LTV로 계산한 금액보다 실제 대출이 더 적을 수 있습니다.",
   },
   {
     question: "생애최초 주택 구입자는 LTV가 다른가요?",
-    answer: "현재는 수도권·규제지역 기준으로 생애최초도 LTV 70%를 우선 반영하는 보수적 계산이 안전합니다. 실제 상품별 조건은 은행·정책대출에 따라 다시 확인해야 합니다.",
+    answer: "네. 생애최초 구입자는 규제지역에서도 LTV 70%가 적용되고 지방 비규제지역은 80%까지 가능합니다. 다만 수도권·규제지역은 집값 15억 원 이하 6억 원, 25억 원 이하 4억 원, 25억 원 초과 2억 원의 총액 한도가 함께 적용됩니다.",
   },
   {
     question: "취득세 중과란 무엇인가요?",
-    answer: "조정대상지역에서 다주택을 취득할 때 일반세율보다 높은 세율이 적용됩니다. 2주택은 8%, 3주택 이상은 12%입니다. 계산기에서는 주택 수와 지역 유형 기준으로 추정 반영합니다.",
+    answer: "집을 추가로 살 때 일반세율보다 높은 세율이 적용되는 것입니다. 규제지역에서 두 번째 집은 8%, 세 번째부터는 12%이고, 비규제지역은 세 번째 집부터 8%입니다. 지방교육세 0.4%가 더 붙습니다. 이사하느라 잠시 2주택이 되는 경우처럼 예외도 있습니다.",
   },
   {
     question: "부대비용은 얼마나 예상해야 하나요?",

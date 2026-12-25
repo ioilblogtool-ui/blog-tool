@@ -1,55 +1,21 @@
-// 소득 대비 집값 부담 계산기 — 데이터 파일
-// LTV·취득세·중개보수·월상환 계산 로직은 home-purchase-fund.ts를 그대로 재사용합니다.
-
-import {
-  LTV_RATES,
-  getPolicyLoanLimit,
-  calcAcquisitionTax,
-  calcBrokerageFee,
-  calcMonthlyPayment,
-  REGION_LABELS,
-  OWNERSHIP_LABELS,
-  type RegionType,
-  type OwnershipType,
-} from "./homePurchaseFund";
-
-export {
-  LTV_RATES,
-  getPolicyLoanLimit,
-  calcAcquisitionTax,
-  calcBrokerageFee,
-  calcMonthlyPayment,
-  REGION_LABELS,
-  OWNERSHIP_LABELS,
-  type RegionType,
-  type OwnershipType,
-};
+// 소득 대비 집값 부담 계산기 — 데이터 파일. 계산식은 public/scripts/home-loan-core.js
+import type { OwnershipType, RegionType } from "./homePurchaseFund";
 
 export const PAGE_META = {
   title: "소득 대비 집값 부담 계산기 — 연봉으로 살 수 있는 적정 매매가",
   subtitle:
     "연봉과 보유 현금을 입력하면 DSR·LTV 기준 최대 대출 가능액과 적정 매매가, 연봉 대비 집값 배수(PIR)를 계산합니다.",
   methodology:
-    "DSR·LTV·취득세·중개보수 기준은 2026년 3월 기준 정책 참고값이며, 내집마련 자금 계산기와 동일한 기준을 사용합니다.",
+    "DSR·LTV·취득세·중개보수 기준은 2026년 12월 기준이며, 내집마련 자금 계산기와 동일한 기준을 사용합니다.",
   caution:
     "이 계산기는 참고용 추정값을 제공합니다. 실제 대출 가능액은 신용평가, 기존 부채, 소득 증빙, 금융기관 정책에 따라 달라질 수 있습니다.",
-  updatedAt: "2026년 3월 기준",
+  updatedAt: "2026년 12월 기준",
 };
-
-export const DSR_DEFAULT = 0.4;
-export const STRESS_DSR_ADD_RATE = 1.5; // %p
 
 export const DSR_OPTIONS = [
   { value: 0.35, label: "35%" },
   { value: 0.4, label: "40% (기본)" },
   { value: 0.5, label: "50%" },
-];
-
-export const PIR_BANDS = [
-  { max: 5, label: "낮음", tone: "positive" },
-  { max: 8, label: "보통", tone: "neutral" },
-  { max: 12, label: "높음", tone: "warning" },
-  { max: Infinity, label: "매우 높음", tone: "negative" },
 ];
 
 export interface IncomeAffordabilityPreset {
@@ -92,11 +58,11 @@ export const PRESETS: IncomeAffordabilityPreset[] = [
   },
   {
     id: "couple_12000_seoul",
-    label: "🔴 부부합산 1.2억·서울 토허제",
+    label: "🔴 부부합산 1.2억·서울",
     income: 120000000,
     cash: 600000000,
     existingDebtAnnual: 0,
-    regionType: "overheated",
+    regionType: "regulated",
     ownershipType: "none",
     rate: 4.0,
     term: 30,
@@ -104,11 +70,11 @@ export const PRESETS: IncomeAffordabilityPreset[] = [
   },
   {
     id: "regional_5000",
-    label: "🔵 연봉 5천·비규제지역",
+    label: "🔵 연봉 5천·지방",
     income: 50000000,
     cash: 100000000,
     existingDebtAnnual: 0,
-    regionType: "unregulated",
+    regionType: "local",
     ownershipType: "none",
     rate: 4.0,
     term: 30,
@@ -117,6 +83,11 @@ export const PRESETS: IncomeAffordabilityPreset[] = [
 ];
 
 export const PAGE_FAQ = [
+  {
+    question: "연봉 6,000만 원이면 대출을 얼마까지 받을 수 있나요?",
+    answer:
+      "금리 4%, 30년, 다른 대출이 없다면 DSR 40% 기준으로 수도권·규제지역은 약 3억 원, 지방은 약 3억 8,000만 원입니다. 심사할 때 수도권은 3%p, 지방은 0.75%p의 스트레스 금리를 더하기 때문에 차이가 납니다. 규제지역은 여기에 LTV 40%가 함께 적용됩니다.",
+  },
   {
     question: "적정 매매가는 어떻게 계산되나요?",
     answer:
@@ -133,9 +104,9 @@ export const PAGE_FAQ = [
       "PIR이 높을수록 소득 대비 집값 부담이 크다는 의미이지만, 자산·소득 증가 가능성이나 거주 목적에 따라 판단 기준은 달라질 수 있어 참고 지표로 활용하는 것이 좋습니다.",
   },
   {
-    question: "토허제 지역은 왜 적정 매매가가 낮게 나오나요?",
+    question: "서울은 왜 살 수 있는 집값이 낮게 나오나요?",
     answer:
-      "투기과열지구+토허제는 LTV가 50%(2주택 이상은 0%)로 낮아 대출 한도가 줄고, 그만큼 자기자본 부담이 커지기 때문입니다.",
+      "서울 전역과 경기 12곳은 규제지역이라 무주택자도 LTV가 40%이기 때문입니다. 현금 2억 원이면 소득과 관계없이 3억 원대 초반이 한계입니다. 생애최초 구입자는 70%까지 가능하고, 이미 집이 있으면 구입 목적 주택담보대출이 나오지 않습니다.",
   },
   {
     question: "기존 대출이 있으면 결과가 어떻게 달라지나요?",

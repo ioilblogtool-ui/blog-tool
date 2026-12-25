@@ -1,6 +1,6 @@
-// 소득 대비 집값 부담 계산기 — 클라이언트 스크립트
-// LTV·취득세·중개보수·월상환 계산 로직은 내집마련 자금 계산기(home-purchase-fund.js)와 동일합니다.
+// 소득 대비 집값 부담 계산기 — 클라이언트 스크립트. 계산식은 home-loan-core.js
 // 모든 수치는 추정값·참고용입니다. 실제 대출 가능액은 금융기관 심사 결과에 따라 달라질 수 있습니다.
+import { REGIONS, affordable, regionKey } from "./home-loan-core.js?v=20261225b";
 
 // ── 설정 로드 ─────────────────────────────────────────────────────────────────
 const configEl = document.getElementById("ihaConfig");
@@ -51,124 +51,12 @@ function fmtBig(n) {
 }
 
 // ── 기준 상수 ─────────────────────────────────────────────────────────────────
-const LTV_RATES = {
-  overheated:  { none: 50, one: 40, two_plus: 0  },
-  regulated:   { none: 70, one: 60, two_plus: 30 },
-  unregulated: { none: 70, one: 60, two_plus: 50 },
-};
-
-const REGION_LABELS = {
-  overheated:  "투기과열지구 + 토허제",
-  regulated:   "조정대상지역",
-  unregulated: "비규제지역",
-};
-
-const STRESS_DSR_ADD_RATE = 1.5; // %p
-
 const PIR_BANDS = [
   { max: 5,        label: "낮음",      tone: "positive" },
   { max: 8,        label: "보통",      tone: "neutral"  },
   { max: 12,       label: "높음",      tone: "warning"  },
   { max: Infinity, label: "매우 높음", tone: "negative" },
 ];
-
-// ── 계산 함수 (home-purchase-fund.js와 동일) ────────────────────────────────────
-function getLTV(regionType, ownershipType) {
-  return (LTV_RATES[regionType] || LTV_RATES.regulated)[ownershipType] || 0;
-}
-
-function getPolicyLimit(regionType, price) {
-  if (regionType === "unregulated") return Infinity;
-  if (price <= 1500000000) return 600000000;
-  if (price <= 2500000000) return 400000000;
-  return 200000000;
-}
-
-function calcAcquisitionTax(price, ownershipType, regionType) {
-  if (ownershipType === "two_plus") {
-    if (regionType !== "unregulated") {
-      return price * 0.12 * 1.1;
-    }
-    return price * 0.08 * 1.1;
-  }
-  if (ownershipType === "one" && regionType !== "unregulated") {
-    return price * 0.08 * 1.1;
-  }
-
-  const SIX_EOK  = 600000000;
-  const NINE_EOK = 900000000;
-  let baseRate;
-  if (price <= SIX_EOK) {
-    baseRate = 0.01;
-  } else if (price <= NINE_EOK) {
-    baseRate = 0.01 + ((price - SIX_EOK) / (NINE_EOK - SIX_EOK)) * 0.02;
-  } else {
-    baseRate = 0.03;
-  }
-  return price * baseRate * 1.1;
-}
-
-function calcBrokerageFee(price) {
-  const LIMITS = [
-    { max: 50000000,   rate: 0.006, cap: 250000   },
-    { max: 200000000,  rate: 0.005, cap: 800000   },
-    { max: 900000000,  rate: 0.004, cap: Infinity },
-    { max: 1200000000, rate: 0.005, cap: Infinity },
-    { max: 1500000000, rate: 0.006, cap: Infinity },
-    { max: Infinity,   rate: 0.007, cap: Infinity },
-  ];
-  for (const bracket of LIMITS) {
-    if (price <= bracket.max) {
-      return Math.min(price * bracket.rate, bracket.cap);
-    }
-  }
-  return price * 0.007;
-}
-
-function calcMonthlyPayment(loan, annualRate, termYears) {
-  if (loan <= 0) return 0;
-  const r = annualRate / 100 / 12;
-  const n = termYears * 12;
-  if (r === 0) return loan / n;
-  return loan * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
-}
-
-// ── 신규 계산 함수 ────────────────────────────────────────────────────────────
-
-// DSR 한도 기준 최대 대출 가능액 (스트레스 DSR 가산)
-function calcDsrLoanLimit(income, existingDebtAnnual, dsrRatio, rate, termYears) {
-  const annualAvailable = Math.max(income * dsrRatio - existingDebtAnnual, 0);
-  if (annualAvailable <= 0) return 0;
-  const monthlyAvailable = annualAvailable / 12;
-  const r = (rate + STRESS_DSR_ADD_RATE) / 100 / 12;
-  const n = termYears * 12;
-  if (r === 0) return monthlyAvailable * n;
-  return monthlyAvailable * (Math.pow(1 + r, n) - 1) / (r * Math.pow(1 + r, n));
-}
-
-// 적정 매매가 역산 (이분 탐색)
-function calcAffordablePrice(dsrLoanLimit, cash, regionType, ownershipType) {
-  let lo = 100000000;   // 1억
-  let hi = 5000000000;  // 50억
-  const ltv = getLTV(regionType, ownershipType);
-
-  for (let i = 0; i < 40; i++) {
-    const mid = (lo + hi) / 2;
-    const ltvLoan = mid * ltv / 100;
-    const policyLimit = getPolicyLimit(regionType, mid);
-    const maxLoan = Math.min(dsrLoanLimit, ltvLoan, policyLimit);
-    const tax = calcAcquisitionTax(mid, ownershipType, regionType);
-    const brokerage = calcBrokerageFee(mid);
-    const requiredCash = (mid - maxLoan) + tax + brokerage;
-
-    if (requiredCash <= cash) {
-      lo = mid;
-    } else {
-      hi = mid;
-    }
-  }
-  return lo;
-}
 
 function getPirBand(pir) {
   return PIR_BANDS.find((b) => pir < b.max) || PIR_BANDS[PIR_BANDS.length - 1];
@@ -199,38 +87,16 @@ function updateRateLabel(val) {
 }
 
 function updateAllLabels() {
-  updateIncomeLabel(parseFloat(incomeSlider.value));
-  updateCashLabel(parseFloat(cashSlider.value));
+  updateIncomeLabel(parseFloat(incomeInput.value) || 0);
+  updateCashLabel(parseFloat(cashInput.value) || 0);
   updateRateLabel(rateSlider.value);
-}
-
-// ── 단일 시나리오 계산 ────────────────────────────────────────────────────────
-function calcScenario(income, cash, existingDebtAnnual, regionType, ownershipType, rate, term, dsr) {
-  const dsrLoanLimit = calcDsrLoanLimit(income, existingDebtAnnual, dsr, rate, term);
-  const price = calcAffordablePrice(dsrLoanLimit, cash, regionType, ownershipType);
-
-  const ltv = getLTV(regionType, ownershipType);
-  const ltvLoan = price * ltv / 100;
-  const policyLimit = getPolicyLimit(regionType, price);
-  const maxLoan = Math.min(dsrLoanLimit, ltvLoan, policyLimit);
-
-  const tax = calcAcquisitionTax(price, ownershipType, regionType);
-  const brokerage = calcBrokerageFee(price);
-  const selfFund = price - maxLoan;
-  const requiredCash = selfFund + tax + brokerage;
-
-  const pir = income > 0 ? price / income : 0;
-  const monthly = calcMonthlyPayment(maxLoan, rate, term);
-  const monthlyBurden = income > 0 ? (monthly / (income / 12)) * 100 : 0;
-
-  return { price, ltv, maxLoan, tax, brokerage, selfFund, requiredCash, pir, monthly, monthlyBurden, dsrLoanLimit };
 }
 
 // ── 메인 계산 함수 ────────────────────────────────────────────────────────────
 function calculate() {
-  const incomeMan = parseFloat(incomeSlider.value) || 1000;
+  const incomeMan = parseFloat(incomeInput.value) || 0;
   const income    = incomeMan * 10000;
-  const cashMan   = parseFloat(cashSlider.value) || 0;
+  const cashMan   = parseFloat(cashInput.value) || 0;
   const cash      = cashMan * 10000;
   const debtMan   = parseFloat(debtInput.value) || 0;
   const existingDebtAnnual = debtMan * 10000;
@@ -240,13 +106,16 @@ function calculate() {
   const regionType    = getRegionType();
   const ownershipType = getOwnershipType();
 
-  const result = calcScenario(income, cash, existingDebtAnnual, regionType, ownershipType, rate, term, dsr);
+  const scenario = (region) => affordable({ income, cash, existingDebtAnnual, region, ownership: ownershipType, rate, term, dsr });
+  const result = scenario(regionType);
+  const stress = REGIONS[regionType].stress;
   const band = getPirBand(result.pir);
 
   // ── KPI 카드 업데이트 ────────────────────────────────────────────────────
   elAffordablePrice.textContent = fmtBig(result.price);
 
   elMaxLoan.textContent = fmtBig(result.maxLoan);
+  document.getElementById("iha-max-loan-note").textContent = result.maxLoan > 0 ? `${result.limitedBy} 기준으로 정해짐` : "이 조건은 대출이 안 됩니다";
 
   elPir.textContent = `${result.pir.toFixed(1)}배`;
   elPirBadge.textContent = band.label;
@@ -257,24 +126,23 @@ function calculate() {
 
   // ── 결과 해석 문구 ────────────────────────────────────────────────────────
   elInterpretation.textContent =
-    `연소득 ${fmtBig(income)}, 보유 현금 ${fmtBig(cash)} 기준으로 ` +
-    `DSR ${(dsr * 100).toFixed(0)}% 한도에서 최대 약 ${fmtBig(result.maxLoan)}까지 대출이 가능할 것으로 추정됩니다. ` +
-    `이를 반영한 적정 매매가는 약 ${fmtBig(result.price)}이며, 연봉의 약 ${result.pir.toFixed(1)}배(${band.label} 구간)입니다. ` +
-    `월 상환액은 약 ${fmtBig(Math.round(result.monthly))}으로 월급의 약 ${result.monthlyBurden.toFixed(0)}%를 차지합니다.`;
+    `연소득 ${fmtBig(income)}, 보유 현금 ${fmtBig(cash)}으로 살 수 있는 집값은 최대 약 ${fmtBig(result.price)}이며 연봉의 약 ${result.pir.toFixed(1)}배(${band.label} 구간)입니다. ` +
+    (result.maxLoan > 0
+      ? `대출은 약 ${fmtBig(result.maxLoan)}까지 가능하고 ${result.limitedBy}에 걸려 더 늘지 않습니다. 월 상환액은 약 ${fmtBig(Math.round(result.monthly))}으로 월급의 약 ${result.monthlyBurden.toFixed(0)}%입니다. DSR은 ${rate.toFixed(1)}%에 스트레스 금리 ${stress}%p를 더해 심사합니다.${result.term < term ? " 수도권·규제지역은 만기가 30년까지라 30년으로 계산했습니다." : ""}`
+      : "이 지역과 보유 주택 수에서는 구입 목적 주택담보대출이 나오지 않아 현금만으로 계산했습니다.");
 
   if (elResultSub) {
     elResultSub.textContent =
-      `${REGION_LABELS[regionType]} · 적정 매매가 ${fmtBig(result.price)} · PIR ${result.pir.toFixed(1)}배`;
+      `${REGIONS[regionType].label} · 적정 매매가 ${fmtBig(result.price)} · PIR ${result.pir.toFixed(1)}배`;
   }
 
   // ── 지역 유형별 비교표 ───────────────────────────────────────────────────
-  const regionOrder = ["overheated", "regulated", "unregulated"];
   let regionHtml = "";
-  regionOrder.forEach((rt) => {
-    const r = calcScenario(income, cash, existingDebtAnnual, rt, ownershipType, rate, term, dsr);
+  Object.keys(REGIONS).forEach((rt) => {
+    const r = scenario(rt);
     const isActive = rt === regionType;
     regionHtml += `<tr class="${isActive ? "iha-region-table__row--active" : ""}">
-      <td>${REGION_LABELS[rt]}</td>
+      <td>${REGIONS[rt].label}</td>
       <td>${fmtBig(r.price)}</td>
       <td>${fmtBig(r.maxLoan)}</td>
       <td>${r.pir.toFixed(1)}배</td>
@@ -285,7 +153,7 @@ function calculate() {
   // ── 비용 상세 내역 테이블 ─────────────────────────────────────────────────
   const rows = [
     { label: "적정 매매가",                amount: result.price,        note: "역산 결과" },
-    { label: "최대 대출 가능액",            amount: -result.maxLoan,     note: "DSR·LTV·정책 한도 중 최소" },
+    { label: "최대 대출 가능액",            amount: -result.maxLoan,     note: "LTV·DSR·대출 총액 한도 중 가장 작은 금액" },
     { label: "필요 자기자본",               amount: result.selfFund,     note: "매매가 − 대출" },
     { label: "취득세 (지방교육세 포함)",     amount: result.tax,          note: "추정값" },
     { label: "중개보수 (상한 기준)",        amount: result.brokerage,    note: "추정값" },
@@ -332,8 +200,8 @@ function calculate() {
 function saveParams() {
   try {
     const params = new URLSearchParams({
-      income:    incomeSlider.value,
-      cash:      cashSlider.value,
+      income:    incomeInput.value,
+      cash:      cashInput.value,
       debt:      debtInput.value,
       rate:      rateSlider.value,
       term:      termSelect.value,
@@ -370,7 +238,7 @@ function loadParams() {
       dsrSelect.value = params.get("dsr");
     }
     if (params.has("region")) {
-      const r = document.querySelector(`input[name="ihaRegion"][value="${params.get("region")}"]`);
+      const r = document.querySelector(`input[name="ihaRegion"][value="${regionKey(params.get("region"))}"]`);
       if (r) r.checked = true;
     }
     if (params.has("ownership")) {

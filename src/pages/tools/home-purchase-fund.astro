@@ -13,6 +13,7 @@ import {
   PAGE_FAQ,
   relatedLinks,
 } from "../../data/homePurchaseFund";
+import { OWNERSHIPS, REGIONS } from "../../../public/scripts/home-loan-core.js";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
@@ -109,21 +110,13 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
           </div>
         </div>
         <div class="hpf-radio-group">
-          <label class="hpf-radio-row">
-            <input type="radio" name="hpfRegion" value="overheated" />
-            <span class="hpf-radio-label">투기과열지구 + 토허제</span>
-            <span class="hpf-radio-hint">서울 전역 등 · LTV 50%</span>
-          </label>
-          <label class="hpf-radio-row">
-            <input type="radio" name="hpfRegion" value="regulated" checked />
-            <span class="hpf-radio-label">조정대상지역</span>
-            <span class="hpf-radio-hint">서울·경기 12개 지역 등 · LTV 70%</span>
-          </label>
-          <label class="hpf-radio-row">
-            <input type="radio" name="hpfRegion" value="unregulated" />
-            <span class="hpf-radio-label">비규제지역</span>
-            <span class="hpf-radio-hint">그 외 지역 · LTV 70%</span>
-          </label>
+          {Object.entries(REGIONS).map(([key, region]) => (
+            <label class="hpf-radio-row">
+              <input type="radio" name="hpfRegion" value={key} checked={key === "regulated"} />
+              <span class="hpf-radio-label">{region.label}</span>
+              <span class="hpf-radio-hint">{region.hint} · LTV {region.ltv.none}%</span>
+            </label>
+          ))}
         </div>
         <!-- 토허제 경고 박스 -->
         <div id="hpfToheojeWarning" class="hpf-toheoje-warning" hidden>
@@ -146,18 +139,12 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
           </div>
         </div>
         <div class="hpf-radio-group">
-          <label class="hpf-radio-row">
-            <input type="radio" name="hpfOwnership" value="none" checked />
-            <span class="hpf-radio-label">무주택</span>
-          </label>
-          <label class="hpf-radio-row">
-            <input type="radio" name="hpfOwnership" value="one" />
-            <span class="hpf-radio-label">1주택</span>
-          </label>
-          <label class="hpf-radio-row">
-            <input type="radio" name="hpfOwnership" value="two_plus" />
-            <span class="hpf-radio-label">2주택 이상</span>
-          </label>
+          {Object.entries(OWNERSHIPS).map(([key, label]) => (
+            <label class="hpf-radio-row">
+              <input type="radio" name="hpfOwnership" value={key} checked={key === "none"} />
+              <span class="hpf-radio-label">{label}</span>
+            </label>
+          ))}
         </div>
       </article>
 
@@ -310,7 +297,7 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
     <InfoNotice
       title="안내"
       lines={[
-        "LTV·취득세율·중개보수 요율은 2026년 3월 기준 정책 참고값입니다. 수시 변경될 수 있습니다.",
+        "대출 규제·취득세율·중개보수 요율은 2026년 12월 기준입니다. 수시 변경될 수 있습니다.",
         "실제 대출 가능액은 스트레스 DSR·소득 심사 결과에 따라 이 계산기 결과보다 낮을 수 있습니다.",
         "중요한 결정 전에는 반드시 금융기관, 세무 전문가, 공인중개사를 통해 확인하세요.",
       ]}
@@ -353,21 +340,21 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
         faqMicrodata
         introTitle="내집마련 자금 계산기를 보는 방법"
         intro={[
-          "매매할 집을 정하고 계약 직전 단계에 들어서면, 대출이 얼마나 나오고 실제로 손에 들고 있어야 할 현금이 얼마인지가 가장 급한 질문이 됩니다. 이 계산기는 매매 희망가, 지역 유형(투기과열지구·조정대상지역·비규제지역), 현재 주택 보유 수를 입력하면 LTV 기준 최대 대출 가능액과 취득세·중개보수·등기비를 더한 총 필요 현금을 한 번에 계산합니다. 서울 30억·15억·10억, 비규제 5억 등 4가지 프리셋으로 자신과 비슷한 시나리오부터 빠르게 확인할 수도 있습니다.",
+          "매매할 집을 정하고 계약 직전 단계에 들어서면, 대출이 얼마나 나오고 실제로 손에 들고 있어야 할 현금이 얼마인지가 가장 급한 질문이 됩니다. 이 계산기는 매매 희망가, 지역 유형(규제지역·수도권 비규제·지방 비규제), 현재 주택 보유 수를 입력하면 LTV 기준 최대 대출 가능액과 취득세·중개보수·등기비를 더한 총 필요 현금을 한 번에 계산합니다. 서울 30억·15억·10억, 비규제 5억 등 4가지 프리셋으로 자신과 비슷한 시나리오부터 빠르게 확인할 수도 있습니다.",
           "최대 대출 가능액은 매매가에 지역별 LTV 비율을 곱한 값과 정책상 지역별 대출 한도 중 더 작은 값을 적용해 계산합니다. 여기에 취득세(6억 이하 1.1%, 9억 초과 3.3% 등 구간별 차등)와 중개보수, 등기비를 더해 총 필요 현금을 산출하는 방식인데, 이렇게 부대비용을 분리해서 보여주는 이유는 매매가의 일부만 대출로 충당하고 나머지를 현금으로 준비해야 하는 실제 자금 흐름을 그대로 반영하기 위해서입니다. 금리와 대출 기간을 조정하면 원리금균등상환 기준의 월 상환액도 함께 갱신됩니다.",
           "결과에서 현금 여유·부족 카드가 양수로 나오면 보유 현금으로 잔금을 치르고도 여유가 있다는 뜻이고, 음수로 나오면 추가 자금 조달이 필요하다는 신호입니다. 최대 대출 가능액이 매매가의 LTV 비율보다 낮게 나온다면 정책상 지역별 한도(예: 수도권 6억·4억·2억 구간)에 걸렸을 가능성이 높으므로 표시되는 LTV 안내 문구를 함께 확인하는 것이 좋습니다. 부대비용이 1,500만~2,000만 원을 넘는 경우가 흔하므로, 대출 가능액만 보고 잔금 계획을 세우면 실제로는 현금이 부족해질 수 있습니다.",
-          "이 계산기는 LTV 기준의 최대 한도만 보여주는 참고용 도구이며, 실제 대출 가능액은 스트레스 DSR 3단계와 소득 심사 결과에 따라 더 낮아질 수 있습니다. 연 소득 대비 전체 대출의 연 원리금이 40%를 넘으면 DSR 규제로 추가 대출이 제한되는데, 이 계산기는 DSR을 직접 계산하지 않으므로 소득 대비 부담 수준은 소득 대비 집값 부담 계산기에서 별도로 확인해야 합니다. LTV·취득세율·중개보수 요율은 2026년 3월 기준 정책 참고값이며 수시로 바뀔 수 있으니 최종 대출 조건은 반드시 금융기관을 통해 확인하세요.",
-          "제공되는 4가지 프리셋은 매매가 30억원(서울 고가, 투기과열+토허제, 보유현금 10억원), 15억원(서울 규제, 조정대상지역, 보유현금 5억원), 10억원(서울 중저가, 조정대상지역, 보유현금 3억원), 5억원(비규제, 보유현금 1억5,000만원)이며 모두 무주택자·연 금리 4.0%·대출 기간 30년을 기준값으로 둡니다. 매매가 구간이 다른 프리셋을 눌러보면 지역 규제 강도와 매매가에 따라 최대 대출 가능액과 총 필요 현금이 어떻게 달라지는지 바로 비교할 수 있습니다."
+          "이 계산기는 LTV 기준의 최대 한도만 보여주는 참고용 도구이며, 실제 대출 가능액은 스트레스 DSR 3단계와 소득 심사 결과에 따라 더 낮아질 수 있습니다. 연 소득 대비 전체 대출의 연 원리금이 40%를 넘으면 DSR 규제로 추가 대출이 제한되는데, 이 계산기는 DSR을 직접 계산하지 않으므로 소득 대비 부담 수준은 소득 대비 집값 부담 계산기에서 별도로 확인해야 합니다. 대출 규제와 취득세율, 중개보수 요율은 2026년 12월 기준이며 수시로 바뀔 수 있으니 최종 대출 조건은 반드시 금융기관을 통해 확인하세요.",
+          "제공되는 4가지 프리셋은 매매가 30억원(서울 고가, 보유현금 10억원), 15억원(서울, 보유현금 5억원), 10억원(서울 중저가, 보유현금 3억원), 5억원(지방 비규제, 보유현금 1억5,000만원)이며 모두 무주택자·연 금리 4.0%·대출 기간 30년을 기준값으로 둡니다. 매매가 구간이 다른 프리셋을 눌러보면 지역 규제 강도와 매매가에 따라 최대 대출 가능액과 총 필요 현금이 어떻게 달라지는지 바로 비교할 수 있습니다."
         ]}
         inputPoints={[
           "매매 희망가를 슬라이더 또는 직접 입력으로 설정할 수 있습니다 (1억~35억).",
-          "지역 유형 3종(투기과열+토허제 / 조정대상지역 / 비규제지역)과 주택 보유 수에 따라 LTV 비율이 자동으로 적용됩니다.",
+          "지역 유형 3종(규제지역 / 수도권 비규제 / 지방 비규제)과 생애최초 여부, 주택 보유 수에 따라 LTV 비율이 자동으로 적용됩니다.",
           "대출 금리와 기간을 조정하면 월 원리금 상환액이 원리금균등상환 기준으로 계산됩니다."
         ]}
         criteria={[
-          "LTV 비율: 투기과열+토허제 무주택 50%, 조정대상지역 무주택 70%, 비규제지역 무주택 70% 기준.",
+          "LTV 비율: 규제지역 무주택 40%·생애최초 70%, 수도권 비규제 무주택 70%, 지방 무주택 70%·생애최초 80%. 수도권·규제지역에서 집을 추가로 살 때는 0%입니다.",
           "정책상 주담대 한도: 수도권·규제지역 15억 이하 6억, 25억 이하 4억, 25억 초과 2억 기준.",
-          "취득세는 지방교육세 포함 추정값입니다. 6억 이하 1.1%, 9억 초과 3.3%, 조정지역 2주택 8.8% 기준."
+          "취득세는 지방교육세 포함 추정값입니다. 6억 이하 1.1%, 9억 초과 3.3%, 규제지역 2주택 8.4%, 3주택 이상 12.4%, 생애최초는 200만원 감면(12억 이하) 기준."
         ]}
         faq={PAGE_FAQ}
         related={relatedLinks}
@@ -377,5 +364,5 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
   </SimpleToolShell>
 
   <script id="hpfConfig" type="application/json" set:html={JSON.stringify({ PRESETS })}></script>
-  <script type="module" src={withBase("/scripts/home-purchase-fund.js?v=20261221")}></script>
+  <script type="module" src={withBase("/scripts/home-purchase-fund.js?v=20261225b")}></script>
 </BaseLayout>
