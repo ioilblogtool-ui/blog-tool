@@ -22,7 +22,9 @@ export type LtciServiceItem = {
   name: string;
   desc: string;
   unit: string;
-  ratePerUnit: number;
+  /** 등급·시간에 따라 달라 한 금액으로 말할 수 없는 서비스는 비워 둔다. */
+  ratePerUnit?: number;
+  rateNote?: string;
   badge: "재가" | "시설";
 };
 
@@ -31,51 +33,52 @@ export type LtciFaqItem = {
   a: string;
 };
 
+// 2026년 월 한도액·시설 1일 수가: 보건복지부 2025-11-04 장기요양위원회 결정 자료(붙임)
 export const LTCI_GRADES: LtciGradeRow[] = [
   {
     grade: "1",
     label: "1등급",
-    homeCareLimit: 2306040,
-    facilityRate: 93010,
+    homeCareLimit: 2512900,
+    facilityRate: 93070,
     eligible: true,
     desc: "심신 기능 저하로 일상생활 전적 타인 도움 필요 (장기요양인정점수 95점 이상)",
   },
   {
     grade: "2",
     label: "2등급",
-    homeCareLimit: 2073120,
-    facilityRate: 86360,
+    homeCareLimit: 2331200,
+    facilityRate: 86340,
     eligible: true,
     desc: "일상생활 대부분 타인 도움 필요 (75점 이상~95점 미만)",
   },
   {
     grade: "3",
     label: "3등급",
-    homeCareLimit: 1586880,
-    facilityRate: 79650,
+    homeCareLimit: 1528200,
+    facilityRate: 81540,
     eligible: true,
     desc: "일상생활 일정 부분 타인 도움 필요 (60점 이상~75점 미만)",
   },
   {
     grade: "4",
     label: "4등급",
-    homeCareLimit: 1510200,
-    facilityRate: 79650,
+    homeCareLimit: 1409700,
+    facilityRate: 81540,
     eligible: true,
     desc: "일상생활 일부 타인 도움 필요 (51점 이상~60점 미만)",
   },
   {
     grade: "5",
     label: "5등급",
-    homeCareLimit: 1303500,
-    facilityRate: 0,
-    eligible: false,
-    desc: "치매 환자 (45점 이상~51점 미만, 치매 진단 필수) — 시설급여 이용 불가",
+    homeCareLimit: 1208900,
+    facilityRate: 81540,
+    eligible: true,
+    desc: "치매 환자 (45점 이상~51점 미만, 치매 진단 필수)",
   },
   {
     grade: "인지지원",
     label: "인지지원등급",
-    homeCareLimit: 660700,
+    homeCareLimit: 676320,
     facilityRate: 0,
     eligible: false,
     desc: "경증 치매 (45점 미만, 치매 진단 필수) — 주야간보호·치매전문교육 한정",
@@ -84,19 +87,19 @@ export const LTCI_GRADES: LtciGradeRow[] = [
 
 export const LTCI_BURDEN_TYPES: LtciBurdenRow[] = [
   { type: "일반",   label: "일반",                    homeCareRatio: 0.15, facilityRatio: 0.20 },
-  { type: "감경40", label: "감경 40% (의료급여 1종 등)", homeCareRatio: 0.09, facilityRatio: 0.12 },
-  { type: "감경60", label: "감경 60% (차상위)",          homeCareRatio: 0.06, facilityRatio: 0.08 },
+  { type: "감경40", label: "감경 40% (건강보험료 하위 25~50%)", homeCareRatio: 0.09, facilityRatio: 0.12 },
+  { type: "감경60", label: "감경 60% (의료급여, 건강보험료 하위 25%)", homeCareRatio: 0.06, facilityRatio: 0.08 },
   { type: "기초",   label: "기초생활수급자",              homeCareRatio: 0,    facilityRatio: 0    },
 ];
 
 export const LTCI_SERVICES: LtciServiceItem[] = [
-  { name: "방문요양",     desc: "요양보호사가 가정 방문, 신체·가사 지원",           unit: "시간", ratePerUnit: 18470, badge: "재가" },
-  { name: "방문목욕",     desc: "목욕 차량 또는 가정 방문 목욕 지원",               unit: "회",   ratePerUnit: 89640, badge: "재가" },
-  { name: "방문간호",     desc: "간호사·물리치료사 등이 방문, 의료·재활 지원",       unit: "회",   ratePerUnit: 70540, badge: "재가" },
-  { name: "주야간보호",   desc: "낮/밤 동안 시설에서 케어 후 귀가",                 unit: "일",   ratePerUnit: 64830, badge: "재가" },
-  { name: "단기보호",     desc: "일시적 시설 입소 (최대 연 9회, 1회 9일)",           unit: "일",   ratePerUnit: 79650, badge: "재가" },
-  { name: "노인요양시설", desc: "24시간 시설 입소 케어 (요양원)",                   unit: "일",   ratePerUnit: 93010, badge: "시설" },
-  { name: "공동생활가정", desc: "소규모 가정형 시설 (5~9인)",                       unit: "일",   ratePerUnit: 79650, badge: "시설" },
+  { name: "방문요양",     desc: "요양보호사가 가정 방문, 신체·가사 지원",           unit: "회", rateNote: "이용 시간에 따라 다름", badge: "재가" },
+  { name: "방문목욕",     desc: "목욕 차량 또는 가정 방문 목욕 지원",               unit: "회", rateNote: "차량 이용 여부에 따라 다름", badge: "재가" },
+  { name: "방문간호",     desc: "간호사·물리치료사 등이 방문, 의료·재활 지원",       unit: "회", rateNote: "이용 시간에 따라 다름", badge: "재가" },
+  { name: "주야간보호",   desc: "낮/밤 동안 시설에서 케어 후 귀가",                 unit: "일", rateNote: "등급과 이용 시간에 따라 다름", badge: "재가" },
+  { name: "단기보호",     desc: "일시적 시설 입소 (월 9일 이내)",                   unit: "일", rateNote: "등급에 따라 다름", badge: "재가" },
+  { name: "노인요양시설", desc: "24시간 시설 입소 케어 (요양원)",                   unit: "일", ratePerUnit: 93070, rateNote: "1등급. 2등급 86,340원, 3~5등급 81,540원", badge: "시설" },
+  { name: "공동생활가정", desc: "소규모 가정형 시설 (5~9인)",                       unit: "일", ratePerUnit: 74590, rateNote: "1등급. 2등급 69,210원, 3~5등급 63,800원", badge: "시설" },
 ];
 
 export const LTCI_FAQ: LtciFaqItem[] = [
@@ -110,7 +113,7 @@ export const LTCI_FAQ: LtciFaqItem[] = [
   },
   {
     q: "3등급과 4등급의 혜택 차이는 얼마나 되나요?",
-    a: "재가급여 한도가 3등급은 월 약 158만원, 4등급은 약 151만원으로 약 7만원 차이가 납니다. 두 등급 모두 시설급여(요양원)를 이용할 수 있습니다.",
+    a: "2026년 재가급여 한도가 3등급은 월 152만 8,200원, 4등급은 140만 9,700원으로 약 12만원 차이가 납니다. 3~5등급은 가족이 돌보기 어려운 사정 등을 인정받아야 시설급여(요양원)를 이용할 수 있습니다.",
   },
   {
     q: "기초생활수급자는 본인부담이 전혀 없나요?",
@@ -169,8 +172,8 @@ export const LTCI_BURDEN_DETAIL: LtciBurdenDetailRow[] = [
   {
     type: "감경40",
     label: "감경 40%",
-    target: "의료급여 1종·2종 수급자, 건강보험료 하위 25% 이하",
-    incomeStandard: "건강보험료 기준 하위 25%",
+    target: "건강보험료 순위 하위 25% 초과~50% 이하 (직장가입자는 재산 기준도 봄)",
+    incomeStandard: "건강보험료 순위 25~50%",
     homeCareRatio: 0.09,
     facilityRatio: 0.12,
     reduction: "재가 9% / 시설 12%",
@@ -178,8 +181,8 @@ export const LTCI_BURDEN_DETAIL: LtciBurdenDetailRow[] = [
   {
     type: "감경60",
     label: "감경 60%",
-    target: "차상위계층 (기준 중위소득 50% 이하)",
-    incomeStandard: "기준 중위소득 50% 이하",
+    target: "의료급여 수급자(기초생활 의료급여 제외), 건강보험료 순위 하위 25% 이하",
+    incomeStandard: "건강보험료 순위 0~25%",
     homeCareRatio: 0.06,
     facilityRatio: 0.08,
     reduction: "재가 6% / 시설 8%",
@@ -187,7 +190,7 @@ export const LTCI_BURDEN_DETAIL: LtciBurdenDetailRow[] = [
   {
     type: "기초",
     label: "면제",
-    target: "기초생활수급자 (생계·의료급여 수급)",
+    target: "기초생활 의료급여 수급자",
     incomeStandard: "기준 중위소득 30~40% 이하",
     homeCareRatio: 0,
     facilityRatio: 0,
@@ -209,7 +212,7 @@ export const LTCI_TIPS: LtciTip[] = [
   {
     icon: "💰",
     title: "감경 대상인지 먼저 확인",
-    body: "건강보험료 납부 기준 하위 25% 이하면 본인부담 감경 40% 혜택을 받을 수 있습니다. 공단 상담(1577-1000)으로 내 소득 수준 해당 여부를 먼저 확인하세요. 감경만 받아도 월 수십만원이 절감됩니다.",
+    body: "건강보험료 순위가 하위 25% 이하면 본인부담이 60%, 25~50%면 40% 줄어듭니다. 공단 상담(1577-1000)으로 내 소득 수준 해당 여부를 먼저 확인하세요. 감경만 받아도 월 수십만원이 절감됩니다.",
   },
   {
     icon: "👨‍👩‍👧",
@@ -231,9 +234,9 @@ export const LTCI_SEO_INTRO = [
 ];
 
 export const LTCI_SEO_CRITERIA = [
-  "2026년 장기요양 재가급여 월 한도: 1등급 230만원 / 2등급 207만원 / 3등급 158만원 / 4등급 151만원 / 5등급 130만원",
+  "2026년 장기요양 재가급여 월 한도: 1등급 251만 2,900원 / 2등급 233만 1,200원 / 3등급 152만 8,200원 / 4등급 140만 9,700원 / 5등급 120만 8,900원 / 인지지원등급 67만 6,320원",
   "본인부담률: 재가급여 일반 15%, 시설급여 일반 20% (기초수급자 면제)",
-  "시설급여(요양원)는 1~4등급만 이용 가능, 5등급·인지지원등급은 재가급여만 이용",
+  "시설급여(요양원)는 1·2등급이 바로 이용할 수 있고, 3~5등급은 사유를 인정받아야 합니다. 인지지원등급은 이용할 수 없습니다",
   "가족요양보호사 자격 취득 시 가족이 직접 돌보며 급여 수령 가능",
   "모든 수가·한도는 건강보험공단 고시 기준이며 매년 개정될 수 있습니다",
 ];

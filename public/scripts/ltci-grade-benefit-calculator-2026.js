@@ -103,8 +103,8 @@
     burdenAmountEl.textContent = fmt(data.burden);
     publicEl.textContent       = fmt(data.pub);
     burdenRatioEl.textContent  = selectedMode === "facility"
-      ? `시설 ${(burdenFacilityRatio * 100).toFixed(0)}%`
-      : `재가 ${(burdenHomeRatio * 100).toFixed(0)}%`;
+      ? `시설 ${(burdenFacilityRatio * 100).toFixed(0)}% · 30일${Number(selectedGrade.grade) >= 3 ? " · 사유 인정 필요" : ""}`
+      : `재가 ${(burdenHomeRatio * 100).toFixed(0)}% · 한도를 모두 쓸 때`;
   }
 
   // 초기 렌더: 1등급 선택

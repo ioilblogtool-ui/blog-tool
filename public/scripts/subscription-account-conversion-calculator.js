@@ -25,6 +25,7 @@
   let rateDirty = false;
 
   function num(value, fallback = 0) {
+    if (value === null || value === undefined) return fallback;
     const parsed = Number(String(value ?? "").replace(/[^\d.-]/g, ""));
     return Number.isFinite(parsed) ? parsed : fallback;
   }
@@ -35,8 +36,8 @@
 
   function calcDaysUntilDeadline() {
     const today = new Date();
-    const deadline = new Date(cfg.policyMeta.conversionDeadline);
-    return Math.ceil((deadline - today) / (1000 * 60 * 60 * 24));
+    const deadline = new Date(`${cfg.policyMeta.conversionDeadline}T23:59:59+09:00`);
+    return Math.floor((deadline - today) / (1000 * 60 * 60 * 24));
   }
 
   function calculate(s) {
@@ -158,7 +159,7 @@
         </tr>
       </tbody>
     `;
-    $("#saccTimingNote").textContent = `${ACCOUNT_LABELS[s.accountType]}은 ${result.timing.label}. 마감일(9/30)과 별개로 확인하세요.`;
+    $("#saccTimingNote").textContent = `${ACCOUNT_LABELS[s.accountType]}은 ${result.timing.label}. 전환 기한(${cfg.policyMeta.conversionDeadline})과 별개로 확인하세요.`;
   }
 
   function renderRecommendation(s) {
@@ -172,7 +173,7 @@
   function renderMessage(result, s) {
     const lines = [
       `${ACCOUNT_LABELS[s.accountType]} ${manwon(s.currentBalance)}을 ${s.yearsHeld}년째 보유 중이며 현재 금리 ${s.currentRate}% 기준으로 ${s.yearsToHold}년 더 보유하면 세전 단순 예상 이자는 약 ${manwon(result.interestBefore)}입니다.`,
-      `주택청약종합저축으로 전환하면 최대 금리 ${cfg.policyMeta.maxNewRatePercent}% 적용 시 ${s.yearsToHold}년 세전 예상 이자는 약 ${manwon(result.interestAfter)}으로, 금리 차이에 따른 이자 증가는 약 ${manwon(Math.abs(result.interestDiff))}입니다.`,
+      `주택청약종합저축으로 전환하면 최대 금리 ${cfg.policyMeta.maxNewRatePercent}% 적용 시 ${s.yearsToHold}년 세전 예상 이자는 약 ${manwon(result.interestAfter)}으로, ${result.interestDiff >= 0 ? `이자가 약 ${manwon(result.interestDiff)} 늘어납니다.` : `현재 금리가 더 높아 이자가 약 ${manwon(-result.interestDiff)} 줄어듭니다.`}`,
       `전환해도 ${result.housingRule.existingHousing} 청약 실적(${result.housingRule.existingRecognition})은 그대로 인정되지만, 새롭게 가능해지는 ${result.housingRule.newHousing}은 실적 인정 방식이 다릅니다(${result.housingRule.newRecognition}). 이 점을 꼭 확인하세요.`,
       `전환 후에는 기존 통장으로 되돌릴 수 없습니다. 제도상 전환 마감은 ${cfg.policyMeta.conversionDeadline}까지이며, ${ACCOUNT_LABELS[s.accountType]}은 ${result.timing.label}.`,
     ];
@@ -208,6 +209,7 @@
     const type = $('[data-sacc="accountType"]')?.value;
     if (!rateDirty && type) {
       setControl("currentRate", cfg.defaultRateByType[type]);
+      update();
     }
   }
 
@@ -227,7 +229,7 @@
 
   function restoreFromUrl() {
     const params = new URLSearchParams(window.location.search);
-    if (!params.size) return false;
+    if (!["type", "balance", "rate", "held", "hold", "target", "contrib", "tax"].some((key) => params.has(key))) return false;
     applyState({
       accountType: params.get("type") || initialState.accountType,
       currentBalance: num(params.get("balance"), initialState.currentBalance),
@@ -238,7 +240,9 @@
       monthlyContribution: num(params.get("contrib"), initialState.monthlyContribution),
       taxRate: num(params.get("tax"), initialState.taxRate),
     });
-    rateDirty = true;
+    const type = $('[data-sacc="accountType"]')?.value;
+    rateDirty = num(params.get("rate"), initialState.currentRate) !== cfg.defaultRateByType[type];
+    activePreset = "";
     return true;
   }
 
@@ -252,7 +256,7 @@
     const preset = cfg.presets.find((item) => item.id === id);
     if (!preset) return;
     activePreset = id;
-    rateDirty = true;
+    rateDirty = false;
     applyState({ ...initialState, ...preset.input });
     renderPresetState();
     update();

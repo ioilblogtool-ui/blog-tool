@@ -1,8 +1,9 @@
-import { readParam, readBool, writeParams } from "/scripts/url-state.js";
+import { readParam, writeParams } from "/scripts/url-state.js";
+import { calcMedicalClaim, lostNoClaimDiscount } from "./medical-claim-core.js?v=20261225f";
 
 // ── 설정 로드 ─────────────────────────────────────────────────────────────────
 const CONFIG = JSON.parse(document.getElementById("meccConfig").textContent);
-const { generations, nhiRate, nonClaimPeriod, defaults } = CONFIG;
+const { generations, nonClaimPeriod, defaults } = CONFIG;
 
 // ── 상태 ──────────────────────────────────────────────────────────────────────
 let currentVisitType = defaults.visitType;
@@ -10,6 +11,7 @@ let currentGen = defaults.generation;
 let hasDiscount = false;
 
 // ── DOM refs ──────────────────────────────────────────────────────────────────
+const hospitalTypeInput = document.getElementById("hospitalTypeInput");
 const coveredFeeInput = document.getElementById("coveredFeeInput");
 const nonCoveredFeeInput = document.getElementById("nonCoveredFeeInput");
 const medicineFeeInput = document.getElementById("medicineFeeInput");
@@ -94,48 +96,25 @@ discountToggle.addEventListener("click", () => {
 // ── 계산 로직 ─────────────────────────────────────────────────────────────────
 function compute() {
   const g = generations.find((x) => x.id === currentGen) ?? generations[2];
-  const nhiCoveredRate = nhiRate[currentVisitType];
+  const claim = calcMedicalClaim(
+    {
+      visitType: currentVisitType,
+      hospitalType: hospitalTypeInput.value,
+      coveredFee: toNum(coveredFeeInput),
+      nonCoveredFee: toNum(nonCoveredFeeInput),
+      medicineFee: toNum(medicineFeeInput),
+      coveredRate: Math.min(100, toNum(coveredCoPayRateInput)) / 100,
+      nonCoveredRate: Math.min(100, toNum(nonCoveredCoPayRateInput)) / 100,
+    },
+    g
+  );
+  const { totalRefund } = claim;
 
-  const coveredFee = toNum(coveredFeeInput);
-  const nonCoveredFee = toNum(nonCoveredFeeInput);
-  const medicineFee = toNum(medicineFeeInput);
-  const coveredCoPayRate = toNum(coveredCoPayRateInput) / 100;
-  const nonCoveredCoPayRate = toNum(nonCoveredCoPayRateInput) / 100;
-  const outpatientDeductible = currentVisitType === "outpatient" ? g.outpatientDeductible : 0;
-  const medicineDeductible = g.medicineDeductible;
-
-  // 급여 환급
-  const patientShareCovered = coveredFee * (1 - nhiCoveredRate);
-  const afterDeductibleCovered = Math.max(0, patientShareCovered - outpatientDeductible);
-  const coveredCoPayAmt = afterDeductibleCovered * coveredCoPayRate;
-  const coveredRefund = Math.max(0, afterDeductibleCovered - coveredCoPayAmt);
-
-  // 비급여 환급
-  const nonCoveredCoPayAmt = nonCoveredFee * nonCoveredCoPayRate;
-  const nonCoveredRefund = Math.max(0, nonCoveredFee - nonCoveredCoPayAmt);
-
-  // 약제비 환급
-  const medicineDeductibleAmt = Math.min(medicineFee, medicineDeductible);
-  const medicineRefund = Math.max(0, medicineFee - medicineDeductibleAmt);
-
-  const totalRefund = coveredRefund + nonCoveredRefund + medicineRefund;
-  const totalFee = coveredFee + nonCoveredFee + medicineFee;
-  const selfPay = Math.max(0, totalFee - totalRefund);
-
-  // 무청구 할인 손실
-  let discountLoss = 0;
-  if (hasDiscount) {
-    const monthlyPremium = toNum(monthlyPremiumInput);
-    const discountRate = toNum(discountRateInput) / 100;
-    const monthsElapsed = Math.min(36, toNum(monthsElapsedInput));
-    if (monthsElapsed >= 36) {
-      // 이미 할인 받는 중 → 다음 갱신 주기 1년치 손실 추정
-      discountLoss = monthlyPremium * discountRate * 12;
-    } else {
-      const remaining = nonClaimPeriod - monthsElapsed;
-      discountLoss = monthlyPremium * discountRate * remaining;
-    }
-  }
+  // 4·5세대의 미청구 할인은 비급여 보험금만 본다. 급여만 받으면 할인이 그대로다.
+  const losesDiscount = hasDiscount && (g.grouping === "split" ? claim.nonCovered.refund > 0 : totalRefund > 0);
+  const discountLoss = losesDiscount
+    ? lostNoClaimDiscount({ monthlyPremium: toNum(monthlyPremiumInput), discountRate: toNum(discountRateInput) / 100, monthsElapsed: toNum(monthsElapsedInput) }, nonClaimPeriod)
+    : 0;
 
   const claimWorth = totalRefund - discountLoss;
 
@@ -152,23 +131,10 @@ function compute() {
   }
 
   return {
-    coveredRefund,
-    nonCoveredRefund,
-    medicineRefund,
-    totalRefund,
-    selfPay,
+    ...claim,
     discountLoss,
     claimWorth,
     verdict,
-    // 내역용
-    patientShareCovered,
-    afterDeductibleCovered,
-    coveredCoPayAmt,
-    outpatientDeductible,
-    nonCoveredFee,
-    nonCoveredCoPayAmt,
-    medicineFee,
-    medicineDeductibleAmt,
     gen: g,
   };
 }
@@ -176,7 +142,7 @@ function compute() {
 // ── 렌더 ─────────────────────────────────────────────────────────────────────
 function renderKpi(r) {
   setText("kpiRefund", fmtWon(r.totalRefund));
-  setText("kpiRefundSub", `총 병원비 ${fmtWon(r.selfPay + r.totalRefund)} 중`);
+  setText("kpiRefundSub", `내가 낸 돈 ${fmtWon(r.totalPaid)} 중`);
   setText("kpiSelfPay", fmtWon(r.selfPay));
 
   // 실익 카드 (할인 있을 때만)
@@ -212,20 +178,19 @@ function renderBreakdown(r) {
   const covRows = document.getElementById("breakdownCoveredRows");
   if (covRows) {
     covRows.innerHTML = `
-      <div class="mecc-breakdown-row"><span>환자 부담 (공단 제외)</span><span>${fmtWon(r.patientShareCovered)}</span></div>
-      ${currentVisitType === "outpatient" ? `<div class="mecc-breakdown-row"><span>통원 공제</span><span>-${fmtWon(r.outpatientDeductible)}</span></div>` : ""}
-      <div class="mecc-breakdown-row"><span>자기부담 공제</span><span>-${fmtWon(r.coveredCoPayAmt)}</span></div>
+      <div class="mecc-breakdown-row"><span>환자 부담 (공단 제외)</span><span>${fmtWon(r.covered.amount)}</span></div>
+      <div class="mecc-breakdown-row"><span>공제</span><span>-${fmtWon(r.covered.deductible)}</span></div>
     `;
   }
-  setText("coveredRefundAmt", fmtWon(r.coveredRefund));
+  setText("coveredRefundAmt", fmtWon(r.covered.refund));
   // 비급여
-  setText("nonCoveredFeeDisp", fmtWon(r.nonCoveredFee));
-  setText("nonCoveredCoPayDisp", `-${fmtWon(r.nonCoveredCoPayAmt)}`);
-  setText("nonCoveredRefundAmt", fmtWon(r.nonCoveredRefund));
+  setText("nonCoveredFeeDisp", fmtWon(r.nonCovered.amount));
+  setText("nonCoveredCoPayDisp", `-${fmtWon(r.nonCovered.deductible)}`);
+  setText("nonCoveredRefundAmt", fmtWon(r.nonCovered.refund));
   // 약제비
-  setText("medicineFeeDisp", fmtWon(r.medicineFee));
-  setText("medicineDeductibleDisp", `-${fmtWon(r.medicineDeductibleAmt)}`);
-  setText("medicineRefundAmt", fmtWon(r.medicineRefund));
+  setText("medicineFeeDisp", fmtWon(r.medicine.amount));
+  setText("medicineDeductibleDisp", `-${fmtWon(r.medicine.deductible)}`);
+  setText("medicineRefundAmt", fmtWon(r.medicine.refund));
 }
 
 function renderDiscountCompare(r) {
@@ -255,13 +220,14 @@ function renderGenInfo(r) {
   const g = r.gen;
   setText("genInfoCoveredCoPayRate", `${Math.round(g.coveredCoPayRate * 100)}%`);
   setText("genInfoNonCoveredCoPayRate", `${Math.round(g.nonCoveredCoPayRate * 100)}%`);
-  setText("genInfoOutpatientDeductible", `${g.outpatientDeductible.toLocaleString()}원`);
-  setText("genInfoMedicineDeductible", `${g.medicineDeductible.toLocaleString()}원`);
+  setText("genInfoOutpatientDeductible", r.visitMinimum > 0 ? `${r.visitMinimum.toLocaleString()}원` : "없음(입원)");
+  setText("genInfoMedicineDeductible", currentVisitType === "inpatient" ? "없음(입원)" : g.grouping === "split" ? `비급여 ${g.nonCoveredMin.toLocaleString()}원` : g.grouping === "visit" ? `약제비 ${g.medicineMin.toLocaleString()}원` : "없음");
   setText("genInfoNote", g.note);
 }
 
 function render() {
   const r = compute();
+  setHidden(document.getElementById("hospitalTypeField"), currentVisitType !== "outpatient");
   renderKpi(r);
   renderBreakdown(r);
   renderDiscountCompare(r);
@@ -269,6 +235,7 @@ function render() {
   writeParams({
     vt: currentVisitType,
     gen: currentGen,
+    hos: hospitalTypeInput.value,
     cf: toNum(coveredFeeInput),
     ncf: toNum(nonCoveredFeeInput),
     med: toNum(medicineFeeInput),
@@ -289,6 +256,7 @@ document.getElementById("resetMeccBtn")?.addEventListener("click", () => {
   currentGen = defaults.generation;
   hasDiscount = false;
 
+  hospitalTypeInput.value = defaults.hospitalType;
   coveredFeeInput.value = defaults.coveredFee;
   nonCoveredFeeInput.value = defaults.nonCoveredFee;
   medicineFeeInput.value = defaults.medicineFee;
@@ -310,6 +278,20 @@ document.getElementById("resetMeccBtn")?.addEventListener("click", () => {
   applyGenDefaults();
   render();
 });
+
+document.getElementById("copyMeccLinkBtn")?.addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  const original = button.textContent;
+  try {
+    await navigator.clipboard.writeText(location.href);
+    button.textContent = "링크 복사됨";
+  } catch {
+    button.textContent = "복사 실패";
+  }
+  setTimeout(() => { button.textContent = original; }, 1600);
+});
+
+hospitalTypeInput.addEventListener("change", render);
 
 // 입력값 변경 시 즉시 반영
 [coveredFeeInput, nonCoveredFeeInput, medicineFeeInput,
@@ -336,6 +318,11 @@ document.getElementById("resetMeccBtn")?.addEventListener("click", () => {
     );
   }
 
+  // 세대 기본값을 먼저 채운 뒤 링크에 담긴 자기부담률로 덮는다.
+  applyGenDefaults();
+  const hos = readParam("hos");
+  if (hos && [...hospitalTypeInput.options].some((option) => option.value === hos)) hospitalTypeInput.value = hos;
+
   const cf = readParam("cf"); if (cf) coveredFeeInput.value = cf;
   const ncf = readParam("ncf"); if (ncf) nonCoveredFeeInput.value = ncf;
   const med = readParam("med"); if (med) medicineFeeInput.value = med;
@@ -355,6 +342,5 @@ document.getElementById("resetMeccBtn")?.addEventListener("click", () => {
   const dr = readParam("dr"); if (dr) discountRateInput.value = dr;
   const mo = readParam("mo"); if (mo) monthsElapsedInput.value = mo;
 
-  applyGenDefaults();
   render();
 })();

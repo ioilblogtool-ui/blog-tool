@@ -1,3 +1,5 @@
+import { LTCI_GRADES } from "./ltciGradeBenefit2026";
+
 export type NhGrade = "1" | "2" | "3" | "4" | "5";
 
 export type NhCostRow = {
@@ -45,73 +47,27 @@ export type NhFaqItem = {
   a: string;
 };
 
-export const NH_COST_TABLE: NhCostRow[] = [
-  {
-    grade: "1",
-    label: "1등급",
-    facilityMonthlyBase: 2790300,
-    facilityBurdenGeneral: 558060,
-    facilityBurdenReduced: 334836,
-    facilityExtra: 220000,
-    facilityTotalGeneral: 778060,
-    homeCareLimit: 2306040,
-    homeCareBurdenGeneral: 345906,
-    homeCareBurdenReduced: 207544,
-    diff: 432154,
-  },
-  {
-    grade: "2",
-    label: "2등급",
-    facilityMonthlyBase: 2589300,
-    facilityBurdenGeneral: 517860,
-    facilityBurdenReduced: 310716,
-    facilityExtra: 220000,
-    facilityTotalGeneral: 737860,
-    homeCareLimit: 2073120,
-    homeCareBurdenGeneral: 310968,
-    homeCareBurdenReduced: 186581,
-    diff: 426892,
-  },
-  {
-    grade: "3",
-    label: "3등급",
-    facilityMonthlyBase: 2389500,
-    facilityBurdenGeneral: 477900,
-    facilityBurdenReduced: 286740,
-    facilityExtra: 220000,
-    facilityTotalGeneral: 697900,
-    homeCareLimit: 1586880,
-    homeCareBurdenGeneral: 238032,
-    homeCareBurdenReduced: 142819,
-    diff: 459868,
-  },
-  {
-    grade: "4",
-    label: "4등급",
-    facilityMonthlyBase: 2389500,
-    facilityBurdenGeneral: 477900,
-    facilityBurdenReduced: 286740,
-    facilityExtra: 220000,
-    facilityTotalGeneral: 697900,
-    homeCareLimit: 1510200,
-    homeCareBurdenGeneral: 226530,
-    homeCareBurdenReduced: 135918,
-    diff: 471370,
-  },
-  {
-    grade: "5",
-    label: "5등급 (치매)",
-    facilityMonthlyBase: 0,
-    facilityBurdenGeneral: 0,
-    facilityBurdenReduced: 0,
-    facilityExtra: 0,
-    facilityTotalGeneral: 0,
-    homeCareLimit: 1303500,
-    homeCareBurdenGeneral: 195525,
-    homeCareBurdenReduced: 117315,
-    diff: 0,
-  },
-];
+// 금액은 ltciGradeBenefit2026.ts 의 2026년 한도·수가에서 계산한다. 감경(Reduced)은 40% 기준.
+const FACILITY_EXTRA = 220000;
+
+export const NH_COST_TABLE: NhCostRow[] = LTCI_GRADES.filter((g) => g.eligible).map((g) => {
+  const facilityMonthlyBase = g.facilityRate * 30;
+  const facilityBurdenGeneral = Math.round(facilityMonthlyBase * 0.2);
+  const homeCareBurdenGeneral = Math.round(g.homeCareLimit * 0.15);
+  return {
+    grade: g.grade as NhGrade,
+    label: g.grade === "5" ? "5등급 (치매)" : g.label,
+    facilityMonthlyBase,
+    facilityBurdenGeneral,
+    facilityBurdenReduced: Math.round(facilityMonthlyBase * 0.12),
+    facilityExtra: FACILITY_EXTRA,
+    facilityTotalGeneral: facilityBurdenGeneral + FACILITY_EXTRA,
+    homeCareLimit: g.homeCareLimit,
+    homeCareBurdenGeneral,
+    homeCareBurdenReduced: Math.round(g.homeCareLimit * 0.09),
+    diff: facilityBurdenGeneral + FACILITY_EXTRA - homeCareBurdenGeneral,
+  };
+});
 
 export const NH_EXTRA_ITEMS: NhExtraItem[] = [
   { label: "식비", monthly: "약 180,000원", note: "1일 3식 기준, 시설마다 상이" },
@@ -263,40 +219,19 @@ export type NhHomeCareAgencyTip = {
 };
 
 // 3등급 기준 감경별 월비용 비교
+const GRADE3 = LTCI_GRADES.find((g) => g.grade === "3")!;
+
 export const NH_BURDEN_COMPARE: NhBurdenCompare[] = [
-  {
-    burdenLabel: "일반",
-    burdenType: "건강보험 가입자",
-    facilityBurden: 477900,
-    facilityTotal: 697900,
-    homeBurden: 238032,
-    saving: 459868,
-  },
-  {
-    burdenLabel: "감경 40%",
-    burdenType: "의료급여·건보료 하위 25%",
-    facilityBurden: 286740,
-    facilityTotal: 506740,
-    homeBurden: 142819,
-    saving: 363921,
-  },
-  {
-    burdenLabel: "감경 60%",
-    burdenType: "차상위계층",
-    facilityBurden: 191160,
-    facilityTotal: 411160,
-    homeBurden: 95213,
-    saving: 315947,
-  },
-  {
-    burdenLabel: "기초수급자",
-    burdenType: "기초생활수급자",
-    facilityBurden: 0,
-    facilityTotal: 220000,
-    homeBurden: 0,
-    saving: 220000,
-  },
-];
+  { burdenLabel: "일반", burdenType: "건강보험 가입자", facility: 0.2, home: 0.15 },
+  { burdenLabel: "감경 40%", burdenType: "건보료 하위 25~50%", facility: 0.12, home: 0.09 },
+  { burdenLabel: "감경 60%", burdenType: "의료급여·건보료 하위 25%", facility: 0.08, home: 0.06 },
+  { burdenLabel: "기초수급자", burdenType: "기초생활 의료급여 수급자", facility: 0, home: 0 },
+].map(({ burdenLabel, burdenType, facility, home }) => {
+  const facilityBurden = Math.round(GRADE3.facilityRate * 30 * facility);
+  const homeBurden = Math.round(GRADE3.homeCareLimit * home);
+  const facilityTotal = facilityBurden + FACILITY_EXTRA;
+  return { burdenLabel, burdenType, facilityBurden, facilityTotal, homeBurden, saving: facilityTotal - homeBurden };
+});
 
 export const NH_FACILITY_CHECKLIST: NhFacilityCheck[] = [
   {
@@ -363,7 +298,7 @@ export const NH_SEO_INTRO = [
 export const NH_SEO_CRITERIA = [
   "시설급여(요양원) 본인부담: 일반 20%, 감경 12%, 기초수급자 면제",
   "재가급여 본인부담: 일반 15%, 감경 9%, 기초수급자 면제",
-  "3등급 기준 요양원 총비용(추가비용 포함): 약 70~78만원/월 vs 재가요양 약 24만원/월",
+  "3등급 기준 요양원 총비용(추가비용 포함): 약 71만원/월 vs 재가요양 약 23만원/월(한도를 모두 쓸 때)",
   "가족요양보호사 활용 시 재가 월비용 약 20만원대로 절감 가능",
   "모든 수가·비용은 2026년 기준 추정값이며 지역·시설에 따라 다릅니다",
 ];
