@@ -1,3 +1,5 @@
+import { monthlyPayment as calculateMonthlyPayment, prepaymentFee, recoveryMonths, totalInterest as calculateTotalInterest } from "./loan-refinancing-core.js?v=20261225";
+
 (function () {
   "use strict";
 
@@ -109,37 +111,8 @@
     return loanTypePresets.find((preset) => preset.id === type) || loanTypePresets[0];
   }
 
-  function calculateMonthlyPayment(principal, annualRate, months, repaymentType) {
-    const monthlyRate = annualRate / 12;
-    if (months <= 0 || principal <= 0) return 0;
-    if (repaymentType === "bullet") return principal * monthlyRate;
-    if (repaymentType === "annuity") {
-      if (monthlyRate === 0) return principal / months;
-      const factor = Math.pow(1 + monthlyRate, months);
-      return (principal * monthlyRate * factor) / (factor - 1);
-    }
-    return principal / months + principal * monthlyRate;
-  }
-
-  function calculateTotalInterest(principal, annualRate, months, repaymentType) {
-    const monthlyRate = annualRate / 12;
-    if (months <= 0 || principal <= 0) return 0;
-    if (repaymentType === "bullet") return principal * monthlyRate * months;
-    if (repaymentType === "annuity") {
-      return calculateMonthlyPayment(principal, annualRate, months, repaymentType) * months - principal;
-    }
-    let remaining = principal;
-    const monthlyPrincipal = principal / months;
-    let totalInterest = 0;
-    for (let month = 0; month < months; month += 1) {
-      totalInterest += remaining * monthlyRate;
-      remaining = Math.max(remaining - monthlyPrincipal, 0);
-    }
-    return totalInterest;
-  }
-
-  function getDecision(netSaving, breakEvenMonths) {
-    if (netSaving <= 0 || breakEvenMonths === null) {
+  function getDecision(breakEvenMonths) {
+    if (breakEvenMonths === null) {
       return {
         label: "불리",
         tone: "danger",
@@ -165,14 +138,6 @@
       tone: "caution",
       message: "회수 기간이 길어 이사·상환 계획과 금리 변동을 먼저 확인해야 합니다.",
     };
-  }
-
-  function calculatePenalty(s) {
-    const penaltyBase = Math.max(s.currentBalance - s.penaltyExemptAmount, 0);
-    const ratio = s.penaltyTotalMonths > 0
-      ? Math.min(Math.max(s.penaltyRemainingMonths, 0) / s.penaltyTotalMonths, 1)
-      : 0;
-    return penaltyBase * s.prepaymentPenaltyRate * ratio;
   }
 
   function calculateWithRate(s, newAnnualRate, switchingCost) {
@@ -206,9 +171,9 @@
     if (s.newRateType === "variable") {
       warnings.push("신규 대출이 변동금리라면 금리 상승 시 월 납입금과 총이자가 달라질 수 있습니다.");
     }
-    if (result.monthlySaving <= 0) {
-      warnings.push("월 납입금 절감액이 없어서 수수료 회수 기간을 계산하기 어렵습니다.");
-    } else if (result.netSaving <= 0) {
+    if (result.monthlySaving < 0 && result.netSaving > 0) {
+      warnings.push("총이자는 줄지만 매달 내는 돈은 늘어납니다. 늘어난 금액을 계속 낼 수 있는지 확인하세요.");
+    } else if (result.monthlySaving > 0 && result.netSaving <= 0) {
       warnings.push("월 납입금은 줄지만 총이자와 비용까지 더하면 더 내게 됩니다.");
     }
     if (s.penaltyRemainingMonths <= 3 && result.prepaymentPenalty > 0) {
@@ -242,15 +207,15 @@
       s.newTermMonths,
       s.newRepaymentType
     );
-    const prepaymentPenalty = calculatePenalty(s);
+    const prepaymentPenalty = prepaymentFee(s);
     const totalSwitchingCost = prepaymentPenalty + s.newLoanCosts;
     const monthlySaving = currentMonthly - newMonthly;
     const totalInterestSaving = currentInterest - newInterest;
     const netSaving = totalInterestSaving - totalSwitchingCost;
-    const breakEvenMonths = monthlySaving > 0 && netSaving > 0
-      ? Math.ceil(totalSwitchingCost / monthlySaving)
-      : null;
-    const decision = getDecision(netSaving, breakEvenMonths);
+    const breakEvenMonths = recoveryMonths(s, totalSwitchingCost);
+    const decision = s.currentBalance > 0
+      ? getDecision(breakEvenMonths)
+      : { label: "잔액 입력", tone: "neutral", message: "현재 대출 잔액을 입력하면 갈아타는 게 유리한지 알려 드립니다." };
     const scenarioSpecs = [
       { id: "base", label: "기준", rate: s.newAnnualRate },
       { id: "rateDown", label: "금리 하락", rate: Math.max(s.newAnnualRate - s.rateScenarioDelta, 0) },
@@ -358,16 +323,24 @@
 
   function renderTimeline(result) {
     if (!els.timeline) return;
+    if (state.currentBalance <= 0) {
+      els.timeline.innerHTML = '<p class="lrc-empty">현재 대출 잔액을 입력하세요.</p>';
+      return;
+    }
     if (result.breakEvenMonths === null) {
-      els.timeline.innerHTML = `<p class="lrc-empty">${result.monthlySaving > 0 ? "총이자와 비용을 더하면 손해라서 수수료가 회수되지 않습니다." : "월 납입금 절감액이 없어 회수 기간을 계산할 수 없습니다."}</p>`;
+      els.timeline.innerHTML = `<p class="lrc-empty">총이자와 비용을 더하면 손해라서 수수료가 회수되지 않습니다.</p>`;
+      return;
+    }
+    if (result.breakEvenMonths === 0) {
+      els.timeline.innerHTML = '<p class="lrc-empty">수수료와 부대비용이 없어 첫 달부터 이득입니다.</p>';
       return;
     }
     const half = Math.max(1, Math.ceil(result.breakEvenMonths / 2));
     els.timeline.innerHTML = `
       <div class="lrc-timeline-step"><strong>0개월</strong><span>갈아타기 비용 ${fmtBig(result.totalSwitchingCost)} 발생</span></div>
-      <div class="lrc-timeline-step"><strong>${half}개월</strong><span>비용의 약 절반 회수</span></div>
+      ${half < result.breakEvenMonths ? `<div class="lrc-timeline-step"><strong>${half}개월</strong><span>비용의 약 절반 회수</span></div>` : ""}
       <div class="lrc-timeline-step is-active"><strong>${result.breakEvenMonths}개월</strong><span>손익분기 도달</span></div>
-      <div class="lrc-timeline-step"><strong>이후</strong><span>월 ${fmtBig(Math.max(result.monthlySaving, 0))} 절감액 누적</span></div>
+      <div class="lrc-timeline-step"><strong>이후</strong><span>만기까지 ${fmtBig(result.netSaving)} 절감</span></div>
     `;
   }
 
@@ -419,7 +392,7 @@
     setText(els.monthlySaving, fmtSignedBig(result.monthlySaving));
     setText(els.interestSaving, fmtSignedBig(result.totalInterestSaving));
     setText(els.netSaving, fmtSignedBig(result.netSaving));
-    setText(els.breakEvenMonths, result.breakEvenMonths === null ? (result.monthlySaving > 0 ? "회수 안 됨" : "계산 불가") : `약 ${result.breakEvenMonths}개월`);
+    setText(els.breakEvenMonths, state.currentBalance <= 0 ? "-" : result.breakEvenMonths === null ? "회수 안 됨" : result.breakEvenMonths === 0 ? "바로" : `약 ${result.breakEvenMonths}개월`);
     setText(
       els.resultSummary,
       `월 ${fmtSignedBig(result.monthlySaving)} · 순절감 ${fmtSignedBig(result.netSaving)} · ${result.decision.label}`
@@ -432,7 +405,13 @@
     syncUrlParams();
   }
 
+  // 버튼을 눌러도 입력칸에 커서가 남는 브라우저에서는 새 값이 그 칸에 안 들어가므로 먼저 커서를 뺀다
+  function leaveInput() {
+    if (document.activeElement?.matches("input, select")) document.activeElement.blur();
+  }
+
   function applyLoanTypePreset(type) {
+    leaveInput();
     const preset = getLoanPreset(type);
     if (!preset) return;
     state.loanType = preset.id;
@@ -446,6 +425,7 @@
     state.prepaymentPenaltyRate = preset.defaultPenaltyRate;
     state.penaltyTotalMonths = preset.defaultPenaltyTotalMonths;
     state.penaltyRemainingMonths = preset.defaultPenaltyRemainingMonths;
+    state.penaltyExemptAmount = 0;
     state.newLoanCosts = preset.defaultCosts;
     state.activePresetId = "";
     syncInputs();
@@ -453,15 +433,17 @@
   }
 
   function applyPreset(id) {
+    leaveInput();
     const preset = presets.find((item) => item.id === id);
     if (!preset) return;
-    Object.assign(state, preset.input);
+    Object.assign(state, { penaltyExemptAmount: 0 }, preset.input);
     state.activePresetId = id;
     syncInputs();
     render();
   }
 
   function resetAll() {
+    leaveInput();
     Object.assign(state, config.defaultInput || {});
     state.activePresetId = "";
     syncInputs();
@@ -544,6 +526,7 @@
 
   if (els.matchTermBtn) {
     els.matchTermBtn.addEventListener("click", () => {
+      leaveInput();
       state.newTermMonths = state.remainingMonths;
       syncInputs();
       render();

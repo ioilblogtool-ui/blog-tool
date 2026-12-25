@@ -1,3 +1,5 @@
+import { monthlyPayment, totalInterest } from "../../public/scripts/loan-refinancing-core.js";
+
 export type LoanType = "mortgage" | "jeonse" | "credit" | "other";
 export type RepaymentType = "annuity" | "equalPrincipal" | "bullet";
 export type RateType = "fixed" | "variable" | "mixed";
@@ -84,7 +86,7 @@ export const LRC_LOAN_TYPE_PRESETS: LoanTypePreset[] = [
     defaultNewRate: 0.038,
     defaultRemainingMonths: 24,
     defaultRepaymentType: "bullet",
-    defaultPenaltyRate: 0.005,
+    defaultPenaltyRate: 0.0058,
     defaultPenaltyTotalMonths: 24,
     defaultPenaltyRemainingMonths: 12,
     defaultCosts: 75_000,
@@ -172,7 +174,7 @@ export const LRC_PRESETS: LoanRefinancingPreset[] = [
       newTermMonths: 24,
       currentRepaymentType: "bullet",
       newRepaymentType: "bullet",
-      prepaymentPenaltyRate: 0.005,
+      prepaymentPenaltyRate: 0.0058,
       penaltyRemainingMonths: 8,
       penaltyTotalMonths: 24,
       newLoanCosts: 75_000,
@@ -237,12 +239,6 @@ export const LRC_FEE_SOURCES: { label: string; url: string }[] = [
   { label: "정책브리핑 대출수요 관리 방안(2025-10-17)", url: "https://www.korea.kr/multi/visualNewsView.do?newsId=148951581" },
 ];
 
-// 원리금균등 총이자. 예시표용이며 계산기 스크립트와 같은 공식
-const totalInterest = (principal: number, annualRate: number, months: number) => {
-  const r = annualRate / 12;
-  const factor = (1 + r) ** months;
-  return ((principal * r * factor) / (factor - 1)) * months - principal;
-};
 const EXAMPLE_MONTHS = 240;
 const EXAMPLE_RATE = 0.048;
 const EXAMPLE_COST_RATE = 0.012 * (12 / 36);
@@ -254,11 +250,14 @@ export const LRC_EXAMPLES = [100_000_000, 200_000_000, 300_000_000, 500_000_000]
     balance,
     cost,
     nets: LRC_EXAMPLE_GAPS.map((gap) =>
-      totalInterest(balance, EXAMPLE_RATE, EXAMPLE_MONTHS) - totalInterest(balance, EXAMPLE_RATE - gap, EXAMPLE_MONTHS) - cost),
+      totalInterest(balance, EXAMPLE_RATE, EXAMPLE_MONTHS, "annuity") - totalInterest(balance, EXAMPLE_RATE - gap, EXAMPLE_MONTHS, "annuity") - cost),
   };
 });
 const manWon = (value: number) => `${Math.round(value / 10_000).toLocaleString("ko-KR")}만원`;
 const example3 = LRC_EXAMPLES.find(({ balance }) => balance === 300_000_000)!;
+
+const shortened = totalInterest(300_000_000, 0.048, 240, "annuity") - totalInterest(300_000_000, 0.041, 180, "annuity");
+const shortenedMonthly = monthlyPayment(300_000_000, 0.041, 180, "annuity") - monthlyPayment(300_000_000, 0.048, 240, "annuity");
 
 export const LRC_FAQ: FaqItem[] = [
   {
@@ -272,9 +271,14 @@ export const LRC_FAQ: FaqItem[] = [
       "아닙니다. 신규 대출 기간을 길게 늘리면 월 납입금은 줄어도 총이자는 오히려 늘어날 수 있습니다. 월 납입금과 총이자를 함께 비교해야 합니다.",
   },
   {
+    question: "대출 기간을 줄여서 갈아타면 어떻게 되나요?",
+    answer:
+      "매달 내는 돈은 늘 수 있지만 원금을 빨리 갚아 총이자는 크게 줄어듭니다. 잔액 3억원, 금리 4.8%, 20년 남은 대출을 4.1%로 바꾸면서 15년으로 줄이면 총이자가 약 " + manWon(shortened) + " 줄고, 매달 내는 돈은 약 " + manWon(shortenedMonthly) + " 늘어납니다.",
+  },
+  {
     question: "중도상환수수료가 있으면 갈아타지 않는 게 낫나요?",
     answer:
-      "꼭 그렇지는 않습니다. 월 납입금 절감액이나 총 이자 절감액이 수수료보다 크고, 수수료 회수 기간 이후에도 대출을 유지할 계획이라면 갈아타기가 유리할 수 있습니다.",
+      "꼭 그렇지는 않습니다. 줄어드는 총이자가 수수료와 부대비용보다 많고, 수수료를 회수한 뒤에도 대출을 계속 유지할 계획이라면 갈아타는 편이 유리합니다.",
   },
   {
     question: "고정금리에서 변동금리로 갈아타도 괜찮을까요?",
@@ -294,7 +298,7 @@ export const LRC_FAQ: FaqItem[] = [
   {
     question: "중도상환수수료율은 얼마로 넣어야 하나요?",
     answer:
-      "대출받은 시기의 요율을 넣어야 합니다. 2025년 1월 13일에 제도가 바뀌면서 그 뒤에 받은 대출은 요율이 크게 낮아졌지만, 그 전에 받은 대출은 예전 요율이 그대로 적용됩니다. 국민은행 부동산담보대출은 2025년 1월 12일까지 1.2~1.4%, 2025년 중 0.58%, 2026년부터 0.55~0.75%입니다. 정확한 값은 약정서나 은행 앱에서 확인하세요.",
+      "대출받은 시기의 요율을 넣어야 합니다. 2025년 1월 13일에 제도가 바뀌면서 그 뒤에 받은 대출은 요율이 크게 낮아졌지만, 그 전에 받은 대출은 예전 요율이 그대로 적용됩니다. 국민은행 부동산담보대출은 2025년 1월 12일까지 1.2~1.4%, 2025년 중 0.58%, 2026년부터 0.55~0.75%입니다. 전세대출 같은 보증서 대출은 2025년 1월 12일까지 0.6~0.7%, 2026년부터 0.54~0.96%입니다. 정확한 값은 약정서나 은행 앱에서 확인하세요.",
   },
   {
     question: "대출받은 지 3년이 지나면 수수료가 없나요?",
