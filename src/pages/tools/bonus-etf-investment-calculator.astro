@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import PayrollYearField from "../../components/PayrollYearField.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import { ETF_PRESETS } from "../../data/monthlyDividendEtfCalculator";
@@ -80,6 +81,8 @@ const faqItems = [
         </div>
       </div>
 
+      <PayrollYearField />
+
       <!-- 성과급 세후 결과 -->
       <div class="beic-tax-result">
         <div class="beic-tax-result__item">
@@ -90,7 +93,7 @@ const faqItems = [
           <span class="beic-tax-result__label">성과급 세후 실수령</span>
           <strong class="beic-tax-result__value" id="beic-net-bonus">—</strong>
         </div>
-        <p class="beic-tax-result__note">※ 연봉에 더해 받을 때 늘어나는 소득세·지방소득세·4대보험을 뺀 추정치 (2026년 요율, 1인 기준)</p>
+        <p class="beic-tax-result__note">※ 연봉에 더해 받을 때 늘어나는 소득세·지방소득세·4대보험을 뺀 추정치 (선택한 연도의 요율, 1인 기준)</p>
       </div>
     </section>
 
@@ -262,7 +265,7 @@ const faqItems = [
         "이 계산기는 세후 실수령액과 분배율 추정치를 기반으로 한 단순화된 시뮬레이션이며, 실제 투자 수익을 보장하지 않습니다. 성과급 세금은 연말정산 결과에 따라 달라질 수 있고, ETF 분배율은 최근 실적 기준 추정치라 미래 분배가 줄거나 늘 수 있습니다. 투자 판단의 참고 자료로만 활용하고, 실제 투자 전에는 ETF 운용보고서와 최근 분배 내역을 직접 확인하시기 바랍니다.",
       ]}
       criteria={[
-        "성과급 세후 계산은 2026년 요율, 부양가족 없는 1인 기준 추정치 — 실제 세금은 연말정산 결과에 따라 다름",
+        "성과급 세후 계산은 선택한 연도(2026·2027년) 요율, 부양가족 없는 1인 기준 추정치 — 실제 세금은 연말정산 결과에 따라 다름",
         "ETF 분배율은 최근 실적 기반 추정치 — 미래 분배 보장 없음",
         "국내 ETF: 15.4% / 미국 ETF: 22% 세율 적용",
         "이 계산기는 참고용이며 투자 권유가 아닙니다",
@@ -272,5 +275,5 @@ const faqItems = [
     />
 
   </main>
-  <script type="module" src={withBase("scripts/bonus-etf-investment-calculator.js?v=20261221")}></script>
+  <script type="module" src={withBase("scripts/bonus-etf-investment-calculator.js?v=20261225")}></script>
 </BaseLayout>

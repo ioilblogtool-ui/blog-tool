@@ -5,7 +5,7 @@
  * 요율과 세금 계산은 연봉 실수령 계산기와 같은 payroll-estimate-2026-core.js 를 씁니다.
  * 두 모듈이 맞는지는 scripts/check-income-estimate.mjs 로 확인합니다.
  */
-import { estimateSalaryNet } from "./payroll-estimate-2026-core.js?v=20261221";
+import { estimateSalaryNet } from "./payroll-estimate-2026-core.js?v=20261225";
 
 /** 공제 옵션. 본인 기본공제와 4대보험료 공제, 근로소득세액공제는 항상 반영됩니다. */
 export const DEDUCTION_PRESETS = {
@@ -21,10 +21,11 @@ export const DEDUCTION_PRESETS = {
  * @param {boolean} [options.includeNonTaxable=true] 식대 비과세(월 20만원) 반영 여부
  * @param {number} [options.dependents=0] 본인을 뺀 부양가족 수
  * @param {"NONE"|"SIMPLE"|"FAMILY"} [options.deductionPreset="SIMPLE"] 공제 옵션 코드
+ * @param {"2026"|"2027"} [options.year="2026"] 요율 연도
  * @returns {number} 추정 연 실수령액(원)
  */
 export function estimateEarnedTakeHome(annualAmount, options = {}) {
-  const { includeNonTaxable = true, dependents = 0, deductionPreset = "SIMPLE" } = options;
+  const { includeNonTaxable = true, dependents = 0, deductionPreset = "SIMPLE", year = "2026" } = options;
   const annual = Number(annualAmount);
   if (!(annual > 0)) return 0;
 
@@ -34,6 +35,7 @@ export function estimateEarnedTakeHome(annualAmount, options = {}) {
     mealNonTaxable: includeNonTaxable,
     dependents: people,
     children: preset.childTaxCredit ? people : 0,
+    year,
   });
   return Math.max(0, monthlyNet * 12);
 }

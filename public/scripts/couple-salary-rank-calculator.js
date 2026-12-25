@@ -1,7 +1,8 @@
 import { formatKRW, buildDefaultOptions, makeLabelPlugin } from "./chart-config.js";
 import { readParam, writeParams } from "./url-state.js";
-import { estimateCoupleTakeHome } from "./income-estimate.js?v=20261221";
+import { estimateCoupleTakeHome } from "./income-estimate.js?v=20261225";
 import { isTailEstimate, percentText, shownPercent, topPercent } from "./couple-salary-rank-core.js";
+import { initPayrollYear } from "./payroll-year.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -20,6 +21,7 @@ const {
   coupleHouseholdMedianMonthly,
 } = JSON.parse(configNode.textContent || "{}");
 
+const payrollYear = initPayrollYear(() => render(), ["me", "ms", "sm", "sp", "ss", "lc"]);
 const companyMap = Object.fromEntries(companies.map((c) => [c.name, c]));
 const livingCostMap = Object.fromEntries(livingCostScenarios.map((s) => [s.code, s]));
 
@@ -115,7 +117,7 @@ function aggregateResults() {
   const householdGrossAnnual = myAnnual + spouseAnnual;
   const householdGrossMonthly = householdGrossAnnual / 12;
 
-  const householdTakeHomeAnnual = estimateCoupleTakeHome(myAnnual, spouseAnnual);
+  const householdTakeHomeAnnual = estimateCoupleTakeHome(myAnnual, spouseAnnual, { year: payrollYear.value });
   const householdTakeHomeMonthly = householdTakeHomeAnnual / 12;
 
   const householdGrossAnnualM = mySalaryM + spouseSalaryM;
@@ -329,6 +331,7 @@ function render() {
     sp: result.spouseCompanyName,
     ss: result.spouseSalaryM,
     lc: livingCostScenario,
+    year: payrollYear.value,
   });
 }
 
@@ -422,6 +425,7 @@ function resetPage() {
 }
 
 $("resetCsrBtn")?.addEventListener("click", () => {
+  payrollYear.reset();
   resetPage();
   flashButton($("resetCsrBtn"), "초기화됨");
 });

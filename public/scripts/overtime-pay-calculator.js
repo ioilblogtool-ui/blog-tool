@@ -1,4 +1,5 @@
-import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261207";
+import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261225";
+import { initPayrollYear } from "./payroll-year.js";
 
 (() => {
   const DATA = JSON.parse(document.getElementById('opcData').textContent);
@@ -18,6 +19,7 @@ import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261207";
   };
 
   let chartInstance = null;
+  const payrollYear = initPayrollYear(() => refresh(), ['pay']);
 
   const JOB_TIPS = {
     it:         'IT 직종은 포괄임금제 적용 비율이 높습니다. 포괄임금 한도 초과 여부를 반드시 확인하세요.',
@@ -74,7 +76,7 @@ import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261207";
     const totalGross = overtimePay + nightPay + holidayPayUnder8 + holidayPayOver8;
     // 세후: 기본급만 받을 때 대비 수당이 더해질 때 늘어나는 소득세·4대보험을 뺀 금액 (매달 같은 수당 가정)
     const totalNet   = totalGross > 0
-      ? estimateBonusNet({ annualSalary: s.basePay * 12, bonus: totalGross * 12 }).net / 12
+      ? estimateBonusNet({ annualSalary: s.basePay * 12, bonus: totalGross * 12, year: payrollYear.value }).net / 12
       : 0;
 
     const popalExcess    = s.isPopal ? totalGross - s.popalAmount : 0;
@@ -306,6 +308,7 @@ import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261207";
       size:     s.companySize,
       popal:    s.isPopal ? '1' : '0',
       popalamt: s.popalAmount,
+      year:     payrollYear.value,
     });
     history.replaceState(null, '', '?' + params.toString());
   }
@@ -392,7 +395,10 @@ import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261207";
 
     // 리셋 버튼
     const resetBtn = document.getElementById('opcResetBtn');
-    if (resetBtn) resetBtn.addEventListener('click', () => applyPreset('preset-it'));
+    if (resetBtn) resetBtn.addEventListener('click', () => {
+      payrollYear.reset();
+      applyPreset('preset-it');
+    });
 
     // 링크 복사 버튼
     const copyBtn = document.getElementById('opcCopyLinkBtn');

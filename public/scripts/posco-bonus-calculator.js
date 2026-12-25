@@ -2,7 +2,8 @@
  * posco-bonus-calculator.js — 포스코 성과급 계산기 (ES 모듈)
  * Chart.js 4.x UMD (window.Chart) 필요 — CDN <script> 먼저 로드 후 type="module".
  */
-import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261221";
+import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261225";
+import { initPayrollYear } from "./payroll-year.js";
 import { buildDefaultOptions, makeLabelPlugin } from "./chart-config.js";
 
 const $ = (id) => document.getElementById(id);
@@ -47,10 +48,12 @@ function toNumber(input) {
   return Number(input?.value || 0);
 }
 
+const payrollYear = initPayrollYear(() => render());
+
 // ── 세후 추정 ─────────────────────────────────────────────────────────────────
 /** 연봉에 성과급을 더했을 때 늘어나는 세금·4대보험만 성과급에서 뺀다. */
 function estimateNet(bonus, annualSalary) {
-  return estimateBonusNet({ annualSalary, bonus }).net;
+  return estimateBonusNet({ annualSalary, bonus, year: payrollYear.value }).net;
 }
 
 // ── 상태 읽기 ─────────────────────────────────────────────────────────────────
@@ -161,7 +164,7 @@ function updateNextStepLinks(result) {
   const dcaCta      = $("poscoDcaCta");
 
   if (afterTaxCta) {
-    afterTaxCta.href = `/tools/bonus-after-tax-calculator/?bonus=${bonus}&salary=${salary}&company=posco`;
+    afterTaxCta.href = `/tools/bonus-after-tax-calculator/?bonus=${bonus}&salary=${salary}&company=posco&year=${payrollYear.value}`;
   }
   if (dcaCta) {
     dcaCta.href = `/tools/dca-investment-calculator/?m=${monthlyInvest}&p=10&a=SP500,NASDAQ100,QQQ&fx=1&div=1`;
@@ -372,6 +375,7 @@ document.querySelectorAll(".pbc-preset-btn").forEach((btn) => {
 $("calcPoscoBonusBtn")?.addEventListener("click", render);
 
 $("resetPoscoBonusBtn")?.addEventListener("click", () => {
+  payrollYear.reset();
   resetPage();
   flashButton($("resetPoscoBonusBtn"), "초기화됨");
 });

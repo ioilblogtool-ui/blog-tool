@@ -3,7 +3,7 @@
  * Chart.js 4.x UMD (window.Chart) 필요 — CDN <script> 먼저 로드 후 type="module".
  */
 import { formatKRW, buildDefaultOptions, makeLabelPlugin } from "./chart-config.js";
-import { estimateSalaryNet } from "./payroll-estimate-2026-core.js?v=20261221";
+import { estimateSalaryNet } from "./payroll-estimate-2026-core.js?v=20261225";
 
 const $ = (id) => document.getElementById(id);
 
@@ -73,9 +73,14 @@ function getPayoutMode() {
   return document.querySelector('input[name="payoutMode"]:checked')?.value || "ACTUAL";
 }
 
+/** 선택한 연도의 요율. 2028년 요율은 아직 없어 2027년 요율로 추정한다. */
+function payrollYear() {
+  return targetYearSelect.value === "2026" ? "2026" : "2027";
+}
+
 /** 월 실수령 추정. 세금은 각자 내므로 부부는 한 사람씩 계산해 더한다. */
 function sumMonthlyNet(people, key) {
-  return people.filter(Boolean).reduce((sum, person) => sum + estimateSalaryNet(person[key]).monthlyNet, 0);
+  return people.filter(Boolean).reduce((sum, person) => sum + estimateSalaryNet(person[key], { year: payrollYear() }).monthlyNet, 0);
 }
 
 function syncSelfSalarySlider() {
@@ -416,7 +421,7 @@ function updateNextStepLinks(result) {
   const dcaCta = $("skDcaCta");
 
   if (afterTaxCta) {
-    afterTaxCta.href = `/tools/bonus-after-tax-calculator/?bonus=${bonusAmount}&salary=${annualSalary}&company=sk-hynix`;
+    afterTaxCta.href = `/tools/bonus-after-tax-calculator/?bonus=${bonusAmount}&salary=${annualSalary}&company=sk-hynix&year=${payrollYear()}`;
   }
   if (dcaCta) {
     dcaCta.href = `/tools/dca-investment-calculator/?m=${monthlyInvest}&p=10&a=SP500,NASDAQ100,QQQ&fx=1&div=1`;
@@ -463,7 +468,7 @@ function renderNetReport(result) {
     [mode === "COUPLE" ? "부부 월 기본 실수령 추정" : "월 기본 실수령 추정", formatWon(baseNet)],
     [mode === "COUPLE" ? "부부 월 총보상 실수령 추정" : "월 총보상 실수령 추정", formatWon(totalNet)],
     [mode === "COUPLE" ? "1인당 평균 실수령 추정" : "월 실수령 증가분 추정", formatWon(mode === "COUPLE" ? totalNet / 2 : totalNet - baseNet)],
-    ["안내", "참고 추정치"],
+    ["안내", `${payrollYear()}년 요율 참고 추정치`],
   ];
 
   $("netReportList").innerHTML = rows.map(([label, value]) =>
