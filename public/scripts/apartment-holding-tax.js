@@ -141,7 +141,8 @@ import { calculateHoldingTax, compareSpouseJoint, getResidentShare } from "./apa
 
   function setInputValue(name, value) {
     const el = input(name);
-    if (!el) return;
+    // 입력 중인 칸은 건드리지 않는다. 지우거나 소수점을 찍는 도중에 바뀌면 입력할 수 없다
+    if (!el || el === document.activeElement) return;
     if (el.type === "checkbox") {
       el.checked = Boolean(value);
     } else if (value === null || value === undefined) {
@@ -285,6 +286,7 @@ import { calculateHoldingTax, compareSpouseJoint, getResidentShare } from "./apa
     $$("[data-aht]").forEach((el) => {
       el.addEventListener("input", render);
       el.addEventListener("change", render);
+      el.addEventListener("blur", () => setTimeout(syncInputs));
     });
 
     const resetButton = document.getElementById("resetAhtBtn");

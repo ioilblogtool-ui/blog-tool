@@ -1,4 +1,4 @@
-import { RANGES, STOCKS, formatGap, formatPct, returnAfter } from "./stock-news-core.js?v=20261225";
+import { RANGES, STOCKS, formatDate, formatGap, formatPct, returnAfter } from "./stock-news-core.js?v=20261225b";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -7,10 +7,10 @@ const el = (tag, cls, text) => {
   if (text != null) node.textContent = text;
   return node;
 };
-const day = (date) => { const [, m, d] = date.split("-"); return `${Number(m)}월 ${Number(d)}일`; };
 const tone = (v) => (v == null || Math.abs(v) < 0.05 ? "" : v > 0 ? "is-up" : "is-down");
-const RANGE_LABEL = { 1: "1개월", 3: "3개월", 6: "6개월" };
-const RANGE_DAYS = { 1: 31, 3: 92, 6: 184 };
+const RANGE_LABEL = { 1: "1개월", 3: "3개월", 6: "6개월", 12: "1년" };
+const RANGE_DAYS = { 1: 31, 3: 92, 6: 184, 12: 366 };
+const MAX_LANES = 4;
 const STORE_KEY = "snc-stock";
 
 const NEWS = JSON.parse($("sncData").textContent).sort((a, b) => (a.date < b.date ? -1 : 1));
@@ -96,22 +96,31 @@ function drawChart(list, selected) {
   const count = dates.length;
 
   const width = Math.max(260, box.clientWidth);
-  const height = width < 480 ? 330 : 480;
-  const left = 4;
-  const right = 52;
+  // 양 끝 뉴스의 번호도 날짜 바로 위에 놓이도록 번호 반지름만큼 여백을 둔다
+  const left = 14;
+  const right = 66;
+  const gridEnd = width - 52;
   const x = (i) => left + (i / (count - 1)) * (width - left - right);
 
-  // 가까운 번호는 겹치지 않게 아래 줄로 내린다
+  // 가까운 번호는 아래 줄로 내린다. 자리가 모자라면 코스피와 차이가 큰 뉴스부터 번호를 주고 나머지는 점만 찍는다
   const lanes = [];
+  const gap = (at) => Math.abs((returnAfter(p.closes, at, 1) ?? 0) - (returnAfter(p.kospi, at, 1) ?? 0));
   const pins = list.flatMap((news) => {
     const at = p.dates.indexOf(news.date) - start;
-    if (at < 0) return [];
-    const px = Math.min(width - right - 13, Math.max(13, x(at)));
-    let lane = 0;
-    while (lanes[lane] != null && px - lanes[lane] < 32) lane++;
-    lanes[lane] = px;
-    return [{ news, at, px, py: 16 + lane * 32 }];
+    return at < 0 ? [] : [{ news, at, px: x(at), py: null }];
   });
+  [...pins].sort((a, b) => gap(b.at + start) - gap(a.at + start)).forEach((pin) => {
+    for (let lane = 0; lane < MAX_LANES; lane++) {
+      lanes[lane] ??= [];
+      if (lanes[lane].some((px) => Math.abs(px - pin.px) < 32)) continue;
+      lanes[lane].push(pin.px);
+      pin.py = 16 + lane * 32;
+      break;
+    }
+  });
+  const numbered = pins.filter((pin) => pin.py != null);
+  // 번호가 네 줄이면 그만큼 키워 주가 선이 눌리지 않게 한다
+  const height = (width < 480 ? 330 : 480) + Math.max(0, lanes.length - 3) * 32;
   const top = 20 + Math.max(1, lanes.length) * 32;
   const bottom = height - 26;
   const all = lines.flat();
@@ -140,18 +149,18 @@ function drawChart(list, selected) {
     add("rect", "snc-window", { x: x1, y: top - 8, width: x(Math.min(count - 1, active.at + 19)) - x1, height: bottom - top + 8 });
   }
   for (let v = low; v <= high + step / 2; v += step) {
-    add("line", compare && Math.abs(v) < step / 100 ? "snc-zero" : "snc-grid", { x1: left, x2: width - right, y1: y(v), y2: y(v) });
-    add("text", "snc-tick", { x: width - right + 8, y: y(v) + 4 }, compare ? `${Number(v.toFixed(1))}%` : `${Number((v / 10000).toFixed(1))}만`);
+    add("line", compare && Math.abs(v) < step / 100 ? "snc-zero" : "snc-grid", { x1: 4, x2: gridEnd, y1: y(v), y2: y(v) });
+    add("text", "snc-tick", { x: gridEnd + 8, y: y(v) + 4 }, compare ? `${Number(v.toFixed(1))}%` : v === 0 ? "0" : `${Number((v / 10000).toFixed(1))}만`);
   }
   let lastLabel = -99;
   dates.forEach((date, i) => {
     if (i === 0 || date.slice(0, 7) === dates[i - 1].slice(0, 7)) return;
-    if (x(i) - lastLabel < 40 || x(i) > width - right - 14) return;
-    lastLabel = x(i);
-    add("text", "snc-tick", { x: lastLabel, y: height - 6, "text-anchor": "middle" }, `${Number(date.slice(5, 7))}월`);
+    if (x(i) - lastLabel < 46 || x(i) > width - right - 14) return;
+    lastLabel = Math.max(22, x(i));
+    add("text", "snc-tick", { x: lastLabel, y: height - 6, "text-anchor": "middle" }, date.slice(5, 7) === "01" ? `${date.slice(0, 4)}년` : `${Number(date.slice(5, 7))}월`);
   });
   const path = (s) => s.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
-  pins.forEach((pin) => add("line", pin === active ? "snc-stem is-active" : "snc-stem", { x1: pin.px, y1: pin.py + 13, x2: x(pin.at), y2: y(lines[0][pin.at]) }));
+  pins.filter((pin) => pin.py != null || pin === active).forEach((pin) => add("line", pin === active ? "snc-stem is-active" : "snc-stem", { x1: pin.px, y1: pin.py == null ? top - 8 : pin.py + 13, x2: pin.px, y2: y(lines[0][pin.at]) }));
   if (compare) add("path", "snc-line snc-line--kospi", { d: path(lines[1]) });
   add("path", "snc-line", { d: path(lines[0]) });
   pins.forEach((pin) => add("circle", "snc-dot", { cx: x(pin.at), cy: y(lines[0][pin.at]), r: pin === active ? 6 : 4 }));
@@ -166,20 +175,20 @@ function drawChart(list, selected) {
     cross.setAttribute("visibility", "visible");
     tip.replaceChildren(el("b", "", compare ? `${STOCKS[state.stock].name} ${formatPct(lines[0][i])}` : `${own[i].toLocaleString("ko-KR")}원`));
     if (compare) tip.append(el("span", "", `코스피 ${formatPct(lines[1][i])}`));
-    tip.append(el("span", "", `${day(dates[i])} 종가`));
+    tip.append(el("span", "", `${formatDate(dates[i])} 종가`));
     tip.hidden = false;
     tip.style.top = `${top - 4}px`;
     tip.style.left = `${Math.min(width - tip.offsetWidth - 2, Math.max(2, x(i) + (x(i) > width / 2 ? -tip.offsetWidth - 10 : 10)))}px`;
   });
   svg.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
 
-  const buttons = pins.map((pin) => {
+  const buttons = numbered.map((pin) => {
     const no = stockNews().indexOf(pin.news) + 1;
     const button = el("button", "snc-pin", no);
     button.type = "button";
     button.style.left = `${pin.px}px`;
     button.style.top = `${pin.py}px`;
-    button.setAttribute("aria-label", `${no}번 ${day(pin.news.date)} ${pin.news.title}`);
+    button.setAttribute("aria-label", `${no}번 ${formatDate(pin.news.date)} ${pin.news.title}`);
     button.setAttribute("aria-pressed", String(pin === active));
     button.onclick = () => { select(pin.news); box.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true }); };
     return button;
@@ -188,10 +197,12 @@ function drawChart(list, selected) {
 
   const change = (own.at(-1) / own[0] - 1) * 100;
   quote.querySelector("strong").textContent = `${own.at(-1).toLocaleString("ko-KR")}원`;
-  quote.querySelector("span").replaceChildren(`${RANGE_LABEL[state.range]} 동안 `, el("b", tone(change), formatPct(change)), ` · ${day(dates.at(-1))} 종가`);
+  quote.querySelector("span").replaceChildren(`${RANGE_LABEL[state.range]} 동안 `, el("b", tone(change), formatPct(change)), ` · ${formatDate(dates.at(-1))} 종가`);
   $("sncLegend").replaceChildren(...(compare
     ? [[STOCKS[state.stock].name, ""], ["코스피", "is-kospi"]].map(([name, cls]) => { const item = el("span"); item.append(el("i", cls), name); return item; })
-    : ["번호를 누르면 뉴스가 바뀝니다. 색칠한 구간은 뉴스 뒤 20거래일입니다."]));
+    : [numbered.length < pins.length
+      ? "번호를 누르면 뉴스가 바뀝니다. 자리가 좁은 뉴스는 점만 찍었고, 아래 목록에서 고를 수 있습니다."
+      : "번호를 누르면 뉴스가 바뀝니다. 색칠한 구간은 뉴스 뒤 20거래일입니다."]));
 }
 
 function drawStory(list, news) {
@@ -205,7 +216,7 @@ function drawStory(list, news) {
   box.replaceChildren(
     el("p", "snc-story__meta", `${stockNews().indexOf(news) + 1}번 뉴스 · ${news.category}`),
     el("h2", "", news.title),
-    el("p", "snc-story__dates", news.announced ? `미국 ${day(news.announced)} 발표, 한국 증시는 ${day(news.date)}부터 반영` : `${day(news.date)} 한국 증시에 반영`),
+    el("p", "snc-story__dates", news.announced ? `현지 ${formatDate(news.announced)} 발표, 한국 증시는 ${formatDate(news.date)}부터 반영` : `${formatDate(news.date)} 한국 증시에 반영`),
     el("p", "", news.summary),
   );
   if (at > 0) {

@@ -208,6 +208,8 @@
     }
     if (result.monthlySaving <= 0) {
       warnings.push("월 납입금 절감액이 없어서 수수료 회수 기간을 계산하기 어렵습니다.");
+    } else if (result.netSaving <= 0) {
+      warnings.push("월 납입금은 줄지만 총이자와 비용까지 더하면 더 내게 됩니다.");
     }
     if (s.penaltyRemainingMonths <= 3 && result.prepaymentPenalty > 0) {
       warnings.push("수수료 면제 시점이 가까울 수 있습니다. 대환 실행일을 늦추는 선택도 비교해보세요.");
@@ -245,7 +247,7 @@
     const monthlySaving = currentMonthly - newMonthly;
     const totalInterestSaving = currentInterest - newInterest;
     const netSaving = totalInterestSaving - totalSwitchingCost;
-    const breakEvenMonths = monthlySaving > 0
+    const breakEvenMonths = monthlySaving > 0 && netSaving > 0
       ? Math.ceil(totalSwitchingCost / monthlySaving)
       : null;
     const decision = getDecision(netSaving, breakEvenMonths);
@@ -294,22 +296,25 @@
     state.rateScenarioDelta = clamp(Number(els.scenarioDelta?.value || 0) / 100, 0, 0.05);
   }
 
+  // 입력 중인 칸은 건드리지 않는다. 값을 지우거나 소수점을 찍는 도중에 바뀌면 입력할 수 없다
   function syncInputs() {
-    if (els.currentBalance) els.currentBalance.value = fmtInputWon(state.currentBalance);
-    if (els.currentRate) els.currentRate.value = (state.currentAnnualRate * 100).toFixed(3);
-    if (els.remainingMonths) els.remainingMonths.value = String(Math.round(state.remainingMonths));
-    if (els.currentRepayment) els.currentRepayment.value = state.currentRepaymentType;
-    if (els.currentRateType) els.currentRateType.value = state.currentRateType;
-    if (els.newRate) els.newRate.value = (state.newAnnualRate * 100).toFixed(3);
-    if (els.newTermMonths) els.newTermMonths.value = String(Math.round(state.newTermMonths));
-    if (els.newRepayment) els.newRepayment.value = state.newRepaymentType;
-    if (els.newRateType) els.newRateType.value = state.newRateType;
-    if (els.penaltyRate) els.penaltyRate.value = (state.prepaymentPenaltyRate * 100).toFixed(3);
-    if (els.penaltyRemainingMonths) els.penaltyRemainingMonths.value = String(Math.round(state.penaltyRemainingMonths));
-    if (els.penaltyTotalMonths) els.penaltyTotalMonths.value = String(Math.round(state.penaltyTotalMonths));
-    if (els.penaltyExemptAmount) els.penaltyExemptAmount.value = fmtInputWon(state.penaltyExemptAmount);
-    if (els.newLoanCosts) els.newLoanCosts.value = fmtInputWon(state.newLoanCosts);
-    if (els.scenarioDelta) els.scenarioDelta.value = (state.rateScenarioDelta * 100).toFixed(1);
+    const editing = document.activeElement;
+    const setValue = (el, value) => { if (el && el !== editing) el.value = value; };
+    setValue(els.currentBalance, fmtInputWon(state.currentBalance));
+    setValue(els.currentRate, (state.currentAnnualRate * 100).toFixed(3));
+    setValue(els.remainingMonths, String(Math.round(state.remainingMonths)));
+    setValue(els.currentRepayment, state.currentRepaymentType);
+    setValue(els.currentRateType, state.currentRateType);
+    setValue(els.newRate, (state.newAnnualRate * 100).toFixed(3));
+    setValue(els.newTermMonths, String(Math.round(state.newTermMonths)));
+    setValue(els.newRepayment, state.newRepaymentType);
+    setValue(els.newRateType, state.newRateType);
+    setValue(els.penaltyRate, (state.prepaymentPenaltyRate * 100).toFixed(3));
+    setValue(els.penaltyRemainingMonths, String(Math.round(state.penaltyRemainingMonths)));
+    setValue(els.penaltyTotalMonths, String(Math.round(state.penaltyTotalMonths)));
+    setValue(els.penaltyExemptAmount, fmtInputWon(state.penaltyExemptAmount));
+    setValue(els.newLoanCosts, fmtInputWon(state.newLoanCosts));
+    setValue(els.scenarioDelta, (state.rateScenarioDelta * 100).toFixed(1));
     const preset = getLoanPreset(state.loanType);
     if (els.loanNote && preset) els.loanNote.textContent = preset.note;
   }
@@ -354,7 +359,7 @@
   function renderTimeline(result) {
     if (!els.timeline) return;
     if (result.breakEvenMonths === null) {
-      els.timeline.innerHTML = '<p class="lrc-empty">월 납입금 절감액이 없어 회수 기간을 계산할 수 없습니다.</p>';
+      els.timeline.innerHTML = `<p class="lrc-empty">${result.monthlySaving > 0 ? "총이자와 비용을 더하면 손해라서 수수료가 회수되지 않습니다." : "월 납입금 절감액이 없어 회수 기간을 계산할 수 없습니다."}</p>`;
       return;
     }
     const half = Math.max(1, Math.ceil(result.breakEvenMonths / 2));
@@ -399,6 +404,9 @@
       newRepay: state.newRepaymentType,
       penalty: state.prepaymentPenaltyRate.toFixed(5),
       costs: String(Math.round(state.newLoanCosts)),
+      pm: String(Math.round(state.penaltyRemainingMonths)),
+      pt: String(Math.round(state.penaltyTotalMonths)),
+      ex: String(Math.round(state.penaltyExemptAmount)),
     });
     window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
   }
@@ -411,7 +419,7 @@
     setText(els.monthlySaving, fmtSignedBig(result.monthlySaving));
     setText(els.interestSaving, fmtSignedBig(result.totalInterestSaving));
     setText(els.netSaving, fmtSignedBig(result.netSaving));
-    setText(els.breakEvenMonths, result.breakEvenMonths === null ? "계산 불가" : `약 ${result.breakEvenMonths}개월`);
+    setText(els.breakEvenMonths, result.breakEvenMonths === null ? (result.monthlySaving > 0 ? "회수 안 됨" : "계산 불가") : `약 ${result.breakEvenMonths}개월`);
     setText(
       els.resultSummary,
       `월 ${fmtSignedBig(result.monthlySaving)} · 순절감 ${fmtSignedBig(result.netSaving)} · ${result.decision.label}`
@@ -437,7 +445,8 @@
     state.newRepaymentType = preset.defaultRepaymentType;
     state.prepaymentPenaltyRate = preset.defaultPenaltyRate;
     state.penaltyTotalMonths = preset.defaultPenaltyTotalMonths;
-    state.penaltyRemainingMonths = Math.min(12, preset.defaultPenaltyTotalMonths);
+    state.penaltyRemainingMonths = preset.defaultPenaltyRemainingMonths;
+    state.newLoanCosts = preset.defaultCosts;
     state.activePresetId = "";
     syncInputs();
     render();
@@ -476,6 +485,9 @@
     }
     if (params.has("penalty")) state.prepaymentPenaltyRate = clamp(Number(params.get("penalty")), 0, 0.1);
     if (params.has("costs")) state.newLoanCosts = parseWon(params.get("costs"));
+    if (params.has("pm")) state.penaltyRemainingMonths = clamp(Number(params.get("pm")), 0, 120);
+    if (params.has("pt")) state.penaltyTotalMonths = clamp(Number(params.get("pt")), 1, 120);
+    if (params.has("ex")) state.penaltyExemptAmount = parseWon(params.get("ex"));
   }
 
   function bindMoneyInput(input) {
@@ -527,6 +539,7 @@
       state.activePresetId = "";
       render();
     });
+    input.addEventListener("blur", () => setTimeout(syncInputs));
   });
 
   if (els.matchTermBtn) {
