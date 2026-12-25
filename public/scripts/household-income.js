@@ -1,6 +1,7 @@
 ﻿import { formatKRW, buildDefaultOptions, makeLabelPlugin } from "./chart-config.js";
 import { readParam, readBool, writeParams } from "./url-state.js";
-import { estimateCoupleTakeHome as estimateCoupleTakeHomeShared, estimateOtherTakeHome as estimateOtherTakeHomeShared } from "./income-estimate.js?v=20261221";
+import { estimateCoupleTakeHome as estimateCoupleTakeHomeShared, estimateOtherTakeHome as estimateOtherTakeHomeShared } from "./income-estimate.js?v=20261225";
+import { initPayrollYear } from "./payroll-year.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -86,11 +87,14 @@ function isChecked(input) {
   return !!(input && input.checked);
 }
 
+const payrollYear = initPayrollYear(() => render(), ["ms", "mb", "ss", "sb", "oc", "hs", "yr", "net"]);
+
 function estimateCoupleTakeHome(myAnnual, spouseAnnual) {
   return estimateCoupleTakeHomeShared(myAnnual, spouseAnnual, {
     includeNonTaxable: isChecked(includeNonTaxableToggle),
     dependents: toNumber(dependentsInput),
     deductionPreset: deductionPresetSelect.value,
+    year: payrollYear.value,
   });
 }
 
@@ -187,7 +191,7 @@ function renderMonthlySummary(result) {
     ["가구 월 총소득 체감", formatWon(result.householdGrossMonthly), false],
     ["가구 월 실수령 추정", isChecked(includeNetEstimateToggle) ? formatWon(result.estimatedMonthlyTakeHome) : "숨김", true],
     ["월 추가 소득 효과", formatWon(result.householdGrossMonthly - ((result.mySalary + result.spouseSalary) / 12)), false],
-    ["참고", "2026년 요율로 추정", false]
+    ["참고", `${payrollYear.value}년 요율로 추정`, false]
   ];
 
   $("monthlySummaryList").innerHTML = rows.map(([label, value, highlight]) => `
@@ -309,6 +313,7 @@ function render() {
     hs:  householdSizeSelect?.value || "",
     yr:  targetYearSelect?.value   || "",
     net: includeNetEstimateToggle?.checked ? "1" : "0",
+    year: payrollYear.value,
   });
 }
 
@@ -368,6 +373,7 @@ spouseSalarySlider?.addEventListener("input", () => {
 
 $("calcHouseholdIncomeBtn")?.addEventListener("click", render);
 $("resetHouseholdIncomeBtn")?.addEventListener("click", () => {
+  payrollYear.reset();
   resetPage();
   flashButton($("resetHouseholdIncomeBtn"), "초기화됨");
 });

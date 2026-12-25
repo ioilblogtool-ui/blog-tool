@@ -3,8 +3,9 @@
  * Chart.js 4.x UMD (window.Chart) 필요 — CDN <script> 먼저 로드 후 type="module".
  */
 import { formatKRW, buildDefaultOptions } from "./chart-config.js";
+import { initPayrollYear } from "./payroll-year.js";
 import { readParam, readBool, writeParams } from "./url-state.js";
-import { estimateSalaryNet } from "./payroll-estimate-2026-core.js?v=20261221";
+import { estimateSalaryNet } from "./payroll-estimate-2026-core.js?v=20261225";
 
 const $ = (id) => document.getElementById(id);
 const setText = (id, val) => { const el = $(id); if (el) el.textContent = val; };
@@ -28,9 +29,11 @@ function formatPct(value) {
 }
 
 // ── 실수령 추정 ───────────────────────────────────────────────────────────────
-// 연봉 실수령 모듈과 같은 식(2026년 요율, 식대 비과세 월 20만원, 본인 공제만)
+const payrollYear = initPayrollYear(() => renderLeave(), ["bn", "aa", "mi", "lm", "rp", "lb", "lp", "ib"]);
+
+// 연봉 실수령 모듈과 같은 식(선택한 연도의 요율, 식대 비과세 월 20만원, 본인 공제만)
 function estimateNetFromAnnual(annual) {
-  const { monthlyNet, netRate } = estimateSalaryNet(annual);
+  const { monthlyNet, netRate } = estimateSalaryNet(annual, { year: payrollYear.value });
   // 연봉이 아주 적으면 국민연금 하한액이 월급보다 커질 수 있어 0원 아래로는 내리지 않는다
   return { monthlyNet: Math.max(0, monthlyNet), netRate: Math.max(0, netRate) };
 }
@@ -223,6 +226,7 @@ function renderLeave() {
     lb:  $("leaveBonus")?.value              || "",
     lp:  $("leaveAnnualLeavePay")?.value     || "",
     ib:  includeBonus ? "1" : "0",
+    year: payrollYear.value,
   });
 }
 
@@ -243,6 +247,7 @@ function flashButton(btn, label) {
 }
 
 $("resetLeaveBtn")?.addEventListener("click", () => {
+  payrollYear.reset();
   document.querySelectorAll(".calculator-page input").forEach((input) => {
     if (input.type === "checkbox") input.checked = input.defaultChecked;
     else if (input.type !== "range") input.value = input.defaultValue;

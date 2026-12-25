@@ -1,0 +1,21 @@
+---
+// 보험료율 적용 연도 선택. 동작은 public/scripts/payroll-year.js 가 맡는다.
+import { defaultPayrollYear } from "../../public/scripts/payroll-year.js";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = "field field-span-full" } = Astro.props;
+const years = ["2026", "2027"];
+const defaultYear = defaultPayrollYear();
+---
+
+<label class={className}>
+  <span>보험료율 적용 연도</span>
+  <select id="payrollYear">
+    {years.map((year) => <option value={year} selected={year === defaultYear}>{year}년</option>)}
+  </select>
+  <small data-payroll-year="2026" hidden={defaultYear !== "2026"}>국민연금 4.75%, 장기요양은 건강보험료의 13.14%로 계산합니다.</small>
+  <small data-payroll-year="2027" hidden={defaultYear !== "2027"}>국민연금 5%, 장기요양은 건강보험료의 13.90%로 추정합니다. 고용보험은 현행 0.9%, 국민연금 상·하한은 6월까지의 기준입니다.</small>
+</label>

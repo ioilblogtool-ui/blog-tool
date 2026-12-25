@@ -13,7 +13,10 @@ import { SME_META } from "./samsungMicronEarnings2026";
 
 import { samsungAppointmentsMeta } from "./samsungExecutiveAppointments2027";
 
+import { SNC_META } from "./stockNewsChart";
+
 export const reports: ReportMeta[] = [
+  { slug: SNC_META.slug, title: SNC_META.title, description: SNC_META.description, order: 107, badges: ["신규", "주가", "뉴스"] },
   {
     slug: samsungAppointmentsMeta.slug,
     title: samsungAppointmentsMeta.title,

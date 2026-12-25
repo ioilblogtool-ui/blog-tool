@@ -1,4 +1,5 @@
-import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261221";
+import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261225";
+import { initPayrollYear } from "./payroll-year.js";
 
 (() => {
   const root = document.querySelector(".cbc-page");
@@ -138,9 +139,11 @@ import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261221";
     return { "strong-up": 1.15, up: 1.08, flat: 1.0, down: 0.85, weak: 0.65 }[outlook] ?? 1.0;
   }
 
+  const payrollYear = initPayrollYear(() => refresh());
+
   // 연봉에 성과급을 더했을 때 늘어나는 세금·4대보험만 성과급에서 뺀다 (만원 단위)
   function netBonusFor(grossManwon, annualSalaryManwon) {
-    return estimateBonusNet({ annualSalary: annualSalaryManwon * 10_000, bonus: grossManwon * 10_000 }).net / 10_000;
+    return estimateBonusNet({ annualSalary: annualSalaryManwon * 10_000, bonus: grossManwon * 10_000, year: payrollYear.value }).net / 10_000;
   }
 
   function calculate(s) {
@@ -345,6 +348,7 @@ import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261221";
   });
 
   $("#cbcResetBtn")?.addEventListener("click", () => {
+    payrollYear.reset();
     state = { ...initialState };
     setMode("preset");
     Object.entries(state).forEach(([key, value]) => setControl(key, value));

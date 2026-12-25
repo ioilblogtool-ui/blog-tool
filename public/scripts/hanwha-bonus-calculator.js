@@ -1,3 +1,4 @@
+import { defaultPayrollYear } from "./payroll-year.js";
 /**
  * hanwha-bonus-calculator.js — 한화오션·한화에어로스페이스 성과급 계산기 (ES 모듈)
  * Chart.js 4.x UMD (window.Chart) 필요 — CDN <script> 먼저 로드 후 type="module".
@@ -186,7 +187,7 @@ function updateNextStepLinks(result) {
   const dcaCta      = $("hbcDcaCta");
 
   if (afterTaxCta) {
-    afterTaxCta.href = `/tools/bonus-after-tax-calculator/?bonus=${bonus}&salary=${salary}&company=${company.code}`;
+    afterTaxCta.href = `/tools/bonus-after-tax-calculator/?bonus=${bonus}&salary=${salary}&company=${company.code}&year=${defaultPayrollYear()}`;
   }
   if (dcaCta) {
     dcaCta.href = `/tools/dca-investment-calculator/?m=${monthlyInvest}&p=10&a=SP500,NASDAQ100,QQQ&fx=1&div=1`;
