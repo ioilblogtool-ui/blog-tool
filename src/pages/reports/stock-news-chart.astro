@@ -5,15 +5,14 @@ import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import { SNC_CATEGORIES, SNC_FAQ, SNC_INTRO, SNC_META as meta, SNC_NEWS, SNC_NOTES, SNC_RELATED } from "../../data/stockNewsChart";
-import { STOCKS } from "../../../public/scripts/stock-news-core.js";
+import { STOCKS, formatDate } from "../../../public/scripts/stock-news-core.js";
 import { withBase } from "../../utils/base";
 
 const canonicalUrl = `https://bigyocalc.com/reports/${meta.slug}/`;
 const news = [...SNC_NEWS].sort((a, b) => (a.date < b.date ? 1 : -1));
 const stockEntries = Object.entries(STOCKS);
-const day = (date: string) => { const [, m, d] = date.split("-"); return `${Number(m)}월 ${Number(d)}일`; };
 const data = SNC_NEWS.map(({ reportedClose, ...item }) => ({ ...item, source: { ...item.source, url: withBase(item.source.url) } }));
-const ranges = [["1", "1개월"], ["3", "3개월"], ["6", "6개월"]];
+const ranges = [["1", "1개월"], ["3", "3개월"], ["6", "6개월"], ["12", "1년"]];
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
@@ -30,7 +29,7 @@ const jsonLd = {
 <BaseLayout title={meta.seoTitle} description={meta.description} canonicalUrl={canonicalUrl} ogImage={meta.ogImage} jsonLd={jsonLd}>
   <SiteHeader />
   <main class="container page-shell report-page snc-page">
-    <CalculatorHero eyebrow="주가와 뉴스" title={meta.title} description="중요한 뉴스가 나온 날 주가가 어떻게 움직였는지, 같은 기간 코스피와 나란히 비교합니다." />
+    <CalculatorHero eyebrow="주가와 뉴스" title={meta.title} description="회사 소식과 반도체 업계 뉴스가 나온 날 주가가 어떻게 움직였는지, 코스피와 나란히 비교합니다." />
 
     <div class="snc-controls">
       <div class="snc-seg" role="group" aria-label="기업" data-group="stock">
@@ -66,7 +65,7 @@ const jsonLd = {
           <li data-news={n.id}>
             <button type="button">
               <span class="snc-news__no" data-no>·</span>
-              <time class="snc-news__date" datetime={n.date}>{day(n.date)}</time>
+              <time class="snc-news__date" datetime={n.date}>{n.date.replaceAll("-", ".")}</time>
               <span class="snc-news__cat">{n.category}</span>
               <span class="snc-news__title">{n.title}</span>
               <span class="snc-news__return" data-return></span>
@@ -84,7 +83,7 @@ const jsonLd = {
       <dl>
         {news.map((n) => (
           <div>
-            <dt><time datetime={n.date}>{day(n.date)}</time> {n.title}</dt>
+            <dt><time datetime={n.date}>{formatDate(n.date)}</time> {n.title}</dt>
             <dd>{n.summary} <a href={withBase(n.source.url)}>{n.source.label}</a></dd>
           </div>
         ))}
@@ -104,5 +103,5 @@ const jsonLd = {
     />
   </main>
   <script is:inline type="application/json" id="sncData" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
-  <script is:inline type="module" src={withBase("/scripts/stock-news-chart.js?v=20261225")}></script>
+  <script is:inline type="module" src={withBase("/scripts/stock-news-chart.js?v=20261225b")}></script>
 </BaseLayout>

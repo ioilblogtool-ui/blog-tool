@@ -3,13 +3,19 @@ export const STOCKS = {
   hynix: { name: "SK하이닉스", code: "000660" },
   samsung: { name: "삼성전자", code: "005930" },
 };
-export const RANGES = { 1: 21, 3: 62, 6: 124 };
+export const RANGES = { 1: 21, 3: 62, 6: 124, 12: 248 };
 
 // 반영일 직전 거래일 종가 대비 n번째 거래일(반영일이 1일째)의 등락률. 값이 아직 없으면 null
 export function returnAfter(closes, index, n) {
   const base = closes[index - 1];
   const close = closes[index + n - 1];
   return index > 0 && base > 0 && close > 0 ? (close / base - 1) * 100 : null;
+}
+
+// 여러 해의 뉴스가 쌓이므로 날짜에는 항상 연도를 붙인다
+export function formatDate(date) {
+  const [y, m, d] = date.split("-").map(Number);
+  return `${y}년 ${m}월 ${d}일`;
 }
 
 export function formatPct(value) {
