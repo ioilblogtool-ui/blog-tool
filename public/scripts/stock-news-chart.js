@@ -1,4 +1,4 @@
-import { RANGES, STOCKS, formatDate, formatGap, formatPct, returnAfter } from "./stock-news-core.js?v=20261225b";
+import { RANGES, SECTORS, STOCKS, formatDate, formatGap, formatPct, returnAfter, sectorOf } from "./stock-news-core.js?v=20261225f";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -11,20 +11,32 @@ const tone = (v) => (v == null || Math.abs(v) < 0.05 ? "" : v > 0 ? "is-up" : "i
 const RANGE_LABEL = { 1: "1개월", 3: "3개월", 6: "6개월", 12: "1년" };
 const RANGE_DAYS = { 1: 31, 3: 92, 6: 184, 12: 366 };
 const MAX_LANES = 4;
+const MAX_MATES = 3;
 const STORE_KEY = "snc-stock";
+const FAV_KEY = "snc-favorites";
 
 const NEWS = JSON.parse($("sncData").textContent).sort((a, b) => (a.date < b.date ? -1 : 1));
 const params = new URLSearchParams(location.search);
 const stored = (() => { try { return localStorage.getItem(STORE_KEY); } catch { return null; } })();
+const favorites = (() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FAV_KEY));
+    return Array.isArray(saved) ? saved.filter((id) => Object.hasOwn(STOCKS, id)) : [];
+  } catch { return []; }
+})();
 const pick = (options, ...values) => values.find((v) => v != null && Object.hasOwn(options, v));
 
 const state = {
   stock: pick(STOCKS, params.get("stock"), stored, Object.keys(STOCKS)[0]),
   range: pick(RANGES, params.get("range"), "6"),
-  mode: params.get("mode") === "compare" ? "compare" : "price",
+  mode: ["compare", "sector"].includes(params.get("mode")) ? params.get("mode") : "price",
   category: "전체",
   news: params.get("news"),
 };
+state.sector = params.get("sector");
+const tabStocks = () => (state.sector === "fav" ? favorites : SECTORS[state.sector].stocks);
+if (state.sector !== "fav" && !Object.hasOwn(SECTORS, state.sector ?? "")) state.sector = sectorOf(state.stock);
+if (!tabStocks().includes(state.stock)) state.sector = sectorOf(state.stock);
 const prices = {}; // 종목 → { dates, closes, kospi } | "loading" | "error"
 
 const stockNews = () => NEWS.filter((n) => n.stocks.includes(state.stock));
@@ -39,8 +51,9 @@ function visibleNews() {
 
 function saveState() {
   const next = new URLSearchParams({ stock: state.stock });
+  if (state.sector !== sectorOf(state.stock)) next.set("sector", state.sector);
   if (state.range !== "6") next.set("range", state.range);
-  if (state.mode === "compare") next.set("mode", "compare");
+  if (state.mode !== "price") next.set("mode", state.mode);
   if (state.news) next.set("news", state.news);
   history.replaceState(null, "", `${location.pathname}?${next}${location.hash}`);
   try { localStorage.setItem(STORE_KEY, state.stock); } catch { /* 저장이 막힌 브라우저에서는 기억하지 않는다 */ }
@@ -57,7 +70,41 @@ async function loadPrices(stock) {
   } catch {
     prices[stock] = "error";
   }
-  if (stock === state.stock) render();
+  if (stock === state.stock || state.mode === "sector") render(); else drawAssets();
+}
+
+// 같은 탭의 나머지 종목은 하나씩 받아 공공데이터에 요청이 몰리지 않게 한다
+let filling = false;
+async function fillTab() {
+  if (filling) return;
+  filling = true;
+  for (let next; (next = tabStocks().find((id) => !prices[id]));) await loadPrices(next);
+  filling = false;
+}
+
+function drawAssets() {
+  const ids = tabStocks();
+  document.querySelectorAll("[data-asset]").forEach((item) => {
+    const id = item.dataset.asset;
+    item.hidden = !ids.includes(id);
+    item.classList.toggle("is-on", id === state.stock);
+    item.querySelector(".snc-asset").setAttribute("aria-pressed", String(id === state.stock));
+    item.querySelector(".snc-star").setAttribute("aria-pressed", String(favorites.includes(id)));
+    const p = prices[id];
+    const text = item.querySelector("[data-value-text]");
+    if (typeof p !== "object") {
+      text.textContent = p === "error" ? "주가를 불러오지 못했습니다" : "불러오는 중";
+      return;
+    }
+    const closes = p.closes.slice(startIndex(p));
+    const change = (closes.at(-1) / closes[0] - 1) * 100;
+    text.replaceChildren(`${closes.at(-1).toLocaleString("ko-KR")}원 `, el("b", tone(change), formatPct(change)), el("small", "", ` ${RANGE_LABEL[state.range]}`));
+    const low = Math.min(...closes);
+    const span = Math.max(...closes) - low || 1;
+    item.querySelector(".snc-asset path").setAttribute("d", closes.map((v, i) => `${i ? "L" : "M"}${(2 + (i / (closes.length - 1)) * 80).toFixed(1)} ${(37 - ((v - low) / span) * 34).toFixed(1)}`).join(""));
+  });
+  $("sncNoFav").hidden = ids.length > 0;
+  $("sncBody").hidden = !ids.length;
 }
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -90,9 +137,16 @@ function drawChart(list, selected) {
   const dates = p.dates.slice(start);
   const own = p.closes.slice(start);
   const index = p.kospi.slice(start);
-  const compare = state.mode === "compare";
+  const compare = state.mode !== "price";
+  // 겹쳐 볼 상대: 코스피 또는 같은 탭의 종목. 날짜가 비면 바로 앞 종가를 쓴다
+  const mates = state.mode === "compare" ? [{ name: "코스피", cls: "is-kospi", values: index }]
+    : state.mode === "sector" ? tabStocks().filter((id) => id !== state.stock && typeof prices[id] === "object").slice(0, MAX_MATES).map((id, n) => {
+      const byDate = new Map(prices[id].dates.map((date, i) => [date, prices[id].closes[i]]));
+      let last = dates.map((date) => byDate.get(date)).find((v) => v > 0);
+      return { name: STOCKS[id].name, cls: `is-mate${n + 1}`, values: dates.map((date) => (last = byDate.get(date) ?? last)) };
+    }) : [];
   const toPct = (s) => s.map((v) => (v / s[0] - 1) * 100);
-  const lines = compare ? [toPct(own), toPct(index)] : [own];
+  const lines = compare ? [toPct(own), ...mates.map((m) => toPct(m.values))] : [own];
   const count = dates.length;
 
   const width = Math.max(260, box.clientWidth);
@@ -133,7 +187,7 @@ function drawChart(list, selected) {
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
   svg.setAttribute("height", height);
   svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", `${STOCKS[state.stock].name} ${RANGE_LABEL[state.range]} ${compare ? "등락률을 코스피와 비교한" : "주가"} 차트. 뉴스별 등락률은 아래 목록에 있습니다.`);
+  svg.setAttribute("aria-label", `${STOCKS[state.stock].name} ${RANGE_LABEL[state.range]} ${compare ? `등락률을 ${mates.map((m) => m.name).join(", ") || "다른 종목"}와 비교한` : "주가"} 차트. 뉴스별 등락률은 아래 목록에 있습니다.`);
   const add = (tag, cls, attrs, text) => {
     const node = document.createElementNS(SVG, tag);
     node.setAttribute("class", cls);
@@ -161,7 +215,7 @@ function drawChart(list, selected) {
   });
   const path = (s) => s.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
   pins.filter((pin) => pin.py != null || pin === active).forEach((pin) => add("line", pin === active ? "snc-stem is-active" : "snc-stem", { x1: pin.px, y1: pin.py == null ? top - 8 : pin.py + 13, x2: pin.px, y2: y(lines[0][pin.at]) }));
-  if (compare) add("path", "snc-line snc-line--kospi", { d: path(lines[1]) });
+  mates.forEach((m, i) => add("path", `snc-line snc-line--mate ${m.cls}`, { d: path(lines[i + 1]) }));
   add("path", "snc-line", { d: path(lines[0]) });
   pins.forEach((pin) => add("circle", "snc-dot", { cx: x(pin.at), cy: y(lines[0][pin.at]), r: pin === active ? 6 : 4 }));
 
@@ -174,7 +228,7 @@ function drawChart(list, selected) {
     ["x1", "x2"].forEach((k) => cross.setAttribute(k, x(i)));
     cross.setAttribute("visibility", "visible");
     tip.replaceChildren(el("b", "", compare ? `${STOCKS[state.stock].name} ${formatPct(lines[0][i])}` : `${own[i].toLocaleString("ko-KR")}원`));
-    if (compare) tip.append(el("span", "", `코스피 ${formatPct(lines[1][i])}`));
+    mates.forEach((m, n) => tip.append(el("span", "", `${m.name} ${formatPct(lines[n + 1][i])}`)));
     tip.append(el("span", "", `${formatDate(dates[i])} 종가`));
     tip.hidden = false;
     tip.style.top = `${top - 4}px`;
@@ -196,10 +250,10 @@ function drawChart(list, selected) {
   box.replaceChildren(svg, tip, ...buttons);
 
   const change = (own.at(-1) / own[0] - 1) * 100;
-  quote.querySelector("strong").textContent = `${own.at(-1).toLocaleString("ko-KR")}원`;
+  quote.querySelector("strong").textContent = `${STOCKS[state.stock].name} ${own.at(-1).toLocaleString("ko-KR")}원`;
   quote.querySelector("span").replaceChildren(`${RANGE_LABEL[state.range]} 동안 `, el("b", tone(change), formatPct(change)), ` · ${formatDate(dates.at(-1))} 종가`);
   $("sncLegend").replaceChildren(...(compare
-    ? [[STOCKS[state.stock].name, ""], ["코스피", "is-kospi"]].map(([name, cls]) => { const item = el("span"); item.append(el("i", cls), name); return item; })
+    ? [[STOCKS[state.stock].name, ""], ...mates.map((m) => [m.name, m.cls])].map(([name, cls]) => { const item = el("span"); item.append(el("i", cls), name); return item; })
     : [numbered.length < pins.length
       ? "번호를 누르면 뉴스가 바뀝니다. 자리가 좁은 뉴스는 점만 찍었고, 아래 목록에서 고를 수 있습니다."
       : "번호를 누르면 뉴스가 바뀝니다. 색칠한 구간은 뉴스 뒤 20거래일입니다."]));
@@ -284,12 +338,21 @@ function drawList(list, selected) {
 function render() {
   document.querySelectorAll("[data-group]").forEach((group) => group.querySelectorAll("button").forEach((button) =>
     button.setAttribute("aria-pressed", String(button.dataset.value === state[group.dataset.group]))));
+  const categories = new Set(stockNews().map((n) => n.category));
+  document.querySelectorAll('[data-group="category"] button').forEach((button) => { button.hidden = button.dataset.value !== "전체" && !categories.has(button.dataset.value); });
   if (!prices[state.stock]) loadPrices(state.stock);
+  drawAssets();
+  fillTab();
   const list = visibleNews();
   const selected = list.find((n) => n.id === state.news) ?? list.at(-1);
   drawChart(list, selected);
   drawStory(list, selected);
   drawList(list, selected);
+}
+
+function openStock(id) {
+  state.stock = id;
+  if (state.category !== "전체" && !stockNews().some((n) => n.category === state.category)) state.category = "전체";
 }
 
 function select(news) {
@@ -302,9 +365,26 @@ document.querySelectorAll("[data-group]").forEach((group) => group.addEventListe
   const button = event.target.closest("button");
   if (!button) return;
   state[group.dataset.group] = button.dataset.value;
+  const ids = tabStocks();
+  if (ids.length && !ids.includes(state.stock)) openStock(ids[0]);
   saveState();
   render();
 }));
+$("sncAssets").addEventListener("click", (event) => {
+  const id = event.target.closest("[data-asset]")?.dataset.asset;
+  if (!id) return;
+  if (event.target.closest(".snc-star")) {
+    const at = favorites.indexOf(id);
+    if (at < 0) favorites.push(id); else favorites.splice(at, 1);
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(favorites)); } catch { /* 저장이 막힌 브라우저에서는 이번 방문에만 쓴다 */ }
+    const ids = tabStocks();
+    if (ids.length && !ids.includes(state.stock)) openStock(ids[0]);
+  } else if (event.target.closest(".snc-asset")) {
+    openStock(id);
+  } else return;
+  saveState();
+  render();
+});
 $("sncNews").addEventListener("click", (event) => {
   const news = NEWS.find((n) => n.id === event.target.closest("[data-news]")?.dataset.news);
   if (!news) return;

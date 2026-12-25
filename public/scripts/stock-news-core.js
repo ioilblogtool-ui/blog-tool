@@ -2,7 +2,15 @@
 export const STOCKS = {
   hynix: { name: "SK하이닉스", code: "000660" },
   samsung: { name: "삼성전자", code: "005930" },
+  hyundai: { name: "현대차", code: "005380" },
+  kia: { name: "기아", code: "000270" },
 };
+// 섹터 탭. 한 종목을 여러 섹터에 넣어도 된다
+export const SECTORS = {
+  semi: { name: "반도체", stocks: ["hynix", "samsung"] },
+  auto: { name: "자동차·로봇", stocks: ["hyundai", "kia"] },
+};
+export const sectorOf = (stock) => Object.keys(SECTORS).find((id) => SECTORS[id].stocks.includes(stock));
 export const RANGES = { 1: 21, 3: 62, 6: 124, 12: 248 };
 
 // 반영일 직전 거래일 종가 대비 n번째 거래일(반영일이 1일째)의 등락률. 값이 아직 없으면 null

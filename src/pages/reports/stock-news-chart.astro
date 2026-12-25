@@ -5,12 +5,15 @@ import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import { SNC_CATEGORIES, SNC_FAQ, SNC_INTRO, SNC_META as meta, SNC_NEWS, SNC_NOTES, SNC_RELATED } from "../../data/stockNewsChart";
-import { STOCKS, formatDate } from "../../../public/scripts/stock-news-core.js";
+import { SECTORS, STOCKS, formatDate } from "../../../public/scripts/stock-news-core.js";
 import { withBase } from "../../utils/base";
 
 const canonicalUrl = `https://bigyocalc.com/reports/${meta.slug}/`;
 const news = [...SNC_NEWS].sort((a, b) => (a.date < b.date ? 1 : -1));
 const stockEntries = Object.entries(STOCKS);
+const sectorEntries = Object.entries(SECTORS);
+const [firstSector, { stocks: firstStocks }] = sectorEntries[0];
+const firstStock = firstStocks[0] as keyof typeof STOCKS;
 const data = SNC_NEWS.map(({ reportedClose, ...item }) => ({ ...item, source: { ...item.source, url: withBase(item.source.url) } }));
 const ranges = [["1", "1개월"], ["3", "3개월"], ["6", "6개월"], ["12", "1년"]];
 const jsonLd = {
@@ -29,17 +32,36 @@ const jsonLd = {
 <BaseLayout title={meta.seoTitle} description={meta.description} canonicalUrl={canonicalUrl} ogImage={meta.ogImage} jsonLd={jsonLd}>
   <SiteHeader />
   <main class="container page-shell report-page snc-page">
-    <CalculatorHero eyebrow="주가와 뉴스" title={meta.title} description="회사 소식과 반도체 업계 뉴스가 나온 날 주가가 어떻게 움직였는지, 코스피와 나란히 비교합니다." />
+    <CalculatorHero eyebrow="주가와 뉴스" title={meta.title} description="회사와 업계 뉴스가 나온 날 주가가 어떻게 움직였는지, 섹터별로 모아 코스피와 나란히 비교합니다." />
 
+    <div class="snc-chips snc-sectors" role="group" aria-label="섹터" data-group="sector">
+      {sectorEntries.map(([id, { name }]) => <button type="button" data-value={id} aria-pressed={id === firstSector ? "true" : "false"}>{name}</button>)}
+      <button type="button" data-value="fav" aria-pressed="false">관심 종목</button>
+    </div>
+    <ul class="snc-assets" id="sncAssets">
+      {stockEntries.map(([id, { name }]) => (
+        <li data-asset={id} hidden={!firstStocks.includes(id)} class:list={[id === firstStock && "is-on"]}>
+          <button class="snc-asset" type="button" aria-pressed={id === firstStock ? "true" : "false"}>
+            <span class="snc-asset__name">{name}</span>
+            <span class="snc-asset__value" data-value-text>불러오는 중</span>
+            <svg viewBox="0 0 84 40" aria-hidden="true"><path d="" /></svg>
+          </button>
+          <button class="snc-star" type="button" aria-pressed="false" aria-label={`${name} 관심 종목`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z" /></svg>
+          </button>
+        </li>
+      ))}
+    </ul>
+    <p class="snc-empty snc-nofav" id="sncNoFav" hidden>관심 종목이 없습니다. 섹터에서 종목 옆 별을 누르면 여기에 모입니다.</p>
+
+    <div id="sncBody">
     <div class="snc-controls">
-      <div class="snc-seg" role="group" aria-label="기업" data-group="stock">
-        {stockEntries.map(([id, { name }], i) => <button type="button" data-value={id} aria-pressed={i === 0 ? "true" : "false"}>{name}</button>)}
-      </div>
       <div class="snc-seg" role="group" aria-label="기간" data-group="range">
         {ranges.map(([id, label]) => <button type="button" data-value={id} aria-pressed={id === "6" ? "true" : "false"}>{label}</button>)}
       </div>
       <div class="snc-seg" role="group" aria-label="차트 기준" data-group="mode">
         <button type="button" data-value="price" aria-pressed="true">주가</button>
+        <button type="button" data-value="sector" aria-pressed="false">종목끼리 비교</button>
         <button type="button" data-value="compare" aria-pressed="false">코스피와 비교</button>
       </div>
     </div>
@@ -55,14 +77,14 @@ const jsonLd = {
 
     <section aria-labelledby="sncListTitle">
       <div class="snc-listhead">
-        <h2 id="sncListTitle">주요 뉴스 {news.length}건</h2>
+        <h2 id="sncListTitle">{STOCKS[firstStock].name} 주요 뉴스 {news.filter((n) => n.stocks.includes(firstStock)).length}건</h2>
         <div class="snc-chips" role="group" aria-label="뉴스 종류" data-group="category">
           {["전체", ...SNC_CATEGORIES].map((c, i) => <button type="button" data-value={c} aria-pressed={i === 0 ? "true" : "false"}>{c}</button>)}
         </div>
       </div>
       <ul class="snc-news" id="sncNews">
         {news.map((n) => (
-          <li data-news={n.id}>
+          <li data-news={n.id} hidden={!n.stocks.includes(firstStock)}>
             <button type="button">
               <span class="snc-news__no" data-no>·</span>
               <time class="snc-news__date" datetime={n.date}>{n.date.replaceAll("-", ".")}</time>
@@ -75,6 +97,7 @@ const jsonLd = {
       </ul>
       <p class="snc-empty" id="sncEmpty" hidden>이 기간에는 고른 뉴스가 없습니다. 기간을 늘리거나 종류를 전체로 바꿔 보세요.</p>
     </section>
+    </div>
 
     <InfoNotice title="읽을 때 주의할 점" lines={SNC_NOTES} />
 
@@ -83,7 +106,7 @@ const jsonLd = {
       <dl>
         {news.map((n) => (
           <div>
-            <dt><time datetime={n.date}>{formatDate(n.date)}</time> {n.title}</dt>
+            <dt><time datetime={n.date}>{formatDate(n.date)}</time> {n.title} <span>{n.stocks.length === stockEntries.length ? "전체 종목" : n.stocks.map((id) => STOCKS[id].name).join("·")}</span></dt>
             <dd>{n.summary} <a href={withBase(n.source.url)}>{n.source.label}</a></dd>
           </div>
         ))}
@@ -104,5 +127,5 @@ const jsonLd = {
     />
   </main>
   <script is:inline type="application/json" id="sncData" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
-  <script is:inline type="module" src={withBase("/scripts/stock-news-chart.js?v=20261225e")}></script>
+  <script is:inline type="module" src={withBase("/scripts/stock-news-chart.js?v=20261225f")}></script>
 </BaseLayout>

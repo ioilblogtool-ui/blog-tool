@@ -3,7 +3,7 @@
 //   node scripts/check-stock-news-chart.mjs --live   실제 사이트 주가를 기사로 확인한 종가와 대조
 //   node scripts/check-stock-news-chart.mjs --live https://….pages.dev   미리보기 주소로 대조
 import { SNC_CATEGORIES, SNC_FAQ, SNC_INTRO, SNC_META, SNC_NEWS } from "../src/data/stockNewsChart.ts";
-import { RANGES, STOCKS, formatDate, formatGap, formatPct, joinRows, returnAfter } from "../public/scripts/stock-news-core.js";
+import { RANGES, SECTORS, STOCKS, formatDate, formatGap, formatPct, joinRows, returnAfter } from "../public/scripts/stock-news-core.js";
 import { onRequestGet } from "../functions/api/stock-prices.js";
 
 const errors = [];
@@ -42,6 +42,8 @@ if (process.argv.includes("--live")) {
     check("요약 길이", n.summary.length >= 30 && n.summary.length <= 140, `${n.id} ${n.summary.length}`);
   }
   for (const s of Object.keys(STOCKS)) check("종목별 뉴스 5건 이상", SNC_NEWS.filter((n) => n.stocks.includes(s)).length >= 5, s);
+  for (const [id, s] of Object.entries(SECTORS)) check("섹터 종목 2개 이상, 등록된 종목만", s.stocks.length >= 2 && s.stocks.every((x) => Object.hasOwn(STOCKS, x)), id);
+  for (const s of Object.keys(STOCKS)) check("모든 종목이 섹터에 있음", Object.values(SECTORS).some((x) => x.stocks.includes(s)), s);
   check("소개 5문단·800자", SNC_INTRO.length >= 5 && SNC_INTRO.join("").length >= 800, SNC_INTRO.join("").length);
   check("FAQ 5개", SNC_FAQ.length >= 5);
   check("뉴스는 날짜순으로 적음", SNC_NEWS.every((n, i) => i === 0 || SNC_NEWS[i - 1].date <= n.date));

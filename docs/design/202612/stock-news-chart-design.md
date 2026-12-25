@@ -38,9 +38,17 @@
 
 ## 종목 추가 방법
 
-1. `stock-news-core.js`의 `STOCKS`에 이름과 종목코드를 추가한다.
+1. `stock-news-core.js`의 `STOCKS`에 이름과 종목코드를, `SECTORS`에 넣을 섹터를 추가한다. 한 종목이 여러 섹터에 있어도 된다.
 2. `stockNewsChart.ts`의 뉴스 `stocks`에 그 종목을 넣는다. 5건 이상 모은 뒤 추가한다.
 3. 검사와 빌드를 돌린다.
+
+## 섹터와 관심 종목
+
+- 섹터 탭 → 종목 카드 → 차트 순서로 고른다. 시안: [prototypes/stock-news-sectors.html](./prototypes/stock-news-sectors.html) (예시 표시가 있는 종목은 임의 값)
+- 관심 종목은 브라우저에만 저장한다. 비어 있으면 안내만 보여 준다.
+- "종목끼리 비교"는 지금 탭의 종목을 최대 4개까지 겹친다.
+- 같은 탭의 주가는 고른 종목을 먼저 받고 나머지는 하나씩 받는다.
+- 주소: `?stock=`, 다른 탭에서 열었을 때만 `&sector=`, `&mode=sector|compare`
 
 ## QA
 

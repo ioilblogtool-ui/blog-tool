@@ -26,6 +26,9 @@ async function load(path, params, key, pick) {
   ]);
 }
 
+// 공공데이터가 가끔 한 번씩 실패해 한 번만 다시 부른다
+const loadTwice = (...args) => load(...args).catch(() => load(...args));
+
 export async function onRequestGet({ request, env, waitUntil }) {
   const id = new URL(request.url).searchParams.get("stock") ?? "";
   if (!Object.hasOwn(STOCKS, id)) return json({ error: "unknown stock" }, 400, "no-store");
@@ -42,8 +45,8 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const { code } = STOCKS[id];
   try {
     const [stock, index] = await Promise.all([
-      load("GetStockSecuritiesInfoService_V3/getStockPriceInfo_V3", { likeSrtnCd: code, beginBasDt, endBasDt }, env.DATA_GO_KR_KEY, (item) => item.srtnCd === code),
-      load("GetMarketIndexInfoService_V3/getStockMarketIndex_V3", { idxNm: "코스피", beginBasDt, endBasDt }, env.DATA_GO_KR_KEY, (item) => item.idxNm === "코스피"),
+      loadTwice("GetStockSecuritiesInfoService_V3/getStockPriceInfo_V3", { likeSrtnCd: code, beginBasDt, endBasDt }, env.DATA_GO_KR_KEY, (item) => item.srtnCd === code),
+      loadTwice("GetMarketIndexInfoService_V3/getStockMarketIndex_V3", { idxNm: "코스피", beginBasDt, endBasDt }, env.DATA_GO_KR_KEY, (item) => item.idxNm === "코스피"),
     ]);
     const rows = joinRows(stock, index);
     if (rows.length < 2) throw new Error("no rows");
