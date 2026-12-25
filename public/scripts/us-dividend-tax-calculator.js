@@ -1,30 +1,24 @@
-(() => {
-  const cfg = document.getElementById("udtaConfig");
-  if (!cfg) return;
-  const { presets, brackets } = JSON.parse(cfg.textContent || "{}");
+import { calcUsDividend, US_WITHHOLDING } from "./us-dividend-tax-core.js?v=20261225";
+import { readParam, writeParams } from "./url-state.js";
 
-  const state = {
-    dividendUsd: 1000,
-    rate: 1380,
-    annualIncome: 5_000_000,
-    presetId: presets[0]?.id || "aapl",
-  };
+(() => {
+  const DEFAULTS = { dividendUsd: 1000, rate: 1380, annualIncome: 5_000_000, otherIncome: 40_000_000 };
+  const state = { ...DEFAULTS };
 
   const fmtKrw = n => {
     n = Math.round(n);
-    if (Math.abs(n) >= 10_000) return `${Math.round(n / 10_000).toLocaleString("ko-KR")}만 원`;
+    if (Math.abs(n) >= 1_000_000) return `${Math.round(n / 10_000).toLocaleString("ko-KR")}만 원`;
     return `${n.toLocaleString("ko-KR")}원`;
   };
   const fmtUsd = n => `$${n.toFixed(2)}`;
-  const parse = v => Number(String(v).replace(/[^\d.]/g, "")) || 0;
+  const parse = v => parseFloat(String(v).replace(/[^\d.]/g, "")) || 0;
 
   const els = {
     dividend: document.querySelector("[data-udta-dividend]"),
     krwHint: document.querySelector("[data-udta-krw-hint]"),
     rate: document.querySelector("[data-udta-rate]"),
     annual: document.querySelector("[data-udta-annual]"),
-    presetBtns: document.querySelectorAll("[data-udta-preset]"),
-    presetLabels: document.querySelectorAll("[data-udta-preset-label]"),
+    other: document.querySelector("[data-udta-other]"),
     netKrw: document.querySelector("[data-udta-net-krw]"),
     netUsd: document.querySelector("[data-udta-net-usd]"),
     usTax: document.querySelector("[data-udta-us-tax]"),
@@ -35,43 +29,21 @@
     copyBtn: document.getElementById("udtaCopyBtn"),
   };
 
-  const COMPREHENSIVE_THRESHOLD = 20_000_000;
-  const US_WITHHOLD = 0.15;
-
   function render() {
     const grossUsd = state.dividendUsd;
-    const grossKrw = grossUsd * state.rate;
-
-    // 미국 원천징수
-    const usTaxUsd = grossUsd * US_WITHHOLD;
-    const usTaxKrw = usTaxUsd * state.rate;
-    const afterUsTaxKrw = grossKrw - usTaxKrw;
-
-    // 종합과세 판단
-    const isComprehensive = state.annualIncome > COMPREHENSIVE_THRESHOLD;
-    let extraTaxKrw = 0;
-    let comprehensiveDesc = "연간 금융소득 2,000만원 이하 — 종합과세 해당 없음";
-
-    if (isComprehensive) {
-      const overAmount = state.annualIncome - COMPREHENSIVE_THRESHOLD;
-      // 초과분에 대한 세율 찾기
-      let taxableAmount = Math.min(grossKrw, overAmount);
-      let marginalRate = 0.15; // 기본
-      for (const b of brackets) {
-        if (overAmount <= b.threshold) { marginalRate = b.rate; break; }
-      }
-      // 외국납부세액공제 적용 (15% 중 국내세율과의 차이만큼 추가)
-      const domesticTaxBeforeCredit = taxableAmount * marginalRate;
-      const foreignTaxCredit = Math.min(usTaxKrw, domesticTaxBeforeCredit);
-      extraTaxKrw = Math.max(0, domesticTaxBeforeCredit - foreignTaxCredit);
-      comprehensiveDesc = `연간 금융소득 ${fmtKrw(state.annualIncome)} — 종합과세 적용 (추정)`;
-    }
-
-    const netKrw = afterUsTaxKrw - extraTaxKrw;
+    const { grossKrw, usTaxKrw, afterUsTaxKrw, isComprehensive, financial, extraTaxKrw, netKrw } = calcUsDividend({
+      dividendUsd: grossUsd,
+      rate: state.rate,
+      annualFinancial: state.annualIncome,
+      otherTaxBase: state.otherIncome,
+    });
+    const comprehensiveDesc = isComprehensive
+      ? `연간 금융소득 ${fmtKrw(financial)} — 이 배당으로 늘어나는 세금(추정)`
+      : "연간 금융소득 2,000만원 이하 — 종합과세 해당 없음";
 
     if (els.krwHint) els.krwHint.textContent = `${fmtKrw(grossKrw)} (환율 ${state.rate.toLocaleString()}원 기준)`;
     if (els.netKrw) els.netKrw.textContent = fmtKrw(netKrw);
-    if (els.netUsd) els.netUsd.textContent = `${fmtUsd(grossUsd * (1 - US_WITHHOLD))} (세후)`;
+    if (els.netUsd) els.netUsd.textContent = `${fmtUsd(grossUsd * (1 - US_WITHHOLDING))} (계좌 입금액)`;
     if (els.usTax) els.usTax.textContent = fmtKrw(usTaxKrw);
     if (els.extraTax) els.extraTax.textContent = isComprehensive ? fmtKrw(extraTaxKrw) : "해당 없음";
     if (els.comprehensiveDesc) els.comprehensiveDesc.textContent = comprehensiveDesc;
@@ -85,49 +57,37 @@
         <div class="udta-breakdown-row udta-breakdown-row--total"><span>최종 실수령</span><span>${fmtKrw(netKrw)}</span></div>
       `;
     }
+    writeParams({ d: state.dividendUsd, r: state.rate, f: state.annualIncome, o: state.otherIncome });
   }
 
-  if (els.dividend) {
-    els.dividend.addEventListener("input", () => {
-      state.dividendUsd = parse(els.dividend.value);
-      els.dividend.value = state.dividendUsd.toLocaleString("ko-KR");
+  const FIELDS = [["dividend", "dividendUsd"], ["rate", "rate"], ["annual", "annualIncome"], ["other", "otherIncome"]];
+  const show = (el, value) => { if (el) el.value = el.type === "number" ? String(value) : value.toLocaleString("ko-KR"); };
+
+  // 입력 중에는 글자를 바꾸지 않고(소수점 유지), 칸을 벗어날 때만 쉼표를 넣는다.
+  FIELDS.forEach(([name, key]) => {
+    const el = els[name];
+    if (!el) return;
+    el.addEventListener("input", () => {
+      state[key] = parse(el.value) || (key === "rate" ? DEFAULTS.rate : 0);
       render();
     });
-    els.dividend.addEventListener("focus", () => { els.dividend.value = String(state.dividendUsd); });
-    els.dividend.addEventListener("blur", () => { els.dividend.value = state.dividendUsd.toLocaleString("ko-KR"); });
-  }
-
-  if (els.rate) els.rate.addEventListener("input", () => { state.rate = parse(els.rate.value) || 1380; render(); });
-
-  if (els.annual) {
-    els.annual.addEventListener("input", () => {
-      state.annualIncome = parse(els.annual.value);
-      els.annual.value = state.annualIncome.toLocaleString("ko-KR");
-      render();
-    });
-    els.annual.addEventListener("focus", () => { els.annual.value = String(state.annualIncome); });
-    els.annual.addEventListener("blur", () => { els.annual.value = state.annualIncome.toLocaleString("ko-KR"); });
-  }
-
-  els.presetBtns.forEach(btn => {
-    btn.addEventListener("change", () => {
-      state.presetId = btn.value;
-      els.presetLabels.forEach(l => l.classList.toggle("active", l.dataset.udtaPresetLabel === state.presetId));
-      render();
-    });
+    el.addEventListener("blur", () => show(el, state[key]));
   });
 
+  const showAll = () => FIELDS.forEach(([name, key]) => show(els[name], state[key]));
+
   if (els.resetBtn) els.resetBtn.addEventListener("click", () => {
-    state.dividendUsd = 1000; state.rate = 1380; state.annualIncome = 5_000_000; state.presetId = presets[0]?.id;
-    if (els.dividend) els.dividend.value = "1,000";
-    if (els.rate) els.rate.value = "1380";
-    if (els.annual) els.annual.value = "5,000,000";
-    els.presetBtns.forEach(b => { b.checked = b.value === state.presetId; });
-    els.presetLabels.forEach(l => l.classList.toggle("active", l.dataset.udtaPresetLabel === state.presetId));
+    Object.assign(state, DEFAULTS);
+    showAll();
     render();
   });
 
   if (els.copyBtn) els.copyBtn.addEventListener("click", () => navigator.clipboard.writeText(location.href).catch(() => {}));
 
+  [["d", "dividendUsd"], ["r", "rate"], ["f", "annualIncome"], ["o", "otherIncome"]].forEach(([param, key]) => {
+    const raw = readParam(param, "");
+    if (raw) state[key] = parse(raw) || (key === "rate" ? DEFAULTS.rate : 0);
+  });
+  showAll();
   render();
 })();

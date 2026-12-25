@@ -1,19 +1,10 @@
 // 자녀 증여세 계산기 — 클라이언트 스크립트
 // 모든 수치는 참고용 추정값입니다. 실제 신고는 홈택스·세무 전문가를 통해 확인하세요.
 
-// ── 상수 ──────────────────────────────────────────────────────────────────────
-const MINOR_BASIC_DEDUCTION = 20_000_000;
-const ADULT_BASIC_DEDUCTION = 50_000_000;
-const MARRIAGE_BIRTH_MAX_DEDUCTION = 100_000_000;
-const MINOR_AGE_THRESHOLD = 19;
-
-const GIFT_TAX_BRACKETS = [
-  { maxBase: 100_000_000, rate: 0.1, deduction: 0 },
-  { maxBase: 500_000_000, rate: 0.2, deduction: 10_000_000 },
-  { maxBase: 1_000_000_000, rate: 0.3, deduction: 60_000_000 },
-  { maxBase: 3_000_000_000, rate: 0.4, deduction: 160_000_000 },
-  { maxBase: null, rate: 0.5, deduction: 460_000_000 },
-];
+import {
+  ADULT_AGE, ADULT_BASIC_DEDUCTION, MINOR_BASIC_DEDUCTION,
+  calcChildGiftTax, isBirthEligible, isMarriageEligible,
+} from "./gift-tax-child-core.js?v=20261225";
 
 // ── DOM 참조 ──────────────────────────────────────────────────────────────────
 const ageInput            = document.getElementById("gtcAge");
@@ -35,6 +26,7 @@ const elTotalDeduction     = document.getElementById("gtc-total-deduction");
 const elTotalDeductionNote = document.getElementById("gtc-total-deduction-note");
 const elTaxBase            = document.getElementById("gtc-tax-base");
 const elTaxAmount          = document.getElementById("gtc-tax-amount");
+const elTaxAmountNote      = document.getElementById("gtc-tax-amount-note");
 const elBreakdown          = document.getElementById("gtc-breakdown-tbody");
 const elResultDetail       = document.getElementById("gtc-result-detail");
 const elResultSub          = document.getElementById("gtc-result-sub");
@@ -54,30 +46,6 @@ function fmtBig(n) {
   return `${sign}${man.toLocaleString("ko-KR")}만원`;
 }
 
-// ── 요건 판정 ─────────────────────────────────────────────────────────────────
-function isWithinTwoYears(dateStr) {
-  if (!dateStr) return false;
-  const target = new Date(dateStr);
-  const now = new Date();
-  const diffYears = Math.abs(now - target) / (1000 * 60 * 60 * 24 * 365.25);
-  return diffYears <= 2;
-}
-
-// ── 계산 함수 ─────────────────────────────────────────────────────────────────
-function getBasicDeduction(age) {
-  return age < MINOR_AGE_THRESHOLD ? MINOR_BASIC_DEDUCTION : ADULT_BASIC_DEDUCTION;
-}
-
-function getMarriageBirthDeduction({ marriageOk, birthOk, usedDeduction }) {
-  const remaining = Math.max(0, MARRIAGE_BIRTH_MAX_DEDUCTION - usedDeduction);
-  return (marriageOk || birthOk) ? remaining : 0;
-}
-
-function calcGiftTax(taxBase) {
-  const bracket = GIFT_TAX_BRACKETS.find((b) => b.maxBase === null || taxBase <= b.maxBase);
-  return Math.max(0, taxBase * bracket.rate - bracket.deduction);
-}
-
 // ── 레이블 업데이트 ───────────────────────────────────────────────────────────
 function updateGiftLabel(manVal) {
   if (giftLabel) giftLabel.textContent = fmtBig(manVal * 10000);
@@ -85,7 +53,7 @@ function updateGiftLabel(manVal) {
 
 function updateAgeHint(age) {
   if (!ageHint) return;
-  ageHint.textContent = age < MINOR_AGE_THRESHOLD
+  ageHint.textContent = age < ADULT_AGE
     ? "19세 미만 → 미성년 기본공제 2,000만원 적용"
     : "19세 이상 → 성년 기본공제 5,000만원 적용";
 }
@@ -97,41 +65,37 @@ function toggleConditionalField(field, checked) {
 // ── 메인 계산 함수 ────────────────────────────────────────────────────────────
 function calculate() {
   const age            = parseInt(ageInput.value, 10) || 0;
-  const giftMan         = parseFloat(giftSlider.value) || 0;
-  const giftAmount      = giftMan * 10000;
-  const priorGiftMan    = parseFloat(priorGiftInput.value) || 0;
-  const priorGift       = priorGiftMan * 10000;
-  const usedDeductionMan = parseFloat(usedDeductionInput.value) || 0;
-  const usedDeduction    = usedDeductionMan * 10000;
+  const giftAmount      = (parseFloat(giftInput.value) || 0) * 10000;
+  const priorGift       = (parseFloat(priorGiftInput.value) || 0) * 10000;
+  const usedDeduction   = (parseFloat(usedDeductionInput.value) || 0) * 10000;
 
   const marriageChecked = marriageToggle.checked;
-  const birthChecked     = birthToggle.checked;
-  const marriageOk       = marriageChecked && isWithinTwoYears(marriageDateInput.value);
-  const birthOk          = birthChecked && isWithinTwoYears(birthDateInput.value);
+  const birthChecked    = birthToggle.checked;
+  const marriageOk      = marriageChecked && isMarriageEligible(marriageDateInput.value);
+  const birthOk         = birthChecked && isBirthEligible(birthDateInput.value);
 
-  const basicDeduction      = getBasicDeduction(age);
-  const additionalDeduction = getMarriageBirthDeduction({ marriageOk, birthOk, usedDeduction });
-  const totalDeduction      = basicDeduction + additionalDeduction;
-
-  const totalGift = giftAmount + priorGift;
-  const taxBase    = Math.max(0, totalGift - totalDeduction);
-  const taxAmount  = calcGiftTax(taxBase);
+  const r = calcChildGiftTax({ age, giftAmount, priorGift, eligible: marriageOk || birthOk, usedDeduction });
+  const { taxBase, additionalApplied, basicApplied } = r;
+  const totalDeduction = basicApplied + additionalApplied;
+  const taxAmount = r.calculatedTax;
+  const ageLabel = age < ADULT_AGE ? "미성년" : "성년";
 
   // ── KPI 카드 ──────────────────────────────────────────────────────────────
   elTotalDeduction.textContent = fmtBig(totalDeduction);
-  elTotalDeductionNote.textContent = additionalDeduction > 0
-    ? `기본 ${fmtBig(basicDeduction)} + 추가 ${fmtBig(additionalDeduction)}`
-    : `기본공제만 적용 (${age < MINOR_AGE_THRESHOLD ? "미성년" : "성년"})`;
+  elTotalDeductionNote.textContent = additionalApplied > 0
+    ? `기본 ${fmtBig(basicApplied)} + 추가 ${fmtBig(additionalApplied)}`
+    : `이번 증여에 쓰는 기본공제 (${ageLabel})`;
 
   elTaxBase.textContent = fmtBig(taxBase);
   elTaxAmount.textContent = fmtBig(Math.round(taxAmount));
+  elTaxAmountNote.textContent = taxAmount > 0 ? `기한 내 신고 시 ${fmtBig(r.finalTax)} (3% 공제)` : "과세표준 기준 0원";
 
   // ── 공제 적용 내역 ────────────────────────────────────────────────────────
   const rows = [
     { label: "이번 증여금액", amount: giftAmount, note: "현재 증여할 금액" },
-    { label: "최근 10년 증여금액", amount: priorGift, note: "수증자 기준 합산" },
-    { label: "기본공제", amount: -basicDeduction, note: age < MINOR_AGE_THRESHOLD ? "미성년 2,000만원" : "성년 5,000만원" },
-    { label: "혼인·출산 추가공제", amount: -additionalDeduction, note: additionalDeduction > 0 ? "요건 충족" : "요건 미충족 또는 미적용" },
+    { label: "이번에 쓰는 기본공제", amount: -basicApplied, note: `10년 한도 ${fmtBig(age < ADULT_AGE ? MINOR_BASIC_DEDUCTION : ADULT_BASIC_DEDUCTION)} (${ageLabel})` },
+    { label: "혼인·출산 추가공제", amount: -additionalApplied, note: additionalApplied > 0 ? "요건 충족" : "미적용" },
+    { label: "이전 증여분 과세표준", amount: r.priorBase, note: "최근 10년 증여 중 공제를 넘은 금액" },
   ];
 
   let html = rows.map((r) => {
@@ -149,22 +113,26 @@ function calculate() {
   html += `<tr class="gtc-row--total">
     <td><strong>과세표준</strong></td>
     <td><strong>${fmtBig(taxBase)}</strong></td>
-    <td style="color:#0F6E56;font-size:12px">증여금액 합계 − 공제 합계</td>
+    <td style="color:#0F6E56;font-size:12px">이번 증여 − 공제 + 이전 증여분</td>
   </tr>`;
+  if (r.priorTax > 0) {
+    html += `<tr><td>산출세액</td><td>${fmtBig(r.totalTax)}</td><td style="color:#888780;font-size:12px">과세표준에 누진세율 적용</td></tr>
+    <tr><td>이전 증여분 세금</td><td><span style="color:#CF1322">−${fmtBig(r.priorTax)}</span></td><td style="color:#888780;font-size:12px">이미 낸 세금이라 뺍니다</td></tr>`;
+  }
 
   elBreakdown.innerHTML = html;
 
   // ── 결과 문구 ────────────────────────────────────────────────────────────
-  if (taxBase === 0) {
+  if (taxAmount === 0) {
     elResultDetail.textContent =
-      `${age < MINOR_AGE_THRESHOLD ? "미성년" : "성년"} 자녀 기본공제 ${fmtBig(basicDeduction)}${additionalDeduction > 0 ? `와 혼인·출산 추가공제 ${fmtBig(additionalDeduction)}를` : "를"} 적용하면 과세표준이 0원이 되어 예상 증여세는 0원입니다. 목돈 증여라면 향후 자금출처 소명을 위해 0원 신고를 검토해보세요.`;
+      `${ageLabel} 자녀 기본공제${additionalApplied > 0 ? "와 혼인·출산 추가공제" : ""}를 적용하면 이번 증여로 낼 세금은 0원입니다. 목돈 증여라면 향후 자금출처 소명을 위해 0원 신고를 검토해보세요.`;
   } else {
     elResultDetail.textContent =
-      `공제 적용 후 과세표준 ${fmtBig(taxBase)}에 누진세율을 적용한 예상 증여세는 ${fmtBig(Math.round(taxAmount))}입니다. 정확한 신고는 홈택스 또는 세무 전문가를 통해 확인하세요.`;
+      `과세표준 ${fmtBig(taxBase)}에 누진세율을 적용${r.priorTax > 0 ? "하고 이전 증여분 세금을 뺀" : "한"} 예상 증여세는 ${fmtBig(Math.round(taxAmount))}입니다. 증여받은 달의 말일부터 3개월 안에 신고하면 3%를 공제받아 ${fmtBig(r.finalTax)}입니다.`;
   }
 
   if ((marriageChecked && !marriageOk) || (birthChecked && !birthOk)) {
-    elResultDetail.textContent += " 입력한 날짜가 2년 요건을 벗어나 혼인·출산 추가공제가 적용되지 않았습니다.";
+    elResultDetail.textContent += " 입력한 날짜가 요건(혼인신고일 전후 2년, 출생일부터 2년)에 맞지 않아 추가공제를 적용하지 않은 항목이 있습니다.";
   }
 
   if (elResultSub) {
@@ -179,7 +147,7 @@ function saveParams() {
   try {
     const params = new URLSearchParams({
       age: ageInput.value,
-      gift: giftSlider.value,
+      gift: giftInput.value,
       prior: priorGiftInput.value,
       marriage: marriageToggle.checked ? "1" : "0",
       marriageDate: marriageDateInput.value || "",
@@ -284,5 +252,5 @@ loadParams();
 toggleConditionalField(marriageDateField, marriageToggle.checked);
 toggleConditionalField(birthDateField, birthToggle.checked);
 updateAgeHint(parseInt(ageInput.value, 10) || 0);
-updateGiftLabel(parseFloat(giftSlider.value) || 0);
+updateGiftLabel(parseFloat(giftInput.value) || 0);
 calculate();

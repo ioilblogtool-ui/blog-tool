@@ -8,7 +8,6 @@ import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
 import {
   DSCGT_META,
-  DSCGT_RULES,
   DSCGT_DEFAULT_LOTS,
   DSCGT_SCENARIO_PRESETS,
   DSCGT_FAQ,
@@ -23,7 +22,6 @@ const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
 
 const config = {
-  DSCGT_RULES,
   DSCGT_DEFAULT_LOTS,
   DSCGT_SCENARIO_PRESETS,
 };
@@ -103,7 +101,7 @@ const faqSchema = DSCGT_FAQ.map((item) => ({
           <button type="button" class="dscgt-tax-mode-tab is-active" data-mode="effective">지방소득세 포함</button>
           <button type="button" class="dscgt-tax-mode-tab" data-mode="incomeTaxOnly">국세만 보기</button>
         </div>
-        <p class="dscgt-help-text">대주주 1년 미만 보유는 국세 30%, 그 외 기본 구간은 20%, 과세표준 3억원 초과 구간은 단순 25%로 추정합니다. 50억원 미만이어도 코스피 1%, 코스닥 2%, 코넥스 4% 등 지분율 기준 대주주라면 직접 체크해야 합니다.</p>
+        <p class="dscgt-help-text">대주주는 과세표준 3억원까지 20%, 넘는 부분은 25%이고 1년 미만 보유는 30%(중소기업 제외)입니다. 대주주가 아니면 20%, 중소기업 주식은 10%입니다. 기본공제는 입력한 순서대로 빼므로 먼저 판 종목부터 적어 주세요. 50억원 미만이어도 코스피 1%, 코스닥 2%, 코넥스 4% 등 지분율 기준 대주주라면 직접 체크해야 합니다.</p>
       </article>
 
       <article class="panel">
@@ -157,7 +155,7 @@ const faqSchema = DSCGT_FAQ.map((item) => ({
         <article class="dscgt-kpi-card">
           <p>예상 국세</p>
           <strong id="dscgtNationalTaxValue">-</strong>
-          <span>20%·25%·30% 구간 추정</span>
+          <span id="dscgtRateNote">종목별 세율 적용</span>
         </article>
         <article class="dscgt-kpi-card">
           <p>예상 총세액</p>
@@ -167,7 +165,7 @@ const faqSchema = DSCGT_FAQ.map((item) => ({
         <article class="dscgt-kpi-card">
           <p>세후 순수익</p>
           <strong id="dscgtAfterTaxProfitValue">-</strong>
-          <span>과세대상 손익에서 세액 차감</span>
+          <span>전체 손익에서 세액 차감</span>
         </article>
       </div>
     </section>
@@ -238,7 +236,7 @@ const faqSchema = DSCGT_FAQ.map((item) => ({
           "이 계산기는 먼저 보유 지분율과 거래 방식을 기준으로 과세 대상 여부를 판정하고, 과세 가능성이 있는 종목에 대해서만 손익통산과 기본공제 250만원을 반영해 예상 세액을 보여줍니다. 여러 종목에서 발생한 이익과 손실을 함께 합산하는 손익통산을 반영하기 때문에, 한 종목에서 손해를 봤다면 다른 종목의 이익에서 그만큼 공제받을 수 있다는 점도 확인할 수 있습니다.",
           "결과를 볼 때는 대주주 판정 기준을 가장 먼저 확인하는 것이 중요합니다. 같은 종목이라도 보유 지분율이나 보유 금액이 기준을 넘으면 대주주로 분류되어 과세 대상이 되므로, 본인이 어느 기준에 해당하는지부터 명확히 짚어보는 것이 결과 해석의 출발점입니다.",
           "다만 이 계산기의 결과는 예상 세액이며 실제 신고 세액과 차이가 날 수 있습니다. 대주주 판정 기준, 양도소득세율, 기본공제 금액은 세법 개정에 따라 매년 바뀔 수 있고, 실제 신고 시에는 거래 내역 전체를 정확히 반영해야 하므로 정확한 세액은 국세청 홈택스나 세무 전문가를 통해 다시 확인하시기 바랍니다.",
-          "대주주 판정 기준 지분율은 종목이 상장된 시장에 따라 다릅니다. 코스피 상장주식은 지분율 1% 이상, 코스닥은 2% 이상, 코넥스는 4% 이상이면 보유 금액이 50억원 미만이더라도 대주주로 분류될 수 있습니다. 세율 구간도 나뉘어 있어 대주주가 보유 기간 1년 미만에 양도하면 국세 30%, 그 외 기본 구간은 20%, 과세표준 3억원 초과 구간은 25%가 적용됩니다. 이 계산기에서는 지방소득세 포함 모드와 국세만 보기 모드를 전환해 이 세율 차이를 바로 비교할 수 있습니다.",
+          "대주주 판정 기준 지분율은 종목이 상장된 시장에 따라 다릅니다. 코스피 상장주식은 지분율 1% 이상, 코스닥은 2% 이상, 코넥스는 4% 이상이면 보유 금액이 50억원 미만이더라도 대주주로 분류될 수 있습니다. 세율 구간도 나뉘어 있어 대주주가 보유 기간 1년 미만에 양도하면 국세 30%, 그 외에는 과세표준 3억원까지 20%, 3억원을 넘는 부분에 25%가 적용됩니다. 대주주가 아닌 사람이 비상장주식을 팔거나 장외에서 거래하면 금액과 관계없이 20%, 중소기업 주식이면 10%입니다. 이 계산기에서는 지방소득세 포함 모드와 국세만 보기 모드를 전환해 이 세율 차이를 바로 비교할 수 있습니다.",
         ]}
         inputPoints={[
           "거래 유형, 대주주 여부, 보유 기간을 종목별로 입력하면 과세 가능성 배지가 즉시 바뀝니다.",
@@ -249,7 +247,7 @@ const faqSchema = DSCGT_FAQ.map((item) => ({
           "국내 상장주식은 대주주가 양도하거나 소액주주가 증권시장 밖에서 양도하면 과세 대상이 될 수 있습니다.",
           "비상장주식은 대주주 여부와 별개로 양도소득세 검토가 필요합니다. 일부 K-OTC 예외 등은 이 MVP 계산기에서 별도 판정하지 않습니다.",
           "과세표준은 과세대상 주식 손익을 통산한 금액에서 250만원 기본공제를 한 번 차감해 계산합니다.",
-          "세율은 기본 20%, 과세표준 3억원 초과 시 25%, 대주주 1년 미만 보유 시 30%를 단순 적용하며 지방소득세는 산출 국세의 10%로 분리 표시합니다.",
+          "세율은 종목별로 대주주 20%·25%(1년 미만 30%), 대주주 외 20%(중소기업 10%)를 적용하며 지방소득세는 산출 국세의 10%로 분리 표시합니다.",
         ]}
         faq={DSCGT_FAQ}
         related={DSCGT_RELATED_LINKS}
@@ -258,5 +256,5 @@ const faqSchema = DSCGT_FAQ.map((item) => ({
   </SimpleToolShell>
 
   <script id="domesticStockCapitalGainsTaxConfig" type="application/json" set:html={JSON.stringify(config)}></script>
-  <script type="module" src={withBase("/scripts/domestic-stock-capital-gains-tax.js")}></script>
+  <script type="module" src={withBase("/scripts/domestic-stock-capital-gains-tax.js?v=20261225")}></script>
 </BaseLayout>
