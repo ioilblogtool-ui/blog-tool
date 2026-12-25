@@ -1,5 +1,5 @@
 // 아파트 보유세 계산기 화면. 계산식은 apartment-holding-tax-core.js에 있다.
-import { calculateHoldingTax, compareSpouseJoint, getResidentShare } from "./apartment-holding-tax-core.js?v=20261225b";
+import { calculateHoldingTax, compareSpouseJoint, getResidentShare } from "./apartment-holding-tax-core.js?v=20261225c";
 
 (() => {
   const root = document.querySelector("[data-aht-root]");
@@ -76,7 +76,10 @@ import { calculateHoldingTax, compareSpouseJoint, getResidentShare } from "./apa
         warnings.push("거주 중인 주택의 공시가격이 비어 있어 종부세 공제를 최소 금액인 4억원으로 계산했습니다.");
       }
     }
-    if (capApplied) warnings.push("세부담상한을 단순 적용해 총액을 낮췄습니다. 실제 상한 계산은 세목별로 달라질 수 있습니다.");
+    if (result.propertyTaxCapReduction > 0) warnings.push(`재산세가 전년도 대비 상한을 넘어 ${formatWon(result.propertyTaxCapReduction)} 줄였습니다.`);
+    if (result.comprehensiveTaxCapReduction > 0) warnings.push(`재산세와 종부세의 합계가 전년도의 ${yearConfig.comprehensiveTaxBurdenCapRate}%를 넘어 종부세를 ${formatWon(result.comprehensiveTaxCapReduction)} 줄였습니다.`);
+    if (capApplied) warnings.push("실제 세부담상한은 올해 보유한 주택에 전년도 법을 적용한 세액으로 따지므로, 집을 사고팔았거나 1세대 1주택 여부가 바뀌었다면 고지서와 다를 수 있습니다.");
+    if (currentState.applyTaxBurdenCap && !(currentState.previousYearPropertyTax > 0)) warnings.push("세부담상한을 적용하려면 고급 기준에 전년도 재산세를 입력하세요.");
     yearConfig.notes.forEach((note) => warnings.push(note));
     return warnings;
   }
@@ -97,7 +100,7 @@ import { calculateHoldingTax, compareSpouseJoint, getResidentShare } from "./apa
         change,
         officialPrice: nextState.officialPrice,
         totalHoldingTax: result.totalHoldingTax,
-        comprehensiveTax: result.comprehensiveAfterCredit,
+        comprehensiveTax: result.comprehensiveTax,
         diff: result.totalHoldingTax - base,
       };
     });
@@ -125,7 +128,7 @@ import { calculateHoldingTax, compareSpouseJoint, getResidentShare } from "./apa
         state[key] = el.checked;
       } else if (el.dataset.type === "number" || el.dataset.format === "money") {
         const parsed = parseNumber(el.value);
-        state[key] = el.value.trim() === "" && ["propertyTaxFairMarketRatio", "comprehensiveTaxFairMarketRatio", "comprehensiveTaxDeductionOverride", "previousYearHoldingTax", "targetHoldingTax", "residentHomePrice"].includes(key)
+        state[key] = el.value.trim() === "" && ["propertyTaxFairMarketRatio", "comprehensiveTaxFairMarketRatio", "comprehensiveTaxDeductionOverride", "previousYearPropertyTax", "previousYearComprehensiveTax", "targetHoldingTax", "residentHomePrice"].includes(key)
           ? null
           : parsed;
       } else {
@@ -181,7 +184,7 @@ import { calculateHoldingTax, compareSpouseJoint, getResidentShare } from "./apa
     const choice = separate === single
       ? "두 방식의 금액이 같습니다."
       : `${separate < single ? "각자 내는" : "한 사람이 내는"} 쪽이 ${formatWon(Math.abs(separate - single))} 적습니다.`;
-    el.textContent = `부부 전체 종부세(농어촌특별세 포함)는 각자 내면 ${formatWon(separate)}, 한 사람이 1세대 1주택자로 내면 ${formatWon(single)}입니다. ${choice} 위 금액은 각자 낼 때 본인 몫입니다.`;
+    el.textContent = `부부 전체 종부세(농어촌특별세 포함)는 각자 내면 ${formatWon(separate)}, 한 사람이 1세대 1주택자로 내면 ${formatWon(single)}입니다. ${choice} 위 금액은 각자 낼 때 본인 몫입니다.${result.capApplied ? " 이 비교에는 세부담상한을 적용하지 않았습니다." : ""}`;
   }
 
   function renderBreakdown(result) {
@@ -190,12 +193,13 @@ import { calculateHoldingTax, compareSpouseJoint, getResidentShare } from "./apa
     const share = state.ownershipShareRate;
     const shareText = share < 100 ? ` · 전체 세액 중 지분 ${share}%` : "";
     const duplicateText = result.propertyTaxDeduction > 0 ? ` · 재산세 중복분 ${formatWon(result.propertyTaxDeduction)} 차감` : "";
+    const capText = (amount) => (amount > 0 ? ` · 세부담상한 초과분 ${formatWon(amount)} 차감` : "");
     const rows = [
-      ["재산세", result.propertyTax, `과세표준 ${formatEok(result.propertyTaxBase)}${shareText} · ${result.propertyRatioInfo.label}`],
+      ["재산세", result.propertyTax, `과세표준 ${formatEok(result.propertyTaxBase)}${shareText} · ${result.propertyRatioInfo.label}${capText(result.propertyTaxCapReduction)}`],
       ["지방교육세", result.localEducationTax, `재산세 × ${formatPercent(result.yearConfig.localEducationTaxRate, 0)}`],
-      ["종합부동산세", result.comprehensiveAfterCredit, `과세표준 ${formatEok(result.comprehensiveBase)} · 비율 ${formatPercent(result.comprehensiveRatio, 0)}${isRatioAssumed(result) ? " 가정" : ""}${duplicateText} · 세액공제 후`],
+      ["종합부동산세", result.comprehensiveTax, `과세표준 ${formatEok(result.comprehensiveBase)} · 비율 ${formatPercent(result.comprehensiveRatio, 0)}${isRatioAssumed(result) ? " 가정" : ""}${duplicateText} · 세액공제 후${capText(result.comprehensiveTaxCapReduction)}`],
       ["농어촌특별세", result.ruralSpecialTax, `종부세 × ${formatPercent(result.yearConfig.ruralSpecialTaxRate, 0)}`],
-      ["연간 보유세 합계", result.totalHoldingTax, result.capApplied ? "세부담상한 단순 적용" : "세목 합산"],
+      ["연간 보유세 합계", result.totalHoldingTax, result.capApplied ? "세목 합산 · 세부담상한 적용" : "세목 합산"],
     ];
     body.innerHTML = rows.map((row, index) => `
       <tr class="${index === rows.length - 1 ? "aht-total-row" : ""}">
@@ -241,7 +245,7 @@ import { calculateHoldingTax, compareSpouseJoint, getResidentShare } from "./apa
 
     const result = calculate(state);
     const propertyAreaTax = result.propertyTax + result.localEducationTax;
-    const comprehensiveAreaTax = result.comprehensiveAfterCredit + result.ruralSpecialTax;
+    const comprehensiveAreaTax = result.comprehensiveTax + result.ruralSpecialTax;
     const targetPrice = findOfficialPriceForTargetTax(state, state.targetHoldingTax);
 
     setText("totalHoldingTax", `${formatWon(result.totalHoldingTax)} 추정`);

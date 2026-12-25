@@ -21,7 +21,12 @@ export interface ApartmentHoldingTaxInput {
   comprehensiveTaxFairMarketRatio: number | null;
   comprehensiveTaxDeductionOverride: number | null;
   applyTaxBurdenCap: boolean;
-  previousYearHoldingTax: number | null;
+  /** 세부담상한 비교용 전년도 재산세(본인 몫). 지방교육세·도시지역분은 뺀다 */
+  previousYearPropertyTax: number | null;
+  /** 세부담상한 비교용 전년도 종부세(본인 몫). 농어촌특별세는 뺀다 */
+  previousYearComprehensiveTax: number | null;
+  /** 2023년까지 재산세가 과세된 적이 있는 주택인지. 재산세 세부담상한은 이런 주택에만 2028년까지 남아 있다 */
+  taxedBefore2024: boolean;
   targetHoldingTax: number | null;
   officialPriceChangeRate: number;
 }
@@ -78,10 +83,14 @@ export interface HoldingTaxYearConfig {
   /** 1세대 1주택 세액공제 금액 한도. 없으면 한도 없음 */
   oneHomeCreditLimitAmount?: number;
   residenceRule?: ResidenceRule;
-  taxBurdenCapRates: Array<{
-    condition: string;
-    capRate: number;
+  /** 종전 지방세법 제122조 각 호. 2024년 전에 과세된 주택은 부칙(제19230호) 제15조에 따라 2028년까지 적용 */
+  propertyTaxBurdenCaps: Array<{
+    /** null 이면 상한 없음 */
+    maxOfficialPrice: number | null;
+    rate: number;
   }>;
+  /** 종합부동산세법 제10조: 전년도 재산세 + 종부세 대비 상한(%) */
+  comprehensiveTaxBurdenCapRate: number;
   sourceLabel: string;
   sourceUpdatedAt: string;
   notes: string[];
@@ -133,7 +142,9 @@ export const AHT_DEFAULT_INPUT: ApartmentHoldingTaxInput = {
   comprehensiveTaxFairMarketRatio: null,
   comprehensiveTaxDeductionOverride: null,
   applyTaxBurdenCap: false,
-  previousYearHoldingTax: null,
+  previousYearPropertyTax: null,
+  previousYearComprehensiveTax: null,
+  taxedBefore2024: true,
   targetHoldingTax: 3_000_000,
   officialPriceChangeRate: 10,
 };
@@ -195,18 +206,19 @@ const CONFIG_2026: HoldingTaxYearConfig = {
       { minValue: 15, maxValue: null, rate: 50, label: "15년 이상" },
     ],
     oneHomeCreditLimitRate: 80,
-    taxBurdenCapRates: [
-      { condition: "공시가격 3억 이하", capRate: 105 },
-      { condition: "공시가격 6억 이하", capRate: 110 },
-      { condition: "공시가격 6억 초과", capRate: 130 },
+    propertyTaxBurdenCaps: [
+      { maxOfficialPrice: 300_000_000, rate: 105 },
+      { maxOfficialPrice: 600_000_000, rate: 110 },
+      { maxOfficialPrice: null, rate: 130 },
     ],
+    comprehensiveTaxBurdenCapRate: 150,
     sourceLabel: "국가법령정보센터 지방세법·종합부동산세법 2026년 시행 기준",
     sourceUpdatedAt: "2026-12-25",
     notes: [
       "1세대 1주택 재산세 비율은 공시가격 3억 이하 43%, 6억 이하 44%, 6억 초과 45%이고, 낮은 특례세율은 9억 이하에만 적용합니다.",
       "종합부동산세 공제금액, 세율, 고령자·장기보유 세액공제는 종합부동산세법 및 시행규칙 별지 서식의 주택 기준을 사용했습니다.",
       DUPLICATE_TAX_NOTE,
-      "세부담상한은 단순 추정이고, 재산세 과세표준상한과 도시지역분은 계산에 넣지 않았습니다.",
+      "세부담상한은 고급 기준에 전년도 세액을 넣고 켤 때만 적용합니다. 재산세 과세표준상한과 도시지역분은 계산에 넣지 않았습니다.",
     ],
 };
 
@@ -350,6 +362,10 @@ export const AHT_SOURCE_LINKS = [
     href: "https://www.law.go.kr/법령/종합부동산세법시행규칙",
   },
   {
+    title: "지방세법 부칙 (재산세 세부담상한 2028년까지 적용)",
+    href: "https://www.law.go.kr/법령/지방세법/부칙",
+  },
+  {
     title: "지방세법 시행령 (재산세 공정시장가액비율)",
     href: "https://www.law.go.kr/법령/지방세법시행령/제109조",
   },
@@ -385,6 +401,11 @@ export const AHT_FAQ: FaqItem[] = [
     question: "재산세와 종부세를 이중으로 내는 건 아닌가요?",
     answer:
       "종부세 과세표준에 이미 매겨진 재산세는 종부세에서 뺍니다. 이 계산기도 종합부동산세법 시행령 계산식으로 중복분을 빼고, 뺀 금액을 세목별 계산 내역에 표시합니다.",
+  },
+  {
+    question: "보유세는 1년에 최대 얼마까지 오를 수 있나요?",
+    answer:
+      "재산세는 2024년 전에 부과된 적이 있는 집이면 2028년까지 전년도의 105%(공시가격 3억 원 이하), 110%(6억 원 이하), 130%(6억 원 초과)를 넘지 못합니다. 종부세를 내면 재산세와 종부세의 합계가 전년도의 150%를 넘는 만큼 종부세에서 뺍니다. 고급 기준에 전년도 세액을 넣으면 두 상한을 적용해 볼 수 있습니다.",
   },
   {
     question: "계산 결과가 실제 고지서와 같나요?",

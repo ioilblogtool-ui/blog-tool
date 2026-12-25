@@ -2,7 +2,7 @@
 // 연도별 세율·공제 값은 src/data/apartmentHoldingTax.ts 의 AHT_YEAR_CONFIGS 에 있다.
 // 2026년 근거: 종합부동산세법(법률 제21224호) 제8조~제10조의2
 // 2027년 이후 근거: 종합부동산세법(법률 제22153호, 2026-12-22 공포) 제7조~제10조의2
-// 재산세 근거: 지방세법 제110조~제113조, 같은 법 시행령 제109조
+// 재산세 근거: 지방세법 제110조~제113조, 같은 법 시행령 제109조. 세부담상한은 제122조와 부칙(제19230호) 제15조
 
 export function calculateProgressiveTax(base, brackets) {
   if (!base || base <= 0) return 0;
@@ -111,7 +111,8 @@ function getCredits(state, yearConfig) {
   return { senior, holding };
 }
 
-function calculateComprehensiveTax(state, yearConfig, shareOfficialPrice) {
+/** cappedPropertyTax: 세부담상한이 걸린 재산세(본인 몫). 중복분은 상한을 적용한 재산세로 구한다(제9조제3항). */
+function calculateComprehensiveTax(state, yearConfig, shareOfficialPrice, cappedPropertyTax = Infinity) {
   const { deduction, threshold } = getComprehensiveRule(state, yearConfig);
   const ratio = state.comprehensiveTaxFairMarketRatio > 0
     ? state.comprehensiveTaxFairMarketRatio
@@ -122,7 +123,8 @@ function calculateComprehensiveTax(state, yearConfig, shareOfficialPrice) {
     : yearConfig.comprehensiveTaxBracketsGeneral;
   const grossTax = calculateProgressiveTax(base, brackets);
   const property = calculatePropertyTax(state, yearConfig);
-  const leviedPropertyTax = state.officialPrice > 0 ? property.tax * shareOfficialPrice / state.officialPrice : 0;
+  const uncappedPropertyTax = state.officialPrice > 0 ? property.tax * shareOfficialPrice / state.officialPrice : 0;
+  const leviedPropertyTax = Math.min(uncappedPropertyTax, cappedPropertyTax);
   const propertyTaxDeduction = Math.min(
     calculateDuplicatePropertyTax(base, shareOfficialPrice, leviedPropertyTax, property.ratioInfo.ratio, yearConfig),
     grossTax,
@@ -163,28 +165,49 @@ export function compareSpouseJoint(state, yearConfig) {
   return { separate, single };
 }
 
+/** 세부담상한을 켜고 전년도 재산세를 넣었을 때만 적용한다. 전년도 종부세가 비어 있으면 0원으로 본다. */
+function usesTaxBurdenCap(state) {
+  return Boolean(state.applyTaxBurdenCap) && state.previousYearPropertyTax > 0;
+}
+
+/**
+ * 주택 재산세 세부담상한. 2024년에 없어졌지만 그 전에 재산세가 과세된 주택은 2028년까지 종전대로 적용한다
+ * (지방세법 부칙 제19230호 제15조, 종전 제122조 각 호: 공시가격별 105·110·130%).
+ */
+function capPropertyTax(state, yearConfig, propertyTax) {
+  if (!usesTaxBurdenCap(state) || !state.taxedBefore2024) return propertyTax;
+  const { rate } = yearConfig.propertyTaxBurdenCaps.find((item) => item.maxOfficialPrice === null || state.officialPrice <= item.maxOfficialPrice);
+  return Math.min(propertyTax, state.previousYearPropertyTax * rate / 100);
+}
+
+/**
+ * 종부세 세부담상한(종합부동산세법 제10조, 같은 법 시행령 제5조): 재산세 + 종부세가 전년도 합계의 150%를 넘으면 넘는 만큼 종부세에서 뺀다.
+ * 지방교육세·농어촌특별세·도시지역분은 비교에 넣지 않는다.
+ */
+function capComprehensiveTax(state, yearConfig, propertyTax, comprehensiveTax) {
+  if (!usesTaxBurdenCap(state)) return comprehensiveTax;
+  const previousTotal = state.previousYearPropertyTax + (state.previousYearComprehensiveTax || 0);
+  const limit = previousTotal * yearConfig.comprehensiveTaxBurdenCapRate / 100;
+  return Math.min(comprehensiveTax, Math.max(limit - propertyTax, 0));
+}
+
 export function calculateHoldingTax(state, yearConfig) {
   const shareOfficialPrice = Math.max(state.officialPrice * state.ownershipShareRate / 100, 0);
   const property = calculatePropertyTax(state, yearConfig);
-  const propertyTax = Math.max(property.tax * state.ownershipShareRate / 100, 0);
+  const uncappedPropertyTax = Math.max(property.tax * state.ownershipShareRate / 100, 0);
+  const propertyTax = capPropertyTax(state, yearConfig, uncappedPropertyTax);
   const localEducationTax = propertyTax * yearConfig.localEducationTaxRate / 100;
 
-  const comprehensive = calculateComprehensiveTax(state, yearConfig, shareOfficialPrice);
-  const totalBeforeCap = propertyTax + localEducationTax + comprehensive.afterCredit + comprehensive.ruralSpecialTax;
+  const comprehensive = calculateComprehensiveTax(state, yearConfig, shareOfficialPrice, propertyTax);
+  const comprehensiveTax = capComprehensiveTax(state, yearConfig, propertyTax, comprehensive.afterCredit);
+  const propertyTaxCapReduction = uncappedPropertyTax - propertyTax;
+  const comprehensiveTaxCapReduction = comprehensive.afterCredit - comprehensiveTax;
+  const ruralSpecialTax = comprehensiveTax * yearConfig.ruralSpecialTaxRate / 100;
+  const totalHoldingTax = propertyTax + localEducationTax + comprehensiveTax + ruralSpecialTax;
 
-  let capApplied = false;
-  let totalHoldingTax = totalBeforeCap;
-  if (state.applyTaxBurdenCap && state.previousYearHoldingTax > 0) {
-    const capRate = state.officialPrice <= 300000000 ? 105 : state.officialPrice <= 600000000 ? 110 : 130;
-    const capAmount = state.previousYearHoldingTax * capRate / 100;
-    if (totalHoldingTax > capAmount) {
-      totalHoldingTax = capAmount;
-      capApplied = true;
-    }
-  }
-
+  // 공제 절감액에 상한으로 줄어든 금액이 섞이지 않게 공제 전 세액에도 같은 상한을 적용한다.
   const noCreditTotal = propertyTax + localEducationTax
-    + comprehensive.beforeCredit * (1 + yearConfig.ruralSpecialTaxRate / 100);
+    + capComprehensiveTax(state, yearConfig, propertyTax, comprehensive.beforeCredit) * (1 + yearConfig.ruralSpecialTaxRate / 100);
 
   return {
     yearConfig,
@@ -207,10 +230,13 @@ export function calculateHoldingTax(state, yearConfig) {
     creditAmount: comprehensive.creditAmount,
     creditAmountCapped: comprehensive.creditAmountCapped,
     comprehensiveAfterCredit: comprehensive.afterCredit,
-    ruralSpecialTax: comprehensive.ruralSpecialTax,
-    totalBeforeCap,
+    /** 세부담상한까지 적용한 최종 종부세 */
+    comprehensiveTax,
+    propertyTaxCapReduction,
+    comprehensiveTaxCapReduction,
+    ruralSpecialTax,
     totalHoldingTax,
-    capApplied,
+    capApplied: propertyTaxCapReduction > 0 || comprehensiveTaxCapReduction > 0,
     noCreditTotal,
     isSpouseJoint: isSpouseJointOneHome(state),
     creditSavingAmount: Math.max(noCreditTotal - totalHoldingTax, 0),

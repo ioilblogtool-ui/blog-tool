@@ -112,11 +112,40 @@ for (const preset of AHT_PRESETS) {
   for (const key of ["homeCountType", "ownershipType", "ownershipShareRate"]) assert.ok(key in preset.input, `${preset.id}: ${key}`);
 }
 
-// 7. 빌드된 화면
+// 7. 세부담상한. 재산세(지방세법 부칙 제19230호 제15조): 2024년 전에 과세된 집은 2028년까지 전년도의 105·110·130%
+//    종부세(종부세법 제10조, 시행령 제5조): 재산세 + 종부세가 전년도의 150%를 넘는 만큼 종부세에서 뺀다
+const capped = (previousYearPropertyTax, previousYearComprehensiveTax, input = {}, year = 2026) => {
+  const result = calc(year, { ...plain, officialPrice: 20 * EOK, applyTaxBurdenCap: true, previousYearPropertyTax, previousYearComprehensiveTax, ...input });
+  return [result.propertyTax, result.comprehensiveTax, result.totalHoldingTax].map(Math.round);
+};
+// 20억, 상한 없음: 재산세 9억x0.4%-63만 = 297만, 종부세 4.8억 -> 276만 - 중복분 86.4만 = 189.6만. 지방교육세 59.4만, 농특세 37.92만
+const uncapped = [2_970_000, 1_896_000, 5_839_200];
+assert.deepEqual(capped(null, null), uncapped);
+assert.deepEqual(capped(2_000_000, 1_000_000, { applyTaxBurdenCap: false }), uncapped);
+assert.deepEqual(capped(2_970_000, 1_896_000), uncapped);
+// 전년 200만 + 200만: 재산세 260만(130%), 중복분 260만x86.4/297 = 75.6364만 -> 종부세 200.3636만. 합계는 상한 600만 이하
+assert.deepEqual(capped(2_000_000, 2_000_000), [2_600_000, 2_003_636, 5_524_364]);
+// 전년 200만 + 100만: 합계 상한 450만 -> 종부세 190만. 지방교육세 52만, 농특세 38만
+assert.deepEqual(capped(2_000_000, 1_000_000), [2_600_000, 1_900_000, 5_400_000]);
+// 2024년 이후 처음 과세된 집: 재산세 297만 그대로, 종부세만 450만 - 297만 = 153만
+assert.deepEqual(capped(2_000_000, 1_000_000, { taxedBefore2024: false }), [2_970_000, 1_530_000, 5_400_000]);
+// 합계 상한이 재산세보다 작아도 재산세는 줄지 않고 종부세만 0원
+assert.deepEqual(capped(900_000, null, { taxedBefore2024: false }), [2_970_000, 0, 3_564_000]);
+// 처음 종부세를 내는 해: 전년 250만 + 0 -> 합계 상한 375만 - 297만 = 78만
+assert.deepEqual(capped(2_500_000, null), [2_970_000, 780_000, 4_500_000]);
+// 공시가격별 비율: 3억 9만x105%, 5억 20만x110%, 9억 60만x130%
+assert.deepEqual([[3, 90_000], [5, 200_000], [9, 600_000]].map(([eok, previous]) => capped(previous, null, { officialPrice: eok * EOK })[0]), [94_500, 220_000, 780_000]);
+assert.equal(capped(2_000_000, null, {}, 2028)[0], 2_600_000);
+// 공동명의(본인 몫 기준): 40억 재산세 328.5만 -> 260만, 중복분 260만x118.8/297 = 104만 -> 316만, 합계 상한 450만 -> 190만
+assert.deepEqual(capped(2_000_000, 1_000_000, { ...joint, officialPrice: 40 * EOK }), [2_600_000, 1_900_000, 5_400_000]);
+// 공제 전후 모두 상한에 걸리면(합계 상한 300만) 세액공제로 더 줄어드는 금액은 없다
+assert.equal(calc(2026, { ...elder, officialPrice: 20 * EOK, applyTaxBurdenCap: true, previousYearPropertyTax: 2_000_000 }).creditSavingAmount, 0);
+
+// 8. 빌드된 화면
 const page = "dist/tools/apartment-holding-tax/index.html";
 assert.ok(existsSync(page), "먼저 npm run build 를 실행하세요");
 const html = readFileSync(page, "utf8");
-for (const text of ["2027년</option>", "2028년</option>", 'data-aht="isResident"', 'data-aht="residenceYears"', 'data-aht="residentHomePrice"', "70%로 가정", "재산세 중복분"]) {
+for (const text of ["2027년</option>", "2028년</option>", 'data-aht="isResident"', 'data-aht="residenceYears"', 'data-aht="residentHomePrice"', "70%로 가정", "재산세 중복분", 'data-aht="previousYearPropertyTax"', 'data-aht="previousYearComprehensiveTax"', 'data-aht="taxedBefore2024"']) {
   assert.ok(html.includes(text), `화면에 없음: ${text}`);
 }
 assert.ok(existsSync("dist/scripts/apartment-holding-tax-core.js"));
