@@ -1,4 +1,4 @@
-import { RANGES, SECTORS, STOCKS, formatDate, formatGap, formatPct, returnAfter, sectorOf } from "./stock-news-core.js?v=20261225i";
+import { RANGES, SECTORS, STOCKS, formatDate, formatGap, formatPct, returnAfter, sectorOf } from "./stock-news-core.js?v=20261225j";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -62,7 +62,9 @@ function saveState() {
 async function loadPrices(stock) {
   prices[stock] = "loading";
   try {
-    const response = await fetch(`/api/stock-prices?stock=${stock}`);
+    const ask = () => fetch(`/api/stock-prices?stock=${stock}`);
+    let response = await ask();
+    if (response.status === 502) response = await ask(); // 자료가 잠깐 멈춘 경우 한 번만 다시 받는다
     if (!response.ok) throw new Error(String(response.status));
     const { rows } = await response.json();
     if (!Array.isArray(rows) || rows.length < 2) throw new Error("rows");
