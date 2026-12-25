@@ -165,9 +165,19 @@
     }
   }
 
+  // 코인명은 주소(?coin=)로도 들어오므로 innerHTML 에 넣기 전에 반드시 이스케이프한다.
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   function renderMessage(result) {
     if (!els.message) return;
-    const coin = state.coinName || "코인";
+    const coin = escapeHtml(state.coinName || "코인");
     const startText = state.startPrice ? `${fmtCompactWon(state.startPrice)}부터 ` : "";
     const direction = result.profitLoss > 0 ? "수익 구간" : result.profitLoss < 0 ? "손실 구간" : "손익분기 구간";
     const modeNote = result.simpleMode

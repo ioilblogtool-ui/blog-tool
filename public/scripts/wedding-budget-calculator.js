@@ -246,13 +246,13 @@ function collectCustomItems() {
 
 function renderCustomItems() {
   const markup = state.customItems.map((item) => `
-    <div class="wedding-custom-item" data-custom-id="${item.id}">
+    <div class="wedding-custom-item" data-custom-id="${escapeHtml(item.id)}">
       <input type="text" value="${escapeHtml(item.name)}" data-custom-name placeholder="항목명" />
       <div class="wedding-inline-input">
         <input type="number" min="0" step="1" value="${item.amount}" data-custom-amount />
         <em>만원</em>
       </div>
-      <button type="button" class="wedding-remove-btn" data-remove-custom="${item.id}">삭제</button>
+      <button type="button" class="wedding-remove-btn" data-remove-custom="${escapeHtml(item.id)}">삭제</button>
     </div>
   `).join("");
 
@@ -546,7 +546,8 @@ function restoreFromUrl() {
   }
   if (Array.isArray(parsed.customItems)) {
     next.customItems = parsed.customItems.map((item, index) => ({
-      id: item.id || `custom-${Date.now()}-${index}`,
+      // 주소에서 온 id 는 HTML 속성에 들어가므로 쓰지 않고 새로 만든다
+      id: `custom-${Date.now()}-${index}`,
       name: item.name || "추가 항목",
       amount: sanitizeNumber(item.amount),
     }));
