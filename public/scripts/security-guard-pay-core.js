@@ -1,6 +1,6 @@
 // 경비원 월급 계산 (DOM 없음). 경비 계산기와 60대 일자리 계산기·비교 리포트가 함께 쓴다.
 // 근거: 근로기준법 제50조·제55조·제56조·제63조. 감시적 근로자로 승인받아도 야간 가산은 지급한다.
-import { PAYROLL_2026, salaryNetFromInsurance } from "./payroll-estimate-2026-core.js";
+import { PAYROLL_2027, salaryNetFromInsurance } from "./payroll-estimate-2026-core.js";
 
 const WEEKS_PER_MONTH = 4.345;
 const NIGHT_WINDOW = 8; // 22시~06시
@@ -16,7 +16,7 @@ export const GUARD_PATTERNS = {
 
 export const GUARD_DEFAULTS = {
   pattern: "ALTERNATE_DAY",
-  hourlyWage: 10_320,
+  hourlyWage: 10_700, // 2027년 최저임금. src/data/minimumWage2027.ts 와 같은 값
   breakHours: 8,
   nightBreakHours: 4,
   approved: true,
@@ -36,7 +36,7 @@ export function normalizeBreaks({ pattern, breakHours, nightBreakHours }) {
 
 /** 근로자 부담 보험료와 세금. 국민연금은 만 60세 미만만, 고용보험은 만 65세 이후 새로 취업한 경우 제외 */
 export function guardDeductions(gross, ageBand) {
-  const P = PAYROLL_2026;
+  const P = PAYROLL_2027;
   const pension = ageBand === "under60" && gross > 0 ? floor10(Math.min(P.pensionMaxBase, Math.max(P.pensionMinBase, gross)) * P.pensionRate) : 0;
   const health = floor10(gross * P.healthRate);
   const longTermCare = floor10(health * P.longTermCareOnHealth);

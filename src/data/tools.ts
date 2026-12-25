@@ -829,13 +829,13 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "livelihood-benefit-income-recognition",
-    title: "생계급여 소득인정액 계산기 2026",
-    description: "가구원 수, 월소득, 재산을 입력해 2026년 생계급여 선정기준 대비 소득인정액과 예상 생계급여액을 간이 계산합니다.",
+    title: "생계급여 소득인정액 계산기 2027",
+    description: "가구원 수, 월소득, 재산을 입력해 2027년 생계급여 선정기준 대비 소득인정액과 예상 생계급여액을 간이 계산합니다.",
     order: 11.71,
     eyebrow: "생계급여 소득인정액",
     category: "support",
     iframeReady: true,
-    badges: ["신규", "생계급여", "2026"],
+    badges: ["신규", "생계급여", "2027"],
     previewStats: [
       { label: "핵심 결과", value: "예상 지급액" },
       { label: "기준 비교", value: "중위 32%" }
@@ -2291,16 +2291,16 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "senior-job-salary-calculator-2026",
-    title: "60대 일자리 월급 계산기 2026",
+    title: "60대 일자리 월급 계산기 2027",
     description: "나이·체력·희망 월수입 입력하면 맞는 일자리와 예상 월급 바로 계산. 경비·미화·요양보호사·주차관리 비교 포함.",
     order: 71,
     eyebrow: "60대 일자리 추천",
     category: "support",
     iframeReady: true,
-    badges: ["신규", "60대 일자리", "2026"],
+    badges: ["신규", "60대 일자리", "2027"],
     previewStats: [
       { label: "핵심 결과", value: "추천 직업 TOP3" },
-      { label: "기준", value: "2026 최저임금" }
+      { label: "기준", value: "2027 최저임금" }
     ]
   },
   {
@@ -2319,27 +2319,27 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "security-guard-salary-calculator-2026",
-    title: "아파트 경비 월급 계산기 2026",
-    description: "격일제 휴게시간과 나이를 넣으면 야간수당을 더한 아파트 경비 월급과 실수령액을 계산합니다. 2026 최저임금·4대보험 반영.",
+    title: "아파트 경비 월급 계산기 2027",
+    description: "격일제 휴게시간과 나이를 넣으면 야간수당을 더한 아파트 경비 월급과 실수령액을 계산합니다. 2027 최저임금·4대보험 반영.",
     order: 71.2,
     eyebrow: "경비 월급 계산",
     category: "salary",
     iframeReady: true,
-    badges: ["신규", "경비", "2026"],
+    badges: ["신규", "경비", "2027"],
     previewStats: [
       { label: "핵심 결과", value: "격일제 실수령" },
-      { label: "기준", value: "2026 최저임금" }
+      { label: "기준", value: "2027 최저임금" }
     ]
   },
   {
     slug: "cleaning-job-salary-calculator-2026",
-    title: "건물 미화 월급 계산기 2026",
+    title: "건물 미화 월급 계산기 2027",
     description: "하루 근무시간·주 근무일수 입력하면 건물 미화 파트타임 예상 월급 바로 계산. 주휴수당 적용 여부 포함.",
     order: 71.3,
     eyebrow: "미화 월급 계산",
     category: "salary",
     iframeReady: true,
-    badges: ["신규", "건물 미화", "2026"],
+    badges: ["신규", "건물 미화", "2027"],
     previewStats: [
       { label: "핵심 결과", value: "파트타임 월급" },
       { label: "기준", value: "주휴수당 반영" }
@@ -2399,16 +2399,16 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "education-benefit-eligibility-calculator-2026",
-    title: "2026 교육급여 계산기",
+    title: "교육급여 계산기 2027",
     description: "가구원 수와 월 소득인정액, 초중고 학생 수를 입력하면 교육급여 기준 통과 여부와 예상 교육활동지원비를 계산합니다.",
     order: 72.15,
     eyebrow: "교육급여",
     category: "support",
     iframeReady: true,
-    badges: ["신규", "교육비", "2026"],
+    badges: ["신규", "교육비", "2027"],
     previewStats: [
-      { label: "초등", value: "50.2만", context: "교육활동지원비" },
-      { label: "중·고등", value: "69.9만~86만", context: "연 1회" }
+      { label: "초등", value: "51.3만", context: "교육활동지원비" },
+      { label: "중·고등", value: "71.4만~94.5만", context: "연 1회" }
     ],
   },
   {

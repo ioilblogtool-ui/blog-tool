@@ -1,0 +1,20 @@
+// 생계급여·교육급여 계산기의 2027년 기준: 고시 금액과 화면 표시를 확인한다.
+//   npm run build && node scripts/check-2027-welfare-calculators.mjs
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const page = (slug) => readFileSync(`dist/tools/${slug}/index.html`, "utf8");
+const json = (html, id) => JSON.parse(html.match(new RegExp(`id="${id}"[^>]*>([\\s\\S]*?)</script>`))[1]);
+
+// 보건복지부 고시 제2026-157호 (1~6인)
+const live = page("livelihood-benefit-income-recognition");
+assert.deepEqual(json(live, "lbirc-data").thresholds.map((row) => row.livelihood), [875_533, 1_433_806, 1_829_789, 2_217_563, 2_580_166, 2_921_344]);
+// 교육부 고시 제2026-21호 (1~6인, 초·중·고)
+const edu = page("education-benefit-eligibility-calculator-2026");
+const eduData = json(edu, "ebe-data");
+assert.deepEqual(eduData.thresholds.map((row) => row.educationThreshold), [1_368_021, 2_240_323, 2_859_046, 3_464_943, 4_031_510, 4_564_601]);
+assert.deepEqual(eduData.supportAmounts.map((row) => row.annualActivitySupport), [513_000, 714_000, 945_000]);
+assert.ok(edu.includes("1,227,000원") && edu.includes("3월 1일부터"));
+for (const stale of ["502,000", "699,000", "860,000", "3,247,369", "NaN"]) assert.ok(!edu.includes(stale), `옛 값이 남음: ${stale}`);
+for (const html of [live, edu]) assert.match(html, /<title>[^<]*2027/);
+console.log("2027 생계급여·교육급여: 고시 금액과 화면 표시 통과");

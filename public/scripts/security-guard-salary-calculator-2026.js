@@ -1,4 +1,4 @@
-import { GUARD_DEFAULTS, GUARD_PATTERNS, calcGuardPay, normalizeBreaks } from "./security-guard-pay-core.js?v=20261225";
+import { GUARD_DEFAULTS, GUARD_PATTERNS, calcGuardPay, normalizeBreaks } from "./security-guard-pay-core.js?v=20261225-2027";
 
 (() => {
   const root = document.querySelector(".sgsc-page");

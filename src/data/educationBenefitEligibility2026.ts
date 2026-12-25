@@ -1,4 +1,4 @@
-import { WBE_2026_THRESHOLDS } from "./welfareBenefitEligibility";
+import { WBE_2027_THRESHOLDS } from "./welfareBenefitEligibility";
 
 export type EbeSchoolLevel = "elementary" | "middle" | "high";
 export type EbeEligibilityStatus = "eligible" | "borderline" | "over";
@@ -30,22 +30,22 @@ export interface EbePreset {
 
 export const EBE_META = {
   slug: "education-benefit-eligibility-calculator-2026",
-  title: "2026 교육급여 계산기",
-  seoTitle: "2026 교육급여 계산기 | 초중고 교육활동지원비 받을 수 있나 확인",
+  title: "교육급여 계산기 2027",
+  seoTitle: "교육급여 계산기 2027 | 초중고 교육활동지원비 바로 확인",
   seoDescription:
-    "가구원 수와 월 소득인정액, 초중고 학생 수를 입력하면 2026년 교육급여 기준 통과 여부와 예상 교육활동지원비를 계산합니다.",
-  updatedAt: "2026-07-21",
+    "가구원 수와 월 소득인정액, 초중고 학생 수를 입력하면 2027년 교육급여 기준 통과 여부와 예상 교육활동지원비를 계산합니다.",
+  updatedAt: "2026-12-25",
   dataNote:
-    "교육급여 선정기준과 교육활동지원비는 교육부 2026년 공식 발표 기준입니다. 이 계산기는 사전 자가진단용이며 실제 선정 여부와 교육비 지원 항목은 소득·재산 조사와 시도교육청 심사 결과에 따라 달라질 수 있습니다.",
+    "선정기준과 교육활동지원비는 교육부 고시 제2026-21호의 2027년 금액입니다. 선정기준은 1월 1일부터, 교육활동지원비는 3월 1일부터 적용됩니다. 이 계산기는 사전 자가진단용이며 실제 선정 여부와 교육비 지원 항목은 소득·재산 조사와 시도교육청 심사 결과에 따라 달라질 수 있습니다.",
 };
 
 export const EBE_SUPPORT_AMOUNTS: EbeSupportAmount[] = [
-  { level: "elementary", label: "초등학생", annualActivitySupport: 502_000, badge: "공식" },
-  { level: "middle", label: "중학생", annualActivitySupport: 699_000, badge: "공식" },
-  { level: "high", label: "고등학생", annualActivitySupport: 860_000, badge: "공식" },
+  { level: "elementary", label: "초등학생", annualActivitySupport: 513_000, badge: "공식" },
+  { level: "middle", label: "중학생", annualActivitySupport: 714_000, badge: "공식" },
+  { level: "high", label: "고등학생", annualActivitySupport: 945_000, badge: "공식" },
 ];
 
-export const EBE_THRESHOLDS = WBE_2026_THRESHOLDS.map((row) => ({
+export const EBE_THRESHOLDS = WBE_2027_THRESHOLDS.map((row) => ({
   householdSize: row.householdSize,
   medianIncome: row.medianIncome,
   educationThreshold: row.education,
@@ -105,13 +105,8 @@ export const EBE_PRESETS: EbePreset[] = [
 
 export const EBE_SOURCES = [
   {
-    label: "교육부 2026년 교육급여·교육비 지원 보도자료",
-    url: "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=105459&lev=0&m=020402&opType=N&page=1&s=moe&searchType=null&statusYN=W&temp=Y",
-    badge: "공식" as EbeEvidenceBadge,
-  },
-  {
-    label: "교육부 2026년 교육급여 선정기준 고시",
-    url: "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=141&boardSeq=104926&lev=0&m=0302",
+    label: "교육부 고시 제2026-21호: 2027년 교육급여의 선정기준 및 최저보장수준",
+    url: "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=141&boardSeq=107233&lev=0&m=040401&opType=N&s=moe",
     badge: "공식" as EbeEvidenceBadge,
   },
   {
@@ -133,14 +128,14 @@ export const EBE_SOURCES = [
 
 export const EBE_FAQ = [
   {
-    question: "2026년 교육급여 기준은 얼마인가요?",
+    question: "2027년 교육급여 기준은 얼마인가요?",
     answer:
-      "2026년 교육급여는 기준 중위소득 50% 이하 가구의 초·중·고 학생을 대상으로 합니다. 예를 들어 4인 가구 기준은 월 소득인정액 3,247,369원 이하입니다.",
+      "2027년 교육급여는 기준 중위소득 50% 이하 가구의 초·중·고 학생을 대상으로 합니다. 예를 들어 4인 가구 기준은 월 소득인정액 3,464,943원 이하입니다.",
   },
   {
-    question: "2026년 교육활동지원비는 얼마인가요?",
+    question: "2027년 교육활동지원비는 얼마인가요?",
     answer:
-      "교육부 발표 기준 초등학생은 연 502,000원, 중학생은 연 699,000원, 고등학생은 연 860,000원입니다.",
+      "2027년 3월 1일부터 초등학생은 연 513,000원, 중학생은 연 714,000원, 고등학생은 연 945,000원입니다. 2026년보다 각각 11,000원, 15,000원, 85,000원 올랐습니다. 2월까지는 2026년 금액이 적용됩니다.",
   },
   {
     question: "교육급여와 교육비 지원은 같은 제도인가요?",
@@ -177,22 +172,22 @@ export const EBE_FAQ = [
 export const EBE_SEO_CONTENT = {
   introTitle: "교육급여는 교육비 지원과 함께 확인해야 합니다",
   intro: [
-    "교육급여는 초·중·고 학생이 있는 저소득 가구의 교육비 부담을 줄이기 위한 기초생활보장 급여입니다. 2026년 기준으로 교육급여는 기준 중위소득 50% 이하 가구의 학생을 대상으로 하며, 학생의 학교급에 따라 교육활동지원비가 연 1회 지원됩니다.",
-    "2026년 교육활동지원비는 초등학생 50만 2천원, 중학생 69만 9천원, 고등학생 86만원입니다. 고등학생은 학교 유형에 따라 입학금, 수업료, 교과서비 지원 여부도 함께 확인해야 합니다.",
+    "교육급여는 초·중·고 학생이 있는 저소득 가구의 교육비 부담을 줄이기 위한 기초생활보장 급여입니다. 2027년 기준으로 교육급여는 기준 중위소득 50% 이하 가구의 학생을 대상으로 하며, 학생의 학교급에 따라 교육활동지원비가 연 1회 지원됩니다.",
+    "2027년 교육활동지원비는 초등학생 51만 3천원, 중학생 71만 4천원, 고등학생 94만 5천원이며 3월 1일부터 적용됩니다. 고등학생은 학교 유형에 따라 입학금, 수업료, 교과서비 지원 여부도 함께 확인해야 합니다.",
     "교육급여와 교육비 지원은 이름이 비슷하지만 서로 다릅니다. 교육급여는 전국 공통 법정 급여이고, 교육비 지원은 시도교육청이 운영하는 지원 사업입니다. 교육비 지원에는 급식비, 방과후학교 자유수강권, 교육정보화비, 고교 학비 등이 포함될 수 있습니다.",
     "소득기준은 단순 월급이 아니라 소득인정액으로 봐야 합니다. 소득인정액은 소득과 재산을 함께 반영한 값이므로 월급만 보고 대상 여부를 단정하기 어렵습니다. 소득인정액을 모른다면 복지급여 수급 자격 계산기로 먼저 간이 확인해보는 것이 좋습니다.",
     "교육급여는 연중 신청할 수 있지만 신청일을 기준으로 지원되기 때문에 집중 신청 기간에 맞춰 신청하는 것이 유리합니다. 신규 수급자로 선정되면 교육급여 신청만으로 끝나는 것이 아니라 교육급여 바우처 이용권도 별도로 신청해야 합니다.",
-    "예를 들어 4인 가구 기준 2026년 교육급여 선정 기준은 소득인정액 324만 7,369원입니다. 이 계산기의 기본값인 4인 가구, 소득인정액 280만원, 초등학생 1명·중학생 1명 조합을 넣으면 기준보다 낮아 교육급여 대상 가능성이 있는 것으로 계산되며, 이 경우 교육활동지원비 합계는 초등학생 50만 2천원과 중학생 69만 9천원을 더한 120만 1천원입니다.",
+    "예를 들어 4인 가구 기준 2027년 교육급여 선정 기준은 소득인정액 346만 4,943원입니다. 이 계산기의 기본값인 4인 가구, 소득인정액 280만원, 초등학생 1명·중학생 1명 조합을 넣으면 기준보다 낮아 교육급여 대상 가능성이 있는 것으로 계산되며, 이 경우 교육활동지원비 합계는 초등학생 51만 3천원과 중학생 71만 4천원을 더한 122만 7천원입니다.",
   ],
   inputPoints: [
-    "가구원 수와 월 소득인정액을 입력하면 2026년 교육급여 기준 중위소득 50% 기준과 비교합니다.",
+    "가구원 수와 월 소득인정액을 입력하면 2027년 교육급여 기준 중위소득 50% 기준과 비교합니다.",
     "초등·중등·고등 학생 수를 입력하면 선정 시 받을 수 있는 교육활동지원비 합계를 계산합니다.",
     "교육급여 기준을 넘는 경우에도 교육비 지원 확인 후보를 함께 안내합니다.",
     "소득인정액을 모르면 복지급여 수급 자격 계산기에서 먼저 간이 계산해보세요.",
   ],
   criteria: [
-    "2026년 교육급여는 기준 중위소득 50% 이하 가구의 학생이 대상입니다.",
-    "교육활동지원비는 초등 502,000원, 중등 699,000원, 고등 860,000원입니다.",
+    "2027년 교육급여는 기준 중위소득 50% 이하 가구의 학생이 대상입니다.",
+    "교육활동지원비는 초등 513,000원, 중등 714,000원, 고등 945,000원이며 2027년 3월 1일부터 적용됩니다.",
     "교육비 지원은 시도교육청 재량 사업으로 지역별 기준과 항목이 다를 수 있습니다.",
     "이 계산기는 자가진단용이며 실제 선정 여부는 소득·재산 조사와 교육청 심사 결과를 따릅니다.",
   ],
@@ -246,9 +241,10 @@ export function calcEducationBenefit(input: EbeInput) {
       : input.monthlyRecognizedIncome <= threshold.educationCostCheckLine
         ? "check"
         : "unlikely";
-  const elementarySupport = input.elementaryCount * 502_000;
-  const middleSupport = input.middleCount * 699_000;
-  const highSupport = input.highCount * 860_000;
+  const supportOf = (level: EbeSchoolLevel) => EBE_SUPPORT_AMOUNTS.find((item) => item.level === level)!.annualActivitySupport;
+  const elementarySupport = input.elementaryCount * supportOf("elementary");
+  const middleSupport = input.middleCount * supportOf("middle");
+  const highSupport = input.highCount * supportOf("high");
   const totalActivitySupport = elementarySupport + middleSupport + highSupport;
 
   return {
