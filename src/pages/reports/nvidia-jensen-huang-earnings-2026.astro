@@ -24,7 +24,7 @@ const chartQuarters = [
 ] as const;
 const chartMax = Math.max(...chartQuarters.map(({ key }) => revenue[key]));
 const sections = [
-  ["transition", "CEO 승계"], ["results", "분기 실적"], ["rubin", "Vera Rubin"],
+  ["transition", "사임과 복귀"], ["results", "분기 실적"], ["rubin", "Vera Rubin"],
   ["outlook", "4분기 전망"], ["sources", "출처"], ["faq", "자주 묻는 질문"],
 ];
 const jsonLd = {
@@ -45,7 +45,8 @@ const jsonLd = {
     <div id="overview" class="visual-report__cover">
       <CalculatorHero eyebrow="반도체 실적" title={meta.title} description={meta.description} />
       <InfoNotice title={`자료 확인일 · ${meta.asOf}`} lines={[
-        "FY2027 3분기는 2026년 10월 25일에 종료됐고, 젠슨 황의 사임은 11월 11일 수리됐습니다. 이 실적은 승계 이전 사업 기간을 집계합니다.",
+        "FY2027 3분기는 2026년 10월 25일에 종료됐고, 젠슨 황의 사임은 11월 11일 수리됐습니다. 이 실적은 사임 이전 사업 기간을 집계합니다.",
+        "젠슨 황은 미국 현지 11월 22일 이사회 결정으로 CEO에 복귀했습니다.",
       ]} />
       <dl class="nje-summary">
         <div><dt>3분기 연결 매출 · 공식</dt><dd>{dollars(revenue.current)}</dd></div>
@@ -58,7 +59,7 @@ const jsonLd = {
     </div>
 
     <section class="content-section nje-section" id="transition" aria-labelledby="nje-transition">
-      <h2 id="nje-transition">CEO 승계와 실적 발표 타임라인</h2>
+      <h2 id="nje-transition">젠슨 황 사임부터 복귀까지</h2>
       <ol class="nje-timeline">
         {fiscalTimeline.map(({ date, label, detail, source }) => (
           <li>
@@ -132,15 +133,15 @@ const jsonLd = {
 
     <section class="content-section nje-section" id="sources" aria-labelledby="nje-sources">
       <h2 id="nje-sources">출처 및 갱신 기준</h2>
-      <p>확인일 <time datetime={meta.asOf}>{meta.asOf}</time>. 정식 CEO 선임, Rubin 단독 매출 공개, 4분기 실적 발표를 각각 확인해 갱신합니다.</p>
+      <p>확인일 <time datetime={meta.asOf}>{meta.asOf}</time>. 독립이사 위원회의 조사 결과, Rubin 단독 매출 공개, 4분기 실적 발표를 각각 확인해 갱신합니다.</p>
       <ul>{Object.values(nvidiaSources).map((source) => <li><a href={source.url}>{source.title}</a></li>)}</ul>
     </section>
 
     <SeoContent introTitle="엔비디아 발표를 읽는 기준" introSummary="집계 기간, 매출 구성, 제품 출하, 회사 전망을 확인하세요." intro={[
-      "엔비디아의 FY2027 3분기 실적은 2026년 10월 25일에 마감된 기간을 대상으로 합니다. 이사회는 그 뒤인 11월 11일 젠슨 황의 사임을 수리했고, 회사는 11월 12일 승계 내용을 공개했습니다. 발표 당시 콜레트 크레스는 CFO직을 유지하면서 임시 CEO를 맡았습니다. 회계연도와 달력연도, 실적 집계일과 발표일을 함께 보면 각각의 사건이 언제 일어났는지 확인할 수 있습니다.",
+      "엔비디아의 FY2027 3분기 실적은 2026년 10월 25일에 마감된 기간을 대상으로 합니다. 이사회는 그 뒤인 11월 11일 젠슨 황의 사임을 수리했고, 회사는 11월 12일 승계 내용을 공개했습니다. 콜레트 크레스가 임시 CEO를 맡았고, 11월 22일 이사회가 젠슨 황을 다시 CEO로 선임한 뒤에는 CFO직만 맡고 있습니다. 회계연도와 달력연도, 실적 집계일과 발표일을 함께 보면 각각의 사건이 언제 일어났는지 확인할 수 있습니다.",
       "실적 비교표는 연결 매출과 GAAP 영업이익, 연결 매출총이익률을 데이터센터 사업 매출과 함께 제시합니다. 전년 동기와 직전 분기는 NVIDIA의 발표 자료를 사용했고, 회사가 제공한 증감률과 공개 수치를 이용해 계산한 비중은 구분했습니다. 데이터센터가 연결 매출에서 차지하는 비중은 사업 구성을 보여주며, 매출총이익률 변화는 퍼센트포인트 단위로 읽을 수 있습니다.",
       "Vera Rubin NVL72는 회사 발표에서 생산 확대, 출하 개시, 일부 고객 환경에서의 가동이 확인되는 제품입니다. 제품별 매출이 얼마인지 판단하려면 제품 단독 금액이나 다른 공시 기준이 필요합니다. 데이터센터 매출에는 여러 제품과 서비스가 포함될 수 있으므로, 확인된 출하 이정표와 회사가 재무자료에서 공개한 매출 범위를 따로 보여줍니다.",
-      "회사가 제시한 다음 분기 매출 중심값과 허용 범위는 발표 당시 전망입니다. 4분기에는 이전 분기보다 1주가 추가되고 회사는 중국 데이터센터 컴퓨트 매출을 가정하지 않았습니다. 이후 공시에서 같은 회계 기준의 매출과 매출총이익률을 대조하면 전망 달성 여부를 확인할 수 있습니다. 후임 CEO와 제품별 매출 공개도 후속 발표에서 확인할 항목입니다.",
+      "회사가 제시한 다음 분기 매출 중심값과 허용 범위는 발표 당시 전망입니다. 4분기에는 이전 분기보다 1주가 추가되고 회사는 중국 데이터센터 컴퓨트 매출을 가정하지 않았습니다. 이후 공시에서 같은 회계 기준의 매출과 매출총이익률을 대조하면 전망 달성 여부를 확인할 수 있습니다. 젠슨 황이 외국 정보기관의 표적이었다는 보도를 두고 독립이사 위원회가 진행하는 조사 결과와 제품별 매출 공개도 후속 발표에서 확인할 항목입니다.",
     ]} faq={nvidiaFaq} related={nvidiaRelated} relatedTitle="관련 반도체 리포트" relatedEyebrow="반도체 산업" relatedLinkLabel="리포트 보기" relatedSummary="AI 설비투자와 반도체 공급망을 함께 살펴보세요." />
   </main>
 </BaseLayout>
