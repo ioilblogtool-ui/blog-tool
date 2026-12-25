@@ -133,7 +133,7 @@
 
 검색 수요가 꾸준하고 사이트 정체성과 맞는 계산기. 본문(해설·예시 계산·출처·FAQ)을 보강한 뒤 GSC URL 검사로 **하루 몇 개씩만** 색인을 요청한다.
 
-`/tools/salary/`(2,076자로 얇음), `/tools/retirement/`(1,955자로 얇음), `/tools/four-insurance-calculator/`, `/tools/national-pension-calculator/`, `/tools/unemployment-benefit-calculator/`, `/tools/year-end-tax-refund-calculator/`, `/tools/parental-leave-pay/`, `/tools/minimum-wage-2027/`, `/tools/bonus-after-tax-calculator/`, `/tools/overtime-pay-calculator/`, `/tools/health-insurance-premium-calculator/`, `/tools/capital-gains-tax-calculator/`, `/tools/real-estate-acquisition-tax/`, `/tools/gift-tax-calculator/`, `/tools/jeonwolse-conversion/`, `/tools/jeonse-vs-wolse-calculator/`, `/tools/loan-refinancing-calculator/`, `/tools/apt-cheonyak-gajum-calculator/`, `/tools/dca-investment-calculator/`, `/tools/fire-calculator/`
+`/tools/salary/`(12-07 보강, 4,166자), `/tools/retirement/`(12-07·12-25 보강), `/tools/four-insurance-calculator/`, `/tools/national-pension-calculator/`, `/tools/unemployment-benefit-calculator/`, `/tools/year-end-tax-refund-calculator/`, `/tools/parental-leave-pay/`, `/tools/minimum-wage-2027/`, `/tools/bonus-after-tax-calculator/`, `/tools/overtime-pay-calculator/`, `/tools/health-insurance-premium-calculator/`, `/tools/capital-gains-tax-calculator/`, `/tools/real-estate-acquisition-tax/`, `/tools/gift-tax-calculator/`, `/tools/jeonwolse-conversion/`, `/tools/jeonse-vs-wolse-calculator/`, `/tools/loan-refinancing-calculator/`, `/tools/apt-cheonyak-gajum-calculator/`, `/tools/dca-investment-calculator/`, `/tools/fire-calculator/`
 
 ## 4. 실행에 필요한 기술 작업
 
