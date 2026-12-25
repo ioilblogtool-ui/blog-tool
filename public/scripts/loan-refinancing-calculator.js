@@ -405,7 +405,13 @@ import { monthlyPayment as calculateMonthlyPayment, prepaymentFee, recoveryMonth
     syncUrlParams();
   }
 
+  // 버튼을 눌러도 입력칸에 커서가 남는 브라우저에서는 새 값이 그 칸에 안 들어가므로 먼저 커서를 뺀다
+  function leaveInput() {
+    if (document.activeElement?.matches("input, select")) document.activeElement.blur();
+  }
+
   function applyLoanTypePreset(type) {
+    leaveInput();
     const preset = getLoanPreset(type);
     if (!preset) return;
     state.loanType = preset.id;
@@ -427,6 +433,7 @@ import { monthlyPayment as calculateMonthlyPayment, prepaymentFee, recoveryMonth
   }
 
   function applyPreset(id) {
+    leaveInput();
     const preset = presets.find((item) => item.id === id);
     if (!preset) return;
     Object.assign(state, { penaltyExemptAmount: 0 }, preset.input);
@@ -436,6 +443,7 @@ import { monthlyPayment as calculateMonthlyPayment, prepaymentFee, recoveryMonth
   }
 
   function resetAll() {
+    leaveInput();
     Object.assign(state, config.defaultInput || {});
     state.activePresetId = "";
     syncInputs();
@@ -518,6 +526,7 @@ import { monthlyPayment as calculateMonthlyPayment, prepaymentFee, recoveryMonth
 
   if (els.matchTermBtn) {
     els.matchTermBtn.addEventListener("click", () => {
+      leaveInput();
       state.newTermMonths = state.remainingMonths;
       syncInputs();
       render();
