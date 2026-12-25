@@ -42,7 +42,7 @@
 - 단축근무 급여는 2026년 상한을 반영한다.
   - 최초 10시간 단축분: 월 상한 250만원
   - 나머지 단축분: 월 상한 160만원
-  - 하한: 월 50만원
+  - 하한: 월 50만원 (최종 지급액이 아니라 구간별 기준액에 적용한 뒤 단축시간 비율을 곱함, 고용보험법 시행령 제104조의2 제2항)
 - 회사 지급 방식, 통상임금 산정 기준, 사업장 실무 차이로 실제 수령액과 차이가 날 수 있으므로 결과는 항상 `모의계산`으로 안내한다.
 
 ### 1-5. 권장 파일 구조
@@ -358,15 +358,14 @@ const extraHours = Math.max(reducedHours - 10, 0);
 
 const companyPay = monthlyOrdinaryWage * (weeklyHoursAfter / weeklyHoursBefore);
 
-const supportFirstTenRaw = monthlyOrdinaryWage * (firstTenHours / weeklyHoursBefore);
-const supportFirstTenCap = 2500000 * (firstTenHours / 10);
-const supportFirstTen = Math.min(supportFirstTenRaw, supportFirstTenCap);
+// 상한·하한은 구간별 기준액에 적용한 뒤 비율을 곱한다 (고용보험법 시행령 제104조의2 제2항)
+const firstTenBase = Math.min(Math.max(monthlyOrdinaryWage, 500000), 2500000);
+const supportFirstTen = firstTenBase * (firstTenHours / weeklyHoursBefore);
 
-const supportExtraRaw = monthlyOrdinaryWage * 0.8 * (extraHours / weeklyHoursBefore);
-const supportExtraCap = extraHours > 0 ? 1600000 : 0;
-const supportExtra = Math.min(supportExtraRaw, supportExtraCap);
+const extraBase = Math.min(Math.max(monthlyOrdinaryWage * 0.8, 500000), 1600000);
+const supportExtra = extraBase * (extraHours / weeklyHoursBefore);
 
-const governmentSupport = Math.max(supportFirstTen + supportExtra, 500000);
+const governmentSupport = supportFirstTen + supportExtra;
 const estimatedMonthlyTotal = companyPay + governmentSupport;
 const deltaVsOriginal = estimatedMonthlyTotal - monthlyOrdinaryWage;
 ```
