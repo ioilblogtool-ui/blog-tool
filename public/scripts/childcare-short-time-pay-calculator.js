@@ -73,7 +73,13 @@ function calculate(input) {
   const extraRawBase = monthlyWage * 0.8;
   const extraBase = extraHours > 0 ? clamp(extraRawBase, minBase, extraCap) : 0;
   const extraSupport = extraBase * (extraHours / before);
-  const governmentSupport = reducedHours > 0 ? firstSupport + extraSupport : 0;
+  const supportBeforeReduction = reducedHours > 0 ? firstSupport + extraSupport : 0;
+  // 고용보험법 시행령 제104조의4: 회사 지급액과 급여의 합이 월 통상임금을 넘으면 초과분을 급여에서 뺀다.
+  const supportReduction = Math.min(
+    Math.max(companyPay + supportBeforeReduction - monthlyWage, 0),
+    supportBeforeReduction
+  );
+  const governmentSupport = supportBeforeReduction - supportReduction;
   const estimatedTotal = companyPay + governmentSupport;
   const replacementRate = monthlyWage > 0 ? (estimatedTotal / monthlyWage) * 100 : 0;
   const delta = estimatedTotal - monthlyWage;
@@ -87,6 +93,10 @@ function calculate(input) {
   }
   if (input.companyPayMode === "MANUAL" && input.manualCompanyPay === 0) {
     warnings.push("회사 지급액 직접 입력 모드입니다. 회사 안내 월 지급액이 0원인지 다시 확인하세요.");
+  }
+
+  if (monthlyWage > 0 && supportReduction >= 1) {
+    warnings.push(`회사 지급액과 급여의 합이 월 통상임금을 넘어 초과분 ${formatWon(supportReduction)}을 고용보험 급여에서 뺐습니다.`);
   }
 
   return {
@@ -104,6 +114,7 @@ function calculate(input) {
     extraRawBase,
     extraBase,
     extraSupport,
+    supportReduction,
     governmentSupport,
     estimatedTotal,
     replacementRate,
@@ -142,7 +153,7 @@ function renderResult(state, result) {
   setText("cstpCompany", formatManwon(result.companyPay));
   setText("cstpGovernment", formatManwon(result.governmentSupport));
   setText("cstpReplacement", formatPercent(result.replacementRate));
-  setText("cstpDelta", result.delta >= 0
+  setText("cstpDelta", Math.abs(result.delta) < 1 ? "기존 월급과 같음" : result.delta >= 0
     ? `기존 월급 대비 ${formatManwon(result.delta)} 증가`
     : `기존 월급 대비 ${formatManwon(Math.abs(result.delta))} 감소`);
   setText("cstpCompanyNote", state.companyPayMode === "MANUAL" ? "회사 안내 금액 기준" : "단축 후 근로시간 비율 기준");
@@ -177,7 +188,7 @@ function renderFormula(state, result) {
   setText("cstpExtraFormula", result.extraHours > 0
     ? `min/max(${formatManwon(state.monthlyOrdinaryWage * 0.8)}, ${formatManwon(POLICY.minimumBaseWage)}, ${formatManwon(POLICY.extraHoursCapWage)}) × ${result.extraHours}/${result.before}`
     : "추가 단축시간 없음");
-  setText("cstpCapNote", `최초 10시간 구간은 월 통상임금 100%에 ${formatManwon(POLICY.firstTenHoursCapWage)} 상한을, 추가 단축분은 월 통상임금 80%에 ${formatManwon(POLICY.extraHoursCapWage)} 상한을 비교한 뒤 단축시간 비율을 곱합니다.`);
+  setText("cstpCapNote", `최초 10시간 구간은 월 통상임금 100%에 ${formatManwon(POLICY.firstTenHoursCapWage)} 상한을, 추가 단축분은 월 통상임금 80%에 ${formatManwon(POLICY.extraHoursCapWage)} 상한을 비교한 뒤 단축시간 비율을 곱합니다.${result.supportReduction >= 1 ? ` 두 구간을 더한 금액에서 통상임금 초과분 ${formatWon(result.supportReduction)}을 뺀 ${formatWon(result.governmentSupport)}이 고용보험 급여입니다.` : ""}`);
 }
 
 function renderTotalTable(result) {
