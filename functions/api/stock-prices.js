@@ -1,5 +1,5 @@
 // GET /api/stock-prices?stock=hynix → { stock, source, rows: [[날짜, 종가, 코스피], …] }
-// 금융위원회 공공데이터(주식시세정보·지수시세정보). 인증키는 Cloudflare Pages 환경변수 DATA_GO_KR_KEY 에만 둔다.
+// 금융위원회 공공데이터(주식시세정보·증권상품시세정보·지수시세정보). 인증키는 Cloudflare Pages 환경변수 DATA_GO_KR_KEY 에만 둔다.
 import { STOCKS, joinRows } from "../../public/scripts/stock-news-core.js";
 
 const API = "https://apis.data.go.kr/1160100";
@@ -42,10 +42,11 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const now = new Date();
   const beginBasDt = compact(new Date(now.getTime() - DAYS_BACK * 86400000));
   const endBasDt = compact(new Date(now.getTime() + 86400000));
-  const { code } = STOCKS[id];
+  const { code, etf } = STOCKS[id];
+  const pricePath = etf ? "GetSecuritiesProductInfoService_V3/getETFPriceInfo_V3" : "GetStockSecuritiesInfoService_V3/getStockPriceInfo_V3";
   try {
     const [stock, index] = await Promise.all([
-      loadTwice("GetStockSecuritiesInfoService_V3/getStockPriceInfo_V3", { likeSrtnCd: code, beginBasDt, endBasDt }, env.DATA_GO_KR_KEY, (item) => item.srtnCd === code),
+      loadTwice(pricePath, { likeSrtnCd: code, beginBasDt, endBasDt }, env.DATA_GO_KR_KEY, (item) => item.srtnCd === code),
       loadTwice("GetMarketIndexInfoService_V3/getStockMarketIndex_V3", { idxNm: "코스피", beginBasDt, endBasDt }, env.DATA_GO_KR_KEY, (item) => item.idxNm === "코스피"),
     ]);
     const rows = joinRows(stock, index);
