@@ -1,4 +1,4 @@
-import { RANGES, SECTORS, STOCKS, formatDate, formatGap, formatPct, returnAfter, sectorOf } from "./stock-news-core.js?v=20261225f";
+import { RANGES, SECTORS, STOCKS, formatDate, formatGap, formatPct, returnAfter, sectorOf } from "./stock-news-core.js?v=20261225g";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
