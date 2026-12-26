@@ -205,11 +205,10 @@
     top: 50%;
     right: 0;
     left: 0;
-    padding: 2px 10px 0 0;
+    padding: 2px 0 0 14px;
     border-top: 2px dashed var(--color-text);
     font-size: 14px;
     font-weight: 700;
-    text-align: right;
 
     // 물에 잠겨도 읽히게 한다
     text-shadow: 0 0 4px #fff, 0 0 4px #fff, 0 0 4px #fff;
@@ -238,6 +237,136 @@
     min-height: 3.4em;
     margin: 12px 0;
     line-height: 1.6;
+  }
+
+  .rt-hearts {
+    position: absolute;
+    right: 10px;
+    bottom: 8px;
+    padding: 1px 10px;
+    border-radius: 8px;
+    background: var(--color-text);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  // 모은 추억이 물 위에 떠다닌다. 물이 줄면 함께 내려가고, 금액 표시는 가리지 않는다.
+  .rt-float {
+    position: absolute;
+    right: 10px;
+    bottom: clamp(38px, calc(var(--water, 0.5) * 100% - 12px), 90px);
+    max-width: calc(100% - 20px);
+    font-size: 30px;
+    line-height: 1.1;
+    letter-spacing: 4px;
+    transition: bottom 0.7s ease-out;
+  }
+
+  .rt-now {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0 0 14px;
+    padding: 0;
+    border: 1px solid var(--color-control-border);
+    border-radius: 10px;
+    overflow: hidden;
+
+    label {
+      position: relative;
+      cursor: pointer;
+    }
+
+    input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    span {
+      display: grid;
+      place-items: center;
+      min-height: 44px;
+      font-size: 15px;
+    }
+
+    :checked + span {
+      background: var(--rt-water);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    :focus-visible + span {
+      outline: 3px solid var(--color-text);
+      outline-offset: -4px;
+    }
+  }
+
+  // ── 인생 사건 ──
+  .rt-card {
+    padding: 18px 16px 16px;
+    border-radius: 14px;
+    background: #fff3d1;
+    text-align: center;
+
+    > p {
+      margin: 4px 0 14px;
+    }
+
+    > div {
+      display: grid;
+      gap: 10px;
+    }
+
+    button {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0 12px;
+      min-height: 54px;
+      padding: 8px 14px;
+      border: 1px solid var(--color-control-border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--color-text);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+
+      &:hover:enabled {
+        border-color: var(--color-text);
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--color-text);
+        outline-offset: 2px;
+      }
+
+      &:disabled {
+        background: transparent;
+        color: var(--color-text-muted);
+        cursor: default;
+      }
+    }
+
+    b {
+      font-size: 17px;
+    }
+
+    button span {
+      font-size: 15px;
+    }
+  }
+
+  .rt-card-icon {
+    display: block;
+    font-size: 52px;
+    line-height: 1.25;
   }
 
   .rt-gates {
@@ -299,8 +428,18 @@
       letter-spacing: -0.04em;
     }
 
-    #rt-rank {
+    .rt-rank-icon {
       margin-top: 14px;
+      font-size: 64px;
+      line-height: 1.2;
+    }
+
+    .is-wide {
+      grid-column: 1 / -1;
+    }
+
+    #rt-rank {
+      margin-top: 0;
       font-size: 26px;
       line-height: 1.35;
       font-weight: 800;
@@ -415,6 +554,38 @@
     }
   }
 
+  .rt-endings {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--color-surface-footer);
+      color: var(--color-text-muted);
+      font-size: 15px;
+      line-height: 1.3;
+    }
+
+    .is-seen {
+      background: #fff3d1;
+      color: var(--color-text);
+      font-weight: 700;
+    }
+
+    span {
+      font-size: 22px;
+    }
+  }
+
   .rt-next {
     display: inline-flex;
     align-items: center;
@@ -478,6 +649,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .rt-water,
+    .rt-float,
     .rt-tank {
       transition: none;
     }
