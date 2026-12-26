@@ -10,6 +10,7 @@ const OWN = "bigyocalc.com";
 const AFFILIATE = /(^|\.)(coupang\.com|coupa\.ng|linkprice\.com|adpick\.co\.kr)$/;
 const HOSTS_AT_ONCE = 20;
 const TIMEOUT = 20_000;
+const GIVE_UP_AFTER = 2; // 한 사이트에서 연달아 이만큼 접속이 안 되면 나머지 링크는 확인하지 않는다
 
 /** 한 페이지의 외부 링크. 우리 사이트와 제휴 링크는 뺀다 */
 export function externalLinks(html) {
@@ -60,8 +61,14 @@ export async function inspect(urls, { ask = request, pause = 1000 } = {}) {
   const results = new Map();
   await Promise.all(Array.from({ length: HOSTS_AT_ONCE }, async () => {
     for (let group = queue.shift(); group; group = queue.shift()) {
+      let missed = 0;
       for (const url of group) {
+        if (missed >= GIVE_UP_AFTER) {
+          results.set(url, { errorCode: "SKIPPED", kind: "unknown" });
+          continue;
+        }
         const answer = await ask(url);
+        missed = answer.errorCode && answer.errorCode !== "ENOTFOUND" ? missed + 1 : 0;
         results.set(url, { ...answer, kind: classify(url, answer) });
         await sleep(pause);
       }

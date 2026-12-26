@@ -28,6 +28,11 @@ const results = await inspect(["https://a.kr/1", "https://a.kr/2", "https://a.kr
 assert.equal(most, 1);
 assert.deepEqual([...results.values()].map((r) => r.kind), ["ok", "gone", "ok"]);
 
+let asked = 0;
+const dead = await inspect([1, 2, 3, 4, 5].map((n) => `https://b.kr/${n}`), { ask: async () => { asked++; return { errorCode: "TimeoutError" }; }, pause: 0 });
+assert.equal(asked, 2); // 막힌 사이트는 두 번만 두드린다
+assert.ok(dead.size === 5 && [...dead.values()].every((r) => r.kind === "unknown"));
+
 // 4. 알림 글
 const links = new Map([...results.keys()].map((url) => [url, new Set(["/tools/salary/"])]));
 const [title, ...body] = report(links, results, "2027-01").split("\n");
