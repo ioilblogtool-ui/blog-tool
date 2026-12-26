@@ -48,6 +48,7 @@ import { assetIncome, WORK_DEDUCTION_RATE } from "./livelihood-income-core.js?v=
   let activePreset = "living-with-child";
 
   function num(value, fallback = 0) {
+    if (value === null) return fallback; // 주소에 없는 값
     const parsed = Number(String(value ?? "").replace(/[^\d.-]/g, ""));
     return Number.isFinite(parsed) ? parsed : fallback;
   }
@@ -428,9 +429,12 @@ import { assetIncome, WORK_DEDUCTION_RATE } from "./livelihood-income-core.js?v=
     window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
   }
 
+  // 공유 주소에 쓰는 이름. 광고·유입 추적 값(utm_source 등)만 붙은 주소는 복원하지 않는다.
+  const SHARE_KEYS = ["age", "hh", "couple", "region", "ltci", "earned", "public", "other", "re", "fa", "debt", "car", "house"];
+
   function restoreFromUrl() {
     const params = new URLSearchParams(window.location.search);
-    if (!params.size) return false;
+    if (!SHARE_KEYS.some((key) => params.has(key))) return false;
     applyState({
       age: num(params.get("age"), initialState.age),
       householdSize: num(params.get("hh"), initialState.householdSize),

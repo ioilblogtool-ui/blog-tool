@@ -245,14 +245,14 @@ export const tools: ToolMeta[] = [
   {
     slug: "teacher-salary-calculator",
     title: "교사 호봉 실수령액 계산기",
-    description: "호봉, 담임·보직 여부를 입력하면 2026년 교원 봉급표 기준 월급과 세후 실수령액, 연봉을 계산하는 페이지",
+    description: "호봉과 담임·보직·기간제 여부를 입력하면 2026년 봉급표로 교사 월급과 세후 실수령액, 연봉을 바로 계산합니다.",
     order: 1.6,
     eyebrow: "교사 연봉",
     category: "calculator",
     iframeReady: true,
     badges: ["신규", "교사", "호봉"],
     previewStats: [
-      { label: "9호봉 실수령", value: "약 270만" },
+      { label: "9호봉 담임 실수령", value: "약 272만" },
       { label: "기준", value: "2026 봉급표" }
     ]
   },

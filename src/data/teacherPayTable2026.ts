@@ -1,7 +1,10 @@
 // 2026년 교원 봉급표와 세후 추정 — 교사 리포트(teacherSalary2026)와 교사 계산기(teacherSalaryCalculator)가 함께 쓴다.
 // 출처: 인사혁신처 2026년 봉급표, 공무원보수규정 별표 11 (확인일 2026-12-20)
 // https://www.mpm.go.kr/mpm/info/resultPay/bizSalary/2026/
-import { PAYROLL_2026, annualDeterminedIncomeTax } from "../../public/scripts/payroll-estimate-2026-core.js";
+// 세후 추정식은 계산기 화면과 함께 쓰므로 teacher-net-core.js에 있다.
+import { PUBLIC_PENSION_RATE, estimateTeacherMonthlyNet } from "../../public/scripts/teacher-net-core.js";
+
+export { PUBLIC_PENSION_RATE, estimateTeacherMonthlyNet };
 
 /** 1~40호봉 월 봉급(원) */
 export const TEACHER_MONTHLY_BASE_2026: readonly number[] = [
@@ -14,26 +17,6 @@ export const TEACHER_MONTHLY_BASE_2026: readonly number[] = [
   4_971_100, 5_115_200, 5_261_600, 5_407_500, 5_553_600, // 31~35호봉
   5_699_100, 5_825_700, 5_952_500, 6_079_500, 6_205_700, // 36~40호봉
 ];
-
-/** 공무원연금 기여금: 기준소득월액의 9% (인사혁신처 공무원연금 안내) */
-export const PUBLIC_PENSION_RATE = 0.09;
-
-const floor10 = (value: number) => Math.floor(Math.round(value) / 10) * 10;
-
-/**
- * 공립 교사 월 세후 추정.
- * 공무원연금 9% + 건강보험 + 장기요양 + 소득세(본인 1인, 연간 결정세액 ÷ 12) + 지방소득세를 뺀다.
- * 기준소득월액은 전년도 소득으로 정해지지만 여기서는 이번 달 과세 급여로 근사한다. 고용보험은 내지 않는다.
- */
-export function estimateTeacherMonthlyNet(taxableMonthly: number, nonTaxableMonthly = 0): number {
-  const pension = floor10(taxableMonthly * PUBLIC_PENSION_RATE);
-  const health = floor10(taxableMonthly * PAYROLL_2026.healthRate);
-  const longTermCare = floor10(health * PAYROLL_2026.longTermCareOnHealth);
-  const insurance = pension + health + longTermCare;
-  const incomeTax = floor10(annualDeterminedIncomeTax(taxableMonthly * 12, insurance * 12) / 12);
-  const localTax = floor10(incomeTax * PAYROLL_2026.localTaxRate);
-  return taxableMonthly + nonTaxableMonthly - insurance - incomeTax - localTax;
-}
 
 export interface TeacherPayStep {
   step: number;

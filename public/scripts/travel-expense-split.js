@@ -578,9 +578,12 @@ function syncUrl() {
   }, 200);
 }
 
+// 공유 주소에 쓰는 이름. 광고·유입 추적 값(utm_source 등)만 붙은 주소는 복원하지 않는다.
+const SHARE_KEYS = ["mode", "round", "names", "preset"];
+
 function restoreFromUrl() {
   const params = new URLSearchParams(location.search);
-  if (!params.size) return false;
+  if (!SHARE_KEYS.some((key) => params.has(key))) return false;
   const preset = params.get("preset");
   if (preset && presets.some((item) => item.id === preset)) applyPreset(preset);
   if (["equal", "ratio"].includes(params.get("mode") || "")) state.splitMode = params.get("mode");

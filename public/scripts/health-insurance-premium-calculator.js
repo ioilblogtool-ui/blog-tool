@@ -1,5 +1,5 @@
 import { parseNumericInput, validateState, calculateEmployee, calculateComparison, calculateRegional, calculateTransition,
-  parseUrlState, serializeUrlState, getCapabilities } from "./health-insurance-premium-core.js";
+  parseUrlState, serializeUrlState, getCapabilities } from "./health-insurance-premium-core.js?v=20261226";
 
 const dataEl = document.getElementById("hip-data");
 if (dataEl) {
@@ -102,15 +102,16 @@ if (dataEl) {
       text("hipTheoryRaise", comparison.theoretical ? `보수 변화로 달라지는 본인 부담: 월 ${signed(effects.wageEffect.monthlyTotal)} · 12개월 환산 ${signed(effects.wageEffect.annualTotal)}. 상하한·단수처리 미반영이며 전체 실수령 변화가 아닙니다.` : "이전 보수와 현재 보수에 0원보다 큰 금액을 입력해 주세요.");
     }
     if (transition) {
-      const items = [["퇴직 전 직장", won(transition.before.employee.monthlyTotal), won(transition.before.employee.annualTotal), "비교 기준"],
-        ["공단 확인 지역", won(transition.after), won(transition.afterAnnual), signed(transition.difference)]];
-      if (transition.continuation) items.push(["공단 확인 임의계속", won(transition.continuation), won(transition.continuationAnnual), signed(transition.continuationDifference)]);
-      rows("hipTransitionTable", items); text("hipTransitionBasis", `${state.year}년 금액끼리 비교합니다. 입력한 월 합계의 동일 조건 12개월 환산이며 자격 판정은 포함하지 않습니다.`);
+      const items = [["퇴직 전 직장 (이론값)", won(transition.theory.before.monthlyTotal), won(transition.theory.before.annualTotal), "비교 기준"],
+        ["공단 확인 지역", won(transition.after), won(transition.afterAnnual), signed(transition.theory.difference)]];
+      if (transition.continuation) items.push(["공단 확인 임의계속", won(transition.continuation), won(transition.continuationAnnual), signed(transition.theory.continuationDifference)]);
+      rows("hipTransitionTable", items); text("hipTransitionBasis", `${state.year}년 금액끼리 비교합니다. 퇴직 전 금액은 요율만 곱한 이론값(시뮬레이션)이라 급여명세서와 조금 다를 수 있습니다. 12개월 환산은 같은 조건이 이어진다고 본 값이며 자격 판정은 포함하지 않습니다.`);
     }
-    text("hipFormulaText", state.mode === "employee" ? `선택 연도 ${state.year} · 보수 ${won(employee.monthlyWage)} · 건강보험료율 ${(rule.healthRate.value * 100).toFixed(2)}%. 본인·회사 분담 50%씩. 건강보험 합산 상하한: ${rule.employeeLimits.value ? `${won(rule.employeeLimits.value.lower)} ~ ${won(rule.employeeLimits.value.upper)}` : "확인 필요"}. 단수처리: ${rule.rounding.status === "verified" ? "확인된 기준 적용" : "세부 기준 확인 필요"}.` : "지역가입자 계산에는 소득분과 재산분이 필요하며, 퇴직 비교에는 공단에서 확인한 월 합계를 사용합니다.");
+    text("hipFormulaText", state.mode === "employee" ? `선택 연도 ${state.year} · 보수 ${won(employee.monthlyWage)} · 건강보험료율 ${(rule.healthRate.value * 100).toFixed(2)}%. 본인·회사 분담 50%씩. 건강보험 합산 상하한: ${rule.employeeLimits.value ? `${won(rule.employeeLimits.value.lower)} ~ ${won(rule.employeeLimits.value.upper)}` : "확인 필요"}. 단수처리: ${rule.rounding.status === "verified" ? "확인된 기준 적용" : "세부 기준 확인 필요"}.` : "지역가입자 계산에는 소득분과 재산분이 필요하며, 퇴직 비교에서 퇴직 전 금액은 이론값, 퇴직 후 금액은 공단에서 확인한 월 합계를 사용합니다.");
     const warnings = [...notices];
     const limits = rule.employeeLimits.value || data.rules[2026].employeeLimits.value;
-    if (state.mode === "employee" && theory && (theory.rawCombinedHealth > limits.upper || theory.rawCombinedHealth < limits.lower)) warnings.push(`건강보험료에는 상한과 하한이 있어 실제 보험료는 위 이론값과 다릅니다. 2026년 고시 기준 본인 부담은 월 ${won(limits.lower / 2)}~${won(limits.upper / 2)}입니다.${state.year === 2027 ? " 2027년 상하한은 아직 확인되지 않았습니다." : ""}`);
+    const limitCheck = state.mode === "employee" ? theory : transition?.before.theoretical;
+    if (limitCheck && (limitCheck.rawCombinedHealth > limits.upper || limitCheck.rawCombinedHealth < limits.lower)) warnings.push(`건강보험료에는 상한과 하한이 있어 실제 보험료는 위 이론값과 다릅니다. 2026년 고시 기준 본인 부담은 월 ${won(limits.lower / 2)}~${won(limits.upper / 2)}입니다.${state.year === 2027 ? " 2027년 상하한은 아직 확인되지 않았습니다." : ""}`);
     if (state.mode === "employee" && state.employee.otherAnnualIncome > 0) warnings.push(employee.warningCodes.includes("otherIncomeAbove") ? "보수 외 소득이 연 2,000만원을 초과했습니다. 소득 종류별 평가와 별도 소득월액보험료를 공단에서 확인하세요." : "보수 외 소득은 별도 부과 기준을 확인해야 하며 급여 공제액에 자동 합산하지 않습니다.");
     if (state.mode === "regional" && !getCapabilities(rule).regionalHealth) warnings.push("지역 저소득·상하한·단수처리 기준을 확인 중입니다. 공단 공식 조회로 실제 보험료를 확인하세요.");
     if (employee.lowerApplied && state.mode === "employee") warnings.push("건강보험료 하한을 적용했습니다.");

@@ -19,6 +19,7 @@ export interface TeacherCalcInput {
   position: boolean;
   specialEducation: boolean;
   careerUnder5: boolean;
+  fixedTerm: boolean;
 }
 
 export interface TeacherCalcPreset {
@@ -40,11 +41,11 @@ export interface RelatedLink {
 
 export const TSC_META = {
   title: "교사 호봉 실수령액 계산기",
-  seoTitle: "교사 호봉 계산기 - 초등·중등 교사 월급·실수령액 2026",
+  seoTitle: "교사 월급 계산기 2026 | 호봉별 세후 실수령액 바로 계산",
   seoDescription:
-    "내 호봉, 담임·보직 여부를 입력하면 2026년 교원 봉급표 기준 월급과 세후 실수령액, 연봉을 바로 계산합니다. 초등·중학교·고등학교 교사 모두 같은 호봉표를 사용합니다.",
+    "호봉과 담임·보직 여부를 입력하면 2026년 봉급표 기준 교사 월급과 세후 실수령액, 연봉을 바로 계산. 기간제교사의 국민연금·고용보험 공제와 명절휴가비 반영 포함.",
   dataNote:
-    "기본급은 인사혁신처 2026년 「유치원·초등학교·중학교·고등학교 교원 등의 봉급표」 기준입니다. 세후 실수령액은 미혼·부양가족 없음 기준 추정치이며, 실제 공제 금액은 개인 조건에 따라 달라질 수 있습니다.",
+    "기본급은 인사혁신처 2026년 「유치원·초등학교·중학교·고등학교 교원 등의 봉급표」 기준입니다. 세후 실수령액은 부양가족 없음 기준 추정치입니다. 정규 교사는 공무원연금 기여금 9%, 기간제교사는 국민연금과 고용보험을 뺍니다. 교원연구비는 교육부훈령(국립학교) 금액이라 공립은 교육청마다 다를 수 있습니다.",
 };
 
 // ─── 호봉표 (1~40호봉) — 교사 리포트와 같은 공용 표 ───
@@ -54,8 +55,9 @@ export const TSC_STEPS: TeacherCalcStep[] = TEACHER_PAY_STEPS;
 export const TSC_ALLOWANCES = {
   dutyAllowance: 250_000, // 교직수당 (전 교사 공통)
   mealAllowance: 160_000, // 정액급식비
-  researchAllowanceJunior: 70_000, // 교원연구비 (경력 5년 미만)
-  researchAllowanceSenior: 60_000, // 교원연구비 (경력 5년 이상)
+  // 교원연구비: 교육부훈령 제437호 별표 1 (국립학교 기준, 공립은 교육청별로 다를 수 있음)
+  researchAllowanceJunior: 75_000, // 경력 5년 미만
+  researchAllowanceSenior: 60_000, // 경력 5년 이상, 보직교사
   classTeacherAllowance: 200_000, // 담임수당
   positionAllowance: 150_000, // 보직수당 (교무·연구·학생부장 등)
   specialEducationAllowance: 120_000, // 특수교사 수당
@@ -68,6 +70,7 @@ export const TSC_DEFAULT_INPUT: TeacherCalcInput = {
   position: false,
   specialEducation: false,
   careerUnder5: true,
+  fixedTerm: false,
 };
 
 export const TSC_PRESETS: TeacherCalcPreset[] = [
@@ -75,37 +78,37 @@ export const TSC_PRESETS: TeacherCalcPreset[] = [
     id: "new-elementary",
     label: "신입 초등교사 (9호봉)",
     description: "교대 졸업 후 첫 발령, 담임 배정 기준",
-    input: { step: 9, classTeacher: true, position: false, specialEducation: false, careerUnder5: true },
+    input: { step: 9, classTeacher: true, position: false, specialEducation: false, careerUnder5: true, fixedTerm: false },
   },
   {
     id: "new-secondary",
     label: "신입 중·고 교사 (9호봉)",
     description: "사범대 졸업 후 첫 발령, 비담임 기준",
-    input: { step: 9, classTeacher: false, position: false, specialEducation: false, careerUnder5: true },
+    input: { step: 9, classTeacher: false, position: false, specialEducation: false, careerUnder5: true, fixedTerm: false },
   },
   {
     id: "mid-career",
     label: "10년차 교사 (19호봉)",
     description: "매년 1호봉 승급 가정, 담임 포함",
-    input: { step: 19, classTeacher: true, position: false, specialEducation: false, careerUnder5: false },
+    input: { step: 19, classTeacher: true, position: false, specialEducation: false, careerUnder5: false, fixedTerm: false },
   },
   {
     id: "head-teacher",
     label: "부장교사 (21호봉)",
     description: "보직(부장) 수당 포함 기준",
-    input: { step: 21, classTeacher: false, position: true, specialEducation: false, careerUnder5: false },
+    input: { step: 21, classTeacher: false, position: true, specialEducation: false, careerUnder5: false, fixedTerm: false },
   },
   {
     id: "senior-teacher",
     label: "30호봉 교사",
     description: "20년 이상 재직, 담임 미포함 기준",
-    input: { step: 30, classTeacher: false, position: false, specialEducation: false, careerUnder5: false },
+    input: { step: 30, classTeacher: false, position: false, specialEducation: false, careerUnder5: false, fixedTerm: false },
   },
   {
     id: "fixed-term",
     label: "기간제교사 (8호봉)",
-    description: "경력 인정 없이 시작하는 경우 기준",
-    input: { step: 8, classTeacher: true, position: false, specialEducation: false, careerUnder5: true },
+    description: "경력 인정 없이 시작, 국민연금·고용보험 공제",
+    input: { step: 8, classTeacher: true, position: false, specialEducation: false, careerUnder5: true, fixedTerm: true },
   },
 ];
 
@@ -118,17 +121,17 @@ export const TSC_FAQ: FaqItem[] = [
   {
     question: "임용 첫 해 9호봉 기준 실수령액은 얼마인가요?",
     answer:
-      "9호봉 기본급 2,495,600원에 교직수당 25만원, 정액급식비 16만원, 교원연구비 7만원(경력 5년 미만), 담임수당 20만원(담임 시)을 더하면 월 합계는 3,175,600원이며, 공무원연금 기여금 9%와 건강보험·세금을 뺀 세후 실수령은 약 271만원으로 추정됩니다.",
+      "9호봉 기본급 2,495,600원에 교직수당 25만원, 정액급식비 16만원, 교원연구비 7만 5천원(경력 5년 미만), 담임수당 20만원(담임 시)을 더하면 월 합계는 3,180,600원이며, 공무원연금 기여금 9%와 건강보험·세금을 뺀 세후 실수령은 약 272만원으로 추정됩니다.",
   },
   {
     question: "담임을 맡으면 1년에 얼마나 더 받나요?",
     answer:
-      "담임수당은 월 200,000원으로, 연간 약 240만원이 추가됩니다. 초등교사는 대부분 담임을 맡기 때문에 비담임 교사보다 이 금액만큼 고정적으로 더 받게 됩니다.",
+      "담임수당은 월 200,000원으로, 세전 기준 연 240만원이 추가됩니다. 초등교사는 대부분 담임을 맡기 때문에 비담임 교사보다 이 금액만큼 고정적으로 더 받게 됩니다.",
   },
   {
     question: "기간제교사도 같은 방식으로 계산되나요?",
     answer:
-      "기본급 산정 방식은 동일하지만, 기간제교사는 공무원연금이 적용되지 않고 호봉 산정 후 고정급 원칙이 적용됩니다. 이 계산기의 실수령 추정치는 공립 정규 교사의 공무원연금 기여금 9%를 기준으로 하므로, 국민연금과 고용보험을 내는 기간제교사의 실제 공제액과는 다릅니다.",
+      "봉급표는 같지만 떼는 돈이 다릅니다. 기간제교사는 공무원연금 9% 대신 국민연금 4.75%와 고용보험 0.9%를 냅니다. 기간제교사 칸을 켜면 이 기준으로 계산합니다. 8호봉 담임, 경력 5년 미만이면 세후 약 279만원으로 추정되고, 같은 조건의 정규 교사는 약 271만원입니다. 매달 덜 떼는 대신 나중에 받는 연금 제도가 다릅니다.",
   },
   {
     question: "명절휴가비는 왜 연봉에 포함되나요?",
