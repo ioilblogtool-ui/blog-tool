@@ -17,7 +17,7 @@ const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
 
 const TITLE       = "월배당 ETF 배당금 계산기 — 투자금별 월 배당금 바로 계산";
-const DESCRIPTION = "투자금과 ETF를 선택하면 월 예상 배당금·세후 실수령액을 바로 계산합니다. CONY·JEPI·SCHD·나스닥100커버드콜 등 14개 ETF 프리셋 제공.";
+const DESCRIPTION = "투자금과 ETF를 선택하면 월 예상 배당금·세후 실수령액을 바로 계산합니다. CONY·JEPI·SCHD·나스닥100커버드콜 등 26개 ETF 프리셋 제공.";
 
 // 기본값으로 JEPI 선택
 const defaultEtf = ETF_PRESETS.find(e => e.id === "jepi")!;
@@ -26,11 +26,11 @@ const faqItems = [
   { question: "월배당 ETF 배당금 계산기는 어떻게 사용하나요?",
     answer: "ETF를 선택하거나 연 분배율을 직접 입력하고, 투자금액을 입력하면 월 예상 배당금(세전·세후)이 자동 계산됩니다. 목표 월배당 역산 탭에서는 원하는 월 배당금을 받으려면 얼마를 투자해야 하는지도 확인할 수 있습니다." },
   { question: "국내 ETF와 미국 ETF의 세율 차이는?",
-    answer: "국내 상장 ETF 분배금은 배당소득세 15.4%(소득세 14% + 지방소득세 1.4%)가 원천징수됩니다. 미국 상장 ETF는 배당소득에 대해 15% 원천징수 후 국내에서 추가 과세되어 실질 세율이 22% 수준입니다. 다만 금융소득종합과세 대상(연 2,000만원 초과)은 별도 처리됩니다." },
+    answer: "국내 상장 ETF 분배금은 배당소득세 15.4%(소득세 14% + 지방소득세 1.4%)가 원천징수됩니다. 미국 상장 ETF 분배금은 미국에서 15%를 원천징수하고, 국내 세율(14%)보다 높아 국내에서 더 떼지 않습니다. 흔히 말하는 22%는 분배금이 아니라 미국 상장 ETF를 팔아 남긴 매매차익에 붙는 양도소득세입니다. 금융소득이 연 2,000만원을 넘으면 종합과세로 세금이 더 나올 수 있습니다." },
   { question: "커버드콜 ETF 분배율이 높은 이유는?",
     answer: "커버드콜 전략은 보유 주식에 콜옵션을 매도해 옵션 프리미엄을 수익으로 지급합니다. 분배율이 높지만 주가 상승 시 수익이 제한되고, 주가 하락 시 원금 손실은 그대로 발생합니다. CONY·AMDY처럼 단일 종목 기반은 변동성이 특히 큽니다." },
   { question: "월배당 100만원 만들려면 얼마 필요한가요?",
-    answer: "연 분배율 12%, 세율 15.4% 기준으로 약 1억 180만원이 필요합니다. 연 분배율 8%, 세율 22% 기준(미국 ETF)은 약 1억 9,300만원이 필요합니다. 목표 월배당 탭에서 ETF별로 직접 확인해보세요." },
+    answer: "연 분배율 12%, 세율 15.4% 기준으로 약 1억 1,820만원이 필요합니다. 연 분배율 8%, 세율 15% 기준(미국 상장 ETF)은 약 1억 7,650만원이 필요합니다. 목표 월배당 탭에서 ETF별로 직접 확인해보세요." },
   { question: "분배율은 매년 바뀌나요?",
     answer: "네, ETF 분배율은 시장 상황에 따라 변동됩니다. 특히 커버드콜 ETF는 변동성이 낮아지면 분배율도 함께 낮아지는 경향이 있습니다. 이 계산기의 분배율은 최근 실적 기반 추정치이며 미래 분배를 보장하지 않습니다." },
 ];
@@ -46,7 +46,7 @@ const faqItems = [
       <h1 class="mdec-hero__title">월배당 ETF 배당금 계산기</h1>
       <p class="mdec-hero__sub">
         ETF 선택 → 투자금 입력 → 월 배당금 즉시 계산<br/>
-        <span class="mdec-hero__sub-note">CONY · JEPI · JEPQ · SCHD · 나스닥100커버드콜 등 14개 ETF 프리셋</span>
+        <span class="mdec-hero__sub-note">CONY · JEPI · JEPQ · SCHD · 나스닥100커버드콜 등 26개 ETF 프리셋</span>
       </p>
     </section>
 
@@ -82,7 +82,7 @@ const faqItems = [
         </div>
         <p class="mdec-etf-note">
           <span class="mdec-badge mdec-badge--domestic">국내</span> 분배금 세율 15.4%
-          <span class="mdec-badge mdec-badge--us">미국</span> 배당 세율 22%
+          <span class="mdec-badge mdec-badge--us">미국</span> 분배금 세율 15%
           · 분배율은 최근 실적 기반 추정치로 변동될 수 있습니다.
         </p>
       </div>
@@ -119,7 +119,7 @@ const faqItems = [
           </div>
           <div class="mdec-tax-btns">
             <button type="button" class="mdec-tax-btn" data-tax="15.4">국내 15.4%</button>
-            <button type="button" class="mdec-tax-btn" data-tax="22">미국 22%</button>
+            <button type="button" class="mdec-tax-btn" data-tax="15">미국 15%</button>
             <button type="button" class="mdec-tax-btn" data-tax="0">세금 없음</button>
           </div>
         </div>
@@ -246,14 +246,14 @@ const faqItems = [
                 <td><strong>{g.label}</strong></td>
                 {[8, 10, 12, 15].map(rate => {
                   const req = calcRequiredInvestment(g.monthlyGoalManwon, rate, 15.4);
-                  return <td>{fmtManwon(req)}만</td>;
+                  return <td>{fmtManwon(req)}</td>;
                 })}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p class="mdec-table-note">※ 세율 15.4%(국내 기준) 적용. 미국 ETF는 22% 적용 시 투자금이 더 필요.</p>
+      <p class="mdec-table-note">※ 세율 15.4%(국내 기준) 적용. 미국 상장 ETF(15%)도 필요 투자금은 거의 같습니다.</p>
     </section>
 
     <!-- ── 탭 3: ETF 비교표 ──────────────────────────────── -->
@@ -360,14 +360,14 @@ const faqItems = [
       introTitle="월배당 ETF 배당금 계산기 — 비교계산소"
       intro={[
         "매달 일정한 현금이 들어오는 구조를 만들고 싶을 때 월배당 ETF를 떠올리는 사람이 많습니다. 월배당 ETF는 매달 분배금을 지급해 직장인의 현금 흐름을 만드는 데 활용되며, CONY·AMDY 같은 단일 종목 커버드콜 ETF는 연 40~60%의 높은 분배율을 제공하지만 그만큼 원금 변동성도 매우 큰 편입니다.",
-        "JEPI·JEPQ·QYLD 같은 분산 커버드콜 ETF는 연 8~12% 수준의 분배율로 상대적으로 안정적인 선택지입니다. 국내 상장 나스닥100·S&P500 커버드콜 ETF는 국내 세율(15.4%)이 적용되어 미국 상장 ETF보다 세금 부담이 낮다는 장점도 있습니다.",
-        "월 배당금 100만원을 만들려면 연 분배율 10% 기준으로 약 1억 3천만원이 필요합니다. 분배율이 높을수록 필요 투자금은 줄어들지만 그만큼 원금 변동 위험도 함께 커지므로, 단순히 필요 투자금이 적다는 이유로 고분배 ETF를 고르기보다 본인의 투자 성향에 맞는 위험도를 함께 고려해야 합니다.",
+        "JEPI·JEPQ·QYLD 같은 분산 커버드콜 ETF는 연 8~12% 수준의 분배율로 상대적으로 안정적인 선택지입니다. 분배금 세율은 국내 상장 15.4%, 미국 상장 15%로 거의 같지만, 국내 상장 나스닥100·S&P500 커버드콜 ETF는 ISA·연금계좌에 담아 세금을 줄일 수 있습니다.",
+        "월 배당금 100만원을 만들려면 연 분배율 10%, 세율 15.4% 기준으로 약 1억 4,200만원이 필요합니다. 분배율이 높을수록 필요 투자금은 줄어들지만 그만큼 원금 변동 위험도 함께 커지므로, 단순히 필요 투자금이 적다는 이유로 고분배 ETF를 고르기보다 본인의 투자 성향에 맞는 위험도를 함께 고려해야 합니다.",
         "다만 이 계산기는 현재 분배율이 앞으로도 유지된다는 가정 아래 필요 투자금을 역산한 결과입니다. 실제 분배율은 기초 자산의 가격 변동이나 운용사의 정책 변경에 따라 달라질 수 있으므로, 투자 결정 전 각 ETF의 분배 이력과 운용 보고서를 함께 확인하는 것을 권장합니다.",
       ]}
       criteria={[
         "분배율은 최근 12개월 실적 기반 추정치 — 미래 분배를 보장하지 않음",
         "국내 상장 ETF: 배당소득세 15.4% 원천징수",
-        "미국 상장 ETF: 실질 세율 약 22% 적용",
+        "미국 상장 ETF: 미국에서 15% 원천징수, 국내 추가 원천징수 없음",
         "금융소득 연 2,000만원 초과 시 금융소득종합과세 별도 적용",
       ]}
       faq={faqItems.map(f => ({ question: f.question, answer: f.answer }))}
