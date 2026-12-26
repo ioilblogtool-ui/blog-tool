@@ -6,6 +6,7 @@ import InfoNotice from '../../components/InfoNotice.astro';
 import SeoContent from '../../components/SeoContent.astro';
 import { YETS_META, YETS_RULES, YETS_CHECKLIST, YETS_CARD_GUIDE, YETS_EVIDENCE_NOTES,
   YETS_EXAMPLES, YETS_FAQ, YETS_INTRO, YETS_RELATED_LINKS, YETS_SOURCES, YETS_UPDATES,
+  YETS_SCHEDULE, YETS_SCHEDULE_SOURCE,
 } from '../../data/yearEndTaxSavingGuide2026';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -36,7 +37,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [
       <a href={withBase('/reports/')}>리포트</a><span aria-hidden="true">/</span><span>연말정산</span>
     </nav>
     <CalculatorHero eyebrow="2026년 귀속 · 2027년 정산" title={YETS_META.title}
-      description="연말까지 확인할 공제와 증빙을 점검하고, 내 조건의 예상 소득세와 환급액을 확인하세요." />
+      description="2027년 1월 일정과 공제·증빙을 점검하고, 내 조건의 예상 소득세와 환급액을 확인하세요." />
     <p class="yets-reviewed">공식 안내 확인 <time datetime={YETS_META.updatedAt}>{YETS_META.updatedAt}</time></p>
     <div class="yets-actions">
       <a class="button button--primary" href={withBase(YETS_META.calculatorHref)}>내 조건으로 예상 환급액 계산하기</a>
@@ -47,10 +48,16 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [
       '연결된 계산기는 소득세 기준 시뮬레이션이며 지방소득세를 합산하지 않습니다. 기납부 소득세를 비워두면 환급액을 임의 추정하지 않습니다.',
     ]} />
 
+    <section id="yets-schedule" class="content-section" aria-labelledby="yets-schedule-heading">
+      <div class="section-header section-header--compact"><p class="yets-eyebrow">2027년 1월 일정 · 예정</p><h2 id="yets-schedule-heading">연말정산, 언제 무엇을 하나요?</h2></div>
+      <div class="yets-three-grid">{YETS_SCHEDULE.map(item => <article class="panel"><strong class="yets-value">{item.date}</strong><h3>{item.title}</h3><p>{item.body}</p></article>)}</div>
+      <p class="yets-small">국세청 안내를 전한 <a href={YETS_SCHEDULE_SOURCE.href} target="_blank" rel="noopener noreferrer">{YETS_SCHEDULE_SOURCE.label}</a> 기준입니다. 일정은 바뀔 수 있으니 홈택스 공지와 회사 마감일을 함께 확인하세요.</p>
+    </section>
+
     <section class="content-section" aria-labelledby="yets-start-heading">
       <div class="section-header section-header--compact"><p class="yets-eyebrow">먼저 준비할 3가지</p><h2 id="yets-start-heading">내 숫자와 자료부터 확인하세요</h2></div>
       <div class="yets-three-grid">
-        <article class="panel"><h3>예상 총급여</h3><p>비과세 급여를 제외한 올해 연간 예상액입니다. 현재 누적액만 확인했다면 남은 급여를 구분하세요.</p></article>
+        <article class="panel"><h3>예상 총급여</h3><p>비과세 급여를 제외한 2026년 연간 금액입니다. 현재 누적액만 확인했다면 남은 급여를 구분하세요.</p></article>
         <article class="panel"><h3>공제대상 지출·납입</h3><p>카드·월세·의료비와 연금계좌 내역을 모으세요. 결제 총액과 공제대상 금액은 다를 수 있습니다.</p></article>
         <article class="panel"><h3>이미 낸 소득세</h3><p>급여명세서 등에서 확인하세요. 이 값이 없으면 예상 결정세액을 먼저 보고, 환급은 따로 확인합니다.</p></article>
       </div>
@@ -80,7 +87,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [
               </select>
             </div>
           </div>
-          <dl class="yets-item-details"><dt>지금 확인</dt><dd>{item.checkNow}</dd><dt>연말까지 할 일</dt><dd>{item.action}</dd><dt>챙길 자료</dt><dd>{item.documents}</dd></dl>
+          <dl class="yets-item-details"><dt>지금 확인</dt><dd>{item.checkNow}</dd><dt>12월 31일까지 할 일</dt><dd>{item.action}</dd><dt>챙길 자료</dt><dd>{item.documents}</dd></dl>
           <details class="yets-details"><summary>{item.title} 적용 전 주의할 점</summary><p>{item.caution}</p><a href={`#${item.anchor}`}>관련 설명 읽기</a><span aria-hidden="true"> · </span>{item.sourceIds.map(id => <a class="yets-source-link" href={`#yets-source-${id}`}>공식 근거</a>)}</details>
         </article>)}
       </div>
