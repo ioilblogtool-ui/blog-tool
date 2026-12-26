@@ -1,6 +1,8 @@
 // salary-tier.js
 // 연봉 티어 계산기 — 클라이언트 스크립트
 
+import { tierOf, topPercent, topPercentLabel } from "./salary-tier-core.js?v=20261225f";
+
 (function () {
   const raw = document.getElementById('salaryTierData');
   if (!raw) return;
@@ -13,9 +15,9 @@
   const TIER_TEXT  = { s: '#085041', a: '#27500A', b: '#444441', c: '#633806' };
   const TIER_META  = {
     s: 'S티어 · 9,000만원 이상',
-    a: 'A티어 · 6,000 — 9,000만원',
-    b: 'B티어 · 5,000 — 6,500만원',
-    c: 'C티어 · 5,000만원 미만',
+    a: 'A티어 · 7,000 — 9,000만원',
+    b: 'B티어 · 6,000 — 7,000만원',
+    c: 'C티어 · 6,000만원 미만',
   };
 
   let curFilter = 'all';
@@ -122,15 +124,13 @@
     mySal = val;
     renderChart();
 
-    const allSals = [...DATA].map(x => x.sal).sort((a, b) => a - b);
-    const rank = allSals.filter(s => s <= val).length;
-    const pct  = Math.round((rank / allSals.length) * 100);
+    const pct = topPercentLabel(topPercent(val, DATA.map((x) => x.sal)));
     const diff = val - AVG;
     const diffStr = diff >= 0
       ? `+${diff.toLocaleString('ko-KR')}만`
       : `${diff.toLocaleString('ko-KR')}만`;
 
-    const tier = val >= 9000 ? 'S' : val >= 6000 ? 'A' : val >= 5000 ? 'B' : 'C';
+    const tier = tierOf(val);
     const similar = DATA.filter(x => Math.abs(x.sal - val) <= 500).slice(0, 4).map(x => x.name);
     const above   = DATA
       .filter(x => x.sal > val)
@@ -145,7 +145,7 @@
     const similarEl = document.getElementById('stSimilarText');
 
     if (titleEl)   titleEl.textContent = `내 연봉 ${val.toLocaleString('ko-KR')}만원 기준`;
-    if (pctEl)     pctEl.textContent   = `${pct}%`;
+    if (pctEl)     pctEl.textContent   = pct;
     if (diffEl)    diffEl.textContent  = diffStr;
     if (tierEl)    tierEl.textContent  = tier + '티어';
 
@@ -163,7 +163,7 @@
     if (similarEl) similarEl.innerHTML = simHTML || '비교 구간 내 데이터가 없습니다.';
 
     if (card) card.hidden = false;
-    if (hint) hint.innerHTML = `<strong>상위 ${pct}%</strong> · 평균 대비 ${diffStr} · ${tier}티어`;
+    if (hint) hint.innerHTML = `비교 기업 ${DATA.length}곳 중 <strong>상위 ${pct}</strong> · 평균 대비 ${diffStr} · ${tier}티어`;
 
     // URL 파라미터 업데이트 (히스토리 교체)
     const url = new URL(location.href);

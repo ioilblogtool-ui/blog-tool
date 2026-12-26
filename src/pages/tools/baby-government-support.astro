@@ -13,12 +13,12 @@ import {
   BGS_FAQ,
   BGS_PARENTAL_BENEFIT,
   BGS_CHILD_ALLOWANCE,
+  BGS_CHILD_ALLOWANCE_AGES,
   BGS_FIRST_MEETING,
   BGS_DAYCARE_SUBSIDY,
   BGS_KINDERGARTEN_SUBSIDY,
   BGS_HOME_CARE_ALLOWANCE,
   BGS_PREGNANCY_MEDICAL,
-  BGS_TIMELINE,
   BGS_TIMELINE_LABELS,
 } from "../../data/babyGovernmentSupport";
 
@@ -31,12 +31,12 @@ const config = {
   ageOptions: BGS_AGE_OPTIONS,
   parentalBenefit: BGS_PARENTAL_BENEFIT,
   childAllowance: BGS_CHILD_ALLOWANCE,
+  childAllowanceAges: BGS_CHILD_ALLOWANCE_AGES,
   firstMeeting: BGS_FIRST_MEETING,
   daycareSubsidy: BGS_DAYCARE_SUBSIDY,
   kindergartenSubsidy: BGS_KINDERGARTEN_SUBSIDY,
   homeCare: BGS_HOME_CARE_ALLOWANCE,
   pregnancyMedical: BGS_PREGNANCY_MEDICAL,
-  timeline: BGS_TIMELINE,
   timelineLabels: BGS_TIMELINE_LABELS,
 };
 
@@ -105,17 +105,9 @@ const jsonLd = {
           <button class="bgs-care-btn" data-care="daycare" type="button">어린이집</button>
           <button class="bgs-care-btn" data-care="kindergarten" type="button">유치원</button>
         </div>
-        <p class="bgs-care-note">※ 0~1세 어린이집 이용 시 부모급여 대신 보육료 지원 적용</p>
+        <p class="bgs-care-note">※ 0세가 어린이집에 다니면 보육료와 부모급여 차액을 함께 받습니다. 유치원은 3세부터라 그 전 나이는 가정양육으로 계산합니다.</p>
       </section>
 
-      <section class="bgs-section">
-        <label class="bgs-label" for="bgsIncome">소득 구간</label>
-        <select id="bgsIncome" class="bgs-select">
-          <option value="low">중위소득 150% 이하</option>
-          <option value="high">중위소득 150% 초과</option>
-        </select>
-        <p class="bgs-care-note">※ 산모·신생아 건강관리 서비스 조건 판별에만 사용</p>
-      </section>
     </Fragment>
 
     <!-- default slot: 결과 영역 -->
@@ -184,7 +176,7 @@ const jsonLd = {
 
     <div class="bgs-result-block">
       <h3 class="bgs-result-title">자녀 성장에 따른 월 지원금 변화</h3>
-      <p class="bgs-chart-note">첫째 자녀 기준 · 선택한 보육 형태 적용</p>
+      <p class="bgs-chart-note">자녀 한 명 기준 · 선택한 지역과 보육 형태 적용</p>
       <div class="bgs-chart-wrap">
         <canvas id="bgsTimelineChart"></canvas>
       </div>
@@ -218,4 +210,4 @@ const jsonLd = {
   </SimpleToolShell>
 </BaseLayout>
 
-<script src="/scripts/baby-government-support.js" defer></script>
+<script type="module" is:inline src="/scripts/baby-government-support.js?v=20261225f"></script>

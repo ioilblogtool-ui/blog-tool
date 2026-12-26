@@ -1,4 +1,6 @@
-﻿const $ = (id) => document.getElementById(id);
+import { calcSixPlusSix } from "./six-plus-six-core.js?v=20261225f";
+
+const $ = (id) => document.getElementById(id);
 
 // ── Chart.js 가로 바 차트 ────────────────────────────────────────────────
 let sixCompareChart = null;
@@ -63,36 +65,6 @@ function formatPercent(value) {
   return `${(Number(value || 0) * 100).toFixed(1)}%`;
 }
 
-function normalLeavePay(monthlyWage, monthNumber) {
-  if (monthNumber <= 3) return Math.min(monthlyWage, 2500000);
-  if (monthNumber <= 6) return Math.min(monthlyWage, 2000000);
-  return Math.min(monthlyWage * 0.8, 1600000);
-}
-
-function specialLeavePay(monthlyWage, monthNumber) {
-  const caps = [2500000, 2500000, 3000000, 3500000, 4000000, 4500000];
-  if (monthNumber <= 6) return Math.min(monthlyWage, caps[monthNumber - 1]);
-  return normalLeavePay(monthlyWage, monthNumber);
-}
-
-function allowedLeaveMonths(motherMonths, fatherMonths) {
-  return motherMonths >= 3 && fatherMonths >= 3 ? 18 : 12;
-}
-
-function computeTotal(monthlyWage, months, useSpecial, allowedMonthsCount) {
-  const effectiveMonths = Math.min(months, allowedMonthsCount);
-  let total = 0;
-  const monthly = [];
-
-  for (let month = 1; month <= effectiveMonths; month += 1) {
-    const pay = useSpecial ? specialLeavePay(monthlyWage, month) : normalLeavePay(monthlyWage, month);
-    total += pay;
-    monthly.push(pay);
-  }
-
-  return { total, monthly, effectiveMonths };
-}
-
 function flashButton(button, label) {
   if (!button) return;
   const original = button.textContent;
@@ -125,12 +97,13 @@ function renderSixPlusSix() {
   const childAgeMonths = Number($("sixChildAgeMonths").value || 0);
   const leaveMode = $("sixLeaveMode").value;
 
-  const extensionMonths = allowedLeaveMonths(requestedMotherMonths, requestedFatherMonths);
-  const specialEligible = childAgeMonths <= 18 && requestedMotherMonths > 0 && requestedFatherMonths > 0;
-  const motherSpecial = computeTotal(motherWage, requestedMotherMonths, specialEligible, extensionMonths);
-  const fatherSpecial = computeTotal(fatherWage, requestedFatherMonths, specialEligible, extensionMonths);
-  const motherNormal = computeTotal(motherWage, requestedMotherMonths, false, extensionMonths);
-  const fatherNormal = computeTotal(fatherWage, requestedFatherMonths, false, extensionMonths);
+  const { extensionMonths, specialEligible, specialUntil, motherSpecial, fatherSpecial, motherNormal, fatherNormal } = calcSixPlusSix({
+    motherWage,
+    fatherWage,
+    motherMonths: requestedMotherMonths,
+    fatherMonths: requestedFatherMonths,
+    childAgeMonths,
+  });
 
   const householdTotal = motherSpecial.total + fatherSpecial.total;
   const normalTotal = motherNormal.total + fatherNormal.total;
@@ -139,7 +112,7 @@ function renderSixPlusSix() {
   const replacementRate = originalSalaryTotal > 0 ? householdTotal / originalSalaryTotal : 0;
   const motherGain = motherSpecial.total - motherNormal.total;
   const fatherGain = fatherSpecial.total - fatherNormal.total;
-  const eligibilityLabel = specialEligible ? "6+6 가능" : "6+6 불가";
+  const eligibilityLabel = specialEligible ? `특례 ${specialUntil}개월 적용` : "6+6 불가";
   const modeLabel = leaveMode === "SIMULTANEOUS" ? "동시" : "순차";
 
   setText("sixEligibilitySummary", eligibilityLabel);
@@ -164,7 +137,7 @@ function renderSixPlusSix() {
 
   const largerParent = motherGain === fatherGain ? "부모 모두 비슷하게" : motherGain > fatherGain ? "엄마 쪽이 더 크게" : "아빠 쪽이 더 크게";
   const decisionCopy = specialEligible
-    ? `${largerParent} 체감하는 구조입니다. 두 사람 모두 사용하면 일반 육아휴직보다 총액이 유리합니다.`
+    ? `${largerParent} 체감하는 구조입니다. 특례 상한은 두 사람이 함께 채운 ${specialUntil}개월까지 각각 적용했습니다.`
     : `현재 조건으로는 6+6 특례 적용이 어렵습니다. 자녀 개월 수와 두 사람 사용 여부를 다시 확인해보세요.`;
   const differenceCopy = difference > 0
     ? `일반 육아휴직 대비 ${formatKoreanAmount(difference)} 더 받을 수 있는 흐름입니다.`
@@ -172,6 +145,8 @@ function renderSixPlusSix() {
 
   setText("sixDecisionCopy", decisionCopy);
   setText("sixDifferenceCopy", differenceCopy);
+
+  syncUrl();
 
   // ── KPI 카드 색상 분기 ─────────────────────────────────────────────────
   const eligibilityCard = document.getElementById('sixEligibilitySummary')?.closest('.metric-card');
@@ -222,6 +197,25 @@ function renderSixPlusSix() {
     .join("");
 }
 
+// 공유 링크: 입력값을 주소에 담고, 열 때 되돌린다.
+const URL_FIELDS = { mom: "sixMotherWage", dad: "sixFatherWage", m1: "sixMotherMonths", m2: "sixFatherMonths", child: "sixChildAgeMonths", mode: "sixLeaveMode" };
+
+function syncUrl() {
+  const params = new URLSearchParams(Object.entries(URL_FIELDS).map(([key, id]) => [key, $(id).value]));
+  history.replaceState(null, "", `${location.pathname}?${params}`);
+}
+
+function restoreFromUrl() {
+  const params = new URLSearchParams(location.search);
+  Object.entries(URL_FIELDS).forEach(([key, id]) => {
+    const el = $(id);
+    const value = params.get(key);
+    if (!el || value === null) return;
+    if (el.tagName === "SELECT") { if ([...el.options].some((option) => option.value === value)) el.value = value; }
+    else if (value !== "" && Number(value) >= 0) el.value = value;
+  });
+}
+
 const page = document.querySelector("[data-calculator]")?.dataset.calculator;
 
 if (page === "six-plus-six") {
@@ -247,15 +241,6 @@ if (page === "six-plus-six") {
   });
 
   initChart();
+  restoreFromUrl();
   renderSixPlusSix();
-
-  // ── URL 파라미터 자동 계산 ────────────────────────────────────────────
-  const urlParams = new URLSearchParams(window.location.search);
-  const hasParams = urlParams.has('mom') || urlParams.has('dad') || urlParams.has('m1') || urlParams.has('child');
-  if (hasParams) {
-    setTimeout(() => {
-      const calcBtn = document.getElementById('calcSixPlusSixBtn');
-      if (calcBtn) calcBtn.click();
-    }, 150);
-  }
 }

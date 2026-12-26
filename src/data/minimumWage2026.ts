@@ -2,7 +2,6 @@ export const MINIMUM_WAGE_2026 = 10_320;
 export const MINIMUM_WAGE_2025 = 10_030;
 export const MONTHLY_WEEKS = 365 / 7 / 12;
 export const WEEKLY_HOLIDAY_MIN_HOURS = 15;
-export const NONTAX_MEAL = 200_000;
 
 export const INSURANCE_RATES = {
   nationalPension: 0.0475,
@@ -10,20 +9,6 @@ export const INSURANCE_RATES = {
   longTermCareRatio: 0.1314,
   employmentInsurance: 0.009,
 } as const;
-
-export interface IncomeTaxBracket {
-  minIncome: number;
-  maxIncome: number;
-  monthlyTax: number;
-}
-
-export const INCOME_TAX_BRACKETS: IncomeTaxBracket[] = [
-  { minIncome: 0, maxIncome: 1_060_000, monthlyTax: 0 },
-  { minIncome: 1_060_000, maxIncome: 1_500_000, monthlyTax: 19_520 },
-  { minIncome: 1_500_000, maxIncome: 3_000_000, monthlyTax: 62_010 },
-  { minIncome: 3_000_000, maxIncome: 4_500_000, monthlyTax: 152_960 },
-  { minIncome: 4_500_000, maxIncome: Number.POSITIVE_INFINITY, monthlyTax: 298_010 },
-];
 
 export type HourlyMode = "auto" | "manual";
 export type DeductionMode = "estimated" | "none" | "custom";

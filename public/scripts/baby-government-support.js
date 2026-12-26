@@ -1,20 +1,17 @@
+import { formatManwon, monthlySupportItems, monthlySupportTotal } from "./baby-support-core.js?v=20261225f";
+
 (function () {
   'use strict';
 
   const cfg = JSON.parse(document.getElementById('bgsConfig').textContent);
-  const { localSubsidy, ageOptions, parentalBenefit, childAllowance, firstMeeting,
-          daycareSubsidy, kindergartenSubsidy, homeCare, pregnancyMedical,
-          timeline, timelineLabels } = cfg;
+  const { localSubsidy, ageOptions, firstMeeting, pregnancyMedical, timelineLabels } = cfg;
 
   const state = {
     childCount: 1,
     children: [{ age: 'age0' }],
     region: '서울',
     care: 'home',
-    income: 'low',
   };
-
-  const CHILD_ALLOWANCE_AGES = ['age0', 'age1', 'age2', 'age3to5', 'age6to7'];
 
   // ── 자녀 입력 필드 렌더 ──────────────────────────────────
   function renderChildInputs() {
@@ -42,36 +39,9 @@
 
   // ── 월 지원금 계산 (자녀 1명 기준) ────────────────────────
   function getMonthlyItems(child, idx) {
-    const age = child.age;
-    const care = state.care;
     const prefix = state.childCount > 1 ? `${idx + 1}째 ` : '';
-    const items = [];
-
-    if (care === 'home') {
-      const pb = parentalBenefit[age] || 0;
-      if (pb) items.push({ label: prefix + '부모급여', amount: pb, method: '현금' });
-      const hc = homeCare[age] || 0;
-      if (hc) items.push({ label: prefix + '가정양육수당', amount: hc, method: '현금' });
-    } else if (care === 'daycare') {
-      // 0·1세: 보육료가 부모급여 대체
-      if (age !== 'age0' && age !== 'age1') {
-        const pb = parentalBenefit[age] || 0;
-        if (pb) items.push({ label: prefix + '부모급여', amount: pb, method: '현금' });
-      }
-      const sub = daycareSubsidy[age] || 0;
-      if (sub) items.push({ label: prefix + '보육료 지원', amount: sub, method: '바우처' });
-    } else if (care === 'kindergarten') {
-      const pb = parentalBenefit[age] || 0;
-      if (pb) items.push({ label: prefix + '부모급여', amount: pb, method: '현금' });
-      const sub = kindergartenSubsidy[age] || 0;
-      if (sub) items.push({ label: prefix + '유아학비 지원', amount: sub, method: '바우처' });
-    }
-
-    if (CHILD_ALLOWANCE_AGES.includes(age)) {
-      items.push({ label: prefix + '아동수당', amount: childAllowance, method: '현금' });
-    }
-
-    return items;
+    return monthlySupportItems({ age: child.age, care: state.care, region: state.region }, cfg)
+      .map((item) => ({ ...item, label: prefix + item.label }));
   }
 
   // ── 1회성 지원금 계산 ─────────────────────────────────────
@@ -101,11 +71,7 @@
   }
 
   // ── 포맷 ─────────────────────────────────────────────────
-  function fmt(n) {
-    if (n >= 10000000) return (n / 10000000).toFixed(1).replace(/\.0$/, '') + '천만원';
-    if (n >= 10000) return Math.round(n / 10000) + '만원';
-    return n.toLocaleString() + '원';
-  }
+  const fmt = formatManwon;
 
   // ── 렌더 ─────────────────────────────────────────────────
   function renderResults(monthlyItems, oneTimeItems, totalMonthly, totalOneTime) {
@@ -148,7 +114,7 @@
       if (!ctx) return;
       if (timelineChart) timelineChart.destroy();
 
-      const data = (timeline[state.care] || timeline.home).map(v => Math.round(v / 10000));
+      const data = ageOptions.map((o) => monthlySupportTotal({ age: o.value, care: state.care, region: state.region }, cfg) / 10000);
 
       timelineChart = new Chart(ctx, {
         type: 'line',
@@ -221,7 +187,6 @@
     p.set('ages', state.children.map(c => c.age).join(','));
     p.set('region', state.region);
     p.set('care', state.care);
-    p.set('income', state.income);
     history.replaceState(null, '', '?' + p.toString());
   }
 
@@ -232,12 +197,12 @@
       state.childCount = cnt;
       const ages = (p.get('ages') || '').split(',');
       state.children = Array.from({ length: cnt }, (_, i) => ({
-        age: ages[i] || 'age0',
+        // 예전 공유 링크의 나이 구간 이름을 새 구간으로 옮긴다.
+        age: ({ age6to7: 'age6to8', age8plus: 'age9plus' })[ages[i]] || (ageOptions.some((o) => o.value === ages[i]) ? ages[i] : 'age0'),
       }));
     }
     if (p.get('region') && localSubsidy[p.get('region')]) state.region = p.get('region');
-    if (p.get('care')) state.care = p.get('care');
-    if (p.get('income')) state.income = p.get('income');
+    if (['home', 'daycare', 'kindergarten'].includes(p.get('care'))) state.care = p.get('care');
   }
 
   // ── 이벤트 바인딩 ─────────────────────────────────────────
@@ -271,26 +236,39 @@
       });
     });
 
-    document.getElementById('bgsIncome').addEventListener('change', e => {
-      state.income = e.target.value;
+    document.getElementById('bgsResetBtn')?.addEventListener('click', () => {
+      Object.assign(state, { childCount: 1, children: [{ age: 'age0' }], region: '서울', care: 'home' });
+      syncControls();
+      renderChildInputs();
       calculate();
+    });
+
+    document.getElementById('bgsCopyLinkBtn')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const original = btn.textContent;
+      try {
+        await navigator.clipboard.writeText(location.href);
+        btn.textContent = '링크 복사됨';
+      } catch {
+        btn.textContent = '복사 실패';
+      }
+      setTimeout(() => { btn.textContent = original; }, 1600);
     });
   }
 
   // ── 초기화 ────────────────────────────────────────────────
+  function syncControls() {
+    document.querySelectorAll('.bgs-count-btn').forEach(b =>
+      b.classList.toggle('is-active', +b.dataset.count === state.childCount)
+    );
+    document.querySelectorAll('.bgs-care-btn').forEach(b =>
+      b.classList.toggle('is-active', b.dataset.care === state.care)
+    );
+    document.getElementById('bgsRegion').value = state.region;
+  }
+
   restoreURL();
-
-  document.querySelectorAll('.bgs-count-btn').forEach(b =>
-    b.classList.toggle('is-active', +b.dataset.count === state.childCount)
-  );
-  document.querySelectorAll('.bgs-care-btn').forEach(b =>
-    b.classList.toggle('is-active', b.dataset.care === state.care)
-  );
-  const regionEl = document.getElementById('bgsRegion');
-  if (regionEl) regionEl.value = state.region;
-  const incomeEl = document.getElementById('bgsIncome');
-  if (incomeEl) incomeEl.value = state.income;
-
+  syncControls();
   renderChildInputs();
   bindEvents();
   calculate();
