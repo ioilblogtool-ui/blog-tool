@@ -62,10 +62,31 @@ eq("연 수익률 역산", annualizedDcaReturn(1e5, 120, Array.from({ length: 12
 // 파이어: 칸 단위는 언제나 만원, 은퇴 생활비는 은퇴 시점 물가에서 시작
 if (["3", "30", "300", "120000"].map(parseManwon).join() !== "3,30,300,120000") errors.push("파이어 금액 입력을 만원으로 읽지 않음");
 if (formatManwonText("120000") !== "120,000" || wonToManwonText(2e9) !== "200,000") errors.push("파이어 금액 표시 오류");
-const fire = { currentAge: 35, targetRetireAge: 50, currentNetWorth: 1.8e8, monthlyExpense: 3e6, monthlyInvestment: 1.5e6, annualReturnRate: 0.05, inflationRate: 0.025, withdrawalRate: 0.04, monthlyPassiveIncome: 0, monthlyPension: 0 };
+const fire = { currentAge: 35, targetRetireAge: 50, currentNetWorth: 1.8e8, monthlyExpense: 3e6, monthlyInvestment: 1.5e6, annualReturnRate: 0.05, inflationRate: 0.025, withdrawalRate: 0.04, monthlyPassiveIncome: 0, monthlyPension: 0, pensionStartAge: 65 };
 const depletion = simulateRetirementDepletion(fire, simulateProjection(fire));
 eq("은퇴 첫 달 생활비", depletion.startMonthlyNeed, 3e6 * Math.pow(1.025, 15));
 eq("수익률 5% 자산 소진 나이", depletion.depletedAge, 68.4, 0.1);
+// 연금은 받는 나이부터: 50세 은퇴면 65세까지 비는 15년치를 목표에 더한다
+const pension = { ...fire, annualReturnRate: 0.07, monthlyPension: 1e6 };
+eq("연금 공백 반영 목표(오늘 돈)", simulateProjection(pension).targetToday, 6e8 + 1e6 * 12 * 15);
+eq("65세 은퇴 목표(오늘 돈)", simulateProjection({ ...pension, targetRetireAge: 65 }).targetToday, 6e8);
+eq("65세 전에는 연금 없음", simulateRetirementDepletion(pension, simulateProjection(pension)).startMonthlyNeed, 3e6 * Math.pow(1.025, 15));
+const noGrowth = { ...pension, inflationRate: 0, annualReturnRate: 0 };
+eq("연금 시작 뒤 1년 인출액", (() => { const p = simulateRetirementDepletion(noGrowth, { projectedAtDesired: 2e9 }).points; return p[16].asset - p[17].asset; })(), 24e6);
+eq("95세까지 계산", simulateRetirementDepletion(noGrowth, { projectedAtDesired: 2e9 }).points.at(-1).age, 95, 0);
+const fireHtml = page("tools/fire-calculator");
+const fireConfig = config(fireHtml, "fireConfig");
+for (const b of fireConfig.FIRE_CAGR_BENCHMARKS) {
+  const a = asset(b.assetCode);
+  for (const n of [5, 10, 20]) {
+    if (b[`cagr${n}y`] === null) { if (a.availableFrom <= DCA_END_YEAR - n + 1) errors.push(`${b.label} ${n}년 수익률이 빠짐`); continue; }
+    let v = 1;
+    for (let y = DCA_END_YEAR - n + 1; y <= DCA_END_YEAR; y += 1) v *= 1 + a.yearlyReturns[y] + (a.dividendYields?.[y] ?? 0);
+    eq(`${b.label} ${n}년 연평균`, b[`cagr${n}y`], v ** (1 / n) - 1, 1e-6);
+  }
+}
+for (const text of ["9억원", "10억 2,857만원", "연금 받는 나이"]) has("파이어", fireHtml, text);
+for (const old of ["168만 9천원", "168.9", "All Weather", "재현 불가", "언제쯌", "이분 탐색"]) hasNot("파이어", fireHtml, old);
 
 // 코인
 if (parsePrice("250.5") !== 250.5 || parsePrice("0.02") !== 0.02 || parsePrice("") !== null || formatPriceText("1234.") !== "1,234.") errors.push("코인 단가 소수점 처리 오류");
