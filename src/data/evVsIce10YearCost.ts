@@ -1,10 +1,8 @@
-export const EVI_SUBSIDIES: Record<string, { national: number; local: number }> = {
-  seoul:    { national: 650, local: 200 },
-  gyeonggi: { national: 650, local: 300 },
-  busan:    { national: 650, local: 350 },
-  daegu:    { national: 650, local: 400 },
-  incheon:  { national: 650, local: 300 },
-  gwangju:  { national: 650, local: 500 },
+// 만원. 국가 보조금은 2026년 중·대형 승용차 상한. 서울은 국비+시비 최대 754만원에서 국비를 뺀 값이고, 다른 지역은 추정이다.
+// 차 가격 5,300만원 이상은 절반, 8,500만원 이상은 0원으로 계산한다.
+export const EVI_SUBSIDIES = {
+  nationalMax: 580,
+  local: { seoul: 174, gyeonggi: 300, busan: 350, daegu: 400, incheon: 300, gwangju: 500 } as Record<string, number>,
 };
 
 export const EVI_REGION_LABELS: Record<string, string> = {
@@ -17,14 +15,15 @@ export const EVI_DEFAULTS = {
   holdYears: 10,
   region: "seoul",
   evPrice: 5500,
-  evBattery: 77,
   homeChargePct: 70,
   homeChargeRate: 120,
   publicChargeRate: 300,
   includeBatteryReplace: false,
   evInsuranceAnnual: 130,
+  evMaintenanceAnnual: 30,
   icePrice: 3500,
   iceFuelEff: 12,
+  iceCc: 2000,
   iceFuelPrice: 1700,
   iceMaintenanceAnnual: 50,
   iceInsuranceAnnual: 110,
@@ -34,14 +33,14 @@ export const EVI_META = {
   slug: "ev-vs-ice-10year-cost",
   title: "전기차 vs 내연기관 10년 유지비 계산기 2026 | 언제 본전 뽑나?",
   description: "차량가격·보조금·충전비·연료비 입력하면 10년 총비용 비교와 손익분기점 바로 계산. 배터리 교체 시나리오 포함.",
-  updatedAt: "2026-06-17",
+  updatedAt: "2026-12-26",
   caution: "전비·연비·보험료는 차종 및 운전 습관에 따라 다릅니다. 보조금은 예산 소진 시 변경될 수 있습니다.",
 };
 
 export const EVI_FAQ = [
   {
     question: "전기차가 내연기관보다 10년 기준 정말 저렴한가요?",
-    answer: "보조금을 받고 가정충전 위주로 사용한다면 대부분의 경우 5~7년 내에 손익분기점을 넘어 전기차가 유리해집니다. 단, 공공충전만 사용하거나 배터리 교체가 필요한 경우 비용 이점이 줄어들 수 있습니다.",
+    answer: "주행거리가 길고 가정충전 비중이 높을수록 전기차가 유리합니다. 다만 차 가격이 5,300만원을 넘으면 보조금이 절반으로 줄고, 배터리를 교체하면 10년 총비용이 뒤집힐 수 있습니다. 위 계산기에 본인 조건을 넣어 확인하세요.",
   },
   {
     question: "전기차 배터리 교체 비용은 얼마인가요?",
@@ -49,7 +48,7 @@ export const EVI_FAQ = [
   },
   {
     question: "2026년 전기차 보조금은 얼마인가요?",
-    answer: "2026년 기준 국가 보조금은 차종에 따라 최대 650만원이며, 지자체 보조금은 지역에 따라 200~500만원 수준입니다. 서울은 약 200만원, 광주는 약 500만원으로 지역 차이가 큽니다. 보조금은 예산 소진 시 조기 마감될 수 있습니다.",
+    answer: "국가 보조금은 중·대형 승용차 최대 580만원입니다. 차 가격이 5,300만원 미만이면 전액, 8,500만원 미만이면 절반을 받습니다. 서울은 국비와 시비를 합쳐 최대 754만원입니다. 내연기관차를 처분하면 전환지원금(국비 100만원, 서울은 30만원 추가)이 따로 있습니다. 예산이 떨어지면 일찍 마감될 수 있습니다.",
   },
   {
     question: "아파트 거주자는 공공충전만 써야 하나요?",

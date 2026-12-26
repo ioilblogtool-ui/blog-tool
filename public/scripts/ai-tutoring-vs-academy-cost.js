@@ -1,3 +1,5 @@
+import { shareInputs } from "./form-share-url.js?v=20261227a";
+
 (function () {
   const dataEl = document.getElementById("atacData");
   if (!dataEl) return;
@@ -53,7 +55,6 @@
       subjectCount: number("atac-subject-count", defaults.subjectCount),
       subjects: checkedValues("atac-subjects"),
       weeklyClassCount: number("atac-weekly-class-count", defaults.weeklyClassCount),
-      minutesPerClass: number("atac-minutes-per-class", defaults.minutesPerClass),
       weeksPerMonth: number("atac-weeks-per-month", defaults.weeksPerMonth),
       academyFeePerSubject: number("atac-academy-fee", defaults.academyFeePerSubject),
       usePrivateTutoring: bool("atac-use-private-tutoring"),
@@ -109,11 +110,14 @@
     };
     const aiSubscriptions = input.selectedAiTools.reduce((sum, id) => sum + (aiPriceMap[id] || 0), 0);
     const keptAcademy = input.academyFeePerSubject * Math.min(input.academySubjectsKept, input.subjectCount) * input.childCount;
+    // 유지하지 않는 학원 과목과 개인 과외는 대체율만큼 줄고, 나머지는 계속 든다.
+    const remainRate = 1 - clamp(input.aiReplaceRate, 0, 100) / 100;
+    const remainingLessons = (academy - keptAcademy + tutoring) * remainRate;
     const reducedExtra = extra * (1 - clamp(input.classReductionRate, 0, 100) / 100);
     const parentTimeCost = input.includeParentTimeCost
       ? input.parentWeeklyCareHours * input.parentHourlyValue * input.weeksPerMonth
       : 0;
-    const aiTotal = aiSubscriptions + keptAcademy + reducedExtra + parentTimeCost + input.aiMaterialCost;
+    const aiTotal = aiSubscriptions + keptAcademy + remainingLessons + reducedExtra + parentTimeCost + input.aiMaterialCost;
     const monthlySaving = currentTotal - aiTotal;
     const annualSaving = monthlySaving * 12;
     const savingRate = currentTotal > 0 ? (monthlySaving / currentTotal) * 100 : 0;
@@ -149,6 +153,7 @@
       currentTotal,
       aiSubscriptions,
       keptAcademy,
+      remainingLessons,
       reducedExtra,
       parentTimeCost,
       aiTotal,
@@ -162,24 +167,17 @@
     };
   }
 
+  // 전환 방식마다 대체율·유지 과목·부대비 감소율이 정해져 있다.
+  function scenarioValues(type, subjectCount) {
+    if (type === "fullAi") return { academySubjectsKept: 0, classReductionRate: 100, aiReplaceRate: 90 };
+    if (type === "academy") return { academySubjectsKept: subjectCount, classReductionRate: 0, aiReplaceRate: 0 };
+    return { academySubjectsKept: Math.min(1, subjectCount), classReductionRate: 50, aiReplaceRate: 50 };
+  }
+
   function scenarioResult(input, type) {
-    const scenarioInput = { ...input };
-    if (type === "fullAi") {
-      scenarioInput.academySubjectsKept = 0;
-      scenarioInput.classReductionRate = 100;
-      scenarioInput.aiReplaceRate = 90;
-    }
-    if (type === "hybrid") {
-      scenarioInput.academySubjectsKept = Math.min(1, input.subjectCount);
-      scenarioInput.classReductionRate = 50;
-      scenarioInput.aiReplaceRate = 50;
-    }
-    if (type === "academy") {
-      scenarioInput.academySubjectsKept = input.subjectCount;
-      scenarioInput.classReductionRate = 0;
-      scenarioInput.aiReplaceRate = 10;
-    }
-    return calculate(scenarioInput);
+    if (type !== "academy") return calculate({ ...input, ...scenarioValues(type, input.subjectCount) });
+    // 학원을 그대로 다니면 AI 비용도 들지 않는다.
+    return calculate({ ...input, ...scenarioValues(type, input.subjectCount), selectedAiTools: [], aiMaterialCost: 0, includeParentTimeCost: false });
   }
 
   function render(input, result) {
@@ -217,6 +215,7 @@
       ["현재 교재·교통·간식비", result.extra, "사용자 입력"],
       ["AI 구독료", result.aiSubscriptions, "가격 확인 필요"],
       ["유지 학원비", result.keptAcademy, "시뮬레이션"],
+      ["대체하지 못한 학원·과외비", result.remainingLessons, "시뮬레이션"],
       ["보호자 시간 비용", result.parentTimeCost, input.includeParentTimeCost ? "추정" : "제외"],
       ["AI 전환 후 부대비용", result.reducedExtra + input.aiMaterialCost, "시뮬레이션"],
     ];
@@ -289,7 +288,6 @@
     setValue("atac-subject-count", defaults.subjectCount);
     setCheckedGroup("atac-subjects", defaults.subjects);
     setValue("atac-weekly-class-count", defaults.weeklyClassCount);
-    setValue("atac-minutes-per-class", defaults.minutesPerClass);
     setValue("atac-weeks-per-month", defaults.weeksPerMonth);
     setValue("atac-academy-fee", defaults.academyFeePerSubject);
     setValue("atac-use-private-tutoring", defaults.usePrivateTutoring);
@@ -317,16 +315,7 @@
   }
 
   async function copyLink() {
-    const input = readInput();
-    const params = new URLSearchParams({
-      grade: input.gradeLevel,
-      subjects: input.subjects.join(","),
-      fee: String(input.academyFeePerSubject),
-      scenario: input.scenarioType,
-      replace: String(input.aiReplaceRate),
-    });
-    const url = `${location.origin}${location.pathname}?${params.toString()}`;
-    await navigator.clipboard?.writeText(url);
+    await navigator.clipboard?.writeText(location.href);
     const button = $("#atacCopyLinkBtn");
     if (button) {
       const old = button.textContent;
@@ -341,8 +330,44 @@
     el.addEventListener("input", calculateAndRender);
     el.addEventListener("change", calculateAndRender);
   });
+  $$('input[name="atac-scenario-type"]').forEach((radio) => radio.addEventListener("change", () => {
+    const values = scenarioValues(radio.value, readInput().subjectCount);
+    setValue("atac-academy-subjects-kept", values.academySubjectsKept);
+    setValue("atac-class-reduction-rate", values.classReductionRate);
+    setValue("atac-ai-replace-rate", values.aiReplaceRate);
+    calculateAndRender();
+  }));
   $$("[data-atac-preset]").forEach((button) => button.addEventListener("click", () => applyPreset(button.dataset.atacPreset)));
   $("#atacResetBtn")?.addEventListener("click", resetDefaults);
   $("#atacCopyLinkBtn")?.addEventListener("click", copyLink);
   calculateAndRender();
+  shareInputs({
+    scenario: "atac-scenario-type",
+    grade: "atac-grade-level",
+    kids: "atac-child-count",
+    n: "atac-subject-count",
+    subjects: "atac-subjects",
+    weekly: "atac-weekly-class-count",
+    weeks: "atac-weeks-per-month",
+    fee: "atac-academy-fee",
+    tutor: "atac-use-private-tutoring",
+    tRate: "atac-tutoring-hourly-rate",
+    tHours: "atac-weekly-tutoring-hours",
+    mat: "atac-material-cost",
+    bus: "atac-transport-cost",
+    snack: "atac-snack-cost",
+    ai: "atac-ai-tools",
+    gpt: "atac-chatgpt-price",
+    khan: "atac-khanmigo-price",
+    wrtn: "atac-wrtn-price",
+    other: "atac-other-ai-price",
+    aiMat: "atac-ai-material-cost",
+    pHours: "atac-parent-weekly-care-hours",
+    pRate: "atac-parent-hourly-value",
+    pOn: "atac-include-parent-time-cost",
+    replace: "atac-ai-replace-rate",
+    kept: "atac-academy-subjects-kept",
+    cut: "atac-class-reduction-rate",
+    risk: "atac-risk-level",
+  });
 })();

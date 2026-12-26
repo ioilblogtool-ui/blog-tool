@@ -1,3 +1,5 @@
+import { shareInputs } from "./form-share-url.js?v=20261227a";
+
 (function () {
   "use strict";
 
@@ -84,7 +86,9 @@
     const special = state.overrides.daycareSpecial ?? estimatedSpecial;
     const hidden = state.overrides.daycareHidden ?? estimatedHidden;
     const discount = Math.round((special + hidden) * (profile.discountRate || 0));
-    const monthly = Math.max(0, baseNet + special + hidden - discount);
+    const beforeExtra = Math.max(0, baseNet + special + hidden - discount);
+    const extraSupport = Math.min(beforeExtra, support.freeCareExtra?.daycare || 0);
+    const monthly = beforeExtra - extraSupport;
 
     return {
       label: profile.label,
@@ -96,6 +100,7 @@
       special,
       hidden,
       discount,
+      extraSupport,
       note: profile.note,
     };
   }
@@ -123,7 +128,10 @@
     const afterschoolNet = Math.max(0, afterschool - afterschoolSupport);
     const hidden = state.overrides.kindergartenHidden ?? estimatedHidden;
     const discount = Math.round((afterschoolNet + hidden) * (profile.discountRate || 0));
-    const monthly = Math.max(0, baseNet + afterschoolNet + hidden - discount);
+    const beforeExtra = Math.max(0, baseNet + afterschoolNet + hidden - discount);
+    const extraRule = state.kindergartenType === "public" ? support.freeCareExtra?.kindergartenPublic : support.freeCareExtra?.kindergartenPrivate;
+    const extraSupport = available ? Math.min(beforeExtra, extraRule || 0) : 0;
+    const monthly = beforeExtra - extraSupport;
 
     return {
       label: profile.label,
@@ -138,6 +146,7 @@
       afterschoolNet,
       hidden,
       discount,
+      extraSupport,
       note: profile.note,
     };
   }
@@ -170,6 +179,7 @@
         row("특별활동비", formatKRWFull(daycare.special), "추정 또는 직접입력"),
         row("급식·간식·차량·연장", formatKRWFull(daycare.hidden), "추정 또는 직접입력"),
         daycare.discount > 0 ? row("복지 절감", `-${formatKRWFull(daycare.discount)}`, "추정") : "",
+        daycare.extraSupport > 0 ? row("4~5세 추가 지원", `-${formatKRWFull(daycare.extraSupport)}`, "공식") : "",
       ].join("");
     }
 
@@ -182,6 +192,7 @@
             row("방과후·특성화", formatKRWFull(kindergarten.afterschool), "추정 또는 직접입력"),
             row("방과후 지원", `-${formatKRWFull(kindergarten.afterschoolSupport)}`, "공식"),
             row("급식·차량·교재", formatKRWFull(kindergarten.hidden), "추정 또는 직접입력"),
+            kindergarten.extraSupport > 0 ? row("4~5세 추가 지원", `-${formatKRWFull(kindergarten.extraSupport)}`, "공식") : "",
           ].join("")
         : row("유치원 비교", "대상 아님", "만 3세부터 현실 비교 권장");
     }
@@ -296,7 +307,7 @@
 
   function bind() {
     $("dkAge")?.addEventListener("change", (event) => {
-      state.age = Number(event.target.value) || 3;
+      state.age = Number(event.target.value);
       render();
     });
 
@@ -380,6 +391,7 @@
     bind();
     syncDefaultInputs();
     render();
+    shareInputs({ age: "dkAge", region: "dkRegion", home: "dkHousehold", daycare: "dkDaycareType", kinder: "dkKindergartenType", ds: "dkDaycareSpecial", dh: "dkDaycareHidden", ka: "dkKindergartenAfterschool", kh: "dkKindergartenHidden" });
   }
 
   if (document.readyState === "loading") {

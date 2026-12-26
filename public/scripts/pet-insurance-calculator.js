@@ -1,3 +1,5 @@
+import { comparePetInsurance } from "./pet-insurance-core.js?v=20261227a";
+
 (function () {
   'use strict';
 
@@ -8,39 +10,13 @@
     coverageLimit: cfg.defaults.coverageLimit,
     coverageRate: cfg.defaults.coverageRate,
     annualRoutine: cfg.defaults.annualRoutine,
+    annualTreatment: cfg.defaults.annualTreatment,
     emergencyProb: cfg.defaults.emergencyProb,
     emergencyCost: cfg.defaults.emergencyCost,
     analysisYears: cfg.defaults.analysisYears,
   };
 
   let chartInst = null;
-
-  // ── 계산 ──────────────────────────────────────────────────
-  function calcResult(overrides) {
-    const d = Object.assign({}, state, overrides || {});
-    const annualPremium = d.monthlyPremium * 12;
-    const annualExpected = d.annualRoutine + d.emergencyProb * d.emergencyCost;
-    const coverable = Math.min(annualExpected, d.coverageLimit);
-    const covered = coverable * d.coverageRate;
-    const selfPay = annualExpected - covered;
-    const insuranceAnnual = annualPremium + selfPay;
-    const noInsuranceAnnual = annualExpected;
-
-    const insuranceCum = [], noInsuranceCum = [];
-    for (let y = 1; y <= d.analysisYears; y++) {
-      insuranceCum.push(insuranceAnnual * y);
-      noInsuranceCum.push(noInsuranceAnnual * y);
-    }
-
-    // 손익분기점: 누적 보험료 = 응급 1회 보장금액이 되는 시점
-    const coveredOnce = Math.min(d.emergencyCost, d.coverageLimit) * d.coverageRate;
-    const breakEvenYears = annualPremium > 0 ? coveredOnce / annualPremium : null;
-
-    const lastY = d.analysisYears;
-    const saving = noInsuranceCum[lastY - 1] - insuranceCum[lastY - 1];
-
-    return { annualPremium, insuranceAnnual, noInsuranceAnnual, insuranceCum, noInsuranceCum, breakEvenYears, coveredOnce, saving };
-  }
 
   // ── 포맷 ──────────────────────────────────────────────────
   function fw(v) { return Math.round(v).toLocaleString('ko-KR') + '원'; }
@@ -97,23 +73,22 @@
   }
 
   // ── 시나리오 ──────────────────────────────────────────────
-  function calcScenario(overrides) {
-    const r = calcResult(overrides);
-    const saving = r.noInsuranceCum[state.analysisYears - 1] - r.insuranceCum[state.analysisYears - 1];
+  function calcScenario(emergencies, overrides) {
+    const { saving } = comparePetInsurance({ ...state, ...overrides }, emergencies);
     if (saving > 0) return `${state.analysisYears}년 후 보험이 ${fws(saving)} 절감`;
     return `${state.analysisYears}년 후 비보험이 ${fws(-saving)} 저렴`;
   }
 
   // ── 렌더 ──────────────────────────────────────────────────
   function render() {
-    const result = calcResult();
+    const result = comparePetInsurance(state);
     const { analysisYears } = state;
 
     // KPI
-    if (result.breakEvenYears !== null) {
-      const beY = result.breakEvenYears;
-      setResult('breakEven', beY < 1 ? '1년 미만' : `약 ${beY.toFixed(1)}년`);
-      setResult('breakEvenLabel', '응급 1회 보장금액 회수 시점');
+    if (result.premiumYears !== null) {
+      const beY = result.premiumYears;
+      setResult('breakEven', `보험료 ${beY.toFixed(1)}년 치`);
+      setResult('breakEvenLabel', `응급 1회에 받는 보험금 ${fws(result.coveredOnce)}`);
     } else {
       setResult('breakEven', '—');
       setResult('breakEvenLabel', '계산 불가');
@@ -136,9 +111,9 @@
     }
 
     // 시나리오
-    setResult('scenarioGood', calcScenario({ emergencyProb: 0 }));
-    setResult('scenarioAvg', calcScenario());
-    setResult('scenarioBad', calcScenario({ emergencyProb: 1, emergencyCost: 3_000_000 }));
+    setResult('scenarioGood', calcScenario(0));
+    setResult('scenarioAvg', calcScenario(null));
+    setResult('scenarioBad', calcScenario(1, { emergencyCost: 3_000_000 }));
 
     renderChart(result);
   }
@@ -171,6 +146,7 @@
       coverageLimit: state.coverageLimit,
       coverageRatePct: Math.round(state.coverageRate * 100),
       annualRoutine: state.annualRoutine,
+      annualTreatment: state.annualTreatment,
       emergencyProbPct: Math.round(state.emergencyProb * 100),
       emergencyCost: state.emergencyCost,
       analysisYears: state.analysisYears,
@@ -195,8 +171,10 @@
     document.querySelectorAll('[data-pic-num]').forEach(el => {
       el.addEventListener('change', () => {
         const key = el.dataset.picNum;
-        const raw = Number(el.value.replace(/,/g, ''));
-        if (isNaN(raw)) return;
+        const typed = Number(el.value.replace(/,/g, ''));
+        if (isNaN(typed)) return;
+        const [min, max] = { coverageRatePct: [0, 100], emergencyProbPct: [0, 100], analysisYears: [1, 30] }[key] || [0, Infinity];
+        const raw = Math.min(max, Math.max(min, typed));
         syncNumFromSlider(key, raw);
         document.querySelectorAll(`[data-pic="${key}"]`).forEach(s => { s.value = raw; });
         el.value = raw.toLocaleString('ko-KR');

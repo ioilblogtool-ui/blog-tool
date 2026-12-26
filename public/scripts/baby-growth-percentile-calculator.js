@@ -1,7 +1,8 @@
-﻿const configEl = document.getElementById("babyGrowthConfig");
+﻿import { bandForMonth, growthCategory, growthPercentile, growthTable, percentileLabel } from "./baby-growth-core.js?v=20261227a";
+
+const configEl = document.getElementById("babyGrowthConfig");
 const {
   BABY_GROWTH_DEFAULT_INPUT,
-  BABY_GROWTH_TABLES,
   FEEDING_GUIDES,
   DEVELOPMENT_GUIDES,
   VACCINATION_GUIDES,
@@ -123,79 +124,9 @@ function getAgeMetrics(input) {
   };
 }
 
-function findPoints(table, month) {
-  const clampedMonth = clamp(month, table[0].month, table[table.length - 1].month);
-  let lower = table[0];
-  let upper = table[table.length - 1];
-  for (let i = 0; i < table.length - 1; i += 1) {
-    if (clampedMonth >= table[i].month && clampedMonth <= table[i + 1].month) {
-      lower = table[i];
-      upper = table[i + 1];
-      break;
-    }
-  }
-  return { lower, upper, clampedMonth };
-}
-
-function interpolatePoint(lower, upper, month) {
-  if (lower.month === upper.month) return lower;
-  const ratio = (month - lower.month) / (upper.month - lower.month);
-  return {
-    p3: lower.p3 + (upper.p3 - lower.p3) * ratio,
-    p10: lower.p10 + (upper.p10 - lower.p10) * ratio,
-    p25: lower.p25 + (upper.p25 - lower.p25) * ratio,
-    p50: lower.p50 + (upper.p50 - lower.p50) * ratio,
-    p75: lower.p75 + (upper.p75 - lower.p75) * ratio,
-    p90: lower.p90 + (upper.p90 - lower.p90) * ratio,
-    p97: lower.p97 + (upper.p97 - lower.p97) * ratio,
-  };
-}
-
-function percentileFromThresholds(value, point) {
-  const ranges = [
-    { p: 3, v: point.p3 },
-    { p: 10, v: point.p10 },
-    { p: 25, v: point.p25 },
-    { p: 50, v: point.p50 },
-    { p: 75, v: point.p75 },
-    { p: 90, v: point.p90 },
-    { p: 97, v: point.p97 },
-  ];
-
-  if (value <= ranges[0].v) return 3;
-  if (value >= ranges[ranges.length - 1].v) return 97;
-
-  for (let i = 0; i < ranges.length - 1; i += 1) {
-    const current = ranges[i];
-    const next = ranges[i + 1];
-    if (value >= current.v && value <= next.v) {
-      const ratio = (value - current.v) / (next.v - current.v || 1);
-      return Math.round(current.p + (next.p - current.p) * ratio);
-    }
-  }
-
-  return 50;
-}
-
-function categoryFromPercentile(p) {
-  if (p < 3 || p > 97) return "상담 권장 구간";
-  if (p < 10 || p > 90) return "경계 관찰 구간";
-  return "평균 범위";
-}
-
-function evaluateMetric(table, month, value) {
-  const { lower, upper, clampedMonth } = findPoints(table, month);
-  const point = interpolatePoint(lower, upper, clampedMonth);
-  const percentile = percentileFromThresholds(value, point);
-  return {
-    percentile,
-    category: categoryFromPercentile(percentile),
-    point,
-  };
-}
-
-function findBand(bands, month) {
-  return bands.find((item) => month >= item.monthStart && month <= item.monthEnd) || bands[bands.length - 1];
+function evaluateMetric(sex, metric, month, value) {
+  const percentile = growthPercentile(sex, metric, month, value);
+  return { percentile, label: percentileLabel(percentile), category: growthCategory(percentile) };
 }
 
 function buildSummary(results) {
@@ -223,12 +154,12 @@ function buildSummary(results) {
   };
 }
 
-function makePercentileCard(label, percentile, value, unit, colorClass) {
+function makePercentileCard(label, { percentile, label: percentileText }, value, unit, colorClass) {
   return `
     <article class="bg-percentile-card ${colorClass}">
       <div class="bg-percentile-card__head">
         <p>${label}</p>
-        <strong>P${percentile}</strong>
+        <strong>${percentileText}</strong>
       </div>
       <div class="bg-percentile-bar">
         <span class="bg-percentile-bar__fill" style="width:${clamp(percentile, 3, 97)}%"></span>
@@ -250,7 +181,10 @@ function renderList(node, items) {
 
 function renderAgeNote(metrics, input) {
   if (!ageNote) return;
-  if (input.useCorrectedAge) {
+  const usedMonths = input.useCorrectedAge ? metrics.correctedMonths : metrics.chronologicalMonths;
+  if (usedMonths > 24) {
+    ageNote.innerHTML = `<strong>24개월이 지난 아기입니다</strong><span>현재 ${usedMonths.toFixed(1)}개월이지만 기준표가 24개월까지라 24개월 값으로 계산했습니다. 결과를 참고하지 마세요.</span>`;
+  } else if (input.useCorrectedAge) {
     ageNote.innerHTML = `<strong>교정 월령 기준 사용 중</strong><span>실제 월령 ${metrics.chronologicalMonths.toFixed(1)}개월 · 교정 월령 ${metrics.correctedMonths.toFixed(1)}개월</span>`;
   } else {
     ageNote.innerHTML = `<strong>실제 월령 기준 사용 중</strong><span>현재 ${metrics.chronologicalMonths.toFixed(1)}개월 기준으로 계산합니다.</span>`;
@@ -306,10 +240,9 @@ function metricValue(metric, input) {
 function renderChart(input, month) {
   const canvas = document.getElementById("bgGrowthChart");
   if (!canvas || typeof Chart === "undefined") return;
-  const table = BABY_GROWTH_TABLES[input.sex][activeChartMetric];
+  const table = growthTable(input.sex, activeChartMetric);
   const currentValue = metricValue(activeChartMetric, input);
   const labels = table.map((item) => `${item.month}개월`);
-  const currentSeries = table.map((item) => (item.month === table[0].month ? null : null));
   const highlightPoint = table.map((item) => (item.month === Math.round(clamp(month, 0, 24)) ? currentValue : null));
   if (!highlightPoint.some((item) => item !== null)) {
     highlightPoint.push(currentValue);
@@ -414,14 +347,13 @@ function render() {
   const input = getInput();
   const ageMetrics = getAgeMetrics(input);
   const month = clamp(ageMetrics.effectiveMonths, 0, 24);
-  const tables = BABY_GROWTH_TABLES[input.sex];
-  const weight = evaluateMetric(tables.weight, month, input.weightKg);
-  const height = evaluateMetric(tables.height, month, input.heightCm);
-  const head = evaluateMetric(tables.head, month, input.headCircumferenceCm);
+  const weight = evaluateMetric(input.sex, "weight", month, input.weightKg);
+  const height = evaluateMetric(input.sex, "height", month, input.heightCm);
+  const head = evaluateMetric(input.sex, "head", month, input.headCircumferenceCm);
   const summary = buildSummary({ weight, height, head });
-  const feeding = findBand(FEEDING_GUIDES, month);
-  const development = findBand(DEVELOPMENT_GUIDES, month);
-  const vaccination = findBand(VACCINATION_GUIDES, month);
+  const feeding = bandForMonth(FEEDING_GUIDES, month);
+  const development = bandForMonth(DEVELOPMENT_GUIDES, month);
+  const vaccination = bandForMonth(VACCINATION_GUIDES, month);
   const dailyMin = Math.round(input.weightKg * feeding.dailyMlPerKgMin);
   const dailyMax = Math.round(input.weightKg * feeding.dailyMlPerKgMax);
 
@@ -433,11 +365,11 @@ function render() {
     ? `실제 ${ageMetrics.chronologicalMonths.toFixed(1)}개월 · 교정 ${ageMetrics.correctedMonths.toFixed(1)}개월`
     : `실제 월령 기준`;
 
-  weightPercentile.textContent = `P${weight.percentile}`;
+  weightPercentile.textContent = weight.label;
   weightCategory.textContent = weight.category;
-  heightPercentile.textContent = `P${height.percentile}`;
+  heightPercentile.textContent = height.label;
   heightCategory.textContent = height.category;
-  headPercentile.textContent = `P${head.percentile}`;
+  headPercentile.textContent = head.label;
   headCategory.textContent = head.category;
 
   summaryHeadline.textContent = summary.headline;
@@ -446,9 +378,9 @@ function render() {
   resultSubcopy.textContent = `${input.sex === "male" ? "남아" : "여아"} · ${month.toFixed(1)}개월 기준 결과입니다.`;
 
   percentileGrid.innerHTML = [
-    makePercentileCard("몸무게", weight.percentile, input.weightKg, "kg", "bg-percentile-card--mint"),
-    makePercentileCard("키", height.percentile, input.heightCm, "cm", "bg-percentile-card--sky"),
-    makePercentileCard("머리둘레", head.percentile, input.headCircumferenceCm, "cm", "bg-percentile-card--sand"),
+    makePercentileCard("몸무게", weight, input.weightKg, "kg", "bg-percentile-card--mint"),
+    makePercentileCard("키", height, input.heightCm, "cm", "bg-percentile-card--sky"),
+    makePercentileCard("머리둘레", head, input.headCircumferenceCm, "cm", "bg-percentile-card--sand"),
   ].join("");
 
   feedingDaily.textContent = `${dailyMin.toLocaleString("ko-KR")}~${dailyMax.toLocaleString("ko-KR")}ml`;

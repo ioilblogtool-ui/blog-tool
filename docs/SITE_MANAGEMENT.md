@@ -12,7 +12,7 @@
 | 도메인 | `bigyocalc.com` (`www` 는 301 로 이동) |
 | 배포 | Cloudflare Pages. `main` 병합 시 자동 배포, PR 마다 미리보기 URL |
 | CI | GitHub Actions `.github/workflows/ci.yml` ([`GIT_WORKFLOW.md`](./GIT_WORKFLOW.md)) |
-| 서버 함수 | `functions/api/stock-prices.js` → `/api/stock-prices` |
+| 서버 함수 | `functions/api/stock-prices.js` → `/api/stock-prices`, `functions/api/exchange-rates.js` → `/api/exchange-rates` (유럽중앙은행·Frankfurter, 인증키 없음) |
 | 환경변수 | `DATA_GO_KR_KEY` — Cloudflare Pages 대시보드에서만 설정 ([`SECURITY.md`](./SECURITY.md)) |
 | 주소 이동 | `public/_redirects` |
 | 캐시 | `public/_headers` (글꼴) |

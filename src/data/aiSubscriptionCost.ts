@@ -64,7 +64,7 @@ export const AI_SUBSCRIPTION_META = {
   subtitle:
     "ChatGPT, Claude, Copilot, Perplexity, Notion AI 같은 AI 구독료를 한 달 기준으로 합산하고, 시간 절감 효과 대비 ROI를 추정합니다.",
   updatedAt: "2026년 5월",
-  defaultExchangeRate: 1400,
+  defaultExchangeRate: 1335,
   defaultMonthlyWorkHours: 160,
   defaultHourlyValueKrw: 30000,
   defaultMonthlySavedHours: 10,

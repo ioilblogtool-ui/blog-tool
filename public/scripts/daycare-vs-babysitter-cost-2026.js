@@ -35,7 +35,9 @@
 
   function calculate(input) {
     const daycareSubsidy = (cfg.daycareSubsidy || {})[input.childAge] || 0;
-    const daycareNetCost = Math.max(input.extraCostMonthly, 0);
+    const daycareCash = (cfg.daycareCash || {})[input.childAge] || 0;
+    // 지원금이 비용보다 많으면 음수가 된다. 0으로 자르면 두 선택의 차이가 틀어진다.
+    const daycareNetCost = Math.max(input.extraCostMonthly, 0) - daycareCash;
 
     const homeCareAllowance = (cfg.homeCareAllowance || {})[input.childAge] || 0;
 
@@ -49,7 +51,7 @@
       homeCareGross = shortWork.incomeLoss;
       homeCareGrossLabel = '단축근무 임금손실';
     }
-    const homeCareNetCost = Math.max(homeCareGross - homeCareAllowance, 0);
+    const homeCareNetCost = homeCareGross - homeCareAllowance;
 
     const monthlyDifference = homeCareNetCost - daycareNetCost;
     const cheaperOption = monthlyDifference >= 0 ? 'DAYCARE' : 'HOME_CARE';
@@ -57,6 +59,7 @@
 
     return {
       daycareSubsidy,
+      daycareCash,
       daycareNetCost,
       homeCareAllowance,
       homeCareGross,
@@ -119,12 +122,6 @@
     if (sitterSection) sitterSection.classList.toggle('is-hidden', !isSitter);
     if (shortWorkSection) shortWorkSection.classList.toggle('is-hidden', isSitter);
 
-    if (state.homeCareMode === 'sitterFull') {
-      state.sitterWeeklyHours = state.sitterWeeklyHours < 30 ? 40 : state.sitterWeeklyHours;
-    } else if (state.homeCareMode === 'sitterPart') {
-      state.sitterWeeklyHours = state.sitterWeeklyHours > 30 ? 20 : state.sitterWeeklyHours;
-    }
-
     const sitterCta = document.querySelector('[data-dvb-cta="sitter"]');
     const shortWorkCta = document.querySelector('[data-dvb-cta="shortWork"]');
     if (sitterCta) sitterCta.classList.toggle('is-hidden', !isSitter);
@@ -136,7 +133,8 @@
     const result = calculate(state);
 
     setResult('daycareSubsidy', fw(result.daycareSubsidy) + ' (체감 0원)');
-    setResult('daycareExtra', fw(result.daycareNetCost));
+    setResult('daycareExtra', fw(state.extraCostMonthly));
+    setResult('daycareCash', fw(result.daycareCash));
     setResult('daycareNetCost', fw(result.daycareNetCost));
     setResult('homeCareGrossLabel', result.homeCareGrossLabel);
     setResult('homeCareGross', fw(result.homeCareGross));
@@ -195,7 +193,7 @@
     };
     Object.entries(numberMapping).forEach(([key, stateKey]) => {
       const value = Number(params.get(key));
-      if (value > 0) state[stateKey] = value;
+      if (params.has(key) && value >= 0) state[stateKey] = value;
     });
   }
 
@@ -255,6 +253,9 @@
       btn.addEventListener('click', () => {
         const group = btn.dataset.dvbChip;
         state[group] = btn.dataset.dvbValue;
+        if (group === 'homeCareMode' && state.homeCareMode !== 'shortWork') {
+          state.sitterWeeklyHours = state.homeCareMode === 'sitterFull' ? 40 : 20;
+        }
         if (group === 'daycareType' && btn.dataset.dvbExtra) {
           state.extraCostMonthly = Number(btn.dataset.dvbExtra);
         }

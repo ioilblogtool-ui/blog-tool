@@ -71,10 +71,10 @@ const pageData = {
   <SimpleToolShell calculatorId={HTC_META.slug} pageClass="htc-page" resultFirst={false}>
     <Fragment slot="hero">
       <CalculatorHero
-        eyebrow="추석 귀성길"
+        eyebrow="명절 귀성길"
         title={HTC_META.title}
-        description="KTX·SRT·고속버스·자가용의 왕복 총비용과 문전 이동시간을 인원수 기준으로 비교하세요."
-        badges={["추석", "귀성길", "KTX vs SRT vs 버스 vs 자차", "2026"]}
+        description="KTX·고속버스·자가용의 왕복 총비용과 문전 이동시간을 인원수 기준으로 비교하세요."
+        badges={["설·추석", "귀성길", "KTX vs 버스 vs 자차", "2027"]}
       />
       <InfoNotice
         title="계산 기준 안내"
@@ -98,7 +98,7 @@ const pageData = {
           {HTC_ROUTES.map((route, index) => (
             <button type="button" class:list={["htc-route-btn", index === 0 && "is-active"]} data-htc-route={route.id}>
               <strong>{route.label}</strong>
-              <span>{route.distanceKm}km{!route.srt && " · SRT 미제공"}</span>
+              <span>약 {route.distanceKm}km</span>
             </button>
           ))}
         </div>
@@ -119,7 +119,7 @@ const pageData = {
           <label class="field">
             <span>어린이 (명)</span>
             <input type="number" min="0" max="6" step="1" data-htc-input="childCount" value={HTC_DEFAULT_INPUT.childCount} />
-            <small>철도 어린이 요금은 일반적으로 성인의 약 50% 수준입니다.</small>
+            <small>열차와 일반고속버스는 성인의 50%로 계산합니다.</small>
           </label>
         </div>
       </article>
@@ -130,7 +130,7 @@ const pageData = {
             <p class="panel-heading__eyebrow">역·터미널 이동</p>
             <h2 class="panel__title">집→역 / 역→목적지 (편도)</h2>
           </div>
-          <p class="panel-heading__summary">거주지에 따라 다르니 직접 수정하세요. KTX·SRT·고속버스에 공통 적용됩니다.</p>
+          <p class="panel-heading__summary">거주지에 따라 다르니 직접 수정하세요. KTX·고속버스에 공통 적용됩니다.</p>
         </div>
         <div class="form-grid">
           <label class="field">
@@ -224,7 +224,7 @@ const pageData = {
       <div class="panel-heading">
         <div>
           <p class="panel-heading__eyebrow">비교 결과</p>
-          <h2 class="panel__title" data-htc-result="routeLabel">{defaultRoute.label} · 왕복·문전 기준</h2>
+          <h2 class="panel__title" data-htc-result="routeLabel">{defaultRoute.label} · 비용은 왕복, 시간은 편도</h2>
         </div>
       </div>
       <div class="htc-compare-grid" data-htc-compare-grid>
@@ -232,31 +232,31 @@ const pageData = {
           <span class="htc-mode-label">KTX (서울역)</span>
           <strong data-htc-result="ktx.totalCost">{defaultResult.ktx ? won(defaultResult.ktx.totalCost) : "-"}</strong>
           <span data-htc-result="ktx.perPersonCost">1인당 {defaultResult.ktx ? won(defaultResult.ktx.perPersonCost) : "-"}</span>
-          <span data-htc-result="ktx.totalDurationMin">{defaultResult.ktx ? `문전 총 ${durationLabel(defaultResult.ktx.totalDurationMin)}` : ""}</span>
+          <span data-htc-result="ktx.totalDurationMin">{defaultResult.ktx ? `문전 편도 ${durationLabel(defaultResult.ktx.totalDurationMin)}` : ""}</span>
         </article>
         <article class="htc-compare-card" data-htc-mode="SRT" hidden={!defaultResult.srt}>
-          <span class="htc-mode-label">SRT (수서역)</span>
+          <span class="htc-mode-label">KTX (수서역)</span>
           <strong data-htc-result="srt.totalCost">{defaultResult.srt ? won(defaultResult.srt.totalCost) : "-"}</strong>
           <span data-htc-result="srt.perPersonCost">1인당 {defaultResult.srt ? won(defaultResult.srt.perPersonCost) : "-"}</span>
-          <span data-htc-result="srt.totalDurationMin">{defaultResult.srt ? `문전 총 ${durationLabel(defaultResult.srt.totalDurationMin)}` : ""}</span>
+          <span data-htc-result="srt.totalDurationMin">{defaultResult.srt ? `문전 편도 ${durationLabel(defaultResult.srt.totalDurationMin)}` : ""}</span>
         </article>
         <article class="htc-compare-card" data-htc-mode="고속버스">
           <span class="htc-mode-label">고속버스</span>
           <strong data-htc-result="bus.totalCost">{won(defaultResult.bus.totalCost)}</strong>
           <span data-htc-result="bus.perPersonCost">1인당 {won(defaultResult.bus.perPersonCost)}</span>
-          <span data-htc-result="bus.totalDurationMin">{`문전 총 ${durationLabel(defaultResult.bus.totalDurationMin)}`}</span>
+          <span data-htc-result="bus.totalDurationMin">{`문전 편도 ${durationLabel(defaultResult.bus.totalDurationMin)}`}</span>
         </article>
         <article class="htc-compare-card" data-htc-mode="자가용">
           <span class="htc-mode-label">자가용</span>
           <strong data-htc-result="car.totalCost">{won(defaultResult.car.totalCost)}</strong>
           <span data-htc-result="car.perPersonCost">1인당 {won(defaultResult.car.perPersonCost)}</span>
-          <span data-htc-result="car.duration">{`${durationLabel(defaultResult.car.durationMinLow)} ~ ${durationLabel(defaultResult.car.durationMinHigh)}`}</span>
+          <span data-htc-result="car.duration">{`편도 ${durationLabel(defaultResult.car.durationMinLow)} ~ ${durationLabel(defaultResult.car.durationMinHigh)}`}</span>
         </article>
       </div>
       <p class="htc-breakeven" data-htc-result="breakeven">
         {defaultResult.breakevenPassengers ? `성인 ${defaultResult.breakevenPassengers}명 이상이면 자가용이 대중교통보다 저렴해질 수 있습니다.` : "현재 조건에서는 인원이 늘어도 자가용이 더 저렴해지지 않습니다."}
       </p>
-      <small class="htc-result-note">왕복·역 이동비 포함 문전 기준입니다. 요금·시간은 참고용이며 예매 시점·교통상황에 따라 달라질 수 있습니다.</small>
+      <small class="htc-result-note">비용은 역 이동비를 포함한 왕복, 시간은 문 앞에서 문 앞까지 편도입니다. 요금·시간은 참고용이며 예매 시점·교통상황에 따라 달라질 수 있습니다.</small>
     </article>
 
     <article class="panel">
@@ -278,7 +278,7 @@ const pageData = {
       </div>
       <div class="table-wrap htc-table-wrap">
         <table class="htc-hidden-cost-table">
-          <thead><tr><th>비용</th><th>KTX·SRT</th><th>고속버스</th><th>자가용</th></tr></thead>
+          <thead><tr><th>비용</th><th>KTX</th><th>고속버스</th><th>자가용</th></tr></thead>
           <tbody>
             {HTC_HIDDEN_COST_TABLE.map((row) => (
               <tr><td>{row.item}</td><td>{row.ktx}</td><td>{row.bus}</td><td>{row.car}</td></tr>
@@ -292,15 +292,14 @@ const pageData = {
       <div class="panel-heading">
         <div>
           <p class="panel-heading__eyebrow">예매 타임라인</p>
-          <h2 class="panel__title">추석 기차표는 언제부터 예매할 수 있나요?</h2>
+          <h2 class="panel__title">명절 기차표는 언제부터 예매할 수 있나요?</h2>
         </div>
       </div>
       <p class="htc-notice">
-        2026년 추석(9월 25일) 특별 예매 일정은 아직 공식 발표되지 않았습니다. 과거에는 명절 3~4주 전에 예매가 시작된 경우가 많았지만 매년 다를 수 있으므로, 코레일과 SR 공지사항을 직접 확인하는 것이 정확합니다. KTX는 코레일, SRT는 SR에서 별도로 공지합니다.
+        2027년 설은 2월 7일(일)이고 연휴는 2월 6일부터 9일까지입니다. 예매일은 코레일이 따로 공지하므로 공지사항을 확인하세요. 2026년 추석 때는 9월 8일부터 11일까지 예매했습니다. KTX와 SRT가 통합돼 수서역 출발 열차도 코레일에서 함께 예매합니다.
       </p>
       <div class="htc-link-row">
-        <a href="https://www.korail.com" target="_blank" rel="noopener noreferrer">코레일(KTX) 승차권예매</a>
-        <a href="https://etk.srail.kr" target="_blank" rel="noopener noreferrer">SR(SRT) 승차권예매</a>
+        <a href="https://www.korail.com" target="_blank" rel="noopener noreferrer">코레일 승차권예매</a>
         <a href="https://www.ex.co.kr" target="_blank" rel="noopener noreferrer">한국도로공사 통행료·교통정보</a>
       </div>
     </article>
@@ -317,5 +316,5 @@ const pageData = {
   </SimpleToolShell>
 
   <script id="htc-data" type="application/json" set:html={JSON.stringify(pageData)}></script>
-  <script src={withBase("/scripts/hometown-trip-cost-calculator.js")} defer></script>
+  <script type="module" src={withBase("/scripts/hometown-trip-cost-calculator.js?v=20261227a")}></script>
 </BaseLayout>

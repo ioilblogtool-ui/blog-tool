@@ -49,8 +49,8 @@ const config = {
 ---
 
 <BaseLayout
-  title="하이닉스 성과급 계산기 2026 | SK하이닉스 PS·PI 실수령 | 비교계산소"
-  description="하이닉스 성과급 계산기로 SK하이닉스 PS·PI를 직급·연봉 기준으로 계산합니다. 2026년 9월 임금 합의와 3분기 실적까지 반영한 2027년 지급 추정, 세후 실수령, 부부 합산을 확인하세요."
+  title="하이닉스 성과급 계산기 2026·2027 | PS·PI 실수령 계산"
+  description="연봉을 입력하면 SK하이닉스 PS·PI를 바로 계산합니다. 2026년 실제 지급률과 3분기 실적으로 추정한 2027년 초 지급분, 월 실수령 추정, 부부 합산 포함."
   ogImage="/og/tools/sk-hynix-bonus.png"
 >
   <SiteHeader />
@@ -212,6 +212,7 @@ const config = {
         </div>
       </div>
       <div class="result-priority-panel__actions">
+        <button id="skNextPayoutBtn" class="button button--primary" type="button">2027년 초 지급분 추정 보기</button>
         <a class="button button--secondary" href="#sk-hynix-inputs">조건 다시 입력</a>
         <a class="button button--ghost" href="#sk-hynix-detail-sections">세부 보기</a>
       </div>
@@ -424,7 +425,7 @@ const config = {
           "핵심은 2026년 초 실제 지급률과 영업이익 전망으로 추정한 2027·2028년 지급 시나리오를 분리해 보여주는 것입니다. 공개된 팩트 앵커를 먼저 제시하고, 그 위에 사용자가 수정 가능한 연봉과 복지 가정을 얹어 해석하도록 구성해, 확정된 사실과 추정값을 구분해서 볼 수 있습니다.",
           "부부가 모두 SK하이닉스나 그룹 계열사에 재직 중이라면 개인·부부 토글로 전환해 두 사람의 총보상을 합산한 결과까지 함께 확인할 수 있습니다. 반도체 업황에 따라 PS·PI 규모가 크게 출렁일 수 있다는 점도 시나리오 비교를 통해 함께 가늠할 수 있습니다.",
           "다만 영업이익 전망에 따른 시나리오는 4분기 실적, 직원 수, 기준급에 따라 달라질 수 있는 추정치이므로, 이 계산기의 결과를 확정된 성과급 금액으로 받아들이지 않는 것이 좋습니다. 정확한 지급 결과는 회사의 공식 발표를 통해 확인하시기 바랍니다.",
-          "SK하이닉스의 2025 회계연도 매출은 97.1467조 원, 영업이익은 47.2063조 원으로 공개됐고, 같은 해 사업보고서 기준 평균 직원 보수는 약 1.85억 원으로 보도됐습니다. 2026년에는 3분기까지 영업이익만 181.5조 원으로 이미 지난해의 약 3.8배입니다. PS는 즉시 지급분 80%와 이연 지급분 20%로 나눠 보여주며, 복지 항목 기본값은 연 1,200만 원으로 설정해 두고 사용자가 직접 조정할 수 있게 했습니다.",
+          "SK하이닉스의 2025 회계연도 매출은 97.1467조 원, 영업이익은 47.2063조 원으로 공개됐고, 같은 해 사업보고서 기준 평균 직원 보수는 약 1.85억 원으로 보도됐습니다. 2026년에는 3분기까지 영업이익만 181.5조 원으로 이미 2025년 연간의 약 3.8배입니다. PS는 즉시 지급분 80%와 이연 지급분 20%로 나눠 보여주며, 복지 항목 기본값은 연 1,200만 원으로 설정해 두고 사용자가 직접 조정할 수 있게 했습니다.",
         ]}
         inputPoints={[
           "개인·부부 토글에 따라 입력 폼과 결과 문구가 함께 바뀝니다.",
@@ -460,5 +461,5 @@ const config = {
 
   <script id="skHynixCompensationConfig" type="application/json" set:html={JSON.stringify(config)}></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script type="module" src={withBase("/scripts/sk-hynix-bonus.js?v=20261225")}></script>
+  <script type="module" src={withBase("/scripts/sk-hynix-bonus.js?v=20261226")}></script>
 </BaseLayout>

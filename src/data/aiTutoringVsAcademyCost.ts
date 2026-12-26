@@ -20,7 +20,6 @@ export const AI_TUTORING_DEFAULTS = {
   subjectCount: 2,
   subjects: ["math", "english"] as AiTutoringSubject[],
   weeklyClassCount: 4,
-  minutesPerClass: 90,
   weeksPerMonth: 4.345,
   academyFeePerSubject: 250000,
   usePrivateTutoring: false,

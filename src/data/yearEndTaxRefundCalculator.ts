@@ -21,7 +21,7 @@ export interface YetcField {
 }
 export const YETC_META = {
   title: '연말정산 환급액 계산기 2026',
-  seoTitle: '연말정산 환급액 계산기 2026 | 절세 여력 바로 계산',
+  seoTitle: '연말정산 계산기 2026년 귀속 | 2027년 환급금 바로 계산',
   seoDescription: '총급여와 카드 사용액, 연금저축·IRP 납입액을 입력하면 2027년 1월에 정산할 예상 환급액 바로 계산. 카드 25% 문턱과 추가 납입 절세액 비교 포함.',
   lawCheckedAt: '2026-10-07',
   updatedAt: '2026-12-20',
@@ -73,9 +73,9 @@ export const YETC_RULES = {
 };
 const eligibility = [{ value: 'unknown', label: '아직 확인하지 않았어요' }, { value: 'yes', label: '요건을 모두 충족해요' }, { value: 'no', label: '요건을 충족하지 않아요' }];
 export const YETC_FIELDS: YetcField[] = [
-  { key: 'grossSalary', url: 'sal', label: '올해 총급여 예상액', hint: '비과세 급여를 제외한 연간 예상액 · 원', type: 'money', min: 1, tab: 'basic' },
+  { key: 'grossSalary', url: 'sal', label: '2026년 총급여', hint: '비과세 급여를 제외한 연간 합계 · 원', type: 'money', min: 1, tab: 'basic' },
   { key: 'withheldTax', url: 'wt', label: '기납부 소득세', hint: '지방소득세 제외 · 모르면 비워두세요. 실제 0원은 0을 입력하세요.', type: 'money', tab: 'basic' },
-  { key: 'withheldPeriod', url: 'wp', label: '기납부 소득세의 기간', hint: '누적액만 알면 연말 최종 환급과 구분해서 표시해요.', type: 'select', tab: 'basic', options: [{ value: 'annual', label: '올해 전체 예상 합계' }, { value: 'ytd', label: '현재까지 낸 누적액' }] },
+  { key: 'withheldPeriod', url: 'wp', label: '기납부 소득세의 기간', hint: '누적액만 알면 연말 최종 환급과 구분해서 표시해요.', type: 'select', tab: 'basic', options: [{ value: 'annual', label: '2026년 전체 합계' }, { value: 'ytd', label: '현재까지 낸 누적액' }] },
   { key: 'dependents', url: 'dep', label: '기본공제 가족 수 (본인 포함)', hint: '나이·소득 요건 충족, 가족 간 중복 공제 제외', type: 'count', min: 1, tab: 'basic' },
   { key: 'children', url: 'chd', label: '자녀세액공제 대상 수', hint: '기본공제 대상 중 8세 이상 자녀·손자녀', type: 'count', tab: 'basic' },
   { key: 'cardLimitChildren', url: 'clc', label: '카드 한도 확대 대상 자녀 수', hint: '20세 이하 직계비속 등, 소득금액 100만원 이하(근로소득만 있으면 총급여 500만원 이하), 다른 사람의 기본공제 제외. 장애인은 나이 제한 없음.', type: 'count', tab: 'basic' },
@@ -95,7 +95,7 @@ export const YETC_FIELDS: YetcField[] = [
   { key: 'donationCreditInput', url: 'dci', label: '산정 완료 일반 기부금 세액공제액', hint: '지출액이 아닙니다. 소득세법상 특별세액공제의 일반 기부금 공제액만 입력하세요. 정치자금·고향사랑·이월 등 특례 제외.', type: 'money', tab: 'spend', detail: '의료·교육·보험·기부금' },
   { key: 'pensionSaving', url: 'pen', label: '연금저축 납입액', hint: '실제 연간 예상 납입액 · 공제대상 최대 600만원', type: 'money', tab: 'saving' },
   { key: 'irpAmount', url: 'irp', label: 'IRP·DC 본인 추가 납입액', hint: '회사 부담금·이전금 제외 · 연금저축과 합산 공제대상 900만원', type: 'money', tab: 'saving' },
-  { key: 'monthlyRent', url: 'rent', label: '올해 지급 월세 합계', hint: '연간 예상 월세 · 공제대상 최대 1천만원', type: 'money', tab: 'saving' },
+  { key: 'monthlyRent', url: 'rent', label: '2026년 지급 월세 합계', hint: '연간 예상 월세 · 공제대상 최대 1천만원', type: 'money', tab: 'saving' },
   { key: 'isRenter', url: 'renter', label: '무주택 세대에 해당해요', hint: '과세기간 종료일 기준', type: 'checkbox', tab: 'saving' },
   { key: 'rentEligible', url: 're', label: '월세의 나머지 공제요건', hint: '아래 확인 목록을 읽고 선택하세요. 모르면 적용을 보류합니다.', type: 'select', options: eligibility, tab: 'saving' },
   { key: 'housingSubscription', url: 'hs', label: '주택청약저축 납입액', hint: '납입액 300만원 한도 × 40% · 총급여 7천만원 이하', type: 'money', tab: 'saving', detail: '주택자금 소득공제' },
@@ -143,7 +143,7 @@ export const YETC_CHANGES_2026 = [
 ];
 export const YETC_INTRO = [
   '총급여 5천만원인 가상의 근로자는 카드 공제대상 사용액 1,250만원이 문턱입니다. 사용액이 문턱에 못 미치면 추가 소비를 해도 바로 공제가 생기지는 않으며, 문턱을 넘긴 금액에는 결제수단별 공제율과 한도가 적용됩니다. 같은 100만원의 계획된 지출이라도 현재 사용액과 공제한도에 따라 세금 감소가 달라지므로, 결과의 소득공제 증가와 실제 세금 감소를 함께 비교하세요.',
-  '연말정산은 다음 해에 서류를 제출하기 전에 올해의 총급여와 지출을 점검하는 데서 시작됩니다. 10월부터 12월까지는 이미 사용한 카드 금액과 연금저축·IRP 납입액을 확인하고 남은 기간에 조정할 수 있는 부분을 살펴볼 수 있습니다. 이 계산기는 2026년 귀속 근로소득을 대상으로 예상 결정세액과 카드 공제 문턱, 연금계좌의 남은 공제대상 납입 여력을 함께 보여줍니다. 총급여에는 비과세 급여를 제외한 연간 예상액을 입력하세요.',
+  '연말정산은 다음 해에 서류를 제출하기 전에 그해의 총급여와 지출을 점검하는 데서 시작됩니다. 10월부터 12월까지는 이미 사용한 카드 금액과 연금저축·IRP 납입액을 확인하고 남은 기간에 조정할 수 있는 부분을 살펴볼 수 있습니다. 이 계산기는 2026년 귀속 근로소득을 대상으로 예상 결정세액과 카드 공제 문턱, 연금계좌의 남은 공제대상 납입 여력을 함께 보여줍니다. 총급여에는 비과세 급여를 제외한 연간 예상액을 입력하세요.',
   '환급액은 공제금액을 모두 더해서 받는 돈이 아닙니다. 총급여에서 근로소득공제와 소득공제를 차감한 과세표준에 누진세율을 적용하고, 세액공제를 반영해 예상 결정세액을 구합니다. 이미 원천징수로 낸 소득세가 이 금액보다 많으면 환급 방향, 적으면 추가납부 방향입니다. 기납부 소득세를 모르면 예상 결정세액까지만 확인할 수 있으며 실제 0원 입력과 빈칸은 다르게 처리됩니다. 지방소득세는 소득세 결과에 합산하지 않습니다.',
   '카드 소득공제는 공제대상 사용액 합계가 총급여의 25%를 초과한 이후에 발생합니다. 결제수단별 공제율은 다르지만 문턱과 한도가 있어 결제액에 공제율을 곱한 돈을 그대로 돌려받지는 않습니다. 추가 소비 비교에서는 같은 지출을 결제수단만 달리했을 때 소득공제가 얼마나 늘고 실제 소득세가 얼마나 감소하는지 구분합니다. 불필요한 소비를 늘리기보다 원래 계획한 지출의 결제수단을 판단하는 데 활용하세요.',
   '연금저축과 IRP는 일반 세액공제 한도 안에서 추가 납입의 효과를 확인할 수 있습니다. 단독 한도와 계좌 합산 한도가 겹치므로 잔여 금액을 중복해서 더하지 않습니다. 명목 세액공제 증가가 있어도 현재 결정세액이 이미 0이라면 실제 세금 감소가 없을 수 있습니다. 모든 결과는 입력에 따른 시뮬레이션이며 실제 신고에는 공제요건과 증빙자료가 필요합니다. 연금계좌의 자금 사용 제한과 미반영 공제도 확인하고 회사 및 국세청 자료와 대조하세요.',

@@ -11,7 +11,7 @@
 | 프레임워크 | Astro 5.x (SSG) | `npm run build` → 정적 파일 |
 | 스타일 | SCSS (sass) | `src/styles/` |
 | 차트 | Chart.js 4.x | CDN 로드(cdnjs·jsdelivr), 각 페이지 JS에서 초기화 |
-| 서버 함수 | Cloudflare Pages Functions | `functions/api/stock-prices.js` 하나. 공공데이터 주가 조회 |
+| 서버 함수 | Cloudflare Pages Functions | `functions/api/stock-prices.js`(공공데이터 주가), `functions/api/exchange-rates.js`(최근 환율) |
 | 클라이언트 JS | Vanilla JS (IIFE/module) | React/Vue 없음 |
 | 배포 | Cloudflare Pages | PR 병합(`main`) → 자동 배포, PR 마다 미리보기 URL |
 | CI | GitHub Actions `ci.yml` | PR 마다 `check:all` + 빌드 + `scripts/check-*.mjs`, `main-ci` 규칙으로 실패 시 병합 차단 ([`GIT_WORKFLOW.md`](./GIT_WORKFLOW.md)) |

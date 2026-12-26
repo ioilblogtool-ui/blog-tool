@@ -636,6 +636,10 @@ $("spouseSalarySlider")?.addEventListener("input", () => {
 });
 
 $("calcSkBonusBtn")?.addEventListener("click", render);
+$("skNextPayoutBtn")?.addEventListener("click", () => {
+  targetYearSelect.value = "2027";
+  render();
+});
 $("resetSkBonusBtn")?.addEventListener("click", () => {
   resetPage();
   flashButton($("resetSkBonusBtn"), "초기화됨");

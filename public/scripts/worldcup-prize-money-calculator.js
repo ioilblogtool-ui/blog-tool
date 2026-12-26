@@ -1,3 +1,4 @@
+import { playerBonus } from "./worldcup-bonus-core.js?v=20261227a";
 import { formatKRW, buildDefaultOptions, makeLabelPlugin, CHART_COLORS } from "./chart-config.js";
 import { readParam, writeParams } from "./url-state.js";
 
@@ -9,10 +10,7 @@ const config = JSON.parse(configNode?.textContent || "{}");
 const {
   stages,
   fifaPrizeTable,
-  kfaBaseBonusM,
-  kfaWinBonusM,
-  kfaDrawBonusM,
-  kfaStageBonusM,
+  kfaRule,
   squadSize,
   otherIncomeTaxRate,
   sonSalaryUsd,
@@ -39,7 +37,9 @@ function formatWon(n) {
 
 function formatManwon(m) {
   if (m >= 10000) {
-    return `${(m / 10000).toFixed(m % 10000 === 0 ? 0 : 1)}억원`;
+    // 5,000만원 단위가 섞여도 반올림으로 사라지지 않게 억과 만원을 나눠 쓴다.
+    const rest = Math.round(m % 10000);
+    return `${Math.floor(m / 10000)}억${rest ? ` ${rest.toLocaleString("ko-KR")}만` : ""}원`;
   }
   return `${m.toLocaleString("ko-KR")}만원`;
 }
@@ -54,8 +54,7 @@ function setText(id, value) {
 }
 
 function computePerPlayerBonusM(stage, groupWins, groupDraws) {
-  const matchBonus = groupWins * kfaWinBonusM + groupDraws * kfaDrawBonusM;
-  return kfaBaseBonusM + matchBonus + kfaStageBonusM[stage];
+  return playerBonus({ stage, wins: groupWins, draws: groupDraws }, kfaRule).total;
 }
 
 function syncExchangeInputs(value) {
@@ -76,7 +75,7 @@ function renderSummary(stage, groupWins, groupDraws, exchangeRate) {
   setText("resultHeadline", `${stageInfo.label} 시 대표팀 포상금`);
 
   setText("perPlayerSummary", formatManwon(perPlayerBonusM));
-  setText("perPlayerSummaryNote", `${stageInfo.label} 진출 시 선수 1인당`);
+  setText("perPlayerSummaryNote", `${stageInfo.label} 기준 선수 1인당`);
 
   setText("fifaPrizeSummary", formatKRW(fifaPrizeKrw));
   setText("fifaPrizeSummaryNote", `약 ${formatUsd(fifaPrizeUsd)} · 대한축구협회 지급`);
@@ -91,16 +90,14 @@ function renderSummary(stage, groupWins, groupDraws, exchangeRate) {
 }
 
 function renderBreakdown(stage, groupWins, groupDraws) {
-  const matchBonusM = groupWins * kfaWinBonusM + groupDraws * kfaDrawBonusM;
-  const stageBonusM = kfaStageBonusM[stage];
+  const bonus = playerBonus({ stage, wins: groupWins, draws: groupDraws }, kfaRule);
   const stageInfo = stages.find((s) => s.code === stage);
-  const isEstimate = stage === "SEMI" || stage === "FINAL" || stage === "WINNER";
 
-  setText("breakdownBase", formatManwon(kfaBaseBonusM));
-  setText("breakdownMatch", formatManwon(matchBonusM));
-  setText("breakdownMatchNote", `${groupWins}승 ${groupDraws}무 (승리 ${formatManwon(kfaWinBonusM)} · 무승부 ${formatManwon(kfaDrawBonusM)})`);
-  setText("breakdownStage", formatManwon(stageBonusM));
-  setText("breakdownStageNote", `${stageInfo.label} 진출 보너스${isEstimate ? " (추정)" : ""}`);
+  setText("breakdownBase", formatManwon(bonus.base));
+  setText("breakdownMatch", formatManwon(bonus.group + bonus.knockout));
+  setText("breakdownMatchNote", `조별리그 ${groupWins}승 ${groupDraws}무 ${formatManwon(bonus.group)}${bonus.knockout ? ` + 토너먼트 승리 ${formatManwon(bonus.knockout)}` : ""}`);
+  setText("breakdownStage", formatManwon(bonus.stage));
+  setText("breakdownStageNote", `${stageInfo.label} 포상금`);
 }
 
 function renderSonCompare(perPlayerBonusM, exchangeRate) {
@@ -170,10 +167,9 @@ function renderStageTable(currentStage, groupWins, groupDraws, exchangeRate) {
       const perPlayerBonusM = computePerPlayerBonusM(s.code, groupWins, groupDraws);
       const fifaPrizeKrw = fifaPrizeTable[s.code] * exchangeRate;
       const isCurrent = s.code === currentStage;
-      const isEstimate = s.code === "SEMI" || s.code === "FINAL" || s.code === "WINNER";
       return `
         <tr class="${isCurrent ? "wpm-stage-table__row--current" : ""}">
-          <td>${s.label}${isEstimate ? ' <span class="wpm-badge">추정</span>' : ""}</td>
+          <td>${s.label}</td>
           <td>${formatKRW(fifaPrizeKrw)}</td>
           <td>${formatManwon(perPlayerBonusM)}</td>
           <td>${formatManwon(perPlayerBonusM * squadSize)}</td>
@@ -199,7 +195,10 @@ function renderStageTable(currentStage, groupWins, groupDraws, exchangeRate) {
 
 function render() {
   const stage = finalStageSelect.value;
+  // 조별리그는 3경기라 승과 무를 더해 3을 넘을 수 없다.
   const groupWins = Number(groupWinsSelect.value);
+  [...groupDrawsSelect.options].forEach((option) => { option.disabled = Number(option.value) + groupWins > 3; });
+  if (Number(groupDrawsSelect.value) + groupWins > 3) groupDrawsSelect.value = String(3 - groupWins);
   const groupDraws = Number(groupDrawsSelect.value);
   const exchangeRate = Number(exchangeRateInput.value) || defaultExchangeRate;
 
@@ -229,7 +228,7 @@ function flashButton(button, label) {
 }
 
 function resetPage() {
-  finalStageSelect.value = "ROUND16";
+  finalStageSelect.value = "GROUP_OUT";
   groupWinsSelect.value = "1";
   groupDrawsSelect.value = "0";
   syncExchangeInputs(defaultExchangeRate);

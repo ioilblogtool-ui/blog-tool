@@ -105,10 +105,6 @@ const config = { defaultInput: DVCC_DEFAULT_INPUT, presets: DVCC_PRESETS };
               <span>주당 배달 횟수</span>
               <input id="dvcc-weekly-orders" type="number" min="0" max="14" step="0.5" inputmode="decimal" />
             </label>
-            <label class="dvcc-field" for="dvcc-meals-per-order">
-              <span>1회 주문 식사 수</span>
-              <input id="dvcc-meals-per-order" type="number" min="1" max="8" step="0.5" inputmode="decimal" />
-            </label>
             <label class="dvcc-field" for="dvcc-weeks-per-month">
               <span>월 계산 주수</span>
               <input id="dvcc-weeks-per-month" type="number" min="4" max="5" step="0.001" inputmode="decimal" />
@@ -127,7 +123,7 @@ const config = { defaultInput: DVCC_DEFAULT_INPUT, presets: DVCC_PRESETS };
           </div>
           <div class="dvcc-field-grid">
             <label class="dvcc-field" for="dvcc-delivery-food-cost">
-              <span>1회 음식값</span>
+              <span>1회 음식값 (가구 전체)</span>
               <input id="dvcc-delivery-food-cost" type="number" min="0" step="1000" inputmode="numeric" />
             </label>
             <label class="dvcc-field" for="dvcc-delivery-fee">
@@ -156,7 +152,7 @@ const config = { defaultInput: DVCC_DEFAULT_INPUT, presets: DVCC_PRESETS };
           </div>
           <div class="dvcc-field-grid">
             <label class="dvcc-field" for="dvcc-cooking-ingredient-cost">
-              <span>1회 식재료비</span>
+              <span>1회 식재료비 (가구 전체)</span>
               <input id="dvcc-cooking-ingredient-cost" type="number" min="0" step="1000" inputmode="numeric" />
             </label>
             <label class="dvcc-field" for="dvcc-energy-cost">
@@ -240,7 +236,7 @@ const config = { defaultInput: DVCC_DEFAULT_INPUT, presets: DVCC_PRESETS };
         <article class="dvcc-kpi">
           <span>월 직접요리 총비용</span>
           <strong id="dvcc-r-cooking-monthly">-</strong>
-          <em>같은 식사 수 기준</em>
+          <em>같은 횟수 기준</em>
         </article>
         <article class="dvcc-kpi dvcc-kpi--accent">
           <span>손익분기 주문금액</span>
@@ -327,7 +323,7 @@ const config = { defaultInput: DVCC_DEFAULT_INPUT, presets: DVCC_PRESETS };
         intro={[
           "배달앱을 자주 쓰다 보면 한 달 식비가 생각보다 많이 나가는 걸 느낄 때가 있습니다. 그런데 직접 요리로 바꾸면 정말 얼마나 아낄 수 있을지는 막연하게 느껴지기 쉽습니다. 배달음식과 직접요리의 비용 차이는 음식값만으로 결정되지 않으며, 배달비, 팁, 서비스 수수료, 쿠폰 할인, 식재료 폐기율, 조리에 드는 시간까지 함께 따져야 실제 생활비 차이를 정확히 판단할 수 있습니다.",
           "이 계산기는 주당 배달 횟수와 1회 비용을 입력해 월간·연간 절약 가능 금액, 손익분기 주문금액, 배달 부대비용이 전체 비용에서 차지하는 비중을 계산합니다. 배달비와 서비스 수수료만 따로 떼어 보여줘서, 음식값 자체보다 부대비용이 얼마나 부담을 키우는지도 함께 확인할 수 있습니다.",
-          "결과를 볼 때는 절약 가능 금액뿐 아니라 손익분기 주문금액을 함께 보는 것이 중요합니다. 한 번 주문할 때 일정 금액 이상을 시켜야 배달비 부담이 상대적으로 줄어드는 구조이므로, 자주 적은 금액을 시키는 습관이 있다면 직접 요리로 전환했을 때 절약 효과가 더 크게 나타날 수 있습니다.",
+          "결과를 볼 때는 절약 가능 금액뿐 아니라 손익분기 주문금액을 함께 보는 것이 중요합니다. 한 번 주문할 때 일정 금액 이상을 시켜야 배달비 부담이 상대적으로 줄어드는 구조이므로, 손익분기 금액보다 비싼 메뉴를 자주 시킬수록 직접 요리로 바꿨을 때 절약 효과가 커집니다.",
           "다만 이 계산기는 평균적인 배달 비용과 식재료 비용을 기준으로 한 추정치이며, 실제 절약 효과는 조리 시간을 비용으로 환산할지 여부, 식재료 폐기율, 거주 지역의 배달비 시세에 따라 달라질 수 있습니다. 개인의 생활 패턴에 맞게 입력값을 조정해 참고용으로 활용하는 것이 좋습니다.",
           "빠른 시나리오 버튼에는 다섯 가지 대표 사례가 준비되어 있습니다. '자취생 배달형'은 1인 가구가 주 4회, 1회 18,000원 배달 음식값에 배달비 3,000원을 더한 조건이고, '맞벌이 부부'는 2인 가구가 주 3회, 1회 28,000원 배달값에 조리 시간 30분·시급 20,000원의 시간 비용까지 반영합니다. '4인 가족'은 주 2회, 1회 45,000원 배달값과 식재료 폐기율 5%를 가정한 식재료비 24,000원을 비교합니다. 이런 프리셋을 그대로 눌러보면 내 상황과 비슷한 조건을 빠르게 확인할 수 있습니다.",
         ]}
@@ -348,5 +344,5 @@ const config = { defaultInput: DVCC_DEFAULT_INPUT, presets: DVCC_PRESETS };
   </SimpleToolShell>
 
   <script id="dvcc-config" type="application/json" set:html={JSON.stringify(config)}></script>
-  <script type="module" src={withBase("/scripts/delivery-vs-cooking-cost.js")}></script>
+  <script type="module" src={withBase("/scripts/delivery-vs-cooking-cost.js?v=20261227a")}></script>
 </BaseLayout>

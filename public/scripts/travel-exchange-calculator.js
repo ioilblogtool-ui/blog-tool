@@ -1,3 +1,5 @@
+import { rateNote, roundRate, useTodayRates } from "./exchange-rate.js";
+
 (() => {
   'use strict';
 
@@ -9,13 +11,17 @@
   const COUNTRY_TIPS = {};
   PRESETS.forEach(p => { COUNTRY_TIPS[p.country] = p.tip; });
 
+  // 기본값은 일본. 최근 환율을 받으면 PRESETS 의 환율이 바뀐다
+  const defaultRate = () => PRESETS.find(p => p.currency === 'JPY')?.defaultRate ?? 824;
+  let todayRates = null;
+
   // ─── 상태 ───────────────────────────────────────────────────
   let state = {
     country: '일본',
     currency: 'JPY',
     unit: 100,
     krwAmount: 1000000,
-    baseRate: 900,
+    baseRate: defaultRate(),
     travelers: 1,
     travelDays: 4,
     overrides: {},  // { METHOD: { preferentialRate, fixedFee } }
@@ -198,7 +204,7 @@
     const selectedOpt = currencyEl?.selectedOptions[0];
     state.currency = currencyEl?.value || 'JPY';
     state.unit = parseInt(selectedOpt?.dataset.unit || '100');
-    state.baseRate = sanitize(q('tecRate')?.value, 900, 0.01);
+    state.baseRate = sanitize(q('tecRate')?.value, defaultRate(), 0.01);
     state.krwAmount = sanitize(q('tecAmount')?.value, 1000000, 10000);
     state.travelers = sanitize(q('tecTravelers')?.value, 1, 1);
     state.travelDays = sanitize(q('tecDays')?.value, 4, 1);
@@ -219,6 +225,11 @@
     if (!label) return;
     const unitLabel = state.unit === 100 ? `100${state.currency} 기준` : `1${state.currency} 기준`;
     label.textContent = `기준 환율 (${unitLabel}, 원)`;
+    const note = q('tecFxNote');
+    if (note && todayRates) {
+      const rate = todayRates[state.currency];
+      note.textContent = rate ? rateNote(state.currency, rate) : '네이버에서 환율을 검색해 매매기준율을 입력하세요.';
+    }
   }
 
   // ─── 프리셋 적용 ────────────────────────────────────────────
@@ -267,10 +278,11 @@
           state.country = p.get('country') || preset.country;
           state.currency = currency;
           state.unit = preset.unit;
+          state.baseRate = preset.defaultRate;
         }
       }
       if (p.has('amount'))    state.krwAmount = sanitize(p.get('amount'), 1000000, 10000);
-      if (p.has('rate'))      state.baseRate = sanitize(p.get('rate'), 900, 0.01);
+      if (p.has('rate'))      state.baseRate = sanitize(p.get('rate'), defaultRate(), 0.01);
       if (p.has('travelers')) state.travelers = sanitize(p.get('travelers'), 1, 1);
       if (p.has('days'))      state.travelDays = sanitize(p.get('days'), 4, 1);
 
@@ -291,10 +303,10 @@
 
   // ─── 리셋 ───────────────────────────────────────────────────
   function resetAll() {
-    state = { country: '일본', currency: 'JPY', unit: 100, krwAmount: 1000000, baseRate: 900, travelers: 1, travelDays: 4, overrides: {} };
+    state = { country: '일본', currency: 'JPY', unit: 100, krwAmount: 1000000, baseRate: defaultRate(), travelers: 1, travelDays: 4, overrides: {} };
     const setVal = (id, v) => { const el = q(id); if (el) el.value = v; };
     setVal('tecCurrency', 'JPY');
-    setVal('tecRate', 900);
+    setVal('tecRate', defaultRate());
     setVal('tecAmount', 1000000);
     setVal('tecTravelers', 1);
     setVal('tecDays', 4);
@@ -357,4 +369,16 @@
   }
 
   update();
+  useTodayRates({
+    input: q('tecRate'),
+    param: 'rate',
+    apply: (rates, keep) => {
+      todayRates = rates;
+      const today = (code, unit) => rates[code] && roundRate(rates[code].krw * unit);
+      PRESETS.forEach(p => { p.defaultRate = today(p.currency, p.unit) || p.defaultRate; });
+      [...(q('tecCurrency')?.options ?? [])].forEach(o => { o.dataset.rate = today(o.value, Number(o.dataset.unit)) || o.dataset.rate; });
+      if (!keep && q('tecRate')) q('tecRate').value = q('tecCurrency')?.selectedOptions[0]?.dataset.rate;
+      update();
+    },
+  });
 })();

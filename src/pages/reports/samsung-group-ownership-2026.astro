@@ -7,28 +7,35 @@ import SeoContent from "../../components/SeoContent.astro";
 import OwnershipTree from "../../components/OwnershipTree.astro";
 import {
   SAMSUNG_META,
-  SAMSUNG_TREE_NODES,
-  SAMSUNG_OWNERSHIP_FACTS,
   SAMSUNG_KPI_CARDS,
-  SAMSUNG_ELECTRONICS_CONNECTIONS,
-  SAMSUNG_LISTED_AFFILIATES,
-  SAMSUNG_LISTED_STAGE_ROWS,
+  SAMSUNG_FAMILY,
+  SAMSUNG_CHANGES_2026,
+  SAMSUNG_TREE_NODES,
+  SAMSUNG_LEE_PATHS,
+  SAMSUNG_LEE_TOTAL,
+  SAMSUNG_LISTED,
+  SAMSUNG_LONGEST_CHAIN,
   SAMSUNG_GROUP_COMPARISON,
   SAMSUNG_INVESTOR_INSIGHTS,
   SAMSUNG_STRUCTURE_TIMELINE,
   SAMSUNG_FAQ,
   SAMSUNG_SEO_INTRO,
   SAMSUNG_SEO_CRITERIA,
+  CNT_TO_ELEC,
+  CNT_VIA_LIFE,
+  about,
+  dartUrl,
+  listedBy,
+  pct,
 } from "../../data/samsungGroupOwnership2026";
-import type { SourceConfidence } from "../../data/groupOwnershipTypes";
 import "../../styles/scss/pages/_samsung-group-ownership-2026.scss";
 
 const siteUrl = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/, "");
 const pageUrl = `${siteUrl}/reports/samsung-group-ownership-2026/`;
 
-const title = "삼성그룹 지분구조 2026 완전 정리 | 삼성물산·삼성생명·삼성전자 지배관계";
-const description =
-  "이재용 및 특수관계인 지분부터 삼성물산→삼성생명→삼성전자 연결까지 지분구조를 정리. 상장 계열사 18개 전체 목록 포함.";
+const lee = SAMSUNG_FAMILY[0];
+const title = "삼성그룹 지분구조 2026 | 이재용 지분율·삼성전자 최대주주";
+const description = `이재용 회장의 삼성물산 ${pct(lee.rate.cnt)}, 삼성전자 ${pct(lee.rate.elec)} 등 최신 지분율과 홍라희 관장 증여 뒤 달라진 지분을 2026년 12월 공시로 확인하세요. 상장사 ${SAMSUNG_LISTED.length}곳 최대주주 표도 있습니다.`;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -38,20 +45,26 @@ const jsonLd = {
   headline: title,
   description,
   inLanguage: "ko-KR",
-  datePublished: SAMSUNG_META.updatedAt,
+  datePublished: SAMSUNG_META.publishedAt,
   dateModified: SAMSUNG_META.updatedAt,
 };
 
-function confidenceLabel(c: SourceConfidence): string {
-  if (c === "HIGH") return "높음";
-  if (c === "MEDIUM") return "중간";
-  return "낮음";
-}
-function confidenceClass(c: SourceConfidence): string {
-  if (c === "HIGH") return "high";
-  if (c === "MEDIUM") return "medium";
-  return "low";
-}
+const familyColumns = [
+  { key: "cnt", label: "물산" },
+  { key: "life", label: "생명" },
+  { key: "elec", label: "전자" },
+  { key: "sds", label: "SDS" },
+] as const;
+const koDate = (iso: string) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${y}년 ${m}월 ${d}일`;
+};
+const shortDate = (iso: string) => {
+  const [, m, d] = iso.split("-").map(Number);
+  return `${m}월 ${d}일`;
+};
+const elec = listedBy("삼성전자");
+const cnt = listedBy("삼성물산");
 ---
 
 <BaseLayout title={title} description={description} jsonLd={jsonLd}>
@@ -60,25 +73,16 @@ function confidenceClass(c: SourceConfidence): string {
 
     <CalculatorHero
       eyebrow="삼성그룹"
-      title="삼성그룹 지분구조 2026 완전 정리"
-      description="삼성물산·삼성생명·삼성전자로 이어지는 지분 연결과 상장 계열사 18개를 정리했습니다."
-    />
-
-    <InfoNotice
-      title="데이터 안내"
-      lines={[
-        SAMSUNG_META.dataSourceNotice,
-        `계열사·상장사 수 기준일: ${SAMSUNG_META.affiliateCountBaseDate} (공정거래위원회 지정)`,
-        `콘텐츠 업데이트: ${SAMSUNG_META.updatedAt}`,
-      ]}
+      title="삼성그룹 지분구조 2026"
+      description={`이재용 회장의 삼성전자 지분율은 ${pct(lee.rate.elec)}입니다. 11월 증여까지 반영한 최신 공시로 정리했습니다.`}
     />
 
     <section class="content-section" aria-labelledby="kpi-title">
-      <h2 id="kpi-title">핵심 숫자 먼저 보기</h2>
+      <h2 id="kpi-title">핵심 지분율</h2>
       <div class="sgo-kpi-grid">
         {
           SAMSUNG_KPI_CARDS.map((item) => (
-            <article class={`sgo-kpi-card sgo-kpi-card--${item.tone}`}>
+            <article class="sgo-kpi-card">
               <span>{item.label}</span>
               <strong>{item.value}</strong>
               <p>{item.note}</p>
@@ -86,169 +90,139 @@ function confidenceClass(c: SourceConfidence): string {
           ))
         }
       </div>
-      <p class="sgo-small-note">상장사 비율과 최대 연결 단계는 비교계산소 자체 산정 지표이며 공식 지표가 아닙니다.</p>
     </section>
 
-    <!-- 섹션 1: 지주회사 체제인가 -->
+    <InfoNotice
+      title="숫자 기준"
+      lines={[
+        SAMSUNG_META.dataSourceNotice,
+        `삼성전자는 ${koDate(elec.baseDate)}, 삼성물산은 ${koDate(cnt.baseDate)} 공시 기준입니다.`,
+        `마지막 확인: ${koDate(SAMSUNG_META.updatedAt)}`,
+      ]}
+    />
+
+    <section class="content-section" aria-labelledby="change-title">
+      <h2 id="change-title">2026년 이재용 회장 지분은 이렇게 늘었습니다</h2>
+      <ol class="sgo-timeline">
+        {
+          SAMSUNG_CHANGES_2026.map((c) => (
+            <li>
+              <time datetime={c.date}>{shortDate(c.date)}</time>
+              <div>
+                <strong>{c.company} {pct(c.before)} → {pct(c.after)}</strong>
+                <p>
+                  {c.event} · <a href={dartUrl(c.rcpNo)} target="_blank" rel="noopener noreferrer">공시</a>
+                </p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="content-section" aria-labelledby="family-title">
+      <h2 id="family-title">총수 일가 개인 지분율</h2>
+      <div class="table-wrap">
+        <table class="sgo-table sgo-table--num">
+          <thead>
+            <tr>
+              <th>이름</th>
+              {familyColumns.map((c) => <th>{c.label}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SAMSUNG_FAMILY.map((f) => (
+                <tr>
+                  <td>{f.name}</td>
+                  {familyColumns.map((c) => <td>{f.rate[c.key] > 0 ? pct(f.rate[c.key]) : "-"}</td>)}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="sgo-small-note">
+        이재용 회장은 삼성E&amp;A 1.54%, 삼성화재 0.10%도 가지고 있습니다. 0.01%가 안 되는 지분은 "-"로 적었습니다.
+      </p>
+    </section>
+
     <section class="content-section sgo-holding-note" aria-labelledby="holding-title">
       <h2 id="holding-title">삼성은 지주회사 체제인가?</h2>
       <p>{SAMSUNG_META.holdingCompanyNote}</p>
     </section>
 
-    <!-- 섹션 2: 지분 연결도 -->
     <section class="content-section" aria-labelledby="tree-title">
       <h2 id="tree-title">지분 연결도</h2>
       <OwnershipTree nodes={SAMSUNG_TREE_NODES} ariaLabel="삼성그룹 지분 연결도" />
-      <p class="sgo-tree-note">
-        가장 비중이 큰 상위 지분(주 연결선)만 표시했습니다. "+"로 표기된 항목은 다른 계열사가 보유한 보조 지분입니다.
+      <p class="sgo-small-note">
+        선은 최대주주를 뜻하고, "+"는 함께 지분을 가진 다른 주주입니다. 그림은 옆으로 밀어서 볼 수 있습니다.
       </p>
-    </section>
-
-    <!-- 섹션 3: 오너·핵심 연결 표 -->
-    <section class="content-section" aria-labelledby="facts-title">
-      <h2 id="facts-title">오너 및 핵심 지분 연결</h2>
-      <div class="table-wrap">
-        <table class="sgo-fact-table">
-          <thead>
-            <tr>
-              <th>연결</th>
-              <th>지분율</th>
-              <th>기준일</th>
-              <th>신뢰도</th>
-              <th>출처</th>
-            </tr>
-          </thead>
-          <tbody>
-            {
-              SAMSUNG_OWNERSHIP_FACTS.map((f) => (
-                <tr>
-                  <td>{f.label}</td>
-                  <td>{f.ratePercent}%</td>
-                  <td>{f.baseDate}</td>
-                  <td>
-                    <span class={`sgo-confidence-badge sgo-confidence-badge--${confidenceClass(f.confidence)}`}>
-                      {confidenceLabel(f.confidence)}
-                    </span>
-                  </td>
-                  <td>
-                    <a href={f.sourceUrl} target="_blank" rel="noopener noreferrer">
-                      {f.sourceLabel}
-                    </a>
-                  </td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </div>
     </section>
 
     <section class="content-section" aria-labelledby="electronics-title">
-      <h2 id="electronics-title">삼성전자 지분 연결을 단계별로 보면</h2>
-      <div class="sgo-flow" aria-label="이재용 외 특수관계인에서 삼성전자까지 이어지는 지분 연결">
-        <span>이재용 외 특수관계인</span>
-        <span>삼성물산</span>
-        <span>삼성생명</span>
-        <span>삼성전자</span>
-      </div>
-      <div class="sgo-formula-card">
-        <p class="sgo-formula-card__eyebrow">단순 간접 연결값</p>
-        <strong>19.34% × 8.51% = 약 1.65%</strong>
-        <p>
-          삼성물산→삼성생명→삼성전자로 이어지는 단순 간접 지분 연결값입니다.
-          직접 보유 지분이나 법적 의결권을 의미하지 않습니다.
-        </p>
-      </div>
-      <div class="table-wrap">
-        <table class="sgo-fact-table">
-          <thead>
-            <tr>
-              <th>연결 방식</th>
-              <th>지분율</th>
-              <th>해석</th>
-            </tr>
-          </thead>
-          <tbody>
-            {
-              SAMSUNG_ELECTRONICS_CONNECTIONS.map((row) => (
-                <tr>
-                  <td>{row.label}</td>
-                  <td>{row.rate}</td>
-                  <td>{row.description}</td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- 섹션 4: 상장 계열사 목록 -->
-    <section class="content-section" aria-labelledby="listed-title">
-      <h2 id="listed-title">상장 계열사 전체 목록 ({SAMSUNG_META.listedAffiliateCount}개)</h2>
-      <div class="table-wrap">
-        <table class="sgo-listed-table">
-          <thead>
-            <tr>
-              <th>회사명</th>
-              <th>종목코드</th>
-              <th>시장</th>
-              <th>구분</th>
-            </tr>
-          </thead>
-          <tbody>
-            {
-              SAMSUNG_LISTED_AFFILIATES.map((c) => (
-                <tr>
-                  <td>{c.name}</td>
-                  <td>{c.stockCode}</td>
-                  <td>{c.market}</td>
-                  <td>
-                    <span class={`sgo-sector-tag sgo-sector-tag--${c.sector === "FINANCIAL" ? "financial" : "non-financial"}`}>
-                      {c.sector === "FINANCIAL" ? "금융" : "비금융"}
-                    </span>
-                  </td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="content-section" aria-labelledby="listed-stage-title">
-      <h2 id="listed-stage-title">그룹 내 상장 단계와 역할</h2>
+      <h2 id="electronics-title">이재용 회장 지분을 삼성전자까지 따라가면</h2>
       <p class="sgo-section-lead">
-        같은 상장사라도 그룹 안에서 하는 역할은 다릅니다. 핵심 지배구조 회사인지, 금융 연결축인지,
-        상장 자회사인지 구분해서 보면 삼성그룹 상장 구조가 더 선명해집니다.
+        직접 가진 주식 말고도 삼성물산과 삼성생명을 통해 이어지는 몫이 있습니다. 지분율끼리 곱해 보면 모두 합쳐
+        {about(SAMSUNG_LEE_TOTAL)}입니다. 참고용 계산이고 실제 의결권과는 다릅니다.
       </p>
       <div class="table-wrap">
-        <table class="sgo-stage-table">
+        <table class="sgo-table">
+          <thead>
+            <tr>
+              <th>경로</th>
+              <th>계산</th>
+              <th>결과</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SAMSUNG_LEE_PATHS.map((p, i) => (
+                <tr>
+                  <td>{p.label}</td>
+                  <td>{p.formula}</td>
+                  <td class="sgo-nowrap">{i === 0 ? pct(p.rate) : about(p.rate)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="sgo-small-note">
+        회사 기준으로 보면 삼성물산은 삼성전자를 직접 {pct(CNT_TO_ELEC)}, 삼성생명을 거쳐 {about(CNT_VIA_LIFE)} 가지고 있습니다. 다른 회사는
+        <a href="/tools/indirect-ownership-calculator/">간접 지분율 계산기</a>로 계산할 수 있습니다.
+      </p>
+    </section>
+
+    <section class="content-section" aria-labelledby="listed-title">
+      <h2 id="listed-title">상장 계열사 {SAMSUNG_LISTED.length}곳의 최대주주</h2>
+      <p class="sgo-section-lead">
+        합계는 최대주주와 특수관계인을 더한 지분율입니다. 최대주주만 따라가면 {SAMSUNG_LONGEST_CHAIN.join(" → ")}로 {SAMSUNG_LONGEST_CHAIN.length}단계까지 이어집니다.
+      </p>
+      <div class="table-wrap">
+        <table class="sgo-table sgo-listed-table">
           <thead>
             <tr>
               <th>회사</th>
-              <th>코드</th>
-              <th>핵심 주주</th>
-              <th>그룹 내 역할</th>
-              <th>상장 단계</th>
+              <th>최대주주</th>
+              <th>합계</th>
             </tr>
           </thead>
           <tbody>
             {
-              SAMSUNG_LISTED_STAGE_ROWS.map((row) => (
+              SAMSUNG_LISTED.map((c) => (
                 <tr>
                   <td>
-                    <strong>{row.company}</strong>
-                    <span class="sgo-tag-row">
-                      {row.tags.map((tag) => (
-                        <span>{tag}</span>
-                      ))}
-                    </span>
+                    <strong>{c.name}</strong>
+                    <small>
+                      {c.stockCode}{c.market === "KOSDAQ" && " · 코스닥"} · <a href={dartUrl(c.rcpNo)} target="_blank" rel="noopener noreferrer" aria-label={`${c.name} 공시 원문`}>공시</a>
+                    </small>
                   </td>
-                  <td>{row.stockCode}</td>
-                  <td>{row.shareholder}</td>
-                  <td>{row.role}</td>
-                  <td>{row.stage}</td>
+                  <td>
+                    <strong>{c.topHolder} {pct(c.topRate)}</strong>
+                    {c.others && <small>{c.others}</small>}
+                  </td>
+                  <td class="sgo-nowrap">{pct(c.totalRate)}</td>
                 </tr>
               ))
             }
@@ -258,27 +232,25 @@ function confidenceClass(c: SourceConfidence): string {
     </section>
 
     <section class="content-section" aria-labelledby="comparison-title">
-      <h2 id="comparison-title">삼성 vs SK·LG·현대차 지배구조 비교</h2>
+      <h2 id="comparison-title">SK·LG·현대차와 비교하면</h2>
       <div class="table-wrap">
-        <table class="sgo-comparison-table">
+        <table class="sgo-table">
           <thead>
             <tr>
-              <th>항목</th>
-              <th>삼성</th>
-              <th>SK</th>
-              <th>LG</th>
-              <th>현대차</th>
+              <th>그룹</th>
+              <th>지주회사</th>
+              <th>핵심 회사</th>
+              <th>특징</th>
             </tr>
           </thead>
           <tbody>
             {
               SAMSUNG_GROUP_COMPARISON.map((row) => (
                 <tr>
-                  <td>{row.metric}</td>
-                  <td>{row.samsung}</td>
-                  <td>{row.sk}</td>
-                  <td>{row.lg}</td>
-                  <td>{row.hyundai}</td>
+                  <td class="sgo-nowrap">{row.group}</td>
+                  <td class="sgo-nowrap">{row.holding}</td>
+                  <td class="sgo-nowrap">{row.core}</td>
+                  <td>{row.feature}</td>
                 </tr>
               ))
             }
@@ -288,7 +260,7 @@ function confidenceClass(c: SourceConfidence): string {
     </section>
 
     <section class="content-section" aria-labelledby="investor-title">
-      <h2 id="investor-title">투자자 관점에서 봐야 할 해석 포인트</h2>
+      <h2 id="investor-title">알아두면 좋은 점</h2>
       <div class="sgo-insight-grid">
         {
           SAMSUNG_INVESTOR_INSIGHTS.map((item) => (
@@ -302,7 +274,7 @@ function confidenceClass(c: SourceConfidence): string {
     </section>
 
     <section class="content-section" aria-labelledby="timeline-title">
-      <h2 id="timeline-title">주요 지배구조 타임라인</h2>
+      <h2 id="timeline-title">지금 구조가 되기까지</h2>
       <ol class="sgo-timeline">
         {
           SAMSUNG_STRUCTURE_TIMELINE.map((item) => (
@@ -318,7 +290,7 @@ function confidenceClass(c: SourceConfidence): string {
       </ol>
     </section>
 
-    <!-- 섹션 5: CTA -->
+    <!-- 이어보기 -->
     <section class="content-section" aria-labelledby="cta-title">
       <h2 id="cta-title">이어서 확인하면 좋은 콘텐츠</h2>
       <div class="sgo-cta-group">
@@ -333,10 +305,10 @@ function confidenceClass(c: SourceConfidence): string {
 
     <SeoContent
       faqMicrodata
-      introTitle="삼성그룹 지분구조, 숫자 하나로 안 끝나는 이유"
+      introTitle="삼성그룹 지분구조, 어떻게 이어져 있을까"
       intro={SAMSUNG_SEO_INTRO}
       criteria={SAMSUNG_SEO_CRITERIA}
-      faq={SAMSUNG_FAQ.map((f) => ({ question: f.question, answer: f.answer }))}
+      faq={SAMSUNG_FAQ}
     />
   </main>
 </BaseLayout>

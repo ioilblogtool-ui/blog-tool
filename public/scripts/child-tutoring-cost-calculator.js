@@ -98,7 +98,7 @@
     const amount = calcChildMonthly(child) * 12 * remainYears;
     return {
       amount,
-      context: `${levelMeta.shortLabel} 잔여 ${remainYears}년 기준 (참고)`,
+      context: `첫째 · ${levelMeta.shortLabel} 잔여 ${remainYears}년 기준 (참고)`,
     };
   }
 
@@ -225,6 +225,8 @@
     if (extraInput) extraInput.value = child.extraCost || "";
     // 과목 행
     renderSubjectRows(card, child);
+    // 행을 새로 그리면 이벤트도 새로 연결해야 입력이 결과에 반영된다.
+    bindSubjectRowEvents(card, state.children.indexOf(child));
     // 소계 갱신
     updateSubtotal(card, child);
   }
@@ -577,12 +579,52 @@
     setEl("opFutureValue", formatKRW(fv));
   }
 
+  // ── 공유 주소 ─────────────────────────────────────────────────────────────
+  // 자녀마다 "학교급.학년.지역.교재비.기타.과목-유형-금액_과목-유형-금액" 으로 담는다.
+  const packChildren = () => state.children
+    .map((c) => [c.level, c.grade, c.region, c.bookCost, c.extraCost, c.subjects.map((s) => [s.name, s.type, s.cost].join("-")).join("_")].join("."))
+    .join("~");
+  const DEFAULT_CHILDREN = packChildren();
+
+  function syncUrl() {
+    const packed = packChildren();
+    history.replaceState(null, "", packed === DEFAULT_CHILDREN ? location.pathname : `${location.pathname}?children=${encodeURIComponent(packed)}`);
+  }
+
+  function restoreUrl() {
+    const packed = new URLSearchParams(location.search).get("children");
+    if (!packed) return;
+    const amount = (value) => Math.max(0, Number(value) || 0);
+    const known = (list, id) => list.some((item) => item.id === id);
+    const children = packed.split("~").slice(0, 4).map((text) => {
+      const [level, grade, region, bookCost, extraCost, subjects = ""] = text.split(".");
+      const meta = CONFIG.SCHOOL_LEVEL_DATA.find((item) => item.level === level);
+      if (!meta) return null;
+      return {
+        level,
+        grade: meta.grades.includes(Number(grade)) ? Number(grade) : 1,
+        region: known(CONFIG.REGION_OPTIONS, region) ? region : "",
+        bookCost: amount(bookCost),
+        extraCost: amount(extraCost),
+        subjects: subjects.split("_").filter(Boolean).map((row) => {
+          const [name, type, cost] = row.split("-");
+          return { name: known(CONFIG.SUBJECT_OPTIONS, name) ? name : "", type: known(CONFIG.LEARNING_TYPE_OPTIONS, type) ? type : "academy", cost: amount(cost) };
+        }),
+      };
+    });
+    if (children.some((child) => !child)) return;
+    state.children = children;
+    state.childCount = children.length;
+    document.querySelectorAll(".tutoring-count-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.count === String(children.length)));
+  }
+
   // ── 메인 render ───────────────────────────────────────────────────────────
   function render() {
     renderKPI();
     renderComparison();
     renderSimulation();
     renderOpportunity();
+    syncUrl();
 
     // 소계 갱신
     document.querySelectorAll(".tutoring-child-card").forEach((card) => {
@@ -689,6 +731,7 @@
     });
 
     // 초기 카드 렌더링
+    restoreUrl();
     renderChildCards();
     render();
   }
