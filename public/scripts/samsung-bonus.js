@@ -693,6 +693,13 @@ document.querySelectorAll('input[name="opiMode"]').forEach((radio) => {
 });
 
 $("calcSamsungBonusBtn")?.addEventListener("click", render);
+// 2027년 초 지급분은 2026년 실적에 '2026 합의' 기준을 적용한 추정이다.
+$("samsungNextPayoutBtn")?.addEventListener("click", () => {
+  const unionInput = document.querySelector('input[name="opiMode"][value="UNION_DEMAND"]');
+  if (controls.targetYear) controls.targetYear.value = "2026";
+  if (unionInput) unionInput.checked = true;
+  render();
+});
 $("resetSamsungBonusBtn")?.addEventListener("click", () => {
   resetPage();
   flashButton($("resetSamsungBonusBtn"), "초기화됨");

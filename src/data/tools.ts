@@ -634,8 +634,8 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "samsung-bonus",
-    title: "삼성전자 성과급 계산기 2026 | TAI·OPI 실수령 바로 계산",
-    description: "기본급과 직급을 입력하면 삼성전자 TAI·OPI 성과급 실수령액을 바로 계산합니다. 개인·부부 총보상 비교와 세후 실수령 시뮬레이션까지 포함되어 있습니다.",
+    title: "삼성전자 성과급 계산기 2026·2027 | OPI·TAI 실수령 계산",
+    description: "연봉과 사업부를 입력하면 삼성전자 OPI·TAI와 2027년 초 지급될 DS 특별경영성과급 추정액을 바로 계산합니다. 월 실수령 추정과 부부 합산, 직급별 비교표 포함.",
     order: 8,
     eyebrow: "Samsung Tool",
     category: "simulator",

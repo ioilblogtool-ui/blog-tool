@@ -18,7 +18,7 @@ const examples = YETC_EXAMPLE_SALARIES.map(salary => {
 });
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const withBase = (path: string) => base + path;
-const tabs = [{ id: 'basic', label: '1. 기본' }, { id: 'spend', label: '2. 올해 쓴 돈' }, { id: 'saving', label: '3. 절세 가능한 항목' }];
+const tabs = [{ id: 'basic', label: '1. 기본' }, { id: 'spend', label: '2. 2026년 쓴 돈' }, { id: 'saving', label: '3. 절세 가능한 항목' }];
 const config = { defaults: YETC_DEFAULTS, fields: YETC_FIELDS, rules: YETC_RULES, presets: YETC_PRESETS };
 const faqSchema = { '@type': 'FAQPage', mainEntity: YETC_FAQ.map(item => ({
   '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer },
@@ -150,7 +150,7 @@ const faqSchema = { '@type': 'FAQPage', mainEntity: YETC_FAQ.map(item => ({
           <thead><tr><th scope="col">총급여</th><th scope="col">카드 문턱</th><th scope="col">예상 결정세액</th><th scope="col">IRP 300만원 납입 시 감소</th></tr></thead>
           <tbody>{examples.map(e => <tr><td>{won(e.salary)}</td><td>{won(e.threshold)}</td><td>{won(e.finalTax)}</td><td>{won(e.irpGain)}</td></tr>)}</tbody>
         </table></div>
-        <p class="yetc-helper">국민연금 4.75%, 건강보험·장기요양, 고용보험 0.9%를 총급여에 곱해 근사했습니다. 올해 낸 소득세가 예상 결정세액보다 많으면 그 차액을 돌려받습니다. 지방소득세는 빠져 있습니다.</p>
+        <p class="yetc-helper">국민연금 4.75%, 건강보험·장기요양, 고용보험 0.9%를 총급여에 곱해 근사했습니다. 2026년에 낸 소득세가 예상 결정세액보다 많으면 그 차액을 돌려받습니다. 지방소득세는 빠져 있습니다.</p>
         <h2 class="panel__title">2026년 귀속부터 달라진 점</h2>
         <ul>{YETC_CHANGES_2026.map(text => <li>{text}</li>)}</ul>
       </article>
