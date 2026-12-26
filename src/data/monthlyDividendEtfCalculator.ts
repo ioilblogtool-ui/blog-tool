@@ -5,6 +5,10 @@
 
 export type EtfMarket = "domestic" | "us";
 
+// 미국 상장 ETF 분배금은 미국에서 15%를 원천징수한다. 국내 세율(14%)보다 높아 국내에서 더 떼지 않는다.
+// 22%는 분배금이 아니라 매매차익(양도소득세)에 붙는 세율이다.
+export const US_DIVIDEND_TAX_RATE = 15;
+
 export interface EtfPreset {
   id: string;
   name: string;
@@ -14,7 +18,7 @@ export interface EtfPreset {
   monthlyDistRate: number;  // 월 분배율 % (annualDistRate / 12)
   category: "covered-call" | "dividend" | "growth-dividend" | "bond";
   description: string;
-  taxRate: number;          // 세율 % (국내 15.4 / 해외 22)
+  taxRate: number;          // 분배금 세율 % (국내 상장 15.4 / 미국 상장 15)
   remark?: string;
 }
 
@@ -179,7 +183,7 @@ export const ETF_PRESETS: EtfPreset[] = [
     monthlyDistRate: 5.0,
     category: "covered-call",
     description: "Coinbase 단일 종목 커버드콜. 변동성 매우 큼. 원금 손실 위험 극대.",
-    taxRate: 22.0,
+    taxRate: US_DIVIDEND_TAX_RATE,
     remark: "⚠️ 단일 종목 — 위험 매우 높음",
   },
   {
@@ -191,7 +195,7 @@ export const ETF_PRESETS: EtfPreset[] = [
     monthlyDistRate: 5.833,
     category: "covered-call",
     description: "엔비디아 단일 종목 커버드콜. 분배율 최고수준, 리스크 매우 큼.",
-    taxRate: 22.0,
+    taxRate: US_DIVIDEND_TAX_RATE,
     remark: "⚠️ 단일 종목 — 위험 매우 높음",
   },
   {
@@ -203,7 +207,7 @@ export const ETF_PRESETS: EtfPreset[] = [
     monthlyDistRate: 4.583,
     category: "covered-call",
     description: "AMD 단일 종목 커버드콜. 변동성 큼.",
-    taxRate: 22.0,
+    taxRate: US_DIVIDEND_TAX_RATE,
     remark: "⚠️ 단일 종목 — 위험 높음",
   },
   {
@@ -215,7 +219,7 @@ export const ETF_PRESETS: EtfPreset[] = [
     monthlyDistRate: 4.167,
     category: "covered-call",
     description: "YieldMax ETF 포트폴리오 분산. 매주 분배금.",
-    taxRate: 22.0,
+    taxRate: US_DIVIDEND_TAX_RATE,
   },
   {
     id: "ymag",
@@ -226,7 +230,7 @@ export const ETF_PRESETS: EtfPreset[] = [
     monthlyDistRate: 3.75,
     category: "covered-call",
     description: "매그니피센트7 커버드콜. 매주 분배금.",
-    taxRate: 22.0,
+    taxRate: US_DIVIDEND_TAX_RATE,
   },
   {
     id: "jepi",
@@ -237,7 +241,7 @@ export const ETF_PRESETS: EtfPreset[] = [
     monthlyDistRate: 0.708,
     category: "covered-call",
     description: "S&P500 커버드콜 + ELN 전략. 변동성 낮은 편. 안정적 분배.",
-    taxRate: 22.0,
+    taxRate: US_DIVIDEND_TAX_RATE,
   },
   {
     id: "jepq",
@@ -248,7 +252,7 @@ export const ETF_PRESETS: EtfPreset[] = [
     monthlyDistRate: 0.833,
     category: "covered-call",
     description: "나스닥100 기반 ELN 전략. 매월 분배금.",
-    taxRate: 22.0,
+    taxRate: US_DIVIDEND_TAX_RATE,
   },
   {
     id: "qyld",
@@ -259,7 +263,7 @@ export const ETF_PRESETS: EtfPreset[] = [
     monthlyDistRate: 1.0,
     category: "covered-call",
     description: "나스닥100 ATM 콜옵션 완전매도. 상승 수익 포기.",
-    taxRate: 22.0,
+    taxRate: US_DIVIDEND_TAX_RATE,
   },
   {
     id: "xyld",
@@ -270,7 +274,7 @@ export const ETF_PRESETS: EtfPreset[] = [
     monthlyDistRate: 0.917,
     category: "covered-call",
     description: "S&P500 ATM 콜옵션 완전매도. 매월 분배금.",
-    taxRate: 22.0,
+    taxRate: US_DIVIDEND_TAX_RATE,
   },
   {
     id: "ryld",
@@ -281,7 +285,7 @@ export const ETF_PRESETS: EtfPreset[] = [
     monthlyDistRate: 1.083,
     category: "covered-call",
     description: "Russell 2000 소형주 커버드콜. 높은 분배율.",
-    taxRate: 22.0,
+    taxRate: US_DIVIDEND_TAX_RATE,
   },
 
   // ── 미국 상장 배당 ETF ──────────────────────────────────
@@ -294,7 +298,7 @@ export const ETF_PRESETS: EtfPreset[] = [
     monthlyDistRate: 0.317,
     category: "dividend",
     description: "미국 배당성장 ETF의 대표. 분기 배당. 장기 자산 증식에 유리.",
-    taxRate: 22.0,
+    taxRate: US_DIVIDEND_TAX_RATE,
     remark: "분기 배당 (월 환산)",
   },
   {
@@ -306,7 +310,7 @@ export const ETF_PRESETS: EtfPreset[] = [
     monthlyDistRate: 0.267,
     category: "dividend",
     description: "뱅가드 고배당 ETF. 분기 배당. 안정적 배당주 포트폴리오.",
-    taxRate: 22.0,
+    taxRate: US_DIVIDEND_TAX_RATE,
     remark: "분기 배당 (월 환산)",
   },
   {
@@ -318,7 +322,7 @@ export const ETF_PRESETS: EtfPreset[] = [
     monthlyDistRate: 0.15,
     category: "dividend",
     description: "10년 이상 배당 성장 기업. 성장 + 배당 균형.",
-    taxRate: 22.0,
+    taxRate: US_DIVIDEND_TAX_RATE,
     remark: "분기 배당 (월 환산)",
   },
   {
@@ -330,7 +334,7 @@ export const ETF_PRESETS: EtfPreset[] = [
     monthlyDistRate: 1.167,
     category: "dividend",
     description: "미국 mREIT. 주택담보증권(MBS) 투자. 매월 배당. 금리 민감.",
-    taxRate: 22.0,
+    taxRate: US_DIVIDEND_TAX_RATE,
     remark: "금리 변동에 민감 — 원금 변동 큼",
   },
 ];

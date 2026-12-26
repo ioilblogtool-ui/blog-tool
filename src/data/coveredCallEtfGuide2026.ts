@@ -3,6 +3,8 @@
 // 커버드콜 ETF 장단점 완전 정리 데이터
 // ============================================================
 
+import { US_DIVIDEND_TAX_RATE } from "./monthlyDividendEtfCalculator";
+
 export interface ProConItem {
   emoji: string;
   title: string;
@@ -93,8 +95,8 @@ export const CONS: ProConItem[] = [
   },
   {
     emoji: "💸",
-    title: "미국 ETF 세금 부담",
-    detail: "미국 상장 커버드콜 ETF(CONY·JEPI 등)는 배당소득에 22% 세금이 부과됩니다. 국내 ETF(15.4%)보다 세금 부담이 크고, 분배금이 매달 과세 소득으로 잡힙니다.",
+    title: "분배금마다 빠지는 세금",
+    detail: "분배금을 받을 때마다 국내 상장 ETF는 15.4%, 미국 상장 ETF(CONY·JEPI 등)는 15%가 빠집니다. 분배율이 높아 금융소득이 연 2,000만원을 넘으면 종합과세로 세금이 더 늘 수 있습니다.",
   },
   {
     emoji: "⚠️",
@@ -152,7 +154,7 @@ export const ETF_COMPARE: EtfCompareRow[] = [
     strategy: "S&P500 + ELN(구조화채권)",
     upCap: true,
     riskLevel: "낮음",
-    taxRate: 22,
+    taxRate: US_DIVIDEND_TAX_RATE,
     note: "변동성 가장 낮음. 안정적 분배",
   },
   {
@@ -163,7 +165,7 @@ export const ETF_COMPARE: EtfCompareRow[] = [
     strategy: "나스닥100 + ELN",
     upCap: true,
     riskLevel: "중간",
-    taxRate: 22,
+    taxRate: US_DIVIDEND_TAX_RATE,
     note: "JEPI의 나스닥 버전",
   },
   {
@@ -174,7 +176,7 @@ export const ETF_COMPARE: EtfCompareRow[] = [
     strategy: "나스닥100 ATM 콜옵션 완전매도",
     upCap: true,
     riskLevel: "높음",
-    taxRate: 22,
+    taxRate: US_DIVIDEND_TAX_RATE,
     note: "상승 수익 완전 포기. 분배율 높음",
   },
   {
@@ -185,7 +187,7 @@ export const ETF_COMPARE: EtfCompareRow[] = [
     strategy: "코인베이스 단일종목 합성 커버드콜",
     upCap: true,
     riskLevel: "매우높음",
-    taxRate: 22,
+    taxRate: US_DIVIDEND_TAX_RATE,
     note: "⚠️ 단일종목. 원금 손실 위험 극대",
   },
   {
@@ -196,7 +198,7 @@ export const ETF_COMPARE: EtfCompareRow[] = [
     strategy: "AMD 단일종목 합성 커버드콜",
     upCap: true,
     riskLevel: "매우높음",
-    taxRate: 22,
+    taxRate: US_DIVIDEND_TAX_RATE,
     note: "⚠️ 단일종목. 변동성 매우 큼",
   },
 ];
@@ -261,7 +263,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: "국내 상장 커버드콜 ETF와 미국 상장 커버드콜 ETF의 세금 차이는?",
-    a: "국내 상장 ETF 분배금은 15.4% 원천징수됩니다. 미국 상장 ETF(JEPI, CONY 등)는 미국에서 15% 원천징수 후 국내에서 추가 과세돼 실질 세율이 약 22%입니다. 세금 절약 목적이라면 국내 상장 커버드콜 ETF가 유리합니다.",
+    a: "국내 상장 ETF 분배금은 15.4% 원천징수됩니다. 미국 상장 ETF(JEPI, CONY 등)는 미국에서 15%를 원천징수하고, 국내 세율(14%)보다 높아 국내에서 더 떼지 않습니다. 분배금 세율은 거의 같습니다. 차이는 매매차익에 있습니다. 미국 상장 ETF의 매매차익은 연 250만원을 뺀 금액에 양도소득세 22%가 붙습니다. 국내 상장 커버드콜 ETF는 ISA·연금계좌에 담아 세금을 줄일 수 있습니다.",
   },
   {
     q: "커버드콜 ETF를 퇴직연금 DC형에 넣어도 되나요?",
