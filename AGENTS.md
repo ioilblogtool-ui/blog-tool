@@ -18,7 +18,7 @@
 npm run dev        # 로컬 dev 서버
 npm run build      # 빌드 (커밋 전 필수 — 에러 있으면 push 금지)
 npm run preview    # 빌드 결과 미리보기
-npm run og:generate # OG 이미지 일괄 생성
+npm run og:generate # OG 초안 SVG 생성 — 스크립트에 적힌 13개만. 실제 PNG 는 docs/CODE_SKILL.md 참고
 ```
 
 ---
@@ -63,6 +63,7 @@ npm run og:generate # OG 이미지 일괄 생성
 ## 새 페이지 추가 시 최소 등록 체크
 
 - [ ] `src/data/tools.ts` 또는 `src/data/reports.ts` 에 slug 등록
+- [ ] 카테고리 등록 — 계산기는 홈·`/tools/` 의 `topicBySlug`, 리포트는 홈·`/reports/` 의 `reportMetaBySlug` (`AGENT.md` §5-1)
 - [ ] `src/styles/app.scss` 에 `@use` 추가
 - [ ] `public/sitemap.xml` 에 URL 추가
 - [ ] `npm run build` 성공 확인

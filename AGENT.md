@@ -18,7 +18,7 @@
 npm run dev        # 로컬 dev 서버
 npm run build      # 빌드 (커밋 전 필수)
 npm run preview    # 빌드 결과 미리보기
-npm run og:generate # OG 이미지 일괄 생성
+npm run og:generate # OG 초안 SVG 생성 — 스크립트에 적힌 13개만. 실제 PNG 는 docs/CODE_SKILL.md 참고
 ```
 
 ---
@@ -89,12 +89,16 @@ UI/스타일 수정?
 | 순서 | 파일 | 등록 내용 |
 |---|---|---|
 | 1 | `src/data/tools.ts` | `{ slug, title, order, badges }` 항목 추가 |
-| 2 | `src/pages/index.astro` → `topicBySlug` | `"<slug>": "<카테고리>"` 추가 |
-| 3 | `src/styles/app.scss` | `@use 'scss/pages/<slug>'` 추가 |
-| 4 | `public/sitemap.xml` | `<url>` 블록 추가 |
+| 2 | `src/pages/index.astro` → `topicBySlug` | `"<slug>": "<카테고리>"` 추가 (홈) |
+| 3 | `src/pages/tools/index.astro` → `topicBySlug` | `"<slug>": "<카테고리>"` 추가 (`/tools/` 목록, 카테고리 이름이 홈과 다름) |
+| 4 | `src/styles/app.scss` | `@use 'scss/pages/<slug>'` 추가 |
+| 5 | `public/sitemap.xml` | `<url>` 블록 추가 |
 
-**`topicBySlug` 카테고리 목록:**
+**홈(`src/pages/index.astro`) 카테고리:**
 `"연봉·이직"` / `"성과급 비교"` / `"육아휴직·출산"` / `"육아·양육"` / `"복지·지원금"` / `"부동산·내집마련"` / `"투자·재테크"` / `"세금·연말정산"` / `"대출·금융"` / `"보험·의료비"` / `"결혼·웨딩"` / `"여행·생활"` / `"AI·생산성"` / `"스포츠"` / `"자동차"` / `"암호화폐"` / `"생활·유틸리티"`
+
+**`/tools/`(`src/pages/tools/index.astro`) 카테고리:**
+`"연봉·이직"` / `"성과급 비교"` / `"출산·육아 제도"` / `"육아 비용"` / `"복지·지원금"` / `"부동산·집 마련"` / `"투자·은퇴"` / `"세금·연말정산"` / `"대출·금융"` / `"보험·의료비"` / `"결혼·웨딩"` / `"여행·생활비"` / `"AI·생산성"` / `"스포츠·레저"` / `"자동차"` / `"암호화폐"` / `"반려동물"`
 
 ### 리포트 (reports/) 신규 추가 시
 
@@ -117,6 +121,8 @@ npm run check:all
 
 > `astro check`(타입·임포트 오류) + `check:mapping`(카테고리 누락)을 순서대로 실행.
 > 둘 다 통과해야 커밋. 이어서 `npm run build` 와 `scripts/check-*.mjs`(SEO 검사 `check-seo.mjs` 포함)까지 돌리면 PR CI 와 같은 검사가 된다 — 순서는 [`docs/GIT_WORKFLOW.md`](./docs/GIT_WORKFLOW.md) §4.
+
+> ⚠️ `check:mapping` 은 `src/pages/tools/index.astro` 를 검사하지 않고, 홈의 계산기 매핑도 일부 누락을 놓친다. 통과했더라도 위 표의 두 `topicBySlug` 는 직접 확인한다.
 
 카테고리 누락만 빠르게 보려면:
 

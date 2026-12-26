@@ -1,6 +1,6 @@
 # [2026-12-07] 구글 색인 1개 — 정리(noindex·통합) 후보 목록
 
-> **상태: Tier 1 적용 완료 (2026-12-07, 미배포)** — `src/data/noindexPaths.ts` 44개 → `noindex,follow`, sitemap 447→403. Tier 2·3은 미착수.
+> **상태: Tier 1 적용·`main` 반영 완료 (2026-12-26 확인)** — `src/data/noindexPaths.ts` 44개 → `noindex,follow`, sitemap 447→403. Tier 2·3은 미착수.
 > 선행 문서: [`2026-07-06-seo-thin-content-fix.md`](./2026-07-06-seo-thin-content-fix.md) — 당시 결정은 "자연 색인 대기"였음.
 
 ## 1. 현황 (Search Console, 최종 업데이트 2026-12-04)

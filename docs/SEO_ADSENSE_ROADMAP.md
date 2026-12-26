@@ -1,5 +1,7 @@
 ﻿# 비교계산소 SEO / 광고 준비 로드맵
 
+> **2026-12-26 점검**: 기술 항목의 완료 여부를 실제 사이트와 코드 기준으로 고쳤다. 현재 가장 큰 문제는 구글 색인이 홈 1개뿐인 것(2026-12-04 Search Console)이며, 최신 분석은 [`exec-plans/2026-12-07-index-pruning-candidates.md`](./exec-plans/2026-12-07-index-pruning-candidates.md) 에 있다. `/guides/` 는 만들지 않았고 설명형 콘텐츠는 `/reports/` 가 맡는다.
+
 ## 문서 목적
 - 비교계산소의 SEO, 검색 노출, 광고 준비 작업을 단계별로 정리한다.
 - 실제 작업 진행 시 체크리스트와 기록 문서로 함께 사용한다.
@@ -82,7 +84,9 @@ Sitemap: https://bigyocalc.com/sitemap.xml
   - `robots.txt` 실접속 확인 완료
   - `sitemap.xml` 실접속 확인 완료
   - 홈 `/`, `/tools/`, `/tools/salary/` canonical 확인 완료
-  - `https://bigyocalc.com/not-found-test`가 `404`가 아니라 `200`으로 응답함`r`n  - 없는 페이지가 홈 canonical로 처리되고 있어 404 분기 작업 필요`r`n  - `www.bigyocalc.com`은 `bigyocalc.com`으로 정상 리디렉션 확인`r`n  - `bigyocalc.pages.dev`는 외부 공개되지 않아 중복 노출 이슈 없음
+  - 없는 주소가 `200`으로 응답하던 문제는 해결됨. `404` 응답 확인 (2026-12-26)
+  - `www.bigyocalc.com`은 `bigyocalc.com`으로 정상 리디렉션 확인
+  - `bigyocalc.pages.dev`는 외부 공개되지 않아 중복 노출 이슈 없음
 
 ---
 
@@ -170,8 +174,8 @@ Sitemap: https://bigyocalc.com/sitemap.xml
 - Coverage / Pages 리포트 주기 점검
 
 ### 체크리스트
-- [ ] Domain property 등록 완료
-- [ ] sitemap 제출 완료
+- [x] Search Console 등록 완료
+- [x] sitemap 제출 완료 (2026-12-04 확인)
 - [ ] 홈 URL Inspection 확인
 - [ ] tools 허브 URL Inspection 확인
 - [ ] 계산기 4종 URL Inspection 확인
@@ -211,9 +215,9 @@ Sitemap: https://bigyocalc.com/sitemap.xml
 
 ### 작업 항목
 - [ ] Organization 적용
-- [ ] WebSite 적용
-- [ ] Breadcrumb 적용
-- [ ] FAQ 섹션이 있는 페이지에 FAQPage 적용
+- [x] WebSite 적용 (`BaseLayout`)
+- [ ] Breadcrumb 적용 — 일부 페이지만 적용
+- [x] FAQ 섹션이 있는 페이지에 FAQPage 적용 (`check-seo-content.mjs`가 검사)
 - [ ] Rich Results Test 점검
 
 ### 진행 기록
@@ -257,9 +261,9 @@ Sitemap: https://bigyocalc.com/sitemap.xml
 - 신청 순서 / 지급 시기 정리
 
 ### 작업 항목
-- [ ] About 작성
-- [ ] Privacy 작성
-- [ ] Contact 작성
+- [x] About 작성
+- [x] Privacy 작성
+- [x] Contact 작성
 - [ ] 계산기 4개 상세 페이지 보완
 - [ ] 가이드 8~12개 작성
 - [ ] FAQ 구조 정리
@@ -552,32 +556,30 @@ Google은 계산기 UI만 있고 설명 텍스트가 부족하면 "low value too
 - [x] canonical 주요 페이지 확인 완료
 - [x] sitemap / robots 기본 접근 확인 완료
 - [x] 도메인 중복 정리 확인 완료
-- [ ] Search Console 미등록
-- [ ] 404 처리 미흡
+- [x] Search Console 등록 완료
+- [x] 404 응답 정상 (2026-12-26 확인)
+- [ ] 구글 색인 1개 (2026-12-04 기준)
 
 ### 콘텐츠
-- [ ] 계산기 설명 가이드 페이지 부족
-- [ ] 정책 / 문의 / 소개 페이지 부족
+- [x] 정책 / 문의 / 소개 페이지 작성 완료
 - [ ] 내부 링크 부족
 
 ### 광고 준비
 - [x] ads.txt 등록 완료
 - [x] AdSense 자동 광고 적용 완료
-- [ ] 정책 페이지 보완 필요
+- [ ] 개인정보처리방침에 Microsoft Clarity 설명 추가
 
 ---
 
 ## 가장 추천하는 우선순위
-1. Search Console + sitemap + canonical + robots.txt
-2. 404 페이지와 중복 도메인 정리
-3. 계산기 4종 각각에 대응하는 가이드 페이지 작성
-4. About / Privacy / Contact / FAQ
-5. AdSense 신청 + ads.txt + 광고 위치 최적화
+1. 구글 색인 회복 (`exec-plans/2026-12-07-index-pruning-candidates.md`)
+2. 네이버 클릭률 회복 (`NAVER_SEARCH_STATS.md`)
+3. 개인정보처리방침 보완
+4. 색인이 회복된 뒤 AdSense 재신청
 
 ---
 
 ## 한 줄 결론
-지금 비교계산소는 검색엔진이 잘 읽는 기술 구조와 광고 심사를 통과할 만한 콘텐츠 구조를 먼저 갖춰야 한다.  
-기술 SEO 기본 세팅은 일부 확인됐지만, 404 처리, Search Console 등록, 가이드 콘텐츠 확장이 다음 핵심 작업이다.
+기술 SEO 기본 세팅은 끝났다. 다음 핵심 작업은 구글 색인 회복이고, AdSense 재신청은 그다음이다.
 
 

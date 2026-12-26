@@ -128,6 +128,8 @@
   - `src/pages/index.astro`
   - `src/styles/app.scss`
   - `public/sitemap.xml`
+- When a new report is added, review `src/data/reports.ts`, `src/pages/reports/index.astro`, `src/pages/index.astro`, `src/styles/app.scss`, `public/sitemap.xml`
+- Confirm the slug is in `topicBySlug` (home and `/tools/`) or `reportMetaBySlug` (home and `/reports/`); a missing slug is shown as `기타`
 - Confirm page-specific files exist and are connected:
   - `src/pages/tools/...`
   - `src/data/...`

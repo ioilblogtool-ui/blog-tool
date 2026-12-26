@@ -1,5 +1,7 @@
 # [2026-05-19] AdSense 재심사 준비 실행 계획
 
+> **2026-05-19 이후 갱신되지 않은 계획입니다.** 아래 상태표는 당시 기준입니다. AdSense 는 2026-12-03 기록에서도 미승인이며([`NAVER_SEARCH_STATS.md`](../NAVER_SEARCH_STATS.md) 목표 트래킹), 가장 최근의 검색 색인 작업은 [`2026-12-07-index-pruning-candidates.md`](./2026-12-07-index-pruning-candidates.md) 에 있습니다.
+
 ## 목표
 Google AdSense 재심사 전까지 `bigyocalc.com`의 소유권/기술 설정, 정책 페이지, 저가치 콘텐츠 신호, 대표 콘텐츠 품질을 순서대로 정리한다.
 

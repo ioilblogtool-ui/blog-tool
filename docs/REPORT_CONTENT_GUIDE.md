@@ -41,8 +41,7 @@
 
 예시:
 - `/reports/us-rich-top10-patterns/`
-- `/reports/korea-rich-top10-growth/`
-- `/reports/lee-jaeyong-vs-choi-taewon/`
+- `/reports/korea-rich-top10-assets/`
 
 ## 권장 파일 구조
 - 데이터: `src/data/<reportName>.ts`
@@ -253,7 +252,7 @@ export type ProfileRecord = {
 ## 홈 / 허브 반영 체크
 리포트를 새로 추가할 때 아래를 함께 확인합니다.
 - `src/data/reports.ts` 업데이트
-- `src/pages/reports/index.astro` 노출 확인
+- `src/pages/reports/index.astro`의 `reportMetaBySlug`에 `eyebrow`, `tags`, `category`, `isNew` 추가
 - 홈 추천 리포트 영역 필요 시 추가/교체
 - `public/sitemap.xml` 반영
 - 관련 계산기/리포트 내부 링크 연결
@@ -317,11 +316,6 @@ export type ProfileRecord = {
 - `public/scripts/us-rich-top10-report.js`
 - `src/styles/scss/pages/_us-rich-top10-report.scss`
 - `public/images/reports/us-rich-top10/`
-
-## 추천 다음 리포트 후보
-- 한국 부자 TOP 10 최근 10년 자산 성장 비교
-- 이재용 vs 최태원 자산 변화 비교 리포트
-- 미국 빅테크 창업자 성공 패턴 비교
 
 ## 한 줄 운영 원칙
 - `리포트는 계산기보다 읽기 쉬워야 하고, 기사보다 인터랙티브해야 합니다.`

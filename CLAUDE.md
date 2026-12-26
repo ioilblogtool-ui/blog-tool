@@ -16,7 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm run dev          # local dev server
 npm run build        # production build (always run before committing)
 npm run preview      # preview production build locally
-npm run og:generate  # OG 이미지 일괄 생성 (node scripts/generate-og.mjs)
+npm run og:generate  # OG 초안 SVG 생성 — 스크립트에 적힌 13개만. 실제 PNG 는 docs/CODE_SKILL.md 참고
 npm run check:all    # astro check(타입) + 카테고리 매핑
 node scripts/check-seo.mjs   # dist SEO 검사 (빌드 후, --all 로 경고 전체)
 ```
@@ -47,10 +47,13 @@ Each tool is composed of four files:
 - `BaseLayout.astro` — wraps every page; handles `<head>`, SEO meta, OG tags, JSON-LD
 - `SiteHeader.astro` / `SiteFooter.astro` — global nav + footer
 - `CalculatorHero.astro` — top hero section with title/description
-- `SummaryCards.astro` / `KpiCard.astro` — result display
+- `SummaryCards.astro` — result display (`KpiCard.astro` exists but no page uses it)
 - `ToolActionBar.astro` — reset + copy-link buttons
 - `InfoNotice.astro` — disclaimer/notice boxes
-- `TrustPanel.astro` — data source trust indicators
+- `DesignTrustPanel.astro` — data source trust indicators (`TrustPanel.astro` is an older variant)
+- `NextSteps.astro` / `CompareCta.astro` — next-action links
+- `GapBar.astro` — difference bar shared with `public/scripts/gap-bar.js`
+- `SiteSearch.astro` — site-wide search, included by `SiteHeader`
 - `SeoContent.astro` — SEO text block + FAQ section
 
 ### Data layer (`src/data/`)
@@ -75,7 +78,9 @@ Each tool is composed of four files:
 도구별 `<slug>.js` 외 공통 유틸리티:
 - `chart-config.js` — Chart.js 전역 설정 및 공통 옵션
 - `url-state.js` — URL 파라미터 직렬화/복원 헬퍼
-- `tool-library.js` — `/tools/` 라이브러리 페이지 필터링 로직
+- `<name>-core.js` — 화면과 분리한 계산 로직. 페이지 스크립트와 `scripts/check-*.mjs` 가 같은 파일을 불러 쓴다
+- `payroll-year.js` — 보험료율 적용 연도 선택
+- (`tool-library.js` 는 현재 어느 페이지도 불러오지 않는다)
 
 ### Styling
 
@@ -91,8 +96,9 @@ Each tool is composed of four files:
 2. Create `src/pages/tools/<slug>.astro`
 3. Create `public/scripts/<slug>.js`
 4. Create `src/styles/scss/pages/_<slug>.scss` and import it in `src/styles/app.scss`
-5. Add route to `public/sitemap.xml`
-6. Run `npm run build` and verify the route appears in `dist/`
+5. Add the slug to `topicBySlug` in **both** `src/pages/index.astro` and `src/pages/tools/index.astro` (missing → shown as "기타")
+6. Add route to `public/sitemap.xml`
+7. Run `npm run build` and verify the route appears in `dist/`
 
 ## 메타 타이틀·디스크립션 작성 규칙
 
@@ -213,7 +219,7 @@ Cloudflare Pages builds and deploys `bigyocalc.com` from the `main` branch (and 
 - 기획 문서는 계속 추가되는 구조를 기본으로 한다.
 - 예시:
   - `docs/plan/202603/ai-stack-calculator-v4-plan.md`
-  - `docs/plan/202603/kbo-salary-content-plan.md`
+  - `docs/plan/202612/four-insurance-calculator-loop.md`
 - 각 문서는 주제별 배경, 목적, 타겟, 입력값/출력값, 섹션 구성, 데이터 요구사항, SEO 방향까지 포함하는 것을 권장한다.
 
 ### `docs/design/`
