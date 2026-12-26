@@ -79,6 +79,7 @@ Each tool is composed of four files:
 - `chart-config.js` — Chart.js 전역 설정 및 공통 옵션
 - `url-state.js` — URL 파라미터 직렬화/복원 헬퍼
 - `<name>-core.js` — 화면과 분리한 계산 로직. 페이지 스크립트와 `scripts/check-*.mjs` 가 같은 파일을 불러 쓴다
+- 버전 쿼리(`?v=`)는 적지 않는다. 빌드할 때 `scripts/script-version.mjs` 가 파일 내용으로 자동으로 붙인다(기존 `?v=날짜` 도 덮어쓴다)
 - `payroll-year.js` — 보험료율 적용 연도 선택
 - (`tool-library.js` 는 현재 어느 페이지도 불러오지 않는다)
 
