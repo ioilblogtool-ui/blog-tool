@@ -17,8 +17,8 @@ import {
 } from "../../data/ltciGradeBenefit2026";
 import "../../styles/scss/pages/_ltci-grade-benefit-calculator-2026.scss";
 
-const title = "장기요양등급 혜택·비용 계산기 2026 | 등급별 본인부담금 바로 계산";
-const description = "장기요양 1~5등급 입력하면 월 급여 한도·본인부담금·공단 지원액 바로 계산. 재가 vs 시설급여 비교 포함. 감경 대상 여부도 확인 가능.";
+const title = "장기요양등급 혜택·비용 계산기 2027 | 등급별 본인부담금 바로 계산";
+const description = "장기요양 1~5등급 입력하면 2027년 월 급여 한도·본인부담금·공단 지원액 바로 계산. 재가 vs 시설급여 비교 포함. 감경 대상 여부도 확인 가능.";
 ---
 
 <BaseLayout {title} {description} ogType="website">
@@ -27,7 +27,7 @@ const description = "장기요양 1~5등급 입력하면 월 급여 한도·본�
 
     <CalculatorHero
       eyebrow="복지·지원금"
-      title="장기요양등급 혜택·비용 계산기 2026"
+      title="장기요양등급 혜택·비용 계산기 2027"
       description="등급과 소득 조건을 입력하면 월 본인부담금과 공단 지원액을 즉시 계산합니다."
     />
 
@@ -105,7 +105,7 @@ const description = "장기요양 1~5등급 입력하면 월 급여 한도·본�
         <InfoNotice
           title="참고 안내"
           lines={[
-            "월 한도액과 시설 수가는 보건복지부가 정한 2026년 금액입니다. 재가급여는 한도를 모두 쓴 경우로 계산합니다.",
+            "월 한도액과 시설 수가는 2027년 금액입니다. 2026년 12월 이용분까지는 아래 표의 2026년 한도가 적용됩니다. 재가급여는 한도를 모두 쓴 경우로 계산합니다.",
             "시설급여에는 식비·이미용비 등 비급여 항목이 별도로 발생합니다.",
           ]}
         />
@@ -120,7 +120,7 @@ const description = "장기요양 1~5등급 입력하면 월 급여 한도·본�
           <thead>
             <tr>
               <th>등급</th>
-              <th>재가 월 한도</th>
+              <th>2027년 재가 월 한도</th>
               <th>시설급여</th>
               <th>판정 기준</th>
             </tr>
@@ -129,11 +129,11 @@ const description = "장기요양 1~5등급 입력하면 월 급여 한도·본�
             {LTCI_GRADES.map(g => (
               <tr>
                 <td><strong>{g.label}</strong></td>
-                <td>{g.homeCareLimit.toLocaleString()}원</td>
+                <td>{g.homeCareLimit.toLocaleString()}원<br /><small>2026년 {g.homeCareLimit2026.toLocaleString()}원</small></td>
                 <td style={g.eligible ? "color:var(--color-brand-primary);font-weight:600" : "color:#92400e;font-weight:600"}>
                   {!g.eligible ? "불가" : Number(g.grade) >= 3 ? "사유 인정 시 가능" : "가능"}
                 </td>
-                <td style="font-size:0.8125rem;color:#5d6b82;white-space:normal">{g.desc}</td>
+                <td style="font-size:0.8125rem;color:#5d6b82;white-space:normal;min-width:13rem">{g.desc}</td>
               </tr>
             ))}
           </tbody>
