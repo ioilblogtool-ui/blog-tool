@@ -23,6 +23,8 @@ const sectorEntries = Object.entries(SECTORS);
 const [firstSector, { stocks: firstStocks }] = sectorEntries[0];
 const firstStock = firstStocks[0] as keyof typeof STOCKS;
 const data = SNC_NEWS.map(({ reportedClose, ...item }) => ({ ...item, source: { ...item.source, url: withBase(item.source.url) } }));
+const ARCHIVE_SIZE = 8;
+const months = [...new Set(news.map((n) => n.date.slice(0, 7)))];
 const ranges = [["1", "1개월"], ["3", "3개월"], ["6", "6개월"], ["12", "1년"]];
 const jsonLd = {
   "@context": "https://schema.org",
@@ -113,14 +115,35 @@ const jsonLd = {
 
     <section class="snc-archive" aria-labelledby="sncArchiveTitle">
       <h2 id="sncArchiveTitle">날짜별 뉴스 요약</h2>
-      <dl>
-        {news.map((n) => (
-          <div>
+      <div class="snc-archive__filters">
+        <label>기간
+          <select id="sncArchiveMonth">
+            <option value="">전체 기간</option>
+            {months.map((m) => <option value={m}>{m.slice(0, 4)}년 {Number(m.slice(5))}월</option>)}
+          </select>
+        </label>
+        <label>섹터
+          <select id="sncArchiveSector">
+            <option value="">전체 섹터</option>
+            {sectorEntries.map(([id, { name }]) => <option value={id}>{name}</option>)}
+          </select>
+        </label>
+      </div>
+      <dl id="sncArchive" data-size={ARCHIVE_SIZE}>
+        {news.map((n, i) => (
+          <div data-archive={n.id} hidden={i >= ARCHIVE_SIZE}>
             <dt><time datetime={n.date}>{formatDate(n.date)}</time> {n.title} <span>{stockLabel(n.stocks)}</span></dt>
             <dd>{n.summary} <a href={withBase(n.source.url)}>{n.source.label}</a></dd>
           </div>
         ))}
       </dl>
+      <p class="snc-empty" id="sncArchiveEmpty" hidden>고른 기간과 섹터에 맞는 뉴스가 없습니다.</p>
+      <nav class="snc-archive__pages" aria-label="뉴스 요약 쪽 이동">
+        <button type="button" id="sncArchivePrev" disabled>이전</button>
+        <span id="sncArchiveCount" role="status">1–{ARCHIVE_SIZE} / {news.length}건</span>
+        <button type="button" id="sncArchiveNext">다음</button>
+      </nav>
+      <noscript><style is:inline>{".snc-archive [data-archive][hidden] { display: block; } .snc-archive__filters, .snc-archive__pages { display: none; }"}</style></noscript>
     </section>
 
     <SeoContent
@@ -137,5 +160,5 @@ const jsonLd = {
     />
   </main>
   <script is:inline type="application/json" id="sncData" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
-  <script is:inline type="module" src={withBase("/scripts/stock-news-chart.js?v=20261226a")}></script>
+  <script is:inline type="module" src={withBase("/scripts/stock-news-chart.js?v=20261226b")}></script>
 </BaseLayout>

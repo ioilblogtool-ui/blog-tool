@@ -404,6 +404,32 @@ $("sncNews").addEventListener("click", (event) => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   $("sncStory").scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
 });
+
+// 날짜별 뉴스 요약: 글은 모두 HTML 에 두고 한 쪽씩만 보여 준다
+const archive = { page: 0, size: Number($("sncArchive").dataset.size), items: [...document.querySelectorAll("[data-archive]")] };
+function drawArchive() {
+  const month = $("sncArchiveMonth").value;
+  const stocks = SECTORS[$("sncArchiveSector").value]?.stocks;
+  const match = new Set(NEWS.filter((n) => n.date.startsWith(month) && (!stocks || n.stocks.some((id) => stocks.includes(id)))).map((n) => n.id));
+  const list = archive.items.filter((item) => match.has(item.dataset.archive));
+  const from = archive.page * archive.size;
+  const shown = list.slice(from, from + archive.size);
+  archive.items.forEach((item) => { item.hidden = !shown.includes(item); });
+  $("sncArchiveEmpty").hidden = list.length > 0;
+  $("sncArchivePrev").parentElement.hidden = !list.length;
+  $("sncArchiveCount").textContent = `${from + 1}–${from + shown.length} / ${list.length}건`;
+  $("sncArchivePrev").disabled = !archive.page;
+  $("sncArchiveNext").disabled = from + archive.size >= list.length;
+}
+["sncArchiveMonth", "sncArchiveSector"].forEach((id) => $(id).addEventListener("change", () => { archive.page = 0; drawArchive(); }));
+[["sncArchivePrev", -1], ["sncArchiveNext", 1]].forEach(([id, move]) => $(id).addEventListener("click", () => {
+  archive.page += move;
+  drawArchive();
+  if ($(id).disabled) $(move > 0 ? "sncArchivePrev" : "sncArchiveNext").focus({ preventScroll: true });
+  $("sncArchiveTitle").scrollIntoView({ block: "start" });
+}));
+drawArchive(); // 뒤로 가기로 돌아오면 브라우저가 남겨 둔 선택을 따른다
+
 let lastWidth = innerWidth;
 addEventListener("resize", () => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; render(); } });
 render();
