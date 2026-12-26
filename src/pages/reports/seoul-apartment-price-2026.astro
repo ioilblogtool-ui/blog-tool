@@ -18,6 +18,7 @@ import {
   sapByChange,
   sapDistricts as districts,
 } from "../../data/seoulApartmentPrice2026";
+import { withBase } from "../../utils/base";
 import "../../styles/scss/pages/_opportunities-202605.scss";
 import "../../styles/scss/pages/_seoul-apartment-price-2026.scss";
 
@@ -35,6 +36,14 @@ const under9 = districts.filter((item) => (item.m84.median ?? 0) <= 90000);
 
 const title = "서울 아파트 실거래가 2026 | 25개 구 84㎡ 가격 순위";
 const description = `${period.label} 신고된 서울 아파트 매매를 구별로 비교합니다. 25개 구 84㎡ 가격 순위와 전세가율, 예산별로 볼 수 있는 구, 대표 단지 실거래가까지 확인하세요.`;
+
+// 화면 스크립트가 쓰는 자료 (만원)
+const payload = {
+  districts: districts.map((item) => ({ id: item.id, name: item.name, m84: item.m84.median, m59: item.m59.median, jeonse: item.jeonse.average, count: item.m84.count })),
+  complexes: districts.flatMap((item) => item.complexes.map(({ name, dong, built, median, min, max, count }) => ({ gu: item.id, name, dong, built, median, min, max, count }))),
+};
+const matchups = [["mapo", "seongdong"], ["gangnam", "seocho"], ["songpa", "gangdong"], ["nowon", "dobong"], ["gangnam", "dobong"]]
+  .map((pair) => ({ pair: pair.join(), label: pair.map((id) => districts.find((item) => item.id === id)!.name.replace("구", "")).join(" vs ") }));
 
 const faq = [
   {
@@ -113,6 +122,21 @@ const jsonLd = {
 
     <section class="op-section" id="budget">
       <h2>내 예산으로 볼 수 있는 구</h2>
+      <div class="sap-budget">
+        <div class="sap-budget__head">
+          <label for="sapBudget">집값 예산 <output id="sapBudgetValue" for="sapBudget">10억원</output></label>
+          <div class="sap-toggle" role="group" aria-label="면적">
+            <button type="button" data-size="84" aria-pressed="true">84㎡</button>
+            <button type="button" data-size="59" aria-pressed="false">59㎡</button>
+          </div>
+        </div>
+        <input type="range" id="sapBudget" min="50" max="600" step="5" value="100" />
+        <p class="sap-result" id="sapBudgetResult" aria-live="polite"></p>
+        <div class="sap-chips" id="sapBudgetMap"></div>
+        <h3>예산에 가장 가까운 84㎡ 단지</h3>
+        <ul class="sap-near" id="sapBudgetNear"></ul>
+      </div>
+      <h3>예산별로 한눈에 보기</h3>
       <div class="op-table-wrap" role="region" aria-label="예산별 구 표" tabindex="0">
         <table class="sap-fit">
           <thead><tr><th>예산</th><th>84㎡ 중간값이 들어오는 구</th><th>59㎡ 중간값이 들어오는 구</th></tr></thead>
@@ -124,6 +148,31 @@ const jsonLd = {
         </table>
       </div>
       <p class="op-message">중간값이라 거래의 절반은 이보다 싸고 절반은 비쌌습니다. 취득세와 중개보수, 이사비는 예산에서 따로 빼 두세요. <a href="/tools/home-purchase-fund/">부동산 매매 자금 계산기</a>로 필요한 현금을 계산할 수 있습니다.</p>
+    </section>
+
+    <section class="op-section" id="versus">
+      <h2>두 구 맞대결</h2>
+      <div class="sap-versus">
+        <div class="sap-versus__pick">
+          <select id="sapLeft" aria-label="첫 번째 구">{districts.map((item) => <option value={item.id} selected={item.id === "mapo"}>{item.name}</option>)}</select>
+          <span aria-hidden="true">vs</span>
+          <select id="sapRight" aria-label="두 번째 구">{districts.map((item) => <option value={item.id} selected={item.id === "seongdong"}>{item.name}</option>)}</select>
+        </div>
+        <div class="op-chip-row">
+          {matchups.map((item) => <button type="button" data-versus={item.pair}>{item.label}</button>)}
+          <button type="button" id="sapRandom">아무거나</button>
+        </div>
+        <p class="sap-result" id="sapVersusResult" aria-live="polite"></p>
+        <div id="sapVersusRows"></div>
+      </div>
+    </section>
+
+    <section class="op-section" id="quiz">
+      <h2>이 아파트, 얼마일까? 가격 퀴즈</h2>
+      <div class="sap-quiz" id="sapQuiz">
+        <p class="sap-quiz__sub">실제로 거래된 단지 {payload.complexes.length}곳에서 6문제를 냅니다. 할 때마다 문제가 바뀝니다.</p>
+        <button type="button" class="button button--primary" id="sapQuizStart">퀴즈 시작</button>
+      </div>
     </section>
 
     {hasPrev && <section class="op-section">
@@ -183,18 +232,5 @@ const jsonLd = {
   </main>
 </BaseLayout>
 
-<script is:inline>
-  // 다른 페이지나 순위표에서 #gangnam 처럼 들어오면 해당 구를 펼친다
-  (function () {
-    function openTarget() {
-      var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
-      if (!target || target.tagName !== "DETAILS") return;
-      target.open = true;
-      target.scrollIntoView({ behavior: "instant" });
-    }
-    window.addEventListener("hashchange", openTarget);
-    openTarget();
-    // 글꼴과 표가 자리 잡으면서 위치가 밀리므로 다 불러온 뒤 한 번 더 맞춘다
-    window.addEventListener("load", function () { setTimeout(openTarget, 100); });
-  })();
-</script>
+<script id="sapPayload" is:inline type="application/json" set:html={JSON.stringify(payload).replace(/</g, "\\u003c")}></script>
+<script is:inline type="module" src={withBase("/scripts/seoul-apartment-price-2026.js")}></script>
