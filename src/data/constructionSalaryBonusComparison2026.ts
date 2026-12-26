@@ -117,7 +117,7 @@ const entries: ConstructionCompanyEntry[] = [
     tags: ["종합건설", "브랜드", "주택 강세", "상위권"],
     hiringUrl: "https://recruit.gsenc.com/",
     officialUrl: "https://www.gsenc.com/",
-    irUrl: "https://www.gsenc.com/pr/ir/management.aspx",
+    irUrl: "https://www.gsenc.com/ko/ir/finance",
     updatedAt: "2026-03"
   },
   {
@@ -235,9 +235,9 @@ const entries: ConstructionCompanyEntry[] = [
     companyTag: "플랜트 상단권",
     summary: "종합건설사와 다른 결의 보상 구조를 보여주는 대표 사례로, 플랜트·해외수주 경쟁력을 같이 해석해야 합니다.",
     tags: ["플랜트", "상단권", "해외수주", "성과급 강세"],
-    hiringUrl: "https://www.samsungena.com/kr/recruit/overview.html",
+    hiringUrl: "https://www.samsungena.com/kr/careers/join-us/job-opening/list",
     officialUrl: "https://www.samsungena.com/",
-    irUrl: "https://www.samsungena.com/kr/investors/financial-information.html",
+    irUrl: "https://www.samsungena.com/kr/ir/financial-info/financial-snapshot",
     updatedAt: "2026-03"
   },
   {
@@ -345,7 +345,7 @@ export const constructionSalaryBonusComparison2026: ConstructionSalaryBonusCompa
       { label: "현대건설 채용", href: "https://recruit.hdec.kr/" },
       { label: "GS건설 채용", href: "https://recruit.gsenc.com/" },
       { label: "대우건설 채용", href: "https://recruit.daewooenc.com/" },
-      { label: "삼성E&A 채용", href: "https://www.samsungena.com/kr/recruit/overview.html" }
+      { label: "삼성E&A 채용", href: "https://www.samsungena.com/kr/careers/join-us/job-opening/list" }
     ],
     official: [
       { label: "현대건설", href: "https://www.hdec.kr/" },
@@ -355,9 +355,9 @@ export const constructionSalaryBonusComparison2026: ConstructionSalaryBonusCompa
     ],
     ir: [
       { label: "현대건설 IR", href: "https://www.hdec.kr/kr/ir/finance.aspx" },
-      { label: "GS건설 IR", href: "https://www.gsenc.com/pr/ir/management.aspx" },
+      { label: "GS건설 IR", href: "https://www.gsenc.com/ko/ir/finance" },
       { label: "대우건설 IR", href: "https://www.daewooenc.com/ir/irMain.do" },
-      { label: "삼성E&A IR", href: "https://www.samsungena.com/kr/investors/financial-information.html" }
+      { label: "삼성E&A IR", href: "https://www.samsungena.com/kr/ir/financial-info/financial-snapshot" }
     ]
   },
   affiliateProducts: [

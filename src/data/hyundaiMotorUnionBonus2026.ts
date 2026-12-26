@@ -88,8 +88,8 @@ export const UNION_DEMAND_FACTS: UnionDemandFact[] = [
   {
     label: "성과급",
     value: "전년도 순이익의 30% (정규직 + 협력업체 동일 적용 요구)",
-    sourceName: "미주중앙일보",
-    sourceUrl: "https://www.koreadaily.com/article/20260624020122139",
+    sourceName: "시대신문",
+    sourceUrl: "https://www.sidae.com/article/2026043015502026570",
   },
   {
     label: "상여금",

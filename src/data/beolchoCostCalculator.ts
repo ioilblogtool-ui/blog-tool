@@ -305,7 +305,7 @@ export const BCC_RELATED_LINKS: RelatedLink[] = [
 
 export const BCC_SOURCES = [
   { label: "고창 벌초대행 — 예상견적 안내", url: "https://pimtriger.co.kr/%EC%98%88%EC%83%81%EA%B2%AC%EC%A0%81%EC%95%8C%EC%95%84%EB%B3%B4%EA%B8%B0/" },
-  { label: "서상주농협 — 벌초대행 신청 안내", url: "https://seosangju.nonghyup.com/user/indexSub.do?codyMenuSeq=23976590&siteId=seosangju" },
+  { label: "농림축산식품부 — 농협·산림조합 벌초대행 서비스(2020년 보도자료)", url: "https://www.mafra.go.kr/bbs/mafra/68/324822/artclView.do" },
   { label: "벌초닷컴 — 벌초대행 비용 안내", url: "https://beolchoman.com/?c=72/80" },
 ];
 

@@ -473,10 +473,10 @@ export const RTR_SOURCE_TABLE: SourceTableRow[] = [
   },
   {
     date: "현행",
-    source: "국가법령정보센터 (지방세법 시행령)",
+    source: "국가법령정보센터 (지방세법 시행령 제109조)",
     content: "재산세 공정시장가액비율 규정",
     nature: "현행 법령",
-    url: "https://www.law.go.kr/LSW/lumLsLinkPop.do?lspttninfSeq=120262",
+    url: "https://www.law.go.kr/법령/지방세법시행령/제109조",
   },
   {
     date: "2025-08-17",
