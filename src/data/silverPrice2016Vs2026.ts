@@ -1,15 +1,6 @@
-export interface SilverYearPoint {
-  year: number;
-  priceUsdOz: number;
-  usdKrw: number;
-  note: string;
-}
-
-export interface SilverMonthPoint {
-  month: number;
-  priceUsdOz: number;
-  usdKrw: number;
-}
+import { buildMetalSeries, manWon, roundTrip, toWon, yearlyAnswer } from "./metalPrice.ts";
+import { PRICES_FETCHED_AT } from "./monthlyPrices.ts";
+import { goldPrice2016Vs2026 } from "./goldPrice2016Vs2026.ts";
 
 export interface SilverFaqItem {
   question: string;
@@ -20,13 +11,55 @@ const TROY_OUNCE_GRAM = 31.1034768;
 const DON_GRAM = 3.75;
 const KILOGRAM_GRAM = 1000;
 
+// 끝난 해의 설명. 진행 중인 해는 자동으로 쓴다. 해가 끝나면 여기에 한 줄을 더한다.
+const YEAR_NOTES: Record<number, string> = {
+  2017: "달러 은값은 그대로, 환율이 내려 원화로는 하락",
+  2018: "은값과 환율이 함께 하락",
+  2019: "소폭 반등",
+  2020: "코로나19 확산기에 큰 폭 상승",
+  2021: "달러 은값이 오르며 상승세 지속",
+  2022: "달러 은값은 하락, 환율이 올라 원화 하락 폭은 작음",
+  2023: "완만한 상승",
+  2024: "상승 폭 확대",
+  2025: "하반기에 빠르게 상승",
+};
+
+const series = buildMetalSeries("silver", YEAR_NOTES);
+const { baseCompare: base, start, end, multiple } = series;
+const [startWon, endWon] = [manWon(toWon(start, KILOGRAM_GRAM)), manWon(toWon(end, KILOGRAM_GRAM))];
+
+// 하루 시세. 공식 자료가 없어 자동으로 바뀌지 않는다. 기사에서 확인해 날짜, 가격, 기사 주소를 함께 고친다.
+// 월평균과 섞어 상승률을 계산하지 않는다.
+const current = {
+  dateLabel: "2026년 12월 24일",
+  retailBuyDon: 7_630,
+  retailSellDon: 6_520,
+  articleHref: "https://www.topstarnews.net/news/articleView.html?idxno=16308727",
+  articleLabel: "톱스타뉴스",
+};
+const trade = roundTrip(current);
+const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`;
+
+// 금과 비교하는 문장. 은이 가장 높던 달에는 순위가 바뀔 수 있다
+const gold = goldPrice2016Vs2026.series;
+const silverAhead = multiple > gold.multiple;
+const goldAtPeak = gold.monthPoints.find((point) => point.label === series.peak.label)!;
+const silverAheadAtPeak = toWon(series.peak, 1) / toWon(start, 1) > toWon(goldAtPeak, 1) / toWon(gold.start, 1);
+const lead = (ahead: boolean) => (ahead ? "은이 더 많이" : "금이 더 많이");
+const compareAnswer = `${base.startLabel}과 ${base.endLabel}을 비교하면 ${silverAhead ? "그렇습니다" : "아닙니다"}. 원화 기준으로 은은 약 ${multiple.toFixed(1)}배, 금은 약 ${gold.multiple.toFixed(1)}배가 됐습니다.${
+  silverAhead === silverAheadAtPeak ? "" : ` 다만 은값이 가장 높았던 ${series.peak.label}에 비교하면 ${lead(silverAheadAtPeak)} 오른 것으로 나옵니다.`
+} 은은 가격이 크게 움직여 비교하는 달에 따라 답이 달라집니다.`;
+const dropText = (name: string, item: typeof series) =>
+  item.isPeakNow ? `${name}은 ${item.end.label}이 가장 높습니다` : `${name}은 약 ${Math.round(item.dropFromPeak)}% 내렸습니다`;
+
 export const silverPrice2016Vs2026 = {
+  series,
   meta: {
     slug: "silver-price-2016-vs-2026",
-    title: "은값 10년 비교 2026 | 은 1돈·1kg 가격 한눈에 비교",
+    title: `은값 10년 비교 ${series.endYear} | 은 1돈·1kg 가격 한눈에 비교`,
     description:
-      "은 1kg 원재료 가격은 2016년 11월 약 65만 원에서 2026년 11월 약 204만 원으로 올랐습니다. 연도별 상승률과 2026년 월별 은값, 은 1돈 살 때와 팔 때 가격을 비교표로 제공합니다.",
-    updatedAt: "2026-12-25",
+      `은 1kg 원재료 가격은 ${base.startLabel} ${startWon}에서 ${base.endLabel} ${endWon}으로 ${endWon === startWon ? "비슷합니다" : multiple > 1 ? "올랐습니다" : "내렸습니다"}. 연도별 상승률과 최근 12개월 은값, 은 1돈 살 때와 팔 때 가격을 비교표로 제공합니다.`,
+    updatedAt: PRICES_FETCHED_AT,
     methodology:
       "10년 비교는 세계은행이 발표하는 월평균 국제 은값에 같은 달 평균 원달러 환율을 곱해 1돈(3.75g)과 1kg으로 바꾼 값입니다. 환율은 유럽중앙은행의 유로 기준 환율로 계산했습니다.",
     caution:
@@ -41,7 +74,7 @@ export const silverPrice2016Vs2026 = {
     {
       label: "세계은행 원자재 가격(Pink Sheet)",
       href: "https://www.worldbank.org/en/research/commodity-markets",
-      description: "월평균·연평균 국제 은값의 출처입니다. 2026년 12월 2일 갱신된 월별 표에서 11월 평균까지 확인했습니다.",
+      description: `월평균 국제 은값의 출처입니다. 월별 표에서 ${base.endLabel} 평균까지 확인했습니다.`,
     },
     {
       label: "유럽중앙은행 기준 환율",
@@ -49,53 +82,16 @@ export const silverPrice2016Vs2026 = {
       description: "유로당 원화 환율을 유로당 달러 환율로 나눠 원달러 월평균을 계산했습니다.",
     },
     {
-      label: "12월 24일 한국금거래소 은 시세(톱스타뉴스)",
-      href: "https://www.topstarnews.net/news/articleView.html?idxno=16308727",
+      label: `${current.dateLabel} 한국금거래소 은 시세(${current.articleLabel})`,
+      href: current.articleHref,
       description: "은 1돈을 살 때와 팔 때 가격을 확인한 기사입니다.",
     },
   ],
-  baseCompare: {
-    startLabel: "2016년 11월",
-    endLabel: "2026년 11월",
-    startUsdOz: 17.4,
-    endUsdOz: 47.4,
-    startUsdKrw: 1163.7,
-    endUsdKrw: 1340.2,
-  },
-  // 하루 시세. 월평균과 섞어 상승률을 계산하지 않는다.
-  current: {
-    dateLabel: "2026년 12월 24일",
-    retailBuyDon: 7_630,
-    retailSellDon: 6_520,
-  },
-  // 연평균. 2026년은 1~11월 평균. 환율은 금값 리포트와 같은 값을 쓴다.
-  yearPoints: [
-    { year: 2016, priceUsdOz: 17.1, usdKrw: 1161.1, note: "비교 기준" },
-    { year: 2017, priceUsdOz: 17.1, usdKrw: 1130.4, note: "달러 은값은 그대로, 환율이 내려 원화로는 하락" },
-    { year: 2018, priceUsdOz: 15.7, usdKrw: 1100.4, note: "은값과 환율이 함께 하락" },
-    { year: 2019, priceUsdOz: 16.2, usdKrw: 1165.7, note: "소폭 반등" },
-    { year: 2020, priceUsdOz: 20.5, usdKrw: 1179.9, note: "코로나19 확산기에 큰 폭 상승" },
-    { year: 2021, priceUsdOz: 25.2, usdKrw: 1144.6, note: "달러 은값이 오르며 상승세 지속" },
-    { year: 2022, priceUsdOz: 21.8, usdKrw: 1291.8, note: "달러 은값은 하락, 환율이 올라 원화 하락 폭은 작음" },
-    { year: 2023, priceUsdOz: 23.4, usdKrw: 1306.7, note: "완만한 상승" },
-    { year: 2024, priceUsdOz: 28.3, usdKrw: 1363.8, note: "상승 폭 확대" },
-    { year: 2025, priceUsdOz: 39.8, usdKrw: 1422.1, note: "하반기에 빠르게 상승" },
-    { year: 2026, priceUsdOz: 69.6, usdKrw: 1438.8, note: "1~11월 평균. 1월을 정점으로 하락" },
-  ] satisfies SilverYearPoint[],
-  previousMonth: { priceUsdOz: 62.3, usdKrw: 1466.8 },
-  monthPoints: [
-    { month: 1, priceUsdOz: 92.1, usdKrw: 1457.1 },
-    { month: 2, priceUsdOz: 81.9, usdKrw: 1448.2 },
-    { month: 3, priceUsdOz: 77.9, usdKrw: 1490.8 },
-    { month: 4, priceUsdOz: 75.9, usdKrw: 1481.3 },
-    { month: 5, priceUsdOz: 78, usdKrw: 1490.8 },
-    { month: 6, priceUsdOz: 66.7, usdKrw: 1530.1 },
-    { month: 7, priceUsdOz: 58.8, usdKrw: 1490.8 },
-    { month: 8, priceUsdOz: 65.4, usdKrw: 1402.9 },
-    { month: 9, priceUsdOz: 64.6, usdKrw: 1358.4 },
-    { month: 10, priceUsdOz: 57, usdKrw: 1336.5 },
-    { month: 11, priceUsdOz: 47.4, usdKrw: 1340.2 },
-  ] satisfies SilverMonthPoint[],
+  baseCompare: base,
+  current,
+  yearPoints: series.yearPoints,
+  previousMonth: series.previousMonth,
+  monthPoints: series.monthPoints,
   investmentCases: [
     { label: "100만원", amount: 1_000_000 },
     { label: "500만원", amount: 5_000_000 },
@@ -105,7 +101,7 @@ export const silverPrice2016Vs2026 = {
   ctaLinks: [
     {
       href: "/reports/gold-price-2016-vs-2026/",
-      label: "금값 10년 비교 2026",
+      label: "금값 10년 비교",
       description: "같은 10년 동안 금 1돈은 얼마나 올랐는지 연도별·월별 가격으로 비교합니다.",
     },
     {
@@ -133,32 +129,32 @@ export const silverPrice2016Vs2026 = {
     {
       question: "10년 전 은 1kg은 얼마였나요?",
       answer:
-        "2016년 11월 평균 국제 은값과 환율로 계산하면 1kg에 약 65만 원입니다. 10년 뒤인 2026년 11월 평균은 약 204만 원으로 약 3.1배입니다. 부가세와 제조비를 뺀 원재료 가격입니다.",
+        `${base.startLabel} 평균 국제 은값과 환율로 계산하면 1kg에 ${startWon}입니다. 10년 뒤인 ${base.endLabel} 평균은 ${endWon}으로 약 ${multiple.toFixed(1)}배입니다. 부가세와 제조비를 뺀 원재료 가격입니다.`,
     },
     {
       question: "지금 은 1돈은 얼마인가요?",
       answer:
-        "2026년 12월 24일 한국금거래소 은 1돈은 살 때 7,630원, 팔 때 6,520원으로 보도됐습니다. 시세는 하루에도 여러 번 바뀌므로 거래 전에 다시 확인하세요.",
+        `${current.dateLabel} 한국금거래소 은 1돈은 살 때 ${won(current.retailBuyDon)}, 팔 때 ${won(current.retailSellDon)}으로 보도됐습니다. 시세는 하루에도 여러 번 바뀌므로 거래 전에 다시 확인하세요.`,
     },
     {
       question: "은을 사서 바로 팔면 얼마나 손해인가요?",
       answer:
-        "12월 24일 가격으로 1돈을 7,630원에 사서 6,520원에 팔면 1,110원, 약 14.5%를 잃습니다. 본전을 찾으려면 팔 때 가격이 약 17.0% 올라야 합니다. 실버바는 제품마다 제조비가 달라 차이가 더 날 수 있습니다.",
+        `${current.dateLabel} 가격으로 1돈을 ${won(current.retailBuyDon)}에 사서 ${won(current.retailSellDon)}에 팔면 ${won(trade.loss)}, 약 ${trade.lossRate.toFixed(1)}%를 잃습니다. 본전을 찾으려면 팔 때 가격이 약 ${trade.breakEvenRate.toFixed(1)}% 올라야 합니다. 실버바는 제품마다 제조비가 달라 차이가 더 날 수 있습니다.`,
     },
     {
       question: "은값이 금값보다 더 많이 올랐나요?",
       answer:
-        "2016년 11월과 2026년 11월을 비교하면 아닙니다. 원화 기준으로 은은 약 3.1배, 금은 약 3.6배가 됐습니다. 다만 은값이 가장 높았던 2026년 1월에 비교하면 은이 더 많이 오른 것으로 나옵니다. 은은 가격이 크게 움직여 비교하는 달에 따라 답이 달라집니다.",
+        compareAnswer,
     },
     {
       question: "은값은 매년 올랐나요?",
       answer:
-        "아닙니다. 원화로 바꾼 연평균 은값은 2017년, 2018년, 2022년에 전년보다 내렸습니다. 2026년에도 1kg 월평균이 1월에 약 431만 원까지 올랐다가 11월에는 약 204만 원으로 내려왔습니다.",
+        yearlyAnswer(series, "은값", KILOGRAM_GRAM, "1kg"),
     },
     {
       question: "은 투자는 금 투자와 무엇이 다른가요?",
       answer:
-        "은은 태양광 패널과 전자부품 같은 산업용으로 많이 쓰여 경기의 영향을 더 받습니다. 가격 변동도 큽니다. 2026년 최고 달에서 11월까지 금은 약 30% 내렸고 은은 약 53% 내렸습니다.",
+        `은은 태양광 패널과 전자부품 같은 산업용으로 많이 쓰여 경기의 영향을 더 받습니다. 가격 변동도 큽니다. 최근 12개월 중 가장 높았던 달과 ${base.endLabel}을 비교하면 ${dropText("금", gold)}. ${dropText("은", series)}.`,
     },
   ] satisfies SilverFaqItem[],
 };

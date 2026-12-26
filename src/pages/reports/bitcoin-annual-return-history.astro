@@ -6,10 +6,10 @@ import InfoNotice from "../../components/InfoNotice.astro";
 import NextSteps from "../../components/NextSteps.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import {
-  BTC_AS_OF,
+  BTC_REPORT_AS_OF,
   BTC_INTRO,
   BTC_META,
-  BTC_YEARS,
+  BTC_REPORT_YEARS,
   BTC_HALVINGS,
   BTC_MDD_EVENTS,
   BTC_KPI,
@@ -31,6 +31,7 @@ const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   : `${import.meta.env.BASE_URL}/`;
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
 
+const current = BTC_REPORT_YEARS[BTC_REPORT_YEARS.length - 1];
 const simulatorData = JSON.stringify(BTC_SIMULATOR_YEARS);
 
 const jsonLd = [
@@ -77,7 +78,7 @@ const jsonLd = [
       eyebrow="암호화폐 리포트"
       title={BTC_META.title}
       description="그 해 비트코인이 얼마였는지 달러와 원화로 찾고, 그때 샀다면 지금 얼마인지 계산해 보세요."
-      badges={["연도별 가격", "원화 환산", "수익률", "2026년 12월 기준"]}
+      badges={["연도별 가격", "원화 환산", "수익률", `${BTC_REPORT_AS_OF.replace(/ \d+일$/, "")} 기준`]}
     />
 
     <InfoNotice
@@ -93,7 +94,7 @@ const jsonLd = [
       <div class="btc-section-heading">
         <p>핵심 지표</p>
         <h2 id="btc-kpi-title">지금은 최고가보다 {Math.abs(BTC_KPI.fromPeakPct)}% 낮습니다</h2>
-        <span>{BTC_AS_OF} 하루 마감 가격 기준</span>
+        <span>{BTC_REPORT_AS_OF} 하루 마감 가격 기준</span>
       </div>
       <div class="btc-kpi-grid">
         <article class="btc-kpi-card">
@@ -124,16 +125,16 @@ const jsonLd = [
       <div class="btc-section-heading">
         <p>연도별 기록</p>
         <h2 id="btc-table-title">연도별 비트코인 가격과 수익률</h2>
-        <span>그 해 마지막 날 가격입니다. 2026년은 {BTC_AS_OF} 가격이고, 원화는 해마다 연말 환율로 바꿨습니다.</span>
+        <span>그 해 마지막 날 가격입니다. {current.isPartial && `진행 중인 해는 ${BTC_REPORT_AS_OF} 가격입니다. `}원화는 해마다 마지막 환율로 바꿨습니다.</span>
       </div>
       <div class="table-wrap btc-table-wrap" role="region" aria-label="연도별 비트코인 가격과 수익률 표" tabindex="0">
         <table class="btc-annual-table">
-          <caption>비트코인 연도별 가격과 수익률 (2011~2026)</caption>
+          <caption>비트코인 연도별 가격과 수익률 (2011~{current.year})</caption>
           <thead>
             <tr><th>연도</th><th>연말 가격</th><th>연간 수익률</th><th>그 해 최고가</th><th>주요 사건</th></tr>
           </thead>
           <tbody>
-            {[...BTC_YEARS].reverse().map((row) => (
+            {[...BTC_REPORT_YEARS].reverse().map((row) => (
               <tr class:list={[row.highlight && "btc-halving-row"]}>
                 <td class="btc-year-cell">
                   <strong>{row.year}</strong>
@@ -169,7 +170,7 @@ const jsonLd = [
       <div class="btc-section-heading">
         <p>투자 시뮬레이터</p>
         <h2 id="btc-sim-title">그때 얼마 투자했다면 지금 얼마일까?</h2>
-        <span>그 해 초에 사서 {BTC_AS_OF}까지 가지고 있었다고 가정합니다.</span>
+        <span>그 해 초에 사서 {BTC_REPORT_AS_OF}까지 가지고 있었다고 가정합니다.</span>
       </div>
       <div class="btc-simulator-box">
         <div class="btc-sim-inputs">
