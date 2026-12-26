@@ -304,7 +304,7 @@ export type ProfileRecord = {
 8. 이미지 사용 시 로컬 저장 + 출처 메타데이터 확인
 9. `src/data/reports.ts` 반영
 10. `public/sitemap.xml` 반영
-11. `src/styles/app.scss`에 페이지 스타일 연결
+11. 페이지 `.astro` 파일에서 `scss/pages/_<slug>.scss` import
 12. `npm run build` 확인
 13. 홈/리포트 허브에서 노출 확인
 

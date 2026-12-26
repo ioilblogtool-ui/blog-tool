@@ -15,7 +15,7 @@
 | PR CI | PR 의 `check` ✅ (`main-ci` 규칙) — [`GIT_WORKFLOW.md`](./GIT_WORKFLOW.md) | 필수 Pass |
 | 라우트 생성 | `dist/` 내 해당 slug HTML 존재 | 필수 Pass |
 | sitemap 등록 | `public/sitemap.xml`에 URL 포함 | 필수 Pass |
-| SCSS import | `src/styles/app.scss`에 `@use` 추가 | 필수 Pass |
+| SCSS import | 페이지 `.astro` 파일에서 `scss/pages/_<slug>.scss` import | 필수 Pass |
 | tools/reports 등록 | 해당 `.ts` 메타 파일에 slug 추가 | 필수 Pass |
 
 ---

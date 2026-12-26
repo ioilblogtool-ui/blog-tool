@@ -84,7 +84,7 @@ Each tool is composed of four files:
 
 ### Styling
 
-- `src/styles/app.scss` — global entry point; imports tokens + all page partials
+- `src/styles/app.scss` — global entry point; shared styles only (loaded on every page). Page partials are imported by each page, never here (`scripts/check-page-css.mjs` enforces this)
 - `src/styles/scss/_tokens.scss` — design tokens (colors, spacing, typography)
 - `src/styles/scss/layouts/` — layout shell styles
 - `src/styles/scss/pages/` — page-scoped partials (named `_<slug>.scss`)
@@ -95,7 +95,7 @@ Each tool is composed of four files:
 1. Add entry to `src/data/tools.ts`
 2. Create `src/pages/tools/<slug>.astro`
 3. Create `public/scripts/<slug>.js`
-4. Create `src/styles/scss/pages/_<slug>.scss` and import it in `src/styles/app.scss`
+4. Create `src/styles/scss/pages/_<slug>.scss` and import it in the page's `.astro` file (`import "../../styles/scss/pages/_<slug>.scss";`), not in `app.scss`
 5. Add the slug to `topicBySlug` in **both** `src/pages/index.astro` and `src/pages/tools/index.astro` (missing → shown as "기타")
 6. Add route to `public/sitemap.xml`
 7. Run `npm run build` and verify the route appears in `dist/`

@@ -9,7 +9,7 @@
 1. `src/data/tools.ts`
 2. `src/pages/tools/<slug>.astro`
 3. 필요 시 `public/scripts/<tool>.js`
-4. 홈·`/tools/` 카테고리, `app.scss`, `sitemap.xml` 등록 (`AGENT.md` §5-1)
+4. 홈·`/tools/` 카테고리, 페이지 스타일 import, `sitemap.xml` 등록 (`AGENT.md` §5-1)
 
 ## slug 규칙
 - 영어 소문자
