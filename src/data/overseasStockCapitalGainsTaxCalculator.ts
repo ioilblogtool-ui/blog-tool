@@ -58,7 +58,7 @@ export const OS_RELATED = [
 ];
 export const OS_SOURCES = [
   { id: 'nts-calculation', label: '국세청 주식 세액계산요령', href: 'https://webtv.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=8800&mi=12274', scope: '국외주식 과세대상 거주 요건, 손익통산, 기본공제·일반 세율' },
-  { id: 'local-rate', label: '지방세법 제103조의3', href: 'https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=03&joNo=0103&lsiSeq=282559&urlMode=lsScJoRltInfoR', scope: '일반 국외주식 과세표준 기준 지방소득세 2% · 다른 세율 제외' },
+  { id: 'local-rate', label: '지방세법 제103조의3', href: 'https://www.law.go.kr/법령/지방세법/제103조의3', scope: '일반 국외주식 과세표준 기준 지방소득세 2% · 다른 세율 제외' },
   { id: 'national-rounding', label: '국고금 관리법 제47조', href: 'https://law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1031453583', scope: '국세 과세표준 원 미만, 납부세액 10원 미만 끝수 처리' },
   { id: 'local-rounding', label: '지방세기본법 제59조', href: 'https://law.go.kr/lsInfoP.do?ancYnChk=0&lsId=011177', scope: '지방자치단체 징수금 끝수 계산에 국고금 관리법 준용' },
   { id: 'filing', label: '국세청 주식 양도소득세 신고 안내', href: 'https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1353905', scope: '국외주식은 예정신고 제외, 확정신고 안내 확인' },

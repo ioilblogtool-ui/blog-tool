@@ -15,7 +15,7 @@
 | 클라이언트 JS | Vanilla JS (IIFE/module) | React/Vue 없음 |
 | 배포 | Cloudflare Pages | PR 병합(`main`) → 자동 배포, PR 마다 미리보기 URL |
 | CI | GitHub Actions `ci.yml` | PR 마다 `check:all` + 빌드 + `scripts/check-*.mjs`, `main-ci` 규칙으로 실패 시 병합 차단 ([`GIT_WORKFLOW.md`](./GIT_WORKFLOW.md)) |
-| OG 이미지 | Python Pillow 스크립트 | `scripts/generate-og-tools.py` |
+| OG 이미지 | 빌드 때 제목으로 자동 생성 (resvg) | `scripts/share-image.mjs` |
 
 ---
 
@@ -98,12 +98,13 @@ blog-tool/
 │   └── exec-plans/             ← 실행 계획·스프린트 계획
 │
 └── scripts/
-    ├── generate-og-tools.py    ← OG 이미지 생성 (Python Pillow)
+    ├── generate-og-tools.py    ← 옛 OG 이미지 생성 (Python Pillow, 새 페이지에 쓰지 않음)
     ├── generate-brand-assets.mjs ← 파비콘·앱 아이콘·기본 OG 생성
     ├── generate-og.mjs         ← 계산기 13개의 OG 초안 SVG (`npm run og:generate`)
     ├── indexnow.mjs            ← 병합 후 Naver·Bing 등에 새 주소 알림 (indexnow.yml 이 자동 실행)
     ├── script-version.mjs      ← 빌드할 때 /scripts/*.js 주소에 내용 해시 버전을 붙임 (astro.config.mjs)
     ├── watch-official-values.mjs ← 봉급표·보험료율 등 확정 여부 확인 (watch-official-values.yml 이 매일 실행)
+    ├── find-broken-links.mjs   ← 없어진 외부 링크 찾기 (find-broken-links.yml 이 매달 실행)
     ├── check-seo.mjs           ← dist SEO 검사 (CI 자동 실행)
     └── check-*.mjs             ← 페이지별 검증 스크립트 (이름 패턴으로 CI 자동 실행)
 ```

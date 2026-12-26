@@ -4,8 +4,9 @@
   parseManwon,
   simulateProjection,
   simulateRetirementDepletion,
+  spendingCutRows,
   wonToManwonText,
-} from "./fire-core.js?v=20261226";
+} from "./fire-core.js?v=20261226b";
 
 const configEl = document.getElementById("fireConfig");
 const { FIRE_DEFAULT_INPUT, FIRE_CAGR_BENCHMARKS, FIRE_LEGEND_INVESTORS } = JSON.parse(configEl?.textContent || "{}");
@@ -48,6 +49,7 @@ const benchmarkToggles = document.getElementById("fireBenchmarkToggles");
 const quickValueButtons = document.querySelectorAll("[data-quick-target]");
 const scenarioTableBody = document.getElementById("fireScenarioTableBody");
 const benchmarkTableBody = document.getElementById("fireBenchmarkTableBody");
+const cutTableBody = document.getElementById("fireCutTableBody");
 
 const resultSubcopy = document.getElementById("fireResultSubcopy");
 const targetAssetValue = document.getElementById("fireTargetAssetValue");
@@ -452,6 +454,21 @@ function renderScenarioTable(rows) {
   }).join("");
 }
 
+function renderCutTable(rows) {
+  if (!cutTableBody) return;
+  cutTableBody.innerHTML = rows.map((row) => {
+    const age = row.retireAge === null ? "80세까지 어려움" : `${row.retireAge.toFixed(1)}세`;
+    const sooner = row.cut > 0 && row.yearsSooner > 0 ? `<small>${row.yearsSooner.toFixed(1)}년 빨라짐</small>` : "";
+    return `
+      <tr>
+        <td>${row.cut === 0 ? "지금대로" : `${row.cut * 100}% 줄이기`}</td>
+        <td>${fmtBig(row.monthlyExpense)}</td>
+        <td>${fmtBig(row.monthlyInvestment)}</td>
+        <td><strong>${age}</strong>${sooner}</td>
+      </tr>`;
+  }).join("");
+}
+
 function runCalculation() {
   const input = getInput();
   const result = simulateProjection(input);
@@ -467,6 +484,7 @@ function runCalculation() {
   renderLongevityChart(retirementResult);
   renderBenchmarkTable(input);
   renderScenarioTable(scenarioRows);
+  renderCutTable(spendingCutRows(input));
   syncUrlParams(input);
 }
 

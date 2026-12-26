@@ -741,8 +741,8 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "vitalik-buterin-ethereum-creator",
-    title: "비탈릭 부테린 — 이더리움 창시자의 모든 것",
-    description: "10대에 비트코인을 발견하고 19세에 이더리움 백서를 쓴 천재. 성장 스토리·ETH 보유·$1.5B 기부·더 머지·로드맵까지 완전 정리.",
+    title: "비탈릭 부테린 재산과 이더리움 이야기",
+    description: "이더리움을 만든 비탈릭 부테린의 이더리움 보유량과 현재 가치, 기부 내역, 이더리움이 바뀌어 온 과정을 정리했습니다.",
     order: 37.09,
     badges: ["비탈릭 부테린", "이더리움", "더 머지", "스마트 컨트랙트", "2026"],
   },

@@ -42,7 +42,7 @@ const RULES = {
   'title-no-year': { level: 'warn', label: 'title 에 연도 없음 (계산기·리포트)' },
   'description-too-short': { level: 'warn', label: `description ${DESC_MIN}자 미만` },
   'description-too-long': { level: 'warn', label: `description ${DESC_MAX}자 초과` },
-  'og-image-default': { level: 'warn', label: '전용 OG 이미지 없이 기본 이미지(og-home) 사용' },
+  'og-image-default': { level: 'error', label: '전용 OG 이미지 없이 기본 이미지(og-home) 사용 — scripts/share-image.mjs 확인' },
 };
 
 const args = process.argv.slice(2);

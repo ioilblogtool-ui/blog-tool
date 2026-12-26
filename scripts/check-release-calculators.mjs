@@ -34,7 +34,7 @@ for (const slug of slugs) {
     const target = match[1].replace(/\/$/, '');
     assert.ok(existsSync(`dist${target}/index.html`), `${slug}: 없는 내부 링크 ${target}`);
   }
-  const image = readFileSync(`public/og/tools/${slug}.png`);
+  const image = readFileSync(`dist/og/tools/${slug}.png`);
   assert.equal(image.readUInt32BE(16), 1200);
   assert.equal(image.readUInt32BE(20), 630);
   console.log(`통과: ${slug} 등록·두 목록 분류·사이트맵·스타일·H1·canonical·OG·FAQ·내부 링크`);

@@ -1,0 +1,68 @@
+name: 외부 링크 점검
+
+# 매달 2일 페이지의 외부 링크를 확인하고, 없어진 링크가 있으면 이슈를 만든다. 링크는 고치지 않는다.
+on:
+  schedule:
+    - cron: "40 0 2 * *" # 한국 시간 매달 2일 09:40
+  workflow_dispatch:
+  # 이 작업을 고치는 PR 에서는 확인만 하고 이슈를 만들지 않는다
+  pull_request:
+    branches: [main]
+    paths: [".github/workflows/find-broken-links.yml", "scripts/find-broken-links.mjs"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: find-broken-links-${{ github.event_name }}
+
+jobs:
+  # 외부 패키지를 설치하고 빌드하는 작업에는 쓰기 권한을 주지 않는다
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: 외부 링크 확인
+        run: |
+          mkdir -p "$RUNNER_TEMP/result"
+          node scripts/find-broken-links.mjs "$RUNNER_TEMP/result/issue.md"
+          if [ -f "$RUNNER_TEMP/result/issue.md" ]; then cat "$RUNNER_TEMP/result/issue.md" >> "$GITHUB_STEP_SUMMARY"; else echo "깨진 링크 없음" | tee "$RUNNER_TEMP/result/none.txt"; fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: broken-links
+          path: ${{ runner.temp }}/result
+          retention-days: 30
+
+  notify:
+    needs: find
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: broken-links
+          path: result
+      - name: 이슈 만들기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          [ -f result/issue.md ] || { echo "깨진 링크 없음"; exit 0; }
+          title=$(head -n 1 result/issue.md)
+          tail -n +2 result/issue.md | head -c 60000 > body.md
+          gh issue list --state all --search "링크 점검 in:title" --limit 100 --json title --jq '.[].title' > titles.txt
+          if grep -Fxq -- "$title" titles.txt; then echo "이미 알림: $title"; exit 0; fi
+          gh issue create --title "$title" --body-file body.md --assignee "$OWNER"

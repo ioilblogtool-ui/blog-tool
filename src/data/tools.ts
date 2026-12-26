@@ -1934,20 +1934,6 @@ export const tools: ToolMeta[] = [
     ],
   },
   {
-    slug: "early-retirement-age",
-    title: "조기 은퇴 가능 나이 계산기",
-    description: "월 소득, 지출, 현재 자산, 투자수익률을 입력해 목표 은퇴자산과 조기 은퇴 가능 나이를 계산합니다.",
-    order: 24.66,
-    eyebrow: "FIRE 계산기",
-    category: "investment",
-    iframeReady: true,
-    badges: ["은퇴", "FIRE", "추정"],
-    previewStats: [
-      { label: "핵심 결과", value: "은퇴 나이" },
-      { label: "기준", value: "인출률" },
-    ],
-  },
-  {
     slug: "jeonse-vs-wolse-calculator",
     title: "전세 vs 월세 손익 계산기",
     description: "전세대출 이자, 보증금 기회비용, 월세 납부액을 비교해 전세와 월세 중 유리한 선택을 계산합니다.",

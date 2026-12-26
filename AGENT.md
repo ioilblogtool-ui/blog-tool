@@ -18,7 +18,7 @@
 npm run dev        # 로컬 dev 서버
 npm run build      # 빌드 (커밋 전 필수)
 npm run preview    # 빌드 결과 미리보기
-npm run og:generate # OG 초안 SVG 생성 — 스크립트에 적힌 13개만. 실제 PNG 는 docs/CODE_SKILL.md 참고
+npm run og:generate  # 옛 OG 초안용. 공유 이미지는 빌드 때 자동 생성됨 — docs/CODE_SKILL.md
 ```
 
 ---

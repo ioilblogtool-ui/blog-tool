@@ -1,5 +1,5 @@
 export type SourceLabel = "공식" | "확인 필요" | "추정" | "참고";
-export type LoanCategory = "credit" | "minus" | "mortgage" | "jeonse" | "saitdol" | "sunshine";
+export type LoanCategory = "credit" | "minus" | "mortgage" | "jeonse" | "saitdol" | "sunshine" | "sunshine-special";
 export type JobType = "large" | "sme" | "public" | "freelance" | "low-credit";
 export type CreditTier = "900+" | "800" | "700" | "600";
 
@@ -97,7 +97,7 @@ export const SLC_META = {
   h1: "2026 직장인 대출 완전 비교",
   description:
     "2026년 직장인이 이용하는 신용대출, 마이너스통장, 주택담보대출, 전세자금대출, 사잇돌대출, 햇살론을 금리·한도·조건·DSR 기준으로 비교합니다. 연봉별 한도와 갈아타기 전략까지 확인하세요.",
-  updatedAt: "2026년 5월 기준",
+  updatedAt: "2026년 12월 기준",
 } as const;
 
 export const SLC_LOAN_TYPES: LoanTypeComparison[] = [
@@ -180,29 +180,48 @@ export const SLC_LOAN_TYPES: LoanTypeComparison[] = [
     updatedAt: "2026년 취급기관 확인 필요",
     caution: "취급기관과 보증심사에 따라 승인 여부가 달라집니다.",
   },
+  // 일반보증: 서민금융진흥원 '햇살론일반' 안내 기준. 2026-12-26 에는 사이트 점검으로 검색에 색인된 본문만 확인해 "확인 필요"로 둔다.
+  // 차트용 금리는 같은 안내의 2026년 2분기 금융회사별 평균금리(보증료 포함) 범위.
   {
     id: "sunshine",
-    name: "근로자햇살론",
-    purpose: "저소득·저신용 근로자 생활안정자금",
-    rateRangeLabel: "상한금리 이내",
-    rateMin: 0.08,
-    rateMax: 0.115,
-    limitLabel: "최대 2,000만 원, 2026년 적용 여부 확인",
-    eligibility: "3개월 이상 재직, 저소득 또는 저신용 요건",
-    repayment: "원금균등분할상환",
+    name: "햇살론 일반보증",
+    purpose: "저소득·저신용자 생활안정자금 (옛 근로자햇살론·햇살론뱅크)",
+    rateRangeLabel: "연 10% 이내, 금융회사별 상이 (보증료 연 2.5% 이내는 포함 여부 확인)",
+    rateMin: 0.073,
+    rateMax: 0.105,
+    limitLabel: "최대 1,500만 원",
+    eligibility: "연소득 3,500만 원 이하, 또는 신용평점 하위 20%이면서 연소득 4,500만 원 이하",
+    repayment: "5년 이내 원리금균등분할상환",
+    dsrImpact: "정책금융",
+    sourceLabel: "확인 필요",
+    sourceUrl: "https://www.kinfa.or.kr/financialProduct/hessalLoanGeneral.do",
+    updatedAt: "2026년 12월 확인",
+    caution: "재직기간 요건과 취급 금융회사는 신청 전 서민금융진흥원(1397)에서 확인하세요. 보증심사와 금융회사 심사에서 거절될 수 있습니다.",
+  },
+  // 특례보증: 금융위원회 카드뉴스(2025-12-11)·보도자료(2025-12-30) 원문 확인.
+  {
+    id: "sunshine-special",
+    name: "햇살론 특례보증",
+    purpose: "고금리 대출이 불가피한 최저신용자 자금 (옛 햇살론15·최저신용자 특례보증)",
+    rateRangeLabel: "연 12.5%, 사회적 배려 대상자 연 9.9%",
+    rateMin: 0.099,
+    rateMax: 0.125,
+    limitLabel: "최대 1,000만 원",
+    eligibility: "연소득 3,500만 원 이하이면서 신용평점 하위 20% 이하",
+    repayment: "3년 또는 5년 원리금균등분할상환 (거치 최대 1년)",
     dsrImpact: "정책금융",
     sourceLabel: "공식",
-    sourceUrl: "https://www.kinfa.or.kr/financialProduct/employeeHessalLoan.do",
-    updatedAt: "서민금융진흥원 공고 확인 필요",
-    caution: "한도와 보증 조건은 서민금융진흥원 공식 안내와 보증심사 결과를 확인해야 합니다.",
+    sourceUrl: "https://www.fsc.go.kr/no040101?cnId=2982",
+    updatedAt: "2026년 12월 확인",
+    caution: "일반보증보다 금리가 높고 한도가 작으므로, 일반보증 자격부터 확인하세요. 실제 한도는 보증심사로 정해집니다.",
   },
 ];
 
 export const SLC_SUMMARY_CARDS = [
-  { label: "비교 대상", value: "6종", desc: "신용대출·마통·주담대·전세·사잇돌·햇살론", tone: "primary" },
+  { label: "비교 대상", value: "7종", desc: "신용대출·마통·주담대·전세·사잇돌·햇살론 일반·특례", tone: "primary" },
   { label: "한도 핵심", value: "DSR", desc: "연봉보다 기존 부채와 월 상환액이 더 중요할 수 있음", tone: "default" },
   { label: "대환 판단", value: "회수 기간", desc: "금리차보다 수수료 포함 총비용을 먼저 계산", tone: "default" },
-  { label: "정책금융", value: "공식 확인", desc: "근로자햇살론·사잇돌은 자격과 보증심사 확인", tone: "official" },
+  { label: "정책금융", value: "공식 확인", desc: "햇살론·사잇돌은 자격과 보증심사 확인", tone: "official" },
 ] as const;
 
 export const SLC_TRUST_PANELS = [
@@ -263,8 +282,8 @@ export const SLC_CREDIT_RECOMMENDATIONS: CreditScoreRecommendation[] = [
   {
     tier: "600",
     scoreLabel: "600점대 이하",
-    firstChoice: "근로자햇살론·서민금융 맞춤대출",
-    secondChoice: "신용부채관리 상담",
+    firstChoice: "햇살론 일반보증·서민금융 맞춤대출",
+    secondChoice: "햇살론 특례보증·신용부채관리 상담",
     caution: "고금리 추가 대출보다 채무조정·정책금융을 먼저 확인하세요.",
   },
 ];
@@ -301,7 +320,7 @@ export const SLC_JOB_RECOMMENDATIONS: JobTypeRecommendation[] = [
   {
     id: "low-credit",
     label: "저신용 근로자",
-    firstCheck: ["근로자햇살론", "서민금융 맞춤대출", "신용부채관리 상담"],
+    firstCheck: ["햇살론 일반보증", "햇살론 특례보증", "서민금융 맞춤대출"],
     reason: "일반 신용대출보다 정책금융 접근성이 높을 수 있습니다.",
     caution: "고금리 카드론 추가 사용은 피하는 것이 좋습니다.",
   },
@@ -343,10 +362,11 @@ export const SLC_REPAYMENT_ROWS = [
 ];
 
 export const SLC_POLICY_CHECKS = [
-  "근로자햇살론은 3개월 이상 재직 근로자가 기본 대상입니다.",
-  "연소득 3,500만 원 이하 또는 개인신용평점 하위 20%이면서 연소득 4,500만 원 이하 요건을 확인합니다.",
+  "2026년 1월 2일부터 근로자햇살론·햇살론뱅크는 햇살론 일반보증으로, 햇살론15·최저신용자 특례보증은 햇살론 특례보증으로 통합됐습니다.",
+  "일반보증은 연소득 3,500만 원 이하, 또는 개인신용평점 하위 20%이면서 연소득 4,500만 원 이하인지 확인합니다. 재직기간 요건은 서민금융진흥원 확인이 필요합니다.",
+  "특례보증은 연소득 3,500만 원 이하이면서 신용평점 하위 20% 이하여야 하며, 한도는 최대 1,000만 원입니다.",
   "사잇돌대출은 SGI서울보증 보증심사와 취급 금융회사 조건을 함께 봅니다.",
-  "새희망홀씨, 햇살론뱅크, 햇살론15 등은 목적과 신용상태별로 별도 비교가 필요합니다.",
+  "새희망홀씨, 햇살론유스 등은 목적과 신용상태별로 별도 비교가 필요합니다.",
 ];
 
 export const SLC_PLAN_CHECKLIST = [
@@ -376,7 +396,12 @@ export const SLC_FAQ: SlcFaq[] = [
   {
     question: "햇살론은 직장인도 받을 수 있나요?",
     answer:
-      "근로자햇살론은 3개월 이상 재직한 근로자를 대상으로 합니다. 연소득 3,500만 원 이하이거나, 개인신용평점 하위 20%에 해당하면서 연소득 4,500만 원 이하인 경우 신청 대상이 될 수 있습니다. 실제 승인 여부는 보증심사와 금융회사 심사를 거쳐 결정됩니다.",
+      "네. 햇살론 일반보증은 연소득 3,500만 원 이하이거나, 개인신용평점 하위 20%에 해당하면서 연소득 4,500만 원 이하이면 신청 대상이 될 수 있습니다. 한도는 최대 1,500만 원으로 안내됩니다. 재직기간 요건은 서민금융진흥원에서 확인해야 하며, 실제 승인 여부는 보증심사와 금융회사 심사를 거쳐 결정됩니다.",
+  },
+  {
+    question: "근로자햇살론은 없어졌나요?",
+    answer:
+      "2026년 1월 2일부터 근로자햇살론과 햇살론뱅크가 햇살론 일반보증으로 통합됐습니다. 햇살론15와 최저신용자 특례보증은 햇살론 특례보증으로 합쳐졌고, 특례보증 금리는 연 15.9%에서 12.5%로 내려갔습니다(사회적 배려 대상자 연 9.9%). 지금 새로 신청한다면 일반보증과 특례보증 중 자격에 맞는 상품을 확인하면 됩니다.",
   },
   {
     question: "카드론이나 리볼빙을 신용대출로 갈아타는 게 유리한가요?",
@@ -417,7 +442,9 @@ export const SLC_SOURCE_LINKS: ExternalSourceLink[] = [
   { source: "금융위원회", title: "DSR·가계대출 관리 정책자료", href: "https://fsc.go.kr", desc: "DSR 규제와 가계대출 관리방안 공식 자료" },
   { source: "은행연합회", title: "은행연합회 소비자포털", href: "https://portal.kfb.or.kr", desc: "은행별 대출금리와 금융교육 자료" },
   { source: "금융감독원", title: "금융상품통합비교공시 금융상품한눈에", href: "https://finlife.fss.or.kr", desc: "주택담보대출·전세대출·신용대출 금리 비교" },
-  { source: "서민금융진흥원", title: "근로자햇살론 공식 안내", href: "https://www.kinfa.or.kr/financialProduct/employeeHessalLoan.do", desc: "근로자햇살론 자격·한도·금리 공식 안내" },
+  { source: "금융위원회", title: "2026년 새해부터 달라지는 금융제도", href: "https://www.fsc.go.kr/no010101/85970", desc: "햇살론 일반·특례보증 통합과 특례보증 금리 인하 보도자료" },
+  { source: "서민금융진흥원", title: "햇살론일반 공식 안내", href: "https://www.kinfa.or.kr/financialProduct/hessalLoanGeneral.do", desc: "햇살론 일반보증 자격·한도·금리 (야간·주말에는 점검 안내로 이동할 수 있음)" },
+  { source: "서민금융진흥원", title: "햇살론특례 공식 안내", href: "https://www.kinfa.or.kr/financialProduct/hessalLoanSpecialCase.do", desc: "햇살론 특례보증 자격·한도·금리 (야간·주말에는 점검 안내로 이동할 수 있음)" },
   { source: "서민금융진흥원", title: "대출상품 한눈에", href: "https://www.kinfa.or.kr/financialProduct/loanProductGlance.do", desc: "정책서민금융 상품 탐색" },
 ];
 
