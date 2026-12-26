@@ -2,6 +2,7 @@
 // 새 작품은 맨 앞에 추가하고 public/sitemap.xml 에도 넣는다.
 import { MP_META } from "./moneyPersonality.ts";
 import { RC_META } from "./raiseChildTo20.ts";
+import { RT_META } from "./retire30Years.ts";
 import { SQ_META } from "./salaryQuiz.ts";
 
 export type PlayGame = {
@@ -17,6 +18,17 @@ export type PlayGame = {
 };
 
 export const PLAY_GAMES: PlayGame[] = [
+  {
+    slug: RT_META.slug,
+    name: RT_META.h1,
+    hook: "9억원으로 은퇴했습니다. 실제 시장 30년을 버틸 수 있을까요?",
+    time: "3분",
+    description: RT_META.description,
+    image: RT_META.ogImage,
+    category: "투자·재테크",
+    keywords: "은퇴 파이어족 조기은퇴 노후 자금 4% 규칙 시뮬레이션 게임",
+    isNew: true,
+  },
   {
     slug: SQ_META.slug,
     name: SQ_META.h1,
