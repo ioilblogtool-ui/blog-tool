@@ -65,6 +65,10 @@ for (const [url, status, to] of [
   if (page.status !== status || page.to !== to) problems.push(`${url} 응답 ${page.status} → ${page.to} (기대 ${status} → ${to})`);
 }
 
+// Cloudflare 기본 주소로 열리는 같은 사이트는 검색에서 빠져 있어야 한다 (public/_headers)
+const mirror = await get('https://blog-tool-ciw.pages.dev/tools/salary/');
+if (mirror.status === 200 && !/noindex/i.test(mirror.robots)) problems.push('blog-tool-ciw.pages.dev 가 검색에서 빠지지 않음');
+
 // 색인에서 뺀 페이지가 절반 넘는 페이지에 걸려 있으면 메뉴나 바닥글에 남은 것이다
 for (const path of NOINDEX_PATHS) {
   const count = linkedFrom.get(path) ?? 0;
