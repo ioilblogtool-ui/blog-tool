@@ -28,12 +28,18 @@ if (!existsSync("dist/scripts")) throw new Error("dist/ 가 없습니다. 먼저
 const expected = versionSources(new Map(readdirSync("public/scripts").filter((n) => n.endsWith(".js")).map((n) => [n, readFileSync(`public/scripts/${n}`, "utf8")])));
 const errors = [];
 for (const [name, { code }] of expected) if (readFileSync(`dist/scripts/${name}`, "utf8") !== code) errors.push(`dist/scripts/${name} 이 원본과 다름`);
+// import·export 를 쓰는 스크립트는 type="module" 이 없으면 실행되지 않는다
+const modules = new Set([...expected].filter(([, { code }]) => /^\s*(import|export)\b/m.test(code)).map(([name]) => name));
 let refs = 0;
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
   const path = join(dir, entry.name);
   if (entry.isDirectory()) return walk(path);
   if (!/\.(html|js)$/.test(entry.name) || path.startsWith(join("dist", "scripts"))) return;
-  for (const [, name, version] of readFileSync(path, "utf8").matchAll(/["'`]\/scripts\/([\w.-]+\.js)(?:\?v=([^"'`]*))?["'`]/g)) {
+  const text = readFileSync(path, "utf8");
+  for (const [tag, name] of text.matchAll(/<script\b[^>]*src="\/scripts\/([\w.-]+\.js)[^"]*"[^>]*>/g)) {
+    if (modules.has(name) && !tag.includes("type=\"module\"")) errors.push(`${path}: ${name} 에 type="module" 이 없어 실행되지 않음`);
+  }
+  for (const [, name, version] of text.matchAll(/["'`]\/scripts\/([\w.-]+\.js)(?:\?v=([^"'`]*))?["'`]/g)) {
     refs++;
     if (version !== expected.get(name)?.version) errors.push(`${path}: /scripts/${name} 버전이 ${version ?? "없음"}`);
   }
