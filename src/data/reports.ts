@@ -476,10 +476,10 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "flight-attendant-salary-2026",
-    title: "항공사 승무원 연봉 2026 — 대한항공·아시아나·LCC 완전 비교",
-    description: "대한항공·아시아나·제주항공 등 국내 항공사별 초봉, 직급별 연봉, 비행수당·체재비 구조까지 한눈에 비교합니다. 2026년 승무원 연봉의 현실을 숫자로 정리했습니다.",
+    title: "승무원 연봉 2026 | 대한항공·LCC 평균 급여 비교",
+    description: "승무원 평균 연봉은 8,194만 원입니다. 6개 항공사의 평균 급여와 신입 초봉, 월 실수령, 국제선 비과세를 정리했습니다.",
     order: 23.8,
-    badges: ["승무원", "대한항공", "LCC", "연봉", "비행수당", "2026"],
+    badges: ["승무원", "대한항공", "LCC", "연봉", "초봉", "2026"],
   },
   {
     slug: "local-election-superintendent-2026",
