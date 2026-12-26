@@ -15,6 +15,7 @@ import {
   formatWon,
   goldPrice2016Vs2026,
 } from "../../data/goldPrice2016Vs2026";
+import { averageLabel, countWord, partialYearNote, roundTrip, sincePeak } from "../../data/metalPrice";
 import "../../styles/scss/pages/_gold-price-2016-vs-2026.scss";
 import "../../styles/scss/pages/_trend-colors.scss";
 
@@ -25,6 +26,8 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
 
 const report = goldPrice2016Vs2026;
 const base = report.baseCompare;
+const { series } = report;
+const firstYear = report.yearPoints[0].year;
 const startMetrics = calcGoldMetrics(base.startUsdOz, base.startUsdKrw);
 const endMetrics = calcGoldMetrics(base.endUsdOz, base.endUsdKrw);
 const usdTotalReturn = calcChangeRate(base.startUsdOz, base.endUsdOz);
@@ -57,14 +60,12 @@ const monthlyRows = report.monthPoints.map((point, index, list) => {
   const krwPerDon = calcGoldMetrics(point.priceUsdOz, point.usdKrw).krwPerDon;
   return { ...point, krwPerDon, mom: calcChangeRate(calcGoldMetrics(prev.priceUsdOz, prev.usdKrw).krwPerDon, krwPerDon) };
 });
-const peakMonth = [...monthlyRows].sort((a, b) => b.krwPerDon - a.krwPerDon)[0];
+const peakMonth = monthlyRows.find((row) => row.label === series.peak.label)!;
 const lastMonth = monthlyRows[monthlyRows.length - 1];
-const dropFromPeak = calcChangeRate(peakMonth.krwPerDon, lastMonth.krwPerDon);
 const fxChange = calcChangeRate(base.startUsdKrw, base.endUsdKrw);
 const current = report.current;
 const krxPerDon = current.krxPerGram * report.constants.donGram;
-const roundTripLoss = current.retailBuyDon - current.retailSellDon;
-const roundTripLossRate = (roundTripLoss / current.retailBuyDon) * 100;
+const { loss: roundTripLoss, lossRate: roundTripLossRate } = roundTrip(current);
 const investmentRows = report.investmentCases.map((item) => {
   const finalAmount = item.amount * multipleKrw;
   return {
@@ -76,8 +77,8 @@ const investmentRows = report.investmentCases.map((item) => {
 const maxBar = Math.max(...yearlyRows.map((row) => row.metrics.krwPerDon));
 
 const seoIntro = [
-  `금 1돈의 원재료 가격은 ${base.startLabel} 평균 약 ${formatManwon(startMetrics.krwPerDon)}에서 ${base.endLabel} 평균 약 ${formatManwon(endMetrics.krwPerDon)}으로 ${multipleKrw.toFixed(2)}배가 됐습니다. 같은 기간 달러로 본 국제 금값은 ${multipleUsd.toFixed(2)}배입니다. 원달러 환율이 ${formatPercent(fxChange)} 올라 원화로 본 상승률이 더 큽니다.`,
-  `오름세가 계속 이어진 것은 아닙니다. 2017년과 2018년에는 환율이 내려 원화 금값이 떨어졌고, 상승은 2024년과 2025년에 몰렸습니다. 2026년에는 ${peakMonth.month}월 평균 약 ${formatManwon(peakMonth.krwPerDon)}에서 ${lastMonth.month}월 약 ${formatManwon(lastMonth.krwPerDon)}으로 ${formatPercent(Math.abs(dropFromPeak))} 내렸습니다. 언제 샀는지에 따라 결과가 크게 달라집니다.`,
+  `금 1돈의 원재료 가격은 ${base.startLabel} 평균 약 ${formatManwon(startMetrics.krwPerDon)}에서 ${base.endLabel} 평균 약 ${formatManwon(endMetrics.krwPerDon)}으로 ${multipleKrw.toFixed(2)}배가 됐습니다. 같은 기간 달러로 본 국제 금값은 ${multipleUsd.toFixed(2)}배입니다. 원달러 환율이 ${formatPercent(Math.abs(fxChange))} ${fxChange >= 0 ? "올라 원화로 본 상승률이 더 큽니다" : "내려 원화로 본 상승률이 더 작습니다"}.`,
+  `오름세가 계속 이어진 것은 아닙니다. 2017년과 2018년에는 환율이 내려 원화 금값이 떨어졌고, 상승은 2024년과 2025년에 몰렸습니다. ${series.isPeakNow ? `최근 1년 중에는 ${lastMonth.label} 평균이 약 ${formatManwon(lastMonth.krwPerDon)}으로 가장 높습니다.` : `최근 1년 사이에도 ${peakMonth.label} 평균 약 ${formatManwon(peakMonth.krwPerDon)}에서 ${lastMonth.label} 약 ${formatManwon(lastMonth.krwPerDon)}으로 ${formatPercent(series.dropFromPeak)} 내렸습니다.`} 언제 샀는지에 따라 결과가 크게 달라집니다.`,
   `실물 금은 사고파는 가격 차이도 큽니다. ${current.dateLabel} 순금 1돈은 살 때 ${formatWon(current.retailBuyDon)}, 팔 때 ${formatWon(current.retailSellDon)}입니다. 사자마자 팔면 ${formatWon(roundTripLoss)}을 잃는 셈이라, 금값이 오른 만큼 그대로 이익이 되지 않습니다.`,
   "한국거래소 금시장에서 금을 사고팔 때는 부가세가 붙지 않고, 실물로 찾을 때 10%가 붙습니다. 금 ETF는 실물을 보관할 필요가 없는 대신 운용 보수가 있습니다. 오래 보유할 생각이라면 가격뿐 아니라 이런 비용도 함께 비교하세요.",
 ];
@@ -91,7 +92,7 @@ const jsonLd = {
       description: report.meta.description,
       dateModified: report.meta.updatedAt,
       inLanguage: "ko-KR",
-      about: ["금값", "금 1돈 가격", "2016년 금값", "2026년 금값", "10년 수익률"],
+      about: ["금값", "금 1돈 가격", `${firstYear}년 금값`, `${series.endYear}년 금값`, "10년 수익률"],
       mainEntityOfPage: `https://bigyocalc.com/reports/${report.meta.slug}/`,
     },
     {
@@ -115,8 +116,8 @@ const jsonLd = {
   <main class="container page-shell report-page gold-price-report-page">
     <CalculatorHero
       eyebrow="금값 10년 비교"
-      title="금값 10년 비교 2026"
-      description="금 1돈이 10년 동안 얼마나 올랐는지, 올해 들어 언제부터 내렸는지 월평균 가격으로 비교합니다."
+      title={`금값 10년 비교 ${series.endYear}`}
+      description="금 1돈이 10년 동안 얼마나 올랐는지, 최근 1년은 어떻게 움직였는지 월평균 가격으로 비교합니다."
     />
 
     <InfoNotice
@@ -130,7 +131,9 @@ const jsonLd = {
         <h2>금 1돈, 10년 사이 약 {formatManwon(startMetrics.krwPerDon)}에서 {formatManwon(endMetrics.krwPerDon)}으로 올랐습니다</h2>
         <p>
           {base.startLabel}과 {base.endLabel}의 월평균 원재료 가격입니다. 원화로는 {multipleKrw.toFixed(2)}배, 달러로는 {multipleUsd.toFixed(2)}배가 됐습니다.
-          올해 {peakMonth.month}월 평균 약 {formatManwon(peakMonth.krwPerDon)}까지 올랐다가 {formatPercent(Math.abs(dropFromPeak))} 내려온 가격입니다.
+          {series.isPeakNow
+            ? `최근 12개월 중 가장 높은 가격입니다.`
+            : `${peakMonth.label} 평균 약 ${formatManwon(peakMonth.krwPerDon)}까지 올랐다가 ${formatPercent(series.dropFromPeak)} 내려온 가격입니다.`}
         </p>
         <div class="gold-hero-chip-row">
           <span>원화 1돈 {formatPercent(krwTotalReturn, true)}</span>
@@ -195,19 +198,19 @@ const jsonLd = {
         <article class="gold-kpi-card">
           <p>가장 많이 오른 해</p>
           <strong>{biggestUp.year}년</strong>
-          <span>연평균 1돈, 전년 대비 {formatPercent(biggestUp.yoyKrw, true)}</span>
+          <span>{averageLabel(series, biggestUp.year)} 1돈, 전년 대비 {formatPercent(biggestUp.yoyKrw, true)}</span>
         </article>
         <article class="gold-kpi-card">
           <p>가장 약했던 해</p>
           <strong>{biggestDown.year}년</strong>
-          <span>연평균 1돈, 전년 대비 {formatPercent(biggestDown.yoyKrw, true)}</span>
+          <span>{averageLabel(series, biggestDown.year)} 1돈, 전년 대비 {formatPercent(biggestDown.yoyKrw, true)}</span>
         </article>
       </div>
     </section>
 
     <section class="content-section gold-compare-section">
       <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">2016 vs 2026</p>
+        <p class="section-header__eyebrow">{firstYear} vs {series.endYear}</p>
         <h2>1온스, 1g, 1돈 가격 비교</h2>
         <p>국제 금값은 1트로이온스(약 31.1g) 가격으로 발표됩니다. 1돈은 3.75g입니다.</p>
       </div>
@@ -239,8 +242,8 @@ const jsonLd = {
     <section class="content-section gold-year-section">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">연도별 상승률</p>
-        <h2>원화 금값이 전년보다 내린 해도 세 번 있었습니다</h2>
-        <p>연평균 국제 금값과 연평균 환율로 계산했습니다. 2026년은 1~11월 평균입니다.</p>
+        <h2>{series.downYears.length ? `원화 금값이 전년보다 내린 해도 ${countWord(series.downYears.length)} 번 있었습니다` : "원화 금값은 해마다 올랐습니다"}</h2>
+        <p>연평균 국제 금값과 연평균 환율로 계산했습니다.{partialYearNote(series)}</p>
       </div>
       <div class="gold-year-chart" aria-label="연도별 원화 1돈 가격 막대그래프">
         {yearlyRows.map((row) => (
@@ -250,7 +253,7 @@ const jsonLd = {
               <div class="gold-year-bar-row__bar" style={`width: ${(row.metrics.krwPerDon / maxBar) * 100}%`}></div>
             </div>
             <strong>{formatManwon(row.metrics.krwPerDon)}</strong>
-            <span class={row.yoyKrw >= 0 ? "is-up" : "is-down"}>{row.year === 2016 ? "기준" : formatPercent(row.yoyKrw, true)}</span>
+            <span class={row.yoyKrw >= 0 ? "is-up" : "is-down"}>{row.year === firstYear ? "기준" : formatPercent(row.yoyKrw, true)}</span>
           </article>
         ))}
       </div>
@@ -263,18 +266,18 @@ const jsonLd = {
               <th>원달러</th>
               <th>원화 1돈</th>
               <th>전년 대비</th>
-              <th>2016 대비</th>
+              <th>{firstYear} 대비</th>
               <th>해석</th>
             </tr>
           </thead>
           <tbody>
             {yearlyRows.map((row) => (
-              <tr class={row.year === 2026 ? "is-current" : ""}>
+              <tr class={row.year === series.endYear ? "is-current" : ""}>
                 <td><strong>{row.year}</strong></td>
                 <td>{formatUsd(row.priceUsdOz)}</td>
                 <td>{row.usdKrw.toLocaleString("ko-KR")}원</td>
                 <td>{formatWon(row.metrics.krwPerDon)}</td>
-                <td class={row.yoyKrw >= 0 ? "is-up" : "is-down"}>{row.year === 2016 ? "기준" : formatPercent(row.yoyKrw, true)}</td>
+                <td class={row.yoyKrw >= 0 ? "is-up" : "is-down"}>{row.year === firstYear ? "기준" : formatPercent(row.yoyKrw, true)}</td>
                 <td>{formatPercent(row.indexed, true)}</td>
                 <td>{row.note}</td>
               </tr>
@@ -286,9 +289,9 @@ const jsonLd = {
 
     <section class="content-section gold-month-section">
       <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">2026년 월별 금값</p>
-        <h2>올해는 {peakMonth.month}월에 가장 높았고 {lastMonth.month}월까지 {formatPercent(Math.abs(dropFromPeak))} 내렸습니다</h2>
-        <p>월평균 원재료 가격입니다. 하반기에는 국제 금값과 환율이 함께 내려 원화 금값이 더 크게 떨어졌습니다.</p>
+        <p class="section-header__eyebrow">월별 금값</p>
+        <h2>{series.isPeakNow ? `최근 1년 중 ${lastMonth.label}이 가장 높습니다` : `최근 1년은 ${peakMonth.label}에 가장 높았고 ${lastMonth.label}까지 ${formatPercent(series.dropFromPeak)} 내렸습니다`}</h2>
+        <p>월평균 원재료 가격입니다.{sincePeak(series)}</p>
       </div>
       <div class="table-wrap">
         <table class="gold-year-table">
@@ -303,8 +306,8 @@ const jsonLd = {
           </thead>
           <tbody>
             {monthlyRows.map((row) => (
-              <tr class={row.month === peakMonth.month ? "is-current" : ""}>
-                <td><strong>{row.month}월</strong></td>
+              <tr class={row.label === peakMonth.label ? "is-current" : ""}>
+                <td><strong>{row.label}</strong></td>
                 <td>{formatUsd(row.priceUsdOz)}</td>
                 <td>{row.usdKrw.toLocaleString("ko-KR")}원</td>
                 <td>{formatWon(row.krwPerDon)}</td>
@@ -319,13 +322,13 @@ const jsonLd = {
     <section class="content-section gold-investment-section">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">투자금 환산</p>
-        <h2>2016년 11월에 금을 샀다면 얼마가 됐을까?</h2>
-        <p>2026년 11월 평균 원재료 가격으로 계산한 값입니다. 금은방에서 샀다면 부가세와 팔 때 가격 차이만큼 줄어듭니다.</p>
+        <h2>{base.startLabel}에 금을 샀다면 얼마가 됐을까?</h2>
+        <p>{base.endLabel} 평균 원재료 가격으로 계산한 값입니다. 금은방에서 샀다면 부가세와 팔 때 가격 차이만큼 줄어듭니다.</p>
       </div>
       <div class="gold-investment-grid">
         {investmentRows.map((row) => (
           <article class="gold-investment-card">
-            <p>2016년 {row.label} 매수</p>
+            <p>{firstYear}년 {row.label} 매수</p>
             <strong>{formatManwon(row.finalAmount)}</strong>
             <span>평가차익 약 {formatManwon(row.profit)}</span>
           </article>
@@ -349,7 +352,7 @@ const jsonLd = {
         </article>
         <article>
           <strong>3. 원달러 환율</strong>
-          <p>국제 금값은 달러로 정해지므로 환율이 오르면 원화 금값도 오릅니다. 10년 사이 환율은 {formatPercent(fxChange)} 올랐습니다. 반대로 올해 하반기에는 환율이 내려 원화 금값을 더 끌어내렸습니다.</p>
+          <p>국제 금값은 달러로 정해지므로 환율이 오르면 원화 금값도 오릅니다. 10년 사이 환율은 {formatPercent(Math.abs(fxChange))} {fxChange >= 0 ? "올랐습니다" : "내렸습니다"}.</p>
         </article>
       </div>
     </section>
@@ -373,7 +376,7 @@ const jsonLd = {
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">출처와 한계</p>
         <h2>어떤 가격을 썼는지 확인하세요</h2>
-        <p>10년 비교와 월별 표는 월평균, 연도별 표는 연평균입니다. 하루 종가나 선물 가격과는 다릅니다. 국내 시세는 2026년 12월 24일 하루의 값이며 상승률 계산에는 쓰지 않았습니다.</p>
+        <p>10년 비교와 월별 표는 월평균, 연도별 표는 연평균입니다. 하루 종가나 선물 가격과는 다릅니다. 국내 시세는 {current.dateLabel} 하루의 값이며 상승률 계산에는 쓰지 않았습니다.</p>
       </div>
       <div class="gold-source-grid">
         {report.sourceLinks.map((source) => (
@@ -389,9 +392,9 @@ const jsonLd = {
       introTitle="금값 10년 비교를 읽는 방법"
       intro={seoIntro}
       inputPoints={[
-        "2016년 11월과 2026년 11월의 금 1온스, 1g, 1돈 가격을 비교할 수 있습니다.",
-        "2016년부터 2026년까지 연평균 금값과 전년 대비 상승률을 볼 수 있습니다.",
-        "2026년 1월부터 11월까지 월평균 금값과 환율을 볼 수 있습니다.",
+        `${base.startLabel}과 ${base.endLabel}의 금 1온스, 1g, 1돈 가격을 비교할 수 있습니다.`,
+        `${firstYear}년부터 ${series.endYear}년까지 연평균 금값과 전년 대비 상승률을 볼 수 있습니다.`,
+        "최근 12개월의 월평균 금값과 환율을 볼 수 있습니다.",
         "100만 원부터 1억 원까지, 10년 전에 금을 샀다면 얼마가 됐는지 볼 수 있습니다.",
       ]}
       criteria={[

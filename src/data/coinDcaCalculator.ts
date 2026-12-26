@@ -1,3 +1,5 @@
+import { COIN_PRICES, type CoinHistory } from "./monthlyPrices.ts";
+
 export interface CoinDcaPreset {
   id: string;
   label: string;
@@ -26,46 +28,36 @@ export interface CoinDcaFaq {
   answer: string;
 }
 
-export const CDCA_DEFAULT_INPUT = {
-  coinName: "비트코인(BTC)",
-  monthlyAmount: 100000,
-  months: 24,
-  currentPrice: 130000000,
-  startPrice: 80000000,
+const [asOfYear, asOfMonth, asOfDay] = COIN_PRICES.asOf.split("-").map(Number);
+export const CDCA_PRICE_AS_OF = `${asOfYear}년 ${asOfMonth}월 ${asOfDay}일`;
+
+const priceText = (value: number) => {
+  const man = Math.round(value / 10_000);
+  const [eok, rest] = [Math.floor(man / 10_000), man % 10_000];
+  return [eok && `${eok}억`, rest && `${rest.toLocaleString("ko-KR")}만`].filter(Boolean).join(" ") + "원";
 };
 
+// 예시 가격은 monthlyPrices.ts(자동 생성)의 실제 과거 가격이다. 달러 가격을 그날 환율로 바꾼 참고값
+const preset = (id: string, label: string, coinName: string, prices: CoinHistory, years: 1 | 2 | 5, monthlyAmount: number): CoinDcaPreset => {
+  const startPrice = prices[`ago${years}`];
+  return {
+    id, label, coinName, monthlyAmount, startPrice,
+    months: years * 12,
+    currentPrice: prices.now,
+    summary: `월 ${monthlyAmount / 10_000}만원 · ${years * 12}개월 · ${priceText(startPrice)}→${priceText(prices.now)}`,
+  };
+};
+
+const { btc, eth } = COIN_PRICES.krw;
 export const CDCA_PRESETS: CoinDcaPreset[] = [
-  {
-    id: "btc-1y",
-    label: "BTC 1년",
-    summary: "월 10만원 · 12개월 · 9천만원→1.3억원",
-    coinName: "비트코인(BTC)",
-    monthlyAmount: 100000,
-    months: 12,
-    currentPrice: 130000000,
-    startPrice: 90000000,
-  },
-  {
-    id: "eth-2y",
-    label: "ETH 2년",
-    summary: "월 10만원 · 24개월 · 300만원→550만원",
-    coinName: "이더리움(ETH)",
-    monthlyAmount: 100000,
-    months: 24,
-    currentPrice: 5500000,
-    startPrice: 3000000,
-  },
-  {
-    id: "btc-5y",
-    label: "BTC 5년 장기",
-    summary: "월 20만원 · 60개월 · 5천만원→1.3억원",
-    coinName: "비트코인(BTC)",
-    monthlyAmount: 200000,
-    months: 60,
-    currentPrice: 130000000,
-    startPrice: 50000000,
-  },
+  preset("btc-1y", "BTC 1년", "비트코인(BTC)", btc, 1, 100_000),
+  preset("eth-2y", "ETH 2년", "이더리움(ETH)", eth, 2, 100_000),
+  preset("btc-5y", "BTC 5년 장기", "비트코인(BTC)", btc, 5, 200_000),
 ];
+
+// 처음 화면은 첫 번째 예시(BTC 1년)와 같다. 화면에서 그 버튼이 선택돼 있기 때문이다
+const { coinName, monthlyAmount, months, currentPrice, startPrice } = CDCA_PRESETS[0];
+export const CDCA_DEFAULT_INPUT = { coinName, monthlyAmount, months, currentPrice, startPrice: startPrice! };
 
 export const CDCA_STRATEGY_CARDS: CoinDcaStrategyCard[] = [
   {

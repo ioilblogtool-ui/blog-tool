@@ -1,3 +1,9 @@
+import { COIN_PRICES, METAL_MONTHS } from "./monthlyPrices.ts";
+
+// 시세 리포트의 제목 속 연도는 자동 갱신 값의 마지막 달을 따른다
+const metalYear = METAL_MONTHS[METAL_MONTHS.length - 1][0].slice(0, 4);
+const [coinYear, coinMonth] = COIN_PRICES.asOf.split("-").map(Number);
+
 export type ReportMeta = {
   slug: string;
   title: string;
@@ -322,15 +328,15 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "gold-price-2016-vs-2026",
-    title: "금값 10년 비교 2026 | 금 1돈 가격·수익률",
-    description: "금 1돈이 10년 동안 얼마나 올랐는지 연도별 상승률과 2026년 월별 가격으로 비교합니다. 살 때와 팔 때 가격 차이도 볼 수 있습니다.",
+    title: `금값 10년 비교 ${metalYear} | 금 1돈 가격·수익률`,
+    description: "금 1돈이 10년 동안 얼마나 올랐는지 연도별 상승률과 최근 12개월 가격으로 비교합니다. 살 때와 팔 때 가격 차이도 볼 수 있습니다.",
     order: 13.2,
     badges: ["금값", "10년비교", "1돈"],
   },
   {
     slug: "silver-price-2016-vs-2026",
-    title: "은값 10년 비교 2026 | 은 1돈·1kg 가격",
-    description: "은 1돈과 1kg이 10년 동안 얼마나 올랐는지 연도별 상승률과 2026년 월별 가격으로 비교합니다. 살 때와 팔 때 가격 차이도 볼 수 있습니다.",
+    title: `은값 10년 비교 ${metalYear} | 은 1돈·1kg 가격`,
+    description: "은 1돈과 1kg이 10년 동안 얼마나 올랐는지 연도별 상승률과 최근 12개월 가격으로 비교합니다. 살 때와 팔 때 가격 차이도 볼 수 있습니다.",
     order: 13.3,
     badges: ["은값", "10년비교", "1kg"],
   },
@@ -728,8 +734,8 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "bitcoin-annual-return-history",
-    title: "비트코인 연도별 가격과 수익률 2011~2026",
-    description: "2011년부터 2026년 12월까지 연도별 가격을 달러와 원화로 정리하고, 그때 샀다면 지금 얼마인지 계산합니다.",
+    title: `비트코인 연도별 가격과 수익률 2011~${coinYear}`,
+    description: `2011년부터 ${coinYear}년 ${coinMonth}월까지 연도별 가격을 달러와 원화로 정리하고, 그때 샀다면 지금 얼마인지 계산합니다.`,
     order: 37.05,
     badges: ["비트코인", "연도별수익률", "반감기", "암호화폐", "2026"],
   },
