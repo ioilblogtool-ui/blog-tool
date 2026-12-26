@@ -462,7 +462,7 @@ function bindPresetButtons() {
 
 async function copyLink() {
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     if (copyBtn) {
       const original = copyBtn.textContent;
       copyBtn.textContent = "링크 복사됨";

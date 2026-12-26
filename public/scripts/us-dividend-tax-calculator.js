@@ -83,7 +83,7 @@ import { roundRate, useTodayRates } from "./exchange-rate.js";
     render();
   });
 
-  if (els.copyBtn) els.copyBtn.addEventListener("click", () => navigator.clipboard.writeText(location.href).catch(() => {}));
+  if (els.copyBtn) els.copyBtn.addEventListener("click", () => navigator.clipboard.writeText(pageAddress.href).catch(() => {}));
 
   [["d", "dividendUsd"], ["r", "rate"], ["f", "annualIncome"], ["o", "otherIncome"]].forEach(([param, key]) => {
     const raw = readParam(param, "");

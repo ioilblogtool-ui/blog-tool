@@ -184,7 +184,7 @@ import { GIFT_TAX_BRACKETS } from "./gift-tax-core.js";
   }
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(pageAddress.search);
     const values = {};
     [
       ["kind", "stockKind"],
@@ -231,7 +231,7 @@ import { GIFT_TAX_BRACKETS } from "./gift-tax-core.js";
 
   document.getElementById("copySsgLinkBtn")?.addEventListener("click", () => {
     const data = read();
-    const url = new URL(location.href);
+    const url = new URL(pageAddress.href);
     url.searchParams.set("kind", data.stockKind);
     url.searchParams.set("donor", data.donor);
     url.searchParams.set("gift", String(data.giftValue));

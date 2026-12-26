@@ -141,7 +141,7 @@
   function syncURL() {
     const p = new URLSearchParams();
     Object.entries(state).forEach(([k, v]) => p.set(k, typeof v === "boolean" ? (v ? "1" : "0") : v));
-    history.replaceState(null, "", `?${p.toString()}`);
+    pageAddress.replace(`?${p.toString()}`);
   }
 
   function syncInputs() {
@@ -153,7 +153,7 @@
   }
 
   function restoreFromURL() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(pageAddress.search);
     root.querySelectorAll("[data-srh]").forEach((el) => {
       const key = el.dataset.srh;
       const value = params.get(key);
@@ -186,7 +186,7 @@
 
   document.getElementById("srhCopyBtn")?.addEventListener("click", () => {
     syncURL();
-    navigator.clipboard?.writeText(location.href).catch(() => {});
+    navigator.clipboard?.writeText(pageAddress.href).catch(() => {});
   });
 
   restoreFromURL();

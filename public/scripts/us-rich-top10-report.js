@@ -88,13 +88,13 @@ if (dataNode && select) {
   }
 
   function updateUrl(profileId) {
-    const url = new URL(window.location.href);
+    const url = new URL(pageAddress.href);
     if (profileId && profileId !== defaultProfileId) {
       url.searchParams.set("profile", profileId);
     } else {
       url.searchParams.delete("profile");
     }
-    window.history.replaceState({}, "", url);
+    pageAddress.replace(url);
   }
 
   function renderTags(tags) {
@@ -346,7 +346,7 @@ if (dataNode && select) {
 
   copyButton?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       copyButton.textContent = "링크 복사 완료";
       window.setTimeout(() => {
         copyButton.textContent = "링크 복사";
@@ -359,7 +359,7 @@ if (dataNode && select) {
     }
   });
 
-  const url = new URL(window.location.href);
+  const url = new URL(pageAddress.href);
   const initialProfileId = url.searchParams.get("profile") || select.value || defaultProfileId;
   const initialProfile = profiles.find((profile) => profile.id === initialProfileId) || profiles[0];
   if (initialProfile) {

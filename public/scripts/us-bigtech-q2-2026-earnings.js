@@ -54,13 +54,13 @@ if (dataNode && select) {
   }
 
   function updateUrl(companyId) {
-    const url = new URL(window.location.href);
+    const url = new URL(pageAddress.href);
     if (companyId && companyId !== defaultCompanyId) {
       url.searchParams.set("company", companyId);
     } else {
       url.searchParams.delete("company");
     }
-    window.history.replaceState({}, "", url);
+    pageAddress.replace(url);
   }
 
   function renderOverviewCards(selectedId) {
@@ -158,7 +158,7 @@ if (dataNode && select) {
 
   copyButton?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       copyButton.textContent = "링크 복사 완료";
       window.setTimeout(() => {
         copyButton.textContent = "링크 복사";
@@ -171,7 +171,7 @@ if (dataNode && select) {
     }
   });
 
-  const url = new URL(window.location.href);
+  const url = new URL(pageAddress.href);
   const initialCompanyId = url.searchParams.get("company") || select.value || defaultCompanyId;
   const initialCompany = companies.find((item) => item.id === initialCompanyId) || companies[0];
   if (initialCompany) {

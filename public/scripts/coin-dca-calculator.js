@@ -198,11 +198,11 @@ import { calcCoinDca, formatPrice, formatPriceText, parsePrice } from "./coin-pr
     params.set("months", Math.round(state.months));
     params.set("price", state.currentPrice);
     if (state.startPrice) params.set("start", state.startPrice);
-    history.replaceState(null, "", `${location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${location.pathname}?${params.toString()}`);
   }
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (!params.toString()) return false;
     const next = {
       coinName: params.get("coin") || defaultInput.coinName,
@@ -261,12 +261,12 @@ import { calcCoinDca, formatPrice, formatPriceText, parsePrice } from "./coin-pr
       button.classList.toggle("is-active", index === 0);
     });
     writeInputs(defaultInput);
-    history.replaceState(null, "", location.pathname);
+    pageAddress.replace(location.pathname);
     render();
   }
 
   function copyLink() {
-    navigator.clipboard?.writeText(location.href).then(() => {
+    navigator.clipboard?.writeText(pageAddress.href).then(() => {
       if (!els.copyBtn) return;
       const original = els.copyBtn.textContent;
       els.copyBtn.textContent = "복사됨";

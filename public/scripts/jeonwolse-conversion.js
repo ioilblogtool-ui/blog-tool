@@ -307,11 +307,11 @@ function saveParams() {
     mc: String(state.movingCost),
     bf: String(state.brokerFee),
   });
-  history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+  pageAddress.replace(`${window.location.pathname}?${params.toString()}`);
 }
 
 function restoreFromUrl() {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const mode = params.get("mode");
   if (["jeonseToWolse", "wolseToJeonse", "compare"].includes(mode)) state.mode = mode;
   state.jeonseDeposit = readNumberParam(params, "jd", state.jeonseDeposit);
@@ -381,7 +381,7 @@ if (resetBtn) {
 if (copyBtn) {
   copyBtn.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       const original = copyBtn.textContent;
       copyBtn.textContent = "복사됨!";
       setTimeout(() => {

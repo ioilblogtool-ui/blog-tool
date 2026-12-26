@@ -54,7 +54,7 @@ function render({ keepAmount = false } = {}) {
 }
 
 function readUrl() {
-  const p = new URLSearchParams(window.location.search);
+  const p = new URLSearchParams(pageAddress.search);
   const amount = digits(p.get("amount"));
   if (!amount) return;
   state.mode = p.get("mode") === "net" ? "net" : "gross";

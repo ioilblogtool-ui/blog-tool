@@ -57,15 +57,15 @@
   }
 
   function syncUrl() {
-    const url = new URL(window.location.href);
+    const url = new URL(pageAddress.href);
     url.searchParams.set("region", state.region);
     url.searchParams.set("window", state.bookingWindow);
     url.searchParams.set("mode", state.carrierMode);
-    window.history.replaceState({}, "", url);
+    pageAddress.replace(url);
   }
 
   function restoreFromUrl() {
-    const url = new URL(window.location.href);
+    const url = new URL(pageAddress.href);
     const region = url.searchParams.get("region");
     const bookingWindow = url.searchParams.get("window");
     const mode = url.searchParams.get("mode");

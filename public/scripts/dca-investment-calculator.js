@@ -303,11 +303,11 @@ function syncUrlParams(monthly, periods, assets, fx, div) {
   params.set("a",   assets.map((a) => a.id).join(","));
   params.set("fx",  fx  ? "1" : "0");
   params.set("div", div ? "1" : "0");
-  history.replaceState(null, "", `?${params.toString()}`);
+  pageAddress.replace(`?${params.toString()}`);
 }
 
 function loadFromUrlParams() {
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
 
   const m = params.get("m");
   if (m && monthlySlider && monthlyInput) {
@@ -462,12 +462,12 @@ function resetAll() {
   switchTab("INDEX_US");
   updateSelectionHint();
   runCalculation();
-  history.replaceState(null, "", location.pathname);
+  pageAddress.replace(location.pathname);
 }
 
 // ── 링크 복사 ─────────────────────────────────────────────────────────────────
 function copyLink() {
-  navigator.clipboard.writeText(location.href).then(() => {
+  navigator.clipboard.writeText(pageAddress.href).then(() => {
     if (copyBtn) {
       const original = copyBtn.textContent;
       copyBtn.textContent = "복사됨!";

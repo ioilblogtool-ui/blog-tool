@@ -379,7 +379,7 @@ $("resetHouseholdIncomeBtn")?.addEventListener("click", () => {
 });
 $("copyHouseholdIncomeLinkBtn")?.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     flashButton($("copyHouseholdIncomeLinkBtn"), "링크 복사됨");
   } catch {
     flashButton($("copyHouseholdIncomeLinkBtn"), "복사 실패");

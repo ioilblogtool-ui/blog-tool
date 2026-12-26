@@ -197,7 +197,7 @@ function applyPreset(id) {
 }
 
 function applyQueryParams() {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
 
   const workTypeId = params.get("workTypeId");
   if (workTypeId && workTypes.some((t) => t.id === workTypeId)) state.workTypeId = workTypeId;
@@ -257,7 +257,7 @@ function init() {
   const copyBtn = document.getElementById("pscCopyBtn");
   if (copyBtn) {
     copyBtn.addEventListener("click", async () => {
-      const url = new URL(window.location.href);
+      const url = new URL(pageAddress.href);
       url.searchParams.set("workTypeId", state.workTypeId);
       url.searchParams.set("career", state.career);
       url.searchParams.set("region", state.region);

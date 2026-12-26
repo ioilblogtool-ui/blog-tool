@@ -10,7 +10,7 @@ const initialState = () => ({ hourly: current.hourly, ...defaults });
 const inRange = (key, value) => Number.isFinite(value) && value >= LIMITS[key][0] && value <= LIMITS[key][1];
 
 let state = initialState();
-const params = new URLSearchParams(location.search);
+const params = new URLSearchParams(pageAddress.search);
 for (const [key, param] of Object.entries(URL_KEYS)) {
   const value = Number(params.get(param));
   if (params.has(param) && inRange(key, value)) state[key] = value;
@@ -61,7 +61,7 @@ function syncInputs() {
 function syncUrl() {
   if (!isValid()) return;
   const next = new URLSearchParams({ hourly: state.hourly, hpd: state.hoursPerDay, dpw: state.daysPerWeek, wh: state.includeWeeklyHoliday ? "1" : "0" });
-  window.history.replaceState(null, "", `?${next}`);
+  pageAddress.replace(`?${next}`);
 }
 
 function update() {
@@ -83,7 +83,7 @@ document.getElementById("mw27ResetBtn")?.addEventListener("click", () => {
   update();
 });
 document.getElementById("mw27CopyLinkBtn")?.addEventListener("click", () => {
-  navigator.clipboard.writeText(location.href).catch(() => {});
+  navigator.clipboard.writeText(pageAddress.href).catch(() => {});
 });
 
 function countryChart(id, rows, pick, label, tooltip) {

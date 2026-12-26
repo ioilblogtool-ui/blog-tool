@@ -30,7 +30,7 @@ function clampScore(value) {
 }
 
 function readParams() {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const score = params.get("score");
   const area = params.get("area");
   const region = params.get("region");
@@ -43,13 +43,13 @@ function readParams() {
 }
 
 function syncUrl() {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
   params.set("score", String(state.score));
   params.set("area", state.areaBand);
   params.set("region", state.regionGroup);
   params.set("supply", state.supplyType);
   const nextUrl = `${window.location.pathname}?${params.toString()}`;
-  window.history.replaceState({}, "", nextUrl);
+  pageAddress.replace(nextUrl);
 }
 
 function getRegion(key) {

@@ -3,8 +3,8 @@ const report = dataNode ? JSON.parse(dataNode.textContent || "{}") : null;
 
 if (report) {
   const state = {
-    activeFilter: new URLSearchParams(window.location.search).get("filter") || "all",
-    selectedJobId: new URLSearchParams(window.location.search).get("job") || report.jobImpactRows[0]?.id,
+    activeFilter: new URLSearchParams(pageAddress.search).get("filter") || "all",
+    selectedJobId: new URLSearchParams(pageAddress.search).get("job") || report.jobImpactRows[0]?.id,
   };
 
   const filterButtons = Array.from(document.querySelectorAll("[data-filter]"));
@@ -18,10 +18,10 @@ if (report) {
   const getGap = (id) => report.gapCompareRows.find((row) => row.id === id) || report.gapCompareRows[0];
 
   const updateUrl = () => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     params.set("job", state.selectedJobId);
     params.set("filter", state.activeFilter);
-    window.history.replaceState({}, "", `${window.location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${window.location.pathname}?${params.toString()}`);
   };
 
   const setText = (id, value) => {

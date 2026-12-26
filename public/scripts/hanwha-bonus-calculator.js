@@ -362,7 +362,7 @@ $("resetHanwhaBonusBtn")?.addEventListener("click", () => {
 
 $("copyHanwhaBonusLinkBtn")?.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     flashButton($("copyHanwhaBonusLinkBtn"), "링크 복사됨");
   } catch {
     flashButton($("copyHanwhaBonusLinkBtn"), "복사 실패");

@@ -369,7 +369,7 @@
     const copyButton = document.getElementById("copyRistLinkBtn");
     if (copyButton) {
       copyButton.addEventListener("click", async () => {
-        const url = new URL(window.location.href);
+        const url = new URL(pageAddress.href);
         url.searchParams.set("reason", String(state.reason));
         url.searchParams.set("hire", String(state.hireDate));
         url.searchParams.set("settle", String(state.settlementDate));
@@ -385,7 +385,7 @@
       });
     }
 
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (params.get("reason")) state.reason = params.get("reason");
     if (params.get("hire")) state.hireDate = params.get("hire");
     if (params.get("settle")) state.settlementDate = params.get("settle");

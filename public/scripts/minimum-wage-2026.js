@@ -112,11 +112,11 @@ import { calculateMinimumWage2026 } from "./minimum-wage-2026-core.js?v=20261225
       const el = q(selector);
       if (el) params.set(key, el.type === "checkbox" ? (el.checked ? "1" : "0") : el.value);
     });
-    history.replaceState(null, "", `${location.pathname}?${params}`);
+    pageAddress.replace(`${location.pathname}?${params}`);
   }
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(pageAddress.search);
     Object.entries(URL_FIELDS).forEach(([key, selector]) => {
       const el = q(selector);
       if (!el || !params.has(key)) return;
@@ -180,7 +180,7 @@ import { calculateMinimumWage2026 } from "./minimum-wage-2026-core.js?v=20261225
   }
 
   function copyLink() {
-    const text = window.location.href;
+    const text = pageAddress.href;
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(text).catch(() => {});
     }

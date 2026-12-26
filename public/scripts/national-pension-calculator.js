@@ -295,11 +295,11 @@ function updateQuery(state) {
   params.set("te", String(state.targetMonthlyExpense));
   params.set("inf", String(state.inflationRate));
   params.set("gap", String(state.contributionGapYears));
-  history.replaceState(null, "", `${location.pathname}?${params.toString()}`);
+  pageAddress.replace(`${location.pathname}?${params.toString()}`);
 }
 
 function restoreQuery() {
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const mappings = [
     ["age", "npcCurrentAge"],
     ["sy", "npcStartYear"],
@@ -428,7 +428,7 @@ function resetForm() {
     radio.checked = radio.value === defaults.subscriberType;
   });
   render();
-  history.replaceState(null, "", location.pathname);
+  pageAddress.replace(location.pathname);
 }
 
 function bindEvents() {
@@ -489,7 +489,7 @@ function bindEvents() {
 
   $("copyNpcLinkBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       flashButton($("copyNpcLinkBtn"), "링크 복사됨");
     } catch {
       flashButton($("copyNpcLinkBtn"), "복사 실패");

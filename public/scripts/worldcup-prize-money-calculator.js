@@ -260,7 +260,7 @@ resetBtn?.addEventListener("click", () => {
 
 copyBtn?.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     flashButton(copyBtn, "복사 완료");
   } catch {
     flashButton(copyBtn, "복사 실패");

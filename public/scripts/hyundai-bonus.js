@@ -639,7 +639,7 @@ $("resetHyundaiBonusBtn")?.addEventListener("click", () => {
 });
 $("copyHyundaiBonusLinkBtn")?.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     flashButton($("copyHyundaiBonusLinkBtn"), "링크 복사됨");
   } catch {
     flashButton($("copyHyundaiBonusLinkBtn"), "복사 실패");

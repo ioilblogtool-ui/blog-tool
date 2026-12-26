@@ -127,7 +127,7 @@
     });
     const params = new URLSearchParams({ pyeong, items: selected });
     Object.entries(subOptions).forEach(([k, v]) => params.set(k, v));
-    history.replaceState(null, "", `${location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${location.pathname}?${params.toString()}`);
   }
 
   function updatePyeongDisplay(pyeong) {
@@ -136,7 +136,7 @@
   }
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (params.has("pyeong")) {
       const v = parseInt(params.get("pyeong"));
       document.getElementById("aic-pyeong").value = v;

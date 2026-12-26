@@ -220,7 +220,7 @@ function applyPreset(id) {
 }
 
 function applyQueryParams() {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const grade = params.get("grade");
   if (grade === "9" || grade === "8" || grade === "7") state.grade = grade;
   const step = params.get("step");
@@ -296,7 +296,7 @@ function init() {
   const copyBtn = document.getElementById("pscCopyBtn");
   if (copyBtn) {
     copyBtn.addEventListener("click", async () => {
-      const url = new URL(window.location.href);
+      const url = new URL(pageAddress.href);
       url.searchParams.set("grade", state.grade);
       url.searchParams.set("step", String(state.step));
       url.searchParams.set("hasSpouse", String(state.hasSpouse));

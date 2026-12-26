@@ -259,7 +259,7 @@ import { compareAccidentCost } from "./accident-cost-core.js?v=20261226b";
 
   // ── URL 파라미터 복원 ──────────────────────────────────
   function restoreFromUrl() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (!params.has("repair")) return false;
 
     const repairInput = q("[data-cacc-repair]");

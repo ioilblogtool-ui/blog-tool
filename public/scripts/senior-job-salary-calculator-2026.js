@@ -159,10 +159,10 @@ import { readParam, readBool, writeParams } from "./url-state.js";
   });
 
   document.getElementById("sjscResetBtn")?.addEventListener("click", () => {
-    window.location.href = window.location.pathname;
+    pageAddress.reset();
   });
   document.getElementById("sjscCopyBtn")?.addEventListener("click", async () => {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
   });
 
   render();

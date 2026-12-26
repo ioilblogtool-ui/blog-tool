@@ -164,7 +164,7 @@
       const results = recalcAll();
       repaintMap(results);
       updatePanel(results);
-      history.replaceState(null, "", "#" + id);
+      pageAddress.replace("#" + id);
     });
     node.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {

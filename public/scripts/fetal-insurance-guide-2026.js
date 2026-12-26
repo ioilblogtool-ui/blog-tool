@@ -38,7 +38,7 @@ tocLinks.forEach((link) => {
 
     event.preventDefault();
     section.scrollIntoView({ behavior: "smooth", block: "start" });
-    history.replaceState(null, "", targetId);
+    pageAddress.replace(targetId);
   });
 });
 

@@ -117,9 +117,9 @@ const stage = allowed.includes(params.get('stage')) ? params.get('stage') : 'pla
 ## 6. 개인정보 처리
 
 - 사용자가 입력한 연봉·나이·자산 등 수치는 서버로 전송하지 않음
-- URL 파라미터에 저장되는 값은 계산 입력값만 (개인 식별 정보 없음)
+- 입력값은 주소창에 남기지 않는다. 주소가 광고·분석 요청에 그대로 실리기 때문이다(2026-12-27 확인). 스크립트는 `location.search`·`location.href`·`history.replaceState` 대신 `pageAddress.search`·`.href`·`.replace()` 를 쓴다. 입력값은 "링크 복사" 를 누를 때만 공유 주소에 담긴다
+  - 구현: `src/components/PageAddress.astro`, 검사: `scripts/check-page-address.mjs`
 - Google Analytics / Clarity 등 트래킹 도구는 개인정보처리방침 페이지(`/privacy/`)에 명시
-- **남은 과제 (2026-12-26 확인)**: `BaseLayout` 이 Clarity 를 불러오지만 `/privacy/` 에는 Clarity 설명이 없다
 
 ---
 

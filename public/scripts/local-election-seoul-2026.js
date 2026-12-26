@@ -73,7 +73,7 @@
     if (searchInput) searchInput.value = district.districtName;
 
     if (!options.skipHash) {
-      history.replaceState(null, "", `#${districtId}`);
+      pageAddress.replace(`#${districtId}`);
     }
   };
 

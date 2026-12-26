@@ -476,7 +476,7 @@ function updateUrl(state) {
   clearTimeout(urlTimer);
   urlTimer = window.setTimeout(() => {
     const query = serializeState(state);
-    history.replaceState(null, "", `${location.pathname}?${query}`);
+    pageAddress.replace(`${location.pathname}?${query}`);
   }, 200);
 }
 
@@ -484,7 +484,7 @@ function updateUrl(state) {
 const SHARE_KEYS = ["r", "p", "d", "n", "rm", "fc", "ht", "fp", "hp", "ml", "tr", "ac", "ins", "ip", "sh", "er", "b"];
 
 function restoreFromUrl() {
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
   if (!SHARE_KEYS.some((key) => params.has(key))) return false;
 
   const setValueIfExists = (id, key, formatter = null) => {
@@ -580,7 +580,7 @@ function bindEvents() {
 
   $("copyOverseasTravelLinkBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       const button = $("copyOverseasTravelLinkBtn");
       if (!button) return;
       const original = button.textContent;

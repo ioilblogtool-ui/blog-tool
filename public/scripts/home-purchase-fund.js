@@ -211,13 +211,13 @@ function saveParams() {
       ownership: getOwnershipType(),
     });
     const url = `${window.location.pathname}?${params.toString()}`;
-    history.replaceState(null, "", url);
+    pageAddress.replace(url);
   } catch (_) {}
 }
 
 function loadParams() {
   try {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (params.has("price")) {
       priceSlider.value = params.get("price");
       priceInput.value  = params.get("price");
@@ -378,7 +378,7 @@ if (resetBtn) {
 if (copyBtn) {
   copyBtn.addEventListener("click", () => {
     saveParams();
-    navigator.clipboard?.writeText(window.location.href).then(() => {
+    navigator.clipboard?.writeText(pageAddress.href).then(() => {
       const orig = copyBtn.textContent;
       copyBtn.textContent = "복사됨!";
       setTimeout(() => { copyBtn.textContent = orig; }, 1500);

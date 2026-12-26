@@ -10,10 +10,10 @@
   const panels = Array.from(document.querySelectorAll("[data-category-panel]"));
 
   const syncUrl = (category) => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     params.set("category", category);
     const next = `${window.location.pathname}?${params.toString()}`;
-    window.history.replaceState({}, "", next);
+    pageAddress.replace(next);
   };
 
   const setCategory = (category) => {
@@ -27,7 +27,7 @@
     btn.addEventListener("click", () => setCategory(btn.getAttribute("data-category-tab")));
   });
 
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const initialCategory = params.get("category");
   if (initialCategory && categories.includes(initialCategory)) {
     setCategory(initialCategory);

@@ -203,11 +203,11 @@
     params.set("amount", state.tradeAmount);
     params.set("count", state.monthlyCount);
     params.set("sel", brokers.filter((b) => state.selected[b.id]).map((b) => b.id).join(","));
-    history.replaceState(null, "", `?${params.toString()}`);
+    pageAddress.replace(`?${params.toString()}`);
   }
 
   function loadUrl() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (params.has("type") && ["domestic", "overseas"].includes(params.get("type"))) {
       state.type = params.get("type");
       els.toggleBtns.forEach((b) => b.classList.toggle("active", b.dataset.sbfcType === state.type));
@@ -244,7 +244,7 @@
       els.brokerChecks.forEach((chk) => {
         chk.checked = state.selected[chk.dataset.sbfcBrokerCheck] ?? false;
       });
-      history.replaceState(null, "", location.pathname);
+      pageAddress.replace(location.pathname);
       render();
     });
   }
@@ -253,7 +253,7 @@
   if (els.copyBtn) {
     els.copyBtn.addEventListener("click", () => {
       saveUrl();
-      navigator.clipboard.writeText(location.href).catch(() => {});
+      navigator.clipboard.writeText(pageAddress.href).catch(() => {});
     });
   }
 

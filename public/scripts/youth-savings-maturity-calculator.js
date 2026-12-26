@@ -145,7 +145,7 @@ import { readParam, writeParams } from "./url-state.js";
     button.addEventListener("click", () => applyPreset(button.dataset.ysmPreset));
   });
   document.getElementById("resetYsmBtn")?.addEventListener("click", reset);
-  document.getElementById("copyYsmLinkBtn")?.addEventListener("click", () => navigator.clipboard?.writeText(location.href));
+  document.getElementById("copyYsmLinkBtn")?.addEventListener("click", () => navigator.clipboard?.writeText(pageAddress.href));
 
   // 공유 링크 복원
   [["ft", "ysm-future-type"], ["lt", "ysm-leap-tier"], ["fb", "ysm-future-base-rate"], ["fp", "ysm-future-bonus-rate"],

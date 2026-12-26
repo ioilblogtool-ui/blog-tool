@@ -202,13 +202,13 @@ function syncUrlParams(input) {
   params.set("corrected", input.useCorrectedAge ? "1" : "0");
   params.set("preterm", String(input.prematureWeeks));
   params.set("metric", activeChartMetric);
-  const url = new URL(window.location.href);
+  const url = new URL(pageAddress.href);
   url.search = params.toString();
-  history.replaceState(null, "", url.toString());
+  pageAddress.replace(url.toString());
 }
 
 function loadUrlParams() {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
   if (params.get("sex") && fields.sex) fields.sex.value = params.get("sex");
   if (params.get("birth") && fields.birthDate) fields.birthDate.value = params.get("birth");
   if (params.get("measure") && fields.measureDate) fields.measureDate.value = params.get("measure");
@@ -432,7 +432,7 @@ chartToggleButtons.forEach((button) => {
 resetBtn?.addEventListener("click", resetFields);
 copyBtn?.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     copyBtn.textContent = "링크 복사됨";
     window.setTimeout(() => {
       copyBtn.textContent = "링크 복사";

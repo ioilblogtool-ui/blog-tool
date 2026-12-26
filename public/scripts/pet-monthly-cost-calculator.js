@@ -122,11 +122,11 @@
     const params = new URLSearchParams();
     params.set('pet', state.petType);
     Object.entries(state.values).forEach(([k, v]) => params.set(k, v));
-    history.replaceState(null, '', '?' + params.toString());
+    pageAddress.replace('?' + params.toString());
   }
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (params.has('pet')) {
       const pet = params.get('pet');
       if (pet === 'dog' || pet === 'cat') state.petType = pet;

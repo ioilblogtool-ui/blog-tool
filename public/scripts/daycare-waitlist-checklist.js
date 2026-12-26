@@ -112,13 +112,13 @@
 
     // URL 파라미터 동기화
     try {
-      const url = new URL(location.href);
+      const url = new URL(pageAddress.href);
       url.searchParams.set('rank', rank);
       url.searchParams.set('age', ageGroup);
       url.searchParams.set('dual', isDualIncome ? '1' : '0');
       url.searchParams.set('sib', hasSibling ? '1' : '0');
       url.searchParams.set('urg', urgency);
-      history.replaceState(null, '', url.toString());
+      pageAddress.replace(url.toString());
     } catch (_) {}
   }
 
@@ -196,7 +196,7 @@
   const copyLinkBtn = document.getElementById('dwcCopyLinkBtn');
   if (copyLinkBtn) {
     copyLinkBtn.addEventListener('click', () => {
-      navigator.clipboard.writeText(location.href).then(() => {
+      navigator.clipboard.writeText(pageAddress.href).then(() => {
         copyLinkBtn.textContent = '링크 복사됨!';
         setTimeout(() => { copyLinkBtn.textContent = '링크 복사'; }, 1500);
       });
@@ -205,7 +205,7 @@
 
   // URL 파라미터 복원
   try {
-    const p = new URLSearchParams(location.search);
+    const p = new URLSearchParams(pageAddress.search);
     if (p.get('rank')) state.rank = parseInt(p.get('rank'), 10);
     if (p.get('age'))  state.ageGroup = p.get('age');
     if (p.get('dual') !== null) state.isDualIncome = p.get('dual') === '1';

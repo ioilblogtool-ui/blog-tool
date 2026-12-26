@@ -321,11 +321,11 @@ import { assetIncome, WORK_DEDUCTION_RATE } from "./livelihood-income-core.js?v=
       params.set("age", String(Math.round(state.houseAge)));
       params.set("grade", state.repairGrade);
     }
-    history.replaceState({}, "", `${location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${location.pathname}?${params.toString()}`);
   }
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(pageAddress.search);
     state.year = restoreYear(params, initialState.year);
     const map = {
       hh: "householdSize",
@@ -401,7 +401,7 @@ import { assetIncome, WORK_DEDUCTION_RATE } from "./livelihood-income-core.js?v=
 
   $("#hbircCopyBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       $("#hbircCopyBtn").textContent = "링크 복사 완료";
       setTimeout(() => {
         $("#hbircCopyBtn").textContent = "링크 복사";

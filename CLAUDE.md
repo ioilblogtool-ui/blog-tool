@@ -77,7 +77,7 @@ Each tool is composed of four files:
 
 도구별 `<slug>.js` 외 공통 유틸리티:
 - `chart-config.js` — Chart.js 전역 설정 및 공통 옵션
-- `url-state.js` — URL 파라미터 직렬화/복원 헬퍼
+- `url-state.js` — 공유 링크 파라미터 직렬화/복원 헬퍼. 주소를 직접 다룰 때는 `location`·`history` 대신 `pageAddress` (`src/components/PageAddress.astro`)
 - `<name>-core.js` — 화면과 분리한 계산 로직. 페이지 스크립트와 `scripts/check-*.mjs` 가 같은 파일을 불러 쓴다
 - 버전 쿼리(`?v=`)는 적지 않는다. 빌드할 때 `scripts/script-version.mjs` 가 파일 내용으로 자동으로 붙인다(기존 `?v=날짜` 도 덮어쓴다)
 - `payroll-year.js` — 보험료율 적용 연도 선택
@@ -146,7 +146,7 @@ Each tool is composed of four files:
 - All user-facing copy must be in Korean
 - Mobile-first layout: input → summary → detail comparison structure
 - Calculator inputs use `data-` attributes; scripts query the DOM directly (vanilla JS, no framework)
-- URL parameter persistence for shareable calculator state
+- Shareable state goes through `pageAddress`; inputs never appear in the address bar
 - Chart.js for data visualization
 - Estimate/scenario values must be labeled `추정`, `참고`, or equivalent — never presented as official data
 - `main` branch push = live production deploy; do not push with build errors or unfinished UI
