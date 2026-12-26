@@ -9,7 +9,6 @@ import SimpleToolShell from "../../components/SimpleToolShell.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
 import {
   SEMICONDUCTOR_BONUS_COMPANIES,
-  SBC_TAX_RATE_BRACKETS,
   SBC_TERMS,
   SBC_RELATED_CALCULATORS,
   SBC_FAQS,
@@ -22,7 +21,6 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
 
 const config = {
   companies: SEMICONDUCTOR_BONUS_COMPANIES,
-  taxBrackets: SBC_TAX_RATE_BRACKETS,
 };
 
 const faqSchema = SBC_FAQS.map((item) => ({
@@ -106,7 +104,7 @@ const faqSchema = SBC_FAQS.map((item) => ({
             <label class="field" for="sbcTaxMode">
               <span>세후 계산 방식</span>
               <select id="sbcTaxMode" data-sbc-tax-mode>
-                <option value="simple" selected>간편 추정</option>
+                <option value="simple" selected>세금·4대보험 자동 계산</option>
                 <option value="manual">직접 세율 입력</option>
               </select>
             </label>
@@ -248,7 +246,7 @@ const faqSchema = SBC_FAQS.map((item) => ({
         </table>
       </div>
       <div class="sbc-result-cards" data-sbc-result-cards></div>
-      <p class="sbc-footnote">예상 세후 금액은 간편 공제율을 적용한 추정값입니다. 실제 통장 입금액은 지급월 급여, 부양가족, 비과세 항목, 4대보험, 연말정산 결과에 따라 달라질 수 있습니다.</p>
+      <p class="sbc-footnote">예상 세후 금액은 연봉만 받을 때와 성과급까지 받을 때의 소득세·지방소득세·4대보험 차이를 뺀 추정값입니다(1인 가구 기준). 실제 통장 입금액은 지급월 급여, 부양가족, 비과세 항목, 4대보험, 연말정산 결과에 따라 달라질 수 있습니다.</p>
     </section>
 
     <section class="sbc-company-guide">
@@ -336,17 +334,17 @@ const faqSchema = SBC_FAQS.map((item) => ({
           "핵심은 회사별 성과급 명칭을 외우는 것이 아니라 기준 연봉, 월 기본급, 성과급률, 세후 추정액을 같은 조건으로 맞춘 뒤 총보상 차이를 보는 것입니다. 명칭이 다르더라도 같은 기준으로 환산하면 실제 보상 수준을 더 정확하게 비교할 수 있고, 같은 연봉이라도 회사별 성과급 산정 방식 차이가 총보상에 얼마나 영향을 주는지 확인할 수 있습니다.",
           "이직을 고려하거나 업계 내 보상 수준을 가늠하고 싶을 때, 같은 연봉을 입력해 회사별로 예상되는 성과급 차이를 한 화면에서 비교해볼 수 있습니다. 반도체 업황에 따라 회사별로 성과급 변동성이 다르다는 점도 함께 참고할 수 있으며, 호황기와 불황기의 성과급 격차가 큰 회사일수록 장기적인 총보상 안정성을 더 신중히 따져봐야 합니다.",
           "다만 이 계산기에 표시되는 성과급률은 보도 및 업계 추정을 기반으로 한 시뮬레이션 수치이며, 각 회사의 공식 발표 지급률이 아닙니다. 같은 회사 안에서도 사업부나 직급에 따라 실제 지급률이 다를 수 있으므로, 정확한 성과급 지급률은 회사의 공식 공지나 노사협의 결과를 통해 확인하시기 바랍니다.",
-          "간편 추정 세율은 연봉 구간별로 5단계로 나뉘어 있습니다. 5천만원 이하는 12%, 5천만~8천만원은 18%, 8천만~1.2억원은 24%, 1.2억~2억원은 30%, 2억원 초과는 36%의 공제율을 적용해 예상 세후 성과급을 계산합니다. 기본으로 제공되는 성과급률도 회사군별로 차이를 뒀는데, 삼성전자와 SK하이닉스는 20%, DB하이텍은 10%를 예시값으로 넣어두었고 디스플레이·팹리스·장비 회사는 8~10% 사이에서 시작값을 다르게 설정했습니다. 이 값들은 모두 사용자가 직접 수정할 수 있는 출발점일 뿐 공식 지급률이 아닙니다.",
+          "세후 금액은 연봉에 성과급이 더해질 때 늘어나는 소득세·지방소득세·4대보험을 뺀 값입니다. 연봉이 높을수록 성과급에 붙는 세율도 높아져, 같은 성과급이라도 연봉에 따라 손에 쥐는 금액이 달라집니다. 부양가족이나 다른 공제가 있으면 직접 공제율을 넣어 비교할 수 있습니다.",
         ]}
         inputPoints={[
           "기준 연봉을 입력하면 월 기본급이 자동으로 계산됩니다.",
           "월 기본급을 직접 수정하면 이후 연봉 변경 시에도 사용자 수정값을 유지합니다.",
           "회사별 성과급은 연봉 대비 %, 월급 n개월, 고정 금액 중 하나로 입력할 수 있습니다.",
-          "간편 추정 세율 또는 직접 공제율을 선택해 예상 세후 성과급을 비교합니다."
+          "자동 계산 또는 직접 공제율을 선택해 예상 세후 성과급을 비교합니다."
         ]}
         criteria={[
           "회사별 기본 성과급률은 실제 지급률이 아니라 입력 편의를 위한 예시값입니다.",
-          "간편 세후 추정은 연봉 구간별 공제율을 적용한 참고값입니다.",
+          "세후 금액은 연봉만 받을 때와 성과급까지 받을 때의 소득세·지방소득세·4대보험 차이를 뺀 추정값입니다(1인 가구 기준).",
           "삼성전자와 SK하이닉스는 상세 계산기로 이동해 더 세부적인 시나리오를 볼 수 있습니다."
         ]}
         faq={SBC_FAQS}
@@ -361,5 +359,5 @@ const faqSchema = SBC_FAQS.map((item) => ({
   </SimpleToolShell>
 
   <script id="sbcConfig" type="application/json" set:html={JSON.stringify(config)}></script>
-  <script type="module" src={withBase("/scripts/semiconductor-bonus-comparison.js")}></script>
+  <script type="module" src={withBase("/scripts/semiconductor-bonus-comparison.js?v=20261226a")}></script>
 </BaseLayout>

@@ -1,3 +1,6 @@
+import { bonusAfterTax } from "./bonus-net-core.js?v=20261226a";
+import { shareFormUrl } from "./form-share-url.js?v=20261226a";
+
 (function () {
   const root = document.querySelector(".shbc-page");
   const configNode = document.getElementById("shbcConfig");
@@ -5,7 +8,6 @@
 
   const config = JSON.parse(configNode.textContent || "{}");
   const companies = config.companies || [];
-  const taxBrackets = config.taxBrackets || [];
   const companyMap = Object.fromEntries(companies.map((company) => [company.id, company]));
 
   const DEFAULT_ANNUAL_SALARY = 70000000;
@@ -58,16 +60,6 @@
     if (input) input.value = String(value);
   }
 
-  function getEstimatedTaxRate(annualSalary, taxMode, manualTaxRate) {
-    if (taxMode === "manual") return Math.max(0, Math.min(60, manualTaxRate)) / 100;
-    const bracket = taxBrackets.find((item) => {
-      const minOk = annualSalary >= item.minAnnualSalary;
-      const maxOk = item.maxAnnualSalary === null || annualSalary <= item.maxAnnualSalary;
-      return minOk && maxOk;
-    });
-    return bracket ? bracket.estimatedDeductionRate : 0.24;
-  }
-
   function calculateGrossBonus(input, annualSalary, monthlySalary) {
     const monthlyBonus = monthlySalary * input.monthlyMultiple;
     const percentBonus = annualSalary * (input.salaryPercent / 100);
@@ -100,14 +92,13 @@
 
   function calculate() {
     const state = readState();
-    const taxRate = getEstimatedTaxRate(state.annualSalary, state.taxMode, state.manualTaxRate);
+    const manualRate = state.taxMode === "manual" ? state.manualTaxRate / 100 : null;
     const results = companies
       .map((company) => {
         const input = readCompanyInput(company);
         if (!input.selected) return null;
         const grossBonus = calculateGrossBonus(input, state.annualSalary, state.monthlySalary);
-        const estimatedDeduction = grossBonus * taxRate;
-        const netBonus = Math.max(0, grossBonus - estimatedDeduction);
+        const { deduction: estimatedDeduction, net: netBonus } = bonusAfterTax(state.annualSalary, grossBonus, manualRate);
         return {
           company,
           input,
@@ -122,7 +113,7 @@
       .filter(Boolean)
       .sort((a, b) => b.netBonus - a.netBonus);
 
-    return { ...state, taxRate, results };
+    return { ...state, results };
   }
 
   function modeLabel(mode) {
@@ -151,7 +142,9 @@
     setText("[data-shbc-max-gap]", formatAmount(maxGap));
     setText("[data-shbc-monthly-gap]", formatAmount(maxGap / 12));
     setText("[data-shbc-best-total]", formatAmount(best.totalCompensation));
-    setText("[data-shbc-tax-note]", `세후 금액은 ${formatPercent(result.taxRate)} 간편 공제율 기준 추정입니다.`);
+    setText("[data-shbc-tax-note]", result.taxMode === "manual"
+      ? `세후 금액은 직접 입력한 공제율 ${result.manualTaxRate}% 기준입니다.`
+      : "세후 금액은 연봉에 성과급이 더해질 때 늘어나는 세금·4대보험을 뺀 추정입니다.");
   }
 
   function renderTable(result) {
@@ -235,15 +228,18 @@
     update();
   }
 
-  function copyLink() {
-    const result = calculate();
-    const params = new URLSearchParams();
-    params.set("salary", Math.round(result.annualSalary));
-    params.set("tax", result.taxMode);
-    const selected = result.results.map((item) => item.company.id).join(",");
-    params.set("companies", selected);
-    const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
-    navigator.clipboard?.writeText(url);
+  async function copyLink() {
+    const button = document.getElementById("shbcCopyBtn");
+    const original = button?.textContent;
+    let label = "링크 복사됨";
+    try {
+      await navigator.clipboard.writeText(location.href);
+    } catch {
+      label = "복사 실패";
+    }
+    if (!button) return;
+    button.textContent = label;
+    setTimeout(() => { button.textContent = original; }, 1600);
   }
 
   function bindEvents() {
@@ -259,4 +255,6 @@
 
   bindEvents();
   reset();
+  const syncUrl = shareFormUrl(root, "shbc");
+  document.getElementById("shbcResetBtn")?.addEventListener("click", syncUrl);
 })();

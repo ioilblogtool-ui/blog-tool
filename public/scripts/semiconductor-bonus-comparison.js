@@ -1,3 +1,6 @@
+import { bonusAfterTax } from "./bonus-net-core.js?v=20261226a";
+import { shareFormUrl } from "./form-share-url.js?v=20261226a";
+
 (() => {
   const configEl = document.getElementById("sbcConfig");
   const root = document.querySelector("[data-sbc-calculator]");
@@ -5,7 +8,6 @@
 
   const config = JSON.parse(configEl.textContent || "{}");
   const companies = Array.isArray(config.companies) ? config.companies : [];
-  const taxBrackets = Array.isArray(config.taxBrackets) ? config.taxBrackets : [];
 
   const state = {
     annualSalary: 80_000_000,
@@ -79,15 +81,6 @@
     return companies.find((company) => company.id === id);
   }
 
-  function findBracketRate(annualSalary) {
-    const bracket = taxBrackets.find((item) => {
-      const minOk = annualSalary >= Number(item.minAnnualSalary || 0);
-      const maxOk = item.maxAnnualSalary === null || annualSalary <= Number(item.maxAnnualSalary);
-      return minOk && maxOk;
-    });
-    return Number(bracket?.estimatedDeductionRate ?? 0.22);
-  }
-
   function calculateGrossBonus(input) {
     if (input.mode === "salaryPercent") {
       return state.annualSalary * (input.salaryPercent / 100);
@@ -98,10 +91,7 @@
     return input.fixedAmount;
   }
 
-  function getTaxRate() {
-    if (state.taxMode === "manual") return Math.min(Math.max(state.manualTaxRate, 0), 0.6);
-    return findBracketRate(state.annualSalary);
-  }
+  const getManualRate = () => (state.taxMode === "manual" ? state.manualTaxRate : null);
 
   function getInputLabel(input) {
     if (input.mode === "salaryPercent") return `연봉 대비 ${input.salaryPercent.toLocaleString("ko-KR")}％`;
@@ -110,14 +100,12 @@
   }
 
   function calculateResults() {
-    const taxRate = getTaxRate();
     return companies
       .filter((company) => state.companies[company.id]?.selected)
       .map((company) => {
         const input = state.companies[company.id];
         const grossBonus = calculateGrossBonus(input);
-        const estimatedDeduction = grossBonus * taxRate;
-        const netBonus = Math.max(grossBonus - estimatedDeduction, 0);
+        const { deduction: estimatedDeduction, net: netBonus } = bonusAfterTax(state.annualSalary, grossBonus, getManualRate());
         return {
           company,
           input,
@@ -142,7 +130,7 @@
     }
     if (els.taxMode) els.taxMode.value = state.taxMode;
     if (els.manualTaxRate) {
-      els.manualTaxRate.value = String(Math.round(state.manualTaxRate * 1000) / 10);
+      if (els.manualTaxRate !== document.activeElement) els.manualTaxRate.value = String(Math.round(state.manualTaxRate * 1000) / 10);
       els.manualTaxRate.disabled = state.taxMode !== "manual";
     }
 
@@ -157,8 +145,8 @@
       if (toggle) toggle.checked = input.selected;
       if (panel) panel.hidden = !input.selected;
       if (mode) mode.value = input.mode;
-      if (percent) percent.value = String(input.salaryPercent);
-      if (multiple) multiple.value = String(input.monthlyMultiple);
+      if (percent && percent !== document.activeElement) percent.value = String(input.salaryPercent);
+      if (multiple && multiple !== document.activeElement) multiple.value = String(input.monthlyMultiple);
       if (fixed) fixed.value = formatInputNumber(input.fixedAmount);
 
       root.querySelectorAll(`[data-sbc-field-group="${company.id}"]`).forEach((field) => {
@@ -319,4 +307,7 @@
   });
 
   update();
+  const syncUrl = shareFormUrl(root, "sbc");
+  root.addEventListener("click", (event) => { if (event.target.closest("button")) setTimeout(syncUrl); });
+  els.resetBtn?.addEventListener("click", syncUrl);
 })();

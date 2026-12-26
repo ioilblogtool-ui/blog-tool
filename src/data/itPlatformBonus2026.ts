@@ -49,13 +49,6 @@ export interface ITPlatformCompensationTypeInfo {
   riskNote: string;
 }
 
-export interface TaxRateBracket {
-  minAnnualSalary: number;
-  maxAnnualSalary: number | null;
-  estimatedDeductionRate: number;
-  label: string;
-}
-
 export interface FaqItem {
   question: string;
   answer: string;
@@ -238,14 +231,6 @@ export const COMPENSATION_TYPE_INFO: ITPlatformCompensationTypeInfo[] = [
 ];
 
 // ── 세후 추정 구간 ────────────────────────────
-export const ITPBC_TAX_BRACKETS: TaxRateBracket[] = [
-  { minAnnualSalary: 0,           maxAnnualSalary: 50_000_000,  estimatedDeductionRate: 0.12, label: "5천만 원 이하" },
-  { minAnnualSalary: 50_000_001,  maxAnnualSalary: 80_000_000,  estimatedDeductionRate: 0.18, label: "5천만~8천만 원" },
-  { minAnnualSalary: 80_000_001,  maxAnnualSalary: 120_000_000, estimatedDeductionRate: 0.24, label: "8천만~1.2억 원" },
-  { minAnnualSalary: 120_000_001, maxAnnualSalary: 200_000_000, estimatedDeductionRate: 0.30, label: "1.2억~2억 원" },
-  { minAnnualSalary: 200_000_001, maxAnnualSalary: null,         estimatedDeductionRate: 0.36, label: "2억 원 초과" },
-];
-
 // ── FAQ ───────────────────────────────────────
 export const ITPBC_FAQ: FaqItem[] = [
   {
@@ -332,7 +317,7 @@ export const ITPBC_INPUT_POINTS: string[] = [
 export const ITPBC_CRITERIA: string[] = [
   "현금 PI 추정값: 재직자 커뮤니티·채용공고·공시 기반 추정 (시뮬레이션)",
   "RSU·스톡옵션 구조: 사업보고서·SEC Filing·언론 보도 기반 (참고)",
-  "세후 추정: 연봉 구간별 간이 공제율 적용 (실제 세금과 다를 수 있음)",
+  "세후 추정: 연봉만 받을 때와 성과급까지 받을 때의 세금·4대보험 차이를 뺀 값 (1인 가구 기준)",
 ];
 
 // ── 이직자 체크리스트 ─────────────────────────

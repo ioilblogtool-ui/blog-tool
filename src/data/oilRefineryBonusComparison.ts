@@ -30,13 +30,6 @@ export interface OilRefineryCompanyConfig {
   badges: EvidenceBadge[];
 }
 
-export interface TaxRateBracket {
-  minAnnualSalary: number;
-  maxAnnualSalary: number | null;
-  estimatedDeductionRate: number;
-  label: string;
-}
-
 export interface OilRefineryTermGuide {
   term: string;
   meaning: string;
@@ -139,14 +132,6 @@ export const OIL_REFINERY_BONUS_COMPANIES: OilRefineryCompanyConfig[] = [
     caution: "석유화학 업종으로 정유사와 실적 구조가 다릅니다. 입력값 기준의 비교 결과만 제공합니다.",
     badges: ["추정", "사용자 입력 기준"],
   },
-];
-
-export const ORBC_TAX_RATE_BRACKETS: TaxRateBracket[] = [
-  { minAnnualSalary: 0, maxAnnualSalary: 50_000_000, estimatedDeductionRate: 0.12, label: "5천만 원 이하" },
-  { minAnnualSalary: 50_000_001, maxAnnualSalary: 80_000_000, estimatedDeductionRate: 0.18, label: "5천만~8천만 원" },
-  { minAnnualSalary: 80_000_001, maxAnnualSalary: 120_000_000, estimatedDeductionRate: 0.24, label: "8천만~1.2억 원" },
-  { minAnnualSalary: 120_000_001, maxAnnualSalary: 200_000_000, estimatedDeductionRate: 0.30, label: "1.2억~2억 원" },
-  { minAnnualSalary: 200_000_001, maxAnnualSalary: null, estimatedDeductionRate: 0.36, label: "2억 원 초과" },
 ];
 
 export const ORBC_TERMS: OilRefineryTermGuide[] = [
