@@ -1,0 +1,31 @@
+---
+import { SAP_HAS_PREV as hasPrev, formatChange, formatPrice, type sapDistricts } from "../data/seoulApartmentPrice2026";
+
+type Props = { district: (typeof sapDistricts)[number] };
+const { district } = Astro.props;
+---
+
+<details class="sap-district" id={district.id}>
+  <summary><b>{district.name}</b> <span>84㎡ {formatPrice(district.m84.median)}원</span> <small>{hasPrev ? `작년 대비 ${formatChange(district.change)}` : `거래 ${district.m84.count.toLocaleString("ko-KR")}건`}</small></summary>
+  {district.areas.length > 0 && (
+    <ul class="sap-areas">
+      {district.areas.map((area) => <li><b>{area.name}</b> {area.text}</li>)}
+    </ul>
+  )}
+  <div class="op-table-wrap" role="region" aria-label={`${district.name} 단지별 84㎡ 가격 표`} tabindex="0">
+    <table class="sap-complex">
+      <thead><tr><th>단지</th><th>84㎡ 중간값</th><th>최저~최고</th><th>거래</th>{hasPrev && <th>작년 중간값</th>}</tr></thead>
+      <tbody>
+        {district.complexes.map((item) => (
+          <tr>
+            <td>{item.name}<small>{item.dong}{item.built && ` · ${item.built}년 준공`}</small></td>
+            <td><b>{formatPrice(item.median)}</b></td>
+            <td>{formatPrice(item.min)} ~ {formatPrice(item.max)}</td>
+            <td>{item.count}건</td>
+            {hasPrev && <td>{item.prevMedian ? formatPrice(item.prevMedian) : "거래 적음"}</td>}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</details>

@@ -45,19 +45,18 @@
   }
 
   function classify(district, maxBuy, maxJeonse) {
-    const averageManwon = district.average / 10000;
+    const price59Manwon = district.price59 / 10000;
     const price84Manwon = district.price84 / 10000;
-    const jeonseManwon = (district.average * (district.jeonseRatio / 100)) / 10000;
+    const jeonseManwon = district.jeonse / 10000;
 
-    // price84(국민평형 84㎡ 평균가)는 average(전체 평형 평균가)보다 항상 높으므로
-    // 더 큰 임계값(price84)을 먼저 확인해야 "대출 부담 큼" 구간이 제대로 분류된다.
+    // 넓은 84㎡를 살 수 있는지 먼저 확인한다. (새 소형 단지가 많은 구는 59㎡가 더 비쌀 수도 있다)
     let tier;
     if (maxBuy >= price84Manwon) tier = "buyable";
-    else if (maxBuy >= averageManwon) tier = "stretch";
+    else if (maxBuy >= price59Manwon) tier = "stretch";
     else if (maxJeonse >= jeonseManwon) tier = "jeonse-only";
     else tier = "hard";
 
-    return Object.assign({}, district, { tier, averageManwon, price84Manwon, jeonseManwon });
+    return Object.assign({}, district, { tier, price59Manwon, price84Manwon, jeonseManwon });
   }
 
   function recalcAll() {
@@ -106,8 +105,8 @@
       pill.className = "shaa-tier-pill shaa-tier-pill--" + selected.tier;
     }
 
-    const averageEl = document.getElementById("shaaPanelAverage");
-    if (averageEl) averageEl.textContent = formatEok(selected.averageManwon);
+    const price59El = document.getElementById("shaaPanelPrice59");
+    if (price59El) price59El.textContent = formatEok(selected.price59Manwon);
     const price84El = document.getElementById("shaaPanelPrice84");
     if (price84El) price84El.textContent = formatEok(selected.price84Manwon);
     const jeonseEl = document.getElementById("shaaPanelJeonse");
@@ -116,7 +115,7 @@
     const cash = Number(cashNumber.value) || 0;
     const ltv = Number(ltvSelect.value) || 70;
     const maxBuy = calcMaxBuyBudget(cash, ltv);
-    const reference = selected.tier === "buyable" ? selected.price84Manwon : selected.averageManwon;
+    const reference = selected.tier === "buyable" ? selected.price84Manwon : selected.price59Manwon;
     const gap = selected.tier === "buyable"
       ? maxBuy - reference
       : reference - maxBuy;
