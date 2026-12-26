@@ -91,7 +91,7 @@ UI/스타일 수정?
 | 1 | `src/data/tools.ts` | `{ slug, title, order, badges }` 항목 추가 |
 | 2 | `src/pages/index.astro` → `topicBySlug` | `"<slug>": "<카테고리>"` 추가 (홈) |
 | 3 | `src/pages/tools/index.astro` → `topicBySlug` | `"<slug>": "<카테고리>"` 추가 (`/tools/` 목록, 카테고리 이름이 홈과 다름) |
-| 4 | `src/styles/app.scss` | `@use 'scss/pages/<slug>'` 추가 |
+| 4 | 페이지 `.astro` 파일 | `import "../../styles/scss/pages/_<slug>.scss";` 추가 (`app.scss` 에 넣지 않음) |
 | 5 | `public/sitemap.xml` | `<url>` 블록 추가 |
 
 **홈(`src/pages/index.astro`) 카테고리:**
@@ -107,7 +107,7 @@ UI/스타일 수정?
 | 1 | `src/data/reports.ts` | `{ slug, title, description, order, badges }` 항목 추가 |
 | 2 | `src/pages/index.astro` → `reportMetaBySlug` | `"<slug>": { category, isNew }` 추가 |
 | 3 | `src/pages/reports/index.astro` → `reportMetaBySlug` | `"<slug>": { eyebrow, tags, category, isNew }` 추가 |
-| 4 | `src/styles/app.scss` | `@use 'scss/pages/<slug>'` 추가 |
+| 4 | 페이지 `.astro` 파일 | `import "../../styles/scss/pages/_<slug>.scss";` 추가 (`app.scss` 에 넣지 않음) |
 | 5 | `public/sitemap.xml` | `<url>` 블록 추가 |
 
 **`category` 값 목록 (reports/index.astro 필터 기준):**

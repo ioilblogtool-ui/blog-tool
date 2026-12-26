@@ -401,7 +401,7 @@ export const PAGE_FAQ = [
 ## 10. 스타일 규칙 (`src/styles/`)
 
 - 새 페이지 스타일: `src/styles/scss/pages/_<slug>.scss` 생성
-- `src/styles/app.scss` 하단에 `@use 'scss/pages/<slug>'` 추가
+- 해당 `.astro` 파일에서 `import "../../styles/scss/pages/_<slug>.scss";` (`app.scss` 에 넣지 않음)
 - 기존 공통 클래스 우선 사용, 페이지 전용 클래스는 `sc-` (salary-compare), `it-` (it-top10) 등 페이지 prefix 부여
 - `!important` 사용 금지
 - 반응형: `@media (min-width: 768px)`, `@media (min-width: 1024px)` 두 브레이크포인트만 사용
@@ -416,7 +416,7 @@ export const PAGE_FAQ = [
 - [ ] `src/data/<slug>.ts` 데이터 파일 생성 + meta/FAQ 포함
 - [ ] `src/data/tools.ts` 또는 `src/data/reports.ts`에 항목 추가
 - [ ] `src/pages/tools/<slug>.astro` 또는 `src/pages/reports/<slug>.astro` 생성
-- [ ] `src/styles/scss/pages/_<slug>.scss` 생성 + `app.scss` import 추가
+- [ ] `src/styles/scss/pages/_<slug>.scss` 생성 + 페이지 `.astro` 파일에서 import
 - [ ] `public/sitemap.xml`에 URL 추가
 - [ ] 제휴 블록: 0~2개 내에서 콘텐츠 연관성 확인
 - [ ] SeoContent: introTitle / intro / faq / related 모두 채움

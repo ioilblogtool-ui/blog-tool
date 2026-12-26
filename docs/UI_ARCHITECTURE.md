@@ -165,7 +165,7 @@ Pretendard 하나만 쓴다. `public/fonts/pretendard-1.3.9/`에서 직접 제�
 - 예: `pages/_bonus-simulator.scss`
 
 ## SCSS 구조
-- `src/styles/app.scss`: 전체 진입점
+- `src/styles/app.scss`: 공통 스타일 진입점 (페이지 스타일은 각 페이지가 import)
 - `src/styles/scss/_legacy.scss`: 기존 공통 스타일 보존
 - `src/styles/scss/layouts/_simple-tool.scss`: 단순 계산기 템플릿 레이아웃
 - `src/styles/scss/layouts/_compare-tool.scss`: 비교형 템플릿 레이아웃
