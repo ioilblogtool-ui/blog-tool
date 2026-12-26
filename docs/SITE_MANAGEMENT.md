@@ -17,7 +17,7 @@
 | 주소 이동 | `public/_redirects` |
 | 캐시 | `public/_headers` (글꼴) |
 | 외부 서비스 | Google AdSense, Microsoft Clarity (`src/layouts/BaseLayout.astro`) |
-| 새 주소 알림 | `node scripts/indexnow.mjs <전체 URL>` (Naver·Bing 등), 구글은 Search Console |
+| 새 주소 알림 | sitemap `lastmod` 가 바뀌면 GitHub Actions `indexnow.yml` 이 자동 전송 (Naver·Bing 등), 구글은 Search Console |
 
 > `scripts/deploy.sh`, `after-deploy.sh`, `update-metrics.sh` 는 PR 방식 이전의 스크립트로 `main` 에 직접 push 한다. 현재 작업 방식과 맞지 않으므로 쓰지 않는다.
 
@@ -40,7 +40,7 @@
 
 | 주기 | 할 일 |
 |---|---|
-| 배포 직후 | 실제 사이트 확인 → `scripts/indexnow.mjs` 실행 → 필요하면 Search Console 색인 요청 |
+| 배포 직후 | 실제 사이트 확인 → GitHub Actions "새 주소 알림" 성공 확인 → 필요하면 Search Console 색인 요청 |
 | 월 1회 | `NAVER_SEARCH_STATS.md` 업데이트, Search Console 색인 수 확인 |
 | 분기 1회 | 우선순위 재조정 (`docs/exec-plans/`) |
 
