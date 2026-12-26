@@ -1,0 +1,77 @@
+// 은퇴하고 30년 버티기 계산. 화면과 검사 스크립트, 페이지의 표가 함께 쓴다. 금액 단위는 만원.
+export const START = 90000;
+export const START_AGE = 50;
+export const YEARS = 30;
+export const YEARS_PER_TURN = 2;
+export const TURNS = YEARS / YEARS_PER_TURN;
+export const SPENDS = [200, 350, 500];
+
+/** 끝까지 버틸 자료가 있는 시작 연도의 위치 수 */
+export const eraCount = (history) => history.length - YEARS + 1;
+
+/** 한 해 동안 돈이 몇 배가 되는지. 물가를 뺀 값이다. */
+export const realGrowth = ([, stock, bond, inflation], stockShare) =>
+  (1 + (stockShare * stock + (1 - stockShare) * bond) / 100) / (1 + inflation / 100);
+
+/** 2년을 보낸다. 해마다 생활비를 먼저 꺼내고, 남은 돈이 시장을 따라 움직인다. */
+export function playTurn(history, era, turn, asset, spend, stockShare) {
+  const points = [];
+  for (let i = 0; i < YEARS_PER_TURN; i += 1) {
+    const year = turn * YEARS_PER_TURN + i;
+    if (asset < spend * 12) return { asset: 0, points: [...points, 0], brokeAge: START_AGE + year };
+    asset = (asset - spend * 12) * realGrowth(history[era + year], stockShare);
+    points.push(asset);
+  }
+  return { asset, points, brokeAge: null };
+}
+
+/** 지난 2년의 주식, 채권, 물가 변화(%) */
+export function turnMarket(history, era, turn) {
+  const rows = history.slice(era + turn * YEARS_PER_TURN, era + (turn + 1) * YEARS_PER_TURN);
+  const [stock, bond, inflation] = [1, 2, 3].map((col) => (rows.reduce((acc, row) => acc * (1 + row[col] / 100), 1) - 1) * 100);
+  return { stock, bond, inflation };
+}
+
+/** 앞날을 다 알고 매달 똑같이 썼다면 30년을 버틸 수 있었던 최대 월 생활비 */
+export function maxSteadySpend(history, era, stockShare) {
+  let growth = 1;
+  let need = 0;
+  for (let year = 0; year < YEARS; year += 1) {
+    need += 1 / growth;
+    growth *= realGrowth(history[era + year], stockShare);
+  }
+  return START / need / 12;
+}
+
+/** 한국 날짜 기준 오늘의 번호. 2026-12-26이 1번. */
+export const dailyNumber = (now = Date.now()) =>
+  Math.floor((now + 9 * 3600e3) / 864e5) - Math.floor(Date.UTC(2026, 11, 26) / 864e5) + 1;
+
+/** 번호마다 다른 시대. 한 바퀴를 돌 때까지 겹치지 않는다. */
+export const DAILY_STEP = 13;
+export const dailyEra = (number, count) => ((number * DAILY_STEP + 5) % count + count) % count;
+
+/** 아직 버티지 못한 시대에서 고른다. 다 버텼으면 아무 시대나. 방금 한 시대는 피한다. */
+export function pickEra(history, cleared, last, random = Math.random) {
+  const all = [...Array(eraCount(history)).keys()].filter((era) => era !== last);
+  const left = all.filter((era) => !cleared.includes(history[era][0]));
+  const pool = left.length ? left : all;
+  return pool[Math.floor(random() * pool.length)];
+}
+
+/** 버틴 사람의 점수(%). 쓸 수 있던 돈 가운데 얼마나 썼는지. */
+export const scoreOf = (average, maxSteady) => Math.round((average / Math.min(maxSteady, SPENDS.at(-1))) * 100);
+
+export const rankOf = (ranks, score) => ranks.find(({ min }) => score >= min);
+
+export function formatMan(man) {
+  const rounded = man >= 10000 ? Math.round(man / 100) * 100 : Math.round(man);
+  const eok = Math.floor(rounded / 10000);
+  const rest = rounded % 10000;
+  return `${[eok && `${eok}억`, (rest || !eok) && `${rest.toLocaleString("ko-KR")}만`].filter(Boolean).join(" ")}원`;
+}
+
+export const formatPercent = (value) => {
+  const rounded = Math.round(value);
+  return `${rounded > 0 ? "+" : rounded < 0 ? "−" : ""}${Math.abs(rounded)}%`;
+};

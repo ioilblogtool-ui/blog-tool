@@ -1,0 +1,485 @@
+// 은퇴하고 30년 버티기 (/play/retire-30-years/). 통장은 저수지, 생활비는 수문.
+.retire-game-page {
+  --rt-water: #1b6fa8;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  max-width: 760px;
+  word-break: keep-all;
+
+  .rt-head {
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 6vw, 42px);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      margin: 8px 0 0;
+      color: var(--color-text-muted);
+    }
+  }
+
+  .rt-game {
+    padding: 20px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: #fff;
+    scroll-margin-top: 76px;
+
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h2 {
+      font-size: 21px;
+      line-height: 1.4;
+      font-weight: 800;
+      outline: none;
+    }
+  }
+
+  .rt-go {
+    width: 100%;
+    min-height: 54px;
+    margin: 12px 0 0;
+    font-size: 18px;
+  }
+
+  .rt-small {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 15px;
+  }
+
+  .rt-game #rt-ready-note {
+    margin-top: 12px;
+  }
+
+  // ── 시작 ──
+  .rt-mixes {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+      margin-bottom: 12px;
+      padding: 0;
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--color-control-border);
+      border-radius: 10px;
+      cursor: pointer;
+
+      &:has(:checked) {
+        border-color: var(--rt-water);
+        background: #e8f3fa;
+        box-shadow: inset 0 0 0 1px var(--rt-water);
+      }
+
+      &:has(:focus-visible) {
+        outline: 3px solid var(--color-text);
+        outline-offset: 2px;
+      }
+    }
+
+    input {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      accent-color: var(--rt-water);
+    }
+
+    b {
+      display: block;
+      font-size: 18px;
+    }
+  }
+
+  // ── 게임 ──
+  .rt-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-variant-numeric: tabular-nums;
+
+    strong {
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    span {
+      color: var(--color-text-muted);
+    }
+  }
+
+  progress {
+    flex: 1;
+    min-width: 0;
+    height: 10px;
+    border: 0;
+    border-radius: 5px;
+    background: var(--color-surface-footer);
+    overflow: hidden;
+    appearance: none;
+
+    &::-webkit-progress-bar {
+      background: var(--color-surface-footer);
+    }
+
+    &::-webkit-progress-value {
+      background: var(--rt-water);
+    }
+
+    &::-moz-progress-bar {
+      background: var(--rt-water);
+    }
+  }
+
+  .rt-tank {
+    position: relative;
+    height: 240px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #dfe8ea;
+    transition: background-color 0.6s;
+
+    &[data-sky="rain"] {
+      background-color: #c3dcea;
+    }
+
+    &[data-sky="dry"] {
+      background-color: #f7d9a8;
+    }
+  }
+
+  .rt-weather {
+    position: absolute;
+    inset: 0;
+  }
+
+  [data-sky="rain"] .rt-weather {
+    background: repeating-linear-gradient(105deg, transparent 0 22px, rgb(27 111 168 / 0.35) 22px 24px);
+  }
+
+  // 가뭄에는 해가 뜨고 바닥이 드러난다
+  [data-sky="dry"] .rt-weather::after {
+    content: "";
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #e4572e;
+  }
+
+  .rt-water {
+    position: absolute;
+    inset: 0;
+    background: var(--rt-water);
+    border-top: 5px solid #7cc0e6;
+    transform: translateY(calc((1 - var(--water, 0.5)) * 100%));
+    transition: transform 0.7s ease-out;
+  }
+
+  // 저수지 높이의 절반이 처음 돈
+  .rt-mark {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    padding: 2px 10px 0 0;
+    border-top: 2px dashed var(--color-text);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+
+    // 물에 잠겨도 읽히게 한다
+    text-shadow: 0 0 4px #fff, 0 0 4px #fff, 0 0 4px #fff;
+  }
+
+  .rt-status {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #fff;
+    outline: none;
+
+    strong {
+      font-size: clamp(26px, 7vw, 36px);
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  // 첫 해와 다음 해의 높이가 달라 버튼이 움직이지 않게 자리를 잡아 둔다
+  .rt-report {
+    min-height: 3.4em;
+    margin: 12px 0;
+    line-height: 1.6;
+  }
+
+  .rt-gates {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+
+    button {
+      display: grid;
+      justify-items: center;
+      align-content: start;
+      gap: 2px;
+      padding: 10px 4px 12px;
+      border: 1px solid var(--color-control-border);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--color-text);
+      font: inherit;
+      font-size: 16px;
+      line-height: 1.4;
+      cursor: pointer;
+
+      &:hover {
+        border-color: var(--rt-water);
+        background: #e8f3fa;
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--color-text);
+        outline-offset: 2px;
+      }
+    }
+
+    b {
+      font-size: clamp(16px, 4.4vw, 20px);
+      font-weight: 800;
+    }
+  }
+
+  .rt-icon {
+    font-size: 30px;
+    line-height: 1.3;
+  }
+
+  .rt-years {
+    color: var(--color-text-muted);
+    font-size: 14px;
+  }
+
+  // ── 결과 ──
+  .rt-end {
+    h2 strong {
+      display: block;
+      color: var(--rt-water);
+      font-size: clamp(56px, 16vw, 92px);
+      line-height: 1.05;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+    }
+
+    #rt-rank {
+      margin-top: 14px;
+      font-size: 26px;
+      line-height: 1.35;
+      font-weight: 800;
+    }
+
+    dl {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    dt {
+      color: var(--color-text-muted);
+      font-size: 15px;
+    }
+
+    dd {
+      margin: 0;
+      font-size: clamp(20px, 5.4vw, 26px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #rt-story {
+      margin-top: 8px;
+    }
+  }
+
+  .rt-chart {
+    margin-top: 16px;
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-bottom: 2px solid var(--color-text);
+    }
+
+    polygon {
+      fill: #cfe5f2;
+    }
+
+    polyline {
+      fill: none;
+      stroke: var(--rt-water);
+      stroke-width: 4;
+      stroke-linejoin: round;
+    }
+
+    line {
+      stroke: var(--color-text-muted);
+      stroke-width: 2;
+      stroke-dasharray: 6 6;
+    }
+
+    p {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      color: var(--color-text-muted);
+      font-size: 14px;
+    }
+  }
+
+  .rt-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 18px 0 8px;
+  }
+
+  textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-btn);
+    font: inherit;
+    font-size: 16px;
+    resize: vertical;
+  }
+
+  .rt-eras-title {
+    padding-top: 20px;
+    font-size: 19px;
+    font-weight: 800;
+  }
+
+  .rt-eras {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+    gap: 6px;
+    margin: 10px 0 18px;
+    padding: 0;
+    list-style: none;
+
+    li {
+      padding: 6px 0;
+      border-radius: 6px;
+      background: var(--color-surface-footer);
+      color: var(--color-text-muted);
+      font-size: 15px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .is-cleared {
+      background: var(--rt-water);
+      color: #fff;
+      font-weight: 700;
+    }
+  }
+
+  .rt-next {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-brand-primary);
+    font-weight: 700;
+  }
+
+  // ── 시대별 표 ──
+  .rt-table {
+    summary {
+      padding: 12px 0;
+      cursor: pointer;
+
+      h2 {
+        display: inline;
+        margin: 0 10px 0 4px;
+        font-size: 22px;
+        line-height: 1.35;
+      }
+
+      span {
+        color: var(--color-text-muted);
+        font-size: 15px;
+      }
+    }
+
+    table {
+      width: 100%;
+      min-width: 0;
+      margin: 8px 0 12px;
+      border-collapse: collapse;
+      font-size: 16px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th,
+    td {
+      padding: 8px 0 8px 8px;
+      border-bottom: 1px solid var(--color-line);
+      text-align: right;
+      white-space: nowrap;
+
+      &:first-child {
+        padding-left: 0;
+        text-align: left;
+      }
+    }
+  }
+
+  .rt-scroll {
+    overflow-x: auto;
+  }
+
+  @media (max-width: 360px) {
+    .rt-table table {
+      font-size: 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-water,
+    .rt-tank {
+      transition: none;
+    }
+  }
+}
