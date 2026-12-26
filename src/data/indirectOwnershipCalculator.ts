@@ -23,7 +23,7 @@ export const IOC_PRESETS: OwnershipCalcPreset[] = [
     label: "삼성물산 → 삼성생명 → 삼성전자",
     mode: "single",
     structureType: "복합 연결 중 한 경로",
-    baseDate: "2026-07-20",
+    baseDate: "2026-09-30",
     reportHref: "/reports/samsung-group-ownership-2026/",
     companies: ["삼성물산", "삼성생명", "삼성전자"],
     steps: [
