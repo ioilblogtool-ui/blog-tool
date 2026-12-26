@@ -99,7 +99,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }));
   $("awrResetBtn")?.addEventListener("click", () => applyPreset(config.presets[0]?.id));
   $("awrCopyLinkBtn")?.addEventListener("click", async () => {
-    await navigator.clipboard?.writeText(window.location.href);
+    await navigator.clipboard?.writeText(pageAddress.href);
   });
   render();
 });

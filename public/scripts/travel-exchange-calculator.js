@@ -264,13 +264,13 @@ import { rateNote, roundRate, useTodayRates } from "./exchange-rate.js";
         travelers: state.travelers,
         days: state.travelDays,
       });
-      history.replaceState(null, '', `${location.pathname}?${params}`);
+      pageAddress.replace(`${location.pathname}?${params}`);
     } catch (_) {}
   }
 
   function restoreFromUrl() {
     try {
-      const p = new URLSearchParams(location.search);
+      const p = new URLSearchParams(pageAddress.search);
       if (p.has('currency')) {
         const currency = p.get('currency');
         const preset = PRESETS.find(pr => pr.currency === currency);
@@ -353,7 +353,7 @@ import { rateNote, roundRate, useTodayRates } from "./exchange-rate.js";
     q('tecResetBtn')?.addEventListener('click', resetAll);
     q('tecCopyLinkBtn')?.addEventListener('click', () => {
       syncUrl();
-      navigator.clipboard?.writeText(location.href).catch(() => {});
+      navigator.clipboard?.writeText(pageAddress.href).catch(() => {});
     });
   }
 
@@ -362,7 +362,7 @@ import { rateNote, roundRate, useTodayRates } from "./exchange-rate.js";
   bindEvents();
 
   // 일본 프리셋 기본 active
-  if (!new URLSearchParams(location.search).has('currency')) {
+  if (!new URLSearchParams(pageAddress.search).has('currency')) {
     qsa('.tec-preset-chip').forEach(btn => {
       btn.classList.toggle('is-active', btn.dataset.tecPreset === '일본');
     });

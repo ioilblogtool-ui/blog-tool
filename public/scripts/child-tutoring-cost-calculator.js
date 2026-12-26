@@ -588,11 +588,11 @@
 
   function syncUrl() {
     const packed = packChildren();
-    history.replaceState(null, "", packed === DEFAULT_CHILDREN ? location.pathname : `${location.pathname}?children=${encodeURIComponent(packed)}`);
+    pageAddress.replace(packed === DEFAULT_CHILDREN ? location.pathname : `${location.pathname}?children=${encodeURIComponent(packed)}`);
   }
 
   function restoreUrl() {
-    const packed = new URLSearchParams(location.search).get("children");
+    const packed = new URLSearchParams(pageAddress.search).get("children");
     if (!packed) return;
     const amount = (value) => Math.max(0, Number(value) || 0);
     const known = (list, id) => list.some((item) => item.id === id);
@@ -727,7 +727,7 @@
 
     // 링크 복사
     document.getElementById("tutoringCopyLinkBtn")?.addEventListener("click", () => {
-      navigator.clipboard?.writeText(location.href).catch(() => {});
+      navigator.clipboard?.writeText(pageAddress.href).catch(() => {});
     });
 
     // 초기 카드 렌더링

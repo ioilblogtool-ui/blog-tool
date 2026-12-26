@@ -154,7 +154,7 @@ import { ISA_EXCESS_RATE, ISA_MIN_YEARS, isaDistributionYearlyTax } from "./isa-
     render();
   });
 
-  if (els.copyBtn) els.copyBtn.addEventListener("click", () => navigator.clipboard.writeText(location.href).catch(() => {}));
+  if (els.copyBtn) els.copyBtn.addEventListener("click", () => navigator.clipboard.writeText(pageAddress.href).catch(() => {}));
 
   render();
 })();

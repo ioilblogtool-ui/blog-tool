@@ -224,11 +224,11 @@
       contrib: String(Math.round(s.monthlyContribution)),
       tax: String(s.taxRate),
     });
-    window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${window.location.pathname}?${params.toString()}`);
   }
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (!["type", "balance", "rate", "held", "hold", "target", "contrib", "tax"].some((key) => params.has(key))) return false;
     applyState({
       accountType: params.get("type") || initialState.accountType,
@@ -309,7 +309,7 @@
     });
     document.getElementById("saccCopyBtn")?.addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(pageAddress.href);
         const button = document.getElementById("saccCopyBtn");
         if (button) {
           const original = button.textContent;
@@ -319,7 +319,7 @@
           }, 1600);
         }
       } catch {
-        window.prompt("아래 주소를 복사하세요.", window.location.href);
+        window.prompt("아래 주소를 복사하세요.", pageAddress.href);
       }
     });
   }

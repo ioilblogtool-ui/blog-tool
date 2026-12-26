@@ -358,7 +358,7 @@ import { initPayrollYear } from "./payroll-year.js";
 
   $("#cbcCopyBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       $("#cbcCopyBtn").textContent = "링크 복사 완료";
       setTimeout(() => {
         $("#cbcCopyBtn").textContent = "링크 복사";

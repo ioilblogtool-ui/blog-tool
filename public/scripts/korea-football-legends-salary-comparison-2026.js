@@ -20,11 +20,11 @@
   const formatRange = (min, max) => (min === max ? `약 ${formatMan(min)}` : `약 ${formatMan(min)} ~ ${formatMan(max)}`);
 
   const syncUrl = (mode, playerId) => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     params.set("mode", mode);
     params.set("player", playerId);
     const next = `${window.location.pathname}?${params.toString()}`;
-    window.history.replaceState({}, "", next);
+    pageAddress.replace(next);
   };
 
   const setMode = (mode) => {
@@ -74,7 +74,7 @@
     btn.addEventListener("click", () => selectPlayer(btn.getAttribute("data-player-tab")));
   });
 
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const initialMode = params.get("mode") === "present" ? "present" : "peak";
   const initialPlayer = params.get("player");
   if (initialPlayer && playerMap.has(initialPlayer)) selectPlayer(initialPlayer);

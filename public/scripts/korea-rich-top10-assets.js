@@ -75,13 +75,13 @@ if (dataNode && historyNode && select) {
   }
 
   function updateUrl(slug) {
-    const url = new URL(window.location.href);
+    const url = new URL(pageAddress.href);
     if (slug && slug !== defaultSlug) {
       url.searchParams.set("profile", slug);
     } else {
       url.searchParams.delete("profile");
     }
-    window.history.replaceState({}, "", url);
+    pageAddress.replace(url);
   }
 
   function renderTags(tags) {
@@ -290,7 +290,7 @@ if (dataNode && historyNode && select) {
 
   copyButton?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       copyButton.textContent = "링크 복사 완료";
       window.setTimeout(() => {
         copyButton.textContent = "링크 복사";
@@ -303,7 +303,7 @@ if (dataNode && historyNode && select) {
     }
   });
 
-  const url = new URL(window.location.href);
+  const url = new URL(pageAddress.href);
   const initialSlug = url.searchParams.get("profile") || select.value || defaultSlug;
   const initialEntry = entries.find((entry) => entry.slug === initialSlug) || entries[0];
   if (initialEntry) {

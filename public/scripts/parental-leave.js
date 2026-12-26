@@ -258,7 +258,7 @@ $("resetLeaveBtn")?.addEventListener("click", () => {
 
 $("copyLeaveLinkBtn")?.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     flashButton($("copyLeaveLinkBtn"), "링크 복사됨");
   } catch {
     flashButton($("copyLeaveLinkBtn"), "복사 실패");

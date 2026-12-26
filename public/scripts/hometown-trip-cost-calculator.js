@@ -149,7 +149,7 @@ import { calcTripCost } from "./hometown-trip-core.js?v=20261227a";
     EXTRA_KEYS.forEach((key) => {
       if (state[key] !== defaultInput[key]) params.set(key, String(state[key]));
     });
-    window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${window.location.pathname}?${params.toString()}`);
   }
 
   // 처음 값과 다를 때만 주소에 담는 칸
@@ -159,7 +159,7 @@ import { calcTripCost } from "./hometown-trip-core.js?v=20261227a";
   const SHARE_KEYS = ["route", "adults", "children", "bus", "car", "traffic", ...EXTRA_KEYS];
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (!SHARE_KEYS.some((key) => params.has(key))) return;
     const routeId = params.get("route");
     if (routeId && routes.some((r) => r.id === routeId)) state.routeId = routeId;
@@ -207,7 +207,7 @@ import { calcTripCost } from "./hometown-trip-core.js?v=20261227a";
     document.getElementById("htcCopyBtn")?.addEventListener("click", async () => {
       const btn = document.getElementById("htcCopyBtn");
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(pageAddress.href);
         if (btn) {
           const original = btn.textContent;
           btn.textContent = "링크 복사됨";

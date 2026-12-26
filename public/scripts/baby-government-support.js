@@ -187,11 +187,11 @@ import { formatManwon, monthlySupportItems, monthlySupportTotal } from "./baby-s
     p.set('ages', state.children.map(c => c.age).join(','));
     p.set('region', state.region);
     p.set('care', state.care);
-    history.replaceState(null, '', '?' + p.toString());
+    pageAddress.replace('?' + p.toString());
   }
 
   function restoreURL() {
-    const p = new URLSearchParams(location.search);
+    const p = new URLSearchParams(pageAddress.search);
     const cnt = parseInt(p.get('count'), 10);
     if (cnt >= 1 && cnt <= 4) {
       state.childCount = cnt;
@@ -247,7 +247,7 @@ import { formatManwon, monthlySupportItems, monthlySupportTotal } from "./baby-s
       const btn = e.currentTarget;
       const original = btn.textContent;
       try {
-        await navigator.clipboard.writeText(location.href);
+        await navigator.clipboard.writeText(pageAddress.href);
         btn.textContent = '링크 복사됨';
       } catch {
         btn.textContent = '복사 실패';

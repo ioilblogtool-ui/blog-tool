@@ -244,7 +244,7 @@ import { shareFormUrl } from "./form-share-url.js?v=20261226a";
     const original = button?.textContent;
     let label = "링크 복사됨";
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
     } catch {
       label = "복사 실패";
     }

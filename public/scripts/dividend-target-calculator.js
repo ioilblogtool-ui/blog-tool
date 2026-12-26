@@ -128,11 +128,11 @@
     p.set("target", state.targetMonthly);
     p.set("tax", state.taxMode);
     p.set("sel", presets.filter(pr => state.selected[pr.id]).map(pr => pr.id).join(","));
-    history.replaceState(null, "", `?${p}`);
+    pageAddress.replace(`?${p}`);
   }
 
   function loadUrl() {
-    const p = new URLSearchParams(location.search);
+    const p = new URLSearchParams(pageAddress.search);
     if (p.has("target")) {
       state.targetMonthly = parseInt(p.get("target")) || 1_000_000;
       if (els.target) els.target.value = state.targetMonthly.toLocaleString("ko-KR");
@@ -156,11 +156,11 @@
     els.taxBtns.forEach(b => b.classList.toggle("active", b.dataset.dtcTax === "before"));
     els.presetChecks.forEach(c => { c.checked = state.selected[c.dataset.dtcPresetCheck] || false; });
     els.presetLabels.forEach(l => l.classList.toggle("active", state.selected[l.dataset.dtcPresetLabel]));
-    history.replaceState(null, "", location.pathname);
+    pageAddress.replace(location.pathname);
     render();
   });
 
-  if (els.copyBtn) els.copyBtn.addEventListener("click", () => { saveUrl(); navigator.clipboard.writeText(location.href).catch(() => {}); });
+  if (els.copyBtn) els.copyBtn.addEventListener("click", () => { saveUrl(); navigator.clipboard.writeText(pageAddress.href).catch(() => {}); });
 
   loadUrl();
   render();

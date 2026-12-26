@@ -28,7 +28,7 @@ function formatKoreanAmount(value) {
 // ── 세후 추정 ─────────────────────────────────────────────────────────────────
 const salaryConfig = JSON.parse(document.getElementById("salaryYearConfig").textContent);
 const salaryYearSelect = document.getElementById("salaryYear");
-const initialParams = new URLSearchParams(window.location.search);
+const initialParams = new URLSearchParams(pageAddress.search);
 const defaultYear = new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "Asia/Seoul" }).format() === "2026" ? "2026" : "2027";
 salaryYearSelect.value = salaryYearFromUrl(initialParams, defaultYear);
 
@@ -319,7 +319,7 @@ $("resetSalaryBtn")?.addEventListener("click", () => {
 
 $("copySalaryLinkBtn")?.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     flashButton($("copySalaryLinkBtn"), "링크 복사됨");
   } catch {
     flashButton($("copySalaryLinkBtn"), "복사 실패");
@@ -349,7 +349,7 @@ updateHints();
 renderSalary();
 
 // URL 파라미터 있으면 자동 계산 (Chart.js CDN 로드 완료 후 재실행)
-const _urlParams = new URLSearchParams(window.location.search);
+const _urlParams = new URLSearchParams(pageAddress.search);
 if (_urlParams.has('sal') || _urlParams.has('r1')) {
   setTimeout(() => {
     const calcBtn = document.getElementById('calcBtn');

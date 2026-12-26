@@ -308,7 +308,7 @@ $("resetDoosanBonusBtn")?.addEventListener("click", () => {
 
 $("copyDoosanBonusLinkBtn")?.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     flashButton($("copyDoosanBonusLinkBtn"), "링크 복사됨");
   } catch {
     flashButton($("copyDoosanBonusLinkBtn"), "복사 실패");

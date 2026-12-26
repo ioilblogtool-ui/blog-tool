@@ -236,7 +236,7 @@ $("resetBirthSupportBtn")?.addEventListener("click", () => {
 
 $("copyBirthSupportLinkBtn")?.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     flashButton($("copyBirthSupportLinkBtn"), "링크 복사됨");
   } catch {
     flashButton($("copyBirthSupportLinkBtn"), "복사 실패");

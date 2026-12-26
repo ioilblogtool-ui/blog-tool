@@ -163,10 +163,10 @@
   }
 
   document.getElementById("sacResetBtn")?.addEventListener("click", () => {
-    window.location.href = window.location.pathname;
+    pageAddress.reset();
   });
   document.getElementById("sacCopyBtn")?.addEventListener("click", async () => {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
   });
 
   populateCities();

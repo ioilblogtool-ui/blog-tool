@@ -377,7 +377,7 @@ function resetState() {
 
 async function copyShareUrl() {
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     if (!copyBtn) return;
     const original = copyBtn.textContent;
     copyBtn.textContent = "링크 복사됨";

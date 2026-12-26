@@ -14,7 +14,7 @@ const man = (value) => {
 const initialState = () => ({ type: defaults.type, option: { hospital: defaults.option, employed: "average", owner: "전국" }, annual: defaults.annual });
 let state = initialState();
 
-const params = new URLSearchParams(location.search);
+const params = new URLSearchParams(pageAddress.search);
 // 예전에 공유한 주소(workTypeId)도 가장 가까운 항목으로 연다
 const OLD_TYPES = { hospital: "hospital", community: "employed", owner: "owner", pharma: "custom", public: "custom" };
 const type = params.get("type") ?? OLD_TYPES[params.get("workTypeId")];
@@ -53,7 +53,7 @@ function render() {
   const query = new URLSearchParams({ type: state.type });
   if (state.type === "custom") query.set("annual", state.annual);
   else query.set("option", state.option[state.type]);
-  history.replaceState(null, "", `${location.pathname}?${query}${location.hash}`);
+  pageAddress.replace(`${location.pathname}?${query}${location.hash}`);
 }
 
 function syncInputs() {
@@ -70,7 +70,7 @@ $("pscCopyBtn").addEventListener("click", async (event) => {
   const button = event.currentTarget;
   const original = button.innerHTML;
   try {
-    await navigator.clipboard.writeText(location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     button.textContent = "링크 복사됨";
   } catch {
     button.textContent = "복사하지 못했어요";

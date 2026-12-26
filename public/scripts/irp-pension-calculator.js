@@ -205,11 +205,11 @@ function updateQuery(input) {
   params.set("period", String(input.annuityPeriod));
   params.set("post", input.applyPostRetirementReturn ? "1" : "0");
   params.set("postRate", String(input.postRetirementReturnRate));
-  history.replaceState(null, "", `${location.pathname}?${params.toString()}`);
+  pageAddress.replace(`${location.pathname}?${params.toString()}`);
 }
 
 function restoreQuery() {
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const map = [
     ["age", "ipcCurrentAge"],
     ["retire", "ipcRetireAge"],
@@ -280,7 +280,7 @@ function resetForm() {
 
 async function copyLink() {
   try {
-    await navigator.clipboard.writeText(location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     const button = $("copyIpcLinkBtn");
     if (!button) return;
     const original = button.textContent;

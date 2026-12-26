@@ -185,9 +185,9 @@ import { calcResidentTax } from "./resident-tax-core.js?v=20261225e";
     });
   });
 
-  document.getElementById("rtcResetBtn")?.addEventListener("click", () => { window.location.href = window.location.pathname; });
+  document.getElementById("rtcResetBtn")?.addEventListener("click", () => { pageAddress.reset(); });
   document.getElementById("rtcCopyBtn")?.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(window.location.href); } catch {}
+    try { await navigator.clipboard.writeText(pageAddress.href); } catch {}
   });
 
   function restoreFromUrl() {

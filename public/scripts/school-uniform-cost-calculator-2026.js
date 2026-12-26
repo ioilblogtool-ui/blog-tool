@@ -199,11 +199,11 @@
     params.set("scenario", state.scenario);
     params.set("support", state.supportEnabled ? String(Math.round(state.supportAmount)) : "0");
     params.set("extra", String(Math.round(state.extraRiskRatio * 100)));
-    window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${window.location.pathname}?${params.toString()}`);
   }
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     const level = params.get("level");
     const type = params.get("type");
     const scenario = params.get("scenario");
@@ -282,7 +282,7 @@
     document.getElementById("sucCopyBtn")?.addEventListener("click", async () => {
       const btn = document.getElementById("sucCopyBtn");
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(pageAddress.href);
         if (btn) {
           const original = btn.textContent;
           btn.textContent = "링크 복사됨";

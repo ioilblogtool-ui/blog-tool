@@ -213,13 +213,13 @@
   }
 
   function syncUrl(s) {
-    const url = new URL(window.location.href);
+    const url = new URL(pageAddress.href);
     url.searchParams.set("method", s.method);
     url.searchParams.set("age", String(s.currentAge));
     url.searchParams.set("grade", s.formulaGrade);
     url.searchParams.set("pump", s.pumpOption);
     url.searchParams.set("supplies", s.includeSupplies ? "1" : "0");
-    history.replaceState(null, "", url.toString());
+    pageAddress.replace(url.toString());
   }
 
   function calculateAndRender() {
@@ -250,7 +250,7 @@
   }
 
   function restoreFromUrl() {
-    const url = new URL(window.location.href);
+    const url = new URL(pageAddress.href);
     const params = {
       method: url.searchParams.get("method"),
       currentAge: Number(url.searchParams.get("age") || 0),
@@ -294,7 +294,7 @@
 
     $("#copyBvfLinkBtn")?.addEventListener("click", () => {
       syncUrl(state);
-      navigator.clipboard?.writeText(window.location.href).then(() => {
+      navigator.clipboard?.writeText(pageAddress.href).then(() => {
         const button = $("#copyBvfLinkBtn");
         const original = button.textContent;
         button.textContent = "링크 복사 완료";

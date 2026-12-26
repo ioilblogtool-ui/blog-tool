@@ -285,7 +285,7 @@ householderCheckbox?.addEventListener("change", () => {
 
 // --- URL params ---
 function syncUrlParams() {
-  const url = new URL(window.location.href);
+  const url = new URL(pageAddress.href);
   url.searchParams.set("hy", String(state.homelessYears));
   url.searchParams.set("dc", String(state.dependentsCount));
   url.searchParams.set("sy", String(state.subscriptionYears));
@@ -293,11 +293,11 @@ function syncUrlParams() {
   url.searchParams.set("sp", String(state.spousePoints));
   url.searchParams.set("u30", state.under30Single ? "1" : "0");
   url.searchParams.set("hh", state.isHouseholder ? "1" : "0");
-  window.history.replaceState(null, "", url.toString());
+  pageAddress.replace(url.toString());
 }
 
 function restoreFromUrl() {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
   if (params.has("hy")) state.homelessYears = clampInt(params.get("hy"), 30);
   if (params.has("dc")) state.dependentsCount = clampInt(params.get("dc"), 6);
   if (params.has("sy")) state.subscriptionYears = clampInt(params.get("sy"), 20);
@@ -331,7 +331,7 @@ resetBtn?.addEventListener("click", () => {
 
 // --- Copy link ---
 copyBtn?.addEventListener("click", () => {
-  navigator.clipboard?.writeText(window.location.href).then(() => {
+  navigator.clipboard?.writeText(pageAddress.href).then(() => {
     const original = copyBtn.textContent;
     copyBtn.textContent = "복사됨!";
     setTimeout(() => { copyBtn.textContent = original; }, 1500);

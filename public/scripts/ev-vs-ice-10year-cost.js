@@ -94,11 +94,11 @@ import { longTermCost } from "./vehicle-cost-core.js?v=20261227a";
   function syncUrl() {
     const params = new URLSearchParams();
     Object.entries(state).forEach(([k, v]) => params.set(k, v));
-    history.replaceState(null, "", "?" + params.toString());
+    pageAddress.replace("?" + params.toString());
   }
 
   function loadUrl() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(pageAddress.search);
     params.forEach((v, k) => {
       if (k in state) {
         if (v === "true") state[k] = true;
@@ -147,7 +147,7 @@ import { longTermCost } from "./vehicle-cost-core.js?v=20261227a";
 
   function bindCopy() {
     document.getElementById("eviCopyLinkBtn")?.addEventListener("click", () => {
-      navigator.clipboard.writeText(location.href).catch(() => {});
+      navigator.clipboard.writeText(pageAddress.href).catch(() => {});
     });
   }
 

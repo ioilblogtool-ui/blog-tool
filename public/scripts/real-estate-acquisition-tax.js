@@ -155,13 +155,13 @@ import { calcAcquisitionTax } from "./acquisition-tax-core.js?v=20261225e";
         area: String(input.area),
       });
       if (input.giftAppraisalPrice) params.set("appraisal", String(input.giftAppraisalPrice));
-      history.replaceState(null, "", `${location.pathname}?${params.toString()}`);
+      pageAddress.replace(`${location.pathname}?${params.toString()}`);
     } catch (_) {}
   }
 
   function restoreFromUrl() {
     try {
-      const params = new URLSearchParams(location.search);
+      const params = new URLSearchParams(pageAddress.search);
       const type = params.get("type");
       if (["buy", "gift", "inherit"].includes(type)) setType(type);
       const setValue = (key, value) => {
@@ -224,7 +224,7 @@ import { calcAcquisitionTax } from "./acquisition-tax-core.js?v=20261225e";
   document.getElementById("resetReatBtn")?.addEventListener("click", reset);
   document.getElementById("copyReatLinkBtn")?.addEventListener("click", () => {
     render();
-    navigator.clipboard?.writeText(location.href);
+    navigator.clipboard?.writeText(pageAddress.href);
   });
 
   restoreFromUrl();

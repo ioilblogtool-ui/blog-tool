@@ -70,11 +70,11 @@
 
   function syncUrl() {
     const activeTab = tabButtons.find((btn) => btn.classList.contains("is-active"));
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (activeTab) params.set("priority", activeTab.getAttribute("data-priority-tab"));
     if (slider) params.set("budget", slider.value);
     const next = `${window.location.pathname}?${params.toString()}`;
-    window.history.replaceState({}, "", next);
+    pageAddress.replace(next);
   }
 
   tabButtons.forEach((btn) => {
@@ -90,7 +90,7 @@
     });
   }
 
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const initialPriority = params.get("priority");
   if (initialPriority && priorityIds.includes(initialPriority)) {
     setPriority(initialPriority);

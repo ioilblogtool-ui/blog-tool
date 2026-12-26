@@ -147,11 +147,11 @@ import { convertAssets, evaluateIncome, judge } from "./basic-pension-core.js?v=
     params.set("fa", String(Math.round(state.financialAsset)));
     if (state.debt) params.set("debt", String(Math.round(state.debt)));
     if (state.hasLuxuryAsset) params.set("lux", "yes");
-    history.replaceState({}, "", `${location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${location.pathname}?${params.toString()}`);
   }
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(pageAddress.search);
     const map = { ht: "householdType", rg: "region", inc: "earnedIncome", sinc: "spouseEarnedIncome", pub: "publicPensionIncome", ga: "generalAsset", fa: "financialAsset", debt: "debt" };
     Object.entries(map).forEach(([param, key]) => {
       if (params.has(param)) state[key] = numberKeys.includes(key) ? num(params.get(param)) : params.get(param);
@@ -190,7 +190,7 @@ import { convertAssets, evaluateIncome, judge } from "./basic-pension-core.js?v=
 
   $("#bpecCopyBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       $("#bpecCopyBtn").textContent = "링크 복사 완료";
       setTimeout(() => { $("#bpecCopyBtn").textContent = "링크 복사"; }, 1600);
     } catch {

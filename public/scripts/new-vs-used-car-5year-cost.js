@@ -132,11 +132,11 @@
   function syncUrl() {
     const params = new URLSearchParams();
     Object.entries(state).forEach(([k, v]) => params.set(k, v));
-    history.replaceState(null, "", "?" + params.toString());
+    pageAddress.replace("?" + params.toString());
   }
 
   function loadUrl() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(pageAddress.search);
     params.forEach((v, k) => {
       if (k in state) state[k] = isNaN(v) ? v : Number(v);
     });
@@ -181,7 +181,7 @@
 
   function bindCopy() {
     document.getElementById("nucCopyLinkBtn")?.addEventListener("click", () => {
-      navigator.clipboard.writeText(location.href).catch(() => {});
+      navigator.clipboard.writeText(pageAddress.href).catch(() => {});
     });
   }
 

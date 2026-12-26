@@ -164,13 +164,13 @@ import { claimScenarios, crossoverAge, normalPensionAge } from "./pension-claim-
         real: state.realRate,
       });
       const url = `${location.pathname}?${params.toString()}`;
-      history.replaceState(null, '', url);
+      pageAddress.replace(url);
     } catch (_) {}
   }
 
   function restoreFromUrl() {
     try {
-      const params = new URLSearchParams(location.search);
+      const params = new URLSearchParams(pageAddress.search);
       if (params.has('age'))       state.currentAge         = sanitize(params.get('age'), 55, 40);
       if (params.has('birth'))     state.birthYear          = sanitize(params.get('birth'), 1970, 1950);
       if (params.has('national'))  state.normalMonthly      = sanitize(params.get('national'), 0, 0);
@@ -210,7 +210,7 @@ import { claimScenarios, crossoverAge, normalPensionAge } from "./pension-claim-
   // ─── 링크 복사 ──────────────────────────────────────────────
   function copyLink() {
     syncUrl();
-    navigator.clipboard?.writeText(location.href).catch(() => {});
+    navigator.clipboard?.writeText(pageAddress.href).catch(() => {});
   }
 
   // ─── 이벤트 바인딩 ──────────────────────────────────────────

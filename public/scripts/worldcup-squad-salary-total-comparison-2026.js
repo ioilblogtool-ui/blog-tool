@@ -27,17 +27,17 @@
   const formatBillion = (value) => `${Number(value || 0).toLocaleString("ko-KR")}억`;
 
   function updateUrl(mode, confederation, featured) {
-    const url = new URL(window.location.href);
+    const url = new URL(pageAddress.href);
     url.searchParams.set("mode", mode === "confirmedTotalBillion" ? "confirmed" : "estimated");
     if (confederation === "all") url.searchParams.delete("conf");
     else url.searchParams.set("conf", confederation);
     if (featured === "featured") url.searchParams.set("view", "featured");
     else url.searchParams.delete("view");
-    window.history.replaceState({}, "", url);
+    pageAddress.replace(url);
   }
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (modeSelect && params.get("mode") === "confirmed") modeSelect.value = "confirmedTotalBillion";
     if (confederationSelect && params.get("conf")) confederationSelect.value = params.get("conf");
     if (featuredSelect && params.get("view") === "featured") featuredSelect.value = "featured";

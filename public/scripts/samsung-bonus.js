@@ -706,7 +706,7 @@ $("resetSamsungBonusBtn")?.addEventListener("click", () => {
 });
 $("copySamsungBonusLinkBtn")?.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     flashButton($("copySamsungBonusLinkBtn"), "링크 복사됨");
   } catch {
     flashButton($("copySamsungBonusLinkBtn"), "복사 실패");

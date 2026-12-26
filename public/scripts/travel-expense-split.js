@@ -576,7 +576,7 @@ function syncUrl() {
     params.set("round", String(state.roundingUnit));
     params.set("names", state.participants.map((participant) => participant.name).join(","));
     if (state.activePresetId) params.set("preset", state.activePresetId);
-    history.replaceState(null, "", `${location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${location.pathname}?${params.toString()}`);
   }, 200);
 }
 
@@ -584,7 +584,7 @@ function syncUrl() {
 const SHARE_KEYS = ["mode", "round", "names", "preset"];
 
 function restoreFromUrl() {
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
   if (!SHARE_KEYS.some((key) => params.has(key))) return false;
   const preset = params.get("preset");
   if (preset && presets.some((item) => item.id === preset)) applyPreset(preset);
@@ -694,7 +694,7 @@ function bindEvents() {
   $("tesResetBtn")?.addEventListener("click", resetState);
   $("tesCopyLinkBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
     } catch (_) {
       window.alert("링크 복사에 실패했습니다. 주소창의 URL을 직접 복사해주세요.");
     }

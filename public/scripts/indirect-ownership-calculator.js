@@ -411,11 +411,11 @@
           .join(";")
       );
     }
-    window.history.replaceState(null, "", "?" + params.toString());
+    pageAddress.replace("?" + params.toString());
   }
 
   function loadFromUrl() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     const mode = params.get("mode");
     if (["single", "multi", "circular"].includes(mode)) state.mode = mode;
     if (params.has("direct")) state.directRate = clampRate(params.get("direct"));
@@ -524,7 +524,7 @@
   if (els.copyBtn) {
     els.copyBtn.addEventListener("click", () => {
       syncUrl();
-      navigator.clipboard?.writeText(window.location.href).catch(() => {});
+      navigator.clipboard?.writeText(pageAddress.href).catch(() => {});
     });
   }
 

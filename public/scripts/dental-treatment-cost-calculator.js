@@ -210,7 +210,7 @@
 
   // ---- URL state ----
   function restoreFromUrl() {
-    var params = new URLSearchParams(location.search);
+    var params = new URLSearchParams(pageAddress.search);
     if (getTreatment(params.get("t"))) state.treatmentId = params.get("t");
     if (params.get("o")) state.optionId = params.get("o");
     if (params.get("c")) state.count = parseInt(params.get("c"), 10) || 1;
@@ -257,7 +257,7 @@
       if (priceInput) priceInput.value = "";
       var countInput = $("#dtc-count");
       if (countInput) countInput.value = 1;
-      history.replaceState(null, "", location.pathname);
+      pageAddress.replace(location.pathname);
       render();
     });
   }

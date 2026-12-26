@@ -169,11 +169,11 @@
     params.set('wage', String(Math.round(state.monthlyOrdinaryWage)));
     params.set('wh', String(Math.round(state.weeklyHoursBefore)));
     params.set('rwh', String(Math.round(state.weeklyHoursAfter)));
-    window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${window.location.pathname}?${params.toString()}`);
   }
 
   function applyQuery() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     const mapping = {
       age: 'childAge',
       daycareType: 'daycareType',
@@ -284,7 +284,7 @@
     const copyBtn = document.getElementById('copyDvbLinkBtn');
     copyBtn?.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(pageAddress.href);
       } catch {
         /* clipboard unavailable */
       }

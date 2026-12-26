@@ -54,7 +54,7 @@ function writeField(els, value) {
 
 function share(root, fields) {
   const defaults = new Map(fields.map(({ els, key }) => [key, readField(els)]));
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
   fields.forEach(({ els, key }) => {
     if (params.has(key)) writeField(els, params.get(key));
   });
@@ -72,7 +72,7 @@ function share(root, fields) {
       if (value !== defaults.get(key)) next.set(key, value);
     });
     const query = next.toString();
-    history.replaceState(null, "", query ? `${location.pathname}?${query}` : location.pathname);
+    pageAddress.replace(query ? `${location.pathname}?${query}` : location.pathname);
   };
   root.addEventListener("input", () => setTimeout(sync));
   root.addEventListener("change", () => setTimeout(sync));

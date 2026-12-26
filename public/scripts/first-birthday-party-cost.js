@@ -310,7 +310,7 @@ function saveParams(input) {
   params.set("makeup", input.hairMakeupEnabled ? "1" : "0");
   params.set("reserve", input.reserveRate);
   params.set("money", input.expectedGiftMoney);
-  history.replaceState(null, "", `${location.pathname}?${params.toString()}`);
+  pageAddress.replace(`${location.pathname}?${params.toString()}`);
 }
 
 function calculateAndRender() {
@@ -324,7 +324,7 @@ function calculateAndRender() {
 const SHARE_KEYS = ["region", "type", "guest", "guarantee", "meal", "venue", "studio", "snap", "childHanbok", "parentHanbok", "dol", "giftUnit", "giftCount", "host", "video", "makeup", "reserve", "money"];
 
 function restoreFromUrl() {
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
   if (!SHARE_KEYS.some((key) => params.has(key))) return;
 
   isRestoring = true;
@@ -371,11 +371,11 @@ async function copyShareUrl() {
   const input = readInput();
   saveParams(input);
   try {
-    await navigator.clipboard.writeText(location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     shareBtn.textContent = "링크 복사됨";
     setTimeout(() => { shareBtn.textContent = "링크 복사"; }, 1400);
   } catch {
-    window.prompt("아래 링크를 복사하세요.", location.href);
+    window.prompt("아래 링크를 복사하세요.", pageAddress.href);
   }
 }
 

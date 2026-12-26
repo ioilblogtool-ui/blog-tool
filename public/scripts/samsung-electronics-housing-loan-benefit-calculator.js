@@ -216,7 +216,7 @@ import { shareInputs } from "./form-share-url.js?v=20261226b";
   resetButton?.addEventListener("click", reset);
   copyButton?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       copyButton.textContent = "링크 복사 완료";
       window.setTimeout(() => {
         copyButton.textContent = "링크 복사";

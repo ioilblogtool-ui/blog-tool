@@ -432,7 +432,7 @@ $("resetCsrBtn")?.addEventListener("click", () => {
 
 $("copyCsrLinkBtn")?.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     flashButton($("copyCsrLinkBtn"), "링크 복사됨");
   } catch {
     flashButton($("copyCsrLinkBtn"), "복사 실패");

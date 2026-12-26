@@ -206,14 +206,14 @@
     params.set("timing", state.timing);
     params.set("debris", state.debrisHandling);
     if (state.addonIds.length) params.set("addons", state.addonIds.join(","));
-    window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${window.location.pathname}?${params.toString()}`);
   }
 
   // 공유 주소에 쓰는 이름. 광고·유입 추적 값(utm_source 등)만 붙은 주소는 복원하지 않는다.
   const SHARE_KEYS = ["graves", "grouping", "terrain", "access", "area", "distance", "timing", "debris", "addons"];
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (!SHARE_KEYS.some((key) => params.has(key))) return;
     state.graveCount = num(params.get("graves"), state.graveCount);
     if (params.get("grouping")) state.siteGrouping = params.get("grouping");
@@ -257,7 +257,7 @@
     document.getElementById("bccCopyBtn")?.addEventListener("click", async () => {
       const btn = document.getElementById("bccCopyBtn");
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(pageAddress.href);
         if (btn) {
           const original = btn.textContent;
           btn.textContent = "링크 복사됨";

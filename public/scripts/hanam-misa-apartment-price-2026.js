@@ -160,14 +160,14 @@
   }
 
   function writeStateToUrl() {
-    var url = new URL(window.location.href);
+    var url = new URL(pageAddress.href);
     url.searchParams.set("complex", activeId);
     url.searchParams.set("sort", activeSort);
-    window.history.replaceState({}, "", url);
+    pageAddress.replace(url);
   }
 
   function readStateFromUrl() {
-    var params = new URLSearchParams(window.location.search);
+    var params = new URLSearchParams(pageAddress.search);
     var complex = params.get("complex");
     var sort = params.get("sort");
     if (apartments.some(function (row) { return row.id === complex; })) activeId = complex;

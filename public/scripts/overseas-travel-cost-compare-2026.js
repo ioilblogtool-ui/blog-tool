@@ -76,10 +76,10 @@
   }
 
   function syncUrl() {
-    const url = new URL(window.location.href);
+    const url = new URL(pageAddress.href);
     url.searchParams.set("style", state.style);
     url.searchParams.set("duration", state.duration);
-    window.history.replaceState({}, "", url);
+    pageAddress.replace(url);
   }
 
   function updateScenarioLine() {
@@ -243,7 +243,7 @@
     });
   });
 
-  const params = new URL(window.location.href).searchParams;
+  const params = new URL(pageAddress.href).searchParams;
   if (params.get("style") && matrix[params.get("style")]) state.style = params.get("style");
   if (params.get("duration") && durationLabels[params.get("duration")]) state.duration = params.get("duration");
 

@@ -248,11 +248,11 @@ function syncUrlParams(state) {
   p.set("ct", state.careTimeType);
   if (state.localSubsidy > 0) p.set("ls", String(state.localSubsidy / 10000));
   if (state.privateExtraCost > 0) p.set("pec", String(state.privateExtraCost / 10000));
-  history.replaceState(null, "", `?${p.toString()}`);
+  pageAddress.replace(`?${p.toString()}`);
 }
 
 function loadFromUrl() {
-  const p = new URLSearchParams(location.search);
+  const p = new URLSearchParams(pageAddress.search);
   if (p.get("region") && fields.region) fields.region.value = p.get("region");
   if (p.get("bt") && fields.birthType) fields.birthType.value = p.get("bt");
   if (p.get("co") && fields.childOrder) fields.childOrder.value = p.get("co");
@@ -288,7 +288,7 @@ function resetAll() {
 
 async function copyLink() {
   try {
-    await navigator.clipboard.writeText(location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     if (copyBtn) {
       const orig = copyBtn.textContent;
       copyBtn.textContent = "링크 복사됨";

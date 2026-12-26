@@ -188,11 +188,11 @@ import { simulateIsa } from "./isa-tax-core.js?v=20261225";
     p.set("rate", state.rate);
     p.set("period", state.period);
     p.set("product", state.productId);
-    history.replaceState(null, "", `?${p}`);
+    pageAddress.replace(`?${p}`);
   }
 
   function loadUrl() {
-    const p = new URLSearchParams(location.search);
+    const p = new URLSearchParams(pageAddress.search);
     if (p.has("type") && types.find((t) => t.id === p.get("type"))) {
       state.typeId = p.get("type");
       els.typeRadios.forEach((r) => { r.checked = r.value === state.typeId; });
@@ -229,7 +229,7 @@ import { simulateIsa } from "./isa-tax-core.js?v=20261225";
       if (els.annual) els.annual.value = "1,200만원";
       if (els.rate) els.rate.value = 5;
       if (els.period) els.period.value = 5;
-      history.replaceState(null, "", location.pathname);
+      pageAddress.replace(location.pathname);
       render();
     });
   }
@@ -238,7 +238,7 @@ import { simulateIsa } from "./isa-tax-core.js?v=20261225";
   if (els.copyBtn) {
     els.copyBtn.addEventListener("click", () => {
       saveUrl();
-      navigator.clipboard.writeText(location.href).catch(() => {});
+      navigator.clipboard.writeText(pageAddress.href).catch(() => {});
     });
   }
 

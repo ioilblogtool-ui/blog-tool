@@ -139,7 +139,7 @@ import { shareFormUrl } from "./form-share-url.js?v=20261226a";
 
   $("#fcacCopyBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       $("#fcacCopyBtn").textContent = "링크 복사 완료";
       setTimeout(() => { $("#fcacCopyBtn").textContent = "링크 복사"; }, 1600);
     } catch {

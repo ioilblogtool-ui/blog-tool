@@ -92,6 +92,6 @@
     button.addEventListener("click", () => applyPreset(button.dataset.tsgPreset));
   });
   document.getElementById("resetTsgBtn")?.addEventListener("click", () => applyPreset("osaka"));
-  document.getElementById("copyTsgLinkBtn")?.addEventListener("click", () => navigator.clipboard?.writeText(location.href));
+  document.getElementById("copyTsgLinkBtn")?.addEventListener("click", () => navigator.clipboard?.writeText(pageAddress.href));
   render();
 })();

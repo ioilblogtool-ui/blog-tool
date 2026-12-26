@@ -530,9 +530,9 @@ import { breakEvenGuests } from "./wedding-break-even-core.js?v=20261226a";
       params.set('of', numVal('wgbeOtherFixedCost', 50));
     }
 
-    const url = new URL(window.location.href);
+    const url = new URL(pageAddress.href);
     url.search = params.toString();
-    window.history.replaceState(null, '', url.toString());
+    pageAddress.replace(url.toString());
   }
 
   function setInputVal(id, value) {
@@ -541,7 +541,7 @@ import { breakEvenGuests } from "./wedding-break-even-core.js?v=20261226a";
   }
 
   function loadFromUrl() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (!params.has('mc') && !params.has('mode')) return;
 
     const mode = params.get('mode') || 'simple';
@@ -743,7 +743,7 @@ import { breakEvenGuests } from "./wedding-break-even-core.js?v=20261226a";
     const copyBtn = el('wgbeCopyLinkBtn');
     if (copyBtn) {
       copyBtn.addEventListener('click', () => {
-        navigator.clipboard.writeText(window.location.href).then(() => {
+        navigator.clipboard.writeText(pageAddress.href).then(() => {
           const orig = copyBtn.textContent;
           copyBtn.textContent = '복사됨!';
           setTimeout(() => { copyBtn.textContent = orig; }, 1500);

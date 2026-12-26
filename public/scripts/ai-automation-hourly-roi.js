@@ -212,11 +212,11 @@ if (configNode) {
     params.set("users", String(state.users));
     params.set("multiplier", String(state.multiplier));
     params.set("months", String(state.annualWorkingMonths));
-    history.replaceState({}, "", `${window.location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${window.location.pathname}?${params.toString()}`);
   };
 
   const restoreQuery = () => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (!params.toString()) {
       return;
     }
@@ -282,7 +282,7 @@ if (configNode) {
 
   const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       if (elements.copyBtn) {
         const original = elements.copyBtn.textContent;
         elements.copyBtn.textContent = "링크 복사 완료";

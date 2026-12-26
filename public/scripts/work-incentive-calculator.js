@@ -181,11 +181,11 @@
     params.set("inc", String(Math.round(state.applicantIncome)));
     if (state.spouseIncome) params.set("sinc", String(Math.round(state.spouseIncome)));
     ASSET_KEYS.forEach((key) => params.set(key, String(Math.round(state[key]))));
-    history.replaceState({}, "", `${location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${location.pathname}?${params.toString()}`);
   }
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (params.has("ht")) state.householdType = params.get("ht");
     if (params.has("at")) state.applicationTiming = params.get("at");
     if (params.has("inc")) state.applicantIncome = num(params.get("inc"));
@@ -224,7 +224,7 @@
 
   $("#wicCopyBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       $("#wicCopyBtn").textContent = "링크 복사 완료";
       setTimeout(() => {
         $("#wicCopyBtn").textContent = "링크 복사";
