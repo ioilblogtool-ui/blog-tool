@@ -2491,15 +2491,15 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "holiday-bonus-after-tax-calculator",
-    title: "명절 상여금 실수령액 계산기",
-    description: "설·추석 상여금과 떡값에서 세금이 얼마나 공제되는지 계산하세요. 연봉과 지급월을 반영해 추가 실수령액을 추정합니다.",
+    title: "명절 상여금 실수령액 계산기 2027",
+    description: "설·추석 상여금과 연봉을 입력하면 세금과 고용보험을 뺀 실수령액을 바로 계산합니다. 연봉별 실수령표 포함.",
     order: 78.1,
     eyebrow: "명절 상여금 실수령",
     category: "성과급·세금",
-    badges: ["신규", "추석", "설", "2026"],
+    badges: ["설", "추석", "2027"],
     previewStats: [
-      { label: "간이 추정", value: "시나리오 3종" },
-      { label: "기본 지급월", value: "9월(추석)" },
+      { label: "연봉별 표", value: "20만~300만 원" },
+      { label: "기준", value: "2027년 요율" },
     ],
   },
   {

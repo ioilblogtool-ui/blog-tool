@@ -1,4 +1,4 @@
-import { calcHolidayBonus } from "./holiday-bonus-core.js?v=20261226a";
+import { calcHolidayBonus } from "./holiday-bonus-core.js?v=20261226b";
 
 (() => {
   const root = document.querySelector(".hbc-page");
@@ -31,18 +31,21 @@ import { calcHolidayBonus } from "./holiday-bonus-core.js?v=20261226a";
   function readInputs() {
     state.bonusGrossAmount = num($('[data-hbc-input="bonusGrossAmount"]')?.value, state.bonusGrossAmount);
     state.annualSalary = num($('[data-hbc-input="annualSalary"]')?.value, state.annualSalary);
+    state.taxYear = $('[data-hbc-input="taxYear"]')?.value === "2026" ? "2026" : "2027";
     state.includeLocalIncomeTax = Boolean($('[data-hbc-input="includeLocalIncomeTax"]')?.checked);
     state.pensionHealthReflection = $('[data-hbc-input="pensionHealthReflection"]')?.value || state.pensionHealthReflection;
   }
 
-  function syncInputs() {
+  // force: 예시·초기화 버튼을 누르면 입력칸에 커서가 남아 있어도 값을 바꾼다
+  function syncInputs(force = false) {
     const el = (name) => $(`[data-hbc-input="${name}"]`);
-    if (el("bonusGrossAmount") && document.activeElement !== el("bonusGrossAmount")) {
+    if (el("bonusGrossAmount") && (force || document.activeElement !== el("bonusGrossAmount"))) {
       el("bonusGrossAmount").value = Math.round(state.bonusGrossAmount).toLocaleString("ko-KR");
     }
-    if (el("annualSalary") && document.activeElement !== el("annualSalary")) {
+    if (el("annualSalary") && (force || document.activeElement !== el("annualSalary"))) {
       el("annualSalary").value = Math.round(state.annualSalary).toLocaleString("ko-KR");
     }
+    if (el("taxYear")) el("taxYear").value = state.taxYear;
     if (el("includeLocalIncomeTax")) el("includeLocalIncomeTax").checked = state.includeLocalIncomeTax;
     if (el("pensionHealthReflection")) el("pensionHealthReflection").value = state.pensionHealthReflection;
   }
@@ -51,7 +54,7 @@ import { calcHolidayBonus } from "./holiday-bonus-core.js?v=20261226a";
     readInputs();
     const result = calcHolidayBonus(state);
 
-    setText('[data-hbc-result="bracketLabel"]', `연봉 ${Math.round(state.annualSalary / 10000).toLocaleString("ko-KR")}만원에 상여를 더했을 때 늘어나는 세금 기준`);
+    setText('[data-hbc-result="bracketLabel"]', `${state.taxYear}년, 연봉 ${Math.round(state.annualSalary / 10000).toLocaleString("ko-KR")}만 원에 상여를 더했을 때 늘어나는 세금 기준`);
     setText('[data-hbc-result="netAmount"]', won(result.netAmount));
     setText('[data-hbc-result="netRate"]', `실수령률 ${result.netRate.toFixed(1)}%`);
     setText('[data-hbc-result="grossAmount"]', won(state.bonusGrossAmount));
@@ -80,20 +83,22 @@ import { calcHolidayBonus } from "./holiday-bonus-core.js?v=20261226a";
     const params = new URLSearchParams();
     params.set("bonus", String(Math.round(state.bonusGrossAmount)));
     params.set("salary", String(Math.round(state.annualSalary)));
+    params.set("year", state.taxYear);
     if (!state.includeLocalIncomeTax) params.set("local", "0");
     params.set("insurance", state.pensionHealthReflection);
     window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
   }
 
   // 공유 주소에 쓰는 이름. 광고·유입 추적 값(utm_source 등)만 붙은 주소는 복원하지 않는다.
-  const SHARE_KEYS = ["bonus", "salary", "local", "insurance"];
+  const SHARE_KEYS = ["bonus", "salary", "year", "local", "insurance"];
 
   function restoreFromUrl() {
     const params = new URLSearchParams(window.location.search);
     if (!SHARE_KEYS.some((key) => params.has(key))) return;
     state.bonusGrossAmount = num(params.get("bonus"), state.bonusGrossAmount);
     state.annualSalary = num(params.get("salary"), state.annualSalary);
-    state.paymentMonth = num(params.get("month"), state.paymentMonth);
+    // 연도 선택이 생기기 전의 공유 주소는 2026년으로 계산한 것이다
+    state.taxYear = params.get("year") === "2027" ? "2027" : "2026";
     if (params.get("insurance")) state.pensionHealthReflection = params.get("insurance") === "immediate" ? "immediate" : "notReflected";
     state.includeLocalIncomeTax = params.get("local") !== "0";
     syncInputs();
@@ -115,15 +120,15 @@ import { calcHolidayBonus } from "./holiday-bonus-core.js?v=20261226a";
       button.addEventListener("click", () => {
         const preset = presets.find((item) => item.id === button.dataset.hbcPreset);
         if (!preset) return;
-        state = { ...defaultInput, ...preset.input };
-        syncInputs();
+        state = { ...state, ...preset.input };
+        syncInputs(true);
         render();
       });
     });
 
     document.getElementById("hbcResetBtn")?.addEventListener("click", () => {
       state = { ...defaultInput };
-      syncInputs();
+      syncInputs(true);
       render();
     });
 
