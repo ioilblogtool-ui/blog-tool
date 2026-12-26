@@ -320,9 +320,12 @@ function calculateAndRender() {
   saveParams(input);
 }
 
+// 공유 주소에 쓰는 이름. 광고·유입 추적 값(utm_source 등)만 붙은 주소는 복원하지 않는다.
+const SHARE_KEYS = ["region", "type", "guest", "guarantee", "meal", "venue", "studio", "snap", "childHanbok", "parentHanbok", "dol", "giftUnit", "giftCount", "host", "video", "makeup", "reserve", "money"];
+
 function restoreFromUrl() {
   const params = new URLSearchParams(location.search);
-  if (!params.size) return;
+  if (!SHARE_KEYS.some((key) => params.has(key))) return;
 
   isRestoring = true;
   selectedRegion = params.get("region") || selectedRegion;

@@ -480,9 +480,12 @@ function updateUrl(state) {
   }, 200);
 }
 
+// 공유 주소에 쓰는 이름. 광고·유입 추적 값(utm_source 등)만 붙은 주소는 복원하지 않는다.
+const SHARE_KEYS = ["r", "p", "d", "n", "rm", "fc", "ht", "fp", "hp", "ml", "tr", "ac", "ins", "ip", "sh", "er", "b"];
+
 function restoreFromUrl() {
   const params = new URLSearchParams(location.search);
-  if (!params.size) return false;
+  if (!SHARE_KEYS.some((key) => params.has(key))) return false;
 
   const setValueIfExists = (id, key, formatter = null) => {
     if (!params.has(key)) return;
