@@ -770,11 +770,11 @@ export const COMPARE_ITEMS: CompareItem[] = [
   {
     id: "flight-attendant-salary",
     title: "승무원 연봉 2026 | 항공사별 비교",
-    description: "대한항공·아시아나·LCC 등 항공사별 객실승무원 경력 연봉과 실수령액을 비교합니다.",
+    description: "대한항공, 아시아나, LCC의 평균 급여와 승무원 초봉, 월 실수령을 비교합니다.",
     href: "/reports/flight-attendant-salary-2026/",
     type: "report",
     categoryId: "salary",
-    criteria: ["항공사별", "경력별", "실수령액"],
+    criteria: ["항공사별", "초봉", "실수령액"],
     badges: [{ label: "항공", tone: "default" }],
     stats: [{ label: "기준", value: "항공사별" }, { label: "직종", value: "승무원" }],
     ctaLabel: "승무원 연봉 보기",
