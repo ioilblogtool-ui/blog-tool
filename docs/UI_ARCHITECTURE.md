@@ -32,6 +32,11 @@
 - `SummaryCards.astro`: 가장 중요한 요약 지표
 - `InfoNotice.astro`: 계산 기준과 주의사항
 - `SeoContent.astro`: 검색용 설명, FAQ, 관련 링크
+- `DesignTrustPanel.astro`: 자료 출처·기준일 안내
+- `GapBar.astro`: 두 금액의 차이를 보여주는 막대 (`public/scripts/gap-bar.js`와 공용)
+- `PayrollYearField.astro`: 보험료율 적용 연도 선택
+- `CompareCta.astro`: 비교·관련 페이지로 가는 버튼 묶음
+- `SiteSearch.astro`: 사이트 전체 검색창 (`SiteHeader`가 포함)
 - `NextSteps.astro`: 첫 답변·계산 결과 바로 아래의 다음 행동 링크 (페이지당 1회, 최대 2개)
 - `SimpleToolShell.astro`: 단순 계산기용 2컬럼 템플릿
 - `CompareToolShell.astro`: 비교형 도구용 2컬럼 템플릿
@@ -101,6 +106,7 @@ Pretendard 하나만 쓴다. `public/fonts/pretendard-1.3.9/`에서 직접 제�
 |------|----|------|
 | `--radius-card` | `12px` | 일반 카드 / 패널 |
 | `--radius-btn` | `6px` | 버튼·입력창 |
+| `--radius-tag` | `3px` | 공식·추정 표시 |
 | `--radius-chip` | `20px` | 배지 / 칩 |
 
 ---
@@ -174,6 +180,9 @@ Pretendard 하나만 쓴다. `public/fonts/pretendard-1.3.9/`에서 직접 제�
 - `src/styles/scss/pages/_sk-hynix-bonus.scss`: SK하이닉스 성과급 계산기 전용 조정 (차트 래퍼, 슬라이더, 라디오칩 포함)
 
 ## 적용 상태
+
+> 초기 계산기의 적용 기록이다. 이후 추가된 페이지는 여기에 적지 않는다. 현재 상태는 `src/pages/tools/`에서 확인한다.
+
 - `salary`: simple calculator 템플릿 적용 완료
 - `retirement`: simple calculator 템플릿 적용 완료
 - `negotiation`: simple calculator 템플릿 적용 완료

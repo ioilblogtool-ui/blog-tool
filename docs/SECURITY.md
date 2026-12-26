@@ -23,22 +23,16 @@
 
 ## 2. 환경변수 관리
 
-### 사용 방법
+| 이름 | 쓰는 곳 | 보관 위치 |
+|---|---|---|
+| `DATA_GO_KR_KEY` | `functions/api/stock-prices.js` (공공데이터포털 인증키) | Cloudflare Pages 환경변수 |
 
-```bash
-# .env.local (git ignore 처리됨)
-SITE_URL=https://bigyocalc.com
-```
-
-```astro
-// Astro에서 접근
-const siteUrl = import.meta.env.SITE_URL;
-```
+사이트 주소는 환경변수가 아니라 `astro.config.mjs` 의 `site` 로 정한다(`import.meta.env.SITE`).
 
 ### 규칙
 
 - `.env.local` — 로컬 개발 전용, **절대 commit 금지**
-- `.env.example` — 키 이름만 나열, 값 없음 (commit 허용)
+- `import.meta.env` 값은 빌드 결과 HTML·JS 에 들어갈 수 있다. 비밀값은 `functions/` 안에서만 읽는다
 - Cloudflare Pages 환경변수 — 대시보드에서만 설정
 
 ---
@@ -49,9 +43,11 @@ const siteUrl = import.meta.env.SITE_URL;
 
 | 리소스 | URL 패턴 | 비고 |
 |---|---|---|
-| Chart.js | `cdn.jsdelivr.net/npm/chart.js@4/` | 버전 고정 필수 |
+| Chart.js | `cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/`, `cdn.jsdelivr.net/npm/chart.js@4.4.x/` | 정확한 버전 고정 필수 (`@4`·버전 생략 금지) |
 | Google AdSense | `pagead2.googlesyndication.com` | BaseLayout에서만 |
-| Cloudflare Analytics | `static.cloudflareinsights.com` | BaseLayout에서만 |
+| Microsoft Clarity | `www.clarity.ms` | BaseLayout에서만. `recordSessions={false}` 로 페이지별로 끌 수 있음 |
+
+> **남은 과제 (2026-12-26 확인)**: SRI(`integrity`)를 붙인 페이지가 아직 없고, 버전을 고정하지 않은 Chart.js 주소도 5곳 있다. 새 페이지부터 지키고 기존 페이지는 따로 정리한다.
 
 ### 외부 링크 처리
 
@@ -63,14 +59,14 @@ const siteUrl = import.meta.env.SITE_URL;
 ### 이미지 출처
 
 - 외부 이미지 `<img>` 직접 로드 금지 → `public/` 에 다운로드 후 사용
-- OG 이미지는 자체 생성 (`scripts/generate-og-tools.py`)
+- OG 이미지는 자체 생성 (`docs/CODE_SKILL.md` 의 OG 이미지 항목)
 
 ---
 
 ## 4. 사용자 입력 처리
 
-이 사이트는 서버리스 정적 사이트로, 서버에 데이터를 전송하지 않습니다.
-모든 계산은 클라이언트 브라우저에서만 실행됩니다.
+모든 계산은 브라우저에서 실행되고, 입력값을 우리 서버로 보내지 않습니다.
+서버 함수는 주가 조회(`functions/api/stock-prices.js`) 하나이며 종목 코드만 받습니다.
 
 ```js
 // ✅ 올바른 방법: textContent 사용
@@ -79,6 +75,8 @@ element.textContent = userInput;
 // ❌ 금지: innerHTML에 외부 데이터 직접 삽입
 element.innerHTML = userInput; // XSS 위험
 ```
+
+`innerHTML` 로 목록이나 표를 그려야 하면 URL·입력에서 온 값은 `escapeHtml` 을 거친다. 속성 안에 넣는 값(`id` 등)도 마찬가지다.
 
 URL 파라미터 복원 시:
 
@@ -100,7 +98,7 @@ const stage = allowed.includes(params.get('stage')) ? params.get('stage') : 'pla
 <a
   href="https://link.coupang.com/..."
   target="_blank"
-  rel="noopener noreferrer"
+  rel="noopener noreferrer nofollow sponsored"
   class="affiliate-link"
 >
   상품명
@@ -111,7 +109,7 @@ const stage = allowed.includes(params.get('stage')) ? params.get('stage') : 'pla
 
 **규칙:**
 - 제휴 링크 고지 문구 필수 (법적 의무)
-- `rel="sponsored"` 또는 `rel="nofollow"` 중 하나 추가 권장
+- `rel="noopener noreferrer nofollow"` 필수 (`CONTENT_GUIDE.md` 6-D), `sponsored` 추가 권장
 - 제휴 링크를 공식 데이터 출처처럼 위장 금지
 
 ---
@@ -121,6 +119,7 @@ const stage = allowed.includes(params.get('stage')) ? params.get('stage') : 'pla
 - 사용자가 입력한 연봉·나이·자산 등 수치는 서버로 전송하지 않음
 - URL 파라미터에 저장되는 값은 계산 입력값만 (개인 식별 정보 없음)
 - Google Analytics / Clarity 등 트래킹 도구는 개인정보처리방침 페이지(`/privacy/`)에 명시
+- **남은 과제 (2026-12-26 확인)**: `BaseLayout` 이 Clarity 를 불러오지만 `/privacy/` 에는 Clarity 설명이 없다
 
 ---
 

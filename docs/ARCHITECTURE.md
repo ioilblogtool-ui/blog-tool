@@ -10,7 +10,8 @@
 |---|---|---|
 | 프레임워크 | Astro 5.x (SSG) | `npm run build` → 정적 파일 |
 | 스타일 | SCSS (sass) | `src/styles/` |
-| 차트 | Chart.js 4.x | CDN 로드, 각 페이지 JS에서 초기화 |
+| 차트 | Chart.js 4.x | CDN 로드(cdnjs·jsdelivr), 각 페이지 JS에서 초기화 |
+| 서버 함수 | Cloudflare Pages Functions | `functions/api/stock-prices.js` 하나. 공공데이터 주가 조회 |
 | 클라이언트 JS | Vanilla JS (IIFE/module) | React/Vue 없음 |
 | 배포 | Cloudflare Pages | PR 병합(`main`) → 자동 배포, PR 마다 미리보기 URL |
 | CI | GitHub Actions `ci.yml` | PR 마다 `check:all` + 빌드 + `scripts/check-*.mjs`, `main-ci` 규칙으로 실패 시 병합 차단 ([`GIT_WORKFLOW.md`](./GIT_WORKFLOW.md)) |
@@ -33,7 +34,8 @@ blog-tool/
 ├── src/
 │   ├── layouts/
 │   │   └── BaseLayout.astro    ← 모든 페이지 최상위 레이아웃 (head·SEO·OG, OG 파일 없으면 기본 이미지로 대체)
-│   ├── utils/
+│   ├── lib/                    ← 사이트 검색 색인, KBO FA 지표
+│   ├── utils/                  ← 일부 페이지의 계산 함수
 │   │   └── base.ts             ← withBase(): 내부 경로에 base 부착, 외부 URL 은 그대로 (링크 헬퍼는 이것만 사용)
 │   ├── components/             ← 공유 Astro 컴포넌트
 │   │   ├── CalculatorHero.astro
@@ -46,10 +48,14 @@ blog-tool/
 │   ├── data/                   ← 모든 페이지의 데이터 단일 출처 (TypeScript)
 │   │   ├── tools.ts            ← 계산기 메타 등록 (slug, title, order, badges)
 │   │   ├── reports.ts          ← 리포트 메타 등록
+│   │   ├── noindexPaths.ts     ← 검색 색인 제외 목록 (sitemap 에서도 뺀다)
 │   │   └── <feature>.ts        ← 페이지별 데이터 파일
 │   │
 │   ├── pages/
 │   │   ├── index.astro         ← 홈페이지
+│   │   ├── search-index.json.ts ← 사이트 검색용 색인
+│   │   ├── compare/            ← 비교 허브 (성과급·복지)
+│   │   ├── play/               ← 게임·테스트 (연봉 맞히기 등)
 │   │   ├── tools/
 │   │   │   ├── index.astro     ← 계산기 라이브러리
 │   │   │   └── <slug>.astro    ← 계산기 페이지
@@ -67,9 +73,14 @@ blog-tool/
 │   ├── scripts/                ← 클라이언트 JS (slug.js, 공통 유틸)
 │   │   ├── chart-config.js     ← Chart.js 전역 설정
 │   │   ├── url-state.js        ← URL 파라미터 직렬화/복원
+│   │   ├── <name>-core.js      ← 화면과 분리한 계산 로직 (검증 스크립트와 공용)
 │   │   └── <slug>.js
 │   ├── og/                     ← OG 이미지 PNG
+│   ├── _redirects              ← 통합·이전된 주소의 301
+│   ├── _headers                ← 글꼴 캐시
 │   └── sitemap.xml
+│
+├── functions/api/              ← Cloudflare Pages Functions
 │
 ├── docs/
 │   ├── ARCHITECTURE.md         ← 지금 이 파일
@@ -81,15 +92,16 @@ blog-tool/
 │   ├── REPORT_CONTENT_GUIDE.md ← 리포트 전용 기준
 │   ├── plan/                   ← 기획 원본 문서 (YYYYMM/slug.md)
 │   ├── design/                 ← 설계 문서 (YYYYMM/slug-design.md)
-│   ├── plan-docs/              ← 하네스 기획 인덱스·템플릿
-│   ├── design-docs/            ← 하네스 설계 인덱스·템플릿
+│   ├── plan-docs/              ← 기획 프로세스 가이드
+│   ├── design-docs/            ← 설계 프로세스 가이드
 │   ├── references/             ← 외부 레퍼런스 링크·요약
 │   └── exec-plans/             ← 실행 계획·스프린트 계획
 │
 └── scripts/
     ├── generate-og-tools.py    ← OG 이미지 생성 (Python Pillow)
     ├── generate-brand-assets.mjs ← 파비콘·앱 아이콘·기본 OG 생성
-    ├── generate-og.mjs         ← OG 생성 진입점
+    ├── generate-og.mjs         ← 계산기 13개의 OG 초안 SVG (`npm run og:generate`)
+    ├── indexnow.mjs            ← 병합 후 Naver·Bing 등에 새 주소 알림
     ├── check-seo.mjs           ← dist SEO 검사 (CI 자동 실행)
     └── check-*.mjs             ← 페이지별 검증 스크립트 (이름 패턴으로 CI 자동 실행)
 ```
@@ -151,8 +163,8 @@ public/scripts/<slug>.js
 
 계산기:
 - [ ] `src/data/tools.ts` — slug, title, order, badges
-- [ ] `src/pages/tools/index.astro` — 필요 시 카테고리 메타
-- [ ] `src/pages/index.astro` — 홈 노출 메타
+- [ ] `src/pages/tools/index.astro` — `topicBySlug` 카테고리 (누락 시 "기타")
+- [ ] `src/pages/index.astro` — `topicBySlug` 카테고리 (누락 시 "기타")
 - [ ] `src/styles/app.scss` — `@use` 추가
 - [ ] `public/sitemap.xml` — URL 추가
 

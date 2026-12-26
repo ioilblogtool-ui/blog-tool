@@ -8,8 +8,8 @@
 
 | 이름 | 버전 | 공식 문서 | 비고 |
 |---|---|---|---|
-| Astro | 4.x | https://docs.astro.build | SSG 기준, island 미사용 |
-| TypeScript | 5.x | https://www.typescriptlang.org/docs | 데이터 파일에만 사용 |
+| Astro | 5.x | https://docs.astro.build | SSG 기준, island 미사용 |
+| TypeScript | 5.x | https://www.typescriptlang.org/docs | 데이터 파일과 `.astro` 프런트매터. `public/scripts` 는 일반 JS |
 | SASS/SCSS | latest | https://sass-lang.com/documentation | 중첩·변수 사용 |
 
 ---
@@ -18,7 +18,7 @@
 
 | 이름 | 버전 | CDN URL | 용도 |
 |---|---|---|---|
-| Chart.js | 4.4.x | `https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js` | 차트 렌더링 |
+| Chart.js | 4.4.x | `https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js` | 차트 렌더링 |
 
 ### Chart.js 자주 쓰는 패턴
 
@@ -44,6 +44,7 @@ new Chart(canvas, {
 | 이름 | 용도 | 링크 |
 |---|---|---|
 | Cloudflare Pages | 프로덕션 배포 | https://pages.cloudflare.com |
+| Cloudflare Pages Functions | 주가 조회 API | `functions/api/stock-prices.js` |
 | GitHub Actions | PR 검사(CI) | `.github/workflows/ci.yml` |
 
 ---
@@ -59,6 +60,7 @@ new Chart(canvas, {
 | 연봉·복지 | 금융감독원 전자공시 | https://dart.fss.or.kr |
 | OECD 지표 | OECD Stats | https://stats.oecd.org |
 | 반도체 ETF | 각 운용사 공시 | - |
+| 주가·지수 | 금융위원회 공공데이터 | https://www.data.go.kr |
 
 ---
 

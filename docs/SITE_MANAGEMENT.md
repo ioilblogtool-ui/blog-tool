@@ -1,30 +1,54 @@
 # 비교계산소 사이트 운영 관리
 
-> 라이브 중인 모든 페이지의 운영 현황.
-> 배포할 때마다 해당 행을 업데이트하세요.
-> 마지막 전체 업데이트: 2026-03-24
+> 도메인·배포·환경변수 등 운영 정보와 페이지 현황.
+> 마지막 확인: 2026-12-26 (아래 "초기 페이지 기록"은 2026-03-24 기준 보관 자료)
 
 ---
 
-## 전체 현황 요약
+## 인프라
 
-| 구분 | 수량 |
+| 항목 | 내용 |
 |---|---|
-| 계산기 (Tools) | 13개 |
-| 리포트 (Reports) | 4개 |
-| 정보 페이지 | 4개 (About / Contact / Disclaimer / Privacy) |
-| 허브 페이지 | 3개 (홈 / 계산기 목록 / 리포트 목록) |
-| **전체** | **24개** |
+| 도메인 | `bigyocalc.com` (`www` 는 301 로 이동) |
+| 배포 | Cloudflare Pages. `main` 병합 시 자동 배포, PR 마다 미리보기 URL |
+| CI | GitHub Actions `.github/workflows/ci.yml` ([`GIT_WORKFLOW.md`](./GIT_WORKFLOW.md)) |
+| 서버 함수 | `functions/api/stock-prices.js` → `/api/stock-prices` |
+| 환경변수 | `DATA_GO_KR_KEY` — Cloudflare Pages 대시보드에서만 설정 ([`SECURITY.md`](./SECURITY.md)) |
+| 주소 이동 | `public/_redirects` |
+| 캐시 | `public/_headers` (글꼴) |
+| 외부 서비스 | Google AdSense, Microsoft Clarity (`src/layouts/BaseLayout.astro`) |
+| 새 주소 알림 | `node scripts/indexnow.mjs <전체 URL>` (Naver·Bing 등), 구글은 Search Console |
 
-### 긴급 액션 필요
-
-| 페이지 | 할 일 |
-|---|---|
-| P016 2026 신입사원 초봉 비교 | GSC 인덱싱 요청 + 네이버 웹마스터 제출 |
-| P017 IT 연봉 TOP10 리포트 | GSC 인덱싱 요청 + 네이버 웹마스터 제출 |
-| P013 6+6 계산기 | 네이버 웹마스터 제출 |
+> `scripts/deploy.sh`, `after-deploy.sh`, `update-metrics.sh` 는 PR 방식 이전의 스크립트로 `main` 에 직접 push 한다. 현재 작업 방식과 맞지 않으므로 쓰지 않는다.
 
 ---
+
+## 페이지 현황 (2026-12-26)
+
+| 구분 | 수량 | 기준 |
+|---|---|---|
+| 계산기 | 193개 | `src/data/tools.ts` |
+| 리포트 | 219개 | `src/pages/reports/` (`src/data/reports.ts` 등록은 213개) |
+| 색인 제외 | 44개 | `src/data/noindexPaths.ts` |
+| sitemap 주소 | 383개 | `public/sitemap.xml` |
+
+전체 목록은 위 파일이 기준이며 이 문서에 따로 옮겨 적지 않는다. 검색 유입은 [`NAVER_SEARCH_STATS.md`](./NAVER_SEARCH_STATS.md) 에 기록한다.
+
+---
+
+## 운영 루틴
+
+| 주기 | 할 일 |
+|---|---|
+| 배포 직후 | 실제 사이트 확인 → `scripts/indexnow.mjs` 실행 → 필요하면 Search Console 색인 요청 |
+| 월 1회 | `NAVER_SEARCH_STATS.md` 업데이트, Search Console 색인 수 확인 |
+| 분기 1회 | 우선순위 재조정 (`docs/exec-plans/`) |
+
+---
+
+# 초기 페이지 기록 (2026-03-24 기준, 보관)
+
+> 페이지가 24개이던 때의 기록이다. 이후 갱신하지 않았으므로 현재 상태로 읽지 않는다.
 
 ## 상태값 정의
 
@@ -136,16 +160,5 @@ P016	2026 신입사원 초봉 비교 리포트	GSC 인덱싱 요청	SEO	상	할 
 P016	2026 신입사원 초봉 비교 리포트	네이버 웹마스터 제출	SEO	상	할 일	2026-03-24		신규 배포
 P017	IT 연봉 TOP10 리포트	GSC 인덱싱 요청	SEO	상	할 일	2026-03-24		신규 배포
 P017	IT 연봉 TOP10 리포트	네이버 웹마스터 제출	SEO	상	할 일	2026-03-24		신규 배포
-전체	404 페이지 처리	없는 URL이 200으로 응답됨	기술	상	할 일	2026-03-20		SEO_ADSENSE_ROADMAP Phase1 이슈
+전체	404 페이지 처리	없는 URL이 200으로 응답됨	기술	상	완료	2026-03-20		2026-12-26 404 응답 확인
 ```
-
----
-
-## 운영 루틴
-
-| 주기 | 할 일 |
-|---|---|
-| 배포 직후 | 01~03 테이블 업데이트 + 06 개선사항 등록 + GSC/네이버 제출 |
-| 주 1회 | CONTENT_PLAN.md 주간운영보드 확인 |
-| 월 1회 | 04 SEO 키워드/순위/유입 업데이트 + 05 제휴 수익 확인 |
-| 분기 1회 | 전체 우선순위 재조정 |

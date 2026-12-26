@@ -9,7 +9,7 @@
 1. `src/data/tools.ts`
 2. `src/pages/tools/<slug>.astro`
 3. 필요 시 `public/scripts/<tool>.js`
-4. 필요 시 `docs/PROJECT_MANAGEMENT.md` 업데이트
+4. 홈·`/tools/` 카테고리, `app.scss`, `sitemap.xml` 등록 (`AGENT.md` §5-1)
 
 ## slug 규칙
 - 영어 소문자
@@ -202,7 +202,7 @@ if (disable && actualInput.checked) { scenarioInput.checked = true; }
 ## 참고 문서
 - 목표: `docs/MONTHLY_1M_GOAL.md`
 - SEO: `docs/SEO_ADSENSE_ROADMAP.md`
-- 운영: `docs/PROJECT_MANAGEMENT.md`
+- 운영: `docs/SITE_MANAGEMENT.md`
 - 에이전트 기준: `AGENT.md`
 
 ## OG 이미지 생성 스크립트
@@ -211,7 +211,8 @@ if (disable && actualInput.checked) { scenarioInput.checked = true; }
 
 ### 스크립트
 - 홈·기본 이미지·파비콘·앱 아이콘: `scripts/generate-brand-assets.mjs` (Pretendard 글꼴 설치 필요)
-- 계산기/리포트: `scripts/generate-og-tools.py`
+- 계산기/리포트 PNG: `scripts/generate-og-tools.py` (스크립트의 `TOOLS`·`REPORTS` 목록에 항목을 먼저 추가)
+- `npm run og:generate`(`scripts/generate-og.mjs`)는 계산기 13개의 SVG 초안만 만든다. 공유 이미지로 쓰려면 PNG 가 필요하다
 
 ### 출력 경로
 - 홈: `public/og/og-home.png`

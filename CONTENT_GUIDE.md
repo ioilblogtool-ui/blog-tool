@@ -28,7 +28,7 @@
 ① CalculatorHero      — 제목 + 한 줄 설명
 ② InfoNotice          — 데이터 기준 안내 (추정·참고 명시)
 ③ 입력 영역           — 슬라이더 / 숫자 입력 / 선택
-④ 결과 카드 (KpiCard / SummaryCards)
+④ 결과 카드 (SummaryCards)
 ⑤ 상세 비교 (차트 / 표 / 타임라인)
 ⑥ SeoContent          — 상세 안내 + FAQ + 관련 계산기
 ```
@@ -71,7 +71,7 @@
 | `CalculatorHero` | 페이지 타이틀 영역 | 필수 |
 | `InfoNotice` | 추정·참고 데이터 고지 | 필수 (데이터 포함 페이지) |
 | `SeoContent` | SEO 안내 + FAQ + 관련 링크 | 필수 (모든 페이지 하단) |
-| `SummaryCards` / `KpiCard` | 결과 수치 표시 | 계산기 페이지 |
+| `SummaryCards` | 결과 수치 표시 | 계산기 페이지 |
 
 ### SeoContent 필수 props
 
@@ -346,11 +346,11 @@ intro={[
 
 ### 8-A. 메타 태그
 - `BaseLayout`의 `title` / `description` prop 반드시 설정
-- title 형식: `"페이지 주제 — 비교계산소"` (자동 접미사 없으면 수동 추가)
-- description: 120~160자, 핵심 키워드 + 행동 유도 포함
+- title: `CLAUDE.md`의 타이틀 공식, 연도 포함, 50자 이내
+- description: 80~120자, `CLAUDE.md`의 디스크립션 공식 (`scripts/check-seo.mjs`가 title·description 길이를 경고로 알려준다)
 
 ### 8-B. 구조화 데이터
-- `BaseLayout`에 JSON-LD 자동 삽입됨 — 별도 구현 불필요
+- `BaseLayout`은 `WebSite` JSON-LD만 자동으로 넣는다. `BreadcrumbList` 등 페이지별 스키마는 `jsonLd` prop으로 넘긴다
 - FAQ 스키마는 페이지당 하나만: `jsonLd`에 `FAQPage`를 넣거나, 넣지 않았으면 `SeoContent`에 `faqMicrodata`를 켠다 (`scripts/check-seo-content.mjs`가 검사)
 
 ### 8-C. URL
@@ -364,7 +364,7 @@ intro={[
 - 헤딩 레벨 건너뛰기 금지
 
 ### 8-E. 이미지
-- OG 이미지: `public/og/<slug>.png` (1200×630)
+- OG 이미지: `public/og/tools/<slug>.png` 또는 `public/og/reports/<slug>.png` (1200×630)
 - alt 텍스트 필수, 장식용 이미지는 `alt=""`
 
 ### 8-F. 키워드 전략
