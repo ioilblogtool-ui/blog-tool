@@ -1,10 +1,11 @@
 ﻿import {
+  LONGEVITY_AGE,
   formatManwonText,
   parseManwon,
   simulateProjection,
   simulateRetirementDepletion,
   wonToManwonText,
-} from "./fire-core.js?v=20261225f";
+} from "./fire-core.js?v=20261226";
 
 const configEl = document.getElementById("fireConfig");
 const { FIRE_DEFAULT_INPUT, FIRE_CAGR_BENCHMARKS, FIRE_LEGEND_INVESTORS } = JSON.parse(configEl?.textContent || "{}");
@@ -21,6 +22,7 @@ const fields = {
   fireMode: document.getElementById("fireMode"),
   monthlyPassiveIncome: document.getElementById("fireMonthlyPassiveIncome"),
   monthlyPension: document.getElementById("fireMonthlyPension"),
+  pensionStartAge: document.getElementById("firePensionStartAge"),
 };
 
 const moneyFieldKeys = [
@@ -75,10 +77,6 @@ function clamp(n, min, max) {
   return Math.min(max, Math.max(min, n));
 }
 
-function roundToUnit(value, unit = 10000) {
-  return Math.round(value / unit) * unit;
-}
-
 // 금액 칸의 단위는 언제나 만원이다. 크기를 보고 원·만원을 추측하지 않는다.
 const parseMoneyValue = (raw) => parseManwon(raw) * 10000;
 
@@ -90,6 +88,7 @@ function fmtBig(n) {
   const man = Math.round((abs % 100000000) / 10000);
   if (eok > 0 && man > 0) return `${sign}${eok}억 ${man.toLocaleString("ko-KR")}만원`;
   if (eok > 0) return `${sign}${eok}억원`;
+  if (man === 0) return "0원";
   return `${sign}${man.toLocaleString("ko-KR")}만원`;
 }
 
@@ -125,6 +124,7 @@ function getInput() {
   const withdrawalRate = clamp(parseFloat(fields.withdrawalRate?.value || FIRE_DEFAULT_INPUT.withdrawalRate), 0.03, 0.04);
   const monthlyPassiveIncome = parseMoneyValue(fields.monthlyPassiveIncome?.value);
   const monthlyPension = parseMoneyValue(fields.monthlyPension?.value);
+  const pensionStartAge = clamp(parseInt(fields.pensionStartAge?.value, 10) || FIRE_DEFAULT_INPUT.pensionStartAge, 50, 75);
   const fireMode = fields.fireMode?.value === "COUPLE" ? "COUPLE" : "SINGLE";
 
   return {
@@ -138,6 +138,7 @@ function getInput() {
     withdrawalRate,
     monthlyPassiveIncome,
     monthlyPension,
+    pensionStartAge,
     fireMode,
   };
 }
@@ -174,17 +175,17 @@ function calculateAdditionalMonthlyNeeded(input, baseResult) {
     if (result.shortageAmount > 0) low = mid + 1;
     else high = mid;
   }
-  return Math.max(high - input.monthlyInvestment, 0);
+  return Math.ceil(Math.max(high - input.monthlyInvestment, 0) / 10000) * 10000;
 }
 
 function classifyFireType(input) {
   const coastResult = simulateProjection({ ...input, monthlyInvestment: 0 });
   const netMonthlyExpense = Math.max(input.monthlyExpense - input.monthlyPassiveIncome - input.monthlyPension, 0);
-  if (coastResult.shortageAmount <= 0) return { label: "Coast FIRE", note: "지금 자산을 굴리는 것만으로도 목표선에 가까워지는 구간입니다." };
-  if (input.monthlyPassiveIncome + input.monthlyPension >= input.monthlyExpense * 0.25) return { label: "Barista FIRE", note: "은퇴 후 일부 현금흐름을 섞는 반은퇴형 구조에 가깝습니다." };
-  if (netMonthlyExpense <= 2000000) return { label: "Lean FIRE", note: "소비를 낮게 유지하는 절제형 FIRE 기준에 가깝습니다." };
-  if (netMonthlyExpense >= 4500000) return { label: "Fat FIRE", note: "생활비 여유를 크게 두는 상위 소비형 FIRE 기준입니다." };
-  return { label: "Regular FIRE", note: "가장 일반적인 생활비 기준의 FIRE 시나리오입니다." };
+  if (coastResult.shortageAmount <= 0) return { label: "방치형", note: "Coast FIRE · 더 넣지 않아도 지금 자산만 굴려 목표에 닿습니다." };
+  if (input.monthlyPassiveIncome + input.monthlyPension >= input.monthlyExpense * 0.25) return { label: "반은퇴형", note: "Barista FIRE · 부수입과 연금이 생활비의 25%를 넘습니다." };
+  if (netMonthlyExpense <= 2000000) return { label: "절약형", note: "Lean FIRE · 월 200만원 이하로 사는 은퇴입니다." };
+  if (netMonthlyExpense >= 4500000) return { label: "여유형", note: "Fat FIRE · 월 450만원 이상 쓰는 은퇴입니다." };
+  return { label: "일반형", note: "Regular FIRE · 월 200만~450만원을 쓰는 은퇴입니다." };
 }
 
 function buildScenarioRows(input) {
@@ -214,6 +215,7 @@ function syncUrlParams(input) {
   params.set("mode", input.fireMode);
   params.set("pi", String(input.monthlyPassiveIncome));
   params.set("pen", String(input.monthlyPension));
+  params.set("pa", String(input.pensionStartAge));
   history.replaceState(null, "", `?${params.toString()}`);
 }
 
@@ -229,6 +231,7 @@ function loadFromUrlParams() {
     infl: ["inflationRate", 0, 12],
     pi: ["monthlyPassiveIncome", 0, 100000000],
     pen: ["monthlyPension", 0, 100000000],
+    pa: ["pensionStartAge", 50, 75],
   };
 
   Object.entries(mappings).forEach(([key, [fieldKey, min, max]]) => {
@@ -265,13 +268,15 @@ function renderPresetState(monthlyExpense) {
 
 function renderKpis(input, result, additionalMonthlyNeeded, fireType, retirementResult) {
   const expectedAgeRounded = result.expectedRetireAge === null ? null : Math.round(result.expectedRetireAge * 10) / 10;
-  const expectedYearRounded = result.expectedRetireYear === null ? null : Math.round(result.expectedRetireYear);
+  const expectedYearRounded = result.expectedRetireYear === null ? null : Math.floor(result.expectedRetireYear);
   const withdrawBase = result.expectedRetireAge === null ? result.projectedAtDesired : Math.max(result.assetAtExpected, result.targetAtExpected);
   const monthlyWithdrawable = withdrawBase * input.withdrawalRate / 12;
+  const withdrawYears = (result.expectedRetireAge ?? input.targetRetireAge) - input.currentAge;
+  const withdrawToday = monthlyWithdrawable / Math.pow(1 + input.inflationRate, withdrawYears);
 
   if (resultSubcopy) resultSubcopy.textContent = `${input.fireMode === "COUPLE" ? "부부 합산" : "1인 기준"} · 목표 ${input.targetRetireAge}세 · 기대수익률 ${(input.annualReturnRate * 100).toFixed(1)}%`;
   if (targetAssetValue) targetAssetValue.textContent = fmtBig(result.targetAtDesired);
-  if (targetAssetNote) targetAssetNote.textContent = `순 생활비 ${fmtBig(result.netAnnualExpense)} / 안전인출률 ${(input.withdrawalRate * 100).toFixed(1)}%`;
+  if (targetAssetNote) targetAssetNote.textContent = `오늘 돈으로 ${fmtBig(result.targetToday)} · ${input.targetRetireAge}세까지 오를 물가 반영`;
   if (expectedAgeValue) expectedAgeValue.textContent = expectedAgeRounded === null ? "미달성" : `${expectedAgeRounded}세`;
   if (expectedAgeNote) expectedAgeNote.textContent = expectedYearRounded === null ? "80\uC138 \uC804\uAE4C\uC9C0 \uCD95\uC801 \uBAA9\uD45C\uC120 \uBBF8\uB2EC" : `${expectedYearRounded}\uB144 \uC804\uD6C4 \uC608\uC0C1`;
   if (shortageValue) shortageValue.textContent = fmtBig(result.shortageAmount);
@@ -279,10 +284,10 @@ function renderKpis(input, result, additionalMonthlyNeeded, fireType, retirement
   if (additionalMonthlyValue) additionalMonthlyValue.textContent = additionalMonthlyNeeded > 0 ? fmtBig(additionalMonthlyNeeded) : "0원";
   if (additionalMonthlyNote) additionalMonthlyNote.textContent = additionalMonthlyNeeded > 0 ? "목표 시점에 맞추려면 추가 적립 필요" : "현재 투자금으로도 목표 시점 충족";
   const depletionAgeRounded = retirementResult.depletedAge === null ? null : Math.round(retirementResult.depletedAge * 10) / 10;
-  if (depletionAgeValue) depletionAgeValue.textContent = depletionAgeRounded === null ? "80세+" : `${depletionAgeRounded}세`;
-  if (depletionAgeNote) depletionAgeNote.textContent = `${depletionAgeRounded === null ? "80세까지 자산 유지" : "자산이 0원이 되는 시점"} · 은퇴 첫 달 필요액 ${fmtBig(retirementResult.startMonthlyNeed)}`;
+  if (depletionAgeValue) depletionAgeValue.textContent = depletionAgeRounded === null ? `${LONGEVITY_AGE}세+` : `${depletionAgeRounded}세`;
+  if (depletionAgeNote) depletionAgeNote.textContent = `${depletionAgeRounded === null ? `${input.targetRetireAge}세 은퇴 시 ${LONGEVITY_AGE}세까지 유지` : `${input.targetRetireAge}세에 은퇴하면 바닥나는 나이`} · 은퇴 첫 달 필요액 ${fmtBig(retirementResult.startMonthlyNeed)}`;
   if (monthlyWithdrawValue) monthlyWithdrawValue.textContent = fmtBig(monthlyWithdrawable);
-  if (monthlyWithdrawNote) monthlyWithdrawNote.textContent = "목표에 도달한 시점의 금액 기준(오늘 가치 아님)";
+  if (monthlyWithdrawNote) monthlyWithdrawNote.textContent = `오늘 돈으로 ${fmtBig(withdrawToday)} · ${result.expectedRetireAge === null ? "목표 나이" : "달성 시점"} 기준`;
   if (fireTypeValue) fireTypeValue.textContent = fireType.label;
   if (fireTypeNote) fireTypeNote.textContent = fireType.note;
 
@@ -407,25 +412,24 @@ function renderBenchmarkTable(input) {
     <tr>
       <td>${item.category === "INDEX" ? "지수" : "종목"}</td>
       <td>${item.label}</td>
-      <td>${fmtPercent(item[fieldKey])}</td>
+      <td>${item[fieldKey] === null ? "자료 없음" : fmtPercent(item[fieldKey])}</td>
       <td>${item.description}</td>
     </tr>`).join("");
 
-  const difficultyLabel = { EXTREME: "재현 불가에 가까움", VERY_HIGH: "재현 매우 어려움", HIGH: "달성 가능" };
   const legendHeader = `
     <tr class="fire-benchmark-section-header">
-      <td colspan="4">📌 투자의 대가 · 커리어 평균 (참고용)</td>
+      <td colspan="4">유명 투자자의 운용 기간 평균 (참고용)</td>
     </tr>`;
 
   const legendRows = (FIRE_LEGEND_INVESTORS || []).map((item) => `
     <tr class="fire-benchmark-row--legend">
-      <td>대가</td>
+      <td>투자자</td>
       <td>
         <strong>${item.label}</strong>
         <span class="fire-legend-fund">${item.fund}</span>
       </td>
       <td class="fire-legend-cagr">${fmtPercent(item.careerCagr)}</td>
-      <td>${item.careerPeriod} · ${difficultyLabel[item.difficulty] || ""}</td>
+      <td>${item.careerPeriod} · ${item.description}</td>
     </tr>`).join("");
 
   benchmarkTableBody.innerHTML = customRow + marketRows + legendHeader + legendRows;
@@ -451,7 +455,7 @@ function renderScenarioTable(rows) {
 function runCalculation() {
   const input = getInput();
   const result = simulateProjection(input);
-  const additionalMonthlyNeeded = roundToUnit(calculateAdditionalMonthlyNeeded(input, result), 10000);
+  const additionalMonthlyNeeded = calculateAdditionalMonthlyNeeded(input, result);
   const retirementResult = simulateRetirementDepletion(input, result);
   const fireType = classifyFireType(input);
   const scenarioRows = buildScenarioRows(input);
