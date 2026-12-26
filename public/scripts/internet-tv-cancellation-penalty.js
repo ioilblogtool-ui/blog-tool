@@ -1,3 +1,5 @@
+import { discountReturn, discountReturnRate, installFeeReturn } from "./internet-penalty-core.js?v=20261226a";
+
 (function () {
   const configEl = document.getElementById("itcpConfig");
   if (!configEl) return;
@@ -8,6 +10,7 @@
   const numberKeys = new Set([
     "contractMonths",
     "usedMonths",
+    "graceMonths",
     "monthlyFee",
     "monthlyDiscount",
     "deviceDiscount",
@@ -25,6 +28,7 @@
     productType: "type",
     contractMonths: "term",
     usedMonths: "used",
+    graceMonths: "grace",
     monthlyFee: "fee",
     monthlyDiscount: "discount",
     deviceDiscount: "device",
@@ -79,7 +83,8 @@
     return normalized;
   }
 
-  function getReturnRate(input) {
+  // 비례 반환을 고른 사은품에만 쓴다.
+  function getGiftReturnRate(input) {
     if (!input.contractMonths) return 0;
     return clamp((input.contractMonths - input.usedMonths) / input.contractMonths, 0, 1);
   }
@@ -89,21 +94,22 @@
     if (input.giftReturnMode === "fullBeforeThreshold") {
       return input.usedMonths < input.giftReturnThresholdMonths ? input.signupGift : 0;
     }
-    return Math.round(input.signupGift * getReturnRate(input));
+    return Math.round(input.signupGift * getGiftReturnRate(input));
   }
 
   function calculatePenalty(rawInput) {
     const input = normalize(rawInput);
     const remainingMonths = Math.max(0, input.contractMonths - input.usedMonths);
-    const returnRate = getReturnRate(input);
-    const contractDiscountReturn = Math.round(input.monthlyDiscount * remainingMonths * returnRate);
-    const deviceDiscountReturn = Math.round(input.deviceDiscount * remainingMonths * returnRate);
+    const returnRate = discountReturnRate(input);
+    const contractDiscountReturn = discountReturn(input.monthlyDiscount, input);
+    const deviceDiscountReturn = discountReturn(input.deviceDiscount, input);
+    const installReturn = installFeeReturn(input);
     const giftReturn = calculateGiftReturn(input);
     const totalPenalty =
       contractDiscountReturn +
       deviceDiscountReturn +
       giftReturn +
-      input.installFeeReturn +
+      installReturn +
       input.deviceNonReturnFee;
 
     return {
@@ -113,14 +119,14 @@
       contractDiscountReturn,
       deviceDiscountReturn,
       giftReturn,
-      installFeeReturn: input.installFeeReturn,
+      installFeeReturn: installReturn,
       deviceNonReturnFee: input.deviceNonReturnFee,
       totalPenalty,
       breakdown: [
-        ["contractDiscountReturn", "약정 할인반환금", contractDiscountReturn, "월 약정할인액과 남은 약정기간을 기준으로 추정했습니다."],
+        ["contractDiscountReturn", "약정 할인반환금", contractDiscountReturn, "지금까지 받은 약정할인 합계에 반환율을 곱했습니다."],
         ["deviceDiscountReturn", "장비 할인반환금", deviceDiscountReturn, "셋톱박스·공유기 임대료 할인 반환 가능분입니다."],
         ["giftReturn", "사은품 반환", giftReturn, "가입 사은품 유지 조건을 기준으로 계산했습니다."],
-        ["installFeeReturn", "설치비 반환", input.installFeeReturn, "면제받은 설치비가 청구되는 경우를 반영합니다."],
+        ["installFeeReturn", "설치비 반환", installReturn, "면제받은 설치비가 청구되는 경우를 반영합니다."],
         ["deviceNonReturnFee", "장비 미반납 비용", input.deviceNonReturnFee, "장비 분실·미반납 시 추가될 수 있는 비용입니다."],
       ].map(([id, label, amount, description]) => ({ id, label, amount, description })),
     };

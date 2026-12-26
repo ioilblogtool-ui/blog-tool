@@ -1,3 +1,5 @@
+import { gyeonggiYouthEligibility } from "./care-support-core.js?v=20261226a";
+
 (() => {
   const root = document.querySelector(".gyws-page");
   const configEl = document.getElementById("gyws-data");
@@ -12,6 +14,7 @@
     livesInGyeonggi: true,
     companyType: "sme",
     weeklyHours: 40,
+    tenureMonths: 12,
     monthlyIncome: 3_000_000,
   };
 
@@ -21,48 +24,31 @@
     return companyTypes.find((c) => c.value === type) || companyTypes[0];
   }
 
-  function evaluate() {
-    const ageOk = state.age >= 19 && state.age <= 39;
-    const hoursOk = state.weeklyHours >= 36;
-    const company = getCompany(state.companyType);
-
-    const welfarePointEligible =
-      ageOk &&
-      state.livesInGyeonggi &&
-      hoursOk &&
-      company.welfarePointEligible &&
-      state.monthlyIncome <= incomeLimit;
-
-    const workerSupportEligible =
-      ageOk && state.livesInGyeonggi && hoursOk && company.workerSupportEligible;
-
-    return { ageOk, hoursOk, company, welfarePointEligible, workerSupportEligible };
-  }
-
-  function reasonFor(programId, evalResult) {
-    const { ageOk, hoursOk, company } = evalResult;
-    if (!ageOk) return "만 19~39세가 아닙니다";
-    if (!state.livesInGyeonggi) return "경기도 거주 요건을 충족하지 않습니다";
-    if (programId === "welfarePoint" && !company.welfarePointEligible) return "대상 기업 형태가 아닙니다";
-    if (programId === "workerSupport" && !company.workerSupportEligible) return "중소기업 재직자만 대상입니다";
-    if (!hoursOk) return "주 36시간 이상 근무 요건을 충족하지 않습니다";
-    if (programId === "welfarePoint" && state.monthlyIncome > incomeLimit) return "월급여 385만원 소득기준을 초과합니다";
-    return "대상 조건을 충족합니다";
+  function reasonFor(result, companyOk, companyMessage) {
+    if (!result.ageOk) return "만 19~39세가 아닙니다";
+    if (!result.residenceOk) return "경기도 거주 요건을 충족하지 않습니다";
+    if (!companyOk) return companyMessage;
+    if (!result.hoursOk) return "주 36시간 이상 근무 요건을 충족하지 않습니다";
+    if (!result.tenureOk) return "6개월 이상 재직 요건을 충족하지 않습니다";
+    if (!result.incomeOk) return "월급여 385만원 소득기준을 초과합니다";
+    return "2026년 조건을 충족합니다. 지금은 다음 공고를 기다려야 합니다";
   }
 
   function render() {
-    const evalResult = evaluate();
-    const { welfarePointEligible, workerSupportEligible } = evalResult;
+    const company = getCompany(state.companyType);
+    const result = gyeonggiYouthEligibility(state, company, incomeLimit);
 
-    $("#gywsWelfarePointResult").textContent = welfarePointEligible ? "대상 · 연 120만원" : "대상 아님";
-    $("#gywsWelfarePointReason").textContent = reasonFor("welfarePoint", evalResult);
+    $("#gywsWelfarePointResult").textContent = result.welfarePoint ? "조건 충족 · 연 120만원" : "대상 아님";
+    $("#gywsWelfarePointReason").textContent = reasonFor(result, company.welfarePointEligible, "대상 기업 형태가 아닙니다");
+    $("#gywsWorkerSupportResult").textContent = result.workerSupport ? "조건 충족 · 2년 480만원" : "대상 아님";
+    $("#gywsWorkerSupportReason").textContent = reasonFor(result, company.workerSupportEligible, "중소기업 재직자만 대상입니다");
 
-    $("#gywsWorkerSupportResult").textContent = workerSupportEligible ? "대상 · 2년 480만원" : "대상 아님";
-    $("#gywsWorkerSupportReason").textContent = reasonFor("workerSupport", evalResult);
-
-    const totalAnnual =
-      (welfarePointEligible ? 1_200_000 : 0) + (workerSupportEligible ? 2_400_000 : 0);
-    $("#gywsTotalResult").textContent = totalAnnual > 0 ? `${won(totalAnnual)} (연 환산)` : "해당 없음";
+    // 경기도는 청년 노동자 사업끼리의 중복 참여를 제한하므로 합산하지 않고 더 큰 하나를 보여준다.
+    $("#gywsTotalResult").textContent = result.workerSupport
+      ? `${won(2_400_000)} (청년노동자 지원사업)`
+      : result.welfarePoint
+        ? `${won(1_200_000)} (청년 복지포인트)`
+        : "해당 없음";
 
     syncURL();
   }
@@ -92,6 +78,7 @@
       gyeonggi: state.livesInGyeonggi ? "1" : "0",
       company: state.companyType,
       hours: state.weeklyHours,
+      tenure: state.tenureMonths,
       income: state.monthlyIncome,
     });
     history.replaceState(null, "", `?${p.toString()}`);
@@ -103,6 +90,7 @@
     if (p.has("gyeonggi")) state.livesInGyeonggi = p.get("gyeonggi") === "1";
     if (p.has("company")) state.companyType = p.get("company");
     if (p.has("hours")) state.weeklyHours = Number(p.get("hours"));
+    if (p.has("tenure")) state.tenureMonths = Number(p.get("tenure"));
     if (p.has("income")) state.monthlyIncome = Number(p.get("income"));
   }
 
@@ -122,7 +110,7 @@
   }
 
   document.getElementById("gywsResetBtn")?.addEventListener("click", () => {
-    state = { age: 27, livesInGyeonggi: true, companyType: "sme", weeklyHours: 40, monthlyIncome: 3_000_000 };
+    state = { age: 27, livesInGyeonggi: true, companyType: "sme", weeklyHours: 40, tenureMonths: 12, monthlyIncome: 3_000_000 };
     syncInputsFromState();
     render();
   });

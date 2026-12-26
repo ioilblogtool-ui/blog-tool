@@ -40,8 +40,8 @@ export const FCAC_INCOME_THRESHOLD: Record<number, { value: number; badge: "확�
   2: { value: 229_357, badge: "확인됨" },
   3: { value: 290_169, badge: "확인됨" },
   4: { value: 360_410, badge: "확인됨" },
-  5: { value: 410_000, badge: "추정" },
-  6: { value: 490_000, badge: "추정" },
+  5: { value: 410_439, badge: "확인됨" },
+  6: { value: 490_306, badge: "확인됨" },
 };
 
 export const FCAC_MONTHLY_AMOUNT_BY_CHILD: Record<number, number> = {
@@ -143,6 +143,7 @@ export const FCAC_SEO_CONTENT = {
     "자녀 수와 지역을 선택하면 예상 월 지원금과 최대 총 지원금을 볼 수 있습니다.",
   ],
   criteria: [
+    "예상 총액은 신청하는 달부터 아이가 만 36개월이 되는 달까지 남은 개월 수로 계산합니다.",
     "대상 연령, 소득 기준, 지원금액은 2026년 기준 다수 지자체 공통 운영 기준을 참고했습니다.",
     "거주 지역의 사업 참여 여부는 일반 기준으로 판정할 수 없어 항상 '확인 필요'로 표시합니다.",
     "최대 지원개월은 지역별로 다르며(서울 13개월, 그 외 12개월 사례), 정확한 값은 지자체 공고로 재확인해야 합니다.",

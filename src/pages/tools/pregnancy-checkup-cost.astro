@@ -24,7 +24,7 @@ import { pregnancyCheckupFaq, pregnancyTestItems } from "../../data/pregnancyChe
         <div class="op-panel__head"><p>입력</p><h2>현재 임신 상태</h2></div>
         <label class="op-field"><span>현재 임신 주수</span><input data-pcc-input="week" type="number" min="4" max="40" value="12" /></label>
         <label class="op-field"><span>현재까지 사용한 바우처</span><input data-pcc-input="usedVoucher" inputmode="numeric" value="200000" /></label>
-        <label class="op-check"><input data-pcc-input="multiple" type="checkbox" /> 다태아 임신</label>
+        <label class="op-field"><span>태아 수</span><select data-pcc-input="fetuses"><option value="1">1명 (바우처 100만 원)</option><option value="2">쌍둥이 (200만 원)</option><option value="3">세쌍둥이 (300만 원)</option><option value="4">네쌍둥이 (400만 원)</option></select></label>
         <label class="op-check"><input data-pcc-input="underserved" type="checkbox" /> 분만취약지 추가지원 반영</label>
         <label class="op-check"><input data-pcc-input="nipt" type="checkbox" checked /> NIPT 비용 포함</label>
         <label class="op-check"><input data-pcc-input="amnio" type="checkbox" /> 양수검사 비용 포함</label>
@@ -78,7 +78,7 @@ import { pregnancyCheckupFaq, pregnancyTestItems } from "../../data/pregnancyChe
         intro={[
           "임신 중 산부인과 검사비는 주수에 따라 발생하는 검사 항목이 달라지기 때문에 전체 비용을 한번에 파악하기 어렵습니다. 이 계산기는 현재 임신 주수를 기준으로 출산 전까지 남은 검사 항목과 예상 비용 범위, 국민행복카드 바우처 차감 후 실제 본인부담액을 계산합니다.",
           "임신 초기(5~13주)에는 임신 확인 초음파, 산전 기본 혈액검사, 1차 기형아 검사가 집중됩니다. NIPT(니프티 검사)를 선택하는 경우 이 시기에 40~70만 원의 비급여 비용이 추가됩니다. 중기(14~27주)에는 2차 기형아 검사, 정밀초음파, 임신성 당뇨 검사가 몰리며 검사비 지출이 가장 큰 구간입니다.",
-          "국민행복카드 임신·출산 바우처는 단태아 100만 원, 다태아 140만 원이 기본 지급됩니다. NIPT를 선택하면 바우처의 40~70%가 초기에 소진될 수 있으므로, 중기·후기 검사비를 감안해 바우처 사용 순서를 미리 계획하는 것이 중요합니다.",
+          "국민행복카드 임신·출산 바우처는 태아 한 명당 100만 원입니다. 쌍둥이는 200만 원, 세쌍둥이는 300만 원을 받습니다. NIPT를 선택하면 바우처의 40~70%가 초기에 소진될 수 있으므로, 중기·후기 검사비를 감안해 바우처 사용 순서를 미리 계획하는 것이 중요합니다.",
           "NIPT와 양수검사는 선택 검사입니다. NIPT는 혈액 검사로 주요 염색체 이상을 선별하는 비침습적 방법이며, 양수검사는 확진 목적의 침습적 검사입니다. 두 검사의 필요 여부는 산모 나이, 기존 검사 결과, 가족력 등을 바탕으로 담당 의료진과 상담해 결정해야 합니다.",
           "모든 검사비는 병원, 지역, 급여·비급여 적용 여부에 따라 실제 청구액이 달라집니다. 이 계산기의 금액은 예산 수립을 위한 참고 범위이며, 실제 비용은 산부인과에서 사전 확인하는 것이 정확합니다. 예상 검사비의 10% 정도를 예비비로 추가 확보해 두는 것을 권장합니다.",
           "후기(28~40주)에는 GBS 검사(35~37주)와 막달 진료, 태동 검사, 초음파가 이어지지만 분만 준비 위주의 검사라 비용 비중은 초기·중기보다 상대적으로 낮은 편입니다. NIPT, 양수검사, 3D·4D 초음파 같은 비급여 항목은 병원마다 가격 차이가 크므로 여러 산부인과의 견적을 미리 비교해보는 것이 예산을 정확히 잡는 데 도움이 됩니다.",
@@ -100,7 +100,7 @@ import { pregnancyCheckupFaq, pregnancyTestItems } from "../../data/pregnancyChe
       />
     </Fragment>
   </SimpleToolShell>
-  <script src="/scripts/pregnancy-checkup-cost.js" defer></script>
+  <script type="module" is:inline src="/scripts/pregnancy-checkup-cost.js?v=20261226a"></script>
 </BaseLayout>
 
 
