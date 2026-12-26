@@ -14,6 +14,13 @@ export const STOCKS = {
   semco: { name: "삼성전기", code: "009150" },
   samlife: { name: "삼성생명", code: "032830" },
   samct: { name: "삼성물산", code: "028260" },
+  hanwha: { name: "한화에어로스페이스", code: "012450" },
+  rotem: { name: "현대로템", code: "064350" },
+  lig: { name: "LIG디펜스앤에어로스페이스", code: "079550" },
+  kai: { name: "한국항공우주", code: "047810" },
+  doosan: { name: "두산에너빌리티", code: "034020" },
+  kepcoenc: { name: "한전기술", code: "052690" },
+  kepco: { name: "한국전력", code: "015760" },
   // 국내에 상장된 ETF. 시세를 다른 자료(증권상품시세정보)에서 받고, etf 값에 맞는 안내(ETF_NOTES)를 붙인다
   sp500: { name: "TIGER 미국S&P500", code: "360750", etf: "us" },
   nasdaq100: { name: "TIGER 미국나스닥100", code: "133690", etf: "us" },
@@ -40,6 +47,8 @@ export const SECTORS = {
   semi: { name: "반도체", stocks: ["hynix", "samsung"] },
   auto: { name: "자동차·로봇", stocks: ["hyundai", "kia"] },
   bank: { name: "은행", stocks: ["kb", "shinhan", "hana", "woori"] },
+  defense: { name: "방산", stocks: ["hanwha", "rotem", "lig", "kai"] },
+  nuclear: { name: "원전", stocks: ["doosan", "kepcoenc", "kepco"] },
   // 2026-12-23 종가 기준 시가총액 순서, 우선주 제외
   top: { name: "코스피 상위 10", stocks: ["samsung", "hynix", "square", "lges", "biologics", "semco", "hyundai", "samlife", "samct", "kb"] },
   usetf: { name: "미국 주식 ETF", stocks: ["sp500", "nasdaq100", "bigtech", "usai"] },
