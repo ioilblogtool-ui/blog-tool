@@ -346,11 +346,11 @@ function updateQuery(input) {
   params.set("income", String(input.otherRetirementIncome));
   params.set("inflation", String(input.inflationRate));
   params.set("return", String(input.annualReturnRate));
-  history.replaceState(null, "", `${location.pathname}?${params.toString()}`);
+  pageAddress.replace(`${location.pathname}?${params.toString()}`);
 }
 
 function restoreQuery() {
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const map = [
     ["age", "rfdCurrentAge"],
     ["retire", "rfdRetirementAge"],
@@ -402,7 +402,7 @@ function resetForm() {
 
 async function copyLink() {
   try {
-    await navigator.clipboard.writeText(location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     const button = $("copyRfdLinkBtn");
     if (!button) return;
     const original = button.textContent;

@@ -3,7 +3,7 @@ const report = dataNode ? JSON.parse(dataNode.textContent || "{}") : null;
 
 if (report) {
   const state = {
-    mode: new URLSearchParams(window.location.search).get("mode") || "gross",
+    mode: new URLSearchParams(pageAddress.search).get("mode") || "gross",
   };
 
   const modeButtons = Array.from(document.querySelectorAll("[data-mode]"));
@@ -26,9 +26,9 @@ if (report) {
   const fmt = (value) => `${Number(value) > 0 ? "+" : ""}${Number(value).toFixed(1)}%`;
 
   const updateUrl = () => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     params.set("mode", state.mode);
-    window.history.replaceState({}, "", `${window.location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${window.location.pathname}?${params.toString()}`);
   };
 
   const rowsById = new Map(report.tenYearRows.map((row) => [row.id, row]));

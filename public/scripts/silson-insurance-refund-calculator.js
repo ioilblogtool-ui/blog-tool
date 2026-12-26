@@ -369,11 +369,11 @@
     params.set("claimed", String(Math.round(state.claimedThisYear)));
     params.set("nb", String(Math.round(state.nonCoveredBenefitThisYear)));
     const next = `${window.location.pathname}?${params.toString()}`;
-    window.history.replaceState(null, "", next);
+    pageAddress.replace(next);
   }
 
   function loadFromUrl() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     const gen = params.get("gen");
     if (gen === "gen1" || gen === "gen2" || gen === "gen3" || gen === "gen4" || gen === "custom") {
       state.generation = gen;
@@ -487,7 +487,7 @@
     if (els.copyBtn) {
       els.copyBtn.addEventListener("click", async () => {
         try {
-          await navigator.clipboard.writeText(window.location.href);
+          await navigator.clipboard.writeText(pageAddress.href);
           els.copyBtn.textContent = "링크 복사됨";
           window.setTimeout(() => {
             els.copyBtn.textContent = "링크 복사";

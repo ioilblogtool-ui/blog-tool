@@ -165,11 +165,11 @@ import { INCOME_LIMIT, perChildAmount as amountFor } from "./child-incentive-cor
     params.set("at", state.applicationTiming);
     params.set("ht", state.household);
     ASSET_KEYS.forEach((key) => params.set(key, String(Math.round(state[key]))));
-    history.replaceState({}, "", `${location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${location.pathname}?${params.toString()}`);
   }
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (params.has("inc")) state.totalIncome = num(params.get("inc"));
     if (params.has("cc")) state.childCount = num(params.get("cc"), 1);
     if (params.has("at")) state.applicationTiming = params.get("at");
@@ -208,7 +208,7 @@ import { INCOME_LIMIT, perChildAmount as amountFor } from "./child-incentive-cor
 
   $("#cicCopyBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       $("#cicCopyBtn").textContent = "링크 복사 완료";
       setTimeout(() => {
         $("#cicCopyBtn").textContent = "링크 복사";

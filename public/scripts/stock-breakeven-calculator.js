@@ -292,11 +292,11 @@ function syncUrlParams() {
   params.set("tt", String(Math.round(state.transactionTaxRate * 100000) / 1000));
   if (state.currentPrice) params.set("cp", String(state.currentPrice));
   params.set("tr", String(state.targetReturnRate));
-  history.replaceState(null, "", `?${params.toString()}`);
+  pageAddress.replace(`?${params.toString()}`);
 }
 
 function loadFromUrlParams() {
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
   if (params.get("bp") && fields.buyPrice) fields.buyPrice.value = formatMoneyValue(params.get("bp"));
   if (params.get("qty") && fields.quantity) fields.quantity.value = params.get("qty");
   if (params.get("bf") && fields.buyFeeRate) fields.buyFeeRate.value = params.get("bf");
@@ -341,7 +341,7 @@ function applyPreset(presetId) {
 
 async function copyLink() {
   try {
-    await navigator.clipboard.writeText(location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     if (copyBtn) {
       const original = copyBtn.textContent;
       copyBtn.textContent = "링크 복사됨";

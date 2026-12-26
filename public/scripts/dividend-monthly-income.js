@@ -374,7 +374,7 @@ if (resetBtn) {
 if (copyBtn) {
   copyBtn.addEventListener("click", () => {
     syncUrl();
-    navigator.clipboard.writeText(window.location.href).catch(() => {});
+    navigator.clipboard.writeText(pageAddress.href).catch(() => {});
     copyBtn.textContent = "복사됨!";
     setTimeout(() => {
       copyBtn.textContent = "링크 복사";

@@ -354,7 +354,7 @@ function applyDefaults() {
 
 /** 예전 공유 링크(?salary=&taxfree=)는 한 번만 읽고 주소에서 지운다 */
 function hydrateLegacyQuery() {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const salary = Number(params.get("salary"));
   const taxfree = Number(params.get("taxfree"));
   if (Number.isFinite(salary) && salary > 0) $("ficMonthlySalary").value = String(Math.round(salary));
@@ -362,7 +362,7 @@ function hydrateLegacyQuery() {
   if (["salary", "taxfree", "dependents"].some((k) => params.has(k))) {
     ["salary", "taxfree", "dependents"].forEach((k) => params.delete(k));
     const q = params.toString();
-    history.replaceState(null, "", q ? `${location.pathname}?${q}` : location.pathname);
+    pageAddress.replace(q ? `${location.pathname}?${q}` : location.pathname);
   }
 }
 

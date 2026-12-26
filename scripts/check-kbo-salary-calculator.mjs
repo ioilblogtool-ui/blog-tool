@@ -30,6 +30,7 @@ async function screen(salary) {
   const teams = cards.map(({ avg }, i) => ({ dataset: { teamAvg: String(avg) }, querySelector: () => element(`team${i}`) }));
   globalThis.document = { querySelector: element, querySelectorAll: (s) => (s === '[data-team-avg]' ? teams : []), getElementById: (id) => element(`#${id}`) };
   globalThis.location = { search: '', href: 'http://localhost/' };
+  globalThis.pageAddress = { ...globalThis.location, replace() {} };
   await import(`../public/scripts/kbo-salary-calculator.js?kbo=${run += 1}`);
   return { rank: element('[data-ksc-output="leagueRank"]').textContent, ratios: cards.map((_, i) => element(`team${i}`).textContent) };
 }

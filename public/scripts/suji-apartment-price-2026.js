@@ -70,7 +70,7 @@
   };
 
   const readStateFromUrl = () => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     const complex = params.get("complex");
     const sort = params.get("sort");
     return {
@@ -80,11 +80,11 @@
   };
 
   const writeStateToUrl = (state) => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     params.set("complex", state.complex);
     params.set("sort", state.sort);
     const nextUrl = `${window.location.pathname}?${params.toString()}${window.location.hash}`;
-    window.history.replaceState({}, "", nextUrl);
+    pageAddress.replace(nextUrl);
   };
 
   const setText = (el, value) => {

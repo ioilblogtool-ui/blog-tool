@@ -498,13 +498,13 @@ function render() {
 }
 
 function syncUrl() {
-  const url = new URL(window.location.href);
+  const url = new URL(pageAddress.href);
   url.searchParams.set("state", encodeState(state));
-  window.history.replaceState({}, "", url);
+  pageAddress.replace(url);
 }
 
 function restoreFromUrl() {
-  const url = new URL(window.location.href);
+  const url = new URL(pageAddress.href);
   const raw = url.searchParams.get("state");
   if (!raw) {
     return createDefaultState();
@@ -638,7 +638,7 @@ function bindEvents() {
   els.copyBtn.addEventListener("click", async () => {
     syncUrl();
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       els.copyBtn.textContent = "링크 복사 완료";
       window.setTimeout(() => {
         els.copyBtn.textContent = "링크 복사";

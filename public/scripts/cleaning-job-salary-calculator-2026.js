@@ -39,10 +39,10 @@ import { calcMonthlyPay, won, getWeeklyHolidayEligible } from "./senior-job-shar
   $('[data-cjsc="hourlyWage"]')?.addEventListener("input", render);
 
   document.getElementById("cjscResetBtn")?.addEventListener("click", () => {
-    window.location.href = window.location.pathname;
+    pageAddress.reset();
   });
   document.getElementById("cjscCopyBtn")?.addEventListener("click", async () => {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
   });
 
   render();

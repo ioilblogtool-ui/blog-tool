@@ -543,7 +543,7 @@ $("#slrCopyLinkBtn")?.addEventListener("click", async (event) => {
   const button = event.currentTarget;
   render();
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     button.textContent = "링크 복사됨";
   } catch {
     button.textContent = "복사 실패";

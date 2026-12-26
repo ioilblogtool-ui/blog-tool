@@ -158,11 +158,11 @@ function syncUrlParams() {
   params.set("ec", String(state.extraCost));
   params.set("tm", state.taxMode);
   params.set("ty", String(state.taxYear));
-  history.replaceState(null, "", `?${params.toString()}`);
+  pageAddress.replace(`?${params.toString()}`);
 }
 
 function loadFromUrlParams() {
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
   if (params.get("asset") && fields.assetName) fields.assetName.value = params.get("asset");
   if (params.get("bp") && fields.averageBuyPrice) fields.averageBuyPrice.value = formatMoneyValue(params.get("bp"));
   if (params.get("qty") && fields.quantity) fields.quantity.value = params.get("qty");
@@ -196,7 +196,7 @@ function applyPreset(presetId) {
 
 async function copyLink() {
   try {
-    await navigator.clipboard.writeText(location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     if (copyBtn) {
       const original = copyBtn.textContent;
       copyBtn.textContent = "링크 복사됨";

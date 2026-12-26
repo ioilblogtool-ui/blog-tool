@@ -202,7 +202,7 @@ if (els.resetBtn) {
 if (els.copyBtn) {
   els.copyBtn.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       els.copyBtn.textContent = "복사됨!";
       setTimeout(() => {
         els.copyBtn.textContent = "링크 복사";

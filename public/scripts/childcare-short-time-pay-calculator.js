@@ -253,11 +253,11 @@ function syncQuery(state) {
   if (state.companyPayMode === "MANUAL" && state.manualCompanyPay !== null) {
     params.set("manual", String(Math.round(state.manualCompanyPay)));
   }
-  window.history.replaceState({}, "", `${window.location.pathname}?${params.toString()}`);
+  pageAddress.replace(`${window.location.pathname}?${params.toString()}`);
 }
 
 function applyQuery() {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const mapping = {
     wage: "cstpWage",
     before: "cstpBeforeHours",
@@ -341,7 +341,7 @@ if (document.querySelector('[data-calculator="childcare-short-time-pay-calculato
   });
   $("copyCstpLinkBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       flashButton($("copyCstpLinkBtn"), "링크 복사됨");
     } catch {
       flashButton($("copyCstpLinkBtn"), "복사 실패");

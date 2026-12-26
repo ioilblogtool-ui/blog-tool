@@ -277,11 +277,11 @@ const URL_FIELDS = {
 
 function syncUrl() {
   const params = new URLSearchParams(Object.entries(URL_FIELDS).map(([key, id]) => [key, $(id).type === "checkbox" ? ($(id).checked ? "1" : "0") : $(id).value]));
-  history.replaceState(null, "", `${location.pathname}?${params}`);
+  pageAddress.replace(`${location.pathname}?${params}`);
 }
 
 function restoreFromUrl() {
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
   Object.entries(URL_FIELDS).forEach(([key, id]) => {
     const el = $(id);
     const value = params.get(key);
@@ -323,7 +323,7 @@ if (page === "single-parental-leave-total") {
 
   $("copySingleLeaveLinkBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       flashButton($("copySingleLeaveLinkBtn"), "링크 복사됨");
     } catch {
       flashButton($("copySingleLeaveLinkBtn"), "복사 실패");

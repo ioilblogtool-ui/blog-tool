@@ -646,7 +646,7 @@ $("resetSkBonusBtn")?.addEventListener("click", () => {
 });
 $("copySkBonusLinkBtn")?.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     flashButton($("copySkBonusLinkBtn"), "링크 복사됨");
   } catch {
     flashButton($("copySkBonusLinkBtn"), "복사 실패");

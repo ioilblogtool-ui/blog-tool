@@ -129,9 +129,9 @@ import { readParam, writeParams } from "./url-state.js";
     });
   });
 
-  document.getElementById("accResetBtn")?.addEventListener("click", () => { window.location.href = window.location.pathname; });
+  document.getElementById("accResetBtn")?.addEventListener("click", () => { pageAddress.reset(); });
   document.getElementById("accCopyBtn")?.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(window.location.href); } catch {}
+    try { await navigator.clipboard.writeText(pageAddress.href); } catch {}
   });
 
   function restoreFromUrl() {

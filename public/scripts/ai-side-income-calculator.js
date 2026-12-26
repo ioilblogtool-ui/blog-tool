@@ -121,7 +121,7 @@ function syncUrl() {
   params.set("rate", String(state.baseHourlyRate));
   params.set("boost", String(state.aiProductivityBoost));
   params.set("tool", String(state.aiToolMonthlyCost));
-  window.history.replaceState({}, "", `${window.location.pathname}?${params.toString()}`);
+  pageAddress.replace(`${window.location.pathname}?${params.toString()}`);
 }
 
 function render(shouldSyncUrl = true) {
@@ -154,7 +154,7 @@ function applyPreset(jobType) {
 }
 
 function restoreFromUrl() {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const job = params.get("job");
   if (job && config.presets.some((item) => item.id === job)) state.jobType = job;
   state.hoursPerMonth = sanitizeNumber(params.get("hours"), state.hoursPerMonth);
@@ -184,7 +184,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   $("asicCopyLinkBtn")?.addEventListener("click", async () => {
     syncUrl();
-    await navigator.clipboard?.writeText(window.location.href);
+    await navigator.clipboard?.writeText(pageAddress.href);
   });
 
   render(false);

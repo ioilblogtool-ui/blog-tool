@@ -385,7 +385,7 @@ function bindEvents() {
 
   $("copySverLinkBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       setText("sverCopyStatus", "링크를 복사했습니다.");
     } catch {
       setText("sverCopyStatus", "주소창의 링크를 복사해 주세요.");

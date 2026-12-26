@@ -239,10 +239,10 @@ import { roundRate, useTodayRates } from "./exchange-rate.js";
   }
 
   document.getElementById("istResetBtn")?.addEventListener("click", () => {
-    window.location.href = window.location.pathname;
+    pageAddress.reset();
   });
   document.getElementById("istCopyBtn")?.addEventListener("click", async () => {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
   });
 
   populateSchools();

@@ -202,7 +202,7 @@ $("resetNegotiationBtn")?.addEventListener("click", () => {
 
 $("copyNegotiationLinkBtn")?.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     flashButton($("copyNegotiationLinkBtn"), "링크 복사됨");
   } catch {
     flashButton($("copyNegotiationLinkBtn"), "복사 실패");

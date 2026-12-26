@@ -185,11 +185,11 @@ import { assetIncome, WORK_DEDUCTION_RATE } from "./livelihood-income-core.js?v=
     if (state.carValue) params.set("cv", String(Math.round(state.carValue)));
     if (state.debt) params.set("debt", String(Math.round(state.debt)));
     if (state.hasCar || state.carValue) params.set("car", "yes");
-    history.replaceState({}, "", `${location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${location.pathname}?${params.toString()}`);
   }
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(pageAddress.search);
     const map = { hh: "householdSize", rg: "region", inc: "earnedIncome", pub: "publicTransferIncome", ha: "housingAsset", fa: "financialAsset", debt: "debt", ga: "generalAsset", oth: "otherIncome", ht: "housingType", cv: "carValue" };
     Object.entries(map).forEach(([param, key]) => {
       if (params.has(param)) state[key] = numberKeys.includes(key) ? num(params.get(param)) : params.get(param);
@@ -229,7 +229,7 @@ import { assetIncome, WORK_DEDUCTION_RATE } from "./livelihood-income-core.js?v=
 
   $("#lbircCopyBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       $("#lbircCopyBtn").textContent = "링크 복사 완료";
       setTimeout(() => { $("#lbircCopyBtn").textContent = "링크 복사"; }, 1600);
     } catch {

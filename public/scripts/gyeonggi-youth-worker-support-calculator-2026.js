@@ -81,11 +81,11 @@ import { gyeonggiYouthEligibility } from "./care-support-core.js?v=20261226a";
       tenure: state.tenureMonths,
       income: state.monthlyIncome,
     });
-    history.replaceState(null, "", `?${p.toString()}`);
+    pageAddress.replace(`?${p.toString()}`);
   }
 
   function restoreFromURL() {
-    const p = new URLSearchParams(location.search);
+    const p = new URLSearchParams(pageAddress.search);
     if (p.has("age")) state.age = Number(p.get("age"));
     if (p.has("gyeonggi")) state.livesInGyeonggi = p.get("gyeonggi") === "1";
     if (p.has("company")) state.companyType = p.get("company");
@@ -117,7 +117,7 @@ import { gyeonggiYouthEligibility } from "./care-support-core.js?v=20261226a";
 
   document.getElementById("gywsCopyBtn")?.addEventListener("click", () => {
     syncURL();
-    navigator.clipboard?.writeText(location.href).catch(() => {});
+    navigator.clipboard?.writeText(pageAddress.href).catch(() => {});
   });
 
   restoreFromURL();

@@ -61,8 +61,8 @@ import { shareFormUrl } from "./form-share-url.js?v=20261226a";
 
   root.addEventListener("input", render);
   root.addEventListener("change", render);
-  document.getElementById("resetPccBtn")?.addEventListener("click", () => location.assign(location.pathname));
-  document.getElementById("copyPccLinkBtn")?.addEventListener("click", () => navigator.clipboard?.writeText(location.href));
+  document.getElementById("resetPccBtn")?.addEventListener("click", () => pageAddress.reset());
+  document.getElementById("copyPccLinkBtn")?.addEventListener("click", () => navigator.clipboard?.writeText(pageAddress.href));
   shareFormUrl(root, "pcc");
   render();
 })();

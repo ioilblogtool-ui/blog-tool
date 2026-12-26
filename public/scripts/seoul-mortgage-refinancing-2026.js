@@ -17,7 +17,7 @@ function formatWon(value) {
 }
 
 function readStateFromUrl() {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const gap = Number(params.get("gap"));
   const sort = params.get("sort");
   state.gap = allowedGaps.includes(gap) ? gap : 0.9;
@@ -28,7 +28,7 @@ function writeStateToUrl() {
   const params = new URLSearchParams();
   params.set("gap", String(state.gap));
   params.set("sort", state.sort);
-  window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+  pageAddress.replace(`${window.location.pathname}?${params.toString()}`);
 }
 
 function getCalculatedRows() {

@@ -102,11 +102,11 @@ import { readParam, writeParams } from "./url-state.js";
   $$("[data-dvc-residence]").forEach((el) => el.addEventListener("input", render));
 
   document.getElementById("dvcResetBtn")?.addEventListener("click", () => {
-    window.location.href = window.location.pathname;
+    pageAddress.reset();
   });
   document.getElementById("dvcCopyBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       const btn = document.getElementById("dvcCopyBtn");
       if (btn) {
         const original = btn.textContent;

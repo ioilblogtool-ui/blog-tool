@@ -25,7 +25,7 @@ import { tierOf, topPercent, topPercentLabel } from "./salary-tier-core.js?v=202
   let mySal     = null;
 
   // ── URL 파라미터 복원 ──────────────────────────────────────────────────────
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const paramSal = parseInt(params.get('sal') || '', 10);
   if (paramSal > 0) {
     mySal = paramSal;
@@ -166,9 +166,9 @@ import { tierOf, topPercent, topPercentLabel } from "./salary-tier-core.js?v=202
     if (hint) hint.innerHTML = `비교 기업 ${DATA.length}곳 중 <strong>상위 ${pct}</strong> · 평균 대비 ${diffStr} · ${tier}티어`;
 
     // URL 파라미터 업데이트 (히스토리 교체)
-    const url = new URL(location.href);
+    const url = new URL(pageAddress.href);
     url.searchParams.set('sal', String(val));
-    history.replaceState(null, '', url.toString());
+    pageAddress.replace(url.toString());
   }
 
   // ── 이벤트 바인딩 ─────────────────────────────────────────────────────────
@@ -206,7 +206,7 @@ import { tierOf, topPercent, topPercentLabel } from "./salary-tier-core.js?v=202
   const copyBtn = document.getElementById('stCopyBtn');
   if (copyBtn) {
     copyBtn.addEventListener('click', () => {
-      navigator.clipboard?.writeText(location.href).then(() => {
+      navigator.clipboard?.writeText(pageAddress.href).then(() => {
         copyBtn.textContent = '복사 완료!';
         setTimeout(() => { copyBtn.textContent = '링크 복사'; }, 2000);
       });

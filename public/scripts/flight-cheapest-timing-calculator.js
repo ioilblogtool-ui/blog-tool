@@ -420,7 +420,7 @@ import { readBool, readParam, writeParams } from "./url-state.js";
     els.copy.addEventListener("click", async () => {
       recalculate();
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(pageAddress.href);
         els.copy.textContent = "복사 완료";
         window.setTimeout(() => {
           els.copy.textContent = "링크 복사";

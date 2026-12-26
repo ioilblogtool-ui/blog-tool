@@ -211,7 +211,7 @@
   copyLogBtn?.addEventListener("click", () => copyText(buildLogText(), copyLogBtn, "기록 복사"));
   printLogBtn?.addEventListener("click", () => window.print());
   resetBtn?.addEventListener("click", resetAll);
-  copyLinkBtn?.addEventListener("click", () => copyText(window.location.href, copyLinkBtn, "링크 복사"));
+  copyLinkBtn?.addEventListener("click", () => copyText(pageAddress.href, copyLinkBtn, "링크 복사"));
 
   renderChecklist();
   renderDanger();

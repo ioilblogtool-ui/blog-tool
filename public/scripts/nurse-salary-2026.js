@@ -74,7 +74,7 @@
       toggleCard(card);
     });
 
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     const selectedType = params.get("type");
     if (selectedType) {
       const target = grid.querySelector(`[data-type-id="${selectedType}"]`);

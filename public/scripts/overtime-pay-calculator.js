@@ -310,11 +310,11 @@ import { initPayrollYear } from "./payroll-year.js";
       popalamt: s.popalAmount,
       year:     payrollYear.value,
     });
-    history.replaceState(null, '', '?' + params.toString());
+    pageAddress.replace('?' + params.toString());
   }
 
   function restoreFromUrl() {
-    const p = new URLSearchParams(location.search);
+    const p = new URLSearchParams(pageAddress.search);
     if (!p.has('pay')) return;
 
     const setInput = (sel, val) => {
@@ -403,7 +403,7 @@ import { initPayrollYear } from "./payroll-year.js";
     // 링크 복사 버튼
     const copyBtn = document.getElementById('opcCopyLinkBtn');
     if (copyBtn) copyBtn.addEventListener('click', () => {
-      navigator.clipboard?.writeText(location.href).catch(() => {});
+      navigator.clipboard?.writeText(pageAddress.href).catch(() => {});
     });
   }
 

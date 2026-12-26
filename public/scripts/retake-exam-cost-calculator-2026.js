@@ -109,11 +109,11 @@ import { readParam, writeParams } from "./url-state.js";
   });
 
   document.getElementById("retakeResetBtn")?.addEventListener("click", () => {
-    window.location.href = window.location.pathname;
+    pageAddress.reset();
   });
   document.getElementById("retakeCopyBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       const btn = document.getElementById("retakeCopyBtn");
       if (btn) {
         const original = btn.textContent;

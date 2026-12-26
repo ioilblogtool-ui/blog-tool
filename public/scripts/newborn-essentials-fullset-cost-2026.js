@@ -131,11 +131,11 @@
     if (gradeEntries.length > 0) params.set('grades', gradeEntries.join(','));
     if (state.secondChild) params.set('second', '1');
     const query = params.toString();
-    window.history.replaceState({}, '', query ? `${window.location.pathname}?${query}` : window.location.pathname);
+    pageAddress.replace(query ? `${window.location.pathname}?${query}` : window.location.pathname);
   }
 
   function applyQuery() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     const off = params.get('off');
     if (off) {
       off.split(',').forEach((item) => {
@@ -208,7 +208,7 @@
 
     document.getElementById('copyNefcLinkBtn')?.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(pageAddress.href);
       } catch {
         /* clipboard unavailable */
       }

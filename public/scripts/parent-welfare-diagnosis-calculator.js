@@ -426,14 +426,14 @@ import { assetIncome, WORK_DEDUCTION_RATE } from "./livelihood-income-core.js?v=
       car: String(Math.round(s.carValue)),
       house: s.housingOwnership,
     });
-    window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${window.location.pathname}?${params.toString()}`);
   }
 
   // 공유 주소에 쓰는 이름. 광고·유입 추적 값(utm_source 등)만 붙은 주소는 복원하지 않는다.
   const SHARE_KEYS = ["age", "hh", "couple", "region", "ltci", "earned", "public", "other", "re", "fa", "debt", "car", "house"];
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (!SHARE_KEYS.some((key) => params.has(key))) return false;
     applyState({
       age: num(params.get("age"), initialState.age),
@@ -507,7 +507,7 @@ import { assetIncome, WORK_DEDUCTION_RATE } from "./livelihood-income-core.js?v=
     document.getElementById("pwdResetBtn")?.addEventListener("click", () => applyPreset("living-with-child"));
     document.getElementById("pwdCopyBtn")?.addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(pageAddress.href);
         const button = document.getElementById("pwdCopyBtn");
         if (button) {
           const original = button.textContent;
@@ -517,7 +517,7 @@ import { assetIncome, WORK_DEDUCTION_RATE } from "./livelihood-income-core.js?v=
           }, 1600);
         }
       } catch {
-        window.prompt("아래 주소를 복사하세요.", window.location.href);
+        window.prompt("아래 주소를 복사하세요.", pageAddress.href);
       }
     });
   }

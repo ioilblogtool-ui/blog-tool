@@ -250,7 +250,7 @@ function applyPreset(id) {
 }
 
 function applyQueryParams() {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const org = params.get("org");
   if (org === "police" || org === "fire") state.org = org;
   const rankId = params.get("rankId");
@@ -346,7 +346,7 @@ function init() {
   const copyBtn = document.getElementById("pfCopyBtn");
   if (copyBtn) {
     copyBtn.addEventListener("click", async () => {
-      const url = new URL(window.location.href);
+      const url = new URL(pageAddress.href);
       url.searchParams.set("org", state.org);
       url.searchParams.set("rankId", state.rankId);
       url.searchParams.set("step", String(state.step));

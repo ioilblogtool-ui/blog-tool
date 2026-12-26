@@ -129,7 +129,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-usep-preset]").forEach((btn) => btn.addEventListener("click", () => applyPreset(btn.dataset.usepPreset)));
   $("usepResetBtn")?.addEventListener("click", () => applyPreset(config.presets[0]?.id));
   $("usepCopyLinkBtn")?.addEventListener("click", async () => {
-    await navigator.clipboard?.writeText(window.location.href);
+    await navigator.clipboard?.writeText(pageAddress.href);
   });
   render();
   shareInputs({ buyRate: "usepBuyRate", sellRate: "usepSellRate", buy: "usepBuyPrice", sell: "usepSellPrice", qty: "usepQuantity", fee: "usepFeeRate", useFee: "usepIncludeFee" });

@@ -27,7 +27,7 @@ async function runScript(file, { search = '', values = {}, texts = {} }) {
   };
   globalThis.document = { querySelector: element, querySelectorAll: () => [], getElementById: (id) => element(`#${id}`), createElement: () => ({}) };
   globalThis.location = { search, pathname: '/', href: 'http://localhost/' };
-  globalThis.history = { replaceState() {} };
+  globalThis.pageAddress = { ...globalThis.location, replace() {} };
   globalThis.window = { location: globalThis.location };
   await import(`../public/scripts/${file}?run=${run += 1}`);
   return element;

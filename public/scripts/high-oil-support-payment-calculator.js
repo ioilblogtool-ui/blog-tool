@@ -65,7 +65,7 @@ import { shareFormUrl } from "./form-share-url.js?v=20261226a";
   copyButton?.addEventListener("click", async () => {
     const original = copyButton.textContent;
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       copyButton.textContent = "링크 복사됨";
     } catch {
       copyButton.textContent = "복사 실패";

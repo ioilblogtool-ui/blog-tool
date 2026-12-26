@@ -19,7 +19,7 @@ export function payrollYearFromParams(params, legacyKeys = [], fallback = defaul
  */
 export function initPayrollYear(onChange, legacyKeys = []) {
   const select = document.getElementById("payrollYear");
-  let value = payrollYearFromParams(new URLSearchParams(location.search), legacyKeys);
+  let value = payrollYearFromParams(new URLSearchParams(pageAddress.search), legacyKeys);
 
   const show = () => {
     if (select) select.value = value;
@@ -41,7 +41,7 @@ export function initPayrollYear(onChange, legacyKeys = []) {
     reset() {
       value = defaultPayrollYear();
       show();
-      if (new URLSearchParams(location.search).has("year")) writeParams({ year: value });
+      if (new URLSearchParams(pageAddress.search).has("year")) writeParams({ year: value });
     },
   };
 }

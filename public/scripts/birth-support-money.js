@@ -476,12 +476,12 @@ function renderChecklist(result) {
 /* ── URL ───────────────────────────────────────────── */
 
 function syncUrl(state) {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
   LEGACY_KEYS.forEach((key) => params.delete(key));
   params.delete("bd");
   Object.entries(serializeState(state)).forEach(([key, value]) => params.set(key, value));
   const query = params.toString();
-  window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
+  pageAddress.replace(`${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
 }
 
 function showUrlNotice(notices) {
@@ -550,7 +550,7 @@ function flashButton(button, label) {
 function init() {
   if (!configError) {
     const { state, notices } = parseUrlState(
-      new URLSearchParams(window.location.search),
+      new URLSearchParams(pageAddress.search),
       config,
       localRules.map((rule) => rule.regionCode),
     );
@@ -573,7 +573,7 @@ function init() {
 
   $("bsm-copy-link-btn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       flashButton($("bsm-copy-link-btn"), "링크 복사됨");
     } catch {
       flashButton($("bsm-copy-link-btn"), "복사 실패");

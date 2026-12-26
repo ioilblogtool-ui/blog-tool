@@ -238,7 +238,7 @@ import { formatTopPercent, leagueTopPercent } from "./kbo-league-rank-core.js?v=
   // 링크 복사
   document.getElementById("copyKscLinkBtn")?.addEventListener("click", () => {
     const input = read();
-    const url = new URL(location.href);
+    const url = new URL(pageAddress.href);
     url.searchParams.set("salary", String(input.salary));
     url.searchParams.set("year", payrollYear.value);
     if (input.includeSigning && input.signing > 0) {
@@ -249,7 +249,7 @@ import { formatTopPercent, leagueTopPercent } from "./kbo-league-rank-core.js?v=
   });
 
   // URL 복원
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
   if (params.has("salary")) {
     const v = Number(params.get("salary"));
     if (salaryInput) salaryInput.value = v.toLocaleString("ko-KR");

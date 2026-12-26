@@ -303,7 +303,7 @@ import { calculateHoldingTax, compareSpouseJoint, getResidentShare } from "./apa
     const copyButton = document.getElementById("copyAhtLinkBtn");
     if (copyButton) {
       copyButton.addEventListener("click", async () => {
-        const url = new URL(window.location.href);
+        const url = new URL(pageAddress.href);
         url.searchParams.set("price", String(state.officialPrice));
         url.searchParams.set("year", String(state.taxYear));
         url.searchParams.set("resident", state.isResident ? "1" : "0");
@@ -314,7 +314,7 @@ import { calculateHoldingTax, compareSpouseJoint, getResidentShare } from "./apa
       });
     }
 
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     const price = parseNumber(params.get("price"));
     if (price > 0) state.officialPrice = price;
     const year = Number(params.get("year"));

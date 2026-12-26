@@ -220,7 +220,7 @@ function syncUrl(state) {
   if (state.highRisk) params.set("highRisk", "1");
   if (state.underserved) params.set("underserved", "1");
   if (state.specialOptions.length > 0) params.set("special", state.specialOptions.join(","));
-  history.replaceState(null, "", `${location.pathname}?${params.toString()}`);
+  pageAddress.replace(`${location.pathname}?${params.toString()}`);
 }
 
 function setActiveButton(buttons, value, key) {
@@ -230,7 +230,7 @@ function setActiveButton(buttons, value, key) {
 }
 
 function restoreFromUrl() {
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
   if (params.has("week") && fields.week) fields.week.value = params.get("week");
   if (params.has("age") && fields.maternalAge) fields.maternalAge.value = params.get("age");
   if (params.has("maturity") && fields.maturityAge) fields.maturityAge.value = params.get("maturity");
@@ -295,7 +295,7 @@ if (resetBtn) {
 if (copyBtn) {
   copyBtn.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       copyBtn.textContent = "링크 복사됨";
       setTimeout(() => {
         copyBtn.textContent = "링크 복사";

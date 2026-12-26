@@ -158,11 +158,11 @@ import { bonusAfterTax } from "./bonus-net-core.js?v=20261226a";
     if (state.industryFilter !== "all") params.set("ind", state.industryFilter);
     if (state.sortBy !== "grossBonus") params.set("sort", state.sortBy);
     const query = params.toString();
-    history.replaceState({}, "", `${location.pathname}${query ? `?${query}` : ""}`);
+    pageAddress.replace(`${location.pathname}${query ? `?${query}` : ""}`);
   }
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (params.has("salary")) state.salary = clampSalary(num(params.get("salary"), initialState.salary));
     if (params.has("view")) state.viewMode = params.get("view") === "net" ? "net" : "gross";
     if (params.has("type")) state.typeFilter = params.get("type") || "all";
@@ -198,7 +198,7 @@ import { bonusAfterTax } from "./bonus-net-core.js?v=20261226a";
 
   $("#pebcCopyBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       $("#pebcCopyBtn").textContent = "링크 복사 완료";
       setTimeout(() => { $("#pebcCopyBtn").textContent = "링크 복사"; }, 1600);
     } catch {

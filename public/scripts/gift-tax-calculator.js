@@ -207,7 +207,7 @@ import { calcGiftTax } from "./gift-tax-core.js?v=20261225e";
   // copy link
   document.getElementById("copyGtcLinkBtn")?.addEventListener("click", () => {
     const input = read();
-    const url = new URL(location.href);
+    const url = new URL(pageAddress.href);
     url.searchParams.set("rel", input.relation);
     url.searchParams.set("amt", String(input.giftAmount));
     url.searchParams.set("prior", String(input.priorGiftAmount));
@@ -216,7 +216,7 @@ import { calcGiftTax } from "./gift-tax-core.js?v=20261225e";
   });
 
   // restore from URL
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
   if (params.has("rel")) {
     const relEl = root.querySelector('[data-gtc-input="relation"]');
     if (relEl) relEl.value = params.get("rel");

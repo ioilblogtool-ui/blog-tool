@@ -407,7 +407,7 @@ $("resetLgBonusBtn")?.addEventListener("click", () => {
 
 $("copyLgBonusLinkBtn")?.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     flashButton($("copyLgBonusLinkBtn"), "링크 복사됨");
   } catch {
     flashButton($("copyLgBonusLinkBtn"), "복사 실패");

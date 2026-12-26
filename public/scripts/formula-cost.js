@@ -228,15 +228,15 @@ function saveParams() {
     })
     .join("|");
 
-  const url = new URL(window.location.href);
+  const url = new URL(pageAddress.href);
   url.searchParams.set("months", months);
   url.searchParams.set("brands", selected);
   if (prices) url.searchParams.set("prices", prices);
-  history.replaceState(null, "", url.toString());
+  pageAddress.replace(url.toString());
 }
 
 function loadParams() {
-  const url    = new URL(window.location.href);
+  const url    = new URL(pageAddress.href);
   const months = url.searchParams.get("months");
   const brands = url.searchParams.get("brands");
   const prices = url.searchParams.get("prices");
@@ -282,7 +282,7 @@ function resetAll() {
     if (el) el.value = b.defaultPricePer100g;
   });
 
-  history.replaceState(null, "", window.location.pathname);
+  pageAddress.replace(window.location.pathname);
   calculate();
 }
 
@@ -314,7 +314,7 @@ resetBtn?.addEventListener("click", resetAll);
 
 copyBtn?.addEventListener("click", () => {
   saveParams();
-  navigator.clipboard?.writeText(window.location.href).then(() => {
+  navigator.clipboard?.writeText(pageAddress.href).then(() => {
     const orig = copyBtn.textContent;
     copyBtn.textContent = "복사됨!";
     setTimeout(() => { copyBtn.textContent = orig; }, 1500);

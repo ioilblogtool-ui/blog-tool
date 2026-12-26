@@ -137,7 +137,7 @@
 
     renderPanel(data);
     state.panelEl.classList.add("is-open");
-    history.replaceState(null, "", "#" + regionId);
+    pageAddress.replace("#" + regionId);
 
     if (state.isMobile) {
       state.panelEl.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -150,7 +150,7 @@
     document.querySelectorAll(".edu-map__region.is-active").forEach(function (el) {
       el.classList.remove("is-active");
     });
-    history.replaceState(null, "", location.pathname);
+    pageAddress.replace(location.pathname);
   }
 
   function renderPanel(data) {

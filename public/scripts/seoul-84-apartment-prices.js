@@ -287,11 +287,11 @@ function saveState() {
   if (state.priceMode !== "avg") params.set("price", state.priceMode);
   if (state.salaryMode !== "avgWorker") params.set("salary", state.salaryMode);
   if (state.compareIds.length) params.set("compare", state.compareIds.join(","));
-  history.replaceState(null, "", `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}`);
+  pageAddress.replace(`${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}`);
 }
 
 function applyQueryState() {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
   state.district = params.get("district") || "all";
   state.query = params.get("q") || "";
   state.grade = params.get("grade") || "all";
@@ -351,7 +351,7 @@ function handleCompareToggle(event) {
 
 async function copyCurrentLink() {
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     if (copyBtn) copyBtn.textContent = "링크 복사됨";
     window.setTimeout(() => {
       if (copyBtn) copyBtn.textContent = "링크 복사";

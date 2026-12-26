@@ -72,11 +72,11 @@ import { readParam, writeParams } from "./url-state.js";
   });
 
   document.getElementById("appfeeResetBtn")?.addEventListener("click", () => {
-    window.location.href = window.location.pathname;
+    pageAddress.reset();
   });
   document.getElementById("appfeeCopyBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       const btn = document.getElementById("appfeeCopyBtn");
       if (btn) {
         const original = btn.textContent;

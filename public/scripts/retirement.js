@@ -190,7 +190,7 @@ $("resetRetirementBtn")?.addEventListener("click", () => {
 
 $("copyRetirementLinkBtn")?.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     flashButton($("copyRetirementLinkBtn"), "링크 복사됨");
   } catch {
     flashButton($("copyRetirementLinkBtn"), "복사 실패");

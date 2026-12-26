@@ -145,7 +145,7 @@ function applyPreset(id) {
 }
 
 function applyQueryParams() {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const step = params.get("step");
   if (step) state.step = clampStep(step);
   SHARED_FLAGS.forEach((key) => {
@@ -203,7 +203,7 @@ function init() {
   const copyBtn = document.getElementById("tscCopyBtn");
   if (copyBtn) {
     copyBtn.addEventListener("click", async () => {
-      const url = new URL(window.location.href);
+      const url = new URL(pageAddress.href);
       url.searchParams.set("step", String(state.step));
       SHARED_FLAGS.forEach((key) => url.searchParams.set(key, String(Boolean(state[key]))));
       await navigator.clipboard?.writeText(url.toString());

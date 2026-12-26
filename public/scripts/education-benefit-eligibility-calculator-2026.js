@@ -211,14 +211,14 @@
     params.set("mid", String(state.middleCount));
     params.set("high", String(state.highCount));
     params.set("cost", state.showEducationCostSupport ? "1" : "0");
-    window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${window.location.pathname}?${params.toString()}`);
   }
 
   // 공유 주소에 쓰는 이름. 광고·유입 추적 값(utm_source 등)만 붙은 주소는 복원하지 않는다.
   const SHARE_KEYS = ["household", "income", "el", "mid", "high", "cost"];
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (!SHARE_KEYS.some((key) => params.has(key))) return;
     state.householdSize = clamp(num(params.get("household"), state.householdSize), 1, 6);
     state.monthlyRecognizedIncome = num(params.get("income"), state.monthlyRecognizedIncome);
@@ -260,7 +260,7 @@
     document.getElementById("ebeCopyBtn")?.addEventListener("click", async () => {
       const btn = document.getElementById("ebeCopyBtn");
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(pageAddress.href);
         if (btn) {
           const original = btn.textContent;
           btn.textContent = "링크 복사됨";

@@ -279,11 +279,11 @@ import { initPayrollYear } from "./payroll-year.js";
     params.set("ch", String(Math.round(state.children)));
     params.set("ta", String(Math.round(state.targetAssets)));
     params.set("year", payrollYear.value);
-    history.replaceState({}, "", `${location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${location.pathname}?${params.toString()}`);
   }
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(pageAddress.search);
     const map = {
       hs: "husbandSalary",
       ws: "wifeSalary",
@@ -338,7 +338,7 @@ import { initPayrollYear } from "./payroll-year.js";
 
   $("#cmcCopyBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       const btn = $("#cmcCopyBtn");
       if (btn) {
         const prev = btn.textContent;
@@ -348,7 +348,7 @@ import { initPayrollYear } from "./payroll-year.js";
         }, 1400);
       }
     } catch {
-      window.prompt("현재 계산 링크를 복사하세요.", location.href);
+      window.prompt("현재 계산 링크를 복사하세요.", pageAddress.href);
     }
   });
 

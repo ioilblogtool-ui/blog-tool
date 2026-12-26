@@ -319,7 +319,7 @@ function syncUrlParams(state) {
   params.set("bt", state.birthType);
   params.set("co", state.childOrder);
   if (state.exceptionReasonKeys.length) params.set("ex", state.exceptionReasonKeys.join(","));
-  history.replaceState(null, "", `?${params.toString()}`);
+  pageAddress.replace(`?${params.toString()}`);
 }
 
 function formatInput(el) {
@@ -336,7 +336,7 @@ function runCalculation() {
 }
 
 function restoreFromUrl() {
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const mode = params.get("mode");
   if (mode) {
     Array.from(fields.judgeMode || []).forEach((item) => {
@@ -380,7 +380,7 @@ function resetAll() {
 
 async function copyLink() {
   try {
-    await navigator.clipboard.writeText(location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     if (copyBtn) {
       const original = copyBtn.textContent;
       copyBtn.textContent = "링크 복사됨";
