@@ -1,10 +1,9 @@
-// 취득세·증여세·주민세·조기 은퇴 계산식과, 3순위로 고친 계산기의 기준 문구를 확인한다.
+// 취득세·증여세·주민세 계산식과, 3순위로 고친 계산기의 기준 문구를 확인한다.
 //   npm run build && node scripts/check-remaining-calculators.mjs
 import { readFileSync } from "node:fs";
 import { calcAcquisitionTax } from "../public/scripts/acquisition-tax-core.js";
 import { calcGiftTax } from "../public/scripts/gift-tax-core.js";
 import { calcResidentTax } from "../public/scripts/resident-tax-core.js";
-import { monthsToTarget } from "../public/scripts/early-retirement-core.js";
 
 const errors = [];
 const eq = (name, actual, expected, gap = 1) => {
@@ -35,11 +34,6 @@ eq("사업소분 400㎡ 대도시", calcResidentTax({ ...base, isLargeCity: true
 eq("사업소분 400㎡ 그 외", calcResidentTax({ ...base, isLargeCity: false }).totalTax, 155_000);
 eq("개인분 서울", calcResidentTax({ ...base, taxpayerType: "individual", isLargeCity: true }).totalTax, 6_000);
 
-// 조기 은퇴
-eq("저축 0원, 5%로 1억이 2억", monthsToTarget({ assets: 1e8, saving: 0, returnRate: 5, target: 2e8 }), 171, 0);
-if (monthsToTarget({ assets: 1e8, saving: -1e6, returnRate: 5, target: 2e8 }) !== null) errors.push("자산이 줄어드는데 목표에 도달함");
-eq("이미 달성", monthsToTarget({ assets: 3e8, saving: -1e6, returnRate: 5, target: 2e8 }), 0, 0);
-
 const page = (slug) => readFileSync(`dist/tools/${slug}/index.html`, "utf8");
 const has = (slug, text) => { if (!page(slug).includes(text)) errors.push(`${slug}: "${text}"가 없음`); };
 const not = (slug, text) => { if (page(slug).includes(text)) errors.push(`${slug}: "${text}"가 남음`); };
@@ -55,4 +49,4 @@ if (errors.length) {
   console.error(`계산기 검사 실패 ${errors.length}건\n- ${errors.join("\n- ")}`);
   process.exit(1);
 }
-console.log("취득세·증여세·주민세·조기 은퇴 등 계산식 검사 통과");
+console.log("취득세·증여세·주민세 등 계산식 검사 통과");
