@@ -1,6 +1,8 @@
 // DCA 적립식 투자 계산기 — 클라이언트 스크립트
 // 모든 수치는 과거 데이터 기반 참고 추정값이며, 미래 수익을 보장하지 않습니다.
 
+import { calcDca } from "./dca-investment-core.js?v=20261225f";
+
 // ── 설정 로드 ─────────────────────────────────────────────────────────────────
 const configEl = document.getElementById("dcaConfig");
 const { DCA_ASSETS, PERIOD_OPTIONS, DEFAULT_SELECTED_ASSETS, USD_KRW_RATES } =
@@ -65,104 +67,6 @@ function fmtMan(wonVal) {
   return `${Math.round(man).toLocaleString("ko-KR")}만원`;
 }
 
-// ── 계산 로직 ─────────────────────────────────────────────────────────────────
-/**
- * 단일 자산 DCA 시뮬레이션
- */
-function calcDca(asset, monthlyAmount, startYear, periods, useFx, useDividend) {
-  const endYear      = startYear + periods - 1;
-  const effectiveStart = Math.max(startYear, asset.availableFrom);
-  const totalMonths  = (endYear - effectiveStart + 1) * 12;
-
-  if (totalMonths <= 0) {
-    return { finalValue: 0, principal: 0, profit: 0, profitRate: 0, cagr: 0, yearlyValues: [], effectiveStartYear: effectiveStart, effectiveMonths: 0 };
-  }
-
-  // 월별 수익률 배열 생성
-  const monthlyRates = [];
-  for (let y = effectiveStart; y <= endYear; y++) {
-    const annualReturn = asset.yearlyReturns[y] ?? 0;
-    const annualDiv    = useDividend ? (asset.dividendYields?.[y] ?? 0) : 0;
-    const monthlyRate  = (annualReturn + annualDiv) / 12;
-    for (let m = 0; m < 12; m++) {
-      monthlyRates.push(monthlyRate);
-    }
-  }
-
-  // 환율 월별 조정 배열
-  const fxAdjust = [];
-  if (useFx && asset.currency === 'USD') {
-    for (let y = effectiveStart; y <= endYear; y++) {
-      const fxThis = USD_KRW_RATES[y]   ?? 1300;
-      const fxPrev = USD_KRW_RATES[y-1] ?? fxThis;
-      const fxReturn = (fxThis - fxPrev) / fxPrev;
-      for (let m = 0; m < 12; m++) {
-        fxAdjust.push(m === 11 ? fxReturn : 0);
-      }
-    }
-  } else {
-    for (let i = 0; i < monthlyRates.length; i++) fxAdjust.push(0);
-  }
-
-  // DCA 계산: 매월 투자, 이후 복리 성장
-  const N = monthlyRates.length;
-  const yearlyEndValues = new Array(Math.ceil(N / 12)).fill(0);
-
-  // 각 달에 투자한 금액이 기간 말까지 얼마가 되는지 계산
-  let totalValue = 0;
-  const monthFutureValues = [];
-
-  for (let i = 0; i < N; i++) {
-    let value = monthlyAmount;
-    for (let j = i; j < N; j++) {
-      value *= (1 + monthlyRates[j]);
-      value *= (1 + fxAdjust[j]);
-    }
-    monthFutureValues.push(value);
-  }
-
-  totalValue = monthFutureValues.reduce((s, v) => s + v, 0);
-
-  // 연도별 누적 잔액 계산 (라인차트용)
-  // 각 연도 말 시점까지 투자한 달들의 현재가치(해당 연도 말 기준) 합산
-  const yearlyValues = [];
-  for (let y = effectiveStart; y <= endYear; y++) {
-    const yIdx       = y - effectiveStart;
-    const endMonthIdx = (yIdx + 1) * 12; // 해당 연도 말 달 인덱스 (exclusive)
-
-    let yearEndValue = 0;
-    for (let i = 0; i < endMonthIdx && i < N; i++) {
-      let value = monthlyAmount;
-      for (let j = i; j <= endMonthIdx - 1 && j < N; j++) {
-        value *= (1 + monthlyRates[j]);
-        value *= (1 + fxAdjust[j]);
-      }
-      yearEndValue += value;
-    }
-
-    yearlyValues.push({ year: y, value: Math.round(yearEndValue) });
-  }
-
-  const principal   = monthlyAmount * totalMonths;
-  const profit      = totalValue - principal;
-  const profitRate  = principal > 0 ? (profit / principal) * 100 : 0;
-  const actualYears = totalMonths / 12;
-  const cagr        = principal > 0 && totalValue > 0
-    ? (Math.pow(totalValue / principal, 1 / actualYears) - 1) * 100
-    : 0;
-
-  return {
-    finalValue: Math.round(totalValue),
-    principal:  Math.round(principal),
-    profit:     Math.round(profit),
-    profitRate: Math.round(profitRate * 10) / 10,
-    cagr:       Math.round(cagr * 10) / 10,
-    yearlyValues,
-    effectiveStartYear: effectiveStart,
-    effectiveMonths:    totalMonths,
-  };
-}
-
 // ── 입력값 읽기 ───────────────────────────────────────────────────────────────
 function getMonthlyAmount() {
   const v = parseInt(monthlyInput?.value || "300000", 10);
@@ -180,18 +84,20 @@ function getSelectedAssets() {
 }
 
 // ── 렌더링 ────────────────────────────────────────────────────────────────────
+// 상장이 늦어 전체 기간을 채우지 못한 자산은 실제 적립 기간을 함께 보여준다.
+const periodNote = (r, periods) => (r.effectiveMonths < periods * 12 ? ` (${r.effectiveStartYear}년부터 ${r.effectiveMonths / 12}년)` : "");
+
 function renderKpiCards(results, monthlyAmount, periods) {
   if (!results.length) return;
 
   const best       = results[0];
-  const principal  = monthlyAmount * periods * 12;
 
   if (elTopFinalValue) elTopFinalValue.textContent = fmtBig(best.finalValue);
-  if (elTopFinalNote)  elTopFinalNote.textContent  = best.asset.name;
-  if (elPrincipal)     elPrincipal.textContent     = fmtBig(principal);
+  if (elTopFinalNote)  elTopFinalNote.textContent  = best.asset.name + periodNote(best, periods);
+  if (elPrincipal)     elPrincipal.textContent     = fmtBig(best.principal);
   if (elTopProfit)     elTopProfit.textContent     = fmtBig(best.profit);
-  if (elTopCagr)       elTopCagr.textContent       = `${best.cagr > 0 ? '+' : ''}${best.cagr}%`;
-  if (elTopCagrNote)   elTopCagrNote.textContent   = `${best.asset.name} · 연평균`;
+  if (elTopCagr)       elTopCagr.textContent       = `${best.annualReturn > 0 ? '+' : ''}${best.annualReturn}%`;
+  if (elTopCagrNote)   elTopCagrNote.textContent   = `${best.asset.name} · 넣은 시점 반영`;
 
   const count = results.length;
   if (elResultSub) {
@@ -314,7 +220,7 @@ function renderLineChart(results, startYear, endYear) {
   });
 }
 
-function renderRankTable(results) {
+function renderRankTable(results, periods) {
   if (!elRankBody) return;
 
   if (!results.length) {
@@ -334,11 +240,11 @@ function renderRankTable(results) {
     return `
       <tr>
         <td>${rankCell}</td>
-        <td><span style="${dotStyle}"></span>${r.asset.name}</td>
+        <td><span style="${dotStyle}"></span>${r.asset.name}${periodNote(r, periods)}</td>
         <td>${fmtBig(r.finalValue)}</td>
         <td>${r.profit >= 0 ? '+' : ''}${fmtBig(r.profit)}</td>
         <td>${r.profitRate >= 0 ? '+' : ''}${r.profitRate}%</td>
-        <td>${r.cagr >= 0 ? '+' : ''}${r.cagr}%</td>
+        <td>${r.annualReturn >= 0 ? '+' : ''}${r.annualReturn}%</td>
       </tr>
     `;
   }).join('');
@@ -351,10 +257,10 @@ function renderInsight(results, monthlyAmount, periods) {
 
   const best = results[0];
   elInsightText.textContent =
-    `매달 ${fmtMan(monthlyAmount)}씩 ${periods}년간 적립식 투자했을 때, ` +
+    `매달 ${fmtMan(monthlyAmount)}씩 ${best.effectiveMonths / 12}년간 적립식 투자했을 때, ` +
     `${best.asset.name}이(가) ${fmtBig(best.finalValue)}으로 가장 높은 수익을 기록했습니다. ` +
     `원금 ${fmtBig(best.principal)} 대비 ${best.profitRate >= 0 ? '+' : ''}${best.profitRate}% 수익이며, ` +
-    `연평균 ${best.cagr >= 0 ? '+' : ''}${best.cagr}% CAGR에 해당합니다.`;
+    `돈을 넣은 시점까지 반영한 연 수익률은 ${best.annualReturn >= 0 ? '+' : ''}${best.annualReturn}%입니다.`;
 
   elInsightCard.style.display = '';
 }
@@ -377,14 +283,14 @@ function runCalculation() {
   }
 
   const results = selectedAssets
-    .map((asset) => ({ asset, ...calcDca(asset, monthlyAmount, startYear, periods, useFx, useDividend) }))
+    .map((asset) => ({ asset, ...calcDca(asset, monthlyAmount, startYear, periods, useFx, useDividend, USD_KRW_RATES) }))
     .filter((r) => r.effectiveMonths > 0)
     .sort((a, b) => b.finalValue - a.finalValue);
 
   renderKpiCards(results, monthlyAmount, periods);
   renderBarChart(results);
   renderLineChart(results, startYear, endYear);
-  renderRankTable(results);
+  renderRankTable(results, periods);
   renderInsight(results, monthlyAmount, periods);
   syncUrlParams(monthlyAmount, periods, selectedAssets, useFx, useDividend);
 }

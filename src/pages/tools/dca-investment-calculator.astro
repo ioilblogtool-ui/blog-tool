@@ -193,7 +193,7 @@ const config = { DCA_ASSETS, PERIOD_OPTIONS, DEFAULT_SELECTED_ASSETS, USD_KRW_RA
         <article class="dca-kpi-card">
           <p>총 투자원금</p>
           <strong id="dcaPrincipal">-</strong>
-          <span>월 투자금 × 기간</span>
+          <span>1위 자산의 적립 기간 기준</span>
         </article>
         <article class="dca-kpi-card">
           <p>최고 총수익</p>
@@ -201,7 +201,7 @@ const config = { DCA_ASSETS, PERIOD_OPTIONS, DEFAULT_SELECTED_ASSETS, USD_KRW_RA
           <span>원금 대비 수익</span>
         </article>
         <article class="dca-kpi-card">
-          <p>최고 CAGR</p>
+          <p>연 수익률 (적립 기준)</p>
           <strong id="dcaTopCagr">-</strong>
           <span id="dcaTopCagrNote">연평균 수익률</span>
         </article>
@@ -246,7 +246,7 @@ const config = { DCA_ASSETS, PERIOD_OPTIONS, DEFAULT_SELECTED_ASSETS, USD_KRW_RA
               <th>최종 평가금액</th>
               <th>총수익</th>
               <th>수익률</th>
-              <th>CAGR</th>
+              <th>연 수익률</th>
             </tr>
           </thead>
           <tbody id="dcaRankTableBody">
@@ -268,7 +268,8 @@ const config = { DCA_ASSETS, PERIOD_OPTIONS, DEFAULT_SELECTED_ASSETS, USD_KRW_RA
         "2025년 수익률은 2026년 5월 21일 Yahoo Finance chart 데이터의 2024년 말·2025년 말 종가 기준으로 갱신했습니다.",
         "2026년은 아직 진행 중인 연도라 연간 적립식 계산에는 포함하지 않았습니다.",
         "환율은 연평균 원/달러 환율을 사용합니다. 실제 매매 환율과 차이가 있을 수 있습니다.",
-        "배당 재투자는 연간 배당수익률을 단순 가산하는 방식으로 세금·거래 비용은 반영되지 않습니다.",
+        "배당 재투자는 연간 배당수익률을 그해 수익률에 더하는 방식이며 세금·거래 비용은 반영되지 않습니다. S&P500·VOO·VTI·SCHD·BND의 2024년까지 수익률에는 배당이 이미 들어 있어 더하지 않습니다.",
+        "연 수익률은 매달 나눠 넣은 시점을 반영한 값이라, 처음에 한 번에 넣었다고 보는 CAGR과 다릅니다.",
         "TQQQ·SOXL·TECL 등 레버리지 ETF는 일일 기준 추종 상품입니다. 장기 보유 시 변동성 감쇠(Volatility Decay)로 인해 기초자산의 단순 배수와 실제 수익이 크게 달라질 수 있습니다.",
         "과거 수익률은 미래 성과를 보장하지 않습니다. 투자 전 반드시 공식 자료와 전문가 상담을 병행하세요."
       ]}
@@ -391,5 +392,5 @@ const config = { DCA_ASSETS, PERIOD_OPTIONS, DEFAULT_SELECTED_ASSETS, USD_KRW_RA
 
   <script id="dcaConfig" type="application/json" set:html={JSON.stringify(config)}></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script type="module" src={withBase("/scripts/dca-investment-calculator.js")}></script>
+  <script type="module" src={withBase("/scripts/dca-investment-calculator.js?v=20261225f")}></script>
 </BaseLayout>

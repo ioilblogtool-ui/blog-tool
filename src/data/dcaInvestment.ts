@@ -12,6 +12,8 @@ export interface DcaAsset {
   category: AssetCategory;
   currency: Currency;
   availableFrom: number;
+  /** 이 해까지의 yearlyReturns 에는 배당이 이미 들어 있다(총수익률). 이후는 가격 수익률이다. */
+  totalReturnThrough?: number;
   yearlyReturns: Record<number, number>;
   dividendYields?: Record<number, number>;
   color: string;
@@ -38,7 +40,7 @@ export const DCA_ASSETS: DcaAsset[] = [
   {
     id: 'SP500', name: 'S&P500', nameEn: 'S&P 500',
     category: 'INDEX_US', currency: 'USD',
-    availableFrom: 2005, color: '#1D9E75',
+    availableFrom: 2005, totalReturnThrough: 2024, color: '#1D9E75',
     yearlyReturns: {
       2005: 0.049,  2006: 0.158,  2007: 0.055,  2008: -0.370,
       2009: 0.265,  2010: 0.151,  2011: 0.021,  2012: 0.160,
@@ -842,7 +844,7 @@ export const DCA_ASSETS: DcaAsset[] = [
 {
   id: 'SCHD', name: 'SCHD (배당)', nameEn: 'Schwab SCHD',
   category: 'ETF', currency: 'USD',
-  availableFrom: 2011, color: '#16A34A',
+  availableFrom: 2011, totalReturnThrough: 2024, color: '#16A34A',
   yearlyReturns: {
     2011: 0.000,  2012: 0.155,  2013: 0.321,  2014: 0.111,
     2015: -0.023, 2016: 0.179,  2017: 0.193,  2018: -0.057,
@@ -896,7 +898,7 @@ export const DCA_ASSETS: DcaAsset[] = [
 {
   id: 'VOO', name: 'VOO (S&P500)', nameEn: 'Vanguard VOO',
   category: 'ETF', currency: 'USD',
-  availableFrom: 2011, color: '#005A8E',
+  availableFrom: 2011, totalReturnThrough: 2024, color: '#005A8E',
   yearlyReturns: {
     2011: 0.015,  2012: 0.160,  2013: 0.324,  2014: 0.137,
     2015: 0.014,  2016: 0.119,  2017: 0.218,  2018: -0.044,
@@ -913,7 +915,7 @@ export const DCA_ASSETS: DcaAsset[] = [
 {
   id: 'VTI', name: 'VTI (전체시장)', nameEn: 'Vanguard VTI',
   category: 'ETF', currency: 'USD',
-  availableFrom: 2005, color: '#00A1E0',
+  availableFrom: 2005, totalReturnThrough: 2024, color: '#00A1E0',
   yearlyReturns: {
     2005: 0.060,  2006: 0.157,  2007: 0.058,  2008: -0.370,
     2009: 0.288,  2010: 0.175,  2011: 0.012,  2012: 0.161,
@@ -958,7 +960,7 @@ export const DCA_ASSETS: DcaAsset[] = [
 {
   id: 'BND', name: 'BND (채권)', nameEn: 'Vanguard BND',
   category: 'ETF', currency: 'USD',
-  availableFrom: 2007, color: '#708090',
+  availableFrom: 2007, totalReturnThrough: 2024, color: '#708090',
   yearlyReturns: {
     2007: 0.069,  2008: 0.052,  2009: 0.059,  2010: 0.065,
     2011: 0.078,  2012: 0.042,  2013: -0.022, 2014: 0.059,
@@ -1425,7 +1427,7 @@ export const DEFAULT_SELECTED_ASSETS = ['SP500', 'NASDAQ100', 'KOSPI', 'AAPL', '
 export const DCA_FAQ = [
   {
     question: "이 계산기의 수익률 데이터는 어디서 왔나요?",
-    answer: "각 지수와 종목의 연간 종가 기준 수익률을 사용합니다. 2025년 수익률은 2026년 5월 21일 Yahoo Finance chart 데이터의 2024년 말·2025년 말 종가로 갱신했습니다. 배당 재투자 옵션을 켜면 연간 배당수익률을 단순 가산해 반영합니다.",
+    answer: "각 지수와 종목의 연간 종가 기준 수익률을 사용합니다. 2025년 수익률은 2026년 5월 21일 Yahoo Finance chart 데이터의 2024년 말·2025년 말 종가로 갱신했습니다. 배당 재투자 옵션을 켜면 연간 배당수익률을 더해 반영합니다.",
   },
   {
     question: "환율 반영을 켜면 무엇이 달라지나요?",
@@ -1433,7 +1435,7 @@ export const DCA_FAQ = [
   },
   {
     question: "배당 재투자는 어떻게 계산하나요?",
-    answer: "연간 배당수익률을 12등분해 매월 수익률에 가산하는 단순화 방식을 씁니다. 실제 배당 수령 시점, 세금, 거래 비용은 반영되지 않습니다.",
+    answer: "그해 수익률에 연간 배당수익률을 더한 뒤 매월 복리로 나눠 반영합니다. S&P500처럼 배당이 이미 포함된 수익률은 다시 더하지 않습니다. 실제 배당 수령 시점, 세금, 거래 비용은 반영되지 않습니다.",
   },
   {
     question: "개별 종목과 지수를 함께 비교할 수 있나요?",
@@ -1441,7 +1443,7 @@ export const DCA_FAQ = [
   },
   {
     question: "상장일 이전 기간은 어떻게 처리하나요?",
-    answer: "데이터가 없는 기간은 계산에서 제외하고, 실제 계산된 기간을 안내 문구로 표시합니다. 예를 들어 Tesla는 2010년 상장이므로 그 이전 기간은 제외됩니다.",
+    answer: "데이터가 없는 기간은 계산에서 제외하고, 실제 계산된 기간을 자산 이름 옆에 표시합니다. 예를 들어 Tesla는 2010년 상장이므로 그 이전 기간은 제외됩니다.",
   },
   {
   question: "왜 일부 종목은 데이터 기간이 짧나요?",

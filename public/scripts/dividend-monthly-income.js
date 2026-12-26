@@ -1,4 +1,5 @@
 import { readParam, readBool, writeParams } from "./url-state.js";
+import { calculateDividendIncome } from "./dividend-income-core.js?v=20261225f";
 
 const configEl = document.getElementById("dmiConfig");
 const { DEFAULT_DIVIDEND_INPUT, DMI_PRESETS } = JSON.parse(configEl?.textContent || "{}");
@@ -49,13 +50,6 @@ const out = {
   warningList: document.getElementById("dmiWarningList"),
 };
 
-const FREQ_CONFIG = {
-  monthly: { label: "월배당", paymentsPerYear: 12 },
-  quarterly: { label: "분기배당", paymentsPerYear: 4 },
-  semiannual: { label: "반기배당", paymentsPerYear: 2 },
-  annual: { label: "연배당", paymentsPerYear: 1 },
-};
-
 // ── State ─────────────────────────────────────────────────────────────────────
 const state = {
   mode: readParam("mode", DEFAULT_DIVIDEND_INPUT.mode),
@@ -94,104 +88,17 @@ function fmtCompact(n) {
 
 // ── Calculation ───────────────────────────────────────────────────────────────
 function calculate(s) {
-  const yield_ = Math.max(0.001, s.annualDividendYield) / 100;
-  const taxRate = Math.min(0.999, Math.max(0, s.taxRate)) / 100;
-
-  let effectivePrincipal;
-  let requiredPrincipal = null;
-
-  if (s.mode === "targetIncome") {
-    const grossTargetMonthly = s.targetMonthlyIncome / (1 - taxRate);
-    requiredPrincipal = (grossTargetMonthly * 12) / yield_;
-    effectivePrincipal = requiredPrincipal;
-  } else {
-    effectivePrincipal = s.principal;
-  }
-
-  const grossAnnual = effectivePrincipal * yield_;
-  const taxAmount = grossAnnual * taxRate;
-  const netAnnual = grossAnnual - taxAmount;
-  const netMonthly = netAnnual / 12;
-
-  const freqResults = Object.entries(FREQ_CONFIG).map(([key, cfg]) => ({
-    key,
-    label: cfg.label,
-    paymentsPerYear: cfg.paymentsPerYear,
-    grossPerPayment: grossAnnual / cfg.paymentsPerYear,
-    netPerPayment: netAnnual / cfg.paymentsPerYear,
-  }));
-
-  const snapshots = runSimulation(effectivePrincipal, s, yield_, taxRate);
-  const mid = Math.min(10, s.simulationYears);
-  const end = s.simulationYears;
-  const snapMid = snapshots[mid] || snapshots[snapshots.length - 1];
-  const snapEnd = snapshots[end] || snapshots[snapshots.length - 1];
-
+  const result = calculateDividendIncome(s);
   const warnings = [];
   if (s.annualDividendYield >= 10) {
     warnings.push("배당수익률 10% 이상은 원금 변동·배당 삭감 위험이 높습니다.");
   } else if (s.annualDividendYield >= 7) {
     warnings.push("고배당 주의: 분배금 감소 또는 ETF 가격 하락 위험이 있을 수 있습니다.");
   }
-  if (requiredPrincipal !== null && requiredPrincipal >= 500_000_000) {
+  if (result.requiredPrincipal !== null && result.requiredPrincipal >= 500_000_000) {
     warnings.push("목표 달성에 5억 원 이상이 필요합니다. 목표 금액이나 수익률을 조정해보세요.");
   }
-
-  return {
-    effectivePrincipal,
-    requiredPrincipal,
-    grossAnnual,
-    taxAmount,
-    netAnnual,
-    netMonthly,
-    freqResults,
-    snapshots,
-    snapMid,
-    snapEnd,
-    warnings,
-    midYear: mid,
-    endYear: end,
-  };
-}
-
-function runSimulation(initialPrincipal, s, monthlyYieldBase, taxRate) {
-  const monthlyYield = monthlyYieldBase / 12;
-  const monthlyPriceGrowth = s.priceGrowthRate / 100 / 12;
-  const monthlyDivGrowth = s.dividendGrowthRate / 100 / 12;
-
-  let principal = initialPrincipal;
-  let currentMonthlyYield = monthlyYield;
-  let cumulativeNet = 0;
-
-  const snapshots = [];
-  snapshots.push({
-    year: 0,
-    principal,
-    monthlyNetDividend: principal * currentMonthlyYield * (1 - taxRate),
-    cumulativeNet: 0,
-  });
-
-  const totalMonths = s.simulationYears * 12;
-  for (let m = 1; m <= totalMonths; m++) {
-    const grossDiv = principal * currentMonthlyYield;
-    const netDiv = grossDiv * (1 - taxRate);
-    cumulativeNet += netDiv;
-
-    principal = principal * (1 + monthlyPriceGrowth) + s.monthlyContribution;
-    if (s.reinvestEnabled) principal += netDiv;
-
-    currentMonthlyYield *= 1 + monthlyDivGrowth;
-
-    if (m % 12 === 0) {
-      snapshots.push({
-        year: m / 12,
-        principal,
-        monthlyNetDividend: principal * currentMonthlyYield * (1 - taxRate),
-        cumulativeNet,
-      });
-    }
-  }
-  return snapshots;
+  return { ...result, warnings };
 }
 
 // ── Chart ─────────────────────────────────────────────────────────────────────

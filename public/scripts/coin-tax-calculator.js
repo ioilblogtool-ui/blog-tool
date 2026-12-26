@@ -1,3 +1,5 @@
+import { calcCoinTax, formatPrice, formatPriceText, parsePrice } from "./coin-price-core.js?v=20261225f";
+
 const configEl = document.getElementById("coinTaxCalculatorConfig");
 const { CTC_RULES, CTC_DEFAULT_INPUT, CTC_SCENARIO_PRESETS } = JSON.parse(configEl?.textContent || "{}");
 
@@ -43,6 +45,7 @@ const resultEls = {
   deduction: document.getElementById("ctcDeductionValue"),
   taxableIncomeRow: document.getElementById("ctcTaxableIncomeRowValue"),
   estimatedTaxRow: document.getElementById("ctcEstimatedTaxRowValue"),
+  notYetNotice: document.getElementById("ctcNotYetNotice"),
   taxFreeNotice: document.getElementById("ctcTaxFreeNotice"),
 };
 
@@ -54,14 +57,8 @@ function clamp(n, min, max) {
   return Math.min(max, Math.max(min, n));
 }
 
-function parseMoneyValue(raw) {
-  return Math.max(0, parseInt(String(raw || "").replace(/[^\d]/g, ""), 10) || 0);
-}
-
-function formatMoneyValue(raw) {
-  const numeric = parseMoneyValue(raw);
-  return numeric.toLocaleString("ko-KR");
-}
+const parseMoneyValue = (raw) => parsePrice(raw) ?? 0;
+const formatMoneyValue = formatPriceText;
 
 function fmtBig(n) {
   if (!Number.isFinite(n)) return "-";
@@ -76,7 +73,7 @@ function fmtBig(n) {
 
 function fmtInlineMoney(n) {
   if (!Number.isFinite(n) || n <= 0) return "약 0원";
-  return `약 ${fmtBig(n)}`;
+  return `약 ${n < 10000 ? formatPrice(n) : fmtBig(n)}`;
 }
 
 function pctToRate(value) {
@@ -92,63 +89,6 @@ function readForm() {
   state.sellFeeRate = pctToRate(fields.sellFeeRate?.value);
   state.extraCost = parseMoneyValue(fields.extraCost?.value);
   state.taxYear = parseInt(fields.taxYear?.value || CTC_RULES.defaultTaxYear, 10);
-}
-
-function calcBuyAmount(input) {
-  return input.averageBuyPrice * input.quantity;
-}
-
-function calcSellAmount(input) {
-  return input.sellPrice * input.quantity;
-}
-
-function calcBuyFee(buyAmount, input) {
-  return buyAmount * input.buyFeeRate;
-}
-
-function calcSellFee(sellAmount, input) {
-  return sellAmount * input.sellFeeRate;
-}
-
-function calcCapitalGain(sellAmount, buyAmount, totalFee, extraCost) {
-  return sellAmount - buyAmount - totalFee - extraCost;
-}
-
-function calcTaxableIncome(capitalGain) {
-  return Math.max(0, capitalGain - CTC_RULES.basicDeduction);
-}
-
-function calcAppliedTaxRate(input) {
-  return input.taxMode === "incomeTaxOnly" ? CTC_RULES.incomeTaxRate : CTC_RULES.effectiveTaxRate;
-}
-
-function calculate(input) {
-  const buyAmount = calcBuyAmount(input);
-  const sellAmount = calcSellAmount(input);
-  const buyFee = calcBuyFee(buyAmount, input);
-  const sellFee = calcSellFee(sellAmount, input);
-  const totalFee = buyFee + sellFee;
-  const capitalGain = calcCapitalGain(sellAmount, buyAmount, totalFee, input.extraCost);
-  const taxableIncome = calcTaxableIncome(capitalGain);
-  const appliedTaxRate = calcAppliedTaxRate(input);
-  const estimatedTax = taxableIncome * appliedTaxRate;
-  const afterTaxProfit = capitalGain - estimatedTax;
-  const netReceipt = sellAmount - sellFee - estimatedTax;
-
-  return {
-    buyAmount,
-    sellAmount,
-    buyFee,
-    sellFee,
-    totalFee,
-    capitalGain,
-    taxableIncome,
-    estimatedTax,
-    afterTaxProfit,
-    netReceipt,
-    appliedTaxRate,
-    isTaxFree: taxableIncome <= 0,
-  };
 }
 
 function setText(el, text) {
@@ -182,11 +122,11 @@ function renderTaxModeState() {
 }
 
 function updateUI(result) {
-  setText(resultEls.resultSubcopy, `${state.assetName || "코인"} · 수량 ${state.quantity} · 과세 기준 ${state.taxYear}년 참고`);
+  setText(resultEls.resultSubcopy, `${state.assetName || "코인"} · 수량 ${state.quantity} · ${result.beforeTaxation ? "2028년까지 매도(과세 전)" : "2029년 이후 매도 기준"}`);
   setText(resultEls.capitalGain, fmtBig(result.capitalGain));
   setText(resultEls.taxableIncome, fmtBig(result.taxableIncome));
   setText(resultEls.estimatedTax, fmtBig(result.estimatedTax));
-  setText(resultEls.estimatedTaxNote, `${Math.round(result.appliedTaxRate * 100)}% 기준`);
+  setText(resultEls.estimatedTaxNote, result.beforeTaxation ? "과세 시작 전이라 0원" : `${Math.round(result.appliedTaxRate * 100)}% 기준`);
   setText(resultEls.afterTaxProfit, fmtBig(result.afterTaxProfit));
   setText(resultEls.netReceipt, fmtBig(result.netReceipt));
 
@@ -201,8 +141,9 @@ function updateUI(result) {
   setText(resultEls.taxableIncomeRow, fmtBig(result.taxableIncome));
   setText(resultEls.estimatedTaxRow, fmtBig(result.estimatedTax));
 
+  if (resultEls.notYetNotice) resultEls.notYetNotice.hidden = !result.beforeTaxation;
   if (resultEls.taxFreeNotice) {
-    resultEls.taxFreeNotice.hidden = !result.isTaxFree;
+    resultEls.taxFreeNotice.hidden = !result.isTaxFree || result.beforeTaxation;
   }
 }
 
@@ -229,7 +170,11 @@ function loadFromUrlParams() {
   if (params.get("bf") && fields.buyFeeRate) fields.buyFeeRate.value = params.get("bf");
   if (params.get("sf") && fields.sellFeeRate) fields.sellFeeRate.value = params.get("sf");
   if (params.get("ec") && fields.extraCost) fields.extraCost.value = formatMoneyValue(params.get("ec"));
-  if (params.get("ty") && fields.taxYear) fields.taxYear.value = params.get("ty");
+  if (params.get("ty") && fields.taxYear) {
+    // 예전 공유 링크: 2027 은 "과세 시행 이후", 2026 은 "시행 전"을 뜻했다.
+    const year = Number(params.get("ty"));
+    fields.taxYear.value = year === 2026 || year === 2028 ? "2028" : "2029";
+  }
 
   const taxMode = params.get("tm");
   if (taxMode === "effective" || taxMode === "incomeTaxOnly") state.taxMode = taxMode;
@@ -283,7 +228,7 @@ function runCalculation() {
   renderHints();
   renderTaxModeState();
   renderPresetState();
-  const result = calculate(state);
+  const result = calcCoinTax(state, CTC_RULES);
   updateUI(result);
   syncUrlParams();
 }
