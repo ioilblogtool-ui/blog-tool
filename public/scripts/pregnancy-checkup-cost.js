@@ -1,3 +1,5 @@
+import { shareFormUrl } from "./form-share-url.js?v=20261226a";
+
 (() => {
   const root = document.querySelector("[data-pcc-root]");
   if (!root) return;
@@ -17,7 +19,7 @@
   function read() {
     return {
       week: Math.min(40, Math.max(4, num(root.querySelector("[data-pcc-input='week']")?.value))),
-      multiple: root.querySelector("[data-pcc-input='multiple']")?.checked || false,
+      fetuses: Math.min(4, Math.max(1, Math.round(num(root.querySelector("[data-pcc-input='fetuses']")?.value) || 1))),
       underserved: root.querySelector("[data-pcc-input='underserved']")?.checked || false,
       nipt: root.querySelector("[data-pcc-input='nipt']")?.checked || false,
       amnio: root.querySelector("[data-pcc-input='amnio']")?.checked || false,
@@ -26,7 +28,7 @@
   }
 
   function calculate(input) {
-    const voucher = (input.multiple ? 1400000 : 1000000) + (input.underserved ? 200000 : 0);
+    const voucher = 1000000 * input.fetuses + (input.underserved ? 200000 : 0);
     const remaining = tests.filter((test) => {
       if (test.endWeek < input.week) return false;
       if (test.id === "nipt" && !input.nipt) return false;
@@ -59,7 +61,8 @@
 
   root.addEventListener("input", render);
   root.addEventListener("change", render);
-  document.getElementById("resetPccBtn")?.addEventListener("click", () => location.reload());
+  document.getElementById("resetPccBtn")?.addEventListener("click", () => location.assign(location.pathname));
   document.getElementById("copyPccLinkBtn")?.addEventListener("click", () => navigator.clipboard?.writeText(location.href));
+  shareFormUrl(root, "pcc");
   render();
 })();

@@ -1,3 +1,6 @@
+import { careAllowanceMonths } from "./care-support-core.js?v=20261226a";
+import { shareFormUrl } from "./form-share-url.js?v=20261226a";
+
 (() => {
   const root = document.querySelector(".fcac-page");
   const dataEl = document.getElementById("fcac-data");
@@ -42,12 +45,14 @@
 
     const householdKey = Math.min(Math.max(s.householdSize, 1), 6);
     const incomeEntry = cfg.incomeThreshold[householdKey] || cfg.incomeThreshold[6];
-    const isIncomeEligible = s.healthInsuranceFee <= incomeEntry.value;
+    const isIncomeKnown = s.healthInsuranceFee > 0;
+    const isIncomeEligible = isIncomeKnown && s.healthInsuranceFee <= incomeEntry.value;
 
     const childCountKey = Math.min(Math.max(s.childCount, 1), 3);
     const monthlyAmount = cfg.monthlyAmountByChild[childCountKey] || 0;
     const maxMonths = cfg.maxMonthsByRegion[s.region] || 12;
-    const maxTotalAmount = monthlyAmount * maxMonths;
+    const payableMonths = careAllowanceMonths(ageMonths, { minAgeMonths: cfg.minAgeMonths, maxAgeMonths: cfg.maxAgeMonths, maxMonths });
+    const maxTotalAmount = monthlyAmount * payableMonths;
 
     const coreEligible = isAgeEligible && isCareGapEligible && isCareHoursEligible && isIncomeEligible;
     const judgement = coreEligible ? "likely" : "partial";
@@ -57,10 +62,12 @@
       isAgeEligible,
       isCareGapEligible,
       isCareHoursEligible,
+      isIncomeKnown,
       isIncomeEligible,
       incomeEntry,
       monthlyAmount,
       maxMonths,
+      payableMonths,
       maxTotalAmount,
       judgement,
     };
@@ -94,12 +101,14 @@
   function render(result) {
     $('[data-fcac-result="judgement"]').textContent = judgementLabel(result.judgement);
     $('[data-fcac-result="ageCheck"]').textContent = result.isAgeEligible ? "충족" : "미충족";
-    $('[data-fcac-result="incomeCheck"]').textContent = result.isIncomeEligible ? "충족" : "미충족";
+    $('[data-fcac-result="incomeCheck"]').textContent = !result.isIncomeKnown ? "보험료 입력 필요" : result.isIncomeEligible ? "충족" : "미충족";
     $('[data-fcac-result="incomeBadge"]').textContent = `(${result.incomeEntry.badge})`;
     $('[data-fcac-result="careHoursCheck"]').textContent = result.isCareHoursEligible ? "충족" : "미충족";
     $('[data-fcac-result="regionCheck"]').textContent = "확인 필요";
-    $('[data-fcac-result="monthlyAmount"]').textContent = won(result.monthlyAmount);
-    $('[data-fcac-result="maxTotal"]').textContent = `${won(result.maxTotalAmount)} (최대 ${result.maxMonths}개월)`;
+    $('[data-fcac-result="monthlyAmount"]').textContent = result.judgement === "likely" ? won(result.monthlyAmount) : "조건 충족 시 " + won(result.monthlyAmount);
+    $('[data-fcac-result="maxTotal"]').textContent = result.payableMonths === 0
+      ? "대상 연령이 지났습니다"
+      : `${result.judgement === "likely" ? "" : "조건 충족 시 "}${won(result.maxTotalAmount)} (${result.payableMonths}개월)`;
   }
 
   function refresh() {
@@ -138,5 +147,8 @@
     }
   });
 
+  const syncUrl = shareFormUrl(root, "fcac");
+  $$("[data-fcac-preset]").forEach((button) => button.addEventListener("click", syncUrl));
+  $("#fcacResetBtn")?.addEventListener("click", syncUrl);
   refresh();
 })();
