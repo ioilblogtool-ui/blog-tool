@@ -357,15 +357,15 @@ export const tools: ToolMeta[] = [
   {
     slug: "professor-salary-calculator-2026",
     title: "대학교수 연봉 계산기 2026",
-    description: "대학 유형(국립·사립상위·사립중위·지방사립)과 직급·연차를 입력하면 2026년 예상 연봉 범위를 계산하는 페이지",
+    description: "대학 구분과 직급, 내 연봉을 입력하면 교수 평균보다 얼마나 많고 적은지 계산합니다.",
     order: 1.71,
     eyebrow: "교수 연봉",
     category: "calculator",
     iframeReady: true,
     badges: ["신규", "교수", "연봉"],
     previewStats: [
-      { label: "국립대 조교수", value: "5,800만~" },
-      { label: "사립상위 정교수", value: "~1억6,000만" }
+      { label: "조교수 평균", value: "5,930만원" },
+      { label: "정교수 평균", value: "1억 2,014만원" }
     ]
   },
   {

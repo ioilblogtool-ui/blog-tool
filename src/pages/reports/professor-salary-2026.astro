@@ -2,19 +2,22 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
-import InfoNotice from "../../components/InfoNotice.astro";
 import NextSteps from "../../components/NextSteps.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import GapBar from "../../components/GapBar.astro";
 import { formatManwon } from "../../../public/scripts/gap-bar.js";
 import {
+  EXTRA_INCOME,
+  NATIONAL_PAY_STEPS_2026,
+  NON_TENURE_ROWS,
   PF_META,
-  PF_HERO_STATS,
-  PROFESSOR_TYPES,
-  RANK_ROWS,
-  RESEARCH_INCOME,
-  UNIVERSITY_GROUPS,
+  PF_NATIONWIDE,
+  PF_SOURCES,
   PROFESSOR_FAQ,
+  PROFESSOR_RANKS,
+  SCHOOL_GROUPS,
+  UNIVERSITY_ROWS,
+  schoolGroup,
 } from "../../data/professorSalary2026";
 import "../../styles/scss/pages/_teacher-salary-2026.scss";
 import "../../styles/scss/pages/_professor-salary-2026.scss";
@@ -25,29 +28,25 @@ const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
 
 const fmtWon = (n: number) => n.toLocaleString("ko-KR");
+const inManwon = (n: number) => fmtWon(Math.round(n / 10_000));
 
 const faqItems = PROFESSOR_FAQ.map((f) => ({ question: f.q, answer: f.a }));
 
-// 핵심 차이: 직급별 평균. 기준 직급은 화면에서 바꿀 수 있다.
-const RANK_AVERAGES = [
-  { name: "조교수", value: PF_HERO_STATS.assistantProfAnnual },
-  { name: "부교수", value: PF_HERO_STATS.associateProfAnnual },
-  { name: "정교수", value: PF_HERO_STATS.fullProfAnnual },
-];
+// 핵심 차이: 직급별 전국 평균. 기준 직급은 화면에서 바꿀 수 있다.
+const RANK_AVERAGES = PROFESSOR_RANKS.map((name) => ({ name, value: PF_NATIONWIDE[name] }));
 const rankAverageMax = Math.max(...RANK_AVERAGES.map((r) => r.value));
 const baseRank = RANK_AVERAGES[0];
 const topRank = RANK_AVERAGES[RANK_AVERAGES.length - 1];
-const privateFullProf = RANK_ROWS.find((r) => r.rank === "교수")!;
 
-// 직급표 안의 범위 막대: 모든 칸이 같은 눈금을 쓴다.
-const rangeMax = Math.max(...RANK_ROWS.flatMap((r) => [r.nationalMax, r.privateTopMax]));
-const rangeStyle = (min: number, max: number) =>
-  `margin-left:${(min / rangeMax) * 100}%;width:${((max - min) / rangeMax) * 100}%`;
+const averageRows = [{ id: "all", label: "전국 평균", averages: PF_NATIONWIDE }, ...SCHOOL_GROUPS];
+const national = schoolGroup("national").averages;
+const privateSchool = schoolGroup("private").averages;
+const seoul = schoolGroup("seoul").averages;
+const nonmetro = schoolGroup("nonmetro").averages;
 
-// 대학 그룹 순위: 평균 연봉이 높은 순
-const uniRanking = [...UNIVERSITY_GROUPS].sort((a, b) => b.avgAnnual - a.avgAnnual);
-const uniMax = uniRanking[0].avgAnnual;
-const uniRank = (value: number) => uniRanking.filter((u) => u.avgAnnual > value).length + 1;
+// 대학별 순위: 정교수 평균이 높은 순
+const uniRanking = [...UNIVERSITY_ROWS].sort((a, b) => b.full - a.full);
+const uniMax = uniRanking[0].full;
 ---
 
 <BaseLayout title={PF_META.title} description={PF_META.description}>
@@ -58,8 +57,8 @@ const uniRank = (value: number) => uniRanking.filter((u) => u.avgAnnual > value)
     <!-- A. Hero -->
     <CalculatorHero
       eyebrow="직업·연봉 리포트"
-      title="대학교수 연봉 완전 정리 2026"
-      description="조교수·부교수·정교수 직급별 연봉 · 국립대 vs 사립대 차이 · 연구비·외부 수입까지 한눈에"
+      title="대학교수 연봉 2026"
+      description="조교수·부교수·정교수 평균 연봉을 국공립·사립, 서울·지방으로 나눠 비교합니다."
     />
 
     <!-- B. 핵심 차이 -->
@@ -69,15 +68,15 @@ const uniRank = (value: number) => uniRanking.filter((u) => u.avgAnnual > value)
           <p class="pf-finding__lead" id="pf-finding-lead">{topRank.name}는 {baseRank.name}보다 연봉이</p>
           <p class="pf-finding__amount" id="pf-finding-amount">{formatManwon(topRank.value - baseRank.value)} 많아요</p>
         </div>
-        <p class="pf-finding__note"><span class="ts-badge ts-badge--estimate">추정</span> 직급별 평균 기준, 연구비 미포함</p>
+        <p class="pf-finding__note"><span class="ts-badge ts-badge--ref">2021년 교육부 자료</span> 4년제 일반대 전국 평균, 세전</p>
         <dl class="pf-facts">
           <div>
-            <dt>사립 상위권 정교수 최고</dt>
-            <dd>{formatManwon(privateFullProf.privateTopMax)}</dd>
+            <dt>국공립 정교수 평균</dt>
+            <dd>{formatManwon(national.정교수)}</dd>
           </div>
           <div>
-            <dt>시간강사 학점당</dt>
-            <dd>약 {fmtWon(PF_HERO_STATS.adjunctPerCredit)}원</dd>
+            <dt>사립 정교수 평균</dt>
+            <dd>{formatManwon(privateSchool.정교수)}</dd>
           </div>
         </dl>
       </div>
@@ -101,7 +100,7 @@ const uniRank = (value: number) => uniRanking.filter((u) => u.avgAnnual > value)
             />
           ))}
         </div>
-        <p class="pf-finding__note">조교수는 국립·주요사립 평균, 부교수는 테뉴어 취득 후 기준입니다. 시간강사 강의료는 대학별 편차가 큽니다.</p>
+        <p class="pf-finding__note">각종 수당과 급여 성격의 연구비가 들어 있습니다. 4년제 대학의 직급별 전국 평균은 2021년보다 새로운 공개 자료를 찾지 못했습니다.</p>
       </div>
     </section>
 
@@ -109,123 +108,54 @@ const uniRank = (value: number) => uniRanking.filter((u) => u.avgAnnual > value)
     <NextSteps
       title="내 조건으로 이어서 확인하기"
       steps={[
-        { href: "/tools/professor-salary-calculator-2026/", label: "내 직급·연차로 교수 연봉 계산", description: "대학 유형과 직급을 고르면 월 실수령까지 추정합니다." },
+        { href: "/tools/professor-salary-calculator-2026/", label: "내 연봉과 교수 평균 비교", description: "대학 구분과 직급을 고르면 평균과의 차이를 계산합니다." },
         { href: "/reports/teacher-salary-2026/", label: "초·중·고 교사 월급과 비교", description: "호봉별 봉급표와 세후 월급을 정리했습니다." },
       ]}
     />
 
-    <!-- C. InfoNotice -->
-    <InfoNotice
-      title="데이터 기준 안내"
-      lines={[
-        "연봉 데이터는 교육부 사립대학 재정정보공시, 대학알리미 공개 자료 기반 추정치입니다.",
-        "국립대 봉급표는 공무원보수규정 기준이며, 사립대는 학교법인별 급여 규정에 따라 편차가 큽니다.",
-        "연구비·외부 강연료는 기본 연봉과 별도이며 개인별 수주 실적에 따라 큰 차이가 납니다.",
-        "세후 실수령은 미혼·부양가족 없음 기준 추정치입니다.",
-      ]}
-    />
-
-    <!-- D. 대학 유형별 카드 -->
-    <section class="content-section" aria-labelledby="pf-type-title">
+    <!-- C. 국공립·사립, 지역별 -->
+    <section class="content-section" aria-labelledby="pf-group-title">
       <div class="section-header--compact">
-        <p class="section-header__eyebrow">대학 유형별 비교</p>
-        <h2 id="pf-type-title">국립 · SKY · 수도권사립 · 지방 — 처우 차이는 얼마나 날까?</h2>
-        <p>카드를 클릭하면 장단점 상세를 볼 수 있습니다.</p>
+        <p class="section-header__eyebrow">대학 구분별 평균</p>
+        <h2 id="pf-group-title">조교수는 국공립이, 정교수는 사립이 더 받습니다</h2>
+        <p>
+          조교수는 국공립이 {formatManwon(national.조교수 - privateSchool.조교수)} 많고, 정교수는 사립이 {formatManwon(privateSchool.정교수 - national.정교수)} 많습니다.
+          서울 정교수는 비수도권보다 {formatManwon(seoul.정교수 - nonmetro.정교수)} 더 받습니다.
+        </p>
       </div>
 
-      <div class="pf-type-grid" id="pf-type-grid">
-        {PROFESSOR_TYPES.map((pt) => (
-          <div
-            class="pf-type-card"
-            data-type-id={pt.id}
-          >
-            <div class="pf-type-card__body">
-              <div class="pf-type-card__header">
-                <strong>{pt.name}</strong>
-                <span class="ts-badge ts-badge--ref">{pt.badge}</span>
-              </div>
-              <p class="pf-type-card__desc">{pt.description}</p>
-              <p class="pf-type-card__range">
-                연봉 <strong>{formatManwon(pt.annualMin)}~{formatManwon(pt.annualMax)}</strong>
-                <span class="ts-badge ts-badge--estimate" style="margin-left:4px">추정</span>
-              </p>
-              <button type="button" class="pf-type-card__toggle" aria-expanded="false" aria-controls={`pf-type-panel-${pt.id}`}>
-                장단점 보기<span class="sr-only"> — {pt.name}</span> <span class="pf-toggle-icon" aria-hidden="true">▼</span>
-              </button>
-            </div>
-            <div class="pf-type-panel" id={`pf-type-panel-${pt.id}`} hidden>
-              <div class="pf-type-panel__cols">
-                <div class="pf-type-panel__col pf-type-panel__col--pros">
-                  <p class="pf-type-panel__col-title">장점</p>
-                  <ul>{pt.pros.map((p) => <li>{p}</li>)}</ul>
-                </div>
-                <div class="pf-type-panel__col pf-type-panel__col--cons">
-                  <p class="pf-type-panel__col-title">단점</p>
-                  <ul>{pt.cons.map((c) => <li>{c}</li>)}</ul>
-                </div>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <!-- E. 직급별 연봉 비교 -->
-    <section class="content-section" aria-labelledby="pf-rank-title">
-      <div class="section-header--compact">
-        <p class="section-header__eyebrow">직급별 연봉</p>
-        <h2 id="pf-rank-title">조교수 → 부교수 → 교수 — 직급·대학 유형별 연봉 <span class="ts-badge ts-badge--estimate">추정</span></h2>
-        <p>국립대(서울대·지방국립 평균) vs 사립 상위권(SKY·주요사립) 비교입니다.</p>
-      </div>
-
-      <div class="pf-rank-table-wrap">
-        <table class="pf-rank-table" role="table">
-          <thead>
+      <table class="pf-avg-table">
+        <caption>2021년 평균 연봉 (단위: 만 원, 세전)</caption>
+        <thead>
+          <tr>
+            <th scope="col">구분</th>
+            {PROFESSOR_RANKS.map((rank) => <th scope="col">{rank}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {averageRows.map((row) => (
             <tr>
-              <th>직급</th>
-              <th>경력</th>
-              <th>국립대 연봉(추정)</th>
-              <th>사립 상위권 연봉(추정)</th>
-              <th>비고</th>
+              <th scope="row">{row.label}</th>
+              {PROFESSOR_RANKS.map((rank) => <td>{inManwon(row.averages[rank])}</td>)}
             </tr>
-          </thead>
-          <tbody>
-            {RANK_ROWS.map((r) => (
-              <tr role="row">
-                <td role="cell">
-                  <strong>{r.rank}</strong>
-                  <p class="pf-rank-en">{r.rankEn}</p>
-                </td>
-                <td role="cell">{r.yearsRange}</td>
-                <td role="cell" data-label="국립대">
-                  <span class="pf-range__text">{formatManwon(r.nationalMin)}~{formatManwon(r.nationalMax)}</span>
-                  <span class="pf-range" aria-hidden="true"><i class="pf-range__national" style={rangeStyle(r.nationalMin, r.nationalMax)}></i></span>
-                </td>
-                <td role="cell" data-label="사립 상위권">
-                  <span class="pf-range__text">{formatManwon(r.privateTopMin)}~{formatManwon(r.privateTopMax)}</span>
-                  <span class="pf-range" aria-hidden="true"><i class="pf-range__private" style={rangeStyle(r.privateTopMin, r.privateTopMax)}></i></span>
-                </td>
-                <td role="cell" class="pf-rank-note">{r.note}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p class="pf-range-note">막대는 최저~최고 범위입니다. 오른쪽 끝은 {formatManwon(rangeMax)}입니다.</p>
+          ))}
+        </tbody>
+      </table>
+      <p class="pf-range-note">4년제 일반대 180곳, 2021년 4월 1일 기준입니다. 수도권 전체에는 서울이 들어 있습니다.</p>
     </section>
 
-    <!-- F. 대학별 연봉 그룹 -->
+    <!-- D. 대학별 -->
     <section class="content-section" aria-labelledby="pf-uni-title">
       <div class="section-header--compact">
-        <p class="section-header__eyebrow">대학별 평균 연봉</p>
-        <h2 id="pf-uni-title">대학 그룹별 교수 평균 연봉 <span class="ts-badge ts-badge--estimate">추정</span></h2>
-        <p>전임교원(조교수~정교수) 평균 기준 추정치입니다.</p>
+        <p class="section-header__eyebrow">대학별 평균</p>
+        <h2 id="pf-uni-title">서울대·연세대 등 6개 대학 교수 연봉</h2>
+        <p>서울대 교수협의회 보고서에 실린 2021년 평균입니다. 전국 대학 순위가 아니라 보고서가 비교한 6곳의 순서입니다. 연봉에 무엇을 넣었는지는 보도에 나와 있지 않습니다.</p>
       </div>
 
       <p class="pf-uni-summary" id="pf-uni-summary" aria-live="polite">
-        <strong>{uniRanking[0].group}</strong> 평균 약 {formatManwon(uniMax)}, {uniRanking.length}개 그룹 중 1위
+        <strong>{uniRanking[0].name}</strong> 정교수 평균 {formatManwon(uniMax)}, {uniRanking.length}곳 중 1위
       </p>
-      <p class="pf-uni-hint">그룹을 누르면 나머지와의 차이를 볼 수 있습니다.</p>
+      <p class="pf-uni-hint">대학을 누르면 나머지와의 차이를 볼 수 있습니다.</p>
 
       <ol class="pf-uni-rank" id="pf-uni-rank">
         {uniRanking.map((u, index) => (
@@ -233,21 +163,53 @@ const uniRank = (value: number) => uniRanking.filter((u) => u.avgAnnual > value)
             <button
               type="button"
               class="pf-uni-rank__item"
-              data-uni-value={u.avgAnnual}
-              data-uni-name={u.group}
-              data-uni-rank={uniRank(u.avgAnnual)}
+              data-uni-value={u.full}
+              data-uni-name={u.name}
+              data-uni-rank={index + 1}
               aria-pressed={index === 0 ? "true" : "false"}
             >
-              <span class="pf-uni-rank__no">{uniRank(u.avgAnnual)}</span>
-              <span class="pf-uni-rank__name">{u.group}</span>
+              <span class="pf-uni-rank__no">{index + 1}</span>
+              <span class="pf-uni-rank__name">{u.name}</span>
               <span class="pf-uni-rank__value">
-                약 {formatManwon(u.avgAnnual)}
-                <span class="pf-uni-rank__diff">{index === 0 ? "선택" : `−${formatManwon(uniMax - u.avgAnnual)}`}</span>
+                {formatManwon(u.full)}
+                <span class="pf-uni-rank__diff">{index === 0 ? "선택" : `−${formatManwon(uniMax - u.full)}`}</span>
               </span>
-              <span class="pf-uni-rank__track" aria-hidden="true"><i style={`width:${(u.avgAnnual / uniMax) * 100}%`}></i></span>
+              <span class="pf-uni-rank__track" aria-hidden="true"><i style={`width:${(u.full / uniMax) * 100}%`}></i></span>
             </button>
-            <p class="pf-uni-rank__meta">{u.universities} · {u.note}</p>
+            <p class="pf-uni-rank__meta">부교수 평균 {formatManwon(u.associate)}</p>
           </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- E. 비전임교원 -->
+    <section class="content-section" aria-labelledby="pf-nontenure-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">비전임교원</p>
+        <h2 id="pf-nontenure-title">초빙교원·강사·겸임교원 평균 연봉</h2>
+        <p>2021년 4년제 일반대 평균입니다. 근무 시간과 계약 조건이 달라 전임교수 연봉과 바로 비교하기 어렵습니다.</p>
+      </div>
+      <div class="pf-research-grid">
+        {NON_TENURE_ROWS.map((row) => (
+          <div class="pf-research-card">
+            <p class="pf-research-card__source">{row.name}</p>
+            <p class="pf-research-card__amount">{formatManwon(row.average)}</p>
+            <p class="pf-research-card__cond">{row.note}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- F. 봉급표 -->
+    <section class="content-section" aria-labelledby="pf-step-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">2026년 확정 금액</p>
+        <h2 id="pf-step-title">2026년 국립대학 교원 봉급표</h2>
+        <p>수당과 성과급을 뺀 월 봉급입니다. 직급이 아니라 호봉으로 정해집니다. 성과급적 연봉제를 적용받는 교수는 실제 연봉이 이 표와 다를 수 있습니다.</p>
+      </div>
+      <ol class="pf-steps">
+        {NATIONAL_PAY_STEPS_2026.map((pay, index) => (
+          <li><span>{index + 1}호봉</span> <strong>{fmtWon(pay)}원</strong></li>
         ))}
       </ol>
     </section>
@@ -256,38 +218,54 @@ const uniRank = (value: number) => uniRanking.filter((u) => u.avgAnnual > value)
     <section class="content-section" aria-labelledby="pf-research-title">
       <div class="section-header--compact">
         <p class="section-header__eyebrow">연구비·외부 수입</p>
-        <h2 id="pf-research-title">기본급 외 교수의 추가 수입 구조</h2>
-        <p>연구 실적과 인지도에 따라 기본급과 비슷하거나 초과하는 수입도 가능합니다.</p>
+        <h2 id="pf-research-title">연구비 총액은 교수의 소득이 아닙니다</h2>
+        <p>연봉 말고 들어오는 돈은 사람마다 차이가 커서 금액 대신 성격을 정리했습니다.</p>
       </div>
 
       <div class="pf-research-grid">
-        {RESEARCH_INCOME.map((r) => (
+        {EXTRA_INCOME.map((r) => (
           <div class="pf-research-card">
             <p class="pf-research-card__source">{r.source}</p>
-            <p class="pf-research-card__amount">{r.amount}</p>
-            <p class="pf-research-card__cond">{r.condition}</p>
-            <span class="pf-research-card__freq">{r.frequency}</span>
+            <p class="pf-research-card__summary">{r.summary}</p>
+            <p class="pf-research-card__cond">{r.detail}</p>
           </div>
         ))}
       </div>
     </section>
 
+    <!-- H. 출처 -->
+    <section class="content-section" aria-labelledby="pf-source-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">출처</p>
+        <h2 id="pf-source-title">금액을 가져온 자료</h2>
+        <p>직급별 평균은 강병원 의원실이 교육부에서 받은 자료를 교수신문이 집계한 금액입니다. {PF_META.updatedAt}에 확인했습니다.</p>
+      </div>
+      <ul class="pf-sources">
+        {PF_SOURCES.map((item) => (
+          <li>
+            <a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}<span class="sr-only"> (새 창)</span></a>
+            <span>{item.publisher}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
     <!-- I. 관련 콘텐츠 -->
     <section class="content-section" aria-labelledby="pf-related-title">
       <div class="section-header--compact">
-        <p class="section-header__eyebrow">내부 연결</p>
+        <p class="section-header__eyebrow">관련 정보</p>
         <h2 id="pf-related-title">같이 보면 좋은 계산기·리포트</h2>
       </div>
       <div class="ts-link-grid">
         <a class="ts-link-card" href={withBase("/tools/professor-salary-calculator-2026/")}>
           <span class="ts-link-card__eyebrow">계산기</span>
           <strong>대학교수 연봉 계산기 2026</strong>
-          <p>대학유형·직급·연차를 넣고 내 예상 연봉을 직접 계산합니다.</p>
+          <p>내 연봉이 교수 평균보다 얼마나 많고 적은지 계산합니다.</p>
         </a>
         <a class="ts-link-card" href={withBase("/tools/salary/")}>
           <span class="ts-link-card__eyebrow">계산기</span>
           <strong>연봉 실수령 계산기</strong>
-          <p>교수 연봉을 넣고 세후 실수령을 확인합니다.</p>
+          <p>국민연금에 가입한 직장인 기준으로 세후 월급을 확인합니다.</p>
         </a>
         <a class="ts-link-card" href={withBase("/reports/teacher-salary-2026/")}>
           <span class="ts-link-card__eyebrow">관련 리포트</span>
@@ -319,22 +297,22 @@ const uniRank = (value: number) => uniRanking.filter((u) => u.avgAnnual > value)
 
     <SeoContent
       faqMicrodata
-      introTitle="대학교수 연봉 완전 정리 2026 — 비교계산소 해설"
+      introTitle="대학교수 연봉, 직급과 대학에 따라 얼마나 다를까"
       intro={[
-        "대학교수 연봉은 직급·대학 유형에 따라 큰 차이가 납니다. 주요 사립대 정교수는 연 1억~1.5억 원, 지방 사립 조교수는 5,000만 원 초반인 경우도 있습니다. 겉으로 보이는 '교수 연봉'이라는 단일 수치는 현실과 크게 다를 수 있습니다.",
-        "기본급 외 연구비 수입이 중요합니다. 대형 정부 연구과제를 꾸준히 수주하는 교수는 기본급과 비슷하거나 초과하는 연구 인건비를 별도로 받을 수 있습니다. 이 때문에 '스타 연구자'와 일반 교수의 실질 수입 차이는 수천만 원 이상 벌어집니다.",
-        "교수 진입 장벽은 매우 높습니다. 학사~박사~포닥까지 최소 12~15년이 소요되고, 임용 경쟁률도 수십 대 1에 달합니다. 정년(테뉴어) 보장까지 받으면 65세까지 안정적인 커리어가 보장되지만, 그 전까지는 연구 실적 압박이 상당합니다.",
-        "이 리포트의 연봉 수치는 교육부 재정정보공시와 대학알리미 자료를 기준으로 정리한 추정치이며, 실제 개인의 연봉은 대학, 직급, 연구 성과에 따라 크게 달라질 수 있습니다. 정확한 처우는 해당 대학을 통해 확인하는 것이 안전합니다.",
+        "4년제 일반대 정교수의 평균 연봉은 1억 2,014만 원, 부교수는 8,805만 원, 조교수는 5,930만 원입니다. 2021년 4월 기준으로 교육부가 집계한 금액이며 세금을 떼기 전입니다. 정교수와 조교수의 차이는 6,084만 원으로, 정교수 평균이 조교수의 두 배를 조금 넘습니다. 각종 수당과 급여 성격의 연구비가 들어 있어 통장에 들어오는 금액과는 다릅니다.",
+        "국립대와 사립대 중 어느 쪽이 더 받는지는 직급에 따라 바뀝니다. 조교수 평균은 국공립이 7,816만 원, 사립이 5,557만 원으로 국공립이 2,259만 원 많습니다. 정교수는 사립이 1억 2,268만 원, 국공립이 1억 1,442만 원으로 사립이 826만 원 많습니다. 다만 평균이라 같은 사립대 안에서도 학교마다 차이가 큽니다. 임용을 앞두고 있다면 해당 대학의 보수 규정을 따로 확인해야 합니다.",
+        "지역 차이도 큽니다. 서울에 있는 대학의 정교수 평균은 1억 3,862만 원, 비수도권은 1억 1,151만 원으로 2,711만 원 차이가 납니다. 부교수는 1억 50만 원과 8,223만 원, 조교수는 6,865만 원과 5,620만 원입니다. 서울대 교수협의회 보고서에 실린 6개 대학을 보면 정교수 평균이 서울대 1억 2,173만 원에서 성균관대 1억 9,027만 원까지 벌어집니다.",
+        "2026년 금액으로 확정된 것은 국립대학 교원 봉급표입니다. 1호봉은 월 237만 9,500원, 33호봉은 월 665만 9,200원이며 수당과 성과급은 빠져 있습니다. 4년제 대학의 직급별 평균은 2021년보다 새로운 공개 자료를 찾지 못했습니다. 인상률을 짐작해 2026년 평균처럼 보여드리지 않고 기준 연도를 그대로 적었습니다. 새 자료가 나오면 금액을 바꾸겠습니다.",
       ]}
       criteria={[
-        "연봉 데이터는 교육부 재정정보공시, 대학알리미 기반 추정치",
-        "연구비·외부 강연료는 기본 연봉과 별도이며 개인별 편차 매우 큼",
-        "세후 실수령은 미혼·부양가족 없음 기준 추정치",
-        "대학별 평균 연봉은 전임교원 기준이며 시간강사·겸임교수 미포함",
+        "직급별 평균: 교육부 2021년 자료, 4년제 일반대 180곳, 2021년 4월 1일 기준",
+        "세전 금액이며 각종 수당과 급여 성격의 연구비 포함",
+        "대학별 평균: 서울대 교수협의회 보고서의 2021년 금액을 인용한 보도",
+        "봉급표: 인사혁신처 2026년 공무원 봉급표의 국립대학 교원 항목",
       ]}
       faq={faqItems}
     />
   </main>
 
-  <script is:inline type="module" src="/scripts/professor-salary-2026.js?v=20261220"></script>
+  <script is:inline type="module" src="/scripts/professor-salary-2026.js?v=20261226"></script>
 </BaseLayout>

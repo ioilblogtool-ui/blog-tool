@@ -8,18 +8,17 @@ import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
 import {
   PSC_META,
-  PSC_UNIVERSITY_TYPES,
+  PSC_TYPES,
   PSC_RANKS,
-  PSC_RANK_YEARS,
   PSC_PRESETS,
   PSC_FAQ,
   PSC_RELATED_LINKS,
   PSC_SEO_CONTENT,
   PSC_DEFAULT_INPUT,
   PSC_CLIENT_CONFIG,
-  RESEARCH_INCOME,
-  getRankBand,
 } from "../../data/professorSalaryCalculator2026";
+import { EXTRA_INCOME } from "../../data/professorSalary2026";
+import { formatManwon } from "../../../public/scripts/gap-bar.js";
 import "../../styles/scss/pages/_public-servant-salary-calculator.scss";
 import "../../styles/scss/pages/_pharmacist-salary-calculator.scss";
 import "../../styles/scss/pages/_professor-salary-calculator-2026.scss";
@@ -31,13 +30,9 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
 const siteBase = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/, "");
 const pageUrl = `${siteBase}/tools/${PSC_META.slug}/`;
 
-const man = (value: number) => `${Math.round(value / 10_000).toLocaleString("ko-KR")}만 원`;
-
-// SSR 초기 비교표 (기본 입력값 = 국립대 조교수 기준 4개 유형)
-const initialCompareRows = PSC_UNIVERSITY_TYPES.map((t) => ({
-  ...t,
-  band: getRankBand(t.id, PSC_DEFAULT_INPUT.rank),
-}));
+const initialRank = PSC_DEFAULT_INPUT.rank;
+const initialAverage = PSC_TYPES[0].averages[initialRank];
+const diffText = (diff: number) => (diff === 0 ? "차이 없음" : `${diff > 0 ? "+" : "−"}${formatManwon(Math.abs(diff))}`);
 
 const faqSchema = PSC_FAQ.map((item) => ({
   "@type": "Question",
@@ -74,8 +69,8 @@ const faqSchema = PSC_FAQ.map((item) => ({
       <CalculatorHero
         eyebrow="교수 연봉"
         title="대학교수 연봉 계산기 2026"
-        description="대학유형·직급·연차를 입력하면 예상 연봉 범위를 바로 계산합니다. 시간강사 강의료도 별도로 확인할 수 있습니다."
-        badges={["국립대", "사립대", "시간강사", "2026"]}
+        description="내 연봉이 교수 평균보다 얼마나 많고 적은지 계산합니다. 시간강사 강의료도 계산할 수 있습니다."
+        badges={["국공립", "사립", "시간강사", "2026"]}
       />
       <InfoNotice
         title="계산 전 확인"
@@ -97,7 +92,7 @@ const faqSchema = PSC_FAQ.map((item) => ({
             <p class="panel-heading__eyebrow">빠른 입력</p>
             <h2 class="panel__title">자주 찾는 케이스</h2>
           </div>
-          <p class="panel-heading__summary">대표 케이스를 먼저 선택한 뒤 대학유형·직급·연차를 조정하세요.</p>
+          <p class="panel-heading__summary">비교할 대상을 고른 뒤 내 연봉을 입력하세요.</p>
         </div>
         <div class="psc-preset-grid">
           {PSC_PRESETS.map((preset, index) => (
@@ -130,11 +125,11 @@ const faqSchema = PSC_FAQ.map((item) => ({
         </div>
 
         <section class="psc-input-section" id="pscFulltimeFields">
-          <h3>대학 유형</h3>
-          <div class="toggle-grid psc-type-toggle" role="group" aria-label="대학 유형 선택">
-            {PSC_UNIVERSITY_TYPES.map((type, index) => (
-              <label class="mode-chip" data-psc-type-chip={type.id}>
-                <input type="radio" name="pscTypeId" value={type.id} checked={index === 0} />
+          <h3>대학 구분</h3>
+          <div class="toggle-grid psc-type-toggle" role="group" aria-label="대학 구분 선택">
+            {PSC_TYPES.map((type) => (
+              <label class="mode-chip">
+                <input type="radio" name="pscTypeId" value={type.id} checked={type.id === PSC_DEFAULT_INPUT.typeId} />
                 <span>{type.label}</span>
               </label>
             ))}
@@ -143,43 +138,35 @@ const faqSchema = PSC_FAQ.map((item) => ({
           <h3>직급</h3>
           <div class="toggle-grid psc-rank-toggle" role="group" aria-label="직급 선택">
             {PSC_RANKS.map((rank, index) => (
-              <label class="mode-chip" data-psc-rank-chip={rank}>
+              <label class="mode-chip">
                 <input type="radio" name="pscRank" value={rank} checked={index === 0} />
                 <span>{rank}</span>
               </label>
             ))}
           </div>
 
-          <label class="field" id="pscYearsField">
-            <span>근속 연차</span>
-            <input id="pscYearsInput" type="number" inputmode="numeric" class="input-number" value={PSC_DEFAULT_INPUT.years} />
-            <div class="calc-slider-row">
-              <input type="range" id="pscYearsSlider" class="calc-slider" min="1" max="6" step="1" value={PSC_DEFAULT_INPUT.years} />
-              <span id="pscYearsSliderVal" class="calc-slider-val">{PSC_DEFAULT_INPUT.years}년차</span>
-            </div>
-            <small>직급의 연차 구간 안에서 밴드 내 상대적 위치를 계산합니다.</small>
+          <label class="field">
+            <span>내 연봉 (선택, 만 원)</span>
+            <input id="pscMySalaryInput" type="text" inputmode="numeric" class="input-number" placeholder="예: 7,000" autocomplete="off" />
+            <small>세전 금액을 넣으세요. 비워두면 평균만 보여드립니다.</small>
           </label>
-
-          <p class="psc-distinguished-note is-hidden" id="pscDistinguishedNote">
-            석좌교수는 연차에 따라 자동 승진하는 자리가 아니라 대학의 개별 협상으로 영입되는 별도 계약직이라 연차를 입력하지 않고 밴드 중간값을 보여줍니다.
-          </p>
         </section>
 
         <section class="psc-input-section is-hidden" id="pscAdjunctFields">
           <h3>시간강사 강의료 입력</h3>
           <div class="form-grid">
             <label class="field">
-              <span>학점당 단가</span>
-              <input id="pscPerCreditInput" type="text" inputmode="numeric" class="input-number" value={PSC_DEFAULT_INPUT.perCredit.toLocaleString("ko-KR")} />
-              <small>기본값은 리포트 기준 학점당 65만 원입니다.</small>
+              <span>시간당 강의료 (원)</span>
+              <input id="pscPerHourInput" type="text" inputmode="numeric" class="input-number" value={PSC_DEFAULT_INPUT.perHour.toLocaleString("ko-KR")} />
+              <small>기본값은 예시입니다. 계약서 금액을 넣으세요.</small>
             </label>
             <label class="field">
-              <span>학기당 강의 학점수</span>
-              <input id="pscCreditsInput" type="number" inputmode="numeric" class="input-number" value={PSC_DEFAULT_INPUT.creditsPerSemester} />
-              <div class="calc-slider-row">
-                <input type="range" id="pscCreditsSlider" class="calc-slider" min="1" max="9" step="1" value={PSC_DEFAULT_INPUT.creditsPerSemester} />
-                <span id="pscCreditsSliderVal" class="calc-slider-val">{PSC_DEFAULT_INPUT.creditsPerSemester}학점</span>
-              </div>
+              <span>주당 강의 시간</span>
+              <input id="pscHoursInput" type="number" inputmode="decimal" min="0" max="40" class="input-number" value={PSC_DEFAULT_INPUT.hoursPerWeek} />
+            </label>
+            <label class="field">
+              <span>학기당 강의 주 수</span>
+              <input id="pscWeeksInput" type="number" inputmode="numeric" min="0" max="26" class="input-number" value={PSC_DEFAULT_INPUT.weeksPerSemester} />
             </label>
           </div>
           <div class="toggle-grid psc-semester-toggle" role="group" aria-label="연간 학기 수 선택">
@@ -189,7 +176,7 @@ const faqSchema = PSC_FAQ.map((item) => ({
             </label>
             <label class="mode-chip">
               <input type="radio" name="pscSemesters" value="2" checked />
-              <span>2학기 (연중)</span>
+              <span>2학기</span>
             </label>
           </div>
         </section>
@@ -199,53 +186,49 @@ const faqSchema = PSC_FAQ.map((item) => ({
     <section class="psc-section" aria-live="polite">
       <div class="section-header">
         <p class="section-header__eyebrow">계산 결과</p>
-        <h2 id="pscResultTitle">예상 연봉</h2>
-        <p id="pscResultSubtitle">대학유형·직급·연차를 바꾸면 즉시 다시 계산됩니다.</p>
+        <h2 id="pscResultTitle">전국 {initialRank} 평균 연봉</h2>
+        <p id="pscResultSubtitle">2021년 교육부 자료 기준, 세전 금액입니다.</p>
       </div>
       <div class="psc-kpi-grid">
         <article class="psc-kpi psc-kpi--main">
-          <span id="pscMainLabel">예상 연봉 (포인트 추정)</span>
-          <strong id="pscMainValue">-</strong>
-          <small>추정</small>
+          <span id="pscMainLabel">평균 연봉</span>
+          <strong id="pscMainValue">{formatManwon(initialAverage)}</strong>
+          <small id="pscMainNote">2021년 평균</small>
         </article>
-        <article class="psc-kpi" id="pscBandCard">
-          <span>밴드 범위</span>
-          <strong id="pscBandValue">-</strong>
-          <small id="pscSourceKindBadge">-</small>
+        <article class="psc-kpi">
+          <span id="pscMonthlyLabel">월로 나누면</span>
+          <strong id="pscMonthlyValue">{formatManwon(initialAverage / 12)}</strong>
+          <small id="pscMonthlyNote">세전, 평균 연봉 ÷ 12</small>
         </article>
-      </div>
-
-      <div class="psc-gauge" id="pscGaugeWrap" aria-hidden="true">
-        <span class="psc-gauge__bar"><i data-psc-gauge-fill></i></span>
-        <div class="psc-gauge__labels"><span>최솟값</span><span>최댓값</span></div>
+        <article class="psc-kpi" id="pscMyCard">
+          <span>내 연봉은 평균보다</span>
+          <strong id="pscMyValue">-</strong>
+          <small id="pscMyNote">내 연봉을 입력하면 차이가 나옵니다</small>
+        </article>
       </div>
     </section>
 
     <section class="psc-section" id="pscCompareSection">
       <div class="section-header">
-        <p class="section-header__eyebrow">대학유형 비교</p>
-        <h2>같은 직급, 4개 대학유형 비교</h2>
-        <p>국립대·사립상위권은 공시 기반, 사립중위권·지방사립은 추정 보간값입니다.</p>
+        <p class="section-header__eyebrow">대학 구분별 비교</p>
+        <h2 id="pscCompareTitle">{initialRank} 평균 연봉, 대학 구분별 비교</h2>
+        <p>선택한 구분과의 차이를 함께 보여드립니다. 2021년 기준입니다.</p>
       </div>
       <div class="psc-table-wrap">
         <table class="psc-compare-table">
           <thead>
             <tr>
-              <th>대학 유형</th>
-              <th>연봉 범위 (추정)</th>
-              <th>근거</th>
+              <th scope="col">대학 구분</th>
+              <th scope="col">평균 연봉</th>
+              <th scope="col">차이</th>
             </tr>
           </thead>
-          <tbody id="pscCompareRows">
-            {initialCompareRows.map((row) => (
-              <tr data-psc-compare-row={row.id}>
-                <td><strong>{row.label}</strong></td>
-                <td>{man(row.band.min)} ~ {man(row.band.max)}</td>
-                <td>
-                  <span class={`psc-badge ${row.sourceKind === "공시 기반" ? "psc-badge--official" : "psc-badge--estimated"}`}>
-                    {row.sourceKind}
-                  </span>
-                </td>
+          <tbody>
+            {PSC_TYPES.map((type, index) => (
+              <tr data-psc-compare-row={type.id} class={index === 0 ? "is-selected" : undefined}>
+                <td><strong>{type.label}</strong></td>
+                <td data-psc-average>{formatManwon(type.averages[initialRank])}</td>
+                <td data-psc-diff>{index === 0 ? "선택" : diffText(type.averages[initialRank] - initialAverage)}</td>
               </tr>
             ))}
           </tbody>
@@ -256,16 +239,15 @@ const faqSchema = PSC_FAQ.map((item) => ({
     <section class="psc-section" id="pscResearchSection">
       <div class="section-header">
         <p class="section-header__eyebrow">참고 자료</p>
-        <h2>연구비 등 기본급 외 추가 수입</h2>
-        <p>개인별 편차가 매우 커서 위 계산에는 반영하지 않은 참고용 데이터입니다.</p>
+        <h2>연구비와 외부 수입</h2>
+        <p>사람마다 차이가 커서 위 계산에는 넣지 않았습니다.</p>
       </div>
       <div class="psc-research-grid">
-        {RESEARCH_INCOME.map((r) => (
+        {EXTRA_INCOME.map((r) => (
           <article class="psc-research-card">
             <p class="psc-research-card__source">{r.source}</p>
-            <p class="psc-research-card__amount">{r.amount}</p>
-            <p class="psc-research-card__cond">{r.condition}</p>
-            <span class="psc-research-card__freq">{r.frequency}</span>
+            <p class="psc-research-card__amount">{r.summary}</p>
+            <p class="psc-research-card__cond">{r.detail}</p>
           </article>
         ))}
       </div>
@@ -298,5 +280,5 @@ const faqSchema = PSC_FAQ.map((item) => ({
   </SimpleToolShell>
 
   <script id="psc-data" type="application/json" set:html={JSON.stringify(PSC_CLIENT_CONFIG)} />
-  <script type="module" src={withBase("/scripts/professor-salary-calculator-2026.js?v=20261226b")}></script>
+  <script type="module" src={withBase("/scripts/professor-salary-calculator-2026.js?v=20261226c")}></script>
 </BaseLayout>
