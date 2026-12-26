@@ -72,8 +72,10 @@ if (process.argv.includes("--live")) {
   let calls = [];
   let fail = false;
   let hang = 0;
+  let savedCopy = null;
   globalThis.fetch = async (url, options) => {
     const u = new URL(url);
+    if (u.hostname !== "apis.data.go.kr") return savedCopy && u.hostname === "cdn.jsdelivr.net" ? Response.json(savedCopy) : new Response("", { status: 404 });
     calls.push(u);
     if (hang-- > 0) return new Promise((_, reject) => options.signal.addEventListener("abort", () => reject(options.signal.reason)));
     if (fail) return new Response(`<error>${u.search}</error>`, { status: 500 });
@@ -106,11 +108,19 @@ if (process.argv.includes("--live")) {
   hang = 6; // 주가와 코스피가 세 번씩 멈춤
   const began = Date.now();
   check("답이 멈추면 다시 불러 받음", (await call("?stock=hynix")).status === 200 && Date.now() - began < 6000);
-  saved.delete("https://x.test/api/stock-prices?stock=hynix");
+  saved.clear();
   hang = 0;
   fail = true;
+  savedCopy = { stock: "hynix", source: "금융위원회", rows: good.rows };
   const old = await call("?stock=hynix");
-  check("실패하면 전에 받은 주가를 보여 주고 새로 저장하지 않음", old.status === 200 && old.headers.get("cache-control") === "no-store" && (await old.json()).rows.length === 2 && saved.size === 1);
+  const oldBody = await old.json();
+  check("실패하면 저장해 둔 주가를 보여 주고 캐시하지 않음", old.status === 200 && old.headers.get("cache-control") === "no-store" && oldBody.saved === true && oldBody.rows.length === 2 && saved.size === 0);
+  check("다른 종목의 저장 주가는 쓰지 않음", (await call("?stock=samsung")).status === 502);
+  fail = false;
+  hang = 4; // 주가와 코스피가 두 번씩 멈춤: 저장 주가를 먼저 주고, 새 주가는 뒤에서 받아 저장
+  const late = await (await call("?stock=hynix")).json();
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+  check("늦으면 저장 주가를 먼저 보여 주고 새 주가를 캐시함", late.saved === true && saved.size === 1);
   globalThis.fetch = realFetch;
 }
 

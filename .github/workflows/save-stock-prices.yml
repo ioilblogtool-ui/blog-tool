@@ -1,0 +1,49 @@
+name: 주가 저장
+
+# 공공데이터 서버가 멈췄을 때 대신 보여 줄 주가를 stock-prices-data 브랜치에 저장한다.
+# main 은 건드리지 않으며, 인증키 없이 실제 사이트의 /api/stock-prices 를 읽는다.
+on:
+  schedule:
+    # 공공데이터는 다음 영업일 오후 1시 이후에 올라온다. 한국 시간 평일 14:20, 17:20
+    - cron: "20 5,8 * * 1-5"
+  workflow_dispatch:
+  # 이 작업을 고치는 PR 에서는 받기만 해 보고 저장하지 않는다
+  pull_request:
+    branches: [main]
+    paths: [".github/workflows/save-stock-prices.yml", "scripts/save-stock-prices.mjs"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: save-stock-prices-${{ github.event_name }}
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: 주가 받기
+        run: node scripts/save-stock-prices.mjs "$RUNNER_TEMP/prices"
+      # 커밋을 하나만 남겨 저장소가 커지지 않게 한다. [CF-Pages-Skip] 은 Cloudflare 가 이 브랜치를 빌드하지 않게 한다
+      # 한 종목에 문제가 있어 앞 단계가 실패해도 나머지 종목은 저장한다
+      - name: 저장
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/prices"
+          git init -q -b stock-prices-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -q -m "[CF-Pages-Skip] 주가 저장 $(date -u +%F)"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" stock-prices-data
