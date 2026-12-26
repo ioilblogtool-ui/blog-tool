@@ -1,4 +1,4 @@
-﻿const dataNode = document.getElementById("koreaRichTop10Data");
+const dataNode = document.getElementById("koreaRichTop10Data");
 const historyNode = document.getElementById("koreaRichTop10HistoryData");
 const select = document.getElementById("koreaRichProfileSelect");
 const resetButton = document.getElementById("resetKoreaRichProfileBtn");
@@ -10,11 +10,7 @@ if (dataNode && historyNode && select) {
   const entries = Array.isArray(seed.entries) ? seed.entries : [];
   const defaultConfig = seed.conversionDefaults || {};
   const defaultSlug = entries[0]?.slug || "";
-  const overviewCards = Array.from(document.querySelectorAll("[data-profile-trigger]"));
-  const totalKrwBase = entries.reduce(
-    (sum, entry) => sum + usdBillionToKrw(Number(entry.netWorthUsdB) || 0, Number(defaultConfig.usdKrwRate) || 1500),
-    0
-  );
+  const totalUsdB = entries.reduce((sum, entry) => sum + entry.netWorthUsdB, 0);
 
   let overviewChartInstance = null;
   let historyChartInstance = null;
@@ -35,22 +31,14 @@ if (dataNode && historyNode && select) {
     wealthType: document.getElementById("koreaProfileWealthType"),
     tags: document.getElementById("koreaProfileTags"),
     summary: document.getElementById("koreaProfileSummary"),
-    funKrwValue: document.getElementById("koreaFunKrwValue"),
-    funUsdValue: document.getElementById("koreaFunUsdValue"),
-    funSeoul: document.getElementById("koreaFunSeoulCount"),
-    funGrandeur: document.getElementById("koreaFunGrandeurCount")
+    historyName: document.getElementById("koreaHistoryName")
   };
 
-  const wealthTypeMap = {
-    inherited: "상속형",
-    "self-made": "자수성가형",
-    mixed: "혼합형"
-  };
+  const wealthTypeMap = seed.wealthTypeLabels || {};
 
   const wealthColors = {
     "self-made": { bg: "rgba(15, 110, 86, 0.88)", soft: "rgba(15, 110, 86, 0.16)", border: "rgba(15, 110, 86, 1)" },
-    inherited: { bg: "rgba(37, 99, 235, 0.82)", soft: "rgba(37, 99, 235, 0.16)", border: "rgba(37, 99, 235, 1)" },
-    mixed: { bg: "rgba(124, 58, 237, 0.82)", soft: "rgba(124, 58, 237, 0.16)", border: "rgba(124, 58, 237, 1)" }
+    inherited: { bg: "rgba(37, 99, 235, 0.82)", soft: "rgba(37, 99, 235, 0.16)", border: "rgba(37, 99, 235, 1)" }
   };
 
   function toNumber(value, fallback) {
@@ -60,9 +48,9 @@ if (dataNode && historyNode && select) {
 
   function getConfig() {
     return {
-      usdKrwRate: toNumber(els.rateInput && els.rateInput.value, Number(defaultConfig.usdKrwRate) || 1500),
-      seoul84PriceKrw: toNumber(els.seoulInput && els.seoulInput.value, Number(defaultConfig.seoul84PriceKrw) || 1328680000),
-      grandeurPriceKrw: toNumber(els.grandeurInput && els.grandeurInput.value, Number(defaultConfig.grandeurPriceKrw) || 38570000)
+      usdKrwRate: toNumber(els.rateInput?.value, defaultConfig.usdKrwRate),
+      seoul84PriceKrw: toNumber(els.seoulInput?.value, defaultConfig.seoul84PriceKrw),
+      grandeurPriceKrw: toNumber(els.grandeurInput?.value, defaultConfig.grandeurPriceKrw)
     };
   }
 
@@ -71,19 +59,15 @@ if (dataNode && historyNode && select) {
   }
 
   function formatKrwLarge(value) {
-    const jo = Math.floor(value / 1000000000000);
-    const remainder = value % 1000000000000;
-    const eok = Math.floor(remainder / 100000000);
-
-    if (jo > 0) {
-      return `${jo.toLocaleString("ko-KR")}조 ${eok.toLocaleString("ko-KR")}억 원`;
-    }
-
-    return `${Math.floor(value / 100000000).toLocaleString("ko-KR")}억 원`;
+    const totalEok = Math.round(value / 100000000);
+    const jo = Math.floor(totalEok / 10000);
+    const eok = totalEok % 10000;
+    if (jo === 0) return `${eok.toLocaleString("ko-KR")}억원`;
+    return eok === 0 ? `${jo.toLocaleString("ko-KR")}조원` : `${jo.toLocaleString("ko-KR")}조 ${eok.toLocaleString("ko-KR")}억원`;
   }
 
   function formatUsdB(value) {
-    return `$${Number(value).toFixed(1)}B`;
+    return `${(Math.round(value * 100) / 10).toLocaleString("ko-KR")}억 달러`;
   }
 
   function formatReadableCount(value, unit) {
@@ -110,14 +94,6 @@ if (dataNode && historyNode && select) {
     });
   }
 
-  function renderOverviewCards(selectedSlug) {
-    overviewCards.forEach((card) => {
-      const isActive = card.getAttribute("data-profile-trigger") === selectedSlug;
-      card.classList.toggle("is-active", isActive);
-      card.setAttribute("aria-pressed", isActive ? "true" : "false");
-    });
-  }
-
   function renderOverviewChart(selectedSlug, config) {
     const canvas = document.getElementById("koreaOverviewCanvas");
     if (!canvas || !window.Chart) return;
@@ -128,11 +104,11 @@ if (dataNode && historyNode && select) {
     }
 
     const backgroundColors = entries.map((entry) => {
-      const palette = wealthColors[entry.wealthType] || wealthColors.mixed;
+      const palette = wealthColors[entry.wealthType];
       return entry.slug === selectedSlug ? palette.bg : palette.soft;
     });
     const borderColors = entries.map((entry) => {
-      const palette = wealthColors[entry.wealthType] || wealthColors.mixed;
+      const palette = wealthColors[entry.wealthType];
       return palette.border;
     });
 
@@ -167,8 +143,8 @@ if (dataNode && historyNode && select) {
               label(context) {
                 const entry = entries[context.dataIndex];
                 const krw = usdBillionToKrw(entry.netWorthUsdB, config.usdKrwRate);
-                const share = Math.round((krw / totalKrwBase) * 100);
-                return [formatKrwLarge(krw), formatUsdB(entry.netWorthUsdB), `${entry.sector}`, `TOP 10 대비 약 ${share}%`];
+                const share = Math.round((entry.netWorthUsdB / totalUsdB) * 100);
+                return [formatKrwLarge(krw), formatUsdB(entry.netWorthUsdB), `${entry.sector}`, `TOP 10 합계의 약 ${share}%`];
               }
             }
           }
@@ -211,7 +187,6 @@ if (dataNode && historyNode && select) {
     if (!history || !Array.isArray(history.history)) return;
 
     const points = history.history;
-    const hasData = points.map((point) => typeof point.netWorthUsdB === "number" && point.netWorthUsdB > 0);
 
     historyChartInstance = new window.Chart(canvas.getContext("2d"), {
       type: "bar",
@@ -219,9 +194,9 @@ if (dataNode && historyNode && select) {
         labels: points.map((point) => String(point.year)),
         datasets: [
           {
-            data: points.map((point) => point.netWorthUsdB || 0),
-            backgroundColor: hasData.map((flag) => (flag ? "rgba(37, 99, 235, 0.78)" : "rgba(148, 163, 184, 0.14)")),
-            borderColor: hasData.map((flag) => (flag ? "rgba(37, 99, 235, 1)" : "rgba(148, 163, 184, 0.25)")),
+            data: points.map((point) => Math.round(point.netWorthUsdB * 100) / 10),
+            backgroundColor: "rgba(37, 99, 235, 0.78)",
+            borderColor: "rgba(37, 99, 235, 1)",
             borderWidth: 1.5,
             borderRadius: 8,
             borderSkipped: false,
@@ -242,15 +217,7 @@ if (dataNode && historyNode && select) {
               },
               label(context) {
                 const point = points[context.dataIndex];
-                if (!hasData[context.dataIndex]) {
-                  return "공개된 자산 데이터 없음";
-                }
-                const krw = formatKrwLarge(usdBillionToKrw(point.netWorthUsdB, config.usdKrwRate));
-                const lines = [formatUsdB(point.netWorthUsdB), krw];
-                if (point.sourceRef) {
-                  lines.push(point.sourceRef);
-                }
-                return lines;
+                return [formatUsdB(point.netWorthUsdB), `입력한 환율로 ${formatKrwLarge(usdBillionToKrw(point.netWorthUsdB, config.usdKrwRate))}`];
               }
             }
           }
@@ -263,7 +230,7 @@ if (dataNode && historyNode && select) {
           y: {
             beginAtZero: true,
             grid: { color: "rgba(148, 163, 184, 0.15)" },
-            ticks: { callback: (value) => `$${value}B` }
+            ticks: { callback: (value) => `${value}억 달러` }
           }
         }
       }
@@ -288,13 +255,9 @@ if (dataNode && historyNode && select) {
     if (els.sector) els.sector.textContent = entry.sector;
     if (els.wealthType) els.wealthType.textContent = wealthTypeMap[entry.wealthType] || entry.wealthType;
     if (els.summary) els.summary.textContent = entry.summary;
-    if (els.funKrwValue) els.funKrwValue.textContent = formatKrwLarge(krwValue);
-    if (els.funUsdValue) els.funUsdValue.textContent = formatUsdB(entry.netWorthUsdB);
-    if (els.funSeoul) els.funSeoul.textContent = formatReadableCount(seoulCount, "채");
-    if (els.funGrandeur) els.funGrandeur.textContent = formatReadableCount(grandeurCount, "대");
+    if (els.historyName) els.historyName.textContent = entry.name;
 
     renderTags(entry.tags || []);
-    renderOverviewCards(entry.slug);
     renderOverviewChart(entry.slug, config);
     renderHistoryChart(entry, config);
     updateUrl(entry.slug);
@@ -307,32 +270,10 @@ if (dataNode && historyNode && select) {
   }
 
   function resetInputs() {
-    if (els.rateInput) els.rateInput.value = String(defaultConfig.usdKrwRate || 1500);
-    if (els.seoulInput) els.seoulInput.value = String(defaultConfig.seoul84PriceKrw || 1328680000);
-    if (els.grandeurInput) els.grandeurInput.value = String(defaultConfig.grandeurPriceKrw || 38570000);
+    if (els.rateInput) els.rateInput.value = String(defaultConfig.usdKrwRate);
+    if (els.seoulInput) els.seoulInput.value = String(defaultConfig.seoul84PriceKrw);
+    if (els.grandeurInput) els.grandeurInput.value = String(defaultConfig.grandeurPriceKrw);
   }
-
-  function handleCardSelection(slug) {
-    const nextEntry = entries.find((entry) => entry.slug === slug);
-    if (!nextEntry) return;
-    select.value = nextEntry.slug;
-    renderAll();
-  }
-
-  overviewCards.forEach((card) => {
-    const slug = card.getAttribute("data-profile-trigger");
-    if (!slug) return;
-
-    card.addEventListener("click", () => {
-      handleCardSelection(slug);
-    });
-
-    card.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      handleCardSelection(slug);
-    });
-  });
 
   select.addEventListener("change", renderAll);
   [els.rateInput, els.seoulInput, els.grandeurInput].forEach((input) => {
