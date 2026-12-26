@@ -122,7 +122,7 @@ function renderResultsTable(filteredEntries) {
           const disabled = entry.compareEnabled ? "" : "disabled";
           return `
             <tr>
-              <td class="sapr-col-compare"><input type="checkbox" data-compare-id="${entry.id}" ${checked} ${disabled} /></td>
+              <td class="sapr-col-compare"><input type="checkbox" data-compare-id="${entry.id}" aria-label="${entry.apartmentName} 비교 선택" ${checked} ${disabled} /></td>
               <td class="sapr-col-district">${entry.districtLabel}</td>
               <td class="sapr-col-name"><strong>${entry.apartmentName}</strong></td>
               <td>${entry.householdCount.toLocaleString("ko-KR")}</td>

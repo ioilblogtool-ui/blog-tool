@@ -4,7 +4,6 @@
   --psc-line: #dbe7e2;
   --psc-accent: #0f766e;
   --psc-accent-2: #1a56db;
-  --psc-estimate: #d97706;
 
   .is-hidden {
     display: none !important;
@@ -132,20 +131,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .psc-type-toggle {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    @media (min-width: 480px) {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
+  .psc-type-toggle,
   .psc-rank-toggle {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    @media (min-width: 480px) {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .mode-chip {
@@ -233,16 +221,6 @@
     line-height: 1.45;
   }
 
-  .psc-distinguished-note {
-    margin: 0;
-    border-left: 4px solid var(--psc-estimate);
-    padding: 10px 12px;
-    background: #fffbeb;
-    color: #92400e;
-    font-size: 0.8rem;
-    line-height: 1.6;
-  }
-
   // ── 결과 KPI ────────────────────────────────────────
   .psc-kpi-grid {
     display: grid;
@@ -288,43 +266,13 @@
   }
 
   .psc-kpi--main {
+    grid-column: 1 / -1;
     border-color: var(--psc-accent);
     background: #eef8f5;
 
     strong {
       color: var(--psc-accent);
     }
-  }
-
-  // ── 게이지 ──────────────────────────────────────────
-  .psc-gauge {
-    display: grid;
-    gap: 8px;
-  }
-
-  .psc-gauge__bar {
-    display: block;
-    height: 14px;
-    overflow: hidden;
-    border-radius: 999px;
-    background: #ecf5f2;
-
-    i {
-      display: block;
-      height: 100%;
-      width: 0;
-      border-radius: inherit;
-      background: var(--psc-accent);
-      transition: width 0.2s ease;
-    }
-  }
-
-  .psc-gauge__labels {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    color: var(--psc-muted);
-    font-size: 0.75rem;
   }
 
   // ── 비교표 ──────────────────────────────────────────
@@ -354,24 +302,6 @@
     tr.is-selected td {
       background: #eef8f5;
     }
-  }
-
-  .psc-badge {
-    display: inline-block;
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 999px;
-  }
-
-  .psc-badge--official {
-    background: #eef8f5;
-    color: var(--psc-accent);
-  }
-
-  .psc-badge--estimated {
-    background: #fef3c7;
-    color: #92400e;
   }
 
   // ── 연구비 참고 카드 ─────────────────────────────────
@@ -412,10 +342,6 @@
       font-size: 0.78rem;
     }
 
-    &__freq {
-      color: var(--psc-muted);
-      font-size: 0.75rem;
-    }
   }
 
   // ── 내부 CTA 그리드 ──────────────────────────────────
