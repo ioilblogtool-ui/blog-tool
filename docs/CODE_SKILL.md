@@ -207,30 +207,17 @@ if (disable && actualInput.checked) { scenarioInput.checked = true; }
 - 운영: `docs/SITE_MANAGEMENT.md`
 - 에이전트 기준: `AGENT.md`
 
-## OG 이미지 생성 스크립트
+## 공유(OG) 이미지
 
-비교계산소는 OG 이미지를 `public/og/` 아래 PNG로 관리한다.
+**새 페이지는 아무것도 하지 않아도 된다.** 빌드가 끝나면 `scripts/share-image.mjs` 가 페이지 `<title>` 로 전용 이미지(초록 바탕, 1200×630)를 만들어 넣는다. 제목을 고치면 이미지도 바뀐다.
 
-### 스크립트
-- 홈·기본 이미지·파비콘·앱 아이콘: `scripts/generate-brand-assets.mjs` (Pretendard 글꼴 설치 필요)
-- 계산기/리포트 PNG: `scripts/generate-og-tools.py` (스크립트의 `TOOLS`·`REPORTS` 목록에 항목을 먼저 추가)
-- `npm run og:generate`(`scripts/generate-og.mjs`)는 계산기 13개의 SVG 초안만 만든다. 공유 이미지로 쓰려면 PNG 가 필요하다
-
-### 출력 경로
-- 홈: `public/og/og-home.png`
-- 계산기: `public/og/tools/<slug>.png`
-- 리포트: `public/og/reports/<slug>.png`
-
-### 실행
-```bash
-node scripts/generate-brand-assets.mjs
-python scripts/generate-og-tools.py
-```
-
-### OG 이미지 지정 규칙
-- 페이지에서 `ogImage="/og/tools/<slug>.png"` 처럼 지정한다. **파일을 실제로 만든 뒤** 지정한다.
-- `BaseLayout` 은 빌드 시 `public/` 에 파일이 있는지 확인하고, 없거나 견본(`/og/sample-tool.png`, `/og/sample-report.png`)이면 `og-home.png` 로 대체하며 빌드 로그에 `[og]` 경고를 남긴다.
-- 대체돼도 빌드는 통과하지만 `check-seo.mjs` 에서 "기본 OG 이미지 사용" 경고로 집계된다.
+- 제목은 첫 구분자(`|`, ` — `, ` - `, `: `, ` (`) 앞이 큰 글씨, 뒤가 작은 글씨가 된다. 연도는 위쪽 분류 옆으로 옮긴다.
+- 주소: `/tools/salary/` → `/og/tools/salary.png`. 저장소가 아니라 `dist/` 에만 생긴다. 개발 서버에서는 기본 이미지가 보인다.
+- 직접 디자인한 이미지를 쓰려면 PNG 를 `public/og/` 에 넣고 페이지에서 `ogImage` 로 지정한다. 이런 페이지에는 자동 이미지를 만들지 않는다. SVG 는 카카오톡에서 보이지 않아 쓸 수 없다.
+- 글꼴은 `scripts/fonts/` 의 Pretendard 만 쓴다. 글꼴에 없는 글자가 제목에 있으면 빌드가 멈추고 어떤 글자인지 알려 준다.
+- 검사: `node scripts/check-share-image.mjs` (빌드 뒤)
+- 홈 이미지·파비콘·앱 아이콘은 `scripts/generate-brand-assets.mjs` 로 따로 만든다.
+- `scripts/generate-og-tools.py`, `npm run og:generate` 는 옛 디자인용이다. 새 페이지에 쓰지 않는다.
 
 ## 링크 헬퍼 (`withBase`)
 

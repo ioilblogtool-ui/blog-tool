@@ -16,7 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm run dev          # local dev server
 npm run build        # production build (always run before committing)
 npm run preview      # preview production build locally
-npm run og:generate  # OG 초안 SVG 생성 — 스크립트에 적힌 13개만. 실제 PNG 는 docs/CODE_SKILL.md 참고
+npm run og:generate  # 옛 OG 초안용. 공유 이미지는 빌드 때 자동 생성됨 — docs/CODE_SKILL.md
 npm run check:all    # astro check(타입) + 카테고리 매핑
 node scripts/check-seo.mjs   # dist SEO 검사 (빌드 후, --all 로 경고 전체)
 ```
