@@ -50,7 +50,7 @@ const jsonLd = {
       {stockEntries.map(([id, { name }]) => (
         <li data-asset={id} hidden={!firstStocks.includes(id)} class:list={[id === firstStock && "is-on"]}>
           <button class="snc-asset" type="button" aria-pressed={id === firstStock ? "true" : "false"}>
-            <span class="snc-asset__name">{name}</span>
+            <span class="snc-asset__name">{name.split(/(?<=디펜스앤)/).map((part, i) => <Fragment>{i > 0 && <wbr />}{part}</Fragment>)}</span>
             <span class="snc-asset__value" data-value-text>불러오는 중</span>
             <svg viewBox="0 0 84 40" aria-hidden="true"><path d="" /></svg>
           </button>
@@ -137,5 +137,5 @@ const jsonLd = {
     />
   </main>
   <script is:inline type="application/json" id="sncData" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
-  <script is:inline type="module" src={withBase("/scripts/stock-news-chart.js?v=20261225k")}></script>
+  <script is:inline type="module" src={withBase("/scripts/stock-news-chart.js?v=20261226a")}></script>
 </BaseLayout>
