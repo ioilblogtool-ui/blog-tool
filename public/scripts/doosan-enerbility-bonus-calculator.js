@@ -4,13 +4,14 @@ import { defaultPayrollYear } from "./payroll-year.js";
  * Chart.js 4.x UMD (window.Chart) 필요 — CDN <script> 먼저 로드 후 type="module".
  */
 import { buildDefaultOptions, makeLabelPlugin } from "./chart-config.js";
+import { bonusAfterTax } from "./bonus-net-core.js?v=20261226a";
 
 const $ = (id) => document.getElementById(id);
 
 const configNode = $("doosanBonusConfig");
 if (!configNode) throw new Error("doosanBonusConfig is missing");
 
-const { DOOSAN_BONUS_DEFAULTS, DOOSAN_SIMPLE_TAX_RATE, DOOSAN_SCENARIO_RATES } =
+const { DOOSAN_BONUS_DEFAULTS, DOOSAN_SCENARIO_RATES } =
   JSON.parse(configNode.textContent || "{}");
 
 // ── DOM refs ──────────────────────────────────────────────────────────────────
@@ -62,12 +63,12 @@ function getTaxMode() {
   return document.querySelector('input[name="dbcTaxMode"]:checked')?.value || "simple";
 }
 
-function getTaxRate() {
-  if (getTaxMode() === "manual") {
-    return Math.max(0, Math.min(50, toNumber(dbcManualTaxInput))) / 100;
-  }
-  return DOOSAN_SIMPLE_TAX_RATE;
+// 직접 입력을 고르면 그 비율, 아니면 null(연봉에 맞춘 세금·4대보험 계산)
+function getManualRate() {
+  return getTaxMode() === "manual" ? Math.max(0, Math.min(50, toNumber(dbcManualTaxInput))) / 100 : null;
 }
+
+const netOf = (annualSalary, gross) => bonusAfterTax(annualSalary, gross, getManualRate()).net;
 
 // ── 계산 ──────────────────────────────────────────────────────────────────────
 function computeGross(annualSalary, mode) {
@@ -89,8 +90,7 @@ function calculate() {
   const mode = getMode();
 
   const totalGross = computeGross(annualSalary, mode);
-  const taxRate = getTaxRate();
-  const totalNet = Math.max(0, totalGross * (1 - taxRate));
+  const { net: totalNet, rate: taxRate } = bonusAfterTax(annualSalary, totalGross, getManualRate());
   const monthlyRatio = monthlySalary > 0 ? totalGross / monthlySalary : 0;
   const annualRatio  = annualSalary > 0 ? totalGross / annualSalary * 100 : 0;
 
@@ -136,12 +136,12 @@ const MODE_LABELS = {
 
 function renderKpiCards(result) {
   setText("dbcResultHeadline", "두산에너빌리티 성과급 계산 결과");
-  setText("dbcResultSubcopy", `${MODE_LABELS[result.mode] || ""} · 세금 ${getTaxMode() === "manual" ? "직접 입력" : "간이 세율 22%"} 기준`);
+  setText("dbcResultSubcopy", `${MODE_LABELS[result.mode] || ""} · ${getTaxMode() === "manual" ? "세율 직접 입력" : "세금·4대보험 자동 계산"} 기준`);
 
   setText("dbcTotalGross", formatKoreanAmount(result.totalGross));
   setText("dbcTotalGrossNote", "시뮬레이션");
   setText("dbcTotalNet", formatKoreanAmount(result.totalNet));
-  setText("dbcTotalNetNote", `세율 ${(result.taxRate * 100).toFixed(1)}% 적용 참고값`);
+  setText("dbcTotalNetNote", `공제율 ${(result.taxRate * 100).toFixed(1)}% 추정`);
   setText("dbcMonthlyRatio", `${result.monthlyRatio.toFixed(1)}개월`);
   setText("dbcMonthlyRatioNote", `월급 ${formatKoreanAmount(result.monthlySalary)} 기준`);
   setText("dbcAnnualRatio", `${result.annualRatio.toFixed(1)}%`);
@@ -171,11 +171,11 @@ function renderScenarioTable(result) {
   const tbody = $("dbcScenarioTableBody");
   if (!tbody) return;
 
-  const { annualSalary, monthlySalary, taxRate } = result;
+  const { annualSalary, monthlySalary } = result;
 
   tbody.innerHTML = DOOSAN_SCENARIO_RATES.map((scenario) => {
     const gross = annualSalary * scenario.rate / 100;
-    const net   = gross * (1 - taxRate);
+    const net   = netOf(annualSalary, gross);
     const months = monthlySalary > 0 ? (gross / monthlySalary).toFixed(1) : "0.0";
     return `
       <tr>
@@ -194,10 +194,10 @@ function renderScenarioChart(result) {
   const canvas = $("doosan-scenario-chart");
   if (!canvas || !window.Chart) return;
 
-  const { annualSalary, taxRate } = result;
+  const { annualSalary } = result;
   const labels = DOOSAN_SCENARIO_RATES.map((s) => s.label);
   const grossData = DOOSAN_SCENARIO_RATES.map((s) => annualSalary * s.rate / 100);
-  const netData   = grossData.map((g) => g * (1 - taxRate));
+  const netData   = grossData.map((g) => netOf(annualSalary, g));
 
   if (_scenarioChart) { _scenarioChart.destroy(); _scenarioChart = null; }
 
@@ -248,7 +248,7 @@ function resetPage() {
   if (dbcSalaryPercentInput) dbcSalaryPercentInput.value = String(DOOSAN_BONUS_DEFAULTS.defaultSalaryPercent);
   if (dbcMonthlyMultipleInput) dbcMonthlyMultipleInput.value = String(DOOSAN_BONUS_DEFAULTS.defaultMonthlyMultiple);
   if (dbcFixedAmountInput) dbcFixedAmountInput.value = String(DOOSAN_BONUS_DEFAULTS.defaultFixedAmount);
-  if (dbcManualTaxInput) dbcManualTaxInput.value = String(DOOSAN_SIMPLE_TAX_RATE * 100);
+  if (dbcManualTaxInput) dbcManualTaxInput.value = "22";
 
   const modeEl = document.querySelector(`input[name="dbcMode"][value="${DOOSAN_BONUS_DEFAULTS.defaultMode}"]`);
   if (modeEl) modeEl.checked = true;

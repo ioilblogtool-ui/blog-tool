@@ -72,7 +72,6 @@ export const GAME_COMPANIES: GameCompanyConfig[] = [
   },
 ];
 
-export const GAME_SIMPLE_TAX_RATE = 0.22;
 
 export interface GameCompanyProfile {
   id: GameCompanyId;

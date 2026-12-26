@@ -1,3 +1,4 @@
+import { shareInputs } from "./form-share-url.js?v=20261226b";
 import { calcMonthlyPay, won, getWeeklyHolidayEligible } from "./senior-job-shared.js";
 
 (() => {
@@ -45,4 +46,5 @@ import { calcMonthlyPay, won, getWeeklyHolidayEligible } from "./senior-job-shar
   });
 
   render();
+  shareInputs({ hours: "cjscHours", days: "cjscDays", wage: "cjscHourlyWage" });
 })();

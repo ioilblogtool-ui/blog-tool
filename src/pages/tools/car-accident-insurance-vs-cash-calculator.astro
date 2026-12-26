@@ -250,7 +250,7 @@ const faqSchema = CACC_FAQS.map((f) => ({
         <div class="cacc-kpi-card">
           <span>유리한 선택 절약액</span>
           <strong data-cacc-saving>-</strong>
-          <small>3년 기준 추정</small>
+          <small><span data-cacc-period-label>3년</span> 기준 추정</small>
         </div>
 
         <!-- 손익분기 수리비 -->
@@ -262,7 +262,7 @@ const faqSchema = CACC_FAQS.map((f) => ({
 
         <!-- 3년 총 추가 보험료 -->
         <div class="cacc-kpi-card">
-          <span>보험처리 시 3년 총비용</span>
+          <span>보험처리 시 <span data-cacc-period-label>3년</span> 총비용</span>
           <strong data-cacc-insurance-total>-</strong>
           <small>자기부담금 + 할증 합산</small>
         </div>
@@ -364,9 +364,9 @@ const faqSchema = CACC_FAQS.map((f) => ({
           "다만 이 계산은 평균적인 가정을 기준으로 한 추정치입니다. 상대방 과실 비율이 있으면 상대방 보험사에 청구해 내 등급에 영향이 없을 수 있고, 보험등급보호 특약에 가입했다면 1회 사고는 할증 없이 처리될 수 있습니다. 무사고 할인 연수가 길수록 보험처리 시 손해가 커지는 경향도 있으므로, 계산기 결과와 함께 가입 보험사에 정확한 조건을 반드시 확인하세요.",
         ]}
         criteria={[
-          "보험처리 3년 총비용 = 자기부담금 + (연 보험료 × 할증률 × 할증 유지 기간)으로 계산합니다.",
+          "보험처리 총비용 = 자기부담금 + (연 보험료 × 할증률 × 할증 유지 기간)으로 계산합니다.",
           "현금처리 비용 = 수리비 전액(자기부담금 없음)입니다.",
-          "손익분기 수리비는 보험처리 3년 총비용과 같습니다. 수리비가 이 금액 이상이면 보험처리가 유리합니다.",
+          "손익분기 수리비는 보험처리 총비용과 같습니다. 수리비가 이 금액 이상이면 보험처리가 유리합니다.",
           "할증률은 보험사·사고이력·등급에 따라 다릅니다. 이 계산기의 값은 추정치이며 가입 보험사에 정확한 내용을 확인하세요.",
         ]}
         faq={CACC_FAQS.map((f) => ({ question: f.question, answer: f.answer }))}
@@ -381,4 +381,4 @@ const faqSchema = CACC_FAQS.map((f) => ({
   </SimpleToolShell>
 </BaseLayout>
 
-<script src={withBase("scripts/car-accident-insurance-vs-cash-calculator.js")} defer></script>
+<script type="module" src={withBase("/scripts/car-accident-insurance-vs-cash-calculator.js?v=20261226b")}></script>

@@ -196,7 +196,7 @@ export const KLC_DETAIL_CARDS: KlcDetailCard[] = [
   {
     key: "decayGap",
     label: "단순 계산과의 차이",
-    description: "보수 반영 예상수익률에서 단순 2배 계산을 뺀 값입니다. 오르내림이 반복될수록 이 차이가 커집니다.",
+    description: "보수를 빼기 전 레버리지 수익률에서 단순 2배 계산을 뺀 값입니다. 오르내림이 반복될수록 이 차이가 커집니다.",
     badge: "시뮬레이션",
   },
 ];

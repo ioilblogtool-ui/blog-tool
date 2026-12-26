@@ -1,3 +1,5 @@
+import { compareAccidentCost } from "./accident-cost-core.js?v=20261226b";
+
 (function () {
   const root = document.querySelector(".cacc-page");
   const configNode = document.getElementById("caccConfig");
@@ -33,40 +35,6 @@
     };
   }
 
-  // ── 계산 ───────────────────────────────────────────────
-  function calculate(s) {
-    const annualSurcharge = s.annualPremium * s.surchargeRate;
-    const insuranceTotal = s.deductible + annualSurcharge * s.period;
-    const cashTotal = s.repairCost;
-    const diff = cashTotal - insuranceTotal;
-    const saving = Math.abs(diff);
-    const breakEven = insuranceTotal;
-
-    let verdict;
-    if (saving < 100000) {
-      verdict = "close";
-    } else if (diff < 0) {
-      verdict = "cash";
-    } else {
-      verdict = "insurance";
-    }
-
-    // 연도별 누적 테이블 데이터
-    const maxPeriod = Math.max(s.period, 3);
-    const rows = [];
-    for (let y = 1; y <= maxPeriod; y++) {
-      const insuranceCumul = s.deductible + annualSurcharge * y;
-      rows.push({
-        year: y,
-        insuranceCumul,
-        cashTotal,
-        diff: cashTotal - insuranceCumul,
-      });
-    }
-
-    return { verdict, saving, breakEven, insuranceTotal, cashTotal, annualSurcharge, rows };
-  }
-
   // ── 렌더링 ─────────────────────────────────────────────
   function render(result) {
     // 판단 배지
@@ -80,13 +48,15 @@
     const desc = q("[data-cacc-verdict-desc]");
     if (desc) {
       if (result.verdict === "cash") {
-        desc.textContent = `수리비(${fmtMan(result.cashTotal)})가 보험처리 3년 총비용(${fmtMan(result.insuranceTotal)})보다 저렴합니다.`;
+        desc.textContent = `수리비(${fmtMan(result.cashTotal)})가 보험처리 ${result.period}년 총비용(${fmtMan(result.insuranceTotal)})보다 저렴합니다.`;
       } else if (result.verdict === "insurance") {
-        desc.textContent = `수리비(${fmtMan(result.cashTotal)})가 보험처리 3년 총비용(${fmtMan(result.insuranceTotal)})보다 비쌉니다.`;
+        desc.textContent = `수리비(${fmtMan(result.cashTotal)})가 보험처리 ${result.period}년 총비용(${fmtMan(result.insuranceTotal)})보다 비쌉니다.`;
       } else {
-        desc.textContent = `두 선택의 3년 총비용 차이가 10만원 미만입니다. 무사고 등급 유지 여부를 우선 고려하세요.`;
+        desc.textContent = `두 선택의 ${result.period}년 총비용 차이가 10만원 미만입니다. 무사고 등급 유지 여부를 우선 고려하세요.`;
       }
     }
+
+    qa("[data-cacc-period-label]").forEach((el) => { el.textContent = `${result.period}년`; });
 
     // KPI
     const savingEl = q("[data-cacc-saving]");
@@ -201,6 +171,13 @@
     });
   }
 
+  // 숫자 칸의 값을 슬라이더와 안내 글자에 맞춘다(공유 링크·초기화 뒤).
+  function syncSliders() {
+    ["[data-cacc-repair]", "[data-cacc-deductible]", "[data-cacc-premium]", "[data-cacc-surcharge]"].forEach((selector) => {
+      q(selector)?.dispatchEvent(new Event("input"));
+    });
+  }
+
   // ── 프리셋 ─────────────────────────────────────────────
   function applyPreset(id) {
     const preset = presets.find((p) => p.id === id);
@@ -246,14 +223,21 @@
   // ── 업데이트 ───────────────────────────────────────────
   function update() {
     const state = readState();
-    const result = calculate(state);
+    const result = compareAccidentCost(state);
     render(result);
   }
 
   // ── 리셋 ───────────────────────────────────────────────
   const resetBtn = document.getElementById("caccResetBtn");
   if (resetBtn) {
-    resetBtn.addEventListener("click", () => applyPreset("bumper"));
+    resetBtn.addEventListener("click", () => {
+      const premium = q("[data-cacc-premium]");
+      const period = q("[data-cacc-period]");
+      if (premium) premium.value = premium.defaultValue;
+      if (period) period.value = "3";
+      applyPreset("bumper");
+      syncSliders();
+    });
   }
 
   // ── 링크 복사 ──────────────────────────────────────────
@@ -310,6 +294,7 @@
   if (!restored) {
     applyPreset("bumper");
   } else {
+    syncSliders();
     update();
   }
 })();

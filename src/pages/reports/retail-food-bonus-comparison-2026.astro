@@ -1,4 +1,5 @@
 ---
+import { bonusAfterTax } from "../../../public/scripts/bonus-net-core.js";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
@@ -34,7 +35,7 @@ const initialRows = [...RFBC_ENTRIES]
     const adjustment = entry.jobTypeAdjustments[initialJobType] ?? 1;
     const adjustedPercent = entry.defaultSalaryPercent * adjustment;
     const grossBonus = RFBC_CONFIG.baseSalary * (adjustedPercent / 100);
-    const netBonus = grossBonus * (1 - RFBC_CONFIG.taxRate);
+    const { net: netBonus } = bonusAfterTax(RFBC_CONFIG.baseSalary, grossBonus);
     return {
       ...entry,
       adjustment,
@@ -349,5 +350,5 @@ const jsonLd = {
   </main>
 
   <script id="rfbc-data" type="application/json" set:html={JSON.stringify(RFBC_CONFIG)} />
-  <script type="module" src={withBase("/scripts/retail-food-bonus-comparison-2026.js")}></script>
+  <script type="module" src={withBase("/scripts/retail-food-bonus-comparison-2026.js?v=20261226b")}></script>
 </BaseLayout>

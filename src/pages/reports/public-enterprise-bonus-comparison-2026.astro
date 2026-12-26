@@ -1,4 +1,5 @@
 ---
+import { bonusAfterTax } from "../../../public/scripts/bonus-net-core.js";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
@@ -222,7 +223,7 @@ const jsonLd = {
           <tbody data-pebc-table-body>
             {initialRows.map((entry, index) => {
               const gross = entry.defaultBaseSalary * (entry.defaultSalaryPercent / 100);
-              const net = gross * (1 - PEBC_CONFIG.taxRate);
+              const { net } = bonusAfterTax(entry.defaultBaseSalary, gross);
               return (
                 <tr>
                   <td>{index + 1}</td>
@@ -319,5 +320,5 @@ const jsonLd = {
   </main>
 
   <script id="pebc-data" type="application/json" set:html={JSON.stringify(PEBC_CONFIG)} />
-  <script type="module" src={withBase("/scripts/public-enterprise-bonus-comparison-2026.js")}></script>
+  <script type="module" src={withBase("/scripts/public-enterprise-bonus-comparison-2026.js?v=20261226b")}></script>
 </BaseLayout>

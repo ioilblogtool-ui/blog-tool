@@ -144,6 +144,27 @@
     history.replaceState(null, "", `?${p.toString()}`);
   }
 
+  function syncInputs() {
+    root.querySelectorAll("[data-srh]").forEach((el) => {
+      const key = el.dataset.srh;
+      if (el.type === "checkbox") el.checked = !!state[key];
+      else el.value = state[key];
+    });
+  }
+
+  function restoreFromURL() {
+    const params = new URLSearchParams(location.search);
+    root.querySelectorAll("[data-srh]").forEach((el) => {
+      const key = el.dataset.srh;
+      const value = params.get(key);
+      if (value === null || !(key in state)) return;
+      if (el.type === "checkbox") state[key] = value === "1";
+      else if (el.tagName === "SELECT") { if ([...el.options].some((option) => option.value === value)) state[key] = key === "age" ? Number(value) : value; }
+      else if (value !== "" && Number.isFinite(Number(value))) state[key] = Number(value);
+    });
+    syncInputs();
+  }
+
   document.getElementById("srhResetBtn")?.addEventListener("click", () => {
     state = {
       age: 67,
@@ -159,11 +180,7 @@
       strategyNewBuildOnly: false,
       strategySingleApplicationOnly: false,
     };
-    root.querySelectorAll("[data-srh]").forEach((el) => {
-      const key = el.dataset.srh;
-      if (el.type === "checkbox") el.checked = !!state[key];
-      else el.value = state[key];
-    });
+    syncInputs();
     render();
   });
 
@@ -172,6 +189,7 @@
     navigator.clipboard?.writeText(location.href).catch(() => {});
   });
 
+  restoreFromURL();
   bindInputs();
   render();
 })();

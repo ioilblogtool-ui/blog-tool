@@ -219,9 +219,12 @@ function calculateScenario(input) {
   };
 }
 
+// 한 단계 위 병원과 비교한다. 상급종합병원은 위가 없어 종합병원과 비교한다.
+const COMPARE_TIER = { clinic: "general", general: "tertiary", tertiary: "general" };
+
 function createComparisonScenarios(input) {
   const altDeliveryInput = { ...input, deliveryType: input.deliveryType === "vaginal" ? "c_section" : "vaginal" };
-  const altHospitalInput = { ...input, hospitalTier: input.hospitalTier === "tertiary" ? "general" : "clinic" };
+  const altHospitalInput = { ...input, hospitalTier: COMPARE_TIER[input.hospitalTier] ?? "general" };
   return {
     altDelivery: calculateScenario(altDeliveryInput),
     altHospital: calculateScenario(altHospitalInput),
@@ -295,7 +298,7 @@ function updateComparison(input, result) {
   insights.push(
     input.hospitalTier === "tertiary"
       ? `종합병원으로 낮추면 총비용이 ${formatKrw(hospitalGap)} 줄 수 있습니다.`
-      : `병원 등급을 올리면 총비용이 ${formatKrw(hospitalGap)} 늘어날 수 있습니다.`
+      : `${input.hospitalTier === "clinic" ? "종합병원" : "상급종합병원"}으로 올리면 총비용이 ${formatKrw(hospitalGap)} 늘어날 수 있습니다.`
   );
   insights.push(
     input.postpartumCareType === "center"

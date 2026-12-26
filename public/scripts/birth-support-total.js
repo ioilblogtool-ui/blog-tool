@@ -3,6 +3,7 @@
  * Chart.js 4.x UMD (window.Chart) 필요 — CDN <script> 먼저 로드 후 type="module".
  */
 import { formatKRW, buildDefaultOptions } from "./chart-config.js";
+import { shareInputs } from "./form-share-url.js?v=20261226b";
 
 const $ = (id) => document.getElementById(id);
 
@@ -157,6 +158,13 @@ function resetBirthSupportForm() {
   renderBirthSupport();
 }
 
+// 출생일을 고르면 개월 수를 먼저 맞춘다. 개월 수를 직접 고친 값은 출생일을 다시 바꾸기 전까지 유지한다.
+function syncAgeFromBirthDate() {
+  const birthDate = new Date($("birthDate").value);
+  if (Number.isNaN(birthDate.getTime())) return;
+  $("currentAgeMonths").value = String(Math.max(0, Math.min(24, monthDiff(birthDate, new Date()))));
+}
+
 // ── 렌더 ─────────────────────────────────────────────────────────────────────
 function renderBirthSupport() {
   const birthDateInput  = $("birthDate");
@@ -169,7 +177,6 @@ function renderBirthSupport() {
     birthDateInput.value = getTodayIso();
   }
 
-  const birthDate        = new Date(birthDateInput.value);
   const currentAgeMonths = Math.max(0, Math.min(windowMonths, Number(ageInput.value || 0)));
   const timeline         = calculateTimeline(childOrder, windowMonths);
   const voucher          = getVoucher(childOrder);
@@ -178,13 +185,8 @@ function renderBirthSupport() {
   const total               = timeline.reduce((sum, item) => sum + item.total,          0);
   const accumulated         = timeline.slice(0, currentAgeMonths + 1).reduce((sum, item) => sum + item.total, 0);
   const average             = total / windowMonths;
-  const autoAge             = Math.max(0, Math.min(windowMonths, monthDiff(birthDate, new Date())));
   const salaryEquivalent    = salaryReference > 0 ? total / salaryReference : 0;
   const replacementRate     = salaryReference > 0 ? average / salaryReference : 0;
-
-  if (document.activeElement !== ageInput) {
-    ageInput.value = String(autoAge);
-  }
 
   $("supportSalaryReferenceHint").textContent  = formatKoreanAmount(salaryReference);
   $("supportTotalSummary").textContent         = formatKoreanAmount(total);
@@ -218,6 +220,8 @@ if (!$("birthDate").value) {
   $("birthDate").value = getTodayIso();
 }
 
+["input", "change"].forEach((type) => $("birthDate")?.addEventListener(type, syncAgeFromBirthDate));
+
 ["birthDate", "childOrder", "currentAgeMonths", "supportWindowMonths", "supportMonthlySalaryReference"].forEach((id) => {
   const element = $(id);
   element?.addEventListener("input",  renderBirthSupport);
@@ -241,3 +245,4 @@ $("copyBirthSupportLinkBtn")?.addEventListener("click", async () => {
 
 // ── 초기 실행 ─────────────────────────────────────────────────────────────────
 renderBirthSupport();
+shareInputs({ birth: "birthDate", child: "childOrder", age: "currentAgeMonths", window: "supportWindowMonths", salary: "supportMonthlySalaryReference" });

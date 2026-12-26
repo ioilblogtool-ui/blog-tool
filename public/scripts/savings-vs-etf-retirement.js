@@ -1,3 +1,5 @@
+import { atRetirement } from "./living-cost-core.js?v=20261226b";
+import { shareInputs } from "./form-share-url.js?v=20261226b";
 const configEl = document.getElementById("savingsVsEtfRetirementData");
 const config = JSON.parse(configEl?.textContent || "{}");
 const defaults = config.defaults || {};
@@ -107,10 +109,16 @@ function effectiveRate(percent, includeTax) {
   return includeTax ? percent * (1 - 0.154) : percent;
 }
 
+// 생활비와 연금은 오늘 물가 기준으로 입력받아 은퇴 시점 금액으로 바꾼다.
+function monthlyNetCostAtRetirement(input) {
+  const net = Math.max(0, input.monthlyLivingCost - input.expectedMonthlyPension);
+  return atRetirement(net, input.inflationRate / 100, input.retirementAge - input.currentAge);
+}
+
 function simulateDepletion(asset, input) {
   const monthlyReturn = annualToMonthlyRate(input.postRetirementReturn);
   let balance = asset;
-  let monthlyExpense = Math.max(0, input.monthlyLivingCost - input.expectedMonthlyPension);
+  let monthlyExpense = monthlyNetCostAtRetirement(input);
   const rows = [];
   let depletionAge = null;
 
@@ -145,7 +153,7 @@ function calculate(raw) {
   const etfRealValue = etfFutureValue / inflationFactor;
   const nominalGap = etfFutureValue - savingsFutureValue;
   const realGap = etfRealValue - savingsRealValue;
-  const monthlyNetCost = Math.max(0, input.monthlyLivingCost - input.expectedMonthlyPension);
+  const monthlyNetCost = monthlyNetCostAtRetirement(input);
   const savingsCoverYears = monthlyNetCost > 0 ? savingsFutureValue / monthlyNetCost / 12 : null;
   const etfCoverYears = monthlyNetCost > 0 ? etfFutureValue / monthlyNetCost / 12 : null;
   const savingsSim = simulateDepletion(savingsFutureValue, input);
@@ -172,6 +180,7 @@ function calculate(raw) {
     etfRealValue,
     nominalGap,
     realGap,
+    monthlyNetCost,
     savingsCoverYears,
     etfCoverYears,
     savingsDepletionAge: savingsSim.depletionAge,
@@ -196,6 +205,7 @@ function renderTable(result) {
   const rows = [
     ["은퇴 시점 명목 자산", formatWon(result.savingsFutureValue), formatWon(result.etfFutureValue)],
     ["현재 구매력 환산", formatWon(result.savingsRealValue), formatWon(result.etfRealValue)],
+    ["은퇴 시점 월 순생활비", formatWon(result.monthlyNetCost), formatWon(result.monthlyNetCost)],
     ["생활비 커버 기간", formatYears(result.savingsCoverYears), formatYears(result.etfCoverYears)],
     ["자산 고갈 예상 나이", formatAge(result.savingsDepletionAge), formatAge(result.etfDepletionAge)],
     ["90세까지 부족액", formatWon(result.savingsShortfallTo90), formatWon(result.etfShortfallTo90)],
@@ -386,3 +396,4 @@ function bindEvents() {
 applyDefaults();
 bindEvents();
 render();
+shareInputs({ age: "sverCurrentAge", retire: "sverRetirementAge", monthly: "sverMonthlyAmount", save: "sverSavingsRate", etf: "sverEtfReturn", fee: "sverEtfFee", infl: "sverInflationRate", tax: "sverIncludeTax", cost: "sverMonthlyLivingCost", pension: "sverExpectedPension", post: "sverPostReturn", timing: "sverContributionTiming", mode: "sverWithdrawalMode" });

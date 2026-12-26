@@ -1,10 +1,13 @@
+import { bonusAfterTax } from "./bonus-net-core.js?v=20261226a";
+import { shareInputs } from "./form-share-url.js?v=20261226b";
+
 // samsung-electro-mechanics-bonus-calculator-2026
 
 (function () {
   const dataEl = document.getElementById("semb-data");
   if (!dataEl) return;
 
-  const { scenarios, gradeMultipliers, defaults, taxRate } = JSON.parse(dataEl.textContent);
+  const { scenarios, defaults, capRate } = JSON.parse(dataEl.textContent);
 
   // 입력 요소
   const sliderProfit = document.getElementById("semb-slider-profit");
@@ -41,10 +44,13 @@
 
     const totalFundHundredMil = Math.round(profit * rate);            // 억원
     const perPersonPreTax = Math.round((totalFundHundredMil * 1e8) / headcount / 1e4); // 만원
-    const perPersonAfterTax = Math.round(perPersonPreTax * (1 - taxRate));
-    const myPreTax  = Math.round(perPersonPreTax * multiplier);
-    const myAfterTax = Math.round(myPreTax * (1 - taxRate));
-    const ratio = salary > 0 ? ((myAfterTax / salary) * 100).toFixed(1) : "—";
+    const myUncapped = Math.round(perPersonPreTax * multiplier);
+    // 새 방식에서도 1인당 상한은 연봉의 50%다.
+    const myPreTax = Math.min(myUncapped, Math.round(salary * capRate));
+    const netManwon = (gross) => Math.round(bonusAfterTax(salary * 1e4, gross * 1e4).net / 1e4);
+    const perPersonAfterTax = netManwon(Math.min(perPersonPreTax, Math.round(salary * capRate)));
+    const myAfterTax = netManwon(myPreTax);
+    const ratio = salary > 0 ? ((myPreTax / salary) * 100).toFixed(1) : "—";
 
     // 표시값 업데이트
     if (dispProfit) dispProfit.textContent = fmt(profit) + "억원";
@@ -55,7 +61,7 @@
     if (kpiAvgPre)     kpiAvgPre.textContent  = fmt(perPersonPreTax) + "만원";
     if (kpiMyAfter)    kpiMyAfter.textContent = fmt(myAfterTax) + "만원";
     if (detailAvgAfter) detailAvgAfter.textContent = fmt(perPersonAfterTax) + "만원";
-    if (detailMyPre)    detailMyPre.textContent    = fmt(myPreTax) + "만원";
+    if (detailMyPre)    detailMyPre.textContent    = fmt(myPreTax) + "만원" + (myPreTax < myUncapped ? " (상한)" : "");
     if (detailMyAfter2) detailMyAfter2.textContent = fmt(myAfterTax) + "만원";
     if (detailRatio)    detailRatio.textContent    = ratio + "%";
 
@@ -110,4 +116,5 @@
   selectGrade.addEventListener("change", calc);
 
   calc(); // 초기 렌더
+  shareInputs({ profit: "semb-slider-profit", rate: "semb-slider-rate", head: "semb-input-headcount", salary: "semb-input-salary", grade: "semb-select-grade" });
 })();

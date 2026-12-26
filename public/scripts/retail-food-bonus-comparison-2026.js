@@ -1,3 +1,5 @@
+import { bonusAfterTax } from "./bonus-net-core.js?v=20261226a";
+
 (() => {
   const root = document.querySelector(".rfbc-page");
   const dataEl = document.getElementById("rfbc-data");
@@ -38,7 +40,7 @@
     const adjustment = Number(entry.jobTypeAdjustments?.[state.jobType] ?? 1);
     const adjustedPercent = Number(entry.defaultSalaryPercent || 0) * adjustment;
     const grossBonus = state.salary * (adjustedPercent / 100);
-    const netBonus = grossBonus * (1 - Number(cfg.taxRate || 0.22));
+    const { net: netBonus } = bonusAfterTax(state.salary, grossBonus);
     const representative = Array.isArray(entry.representativeJobTypes) && entry.representativeJobTypes.includes(state.jobType);
     return {
       ...entry,

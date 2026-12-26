@@ -61,10 +61,10 @@ const jsonLd = {
     <CalculatorHero
       eyebrow="삼성전기 성과급"
       title="2026 삼성전기 성과급 계산기"
-      description="영업이익 N% 방식 전환 시 직급별 예상 수령액을 바로 계산하세요. SK하이닉스·삼성전자 DS와 재원 비율도 비교합니다."
+      description="내년 초 지급분부터 적용되는 영업이익 10% 방식으로 직급별 예상 수령액을 바로 계산하세요. SK하이닉스·삼성전자 DS와 재원 비율도 비교합니다."
     />
 
-    <!-- 미확정 배너 -->
+    <!-- 제도 변경 안내 -->
     <div class="semb-status-banner">
       <span class="semb-status-banner__icon">⚠</span>
       <span>{SEMB_META.notice}</span>
@@ -98,8 +98,8 @@ const jsonLd = {
             min="8" max="15" step="0.5" value={SEMB_META.defaultRate} />
           <div class="semb-slider-markers">
             <span>8%</span>
-            <span class="semb-slider-markers__mark--company">10% 회사안</span>
-            <span class="semb-slider-markers__mark--union">12% 노조안</span>
+            <span class="semb-slider-markers__mark--company">10% 확정안</span>
+            <span class="semb-slider-markers__mark--union">12% 가정</span>
             <span>15%</span>
           </div>
         </div>
@@ -146,31 +146,31 @@ const jsonLd = {
       </div>
       <div class="semb-kpi-card">
         <p class="semb-kpi-card__label">1인 평균 세전</p>
-        <p class="semb-kpi-card__value" id="semb-kpi-avg-pre">1,250만원</p>
+        <p class="semb-kpi-card__value" id="semb-kpi-avg-pre">-</p>
       </div>
       <div class="semb-kpi-card semb-kpi-card--highlight">
         <p class="semb-kpi-card__label">내 예상 세후</p>
-        <p class="semb-kpi-card__value" id="semb-kpi-my-after">838만원</p>
+        <p class="semb-kpi-card__value" id="semb-kpi-my-after">-</p>
       </div>
     </div>
 
     <!-- ── 세부 결과 ─────────────────────────────── -->
     <div class="semb-detail-rows">
       <div class="semb-detail-row">
-        <span class="semb-detail-row__label">1인 평균 세후 (세율 33% 적용)</span>
-        <span class="semb-detail-row__value" id="semb-detail-avg-after">838만원</span>
+        <span class="semb-detail-row__label">1인 평균 세후 (내 연봉 기준 세금·4대보험)</span>
+        <span class="semb-detail-row__value" id="semb-detail-avg-after">-</span>
       </div>
       <div class="semb-detail-row">
         <span class="semb-detail-row__label">내 예상 세전 (직급 배수 적용)</span>
-        <span class="semb-detail-row__value" id="semb-detail-my-pre">1,250만원</span>
+        <span class="semb-detail-row__value" id="semb-detail-my-pre">-</span>
       </div>
       <div class="semb-detail-row semb-detail-row--accent">
         <span class="semb-detail-row__label">내 예상 세후</span>
-        <span class="semb-detail-row__value" id="semb-detail-my-after2">838만원</span>
+        <span class="semb-detail-row__value" id="semb-detail-my-after2">-</span>
       </div>
       <div class="semb-detail-row">
         <span class="semb-detail-row__label">연봉 대비 성과급 비율</span>
-        <span class="semb-detail-row__value" id="semb-detail-ratio">14.0%</span>
+        <span class="semb-detail-row__value" id="semb-detail-ratio">-</span>
       </div>
     </div>
 
@@ -207,15 +207,15 @@ const jsonLd = {
     <section class="content-section" id="scenarios" aria-labelledby="scenarios-title">
       <div class="section-header--compact">
         <p class="section-header__eyebrow">시나리오 비교</p>
-        <h2 id="scenarios-title">영업이익별 1인당 평균 세전 (임직원 1.2만 명 기준)</h2>
+        <h2 id="scenarios-title">영업이익별 1인당 평균 세전 (임직원 12,886명 기준)</h2>
       </div>
       <div class="semb-scenario-table-wrap">
         <table class="semb-scenario-table">
           <thead>
             <tr>
               <th>영업이익</th>
-              <th class="semb-th--10">재원 10% (회사안)</th>
-              <th class="semb-th--12">재원 12% (노조안)</th>
+              <th class="semb-th--10">재원 10% (확정)</th>
+              <th class="semb-th--12">재원 12% (가정)</th>
             </tr>
           </thead>
           <tbody>
@@ -229,7 +229,7 @@ const jsonLd = {
           </tbody>
         </table>
       </div>
-      <p class="semb-scenario-note">세전 기준. 세후는 약 33% 차감. 임직원 수 변동 시 1인당 금액이 달라집니다.</p>
+      <p class="semb-scenario-note">세전 기준. 1인당 상한은 연봉의 50%입니다. 임직원 수 변동 시 1인당 금액이 달라집니다.</p>
     </section>
 
     <!-- ── 연도별 이력 ──────────────────────────── -->
@@ -237,7 +237,7 @@ const jsonLd = {
       <div class="section-header--compact">
         <p class="section-header__eyebrow">연도별 이력</p>
         <h2 id="history-title">삼성전기 연도별 영업이익·성과급 추이</h2>
-        <p class="semb-section-desc">모든 수치는 추정치입니다. 실제 OPI 지급액은 공개되지 않습니다.</p>
+        <p class="semb-section-desc">회사가 지급률을 직접 공개하지 않아 언론 보도를 모았습니다.</p>
       </div>
       <div class="semb-history-table-wrap">
         <table class="semb-history-table">
@@ -264,7 +264,7 @@ const jsonLd = {
           </tbody>
         </table>
       </div>
-      <p class="semb-scenario-note">OPI 지급률은 월 기본급 대비 비율 기준 추정. 영업이익 수치는 공시 기준, 성과급은 추정입니다.</p>
+      <p class="semb-scenario-note">영업이익은 회사 발표, OPI 지급률은 언론 보도 기준입니다. 1인 추정액은 연봉 6,000만원에 지급률을 곱한 값입니다.</p>
     </section>
 
     <!-- ── 사업부 소개 ──────────────────────────── -->
@@ -293,7 +293,7 @@ const jsonLd = {
       <div class="section-header--compact">
         <p class="section-header__eyebrow">총보상 추정</p>
         <h2 id="salary-table-title">직급별 연봉 + 성과급 총보상 (영업이익 1.5조, 10% 기준)</h2>
-        <p class="semb-section-desc">기본 연봉 추정치에 성과급 예상 세후를 합산한 연간 총보상입니다. 모든 수치는 추정이며 실제와 다를 수 있습니다.</p>
+        <p class="semb-section-desc">기본 연봉 추정치에 성과급 세전을 합산한 연간 총보상입니다. 모든 수치는 추정이며 실제와 다를 수 있습니다.</p>
       </div>
       <div class="semb-salary-table-wrap">
         <table class="semb-salary-table">
@@ -319,7 +319,7 @@ const jsonLd = {
           </tbody>
         </table>
       </div>
-      <p class="semb-scenario-note">추정 기준: 영업이익 1.5조 × 10% 재원 ÷ 임직원 1.2만 명 × 직급 배수. 기본 연봉은 공시 평균·업계 추정치 기반.</p>
+      <p class="semb-scenario-note">추정 기준: 영업이익 1.5조 × 10% 재원 ÷ 임직원 12,886명 × 직급 배수. 기본 연봉은 공시 평균·업계 추정치 기반.</p>
     </section>
 
     <!-- ── 경쟁사 비교 ──────────────────────────── -->
@@ -421,8 +421,8 @@ const jsonLd = {
         headcount: SEMB_META.defaultHeadcount,
         salary: SEMB_META.defaultSalary,
       },
-      taxRate: SEMB_META.effectiveTaxRate,
+      capRate: SEMB_META.capRate,
     })}
   />
-  <script src="/scripts/samsung-electro-mechanics-bonus-calculator-2026.js?v=20261220" defer></script>
+  <script type="module" is:inline src="/scripts/samsung-electro-mechanics-bonus-calculator-2026.js?v=20261226b"></script>
 </BaseLayout>

@@ -36,7 +36,6 @@ export interface HubCard {
 }
 
 export const CBR_BASE_SALARY = 60_000_000;
-export const CBR_TAX_RATE = 0.22;
 
 export const BONUS_RANKING_INDUSTRY_LABELS: Record<BonusRankingIndustry, string> = {
   semiconductor: "반도체",
@@ -395,7 +394,7 @@ export const BONUS_RANKING_FAQ: FaqItem[] = [
   },
   {
     question: "세후 금액은 어떻게 계산하나요?",
-    answer: "22% 단순 세율(소득세+지방소득세 근사값)을 적용합니다. 실제 세금은 과세표준, 부양가족, 연간 총소득, 성과급 지급 시점에 따라 달라집니다. 성과급이 클수록 세율 구간이 높아져 세후 실수령 비율이 낮아지므로 참고용으로만 활용하세요.",
+    answer: "기준 연봉에 성과급이 더해질 때 늘어나는 소득세·지방소득세·4대보험을 뺍니다(1인 가구 기준). 실제 세금은 과세표준, 부양가족, 연간 총소득, 성과급 지급 시점에 따라 달라집니다. 성과급이 클수록 세율 구간이 높아져 세후 실수령 비율이 낮아지므로 참고용으로만 활용하세요.",
   },
 ];
 

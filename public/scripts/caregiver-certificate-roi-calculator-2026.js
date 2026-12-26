@@ -1,3 +1,4 @@
+import { shareInputs } from "./form-share-url.js?v=20261226b";
 (() => {
   const root = document.querySelector(".ccrc-page");
   if (!root) return;
@@ -31,7 +32,7 @@
     const track = getTrack();
 
     const hours = TRACKS[track]?.hours ?? 320;
-    const studyDays = Math.ceil(hours / Math.max(dailyStudyHours, 1));
+    const studyDays = Math.ceil(hours / Math.max(dailyStudyHours, 0.5));
     const additionalIncome = Math.max(expectedMonthlyPay - currentMonthlyPay, 0);
     const roiMonths = additionalIncome > 0 ? educationCost / additionalIncome : null;
 
@@ -74,4 +75,5 @@
 
   syncCostSlider();
   render();
+  shareInputs({ track: "ccrcTrack", cost: "ccrcCost", study: "ccrcStudy", expected: "ccrcExpected", current: "ccrcCurrent" });
 })();

@@ -27,19 +27,19 @@ export const AIRLINE_COMPANIES: AirlineCompanyConfig[] = [
     defaultMonthlyMultiple: 1.0,
     defaultFixedAmount: 0,
     structureSummary: "그룹 실적과 평가 기준에 따른 격려금·성과급 구조로 알려져 있습니다.",
-    caution: "직군(운항/객실/일반직), 직급, 아시아나항공 통합 진행 상황에 따라 달라질 수 있습니다.",
+    caution: "직군(운항/객실/일반직), 직급, 아시아나항공과의 통합 이후 보상 체계에 따라 달라질 수 있습니다.",
     badges: ["추정", "시뮬레이션"],
   },
   {
     id: "asianaair",
-    name: "아시아나항공",
-    shortName: "아시아나",
+    name: "아시아나항공(통합 전)",
+    shortName: "아시아나(통합 전)",
     defaultMode: "salaryPercent",
     defaultSalaryPercent: 8,
     defaultMonthlyMultiple: 0.8,
     defaultFixedAmount: 0,
     structureSummary: "실적 회복 추세에 따른 성과급 지급 가능성이 있는 것으로 알려져 있습니다.",
-    caution: "대한항공과의 통합 진행 상황에 따라 보상 체계가 변경될 수 있습니다.",
+    caution: "2026년 12월 17일 대한항공에 통합됐습니다. 통합 전 기준 추정값으로만 보세요.",
     badges: ["추정", "시뮬레이션"],
   },
   {
@@ -56,8 +56,8 @@ export const AIRLINE_COMPANIES: AirlineCompanyConfig[] = [
   },
   {
     id: "twayair",
-    name: "티웨이항공",
-    shortName: "티웨이",
+    name: "트리니티항공(옛 티웨이)",
+    shortName: "트리니티(옛 티웨이)",
     defaultMode: "salaryPercent",
     defaultSalaryPercent: 4,
     defaultMonthlyMultiple: 0.4,
@@ -108,7 +108,6 @@ export const AIRLINE_JOB_TYPES: AirlineJobTypeConfig[] = [
   },
 ];
 
-export const AIRLINE_SIMPLE_TAX_RATE = 0.22;
 
 export interface AirlineCompanyProfile {
   id: AirlineCompanyId;
@@ -121,9 +120,9 @@ export interface AirlineCompanyProfile {
 export const AIRLINE_COMPANY_PROFILES: AirlineCompanyProfile[] = [
   { id: "koreanair", averageSalary: "약 1억 원",       employeeCount: "약 19,000명", revenue: "약 16조 원 (2024)",             recentBonus: "비공개" },
   { id: "asianaair", averageSalary: "약 8,000만 원",   employeeCount: "약 9,000명",  revenue: "약 7조 원 (2024)",              recentBonus: "비공개" },
-  { id: "jejuair",   averageSalary: "약 6,000만 원",   employeeCount: "약 4,000명",  revenue: "약 1조 7,000억 원 (2024)",      recentBonus: "비공개" },
-  { id: "twayair",   averageSalary: "약 5,500만 원",   employeeCount: "약 3,000명",  revenue: "약 1조 원 (2024)",              recentBonus: "비공개" },
-  { id: "jinair",    averageSalary: "약 5,500만 원",   employeeCount: "약 2,800명",  revenue: "약 9,000억 원 (2024)",          recentBonus: "비공개" },
+  { id: "jejuair",   averageSalary: "약 6,000만 원",   employeeCount: "약 4,000명",  revenue: "1조 9,358억 원 (2024)",      recentBonus: "비공개" },
+  { id: "twayair",   averageSalary: "약 5,500만 원",   employeeCount: "약 3,000명",  revenue: "1조 5,368억 원 (2024)",              recentBonus: "비공개" },
+  { id: "jinair",    averageSalary: "약 5,500만 원",   employeeCount: "약 2,800명",  revenue: "1조 원 이상 (2024)",          recentBonus: "비공개" },
 ];
 
 export const AIRLINE_PROFILE_NOTE =
@@ -137,7 +136,7 @@ export interface FaqItem {
 export const AIRLINE_BONUS_FAQ: FaqItem[] = [
   {
     question: "대한항공과 아시아나항공 통합 이후 성과급 구조는 어떻게 바뀌나요?",
-    answer: "대한항공·아시아나 통합은 현재 진행 중이며, 통합 이후 보상 체계는 아직 확정되지 않았습니다. 이 계산기의 아시아나항공 기본값은 통합 이전 구조를 기준으로 한 추정 시뮬레이션입니다.",
+    answer: "두 회사는 2026년 12월 17일 통합 대한항공으로 합쳐졌습니다. 통합 뒤 성과급 기준이 어떻게 정해지는지는 확인된 발표가 없어, 이 계산기의 아시아나항공 값은 통합 전 구조를 기준으로 한 추정입니다. 진에어·에어부산·에어서울은 2027년 1분기 통합이 예정돼 있습니다.",
   },
   {
     question: "조종사 성과급은 일반직과 어떻게 다른가요?",

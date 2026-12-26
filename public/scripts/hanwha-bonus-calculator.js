@@ -4,13 +4,14 @@ import { defaultPayrollYear } from "./payroll-year.js";
  * Chart.js 4.x UMD (window.Chart) 필요 — CDN <script> 먼저 로드 후 type="module".
  */
 import { buildDefaultOptions, makeLabelPlugin } from "./chart-config.js";
+import { bonusAfterTax } from "./bonus-net-core.js?v=20261226a";
 
 const $ = (id) => document.getElementById(id);
 
 const configNode = $("hanwhaBonusConfig");
 if (!configNode) throw new Error("hanwhaBonusConfig is missing");
 
-const { HANWHA_COMPANIES, HANWHA_SIMPLE_TAX_RATE, HANWHA_SCENARIO_RATES } =
+const { HANWHA_COMPANIES, HANWHA_SCENARIO_RATES } =
   JSON.parse(configNode.textContent || "{}");
 
 const companyMap = Object.fromEntries(HANWHA_COMPANIES.map((c) => [c.code, c]));
@@ -66,12 +67,12 @@ function getTaxMode() {
   return document.querySelector('input[name="hbcTaxMode"]:checked')?.value || "simple";
 }
 
-function getTaxRate() {
-  if (getTaxMode() === "manual") {
-    return Math.max(0, Math.min(50, toNumber(hbcManualTaxInput))) / 100;
-  }
-  return HANWHA_SIMPLE_TAX_RATE;
+// 직접 입력을 고르면 그 비율, 아니면 null(연봉에 맞춘 세금·4대보험 계산)
+function getManualRate() {
+  return getTaxMode() === "manual" ? Math.max(0, Math.min(50, toNumber(hbcManualTaxInput))) / 100 : null;
 }
+
+const netOf = (annualSalary, gross) => bonusAfterTax(annualSalary, gross, getManualRate()).net;
 
 function getCompany() {
   return companyMap[currentCompanyCode] || HANWHA_COMPANIES[0];
@@ -97,8 +98,7 @@ function calculate() {
   const mode = getMode();
 
   const totalGross = computeGross(annualSalary, mode);
-  const taxRate = getTaxRate();
-  const totalNet = Math.max(0, totalGross * (1 - taxRate));
+  const { net: totalNet, rate: taxRate } = bonusAfterTax(annualSalary, totalGross, getManualRate());
   const monthlyRatio = monthlySalary > 0 ? totalGross / monthlySalary : 0;
   const annualRatio  = annualSalary > 0 ? totalGross / annualSalary * 100 : 0;
 
@@ -164,12 +164,12 @@ const MODE_LABELS = {
 function renderKpiCards(result) {
   const company = getCompany();
   setText("hbcResultHeadline", `${company.label} 성과급 계산 결과`);
-  setText("hbcResultSubcopy", `${MODE_LABELS[result.mode] || ""} · 세금 ${getTaxMode() === "manual" ? "직접 입력" : "간이 세율 22%"} 기준`);
+  setText("hbcResultSubcopy", `${MODE_LABELS[result.mode] || ""} · ${getTaxMode() === "manual" ? "세율 직접 입력" : "세금·4대보험 자동 계산"} 기준`);
 
   setText("hbcTotalGross", formatKoreanAmount(result.totalGross));
   setText("hbcTotalGrossNote", "시뮬레이션");
   setText("hbcTotalNet", formatKoreanAmount(result.totalNet));
-  setText("hbcTotalNetNote", `세율 ${(result.taxRate * 100).toFixed(1)}% 적용 참고값`);
+  setText("hbcTotalNetNote", `공제율 ${(result.taxRate * 100).toFixed(1)}% 추정`);
   setText("hbcMonthlyRatio", `${result.monthlyRatio.toFixed(1)}개월`);
   setText("hbcMonthlyRatioNote", `월급 ${formatKoreanAmount(result.monthlySalary)} 기준`);
   setText("hbcAnnualRatio", `${result.annualRatio.toFixed(1)}%`);
@@ -200,11 +200,11 @@ function renderScenarioTable(result) {
   const tbody = $("hbcScenarioTableBody");
   if (!tbody) return;
 
-  const { annualSalary, monthlySalary, taxRate } = result;
+  const { annualSalary, monthlySalary } = result;
 
   tbody.innerHTML = HANWHA_SCENARIO_RATES.map((scenario) => {
     const gross = annualSalary * scenario.rate / 100;
-    const net   = gross * (1 - taxRate);
+    const net   = netOf(annualSalary, gross);
     const months = monthlySalary > 0 ? (gross / monthlySalary).toFixed(1) : "0.0";
     return `
       <tr>
@@ -223,10 +223,10 @@ function renderScenarioChart(result) {
   const canvas = $("hanwha-scenario-chart");
   if (!canvas || !window.Chart) return;
 
-  const { annualSalary, taxRate } = result;
+  const { annualSalary } = result;
   const labels = HANWHA_SCENARIO_RATES.map((s) => s.label);
   const grossData = HANWHA_SCENARIO_RATES.map((s) => annualSalary * s.rate / 100);
-  const netData   = grossData.map((g) => g * (1 - taxRate));
+  const netData   = grossData.map((g) => netOf(annualSalary, g));
 
   if (_scenarioChart) { _scenarioChart.destroy(); _scenarioChart = null; }
 
@@ -281,7 +281,7 @@ function applyCompanyDefaults(code) {
   if (hbcSalaryPercentInput) hbcSalaryPercentInput.value = String(company.defaultSalaryPercent);
   if (hbcMonthlyMultipleInput) hbcMonthlyMultipleInput.value = String(company.defaultMonthlyMultiple);
   if (hbcFixedAmountInput) hbcFixedAmountInput.value = String(company.defaultFixedAmount);
-  if (hbcManualTaxInput) hbcManualTaxInput.value = String(HANWHA_SIMPLE_TAX_RATE * 100);
+  if (hbcManualTaxInput) hbcManualTaxInput.value = "22";
 
   const modeEl = document.querySelector(`input[name="hbcMode"][value="${company.defaultMode}"]`);
   if (modeEl) modeEl.checked = true;

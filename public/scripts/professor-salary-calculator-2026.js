@@ -91,7 +91,8 @@ function syncYearsSlider() {
   const clamped = Math.min(Math.max(state.years, range.min), range.max);
   state.years = clamped;
   slider.value = String(clamped);
-  input.value = String(clamped);
+  // 입력 중에는 칸의 글자를 바꾸지 않는다. "20"을 칠 때 "2"가 최소값으로 바뀌는 것을 막는다.
+  if (document.activeElement !== input) input.value = String(clamped);
   setText("#pscYearsSliderVal", `${clamped}년차`);
 }
 
@@ -271,6 +272,7 @@ function bindEvents() {
     syncYearsSlider();
     render();
   });
+  yearsInput?.addEventListener("blur", () => setTimeout(syncYearsSlider));
   yearsSlider?.addEventListener("input", () => {
     state.years = num(yearsSlider.value, state.years);
     if (yearsInput) yearsInput.value = String(state.years);
