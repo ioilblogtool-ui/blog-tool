@@ -153,7 +153,13 @@ export function calculateTransition(input, rule) {
   const before = calculateEmployee({ incomeMode: "monthlyWage", monthlyWage: input.beforeMonthlyWage, otherAnnualIncome: 0 }, rule);
   const confirmed = (v) => money(v) && finite(v * 12) ? amount(v) : invalid("확인한 월 합계를 입력해 주세요");
   const after = confirmed(input.afterRegionalTotal), continuation = input.showContinuation ? confirmed(input.continuationTotal) : null;
-  return { year: rule.year, before, after, afterAnnual: annual(after), difference: diff(after, before.employee.monthlyTotal),
+  // 고지액은 단수처리 기준을 확인하기 전이라 비워 두고, 화면에는 요율만 곱한 이론값과의 차이를 보여 준다.
+  // 원 단위로 반올림한 뒤 빼서 소수 오차로 "−0원"이 나오지 않게 한다. 금액이 없으면 그쪽의 사유를 남긴다.
+  const theoryBefore = before.theoretical?.employee || before.employee;
+  const gap = (a, b) => a.value === null ? { ...a } : b.value === null ? { ...b } : amount(Math.round(a.value) - Math.round(b.value));
+  const theory = { before: theoryBefore, difference: gap(after, theoryBefore.monthlyTotal),
+    continuationDifference: continuation ? gap(continuation, theoryBefore.monthlyTotal) : null };
+  return { year: rule.year, before, theory, after, afterAnnual: annual(after), difference: diff(after, before.employee.monthlyTotal),
     continuation, continuationAnnual: continuation ? annual(continuation) : null, continuationDifference: continuation ? diff(continuation, before.employee.monthlyTotal) : null };
 }
 
