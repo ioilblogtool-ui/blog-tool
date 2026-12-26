@@ -38,13 +38,6 @@ export interface SemiconductorCompanyConfig {
   detailCtaLabel?: string;
 }
 
-export interface TaxRateBracket {
-  minAnnualSalary: number;
-  maxAnnualSalary: number | null;
-  estimatedDeductionRate: number;
-  label: string;
-}
-
 export interface BonusTermGuide {
   term: string;
   companies: string;
@@ -190,14 +183,6 @@ export const SEMICONDUCTOR_BONUS_COMPANIES: SemiconductorCompanyConfig[] = [
   },
 ];
 
-export const SBC_TAX_RATE_BRACKETS: TaxRateBracket[] = [
-  { minAnnualSalary: 0, maxAnnualSalary: 50_000_000, estimatedDeductionRate: 0.12, label: "5천만 원 이하" },
-  { minAnnualSalary: 50_000_001, maxAnnualSalary: 80_000_000, estimatedDeductionRate: 0.18, label: "5천만~8천만 원" },
-  { minAnnualSalary: 80_000_001, maxAnnualSalary: 120_000_000, estimatedDeductionRate: 0.24, label: "8천만~1.2억 원" },
-  { minAnnualSalary: 120_000_001, maxAnnualSalary: 200_000_000, estimatedDeductionRate: 0.3, label: "1.2억~2억 원" },
-  { minAnnualSalary: 200_000_001, maxAnnualSalary: null, estimatedDeductionRate: 0.36, label: "2억 원 초과" },
-];
-
 export const SBC_TERMS: BonusTermGuide[] = [
   {
     term: "OPI",
@@ -269,7 +254,7 @@ export const SBC_FAQS: FaqItem[] = [
   },
   {
     question: "성과급은 세후로 얼마나 줄어드나요?",
-    answer: "성과급은 근로소득으로 과세되며 원천징수와 4대보험, 연말정산 결과에 따라 실수령액이 달라집니다. 이 페이지는 비교용 간편 공제율로 예상 세후 금액을 보여줍니다.",
+    answer: "성과급은 근로소득으로 과세되며 원천징수와 4대보험, 연말정산 결과에 따라 실수령액이 달라집니다. 이 페이지는 연봉에 맞춘 세금·4대보험 계산으로 예상 세후 금액을 보여줍니다.",
   },
   {
     question: "삼성디스플레이와 LG디스플레이도 비교에 넣어도 되나요?",

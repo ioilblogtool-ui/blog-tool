@@ -3,13 +3,15 @@
 // /tools/finance-bonus-comparison/
 // ─────────────────────────────────────────────
 
+import { bonusAfterTax } from "./bonus-net-core.js?v=20261226a";
+
 const $ = (selector) => document.querySelector(selector);
 
 // ── 설정 로드 ────────────────────────────────
 const configNode = document.getElementById("fbcConfig");
 if (!configNode) throw new Error("fbc config missing");
 
-const { companies, taxBrackets } = JSON.parse(configNode.textContent || "{}");
+const { companies } = JSON.parse(configNode.textContent || "{}");
 
 const bankCompanies = companies.filter((c) => c.sector === "bank");
 
@@ -44,19 +46,9 @@ function formatPercent(val, digits = 1) {
 }
 
 // ── 계산 ─────────────────────────────────────
-function getTaxRate(salary) {
-  const bracket = taxBrackets.find(
-    (b) =>
-      salary >= b.minAnnualSalary &&
-      (b.maxAnnualSalary === null || salary <= b.maxAnnualSalary)
-  );
-  return bracket ? bracket.estimatedDeductionRate : 0.24;
-}
-
 function calcCompany(company, salary) {
   const gross = salary * (company.defaultPercent / 100);
-  const taxRate = getTaxRate(salary);
-  const net = gross * (1 - taxRate);
+  const { net, rate: taxRate } = bonusAfterTax(salary, gross);
   return {
     id: company.id,
     name: company.name,
@@ -87,7 +79,7 @@ function renderKpi(bankResults) {
   if (bestGrossEl) bestGrossEl.textContent = formatMan(best.gross);
   if (bestNetEl) bestNetEl.textContent = formatMan(best.net);
   if (bestCompanyEl) bestCompanyEl.textContent = best.name;
-  if (taxRateEl) taxRateEl.textContent = formatPercent(best.taxRate * 100, 0);
+  if (taxRateEl) taxRateEl.textContent = formatPercent(best.taxRate * 100, 1);
 }
 
 // ── 렌더: 바 차트 (은행 전용) ────────────────
@@ -150,15 +142,11 @@ function renderAllResultCards(allResults) {
 }
 
 // ── 렌더: 세금 구간 하이라이트 ──────────────
+// 안내 표에서 내 연봉과 가장 가까운 줄을 강조한다.
 function highlightBracket(salary) {
-  taxBrackets.forEach((b) => {
-    const row = $(`#fbcBracket-${b.label}`);
-    if (!row) return;
-    const active =
-      salary >= b.minAnnualSalary &&
-      (b.maxAnnualSalary === null || salary <= b.maxAnnualSalary);
-    row.classList.toggle("is-selected", active);
-  });
+  const rows = [...document.querySelectorAll("[data-tax-salary]")];
+  const nearest = rows.reduce((best, row) => (!best || Math.abs(row.dataset.taxSalary - salary) < Math.abs(best.dataset.taxSalary - salary) ? row : best), null);
+  rows.forEach((row) => row.classList.toggle("is-selected", row === nearest));
 }
 
 // ── 메인 업데이트 ────────────────────────────
@@ -178,7 +166,8 @@ const salarySlider = $(`#fbcSalarySlider`);
 const sliderVal = $(`#fbcSliderVal`);
 
 function syncFromSalary(val) {
-  const clamped = Math.max(30_000_000, Math.min(300_000_000, val));
+  // 직접 입력은 슬라이더 범위(3,000만~3억)를 벗어나도 그대로 쓴다.
+  const clamped = Math.max(0, Math.min(10_000_000_000, val));
   state.annualSalary = clamped;
   if (salarySlider) {
     salarySlider.value = clamped;
@@ -198,6 +187,7 @@ if (salarySlider) {
 if (salaryInput) {
   salaryInput.addEventListener("change", () => {
     syncFromSalary(parseWon(salaryInput.value));
+    scheduleUrlWrite();
   });
   salaryInput.addEventListener("focus", () => {
     salaryInput.value = String(state.annualSalary);
@@ -214,7 +204,7 @@ function readUrlParam() {
     const salaryParam = params.get("salary");
     if (salaryParam) {
       const val = Number(salaryParam);
-      if (val >= 30_000_000 && val <= 300_000_000) return val;
+      if (val > 0 && val <= 10_000_000_000) return val;
     }
   } catch (_) {}
   return null;
@@ -251,6 +241,7 @@ const resetBtn = $(`#fbcResetBtn`);
 if (resetBtn) {
   resetBtn.addEventListener("click", () => {
     syncFromSalary(60_000_000);
+    scheduleUrlWrite();
   });
 }
 
