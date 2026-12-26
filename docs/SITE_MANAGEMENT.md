@@ -18,6 +18,7 @@
 | 캐시 | `public/_headers` (글꼴) |
 | 외부 서비스 | Google AdSense, Microsoft Clarity (`src/layouts/BaseLayout.astro`) |
 | 새 주소 알림 | sitemap `lastmod` 가 바뀌면 GitHub Actions `indexnow.yml` 이 자동 전송 (Naver·Bing 등), 구글은 Search Console |
+| 제도 변경 확정 알림 | 매일 09:10 GitHub Actions `watch-official-values.yml` 이 봉급표·보험료율·실업급여 상한·기초연금을 확인하고, 바뀌면 이슈 생성. 사이트 값은 바꾸지 않음 |
 
 > `scripts/deploy.sh`, `after-deploy.sh`, `update-metrics.sh` 는 PR 방식 이전의 스크립트로 `main` 에 직접 push 한다. 현재 작업 방식과 맞지 않으므로 쓰지 않는다.
 
