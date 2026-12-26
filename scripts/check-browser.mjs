@@ -38,20 +38,31 @@ const SIZES = { PC: { width: 1280, height: 900 }, 휴대폰: { width: 390, heigh
 
 const only = process.argv[2];
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".png": "image/png", ".woff2": "font/woff2" };
+// 차트 라이브러리는 설치된 파일로 대신해 인터넷 상태에 따라 결과가 달라지지 않게 한다.
+const CHART = "/chart-for-test.js";
+const CHART_CDN = /https:\/\/cdn[^"'`]*\/chart\.js[^"'`]*/gi;
+const cache = new Map();
+function load(path) {
+  if (path === CHART) return readFileSync("node_modules/chart.js/dist/chart.umd.js");
+  const file = join("dist", normalize(path));
+  if (!existsSync(file)) return null;
+  return /\.(html|js)$/.test(file) ? readFileSync(file, "utf8").replace(CHART_CDN, CHART) : readFileSync(file);
+}
 const server = createServer((request, response) => {
   let path = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
   if (path.endsWith("/")) path += "index.html";
-  const file = join("dist", normalize(path));
-  if (!existsSync(file)) return response.writeHead(404).end();
-  response.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "max-age=600" }).end(readFileSync(file));
+  if (!cache.has(path)) cache.set(path, load(path));
+  const body = cache.get(path);
+  if (!body) return response.writeHead(404).end();
+  response.writeHead(200, { "content-type": TYPES[extname(path)] ?? "application/octet-stream", "cache-control": "max-age=600" }).end(body);
 });
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const base = `http://localhost:${server.address().port}`;
 
-// 차트 라이브러리는 설치된 파일로 대신해 인터넷 상태에 따라 결과가 달라지지 않게 한다.
-const chart = readFileSync("node_modules/chart.js/dist/chart.umd.js");
-const browser = await chromium.launch({ channel: "chrome" })
-  .catch(() => chromium.launch({ channel: "msedge" }))
+// 외부 주소는 아예 찾지 못하게 막는다. 요청을 하나씩 가로채면 캐시가 꺼져 훨씬 느리다.
+const args = ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost"];
+const browser = await chromium.launch({ channel: "chrome", args })
+  .catch(() => chromium.launch({ channel: "msedge", args }))
   .catch((error) => { throw new Error("Chrome 이나 Edge 를 찾지 못했습니다. 브라우저를 설치한 뒤 다시 실행하세요.", { cause: error }); });
 
 const failures = [];
@@ -59,8 +70,6 @@ const failures = [];
 async function newContext(viewport) {
   const context = await browser.newContext({ viewport, locale: "ko-KR", timezoneId: "Asia/Seoul" });
   context.setDefaultTimeout(10_000);
-  await context.route((url) => url.hostname !== "localhost", (route) =>
-    /chart(\.umd|\.js)/i.test(route.request().url()) ? route.fulfill({ body: chart, contentType: "text/javascript" }) : route.abort());
   await context.addInitScript(() => {
     window.copied = "";
     Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text) => { window.copied = text; } } });
@@ -162,6 +171,7 @@ const jobs = [
   ...paths.map((path) => [`${path} (휴대폰)`, SIZES.휴대폰, checkScreen(path)]),
 ].filter(([name]) => !only || name.includes(only));
 const total = jobs.length;
+if (!total) throw new Error(`"${only}" 이 들어간 페이지가 없습니다.`);
 await Promise.all(Array.from({ length: 6 }, async () => {
   const contexts = new Map();
   while (jobs.length) {
@@ -177,4 +187,4 @@ if (failures.length) {
   console.error(`브라우저 검사 실패 ${failures.length}건\n${failures.map((text) => `- ${text}`).join("\n")}`);
   process.exit(1);
 }
-console.log(`통과: 화면 ${total}개 (주요 계산기 ${MAIN.length}개는 PC·휴대폰에서 입력·링크 복사·초기화까지)`);
+console.log(`통과: 화면 ${total}개${only ? "" : ` (주요 계산기 ${MAIN.length}개는 PC·휴대폰에서 입력·링크 복사·초기화까지)`}`);
