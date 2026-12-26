@@ -2,8 +2,10 @@
 //   node scripts/watch-official-values.mjs            지금 상태 보기
 //   node scripts/watch-official-values.mjs <폴더>     바뀐 항목마다 <폴더>/<id>.md (첫 줄 제목, 나머지 본문) 를 쓴다
 // .github/workflows/watch-official-values.yml 이 매일 실행해 이슈를 만든다.
+// GitHub 서버는 대부분 해외에 있어 약 30%가 접속하지 못한다(2026-12-26, 10대 중 3대). 그래서 접속이 안 되면
+// 곧바로 멈추고 reached=false 를 남겨 다른 서버에서 다시 시도하게 한다. LAST_ATTEMPT=true 면 실패로 끝낸다.
 // 사이트에 새 값을 반영하면 아래 expect 또는 since 도 함께 바꾼다. 그래야 다음 변경을 다시 잡는다.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const LAW = "https://www.law.go.kr";
@@ -92,15 +94,20 @@ ${item.pages.map((path) => `- [ ] https://bigyocalc.com${path}`).join("\n")}
 `;
 }
 
+/** 정부 사이트에 닿지 못함. 화면이 바뀌어 값을 읽지 못한 것과 구분한다 */
+export class Unreachable extends Error {}
+
 async function get(url) {
   for (let attempt = 1; ; attempt++) {
     try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(30000), headers: { "user-agent": "Mozilla/5.0 (compatible; bigyocalc-watch)" } });
-      if (!response.ok) throw new Error(`응답 ${response.status}`);
-      return await response.text();
+      const response = await fetch(url, { signal: AbortSignal.timeout(20000), headers: { "user-agent": "Mozilla/5.0 (compatible; bigyocalc-watch)" } });
+      if (response.ok) return await response.text();
+      if (response.status < 500 && response.status !== 429) throw new RangeError(`응답 ${response.status}`);
+      throw new Error(`응답 ${response.status}`);
     } catch (error) {
-      if (attempt === 3) throw error;
-      await new Promise((resolve) => setTimeout(resolve, attempt * 5000));
+      if (error instanceof RangeError) throw error;
+      if (attempt === 3) throw new Unreachable(error.message);
+      await new Promise((resolve) => setTimeout(resolve, attempt * 3000));
     }
   }
 }
@@ -113,20 +120,32 @@ async function inspect(item) {
   return { version, article, changed: judge(item, version, article) };
 }
 
-async function main(outDir) {
+export async function main(outDir, { lastAttempt = false, read = inspect } = {}) {
   if (outDir) mkdirSync(outDir, { recursive: true });
-  let failed = 0;
+  const result = { reached: true, failed: 0, changed: [] };
   for (const item of WATCH_ITEMS) { // 정부 사이트에 부담을 주지 않게 하나씩 읽는다
     try {
-      const { version, article, changed } = await inspect(item);
+      const { version, article, changed } = await read(item);
       console.log(`${changed ? "바뀜" : "그대로"}  ${item.name} (시행 ${ymd(version.effective)})`);
-      if (changed && outDir) writeFileSync(join(outDir, `${item.id}.md`), notice(item, version, article));
+      if (!changed) continue;
+      result.changed.push(item.id);
+      if (outDir) writeFileSync(join(outDir, `${item.id}.md`), notice(item, version, article));
     } catch (error) {
-      failed++;
+      if (error instanceof Unreachable) {
+        console.log(`접속 안 됨  ${item.name}: ${error.message}. 나머지는 확인하지 않음`);
+        result.reached = false;
+        break;
+      }
+      result.failed++;
       console.error(`확인 실패  ${item.name}: ${error.message}`);
     }
   }
-  if (failed) process.exitCode = 1;
+  result.exitCode = result.failed || (!result.reached && lastAttempt) ? 1 : 0;
+  return result;
 }
 
-if (process.argv[1]?.replaceAll("\\", "/").endsWith("/watch-official-values.mjs")) await main(process.argv[2]);
+if (process.argv[1]?.replaceAll("\\", "/").endsWith("/watch-official-values.mjs")) {
+  const { reached, exitCode } = await main(process.argv[2], { lastAttempt: process.env.LAST_ATTEMPT === "true" });
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `reached=${reached}\n`);
+  process.exitCode = exitCode;
+}

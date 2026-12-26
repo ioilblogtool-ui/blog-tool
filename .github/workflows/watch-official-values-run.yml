@@ -1,0 +1,54 @@
+name: 확정 알림 한 번 시도
+
+# watch-official-values.yml 이 부른다. 직접 실행하지 않는다.
+on:
+  workflow_call:
+    inputs:
+      last:
+        type: boolean
+        default: false
+    outputs:
+      reached:
+        description: 국가법령정보센터에 접속했는지
+        value: ${{ jobs.watch.outputs.reached }}
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    outputs:
+      reached: ${{ steps.watch.outputs.reached }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: 확인
+        id: watch
+        env:
+          LAST_ATTEMPT: ${{ inputs.last }}
+        run: node scripts/watch-official-values.mjs "$RUNNER_TEMP/notices"
+      # 일부 항목을 읽지 못해 앞 단계가 실패해도 바뀐 항목은 알린다. 같은 제목의 이슈가 있으면(닫힌 것 포함) 다시 만들지 않는다
+      - name: 이슈 만들기
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          shopt -s nullglob
+          gh issue list --state all --search "확정 알림 in:title" --limit 200 --json title --jq '.[].title' > "$RUNNER_TEMP/titles.txt"
+          for file in "$RUNNER_TEMP"/notices/*.md; do
+            title=$(head -n 1 "$file")
+            if grep -Fxq -- "$title" "$RUNNER_TEMP/titles.txt"; then echo "이미 알림: $title"; continue; fi
+            tail -n +2 "$file" > "$RUNNER_TEMP/body.md"
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/body.md" --assignee "$OWNER"
+          done

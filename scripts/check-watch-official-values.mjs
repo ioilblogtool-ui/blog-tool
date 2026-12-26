@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { UNEMPLOYMENT_BENEFIT_2026 } from "../src/data/unemploymentBenefitCalculator.ts";
 import { PAYROLL_2026, PAYROLL_2027 } from "../public/scripts/payroll-estimate-2026-core.js";
-import { WATCH_ITEMS, judge, notice, readArticle, readVersion } from "./watch-official-values.mjs";
+import { Unreachable, WATCH_ITEMS, judge, main, notice, readArticle, readVersion } from "./watch-official-values.mjs";
 
 const item = (id) => WATCH_ITEMS.find((entry) => entry.id === id);
 
@@ -43,4 +43,20 @@ const [title, ...rest] = notice(cap, version, after).split("\n");
 assert.equal(title, "[확정 알림] 실업급여 1일 상한액 (시행 2027-01-01)");
 assert.ok(rest.join("\n").includes("11만7600원") && rest.join("\n").includes("/tools/unemployment-benefit-calculator/") && !rest.join("\n").includes("undefined"));
 for (const entry of WATCH_ITEMS) assert.ok(!/undefined|null/.test(notice(entry, version, entry.article ? after : "")), entry.id);
+
+// 5. 접속이 안 되면 멈추고 다른 서버에 넘긴다. 마지막 시도와 화면을 읽지 못한 경우만 실패로 끝낸다
+const quiet = async (options) => {
+  const { log, error } = console;
+  console.log = console.error = () => {};
+  try { return await main(undefined, options); } finally { Object.assign(console, { log, error }); }
+};
+const ok = async () => ({ version, article: "", changed: false });
+let calls = 0;
+const blocked = async () => { calls++; throw new Unreachable("fetch failed"); };
+assert.deepEqual(await quiet({ read: ok }), { reached: true, failed: 0, changed: [], exitCode: 0 });
+assert.deepEqual(await quiet({ read: blocked }), { reached: false, failed: 0, changed: [], exitCode: 0 });
+assert.equal(calls, 1);
+assert.equal((await quiet({ read: blocked, lastAttempt: true })).exitCode, 1);
+const broken = await quiet({ read: async () => { throw new Error("제68조를 찾지 못함"); } });
+assert.deepEqual([broken.reached, broken.failed, broken.exitCode], [true, WATCH_ITEMS.length, 1]);
 console.log(`확정 알림 검사 통과: ${WATCH_ITEMS.length}개 항목`);
