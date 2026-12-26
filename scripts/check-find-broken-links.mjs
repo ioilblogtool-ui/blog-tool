@@ -11,6 +11,7 @@ const at = (status, finalUrl = "https://a.kr/x") => classify("https://a.kr/x", {
 assert.deepEqual([200, 404, 410, 403, 429, 500, 503].map((s) => at(s)), ["ok", "gone", "gone", "unknown", "unknown", "unknown", "unknown"]);
 assert.deepEqual(["ENOTFOUND", "TimeoutError", "ECONNRESET"].map((errorCode) => classify("https://a.kr/x", { errorCode })), ["gone", "unknown", "unknown"]);
 assert.equal(at(200, "https://a.kr/"), "home");
+assert.equal(at(200, "https://noti.a.kr/"), "unknown"); // 잠시 점검 중
 assert.equal(at(200, "https://a.kr/new/x"), "ok");
 assert.equal(at(200, "https://a.kr/?id=3"), "ok");
 assert.equal(classify("https://a.kr/", { status: 200, finalUrl: "https://a.kr/main.do" }), "ok");

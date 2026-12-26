@@ -95,7 +95,7 @@ export const poscoCompanies: PoscoCompanyConfig[] = [
     factsAsOf: "2024년 연결 기준",
     factsSource: {
       label: "포스코홀딩스 2024년 실적 발표",
-      href: "https://newsroom.posco.com/kr/포스코홀딩스-2024년-실적-발표사업-경쟁력-강화와-구조-개편으로-위기-극복-및-미래-준비/",
+      href: "https://newsroom.posco.com/kr/?p=119011",
     },
     historicalPresets: [
       {

@@ -36,6 +36,8 @@ export function classify(url, { status, finalUrl, errorCode }) {
   const from = new URL(url);
   const to = new URL(finalUrl);
   const isHome = (u) => /^\/(index\.\w+|main\.\w+)?$/.test(u.pathname) && !u.search;
+  // noti.kinfa.or.kr 처럼 점검 안내 화면으로 잠시 넘기는 경우는 깨진 것이 아니다
+  if (/^(noti|notice)\./.test(to.hostname) && to.hostname !== from.hostname) return "unknown";
   return !isHome(from) && isHome(to) ? "home" : "ok";
 }
 

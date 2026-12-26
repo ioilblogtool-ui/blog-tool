@@ -75,9 +75,9 @@ const entries: InsuranceCompanyEntry[] = [
     companyTag: "고연봉·대형 손보 대표주",
     summary: "손해보험 업계 상단을 대표하는 회사로, 평균 연봉과 총보상 모두 상위권을 형성하는 구조입니다.",
     tags: ["손보", "상단권", "브랜드", "안정형"],
-    hiringUrl: "https://www.samsungfire.com/recruit/main.do",
+    hiringUrl: "https://www.samsungcareers.com/subsid/detail/E21?taskCode=G4017",
     officialUrl: "https://www.samsungfire.com/",
-    irUrl: "https://www.samsungfire.com/company/ir/management.do",
+    irUrl: "https://www.samsungfire.com/vh/page/VH.HPMK0201.do",
     updatedAt: "2026-03"
   },
   {
@@ -294,7 +294,7 @@ export const insuranceSalaryBonusComparison2026: InsuranceSalaryBonusComparison2
   ],
   referenceLinks: {
     hiring: [
-      { label: "삼성화재 채용", href: "https://www.samsungfire.com/recruit/main.do" },
+      { label: "삼성화재 채용", href: "https://www.samsungcareers.com/subsid/detail/E21?taskCode=G4017" },
       { label: "삼성생명 채용", href: "https://www.samsunglife.com/Recruit-0" },
       { label: "메리츠화재 채용", href: "https://www.meritzfire.com/recruit/recruit.do" },
       { label: "DB손해보험 채용", href: "https://www.idbins.com/recruit/main.jsp" }
@@ -306,7 +306,7 @@ export const insuranceSalaryBonusComparison2026: InsuranceSalaryBonusComparison2
       { label: "KB손해보험", href: "https://www.kbinsure.co.kr/" }
     ],
     ir: [
-      { label: "삼성화재 IR", href: "https://www.samsungfire.com/company/ir/management.do" },
+      { label: "삼성화재 IR", href: "https://www.samsungfire.com/vh/page/VH.HPMK0201.do" },
       { label: "삼성생명 IR", href: "https://www.samsunglife.com/IrInfo-0" },
       { label: "현대해상 IR", href: "https://www.hi.co.kr/serviceAction.do?menuId=100887" },
       { label: "DB손해보험 IR", href: "https://www.idbins.com/company/ir/ir.jsp" }

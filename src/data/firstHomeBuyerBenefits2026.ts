@@ -211,7 +211,6 @@ export const FHBB_RELATED_LINKS = [
 export const FHBB_SOURCE_LINKS = [
   { href: "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000016&nttId=123270", label: "행정안전부 생애최초 취득세 감면 운영기준" },
   { href: "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp", label: "주택도시기금 내집마련 디딤돌대출" },
-  { href: "https://www.hf.go.kr/ko/sub01/sub01_01_01.do", label: "한국주택금융공사 보금자리론" },
-  { href: "https://www.hf.go.kr/ko/sub01/sub01_01_02.do", label: "한국주택금융공사 생애최초 보금자리론" },
+  { href: "https://bank.hf.go.kr/", label: "한국주택금융공사 금융서비스 (보금자리론)" },
   { href: "https://www.myhome.go.kr/hws/portal/cont/selectBabySpecialCaseStepStoneLoneView.do", label: "마이홈 신생아 특례 디딤돌대출" },
 ];

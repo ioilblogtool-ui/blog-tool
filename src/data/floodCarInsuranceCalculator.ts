@@ -269,7 +269,7 @@ export const FCI_SOURCES: SourceLink[] = [
   { label: "삼성화재 — 자동차 침수 피해 예방·보상 안내", url: "https://www.samsungfire.com/v2/html/main/Z_005_010_008.html" },
   { label: "보험개발원 카히스토리 — 차량기준가액 조회", url: "https://www.carhistory.or.kr/information/carstandardamnt.page" },
   { label: "보험개발원 카히스토리 — 무료 침수사고 조회", url: "https://www.carhistory.or.kr/search/carhistory/freeSearch.car" },
-  { label: "자차보험 자기부담금 20%·30% 기준", url: "https://normen.co.kr/5397/" },
+  { label: "보험연구원 — 자동차보험 자기부담금 구조와 한도(PDF)", url: "https://www.kiri.or.kr/pdf/연구자료/연구보고서/nre2026-12_2.pdf" },
 ];
 
 export const FCI_SEO_CONTENT = {
