@@ -75,6 +75,18 @@ export function simulateProjection(input, overrideMonthlyInvestment, baseYear = 
   };
 }
 
+export const SPENDING_CUTS = [0, 0.1, 0.2];
+/** 생활비를 줄이고 그만큼을 투자금에 더하면 몇 살에 닿는지. 은퇴한 뒤에도 줄인 생활비로 산다고 본다. */
+export function spendingCutRows(input) {
+  const rows = SPENDING_CUTS.map((cut) => {
+    const saved = input.monthlyExpense * cut;
+    const next = { ...input, monthlyExpense: input.monthlyExpense - saved, monthlyInvestment: input.monthlyInvestment + saved };
+    return { cut, monthlyExpense: next.monthlyExpense, monthlyInvestment: next.monthlyInvestment, retireAge: simulateProjection(next).expectedRetireAge };
+  });
+  const now = rows[0].retireAge;
+  return rows.map((row) => ({ ...row, yearsSooner: now === null || row.retireAge === null ? null : now - row.retireAge }));
+}
+
 /** 은퇴 뒤 자산이 버티는 기간. 생활비·부수입·연금은 은퇴 시점까지의 물가를 먼저 반영하고 이후에도 물가만큼 는다. 연금은 받기 시작하는 나이부터 들어온다. */
 export function simulateRetirementDepletion(input, result) {
   const monthlyRate = monthlyRateFromAnnual(input.annualReturnRate);

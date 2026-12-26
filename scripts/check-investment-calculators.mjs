@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { calculateDividendIncome } from "../public/scripts/dividend-income-core.js";
 import { annualizedDcaReturn, calcDca } from "../public/scripts/dca-investment-core.js";
-import { formatManwonText, parseManwon, simulateProjection, simulateRetirementDepletion, wonToManwonText } from "../public/scripts/fire-core.js";
+import { formatManwonText, parseManwon, simulateProjection, simulateRetirementDepletion, spendingCutRows, wonToManwonText } from "../public/scripts/fire-core.js";
 import { calcCoinDca, calcCoinTax, formatPriceText, parsePrice } from "../public/scripts/coin-price-core.js";
 
 const errors = [];
@@ -74,6 +74,12 @@ eq("65세 전에는 연금 없음", simulateRetirementDepletion(pension, simulat
 const noGrowth = { ...pension, inflationRate: 0, annualReturnRate: 0 };
 eq("연금 시작 뒤 1년 인출액", (() => { const p = simulateRetirementDepletion(noGrowth, { projectedAtDesired: 2e9 }).points; return p[16].asset - p[17].asset; })(), 24e6);
 eq("95세까지 계산", simulateRetirementDepletion(noGrowth, { projectedAtDesired: 2e9 }).points.at(-1).age, 95, 0);
+// 생활비 줄이기: 줄인 만큼 투자금이 늘고, 물가 0·수익률 0이면 손으로 셀 수 있다
+const cuts = spendingCutRows({ ...noGrowth, monthlyPension: 0, currentAge: 20, currentNetWorth: 0, monthlyExpense: 2e6, monthlyInvestment: 2e6 });
+eq("지금대로 6억 ÷ 200만", cuts[0].retireAge, 20 + 300 / 12, 0.001);
+eq("10% 줄이면 5.4억 ÷ 220만", cuts[1].retireAge, 20 + Math.ceil(5.4e8 / 2.2e6) / 12, 0.001);
+eq("20% 줄인 월 투자금", cuts[2].monthlyInvestment, 2.4e6);
+if (!(cuts[2].yearsSooner > cuts[1].yearsSooner && cuts[1].yearsSooner > 0)) errors.push("생활비를 더 줄였는데 더 빨라지지 않음");
 const fireHtml = page("tools/fire-calculator");
 const fireConfig = config(fireHtml, "fireConfig");
 for (const b of fireConfig.FIRE_CAGR_BENCHMARKS) {
@@ -85,7 +91,7 @@ for (const b of fireConfig.FIRE_CAGR_BENCHMARKS) {
     eq(`${b.label} ${n}년 연평균`, b[`cagr${n}y`], v ** (1 / n) - 1, 1e-6);
   }
 }
-for (const text of ["9억원", "10억 2,857만원", "연금 받는 나이"]) has("파이어", fireHtml, text);
+for (const text of ["9억원", "10억 2,857만원", "연금 받는 나이", "fireCutTableBody", "조기 은퇴 가능 나이"]) has("파이어", fireHtml, text);
 for (const old of ["168만 9천원", "168.9", "All Weather", "재현 불가", "언제쯌", "이분 탐색"]) hasNot("파이어", fireHtml, old);
 
 // 코인
