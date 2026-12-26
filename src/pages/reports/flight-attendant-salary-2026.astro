@@ -46,7 +46,7 @@ const entry = `${num(ENTRY_REPORTED.min)}만~${num(ENTRY_REPORTED.max)}만\u00a0
         <div class="fa-kpi-card">
           <p class="fa-kpi-card__label">대한항공 여성 직원</p>
           <p class="fa-kpi-card__value">{won(KAL.women2025)}</p>
-          <p class="fa-kpi-card__sub">2025년, 평균 근속 {KAL.womenYears}년</p>
+          <p class="fa-kpi-card__sub">2025년, 근속 {KAL.womenYears}년</p>
         </div>
         <div class="fa-kpi-card">
           <p class="fa-kpi-card__label">LCC 여성 직원</p>
@@ -86,14 +86,14 @@ const entry = `${num(ENTRY_REPORTED.min)}만~${num(ENTRY_REPORTED.max)}만\u00a0
       </ul>
       <div class="fa-table-wrap">
         <table class="fa-table">
-          <thead><tr><th>항공사</th><th>2024년보다</th><th>평균 근속</th><th>전 직원 평균</th></tr></thead>
+          <thead><tr><th>항공사</th><th>전년보다<br />(원)</th><th>근속</th><th>전 직원<br />평균(원)</th></tr></thead>
           <tbody>
             {AIRLINE_ROWS.map((a) => (
               <tr>
                 <th scope="row">{a.name}{a.note && <span class="fa-table__note">{a.note}</span>}</th>
-                <td>{a.women2025 === a.women2024 ? "같음" : `+${num(a.women2025 - a.women2024)}만\u00a0원`}</td>
+                <td>{a.women2025 === a.women2024 ? "같음" : `+${num(a.women2025 - a.women2024)}만`}</td>
                 <td>{a.womenYears.toFixed(1)}년</td>
-                <td>{won(a.all2025)}</td>
+                <td>{won(a.all2025).replace(/\u00a0원$/, "")}</td>
               </tr>
             ))}
           </tbody>

@@ -15,7 +15,7 @@ expect(rows.length === 6 && rows[0] === d.KAL, '항공사 6곳, 대한항공이 
 expect(rows.every((a, i) => i === 0 || rows[i - 1].women2025 >= a.women2025), '항공사 순서');
 for (const a of rows) {
   expect(a.women2025 < a.all2025 && a.women2025 >= a.women2024, `${a.name} 금액 관계`);
-  for (const v of [a.women2025, a.all2025]) expect(html.includes(d.formatMan(v)), `${a.name} ${v} 화면에 없음`);
+  for (const v of [d.formatMan(a.women2025), d.formatMan(a.all2025).replace(' 원', '')]) expect(html.includes(v), `${a.name} ${v} 화면에 없음`);
   expect(html.includes(a.rcpNo), `${a.name} 공시 링크 없음`);
 }
 // 본문 "저비용항공사는 5~8년 정도", "근속연수가 대한항공과 비슷한데도"
