@@ -62,7 +62,57 @@ export function pickEra(history, cleared, last, random = Math.random) {
 /** 버틴 사람의 점수(%). 쓸 수 있던 돈 가운데 얼마나 썼는지. */
 export const scoreOf = (average, maxSteady) => Math.round((average / Math.min(maxSteady, SPENDS.at(-1))) * 100);
 
-export const rankOf = (ranks, score) => ranks.find(({ min }) => score >= min);
+/** 정해진 번호에서 늘 같은 순서로 나오는 난수. 오늘의 시대는 모두에게 같은 사건이 나온다. */
+export function seeded(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), a | 1);
+    t = (t + Math.imul(t ^ (t >>> 7), t | 61)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export const EVENTS_PER_GAME = 6;
+/** 선택의 결과가 돌아올 때까지의 차례 수(4년) */
+export const LATER_TURNS = 2;
+
+/** 겹치지 않는 사건 여섯 개와 나올 차례. 마지막 사건의 결과도 게임 안에 돌아온다. */
+export function planEvents(total, seed) {
+  const random = seeded(seed);
+  const deck = [...Array(total).keys()];
+  for (let i = deck.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck.slice(0, EVENTS_PER_GAME).map((event, slot) => ({ event, turn: 1 + slot * 2 + Math.floor(random() * 2) }));
+}
+
+/** 선택한 지 4년 뒤의 결과. 경기에 달린 일은 그동안 주식이 올랐는지로 정한다. */
+export function laterOutcome(later, history, era, turn) {
+  if (!later.up) return later;
+  let growth = 1;
+  for (let i = 1; i <= LATER_TURNS; i += 1) growth *= 1 + turnMarket(history, era, turn - i).stock / 100;
+  return growth > 1 ? later.up : later.down;
+}
+
+export const MANY_HEARTS = 8;
+
+/** 결말 하나를 고른다. 위에 있을수록 먼저 본다. */
+export function endingOf({ brokeAge, score, hearts, asset, spends }) {
+  if (brokeAge !== null) {
+    if (hearts >= MANY_HEARTS) return "memories-left";
+    if (brokeAge < 65) return "early";
+    return brokeAge >= 75 ? "almost" : "dry";
+  }
+  if (score >= 95 && hearts >= MANY_HEARTS) return "perfect";
+  if (spends.every((spend) => spend === SPENDS[0])) return "tight";
+  if (asset < 10000) return "landing";
+  if (hearts >= MANY_HEARTS) return "memory";
+  if (asset >= START * 3) return "ocean";
+  if (score >= 95) return "master";
+  return score >= 75 ? "keeper" : "careful";
+}
 
 export function formatMan(man) {
   const rounded = man >= 10000 ? Math.round(man / 100) * 100 : Math.round(man);

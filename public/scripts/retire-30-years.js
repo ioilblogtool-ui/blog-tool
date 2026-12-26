@@ -1,24 +1,28 @@
 // 은퇴하고 30년 버티기 화면 동작. 계산은 retire-30-years-core.js 가 맡는다.
 import {
-  SPENDS, START, START_AGE, TURNS, YEARS, YEARS_PER_TURN,
-  dailyEra, dailyNumber, eraCount, formatMan, formatPercent, maxSteadySpend, pickEra, playTurn, rankOf, realGrowth, scoreOf, turnMarket,
+  LATER_TURNS, SPENDS, START, START_AGE, TURNS, YEARS, YEARS_PER_TURN,
+  dailyEra, dailyNumber, endingOf, eraCount, formatMan, formatPercent, laterOutcome, maxSteadySpend, pickEra, planEvents, playTurn, realGrowth, scoreOf, turnMarket,
 } from "./retire-30-years-core.js";
 
 const $ = (id) => document.getElementById(`rt-${id}`);
-const { history: market, gates, ranks, events } = JSON.parse(document.getElementById("rtConfig").textContent);
+const { history: market, endings, lifeEvents, events } = JSON.parse(document.getElementById("rtConfig").textContent);
 const count = eraCount(market);
 // 완주율 확인용 이벤트 이름만 보낸다. 고른 답과 결과는 보내지 않는다.
 const track = (name) => window.clarity?.("event", name);
 
-// 버틴 시대와 마지막 오늘의 번호만 이 브라우저에 남긴다. 저장이 막혀 있어도 게임은 된다.
+// 버틴 시대, 본 결말, 마지막 오늘의 번호만 이 브라우저에 남긴다. 저장이 막혀 있어도 게임은 된다.
 const SAVE_KEY = "retire-30-years";
 function readSave() {
   try {
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY)) ?? {};
     const years = market.slice(0, count).map(([year]) => year);
-    return { cleared: years.filter((year) => saved.cleared?.includes(year)), daily: Number(saved.daily) || 0 };
+    return {
+      cleared: years.filter((year) => saved.cleared?.includes(year)),
+      endings: endings.map(({ id }) => id).filter((id) => saved.endings?.includes(id)),
+      daily: Number(saved.daily) || 0,
+    };
   } catch {
-    return { cleared: [], daily: 0 };
+    return { cleared: [], endings: [], daily: 0 };
   }
 }
 function writeSave() {
@@ -27,7 +31,11 @@ function writeSave() {
 
 const save = readSave();
 // phase: ready → play → end
-const state = { phase: "ready", era: -1, daily: 0, share: 0.6, turn: 0, asset: START, points: [START], spends: [], brokeAge: null };
+const state = { phase: "ready", era: -1 };
+const newGame = (share) => ({
+  phase: "play", turn: 0, asset: START, before: START, points: [START], spends: [], brokeAge: null,
+  startShare: share, share, lastShare: share, plan: [], due: [], cards: [], hearts: 0, memories: [], note: "",
+});
 const startYear = () => market[state.era][0];
 const yearsLived = () => (state.brokeAge ?? START_AGE + YEARS) - START_AGE;
 /** 실제로 산 해만 세어 월평균을 낸다 */
@@ -45,21 +53,21 @@ function renderReady() {
   $("ready-note").textContent = done
     ? "오늘의 시대는 끝냈어요. 내일 새 시대가 열립니다."
     : "오늘의 시대는 모두에게 같고, 날마다 바뀝니다.";
-  $("collected").textContent = save.cleared.length ? `지금까지 ${count}개 시대 중 ${save.cleared.length}개를 버텼어요.` : "";
+  $("collected").textContent = save.endings.length ? `본 결말 ${save.endings.length} / ${endings.length}, 버틴 시대 ${save.cleared.length} / ${count}` : "";
 }
 
 /** 지난 2년의 날씨. 생활비를 빼기 전, 물가를 뺀 내 돈의 변화로 정한다. */
 function weather() {
   if (!state.turn) return { key: "calm", name: "은퇴 첫날" };
   const first = state.era + (state.turn - 1) * YEARS_PER_TURN;
-  const growth = market.slice(first, first + YEARS_PER_TURN).reduce((acc, row) => acc * realGrowth(row, state.share), 1);
+  const growth = market.slice(first, first + YEARS_PER_TURN).reduce((acc, row) => acc * realGrowth(row, state.lastShare), 1);
   if (growth >= 1.05) return { key: "rain", name: "단비가 내렸어요" };
   if (growth <= 0.95) return { key: "dry", name: "가뭄이 들었어요" };
   return { key: "calm", name: "흐린 날이 이어졌어요" };
 }
 
 function renderPlay() {
-  const { turn, asset, points } = state;
+  const { turn, asset, before } = state;
   const sky = weather();
   $("tank").dataset.sky = sky.key;
   $("tank").style.setProperty("--water", Math.min(asset / (START * 2), 1));
@@ -70,17 +78,72 @@ function renderPlay() {
   $("left").textContent = `80세까지 ${YEARS - turn * YEARS_PER_TURN}년`;
   if (turn) {
     const { stock, bond, inflation } = turnMarket(market, state.era, turn - 1);
-    const before = points[points.length - 1 - YEARS_PER_TURN];
     $("news").textContent = `지난 2년: 주식 ${formatPercent(stock)}, 채권 ${formatPercent(bond)}, 물가 ${formatPercent(inflation)}`;
-    $("change").textContent = `생활비까지 빼면 ${formatMan(Math.abs(asset - before))} ${asset < before ? "줄었어요" : "늘었어요"}.`;
+    $("change").textContent = state.note || `생활비까지 빼면 ${formatMan(Math.abs(asset - before))} ${asset < before ? "줄었어요" : "늘었어요"}.`;
   } else {
     $("news").textContent = "연도는 비밀입니다. 실제로 있었던 30년이 순서대로 지나갑니다.";
-    $("change").textContent = "";
+    $("change").textContent = state.note;
   }
   document.querySelectorAll("[data-spend]").forEach((gate) => {
     const years = asset / (Number(gate.dataset.spend) * 12);
     gate.querySelector(".rt-years").textContent = years < 1 ? "1년도 못 써요" : `지금 돈의 ${Math.floor(years)}년치`;
   });
+  document.querySelectorAll('input[name="rt-now"]').forEach((input) => { input.checked = Number(input.value) === state.share; });
+  $("hearts").textContent = `추억 ${state.hearts}`;
+  $("float").textContent = state.memories.join("");
+  renderCard();
+}
+
+const signed = (money) => (money ? `${money > 0 ? "+" : "−"}${formatMan(Math.abs(money))}` : "돈은 그대로");
+const heartText = (hearts) => (hearts ? `추억 ${hearts > 0 ? "+" : "−"}${Math.abs(hearts)}` : "");
+const effect = ({ money, hearts = 0 }) => [signed(money), heartText(hearts)].filter(Boolean).join(", ");
+
+/** 인생 사건이 있으면 수문 대신 사건 카드를 보여 준다. */
+function renderCard() {
+  const card = state.cards[0];
+  $("card").hidden = !card;
+  $("controls").hidden = Boolean(card);
+  if (!card) return;
+  $("card-icon").textContent = card.icon;
+  $("card-title").textContent = card.title;
+  $("card-text").textContent = card.text;
+  $("card-options").replaceChildren(...card.options.map((option) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    // 돈이 모자라면 고를 수 없다. 거의 안 드는 선택지는 언제나 남아 있다.
+    button.disabled = option.money < -100 && state.asset + option.money < 0;
+    const label = document.createElement("b");
+    label.textContent = option.label;
+    const cost = document.createElement("span");
+    cost.textContent = button.disabled ? "돈이 모자라요" : effect(option);
+    button.append(label, cost);
+    button.onclick = () => choose(option);
+    return button;
+  }));
+}
+
+function applyEffect({ money, hearts = 0 }) {
+  state.asset = Math.max(state.asset + money, 0);
+  state.hearts = Math.max(state.hearts + hearts, 0);
+}
+
+/** 이번 차례에 돌아온 결과와 새 사건을 차례로 쌓는다. */
+function dealCards() {
+  const back = state.due.filter(({ turn }) => turn === state.turn).map(({ icon, later }) => {
+    const outcome = laterOutcome(later, market, state.era, state.turn);
+    return { icon, title: "4년 전 그 일이 돌아왔어요", text: outcome.text, options: [{ ...outcome, label: "그랬구나" }] };
+  });
+  const planned = state.plan.find(({ turn }) => turn === state.turn);
+  state.cards = planned ? [...back, lifeEvents[planned.event]] : back;
+}
+
+function choose(option) {
+  const card = state.cards.shift();
+  applyEffect(option);
+  if (option.icon) state.memories.push(option.icon);
+  if (option.later) state.due.push({ turn: state.turn + LATER_TURNS, icon: card.icon, later: option.later });
+  state.note = `${option.label}: ${effect(option)}`;
+  show(state.cards.length ? "card-title" : "ask");
 }
 
 function renderChart() {
@@ -100,18 +163,18 @@ function renderChart() {
 
 function renderEnd() {
   const broke = state.brokeAge !== null;
-  const best = maxSteadySpend(market, state.era, state.share);
-  const rank = broke
-    ? { name: `${state.brokeAge}세에 바닥난 저수지`, line: "수문을 언제 줄였어야 했을까요? 다른 시대에서 다시 해 보세요." }
-    : rankOf(ranks, scoreOf(average(), best));
+  const best = maxSteadySpend(market, state.era, state.startShare);
+  const ending = endings.find(({ id }) => id === state.ending);
   $("reveal").textContent = `${startYear()}년`;
-  $("rank").textContent = rank.name;
-  $("line").textContent = rank.line;
+  $("rank-icon").textContent = ending.icon;
+  $("rank").textContent = ending.name;
+  $("line").textContent = `${broke ? `${state.brokeAge}세에 돈이 바닥났습니다. ` : ""}${ending.line}`;
+  $("memories").textContent = `${state.hearts}개 ${state.memories.join("")}`;
   $("average").textContent = formatMan(average());
   $("final").textContent = broke ? "0원" : formatMan(state.asset);
   $("best").textContent = best >= SPENDS.at(-1)
-    ? `월 ${SPENDS.at(-1)}만원을 계속 써도 버틸 수 있던 시대였어요.`
-    : `매달 똑같이 썼다면 월 ${formatMan(best)}이 이 시대의 한계였어요.`;
+    ? `사건이 없었다면 월 ${SPENDS.at(-1)}만원을 계속 써도 버틸 수 있던 시대였어요.`
+    : `사건 없이 매달 똑같이 썼다면 월 ${formatMan(best)}이 이 시대의 한계였어요.`;
 
   const lived = market.slice(state.era, state.era + Math.max(yearsLived(), 1));
   const worst = lived.reduce((a, b) => (b[1] < a[1] ? b : a));
@@ -123,6 +186,9 @@ function renderEnd() {
     const cleared = save.cleared.includes(year);
     return `<li${cleared ? ' class="is-cleared"' : ""}>${cleared ? year : `<span aria-hidden="true">?</span>`}</li>`;
   }).join("");
+  $("endings").innerHTML = endings.map(({ id, icon, name }) =>
+    save.endings.includes(id) ? `<li class="is-seen"><span aria-hidden="true">${icon}</span>${name}</li>` : `<li><span aria-hidden="true">❔</span>아직 못 봤어요</li>`).join("");
+  $("endings-count").textContent = `본 결말 ${save.endings.length} / ${endings.length}`;
   $("eras-count").textContent = `버틴 시대 ${save.cleared.length} / ${count}`;
   $("tomorrow").textContent = state.daily ? "내일은 새로운 오늘의 시대가 열립니다." : "";
   $("said").textContent = "";
@@ -147,14 +213,19 @@ function show(target) {
 function startGame(daily) {
   track("retire_game_start");
   const era = daily ? dailyEra(daily, count) : pickEra(market, save.cleared, state.era);
-  state.share = Number(document.querySelector('input[name="rt-mix"]:checked').value);
-  Object.assign(state, { phase: "play", era, daily, turn: 0, asset: START, points: [START], spends: [], brokeAge: null });
+  const share = Number(document.querySelector('input[name="rt-mix"]:checked').value);
+  // 오늘의 시대는 사건도 모두에게 같다
+  const seed = daily ? daily * 7919 : Math.floor(Math.random() * 2 ** 32);
+  Object.assign(state, newGame(share), { era, daily, plan: planEvents(lifeEvents.length, seed) });
   show("status");
 }
 
 function finish() {
   track("retire_game_finish");
   state.phase = "end";
+  const score = scoreOf(average(), maxSteadySpend(market, state.era, state.startShare));
+  state.ending = endingOf({ ...state, score });
+  if (!save.endings.includes(state.ending)) save.endings.push(state.ending);
   if (state.daily) save.daily = state.daily;
   if (state.brokeAge === null && !save.cleared.includes(startYear())) save.cleared.push(startYear());
   writeSave();
@@ -165,13 +236,23 @@ document.querySelectorAll("[data-spend]").forEach((gate) => {
   gate.onclick = () => {
     if (state.phase !== "play") return;
     const spend = Number(gate.dataset.spend);
+    state.before = state.asset;
+    state.note = "";
+    state.lastShare = state.share;
     const result = playTurn(market, state.era, state.turn, state.asset, spend, state.share);
     state.spends.push(spend);
     state.points.push(...result.points);
     Object.assign(state, { asset: result.asset, brokeAge: result.brokeAge, turn: state.turn + 1 });
     if (state.brokeAge !== null || state.turn === TURNS) finish();
-    else show();
+    else {
+      dealCards();
+      show(state.cards.length ? "card-title" : null);
+    }
   };
+});
+
+document.querySelectorAll('input[name="rt-now"]').forEach((input) => {
+  input.onchange = () => { state.share = Number(input.value); };
 });
 
 $("daily").onclick = () => {
@@ -208,10 +289,11 @@ function shareText() {
     return ["🟦", "🟩", "🟨"][SPENDS.indexOf(state.spends[turn])];
   });
   const title = state.daily ? `은퇴하고 30년 버티기 오늘의 시대 #${state.daily}` : "은퇴하고 30년 버티기";
+  const ending = endings.find(({ id }) => id === state.ending);
   const result = state.brokeAge === null
     ? `80세까지 버팀, 월평균 ${formatMan(average())}`
     : `${state.brokeAge}세에 바닥남`;
-  return `${title}\n${result}\n${squares.join("")}`;
+  return `${title}\n${ending.icon} ${ending.name}\n${result}, 추억 ${state.hearts}개 ${state.memories.join("")}\n${squares.join("")}`;
 }
 
 $("share").onclick = async () => {

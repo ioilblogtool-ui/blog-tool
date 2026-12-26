@@ -1,11 +1,12 @@
 // 은퇴하고 30년 버티기 검사. 자료와 계산은 원본 모듈로, 화면 연결은 빌드 결과(dist)로 확인한다.
 //   npm run build && node scripts/check-retire-30-years.mjs
 import { existsSync, readFileSync } from 'node:fs';
-import { EVENTS, GATES, MIXES, RANKS, RT_META } from '../src/data/retire30Years.ts';
+import { ENDINGS, EVENTS, GATES, MIXES, RT_META } from '../src/data/retire30Years.ts';
 import { MARKET_HISTORY as H } from '../src/data/retireMarketHistory.ts';
+import { LIFE_EVENTS } from '../src/data/retire30YearsEvents.ts';
 import {
-  DAILY_STEP, SPENDS, START, START_AGE, TURNS, YEARS,
-  dailyEra, dailyNumber, eraCount, formatMan, formatPercent, maxSteadySpend, pickEra, playTurn, rankOf, scoreOf, turnMarket,
+  DAILY_STEP, EVENTS_PER_GAME, LATER_TURNS, SPENDS, START, START_AGE, TURNS, YEARS,
+  dailyEra, dailyNumber, eraCount, formatMan, endingOf, formatPercent, laterOutcome, maxSteadySpend, pickEra, planEvents, playTurn, scoreOf, seeded, turnMarket,
 } from '../public/scripts/retire-30-years-core.js';
 
 const errors = [];
@@ -61,9 +62,71 @@ for (const { share, name } of MIXES) {
   const careful = eras.map((era) => play(era, share, (asset) => (asset > 105000 ? 500 : asset > 60000 ? 350 : 200)));
   check('형편에 맞추면 모두 버팀', careful.every((r) => r.brokeAge === null), name);
 }
-for (const score of [0, 40, 60, 80, 95, 130]) check('모든 점수에 칭호가 있음', Boolean(rankOf(RANKS, score)), score);
-const thrifty = eras.map((era) => rankOf(RANKS, scoreOf(200, maxSteadySpend(H, era, 1))).min);
-check('가장 아끼면 맨 위 칭호가 안 나옴', thrifty.every((min) => min < 80));
+
+// 3-1. 인생 사건
+check('사건 이름 중복 없음', new Set(LIFE_EVENTS.map((e) => e.id)).size === LIFE_EVENTS.length);
+for (const { id, options } of LIFE_EVENTS) {
+  check('돈이 없어도 고를 수 있는 선택지', options.some((o) => o.money >= -100), id);
+  check('두 선택지가 다름', options[0].money !== options[1].money && options[0].label !== options[1].label, id);
+}
+for (let seed = 0; seed < 3000; seed += 1) {
+  const plan = planEvents(LIFE_EVENTS.length, seed);
+  check('사건이 겹치지 않음', new Set(plan.map((p) => p.event)).size === EVENTS_PER_GAME, seed);
+  check('사건 차례가 순서대로', plan.every((p, i) => p.turn >= 1 && (i === 0 || p.turn > plan[i - 1].turn)), seed);
+  check('결과가 게임 안에 돌아옴', plan.at(-1).turn + LATER_TURNS < TURNS, seed);
+}
+check('같은 번호는 같은 사건', JSON.stringify(planEvents(14, 7)) === JSON.stringify(planEvents(14, 7)));
+check('다른 번호는 다른 사건', JSON.stringify(planEvents(14, 7)) !== JSON.stringify(planEvents(14, 8)));
+
+/** 사건까지 넣어 끝까지 해 보기. 화면(retire-30-years.js)과 같은 순서로 진행한다. */
+const playFull = (era, seed, share, chooseSpend, chooseOption) => {
+  const plan = planEvents(LIFE_EVENTS.length, seed);
+  const due = [];
+  const spends = [];
+  let asset = START;
+  let hearts = 0;
+  let brokeAge = null;
+  const apply = ({ money, hearts: h = 0 }) => { asset = Math.max(asset + money, 0); hearts = Math.max(hearts + h, 0); };
+  for (let turn = 0; turn < TURNS && brokeAge === null; turn += 1) {
+    due.filter((d) => d.turn === turn).forEach((d) => apply(laterOutcome(d.later, H, era, turn)));
+    const planned = plan.find((p) => p.turn === turn);
+    if (planned) {
+      const options = LIFE_EVENTS[planned.event].options.filter((o) => asset + o.money >= 0 || o.money >= -100);
+      const option = chooseOption(options, asset);
+      apply(option);
+      if (option.later) due.push({ turn: turn + LATER_TURNS, later: option.later });
+    }
+    const spend = chooseSpend(asset, turn);
+    spends.push(spend);
+    const result = playTurn(H, era, turn, asset, spend, share);
+    asset = result.asset;
+    brokeAge = result.brokeAge;
+  }
+  const average = spends.reduce((x, y) => x + y) / spends.length;
+  return { brokeAge, asset, hearts, spends, score: scoreOf(average, maxSteadySpend(H, era, share)) };
+};
+const random = seeded(2026);
+const thrifty = (options) => [...options].sort((x, y) => y.money - x.money)[0];
+const generous = (options) => [...options].sort((x, y) => y.hearts - x.hearts)[0];
+const anyOption = (options) => options[Math.floor(random() * options.length)];
+const bySaving = (asset) => (asset > 105000 ? 500 : asset > 60000 ? 350 : 200);
+const reached = new Map();
+let games = 0;
+const count1 = (result) => { const id = endingOf(result); reached.set(id, (reached.get(id) ?? 0) + 1); games += 1; return result; };
+for (let seed = 0; seed < 40; seed += 1) {
+  for (const era of eras) {
+    for (const { share } of MIXES) {
+      count1(playFull(era, seed, share, () => SPENDS[Math.floor(random() * 3)], anyOption));
+      count1(playFull(era, seed, share, bySaving, generous));
+      count1(playFull(era, seed, share, () => 500, generous));
+      count1(playFull(era, seed, share, () => 500, thrifty));
+      check('아끼고 조심하면 사건이 있어도 버팀', count1(playFull(era, seed, share, () => 200, thrifty)).brokeAge === null, H[era][0]);
+    }
+  }
+}
+check('결말 이름과 조건이 짝이 맞음', [...reached.keys()].every((id) => ENDINGS.some((e) => e.id === id)));
+for (const { id, name } of ENDINGS) check('실제로 나오는 결말', (reached.get(id) ?? 0) >= 10, `${name} ${reached.get(id) ?? 0}/${games}`);
+if (process.argv.includes('--endings')) console.table(ENDINGS.map(({ id, name }) => ({ name, percent: ((reached.get(id) ?? 0) / games * 100).toFixed(1) })));
 
 // 4. 오늘의 시대
 check('첫날 번호', dailyNumber(Date.UTC(2026, 11, 26)) === 1);
@@ -103,4 +166,4 @@ if (errors.length > 0) {
   errors.slice(0, 30).forEach((error) => console.error(`- ${error}`));
   process.exit(1);
 }
-console.log(`은퇴 게임 검사 통과 (${H[0][0]}~${H.at(-1)[0]}년, 시대 ${count}개)`);
+console.log(`은퇴 게임 검사 통과 (${H[0][0]}~${H.at(-1)[0]}년, 시대 ${count}개, 사건 ${LIFE_EVENTS.length}개, 결말 ${ENDINGS.length}개)`);
