@@ -2,55 +2,78 @@
  * check-category-mapping.mjs
  *
  * 새 계산기·리포트 추가 시 카테고리 매핑 누락을 자동 감지하고 수정합니다.
+ * src/data 의 실제 목록과 아래 네 객체의 키를 비교합니다.
+ *   - src/pages/index.astro          topicBySlug, reportMetaBySlug
+ *   - src/pages/tools/index.astro    topicBySlug
+ *   - src/pages/reports/index.astro  reportMetaBySlug
  *
  * 사용법:
- *   npm run check:mapping          # 검사만
+ *   npm run check:mapping           # 검사만
  *   npm run check:mapping -- --fix  # 누락 항목 자동 추가
  */
 
-import { readFileSync, writeFileSync } from 'fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+import ts from 'typescript';
 
 const FIX_MODE = process.argv.includes('--fix');
 
-// ── 파일 로드 ────────────────────────────────────────────────
-let idxSrc  = readFileSync('src/pages/index.astro', 'utf8');
-let ridxSrc = readFileSync('src/pages/reports/index.astro', 'utf8');
-const toolsSrc   = readFileSync('src/data/tools.ts', 'utf8');
-const reportsSrc = readFileSync('src/data/reports.ts', 'utf8');
+const HOME  = 'src/pages/index.astro';
+const TOOLS = 'src/pages/tools/index.astro';
+const HUB   = 'src/pages/reports/index.astro';
 
-// ── 기존 키 추출 ─────────────────────────────────────────────
-const topicKeys      = [...idxSrc.matchAll(/["']([a-z0-9][a-z0-9-]+)["']\s*:\s*["'][^"']+["']/g)].map(m => m[1]);
-const homeReportKeys = [...idxSrc.matchAll(/["']([a-z0-9][a-z0-9-]+)["']\s*:\s*\{[^}]*category/g)].map(m => m[1]);
-const hubReportKeys  = [...ridxSrc.matchAll(/["']([a-z0-9][a-z0-9-]+)["']\s*:\s*\{[^}]*eyebrow/g)].map(m => m[1]);
+// ── 실제 등록 데이터 로드 ─────────────────────────────────────
+// src/data 끼리는 확장자 없이 import 하므로 Node 가 못 찾으면 .ts 를 붙여 다시 찾는다.
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    try {
+      return nextResolve(specifier, context);
+    } catch (error) {
+      if (error.code !== 'ERR_MODULE_NOT_FOUND' || !specifier.startsWith('.')) throw error;
+      return nextResolve(`${specifier}.ts`, context);
+    }
+  },
+});
 
-// ── tools / reports 슬러그 + 메타 파싱 ────────────────────────
-function parseEntries(src) {
-  const entries = [];
-  const blocks = src.matchAll(/\{([^{}]*slug:[^{}]*)\}/gs);
-  for (const b of blocks) {
-    const block = b[1];
-    const slugM  = block.match(/slug:\s*['"]([^'"]+)['"]/);
-    const titleM = block.match(/title:\s*['"]([^'"]+)['"]/);
-    const catM   = block.match(/category:\s*['"]([^'"]+)['"]/);
-    const descM  = block.match(/description:\s*['"]([^'"]+)['"]/);
-    const badgesM = block.match(/badges:\s*\[([^\]]+)\]/);
-    if (!slugM || slugM[1] === 'string') continue;
-    const badges = badgesM
-      ? [...badgesM[1].matchAll(/["']([^"']+)["']/g)].map(m => m[1])
-      : [];
-    entries.push({
-      slug:     slugM[1],
-      title:    titleM?.[1] ?? '',
-      category: catM?.[1]  ?? '',
-      desc:     descM?.[1] ?? '',
-      badges,
-    });
+const { tools }   = await import('../src/data/tools.ts');
+const { reports } = await import('../src/data/reports.ts');
+
+const toEntry = ({ slug, title, category = '', description = '', badges = [] }) =>
+  ({ slug, title, category, desc: description, badges });
+const toolEntries   = tools.map(toEntry);
+const reportEntries = reports.map(toEntry);
+
+// ── 매핑 객체 읽기 ────────────────────────────────────────────
+// .astro 앞부분(---)에서 이름이 같은 객체 하나만 찾아 그 안의 키만 모은다.
+function findMap(src, file, name) {
+  const frontmatter = src.match(/^---\r?\n[\s\S]*?\r?\n---/);
+  if (!frontmatter) throw new Error(`${file}: 앞부분(---)을 찾지 못했습니다.`);
+  // 위치를 원본과 맞추려고 여는 --- 는 같은 길이의 공백으로 바꾼다.
+  const code = `   ${frontmatter[0].slice(3, -3)}`;
+  const ast = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  for (const statement of ast.statements) {
+    if (!ts.isVariableStatement(statement)) continue;
+    for (const { name: id, initializer } of statement.declarationList.declarations) {
+      if (id.getText(ast) !== name || !initializer || !ts.isObjectLiteralExpression(initializer)) continue;
+      const values = new Map();
+      for (const prop of initializer.properties) {
+        if (!ts.isPropertyAssignment(prop) || ts.isComputedPropertyName(prop.name)) {
+          throw new Error(`${file} ${name}: "슬러그": 값 형식이 아닌 항목이 있습니다 — ${prop.getText(ast)}`);
+        }
+        values.set(prop.name.text, ts.isStringLiteral(prop.initializer) ? prop.initializer.text : null);
+      }
+      return { values, initializer };
+    }
   }
-  return entries;
+  throw new Error(`${file}: ${name} 객체를 찾지 못했습니다.`);
 }
 
-const toolEntries   = parseEntries(toolsSrc);
-const reportEntries = parseEntries(reportsSrc);
+const readMap = (file, name) => findMap(readFileSync(file, 'utf8'), file, name).values;
+
+const homeTopics     = readMap(HOME, 'topicBySlug');
+const toolsTopics    = readMap(TOOLS, 'topicBySlug');
+const homeReportMeta = readMap(HOME, 'reportMetaBySlug');
+const hubReportMeta  = readMap(HUB, 'reportMetaBySlug');
 
 // ── 카테고리 추론 ─────────────────────────────────────────────
 
@@ -89,13 +112,46 @@ const TOOL_KEYWORD_MAP = [
   [/임신|산후|조리원|산부인과/,                          '육아휴직·출산'],
 ];
 
-function inferToolCategory(entry) {
+// 홈과 /tools/ 는 카테고리 이름이 다르다. 여기 없는 이름은 두 곳이 같다.
+const HOME_TO_TOOLS = {
+  '육아휴직·출산':   '출산·육아 제도',
+  '육아·양육':       '육아 비용',
+  '부동산·내집마련': '부동산·집 마련',
+  '투자·재테크':     '투자·은퇴',
+  '여행·생활':       '여행·생활비',
+  '생활·유틸리티':   '여행·생활비',
+  '스포츠':          '스포츠·레저',
+};
+const TOOLS_TO_HOME = {
+  '출산·육아 제도': '육아휴직·출산',
+  '육아 비용':      '육아·양육',
+  '부동산·집 마련': '부동산·내집마련',
+  '투자·은퇴':      '투자·재테크',
+  '여행·생활비':    '여행·생활',
+  '스포츠·레저':    '스포츠',
+  '반려동물':       '생활·유틸리티',
+};
+const HOME_CATEGORIES = new Set(homeTopics.values());
+
+function inferHomeTopic(entry) {
+  // 다른 쪽 목록에 이미 있으면 그 분류를 따른다.
+  const mapped = toolsTopics.get(entry.slug);
+  if (mapped) return TOOLS_TO_HOME[mapped] ?? mapped;
   if (TOOL_CATEGORY_MAP[entry.category]) return TOOL_CATEGORY_MAP[entry.category];
+  if (TOOLS_TO_HOME[entry.category]) return TOOLS_TO_HOME[entry.category];
+  if (HOME_CATEGORIES.has(entry.category)) return entry.category;
   const text = [entry.title, ...entry.badges].join(' ');
   for (const [re, cat] of TOOL_KEYWORD_MAP) {
     if (re.test(text)) return cat;
   }
   return '생활·유틸리티';
+}
+
+function inferToolsTopic(entry) {
+  // "반려동물"처럼 /tools/ 에만 있는 이름이면 그대로 쓴다.
+  if (TOOLS_TO_HOME[entry.category]) return entry.category;
+  const home = homeTopics.get(entry.slug) ?? inferHomeTopic(entry);
+  return HOME_TO_TOOLS[home] ?? home;
 }
 
 // reports → HomeReportCategory (English)
@@ -144,38 +200,42 @@ const CAT_TO_MOD = {
 };
 
 // ── 누락 계산 ─────────────────────────────────────────────────
-const missingTopic      = toolEntries.filter(e => !topicKeys.includes(e.slug));
-const missingHomeReport = reportEntries.filter(e => !homeReportKeys.includes(e.slug));
-const missingHubReport  = reportEntries.filter(e => !hubReportKeys.includes(e.slug));
+const q = JSON.stringify;
 
-let hasError = missingTopic.length > 0 || missingHomeReport.length > 0 || missingHubReport.length > 0;
+const targets = [
+  {
+    file: HOME, name: 'topicBySlug', entries: toolEntries, keys: homeTopics,
+    line: e => `  ${q(e.slug)}: ${q(inferHomeTopic(e))},`,
+  },
+  {
+    file: TOOLS, name: 'topicBySlug', entries: toolEntries, keys: toolsTopics,
+    line: e => `  ${q(e.slug)}: ${q(inferToolsTopic(e))},`,
+  },
+  {
+    file: HOME, name: 'reportMetaBySlug', entries: reportEntries, keys: homeReportMeta,
+    line: e => `  ${q(e.slug)}: { category: ${q(inferReportCategory(e))}, isNew: true },`,
+  },
+  {
+    file: HUB, name: 'reportMetaBySlug', entries: reportEntries, keys: hubReportMeta,
+    line: e => {
+      const cat  = inferReportCategory(e);
+      const tags = makeTags(e, CAT_TO_MOD[cat] ?? 'asset')
+        .map(t => `{ label: ${q(t.label)}, mod: ${q(t.mod)} }`).join(', ');
+      return `  ${q(e.slug)}: { eyebrow: ${q(makeEyebrow(e))}, tags: [${tags}], category: ${q(cat)}, isNew: true },`;
+    },
+  },
+].map(t => ({ ...t, missing: t.entries.filter(e => !t.keys.has(e.slug)) }))
+  .filter(t => t.missing.length > 0);
 
-if (!hasError) {
+if (!targets.length) {
   console.log(`✅ 누락 없음 — tools ${toolEntries.length}개, reports ${reportEntries.length}개 모두 매핑됨`);
   process.exit(0);
 }
 
 // ── 보고 ──────────────────────────────────────────────────────
-if (missingTopic.length) {
-  console.log(`\n⚠️  topicBySlug 누락 ${missingTopic.length}개:`);
-  for (const e of missingTopic) {
-    const cat = inferToolCategory(e);
-    console.log(`   "${e.slug}": "${cat}"  ← ${e.title.slice(0, 30)}`);
-  }
-}
-if (missingHomeReport.length) {
-  console.log(`\n⚠️  index.astro reportMetaBySlug 누락 ${missingHomeReport.length}개:`);
-  for (const e of missingHomeReport) {
-    const cat = inferReportCategory(e);
-    console.log(`   "${e.slug}": { category: "${cat}", isNew: true }  ← ${e.title.slice(0, 30)}`);
-  }
-}
-if (missingHubReport.length) {
-  console.log(`\n⚠️  reports/index.astro reportMetaBySlug 누락 ${missingHubReport.length}개:`);
-  for (const e of missingHubReport) {
-    const cat = inferReportCategory(e);
-    console.log(`   "${e.slug}": { eyebrow: "${makeEyebrow(e)}", category: "${cat}", isNew: true }  ← ${e.title.slice(0, 30)}`);
-  }
+for (const t of targets) {
+  console.log(`\n⚠️  ${t.file} ${t.name} 누락 ${t.missing.length}개:`);
+  for (const e of t.missing) console.log(`${t.line(e)}  ← ${e.title.slice(0, 30)}`);
 }
 
 if (!FIX_MODE) {
@@ -184,87 +244,19 @@ if (!FIX_MODE) {
 }
 
 // ── 자동 수정 ─────────────────────────────────────────────────
+// 검사와 같은 객체를 찾아 닫는 중괄호 바로 앞에 넣는다.
 console.log('\n🔧 자동 수정 시작...');
-
-// 1) topicBySlug — index.astro
-if (missingTopic.length) {
-  const insertLines = missingTopic
-    .map(e => `  "${e.slug}": "${inferToolCategory(e)}",`)
-    .join('\n');
-
-  // 마지막 항목 바로 앞 닫는 `};` 찾아서 삽입
-  idxSrc = idxSrc.replace(
-    /("newborn-essentials-fullset-cost-2026":[^\n]+\n)\s*\};(\s*\nconst categories)/,
-    `$1${insertLines}\n};\n$2`
-  );
-  // fallback: }; 직전 위치 (topicBySlug 블록 끝)
-  if (!idxSrc.includes(missingTopic[0].slug)) {
-    idxSrc = idxSrc.replace(
-      /(\n\};\s*\nconst categories)/,
-      `\n${insertLines}\n};\nconst categories`
-    );
-  }
-  console.log(`  ✅ topicBySlug ${missingTopic.length}개 추가 → src/pages/index.astro`);
+for (const t of targets) {
+  const src = readFileSync(t.file, 'utf8');
+  const eol = src.includes('\r\n') ? '\r\n' : '\n';
+  const { properties, end } = findMap(src, t.file, t.name).initializer;
+  const comma = properties.length && !properties.hasTrailingComma ? ',' : '';
+  const at = properties.end;
+  const close = end - 1;
+  const kept = src.slice(at, close).trimEnd(); // 마지막 항목 뒤 주석 보존
+  const lines = t.missing.map(t.line).join(eol);
+  writeFileSync(t.file, `${src.slice(0, at)}${comma}${kept}${eol}${lines}${eol}${src.slice(close)}`);
+  console.log(`  ✅ ${t.file} ${t.name} ${t.missing.length}개 추가`);
 }
 
-// 2) reportMetaBySlug — index.astro
-if (missingHomeReport.length) {
-  const insertLines = missingHomeReport
-    .map(e => {
-      const cat = inferReportCategory(e);
-      return `  "${e.slug}": { category: "${cat}", isNew: true },`;
-    })
-    .join('\n');
-
-  idxSrc = idxSrc.replace(
-    /("seoul-district-apartment-price-ranking-2026":\s*\{[^}]+\},?\s*\n)\s*\};(\s*\nconst reportEntries|\s*\ntype HomeReport)/,
-    `$1${insertLines}\n};\n$2`
-  );
-  // fallback
-  if (!idxSrc.includes(missingHomeReport[0].slug)) {
-    idxSrc = idxSrc.replace(
-      /(\n\};\s*\nconst reportEntries)/,
-      `\n${insertLines}\n};\nconst reportEntries`
-    );
-  }
-  console.log(`  ✅ index.astro reportMetaBySlug ${missingHomeReport.length}개 추가`);
-}
-
-writeFileSync('src/pages/index.astro', idxSrc);
-
-// 3) reportMetaBySlug — reports/index.astro
-if (missingHubReport.length) {
-  const insertLines = missingHubReport
-    .map(e => {
-      const cat   = inferReportCategory(e);
-      const mod   = CAT_TO_MOD[cat] ?? 'asset';
-      const eyebrow = makeEyebrow(e);
-      const tags  = makeTags(e, mod);
-      const tagsStr = tags.map(t => `{ label: "${t.label}", mod: "${t.mod}" }`).join(', ');
-      return [
-        `  "${e.slug}": {`,
-        `    eyebrow: "${eyebrow}",`,
-        `    tags: [${tagsStr}],`,
-        `    category: "${cat}",`,
-        `    isNew: true,`,
-        `  },`,
-      ].join('\n');
-    })
-    .join('\n');
-
-  ridxSrc = ridxSrc.replace(
-    /("seoul-district-apartment-price-ranking-2026":\s*\{[^}]+\},?\s*\n)\s*\};(\s*\nconst reportEntries)/,
-    `$1${insertLines}\n};\n$2`
-  );
-  // fallback: 마지막 };  바로 앞
-  if (!ridxSrc.includes(missingHubReport[0].slug)) {
-    ridxSrc = ridxSrc.replace(
-      /(\n\};\s*\nconst reportEntries)/,
-      `\n${insertLines}\n};\nconst reportEntries`
-    );
-  }
-  writeFileSync('src/pages/reports/index.astro', ridxSrc);
-  console.log(`  ✅ reports/index.astro reportMetaBySlug ${missingHubReport.length}개 추가`);
-}
-
-console.log('\n🎉 완료. npm run build 로 검증하세요.\n');
+console.log('\n🎉 완료. 추론한 카테고리가 맞는지 확인하고 npm run build 로 검증하세요.\n');
