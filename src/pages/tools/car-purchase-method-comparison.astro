@@ -51,6 +51,10 @@ const jsonLd = {
           <div class="cpm-input-row"><input data-cpm="holdYears" type="number" min="1" max="10" step="1" /><span>년</span></div>
         </div>
         <div class="cpm-field">
+          <label>보유 기간 뒤 중고차 값</label>
+          <div class="cpm-input-row"><input data-cpm="residualPct" type="number" min="1" max="90" step="5" /><span>%</span></div>
+        </div>
+        <div class="cpm-field">
           <label>구매자 유형</label>
           <select data-cpm="buyerType" class="cpm-select">
             <option value="employee">직장인</option>
@@ -70,14 +74,7 @@ const jsonLd = {
             <label>월 리스료</label>
             <div class="cpm-input-row"><input data-cpm="leaseMonthly" type="number" min="10" max="500" step="5" /><span>만원</span></div>
           </div>
-          <div class="cpm-field">
-            <label>리스 기간</label>
-            <div class="cpm-input-row"><input data-cpm="leaseTerm" type="number" min="12" max="60" step="12" /><span>개월</span></div>
-          </div>
-          <div class="cpm-field">
-            <label>잔존가치</label>
-            <div class="cpm-input-row"><input data-cpm="leaseResidual" type="number" min="0" max="60" step="5" /><span>%</span></div>
-          </div>
+          <p class="cpm-hint">보유 기간 내내 같은 조건으로 이용하고 끝나면 반납하는 것으로 계산합니다.</p>
         </div>
       </section>
 
@@ -106,7 +103,7 @@ const jsonLd = {
             <label>기회비용 금리</label>
             <div class="cpm-input-row"><input data-cpm="cashOppRate" type="number" min="0" max="20" step="0.5" /><span>%</span></div>
           </div>
-          <p class="cpm-hint">현금 대신 예금·투자 시 기대수익률</p>
+          <p class="cpm-hint">낸 돈을 예금·투자했을 때의 수익률. 세 방식에 똑같이 적용합니다.</p>
         </div>
       </section>
     </Fragment>
@@ -116,17 +113,17 @@ const jsonLd = {
       <div class="cpm-compare-card" id="cpmLeaseCard">
         <div class="cpm-compare__badge">리스</div>
         <div class="cpm-compare__total" id="cpmLeaseTotal">—</div>
-        <div class="cpm-compare__sub" id="cpmLeaseSub">보증금 + 리스료</div>
+        <div class="cpm-compare__sub" id="cpmLeaseSub">리스료 + 기회비용 (보증금은 반환)</div>
       </div>
       <div class="cpm-compare-card" id="cpmInstCard">
         <div class="cpm-compare__badge">할부</div>
         <div class="cpm-compare__total" id="cpmInstTotal">—</div>
-        <div class="cpm-compare__sub" id="cpmInstSub">원금 + 이자</div>
+        <div class="cpm-compare__sub" id="cpmInstSub">차값 + 이자 − 중고차 값</div>
       </div>
       <div class="cpm-compare-card" id="cpmCashCard">
         <div class="cpm-compare__badge">현금</div>
         <div class="cpm-compare__total" id="cpmCashTotal">—</div>
-        <div class="cpm-compare__sub" id="cpmCashSub">차량가 + 기회비용</div>
+        <div class="cpm-compare__sub" id="cpmCashSub">차값 + 기회비용 − 중고차 값</div>
       </div>
     </div>
     <div class="cpm-winner" id="cpmWinner"></div>
@@ -158,13 +155,13 @@ const jsonLd = {
         <strong>현금이 유리한 경우</strong>
         <ul>
           <li>목돈이 있고 5년 이상 장기 보유</li>
-          <li>투자 수익률이 4% 미만</li>
+          <li>기대 투자 수익률이 할부 금리보다 낮을 때</li>
         </ul>
       </div>
       <div class="cpm-guide-card">
         <strong>리스가 유리한 경우</strong>
         <ul>
-          <li>사업자 — 리스료 전액 경비처리</li>
+          <li>취득세·보험·정비가 포함된 견적이 저렴할 때</li>
           <li>3년 단기 후 신차 교체 패턴</li>
         </ul>
       </div>
@@ -203,27 +200,28 @@ const jsonLd = {
       introTitle="자동차 구매 방법, 월 납입금만 보면 안 됩니다"
       intro={[
         "새 차를 계약하기 전, 리스·할부·현금 중 어떤 방식으로 살지 고민하는 순간이 누구에게나 옵니다. 직장인이 사회 초년생 시절 첫 차를 구매할 때, 개인사업자가 업무용 차량을 법인 비용으로 처리하려 할 때, 목돈이 있는 사람이 현금 일시불과 할부 중 무엇이 더 나은지 따져볼 때처럼 상황마다 정답이 달라집니다. 많은 사람이 '월 납입금'만 비교하지만, 리스는 월 40~70만원, 할부는 월 50~80만원처럼 보이는 숫자만으로는 어떤 방법이 실제로 유리한지 알 수 없습니다. 이 계산기는 보유 기간 전체를 기준으로 진짜 총비용을 비교하기 위해 만들었습니다.",
-        "리스 총비용은 보증금과 월 리스료를 계약 기간만큼 곱한 값을 더해 계산하고, 사업자라면 리스료를 업무 경비로 처리할 수 있어 실효세율(기본 25%)만큼 절세 효과를 차감합니다. 할부 총비용은 차량가에 원리금균등상환 방식으로 산출한 이자를 더해 계산하며, 금리와 기간이 길어질수록 이자 부담이 커집니다. 현금 총비용은 차량가에 '기회비용'을 더하는 방식으로 계산하는데, 목돈을 차에 쓰지 않고 투자했을 때 얻을 수 있었던 예상 수익을 비용으로 환산해 반영하는 구조입니다. 세 방식 모두 같은 차량가와 보유 기간을 기준으로 계산해야 공정한 비교가 됩니다.",
-        "결과 화면에서 세 카드의 총비용 숫자만 비교하지 말고, 본인이 사업자인지 직장인인지부터 확인해야 합니다. 같은 조건이라도 사업자는 리스 절세 효과 때문에 총비용이 크게 낮아져 순위가 바뀌는 경우가 많습니다. 또한 보유 기간을 3년과 5년으로 바꿔보면, 단기 이용 시에는 리스가 유리하게 나오고 장기 보유 시에는 할부나 현금이 유리하게 나오는 패턴을 확인할 수 있습니다. 기회비용 금리를 본인이 실제로 기대하는 투자 수익률에 맞춰 조정해야 현금 구매의 총비용이 의미 있게 나옵니다.",
-        "이 계산기는 표준적인 금융 조건(원리금균등상환, 고정금리, 평균 절세율)을 가정한 단순화된 비교이며, 실제 견적은 차량 모델, 신용등급, 프로모션 할인, 0% 특판 할부 등에 따라 달라질 수 있습니다. 보험료, 세금(취득세·자동차세), 중고차 처분 시 잔존가치 차이 등 일부 변수는 계산에 포함하지 않았습니다. 최종 구매 결정 전에는 실제 딜러 견적과 캐피탈사 할부 조건, 세무사 상담(사업자의 경우)을 통해 정확한 수치를 다시 확인하시기 바랍니다.",
-        "이 계산기의 기본값은 차량가 3,500만원, 보유 기간 5년을 기준으로 합니다. 리스는 보증금 20%, 월 리스료 60만원, 계약 기간 36개월, 잔존가치 30%를 기본으로 하고, 할부는 선수금 20%, 60개월 상환에 금리 5.5%를 적용합니다. 현금 구매의 기회비용은 연 4.0% 수익률을 기본값으로 사용해, 목돈을 투자했을 때 놓치는 수익까지 비용에 포함해 비교합니다.",
+        "세 방식 모두 같은 기간을 탄 뒤 정산한다고 보고 비교합니다. 리스는 차를 반납하고 보증금을 돌려받으므로 리스료가 비용입니다. 할부와 현금은 차를 팔아 받는 돈을 뺍니다. 낸 돈을 투자했다면 얻었을 수익(기회비용)은 보증금·선납금·월 납입금까지 세 방식에 똑같이 적용합니다.",
+        "사업자는 리스료나 감가상각비·할부 이자를 비용으로 처리해 세금을 줄일 수 있습니다. 어느 방식이든 감가상각비에 해당하는 금액은 연 800만원까지만 인정되고, 산 차를 팔 때 장부가보다 많이 받으면 이익으로 잡힙니다. 이 계산기는 실효세율 25%로 이 효과를 반영합니다.",
+        "이 계산기는 표준적인 금융 조건(원리금균등상환, 고정금리, 평균 절세율)을 가정한 단순화된 비교이며, 실제 견적은 차량 모델, 신용등급, 프로모션 할인, 0% 특판 할부 등에 따라 달라질 수 있습니다. 보험료와 취득세·자동차세는 넣지 않았습니다. 리스료에 이 세금이 포함된 견적이라면 할부·현금 쪽에 취득세(차 가격의 7%)를 더해 비교하세요. 최종 구매 결정 전에는 실제 딜러 견적과 캐피탈사 할부 조건, 세무사 상담(사업자의 경우)을 통해 정확한 수치를 다시 확인하시기 바랍니다.",
+        "기본값은 차량가 3,500만원, 5년 보유, 5년 뒤 중고차 값 40%입니다. 리스는 보증금 20%에 월 60만원, 할부는 선납금 20%에 60개월·금리 5.5%, 기회비용은 연 4%로 계산합니다.",
       ]}
       inputPoints={[
         "차량 가격과 보유 기간 — 단기(3년) vs 장기(5년 이상) 전략이 달라집니다",
-        "구매자 유형 — 직장인은 할부·현금, 사업자는 리스가 유리한 경우 많음",
-        "리스 조건 — 보증금 비율·월 리스료·잔존가치에 따라 총비용 크게 달라짐",
+        "구매자 유형 — 사업자는 절세 효과를 함께 계산합니다",
+        "리스 조건 — 보증금 비율과 월 리스료에 따라 총비용이 크게 달라집니다",
+        "보유 기간 뒤 중고차 값 — 할부·현금의 총비용을 가장 크게 바꿉니다",
         "할부 금리 — 0% 특판 할부 시 현금보다 유리할 수 있음",
-        "기회비용 금리 — 현금 구매 시 해당 금액을 투자했을 때의 기대수익률",
+        "기회비용 금리 — 낸 돈을 투자했을 때의 기대수익률",
       ]}
       criteria={[
-        "리스 총비용: 보증금 + 월 리스료 × 기간 (사업자 절세 효과 차감)",
-        "할부 총비용: 차량가 + 이자 합계 (원리금균등상환 방식)",
-        "현금 총비용: 차량가 + 기회비용 (연 수익률 × 보유 기간)",
-        "사업자 절세: 실효세율 25% 기준으로 절세 효과 반영",
+        "리스 총비용: 월 리스료 × 보유 기간 + 기회비용 (보증금은 돌려받음)",
+        "할부 총비용: 차량가 + 이자(원리금균등) + 기회비용 − 중고차 값",
+        "현금 총비용: 차량가 + 기회비용 − 중고차 값",
+        "사업자 절세: 실효세율 25%, 감가상각비 상당액 연 800만원 한도 (운행기록부 작성 가정)",
       ]}
       faq={CPM_FAQ}
     />
   </SimpleToolShell>
 </BaseLayout>
 
-<script src="/scripts/car-purchase-method-comparison.js" defer></script>
+<script type="module" is:inline src="/scripts/car-purchase-method-comparison.js?v=20261227a"></script>

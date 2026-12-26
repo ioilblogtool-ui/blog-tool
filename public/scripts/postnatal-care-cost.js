@@ -9,6 +9,7 @@ const fields = {
   region: document.getElementById("pncRegion"),
   birthType: document.getElementById("pncBirthType"),
   childOrder: document.getElementById("pncChildOrder"),
+  staff: document.getElementById("pncStaff"),
   incomeType: document.getElementById("pncIncomeType"),
   useVoucher: document.getElementById("pncUseVoucher"),
   servicePeriod: document.getElementById("pncServicePeriod"),
@@ -38,7 +39,7 @@ const copyBtn = document.getElementById("copyPostnatalCareLinkBtn");
 let chartInstance = null;
 
 function parseManwon(raw) {
-  return Math.max(0, parseInt(String(raw || "").replace(/[^\d]/g, ""), 10) || 0);
+  return Math.max(0, parseFloat(String(raw || "").replace(/[^\d.]/g, "")) || 0);
 }
 
 function fmtWon(n) {
@@ -66,6 +67,7 @@ function readState() {
     servicePeriod: fields.servicePeriod?.value || DEFAULTS.servicePeriod,
     careTimeType: fields.careTimeType?.value || DEFAULTS.careTimeType,
     localSubsidy: parseManwon(fields.localSubsidy?.value) * 10000,
+    staff: fields.staff?.value || "base",
     privateExtraCost: parseManwon(fields.privateExtraCost?.value) * 10000,
   };
 }
@@ -73,37 +75,13 @@ function readState() {
 function lookupRate(state) {
   const effectiveIncomeType = state.incomeType === "unknown" ? "tonghap" : state.incomeType;
 
-  let match = RATES.find(
+  return RATES.find(
     (r) =>
       r.birthType === state.birthType &&
-      r.childOrder === state.childOrder &&
+      (state.birthType === "single" ? r.childOrder === state.childOrder : r.staff === state.staff) &&
       r.incomeType === effectiveIncomeType &&
       r.servicePeriod === state.servicePeriod
-  );
-
-  if (!match) {
-    match = RATES.find(
-      (r) =>
-        r.birthType === "single" &&
-        r.childOrder === "first" &&
-        r.incomeType === effectiveIncomeType &&
-        r.servicePeriod === state.servicePeriod
-    );
-    if (match) {
-      const multiplier = state.birthType === "triplet_plus" ? 2.0 : state.birthType === "twin" ? 1.5 : 1;
-      match = {
-        ...match,
-        totalPrice: Math.round(match.totalPrice * multiplier),
-        governmentSubsidy: Math.round(match.governmentSubsidy * multiplier),
-        userPayment: Math.round(match.userPayment * multiplier),
-        sourceBadge: "추정",
-        sourceLabel: "단태아 첫째아 기준 추정값. 실제 지원 조건은 보건소에서 확인하세요.",
-      };
-    }
-  }
-
-  if (!match) match = RATES[0];
-  return match;
+  ) || RATES[0];
 }
 
 function getCareTimeExtra(careTimeType) {
@@ -216,7 +194,7 @@ function renderInterpretation(result, state) {
   const parts = [];
 
   if (state.incomeType === "unknown") parts.push("소득 구간을 150% 이하(통합)로 임시 계산했습니다.");
-  if (result.isFallback) parts.push("해당 조건의 공식 가격표를 찾지 못해 추정값으로 표시했습니다. 보건소에서 실제 지원 금액을 확인하세요.");
+  if (state.incomeType === "ra") parts.push("기준중위소득 150% 초과 가구는 지자체에 따라 지원하지 않을 수 있습니다. 거주지 보건소에 먼저 확인하세요.");
   if (!state.useVoucher) parts.push("바우처 미적용 기준이라 정부지원금이 0원으로 계산됩니다.");
   if (result.timeExtra > 0) parts.push("야간·입주형 추가 비용은 제공기관마다 다를 수 있습니다.");
   if (result.finalUserPayment === 0) parts.push("지자체 지원 합산 시 계산상 부담금이 0원 이하로 나왔습니다.");
@@ -231,7 +209,13 @@ function updateUI(result, state) {
   const birthTypeLabel = { single: "단태아", twin: "쌍태아", triplet_plus: "삼태아 이상" }[state.birthType] || "";
   const periodLabel = { short: "단축형", standard: "표준형", extended: "연장형" }[state.servicePeriod] || "";
 
-  setText(resultEls.subcopy, `${birthTypeLabel} ${childOrderLabel} · ${periodLabel} ${result.rate.serviceDays}일 기준`);
+  const isMultiple = state.birthType !== "single";
+  document.getElementById("pncStaffField")?.toggleAttribute("hidden", !isMultiple);
+  document.getElementById("pncChildOrderField")?.toggleAttribute("hidden", isMultiple);
+  const staffCount = (state.birthType === "triplet_plus" ? 2 : 1) + (state.staff === "plus" ? 1 : 0);
+  [...(fields.staff?.options || [])].forEach((option, i) => { option.textContent = `${(state.birthType === "triplet_plus" ? 2 : 1) + i}명`; });
+
+  setText(resultEls.subcopy, `${birthTypeLabel} ${isMultiple ? `관리사 ${staffCount}명` : childOrderLabel} · ${periodLabel} ${result.rate.serviceDays}일 기준`);
   setText(resultEls.totalPrice, fmtWon(result.totalPrice));
   setText(resultEls.totalPriceNote, `${result.rate.serviceDays}일 기준 · 바우처 차감 전`);
   setText(resultEls.governmentSubsidy, state.useVoucher ? fmtWon(result.governmentSubsidy) : "미적용");
@@ -257,6 +241,7 @@ function syncUrlParams(state) {
   p.set("region", state.region);
   p.set("bt", state.birthType);
   p.set("co", state.childOrder);
+  if (state.birthType !== "single") p.set("staff", state.staff);
   p.set("inc", state.incomeType);
   p.set("voucher", state.useVoucher ? "yes" : "no");
   p.set("sp", state.servicePeriod);
@@ -271,6 +256,7 @@ function loadFromUrl() {
   if (p.get("region") && fields.region) fields.region.value = p.get("region");
   if (p.get("bt") && fields.birthType) fields.birthType.value = p.get("bt");
   if (p.get("co") && fields.childOrder) fields.childOrder.value = p.get("co");
+  if (p.get("staff") && fields.staff) fields.staff.value = p.get("staff");
   if (p.get("inc") && fields.incomeType) fields.incomeType.value = p.get("inc");
   if (p.get("voucher") && fields.useVoucher) fields.useVoucher.value = p.get("voucher");
   if (p.get("sp") && fields.servicePeriod) fields.servicePeriod.value = p.get("sp");
@@ -290,6 +276,7 @@ function resetAll() {
   if (fields.region) fields.region.value = DEFAULTS.region;
   if (fields.birthType) fields.birthType.value = DEFAULTS.birthType;
   if (fields.childOrder) fields.childOrder.value = DEFAULTS.childOrder;
+  if (fields.staff) fields.staff.value = "base";
   if (fields.incomeType) fields.incomeType.value = DEFAULTS.incomeType;
   if (fields.useVoucher) fields.useVoucher.value = "yes";
   if (fields.servicePeriod) fields.servicePeriod.value = DEFAULTS.servicePeriod;

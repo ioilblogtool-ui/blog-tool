@@ -19,8 +19,6 @@ import {
   EVC_SEO_INTRO,
   EVC_INPUT_POINTS,
   EVC_CRITERIA,
-  EVC_ACQUISITION_TAX,
-  EVC_VEHICLE_TAX,
 } from "../../data/evVsIceCostCalculator";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
@@ -36,8 +34,6 @@ const config = {
   defaultCommon: EVC_DEFAULT_COMMON,
   fuelPrices: EVC_FUEL_PRICES,
   presets: EVC_PRESETS,
-  acquisitionTax: EVC_ACQUISITION_TAX,
-  vehicleTax: EVC_VEHICLE_TAX,
 };
 
 const faqSchema = EVC_FAQ.map((item) => ({
@@ -223,7 +219,7 @@ const formatWon = (v: number) => `${nf.format(Math.round(v / 10_000))}만원`;
             </label>
             <label class="field">
               <span>국고 보조금 <em class="evc-badge evc-badge--official">공식</em></span>
-              <input id="evcEvNational" type="text" inputmode="numeric" class="input-number" value="400만원" />
+              <input id="evcEvNational" type="text" inputmode="numeric" class="input-number" value="290만원" />
             </label>
             <label class="field">
               <span>지자체 보조금 <em class="evc-badge evc-badge--reference">참고</em></span>
@@ -549,5 +545,5 @@ const formatWon = (v: number) => `${nf.format(Math.round(v / 10_000))}만원`;
 
   <script id="evcConfig" type="application/json" set:html={JSON.stringify(config)} />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script type="module" src={withBase("/scripts/ev-vs-ice-cost-calculator.js")}></script>
+  <script type="module" src={withBase("/scripts/ev-vs-ice-cost-calculator.js?v=20261227a")}></script>
 </BaseLayout>

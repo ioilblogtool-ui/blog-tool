@@ -1,70 +1,11 @@
+import { comparePurchase } from "./vehicle-cost-core.js?v=20261227a";
+
 (function () {
   const cfg = JSON.parse(document.getElementById("cpmConfig").textContent);
   let state = { ...cfg.defaults };
   let chart = null;
 
   const fmt = (v) => Math.round(v).toLocaleString("ko-KR") + "만원";
-  const EFFECTIVE_TAX_RATE = 0.25;
-
-  function calcLease(s) {
-    const deposit = s.carPrice * s.leaseDepositPct / 100;
-    const leaseCostPerCycle = s.leaseMonthly * s.leaseTerm;
-    const cycles = Math.ceil((s.holdYears * 12) / s.leaseTerm);
-    let total = deposit + leaseCostPerCycle * cycles;
-    let taxSaving = 0;
-    if (s.buyerType === "business") {
-      taxSaving = s.leaseMonthly * 12 * s.holdYears * EFFECTIVE_TAX_RATE;
-      total -= taxSaving;
-    }
-    return { deposit, leaseCostPerCycle, cycles, taxSaving, total };
-  }
-
-  function calcInstallment(s) {
-    const down = s.carPrice * s.instDownPct / 100;
-    const principal = s.carPrice - down;
-    const monthlyRate = s.instRate / 100 / 12;
-    let totalInterest = 0;
-    if (monthlyRate > 0) {
-      const monthly = principal * monthlyRate / (1 - Math.pow(1 + monthlyRate, -s.instTerm));
-      totalInterest = monthly * s.instTerm - principal;
-    }
-    let taxSaving = 0;
-    if (s.buyerType === "business") {
-      taxSaving = totalInterest * EFFECTIVE_TAX_RATE;
-    }
-    const total = s.carPrice + totalInterest - taxSaving;
-    return { down, principal, totalInterest, taxSaving, total };
-  }
-
-  function calcCash(s) {
-    const opportunityCost = s.carPrice * (s.cashOppRate / 100) * s.holdYears;
-    let taxSaving = 0;
-    if (s.buyerType === "business") {
-      taxSaving = (s.carPrice / 5) * s.holdYears * EFFECTIVE_TAX_RATE;
-    }
-    const total = s.carPrice + opportunityCost - taxSaving;
-    return { opportunityCost, taxSaving, total };
-  }
-
-  function calcYearly(s) {
-    const leaseYearly = [], instYearly = [], cashYearly = [];
-    const deposit = s.carPrice * s.leaseDepositPct / 100;
-    const down = s.carPrice * s.instDownPct / 100;
-    const principal = s.carPrice - down;
-    const monthlyRate = s.instRate / 100 / 12;
-    let instMonthly = 0;
-    if (monthlyRate > 0) instMonthly = principal * monthlyRate / (1 - Math.pow(1 + monthlyRate, -s.instTerm));
-    else instMonthly = principal / s.instTerm;
-
-    for (let y = 1; y <= s.holdYears; y++) {
-      const leaseMos = Math.min(y * 12, s.leaseTerm * Math.ceil((s.holdYears * 12) / s.leaseTerm));
-      leaseYearly.push(deposit + s.leaseMonthly * Math.min(y * 12, leaseMos));
-      const instMos = Math.min(y * 12, s.instTerm);
-      instYearly.push(down + instMonthly * instMos);
-      cashYearly.push(s.carPrice + s.carPrice * (s.cashOppRate / 100) * y);
-    }
-    return { leaseYearly, instYearly, cashYearly };
-  }
 
   function render(lease, inst, cash) {
     const totals = [
@@ -93,7 +34,7 @@
       const savings = [
         `리스 절세 ${fmt(lease.taxSaving)}`,
         `할부 절세 ${fmt(inst.taxSaving)}`,
-        `현금 감가 절세 ${fmt(cash.taxSaving)}`,
+        `현금 절세 ${fmt(cash.taxSaving)}`,
       ];
       bizText.textContent = " — " + savings.join(" / ");
     } else {
@@ -101,13 +42,13 @@
     }
 
     const tbody = document.getElementById("cpmTableBody");
+    const tax = (item) => (state.buyerType === "business" ? `-${fmt(item.taxSaving)}` : "—");
     tbody.innerHTML = [
-      ["보증금/선납금", fmt(lease.deposit), fmt(state.carPrice * state.instDownPct / 100), "—"],
-      ["리스료/이자", fmt(lease.leaseCostPerCycle * lease.cycles - lease.deposit), fmt(inst.totalInterest), "—"],
-      ["기회비용", "—", "—", fmt(cash.opportunityCost)],
-      ["절세 효과", state.buyerType === "business" ? `-${fmt(lease.taxSaving)}` : "—",
-        state.buyerType === "business" ? `-${fmt(inst.taxSaving)}` : "—",
-        state.buyerType === "business" ? `-${fmt(cash.taxSaving)}` : "—"],
+      ["낸 돈 (보증금·이자 포함)", fmt(lease.paid), fmt(inst.paid), fmt(cash.paid)],
+      ["그중 할부 이자", "—", fmt(inst.interest), "—"],
+      ["돌려받는 돈 (보증금 / 차 판 값)", `-${fmt(lease.back)}`, `-${fmt(inst.back)}`, `-${fmt(cash.back)}`],
+      ["기회비용", fmt(lease.opportunityCost), fmt(inst.opportunityCost), fmt(cash.opportunityCost)],
+      ["절세 효과", tax(lease), tax(inst), tax(cash)],
     ].map(([label, ...vals]) =>
       `<tr><td>${label}</td>${vals.map((v) => `<td>${v}</td>`).join("")}</tr>`
     ).join("");
@@ -118,7 +59,7 @@
   }
 
   function renderChart(leaseYearly, instYearly, cashYearly) {
-    const labels = Array.from({ length: state.holdYears }, (_, i) => `${i + 1}년차`);
+    const labels = leaseYearly.map((_, i) => `${i + 1}년차`);
     if (typeof Chart === "undefined") { loadChartJs(() => renderChart(leaseYearly, instYearly, cashYearly)); return; }
     const canvas = document.getElementById("cpmChart");
     if (!canvas) return;
@@ -151,12 +92,12 @@
   }
 
   function update() {
-    const lease = calcLease(state);
-    const inst = calcInstallment(state);
-    const cash = calcCash(state);
-    const { leaseYearly, instYearly, cashYearly } = calcYearly(state);
+    // 보유 기간을 지우는 중에도 계산이 멈추지 않게 1~10년으로 본다.
+    const input = { ...state, holdYears: Math.min(10, Math.max(1, Math.round(state.holdYears) || 1)) };
+    const { lease, inst, cash } = comparePurchase(input);
+    const yearly = Array.from({ length: input.holdYears }, (_, i) => comparePurchase(input, i + 1));
     render(lease, inst, cash);
-    renderChart(leaseYearly, instYearly, cashYearly);
+    renderChart(yearly.map((r) => r.lease.total), yearly.map((r) => r.inst.total), yearly.map((r) => r.cash.total));
     syncUrl();
   }
 

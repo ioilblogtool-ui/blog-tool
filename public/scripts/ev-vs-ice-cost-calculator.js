@@ -1,3 +1,5 @@
+import { EV_ANNUAL_TAX, carTaxTotal, evAcquisitionTax } from "./vehicle-cost-core.js?v=20261227a";
+
 // ─────────────────────────────────────────────────────────────────────────────
 // 전기차 vs 내연기관 총비용 비교 계산기
 // /tools/ev-vs-ice-cost-calculator/
@@ -9,7 +11,7 @@ const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 // ── 설정 로드 ────────────────────────────────────────────────────────────────
 const configNode = document.getElementById("evcConfig");
 if (!configNode) throw new Error("evcConfig missing");
-const { defaultEv, defaultIce, defaultCommon, fuelPrices, presets, acquisitionTax, vehicleTax } =
+const { defaultEv, defaultIce, defaultCommon, fuelPrices, presets } =
   JSON.parse(configNode.textContent || "{}");
 
 // ── 상태 ─────────────────────────────────────────────────────────────────────
@@ -50,23 +52,8 @@ function formatDiff(val) {
 
 // ── 계산 ─────────────────────────────────────────────────────────────────────
 
-function calcEvAcquisitionTax(price) {
-  const base = price * 0.07;
-  return Math.max(base - acquisitionTax.evReductionMax, 0);
-}
-
 function calcIceAcquisitionTax(price) {
   return price * 0.07;
-}
-
-function calcIceVehicleTaxAnnual(cc) {
-  const rate = cc <= 1600 ? vehicleTax.iceRatePerCC_below1600 : vehicleTax.iceRatePerCC_above1600;
-  return Math.round(cc * rate * (1 + vehicleTax.educationTaxRate));
-}
-
-function getFuelPrice(fuelType) {
-  const fp = fuelPrices.find((f) => f.type === fuelType);
-  return fp ? fp.pricePerLiter : state.common.fuelPricePerLiter;
 }
 
 function calcEvAnnualFuel(ev, common) {
@@ -82,11 +69,10 @@ function calcEvAnnualFuel(ev, common) {
 
 function calcIceAnnualFuel(ice, common) {
   const { annualMileageKm } = common;
-  const { fuelEfficiency, fuelType } = ice;
+  const { fuelEfficiency } = ice;
   if (!fuelEfficiency) return 0;
-  const pricePerL = fuelType === "gasoline"
-    ? common.fuelPricePerLiter
-    : fuelPrices.find((f) => f.type === fuelType)?.pricePerLiter ?? common.fuelPricePerLiter;
+  // 연료를 바꾸면 단가 칸에 그 연료의 값이 들어가고, 직접 고친 값도 그대로 쓴다.
+  const pricePerL = common.fuelPricePerLiter;
   return Math.round((annualMileageKm / fuelEfficiency) * pricePerL);
 }
 
@@ -95,8 +81,8 @@ function calcBreakdown(ev, ice, common) {
 
   // EV
   const evEffPrice = ev.vehiclePrice - ev.nationalSubsidy - ev.localSubsidy;
-  const evAcqTax = calcEvAcquisitionTax(ev.vehiclePrice);
-  const evVehTax = vehicleTax.evFixedAmountWon * years;
+  const evAcqTax = evAcquisitionTax(ev.vehiclePrice);
+  const evVehTax = EV_ANNUAL_TAX * years;
   const evAnnualFuel = calcEvAnnualFuel(ev, common);
   const evTotalFuel = evAnnualFuel * years;
   const evTotalMaint = ev.annualMaintenanceCost * years;
@@ -106,8 +92,7 @@ function calcBreakdown(ev, ice, common) {
   // ICE
   const iceEffPrice = ice.vehiclePrice;
   const iceAcqTax = calcIceAcquisitionTax(ice.vehiclePrice);
-  const iceVehTaxAnnual = calcIceVehicleTaxAnnual(ice.engineDisplacementCC);
-  const iceVehTax = iceVehTaxAnnual * years;
+  const iceVehTax = carTaxTotal(ice.engineDisplacementCC, years);
   const iceAnnualFuel = calcIceAnnualFuel(ice, common);
   const iceTotalFuel = iceAnnualFuel * years;
   const iceTotalMaint = ice.annualMaintenanceCost * years;
@@ -156,7 +141,7 @@ function findBreakeven(yearly) {
     const { year, evCumulative, iceCumulative } = yearly[i];
     if (evCumulative <= iceCumulative) {
       // 선형 보간 — 이전 연도와의 차이로 월 단위 근사
-      if (i === 0) return { years: year, months: 0, withinRange: true };
+      if (i === 0) return { years: 0, months: 0, withinRange: true };
       const prev = yearly[i - 1];
       const prevDiff = prev.iceCumulative - prev.evCumulative;
       const curDiff = iceCumulative - evCumulative;
@@ -201,8 +186,8 @@ function renderKpi(bd, breakeven) {
   setText("#evcMonthlyFuelDiff", `${monthlyDiff >= 0 ? "+" : ""}${formatMan(monthlyDiff)}`);
 
   if (breakeven.withinRange) {
-    const breakevenText = breakeven.years === 0
-      ? "처음부터 전기차 유리"
+    const breakevenText = breakeven.years === 0 && breakeven.months === 0
+      ? "첫해부터 전기차 유리"
       : `${breakeven.years}년 ${breakeven.months > 0 ? breakeven.months + "개월" : ""} 후`;
     setText("#evcBreakeven", breakevenText);
     setText("#evcBreakevenSub", "이 시점부터 전기차가 경제적으로 유리");
@@ -529,6 +514,8 @@ function syncAllInputsFromState() {
   if (iceCCInput) iceCCInput.value = state.ice.engineDisplacementCC;
   if (iceFuelTypeSelect) iceFuelTypeSelect.value = state.ice.fuelType;
 
+  if (yearsSelect) yearsSelect.value = String(state.common.comparisonYears);
+
   // 단가
   const slowInput = $("#evcSlowRateInput");
   const fastInput = $("#evcFastRateInput");
@@ -547,6 +534,22 @@ $$(".evc-preset-btn").forEach((btn) => {
 });
 
 // ── URL 파라미터 ─────────────────────────────────────────────────────────────
+// 처음 값과 다를 때만 주소에 담는 칸
+const EXTRA_PARAMS = [
+  ["evEff", "ev", "energyEfficiency"],
+  ["evSlow", "ev", "slowChargingRatio"],
+  ["evIns", "ev", "annualInsurance"],
+  ["evMt", "ev", "annualMaintenanceCost"],
+  ["iceEff", "ice", "fuelEfficiency"],
+  ["iceCc", "ice", "engineDisplacementCC"],
+  ["iceIns", "ice", "annualInsurance"],
+  ["iceMt", "ice", "annualMaintenanceCost"],
+  ["slow", "common", "slowChargingRatePerKwh"],
+  ["fast", "common", "fastChargingRatePerKwh"],
+  ["fuel", "common", "fuelPricePerLiter"],
+];
+const initialValues = Object.fromEntries(EXTRA_PARAMS.map(([key, group, field]) => [key, state[group][field]]));
+
 function readUrlParams() {
   try {
     const p = new URLSearchParams(window.location.search);
@@ -559,7 +562,14 @@ function readUrlParams() {
       state.common.comparisonYears = Number(p.get("years"));
       if (yearsSelect) yearsSelect.value = p.get("years");
     }
-    if (p.get("fuelType")) state.ice.fuelType = p.get("fuelType");
+    if (fuelPrices.some((f) => f.type === p.get("fuelType"))) {
+      state.ice.fuelType = p.get("fuelType");
+      state.common.fuelPricePerLiter = fuelPrices.find((f) => f.type === state.ice.fuelType).pricePerLiter;
+    }
+    EXTRA_PARAMS.forEach(([key, group, field]) => {
+      const value = Number(p.get(key));
+      if (p.has(key) && Number.isFinite(value) && value >= 0) state[group][field] = value;
+    });
   } catch (_) {}
 }
 
@@ -576,6 +586,9 @@ function scheduleUrlWrite() {
       p.set("mileage", state.common.annualMileageKm);
       p.set("years", state.common.comparisonYears);
       p.set("fuelType", state.ice.fuelType);
+      EXTRA_PARAMS.forEach(([key, group, field]) => {
+        if (state[group][field] !== initialValues[key] || key === "fuel" && state.ice.fuelType !== "gasoline") p.set(key, state[group][field]);
+      });
       window.history.replaceState(null, "", `${window.location.pathname}?${p.toString()}`);
     } catch (_) {}
   }, 400);
@@ -585,9 +598,10 @@ function scheduleUrlWrite() {
 const resetBtn = $("#evcResetBtn");
 if (resetBtn) {
   resetBtn.addEventListener("click", () => {
-    state.ev = { ...defaultEv };
-    state.ice = { ...defaultIce };
-    state.common = { ...defaultCommon };
+    // 입력칸이 이 객체를 붙잡고 있으므로 새 객체로 바꾸지 않고 값만 되돌린다.
+    Object.assign(state.ev, defaultEv);
+    Object.assign(state.ice, defaultIce);
+    Object.assign(state.common, defaultCommon);
     syncAllInputsFromState();
     syncMileage(state.common.annualMileageKm);
     $$(".evc-preset-btn").forEach((b) => b.classList.remove("is-active"));

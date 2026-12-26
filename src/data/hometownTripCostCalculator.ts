@@ -1,14 +1,15 @@
+import { calcTripCost as calcTrip } from "../../public/scripts/hometown-trip-core.js";
+
 export const HTC_META = {
   slug: "hometown-trip-cost-calculator",
-  title: "추석 귀성길 교통수단 비교 계산기",
-  description:
-    "KTX·SRT·고속버스·자가용의 왕복 총비용과 문전 이동시간을 인원수 기준으로 비교합니다.",
-  seoTitle: "추석 귀성길 교통수단 비교 | KTX·SRT·버스·자가용 비용 계산기",
+  title: "명절 귀성길 교통수단 비교 계산기",
+  description: "KTX·고속버스·자가용의 왕복 총비용과 문 앞에서 문 앞까지 걸리는 시간을 인원수 기준으로 비교합니다.",
+  seoTitle: "명절 귀성길 교통비 계산기 2027 | KTX·버스·자가용 왕복 비용 비교",
   seoDescription:
-    "인원수와 귀성 구간을 입력해 KTX, SRT, 고속버스와 자가용의 왕복 총비용과 문전 이동시간을 비교하세요. 유류비, 통행료, 역 이동비, 주차비와 명절 정체시간까지 반영합니다.",
-  updatedAt: "2026-07-21",
+    "인원수와 구간을 입력하면 2027년 설 귀성길 KTX, 고속버스, 자가용의 왕복 비용과 이동시간을 바로 비교합니다. 유류비, 통행료, 역 이동비, 주차비, 명절 정체 반영.",
+  updatedAt: "2026-12-26",
   dataNote:
-    "승차권 요금과 순수 주행시간만으로는 실제 귀성 비용을 정확히 비교하기 어렵습니다. 이 계산기는 역·터미널 이동비, 주차비, 명절 정체 시나리오를 함께 반영한 참고용 추정치이며, 실제 요금과 소요시간은 예매 시점과 교통 상황에 따라 달라질 수 있습니다. 2026년 추석(9월 25일) 특별 예매 일정은 아직 공식 발표되지 않았습니다.",
+    "비용은 왕복, 시간은 편도 기준입니다. KTX 서울~부산은 2026년 9월 고속철도 통합 이후 운임이고, 일부 구간과 고속버스 요금은 인상·인하율을 적용한 추정입니다. 실제 요금과 소요시간은 예매 화면과 교통 상황에 따라 달라집니다. 2027년 설은 2월 7일(일)이고 연휴는 2월 6일부터 9일까지입니다.",
 };
 
 export type CarType = "compact" | "midsize" | "suv";
@@ -37,35 +38,34 @@ export interface RoutePreset {
   sourceNote: string;
 }
 
-// 서울-부산: KTX(서울역 정상운임)·SRT(수서역)·고속버스 요금 확인 완료(2026-07).
-// 서울-대구: KTX(서울역) 요금 확인 완료. SRT 수서-동대구 요금은 확인된 자료가 없어 이 구간은 KTX만 제공합니다.
-// KTX 요금 10% 인하(2026-04)는 시범 중련운행 열차·수서역 출발/도착 KTX에 한정되며, 서울역·용산역 출발 KTX 전체에 적용되는 것은 아닙니다.
+// 2026-09-01 KTX·SRT 통합. 서울~부산 59,800원 → 54,400원(코레일 발표). 서울~동대구는 평균 인하율 10%를 적용한 추정.
+// 고속버스는 2026-10-01 운임 상한 9% 인상을 이전 요금에 적용한 추정. 거리는 고속도로 기준 어림값.
 export const HTC_ROUTES: RoutePreset[] = [
   {
     id: "seoul-busan",
     label: "서울 → 부산",
-    distanceKm: 325,
-    ktx: { label: "KTX (서울역·용산역)", station: "서울역", fareOneWay: 59_800, childFareOneWay: 29_900, durationMin: 150 },
-    srt: { label: "SRT (수서역)", station: "수서역", fareOneWay: 48_800, childFareOneWay: 24_400, durationMin: 160 },
-    busGeneralFareOneWay: 23_000,
-    busPremiumFareOneWay: 40_000,
+    distanceKm: 400,
+    ktx: { label: "KTX (서울역)", station: "서울역", fareOneWay: 54_400, childFareOneWay: 27_200, durationMin: 150 },
+    srt: { label: "KTX (수서역)", station: "수서역", fareOneWay: 48_800, childFareOneWay: 24_400, durationMin: 160 },
+    busGeneralFareOneWay: 25_100,
+    busPremiumFareOneWay: 43_600,
     busDurationMin: 270,
     tollOneWay: 20_400,
-    carDurationMin: 240,
-    sourceNote: "KTX 요금은 서울역 정상운임(2026-07 확인). SRT는 수서역 출발 요금(2026-04 조정 이후 수준). 어린이 요금은 성인 요금의 약 50%.",
+    carDurationMin: 270,
+    sourceNote: "서울역 출발 KTX는 2026년 9월 통합 이후 운임입니다. 수서역 출발 요금은 통합 전에 확인한 값이라 코레일+ 앱에서 다시 확인하세요. 고속버스는 10월 인상분 9%를 더한 추정입니다. 어린이는 열차와 일반고속 모두 성인의 50%로 계산합니다.",
   },
   {
     id: "seoul-daegu",
     label: "서울 → 대구",
-    distanceKm: 244,
-    ktx: { label: "KTX (서울역·용산역)", station: "서울역", fareOneWay: 43_500, childFareOneWay: 21_750, durationMin: 96 },
+    distanceKm: 290,
+    ktx: { label: "KTX (서울역)", station: "서울역", fareOneWay: 39_200, childFareOneWay: 19_600, durationMin: 96 },
     srt: null,
-    busGeneralFareOneWay: 20_300,
-    busPremiumFareOneWay: 33_200,
+    busGeneralFareOneWay: 22_100,
+    busPremiumFareOneWay: 36_200,
     busDurationMin: 210,
     tollOneWay: 16_000,
-    carDurationMin: 195,
-    sourceNote: "KTX 서울-동대구 일반실 요금(2026-04 기준). 이 구간은 SRT 요금 확인 자료가 없어 KTX만 제공합니다.",
+    carDurationMin: 210,
+    sourceNote: "KTX 서울~동대구는 이전 요금 43,500원에 평균 인하율 10%를 적용한 추정입니다. 고속버스는 10월 인상분 9%를 더한 추정입니다. 예매 화면에서 실제 요금을 확인하세요.",
   },
 ];
 
@@ -75,7 +75,7 @@ export const HTC_CAR_DEFAULTS: Record<CarType, { fuelEfficiencyKmPerLiter: numbe
   suv: { fuelEfficiencyKmPerLiter: 9, label: "SUV·RV" },
 };
 
-export const HTC_DEFAULT_FUEL_PRICE = 1_650;
+export const HTC_DEFAULT_FUEL_PRICE = 1_830;
 export const HTC_DEFAULT_MAINTENANCE_COST_PER_KM = 100;
 
 // 명절 정체는 확정 수치가 아니라 참고용 배율 범위입니다.
@@ -151,115 +151,7 @@ export const HTC_DEFAULT_INPUT: TripInput = {
   trafficScenario: "moderate",
 };
 
-function calcLocalTransit(input: TripInput) {
-  const oneWayMinutes = input.homeToStationMinutes + input.stationToDestMinutes;
-  const oneWayCost = input.homeToStationCost + input.stationToDestCost;
-  return {
-    roundTripMinutes: oneWayMinutes * 2,
-    roundTripCostPerPerson: oneWayCost * 2,
-  };
-}
-
-function calcTrainMode(train: TrainOption | null, input: TripInput): ModeResult | null {
-  if (!train) return null;
-  const local = calcLocalTransit(input);
-  const fareCost = train.fareOneWay * 2 * input.adultCount + train.childFareOneWay * 2 * input.childCount;
-  const totalPassengers = input.adultCount + input.childCount;
-  const localTransitCost = local.roundTripCostPerPerson * totalPassengers;
-  const totalCost = fareCost + localTransitCost;
-  return {
-    available: true,
-    fareCost,
-    localTransitCost,
-    totalCost,
-    perPersonCost: totalPassengers > 0 ? Math.round(totalCost / totalPassengers) : 0,
-    rideDurationMin: train.durationMin,
-    totalDurationMin: train.durationMin + local.roundTripMinutes,
-  };
-}
-
-function calcBusMode(route: RoutePreset, input: TripInput): ModeResult {
-  const fareOneWay = input.busTier === "premium" ? route.busPremiumFareOneWay : route.busGeneralFareOneWay;
-  const local = calcLocalTransit(input);
-  const totalPassengers = input.adultCount + input.childCount;
-  const fareCost = fareOneWay * 2 * totalPassengers;
-  const localTransitCost = local.roundTripCostPerPerson * totalPassengers;
-  const totalCost = fareCost + localTransitCost;
-  return {
-    available: true,
-    fareCost,
-    localTransitCost,
-    totalCost,
-    perPersonCost: totalPassengers > 0 ? Math.round(totalCost / totalPassengers) : 0,
-    rideDurationMin: route.busDurationMin,
-    totalDurationMin: route.busDurationMin + local.roundTripMinutes,
-  };
-}
-
-function calcCarMode(route: RoutePreset, input: TripInput): CarResult {
-  const fuelNeeded = (route.distanceKm * 2) / input.fuelEfficiencyKmPerLiter;
-  const fuelCost = Math.round(fuelNeeded * input.fuelPricePerLiter);
-  const tollCost = input.tollFreeAssumption ? 0 : route.tollOneWay * 2;
-  const cashCost = fuelCost + tollCost + input.parkingCost;
-  const maintenanceCost = input.includeVehicleMaintenance ? Math.round(route.distanceKm * 2 * input.maintenanceCostPerKm) : 0;
-  const totalCost = cashCost + maintenanceCost;
-  const totalPassengers = Math.max(input.adultCount + input.childCount, 1);
-  const traffic = HTC_TRAFFIC_SCENARIOS[input.trafficScenario];
-
-  return {
-    cashCost,
-    totalCost,
-    perPersonCost: Math.round(totalCost / totalPassengers),
-    durationMinLow: Math.round(route.carDurationMin * traffic.multiplierMin),
-    durationMinHigh: Math.round(route.carDurationMin * traffic.multiplierMax),
-  };
-}
-
-export function calcTripCost(route: RoutePreset, input: TripInput): TripResult {
-  const ktx = calcTrainMode(route.ktx, input);
-  const srt = calcTrainMode(route.srt, input);
-  const bus = calcBusMode(route, input);
-  const car = calcCarMode(route, input);
-
-  const candidates: Array<{ label: string; cost: number; duration: number }> = [];
-  if (ktx) candidates.push({ label: "KTX", cost: ktx.totalCost, duration: ktx.totalDurationMin });
-  if (srt) candidates.push({ label: "SRT", cost: srt.totalCost, duration: srt.totalDurationMin });
-  candidates.push({ label: "고속버스", cost: bus.totalCost, duration: bus.totalDurationMin });
-  candidates.push({ label: "자가용", cost: car.totalCost, duration: (car.durationMinLow + car.durationMinHigh) / 2 });
-
-  const cheapest = candidates.reduce((a, b) => (b.cost < a.cost ? b : a));
-  const fastest = candidates.reduce((a, b) => (b.duration < a.duration ? b : a));
-
-  const cheapestPublic = candidates
-    .filter((c) => c.label !== "자가용")
-    .reduce((a, b) => (b.cost < a.cost ? b : a), candidates[0]);
-
-  let breakevenPassengers: number | null = null;
-  for (let n = 1; n <= 8; n++) {
-    const testInput = { ...input, adultCount: n, childCount: 0 };
-    const testCar = calcCarMode(route, testInput);
-    const testPublicFareOneWay = cheapestPublic.label === "KTX" ? route.ktx?.fareOneWay
-      : cheapestPublic.label === "SRT" ? route.srt?.fareOneWay
-      : (input.busTier === "premium" ? route.busPremiumFareOneWay : route.busGeneralFareOneWay);
-    if (testPublicFareOneWay === undefined) break;
-    const local = calcLocalTransit(input);
-    const testPublicTotal = testPublicFareOneWay * 2 * n + local.roundTripCostPerPerson * n;
-    if (testCar.totalCost <= testPublicTotal) {
-      breakevenPassengers = n;
-      break;
-    }
-  }
-
-  return {
-    ktx,
-    srt,
-    bus,
-    car,
-    cheapestLabel: cheapest.label,
-    fastestLabel: fastest.label,
-    breakevenPassengers,
-  };
-}
+export const calcTripCost = (route: RoutePreset, input: TripInput): TripResult => calcTrip(route, input, HTC_TRAFFIC_SCENARIOS) as TripResult;
 
 export interface FaqItem {
   question: string;
@@ -268,14 +160,14 @@ export interface FaqItem {
 
 export const HTC_FAQ: FaqItem[] = [
   {
-    question: "KTX와 SRT 중 무엇이 더 빠른가요?",
+    question: "KTX와 SRT는 이제 같은 열차인가요?",
     answer:
-      "열차 탑승시간만 보면 큰 차이가 없을 수 있지만, KTX는 서울역·용산역, SRT는 수서역에서 출발합니다. 집에서 출발역까지의 이동시간과 도착 후 이동시간을 포함해야 실제로 더 빠른 수단을 판단할 수 있습니다.",
+      "네. 2026년 9월 1일부터 KTX로 통합 운영되고 예매도 코레일+ 앱 하나로 합쳐졌습니다. 출발역은 그대로라 서울역·용산역과 수서역 가운데 집에서 가까운 역을 고르면 됩니다.",
   },
   {
-    question: "2026년 4월 KTX 요금이 전체적으로 인하된 건가요?",
+    question: "KTX 요금이 내렸나요?",
     answer:
-      "아닙니다. 시범 중련운행하는 KTX와 수서역 출·도착 KTX 운임만 약 10% 인하됐습니다. 서울역·용산역에서 출발하는 일반 KTX 전체 노선에 적용되는 인하가 아니므로, 정상 운임과 혼동하지 않아야 합니다.",
+      "네. 통합과 함께 KTX 운임이 평균 10% 내렸습니다. 서울~부산 일반실은 59,800원에서 54,400원이 됐습니다. 반대로 고속버스는 10월 1일부터 운임 상한이 9% 올랐습니다.",
   },
   {
     question: "가족 여러 명이면 자가용이 항상 더 저렴한가요?",
@@ -290,17 +182,17 @@ export const HTC_FAQ: FaqItem[] = [
   {
     question: "명절 기간 고속도로 통행료는 무료 아닌가요?",
     answer:
-      "설·추석 연휴에 고속도로 통행료 면제가 시행된 사례가 있지만, 매년 대상 날짜와 범위는 정부 정책 발표를 확인해야 합니다. 2026년 추석 통행료 면제가 공식 확정되기 전에는 일반 통행료를 기본값으로 적용하고 있으며, '통행료 면제 가정' 옵션을 켜면 통행료 없이 계산할 수 있습니다.",
+      "설·추석 연휴에 고속도로 통행료 면제가 시행된 사례가 있지만, 매번 정부 발표로 날짜가 정해집니다. 2026년 추석에는 9월 24일부터 27일까지 면제됐습니다. 2027년 설은 발표를 확인한 뒤 적용하세요. 기본값은 일반 통행료이고, '통행료 면제 가정' 옵션을 켜면 통행료 없이 계산할 수 있습니다.",
   },
   {
-    question: "추석 기차표는 언제부터 예매할 수 있나요?",
+    question: "명절 기차표는 언제부터 예매하나요?",
     answer:
-      "2026년 추석(9월 25일) 특별 예매 일정은 아직 공식 발표되지 않았습니다. 과거에는 명절 3~4주 전에 예매가 시작된 경우가 많았지만 매년 다를 수 있으므로, 코레일과 SR 공지사항을 직접 확인하는 것이 정확합니다.",
+      "명절마다 코레일이 별도 예매 기간을 공지합니다. 2026년 추석(9월 25일)은 9월 8일부터 11일까지였습니다. 2027년 설(2월 7일) 예매일은 코레일 공지사항에서 확인하세요.",
   },
   {
     question: "예약표가 없으면 어떤 수단이 유리한가요?",
     answer:
-      "비용이 가장 저렴한 수단보다 실제 좌석을 확보할 수 있는 수단이 우선입니다. KTX·SRT·고속버스 모두 매진되면 자가용이 대체 수단이 될 수 있으니, 명절 임박 시에는 예매 가능 여부를 함께 확인하세요.",
+      "비용이 가장 저렴한 수단보다 실제 좌석을 확보할 수 있는 수단이 우선입니다. KTX·고속버스 모두 매진되면 자가용이 대체 수단이 될 수 있으니, 명절 임박 시에는 예매 가능 여부를 함께 확인하세요.",
   },
 ];
 
@@ -329,14 +221,15 @@ export const HTC_HIDDEN_COST_TABLE = [
 export const HTC_SEO_CONTENT = {
   introTitle: "귀성길 비용, 승차권만 보면 왜곡될 수 있습니다",
   intro: [
-    "KTX는 서울역·용산역, SRT는 수서역에서 출발합니다. 승차권 요금만 비교하면 실제로 더 저렴하거나 빠른 수단을 놓칠 수 있어, 이 계산기는 역까지 이동시간·비용과 도착 후 이동까지 포함한 문전 기준으로 비교합니다.",
+    "KTX는 서울역·용산역과 수서역에서 출발합니다. 승차권 요금만 비교하면 실제로 더 저렴하거나 빠른 수단을 놓칠 수 있어, 이 계산기는 역까지 이동시간·비용과 도착 후 이동까지 포함한 문전 기준으로 비교합니다.",
     "자가용도 유류비와 통행료만이 아니라 주차비, 원한다면 차량 소모비까지 반영할 수 있고, 명절 정체를 감안한 시간 범위를 함께 보여줍니다.",
-    "2026년 4월 KTX 요금 인하는 시범 중련운행 열차와 수서역 출·도착 KTX에 한정되며, 서울역 출발 KTX 전체에 적용되는 것은 아닙니다. 이 계산기는 이를 구분해 KTX와 SRT를 별도로 계산합니다.",
-    "고속버스도 서울-부산 구간 기준 일반 23,000원, 우등 40,000원으로 열차보다 저렴하지만 소요시간은 약 270분으로 KTX(150분)보다 두 시간 가까이 깁니다. 반면 자가용은 톨게이트 통행료만 편도 2만 원대이고, 명절 정체 시나리오를 적용하면 소요시간이 평시 대비 1.3~2.2배까지 늘어날 수 있어 단순 유류비 비교로는 실제 부담을 가늠하기 어렵습니다.",
-    "교통수단별로 숨어 있는 비용 항목도 다릅니다. 열차·버스는 역이나 터미널까지 이동비와 좌석 미확보 위험이 있고, 자가용은 통행료·유류비 외에 경우에 따라 주차비와 차량 소모비, 장거리 운전에 따른 운전자 피로가 추가됩니다. 왕복 인원수가 많을수록 열차·버스의 인원수 비례 요금 구조와 자가용의 고정비 구조 사이에서 유리한 수단이 달라집니다. 어린이 승차권은 성인 요금의 약 50% 수준이며, 서울-대구 구간은 SRT 요금 확인 자료가 없어 현재 이 계산기에서는 KTX만 제공하는 점도 참고하세요. 유류비는 유종별 리터당 가격을, 연비는 경차·소형(14km/L)·중형(11km/L)·SUV·RV(9km/L) 중 차종에 맞는 값을 선택해 반영합니다.",
+    "2026년 9월 1일 KTX와 SRT가 통합되면서 KTX 운임이 평균 10% 내렸습니다. 서울~부산은 54,400원입니다. 예매도 코레일+ 앱으로 합쳐졌으니 예전 SRT 앱을 쓰던 분은 새 앱을 이용해야 합니다.",
+    "고속버스는 서울~부산 일반 약 25,100원, 우등 약 43,600원으로 추정합니다. 열차보다 저렴하지만 약 270분이 걸려 KTX(150분)보다 두 시간쯤 깁니다. 자가용은 통행료가 편도 2만 원대이고, 명절 정체 때는 평시의 1.3~2.2배까지 늘어날 수 있어 유류비만으로는 실제 부담을 알기 어렵습니다.",
+    "교통수단별로 숨어 있는 비용 항목도 다릅니다. 열차·버스는 역이나 터미널까지 이동비와 좌석 미확보 위험이 있고, 자가용은 통행료·유류비 외에 경우에 따라 주차비와 차량 소모비, 장거리 운전에 따른 운전자 피로가 추가됩니다. 왕복 인원수가 많을수록 열차·버스의 인원수 비례 요금 구조와 자가용의 고정비 구조 사이에서 유리한 수단이 달라집니다. 어린이는 열차와 일반고속버스에서 성인 요금의 50%로 계산합니다.",
   ],
   criteria: [
-    "KTX(서울역) 서울-부산 정상운임 59,800원, SRT(수서역) 48,800원 — 각각 다른 출발역·요금 체계입니다.",
+    "KTX 서울~부산 54,400원은 2026년 9월 통합 이후 운임이고, 수서역 출발 요금과 서울~대구·고속버스 요금은 확인이 필요한 추정값입니다.",
+    "비용은 왕복, 시간은 편도 기준입니다.",
     "역·터미널 이동시간·비용은 사용자 입력값이며, 거주지에 따라 달라질 수 있습니다.",
     "명절 정체 시간은 확정치가 아닌 시나리오 범위(평시/보통 정체/극심한 정체)로 제공합니다.",
   ],

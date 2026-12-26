@@ -25,6 +25,9 @@
     return `${rounded.toLocaleString('ko-KR')}원`;
   }
 
+  // 지방 할인처럼 빼는 금액은 앞에 - 를 붙인다.
+  const signed = (value) => (value < 0 ? `-${formatWonShort(-value)}` : formatWonShort(value));
+
   function setText(key, value) {
     document.querySelectorAll(`[data-mcc-result="${key}"]`).forEach((el) => {
       el.textContent = value;
@@ -42,7 +45,8 @@
   }
 
   function getBand(pyeong) {
-    return cfg.baseBands.find((band) => pyeong >= band.minPyeong && pyeong <= band.maxPyeong) || cfg.baseBands[cfg.baseBands.length - 1];
+    // 13.5평처럼 구간 사이 값은 아래 구간으로 본다.
+    return [...cfg.baseBands].reverse().find((band) => pyeong >= band.minPyeong) || cfg.baseBands[0];
   }
 
   function applyRate(range, rate) {
@@ -95,12 +99,12 @@
       max: roundManwon(subtotal.max * dateFactor.max * region.maxFactor),
     };
     const dateRegion = {
-      min: Math.max(0, estimated.min - subtotal.min),
-      max: Math.max(0, estimated.max - subtotal.max),
+      min: estimated.min - subtotal.min,
+      max: estimated.max - subtotal.max,
     };
     const extra = {
-      min: roundManwon(distanceFee.min + ladderFee.min + dateRegion.min),
-      max: roundManwon(distanceFee.max + ladderFee.max + dateRegion.max),
+      min: roundManwon(distanceFee.min + ladderFee.min + Math.max(0, dateRegion.min)),
+      max: roundManwon(distanceFee.max + ladderFee.max + Math.max(0, dateRegion.max)),
     };
 
     return {
@@ -166,8 +170,8 @@
       tbody.innerHTML = result.breakdown
         .map((item) => `<tr>
           <td>${item.label} <span class="mcc-badge">${item.badge}</span></td>
-          <td>${formatWonShort(item.range.min)}~${formatWonShort(item.range.max)}</td>
-          <td>${formatWonShort((item.range.min + item.range.max) / 2)}</td>
+          <td>${signed(item.range.min)}~${signed(item.range.max)}</td>
+          <td>${signed((item.range.min + item.range.max) / 2)}</td>
         </tr>`)
         .join('');
     }
@@ -190,12 +194,16 @@
 
   function syncInputs() {
     document.querySelectorAll('[data-mcc]').forEach((el) => {
+      if (el === document.activeElement && el.type === 'number') return; // 입력 중인 칸은 건드리지 않는다
       const key = el.dataset.mcc;
       if (el.type === 'checkbox') {
         el.checked = Boolean(state[key]);
       } else {
         el.value = state[key];
       }
+    });
+    document.querySelectorAll('[data-mcc-bool]').forEach((el) => {
+      el.checked = Boolean(state[el.dataset.mccBool]);
     });
     document.querySelectorAll('[data-mcc-num]').forEach((el) => {
       const key = el.dataset.mccNum;
@@ -222,6 +230,7 @@
     params.set('peak', state.peak ? '1' : '0');
     params.set('volume', state.volume);
     params.set('region', state.region);
+    if (state.checkedRisks.length) params.set('risk', state.checkedRisks.join('.'));
     history.replaceState(null, '', `?${params.toString()}`);
   }
 
@@ -232,6 +241,9 @@
     ['type', 'ladder', 'floor', 'volume', 'region'].forEach((key) => {
       if (params.has(key)) state[key] = params.get(key);
     });
+    const risks = (params.get('risk') || '').split('.');
+    document.querySelectorAll('[data-mcc-check]').forEach((el) => { el.checked = risks.includes(el.dataset.mccCheck); });
+    state.checkedRisks = cfg.checklist.map((item) => item.id).filter((id) => risks.includes(id));
     if (params.has('peak')) state.peak = params.get('peak') === '1';
   }
 
@@ -249,8 +261,10 @@
   function bindEvents() {
     document.querySelectorAll('[data-mcc]').forEach((el) => {
       const eventName = el.tagName === 'SELECT' ? 'change' : 'input';
+      if (el.type === 'number') el.addEventListener('blur', syncInputs);
       el.addEventListener(eventName, () => {
         const key = el.dataset.mcc;
+        if (el.value === '') return; // 지우는 중이면 앞의 값으로 둔다
         state[key] = el.type === 'number' || el.type === 'range' ? Number(el.value) : el.value;
         update();
       });
@@ -290,6 +304,7 @@
       el.addEventListener('change', () => {
         state.checkedRisks = Array.from(document.querySelectorAll('[data-mcc-check]:checked')).map((item) => item.dataset.mccCheck);
         renderRiskText();
+        syncUrl();
       });
     });
 

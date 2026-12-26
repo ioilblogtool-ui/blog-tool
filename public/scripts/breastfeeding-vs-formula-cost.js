@@ -29,15 +29,6 @@
     state.formulaGrade = $('[data-bvf-input="grade"]:checked')?.value || "standard";
     state.pumpOption = $('[data-bvf-input="pump"]:checked')?.value || "none";
     state.includeSupplies = Boolean($('[data-bvf-input="supplies"]')?.checked);
-
-    if (state.method === "formula") {
-      state.pumpOption = "none";
-      state.includeSupplies = false;
-      const none = $('[data-bvf-input="pump"][value="none"]');
-      if (none) none.checked = true;
-      const supplies = $('[data-bvf-input="supplies"]');
-      if (supplies) supplies.checked = false;
-    }
   }
 
   function formulaMonthlyCost(age, grade) {
@@ -50,11 +41,11 @@
   }
 
   function calculate(s) {
-    const pump = DATA.PUMP_COST[s.method === "formula" ? "none" : s.pumpOption];
-    const supplies = s.method === "formula" ? 0 : s.includeSupplies ? DATA.SUPPLIES_MONTHLY : 0;
+    const pump = DATA.PUMP_COST[s.pumpOption];
+    const supplies = s.includeSupplies ? DATA.SUPPLIES_MONTHLY : 0;
     const monthly = [];
     let totalBreast = pump.initial;
-    let totalMixed = s.method === "formula" ? 0 : pump.initial;
+    let totalMixed = pump.initial;
     let totalFormula = 0;
     let totalFormulaGrams = 0;
 
@@ -111,7 +102,7 @@
   }
 
   function breakEvenText(result, s) {
-    if (s.method === "formula" || s.pumpOption === "none") {
+    if (s.pumpOption === "none") {
       return { value: "초기비용 없음", note: "유축기 비용 제외" };
     }
     if (s.pumpOption === "rental") {
@@ -174,7 +165,7 @@
     const activeRows = result.monthly.filter((row) => row.isActive);
     const labels = ["시작", ...activeRows.map((row) => `${row.age}개월`)];
     const breast = [result.pump.initial];
-    const mixed = [s.method === "formula" ? 0 : result.pump.initial];
+    const mixed = [result.pump.initial];
     const formula = [0];
 
     activeRows.forEach((row) => {
@@ -218,9 +209,7 @@
 
   function toggleGroups(method) {
     const grade = $('[data-bvf-group="grade"]');
-    const pump = $('[data-bvf-group="pump"]');
     grade?.classList.toggle("is-disabled", method === "breast");
-    pump?.classList.toggle("is-disabled", method === "formula");
   }
 
   function syncUrl(s) {
@@ -299,7 +288,7 @@
         currentAge: 0,
         formulaGrade: "standard",
         pumpOption: "none",
-        includeSupplies: false,
+        includeSupplies: true,
       });
     });
 

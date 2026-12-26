@@ -1,3 +1,5 @@
+import { MONTHLY_USAGE_RANGES } from "./formulaCost.ts";
+
 export type FeedingMethod = "breast" | "mixed" | "formula";
 export type FormulaGrade = "standard" | "organic" | "premium";
 export type PumpOption = "none" | "buy-electric" | "buy-manual" | "rental";
@@ -27,25 +29,15 @@ export const BVF_META = {
   seoTitle: "모유수유 vs 분유 비용 계산기 | 12개월 총비용·유축기 손익분기점",
   seoDescription:
     "완모·혼합·완분 수유 방식별 월별 비용과 12개월 누적 비용을 비교하세요. 유축기 구매·렌탈 손익분기점, 분유 등급별 총비용, 예상 절감액을 계산합니다.",
-  updatedAt: "2026년 5월 기준",
+  updatedAt: "2026년 12월 기준",
   dataNote:
     "분유 단가, 유축기 비용, 수유 소모품 비용은 2026년 5월 기준 온라인 판매가와 일반적인 사용 패턴을 단순화한 추정값입니다.",
 };
 
-export const DAILY_FORMULA_GRAMS: Record<number, number> = {
-  0: 48,
-  1: 48,
-  2: 60,
-  3: 60,
-  4: 72,
-  5: 72,
-  6: 60,
-  7: 60,
-  8: 48,
-  9: 48,
-  10: 36,
-  11: 36,
-};
+// 하루 분유량은 분유값 계산기와 같은 표를 쓴다.
+export const DAILY_FORMULA_GRAMS: Record<number, number> = Object.fromEntries(
+  Array.from({ length: 12 }, (_, age) => [age, MONTHLY_USAGE_RANGES.find((row) => age >= row.monthStart && age <= row.monthEnd)!.dailyGrams]),
+);
 
 export const FORMULA_PRICE: Record<FormulaGrade, number> = {
   standard: 27000,
@@ -105,7 +97,7 @@ export const BVF_PRESETS: BvfPreset[] = [
     currentAge: 0,
     formulaGrade: "standard",
     pumpOption: "none",
-    includeSupplies: false,
+    includeSupplies: true,
   },
   {
     id: "preset-formula-premium",
@@ -114,7 +106,7 @@ export const BVF_PRESETS: BvfPreset[] = [
     currentAge: 0,
     formulaGrade: "premium",
     pumpOption: "none",
-    includeSupplies: false,
+    includeSupplies: true,
   },
 ];
 

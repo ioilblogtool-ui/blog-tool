@@ -58,12 +58,6 @@ export const DTC_TREATMENTS: DentalTreatment[] = [
       { id: "zirconia", label: "지르코니아",         low: 25, avg: 40, high: 60 },
       { id: "ceramic",  label: "올세라믹",           low: 30, avg: 55, high: 80 },
       { id: "gold",     label: "금 크라운",          low: 40, avg: 60, high: 80 },
-      {
-        id: "resin", label: "레진 (보험)",
-        low: 7, avg: 11, high: 15,
-        insuranceLow: 7, insuranceHigh: 15,
-        insuranceCondition: "건강보험 적용 가능",
-      },
     ],
   },
   {
@@ -82,7 +76,7 @@ export const DTC_TREATMENTS: DentalTreatment[] = [
     label: "충치 치료",
     perTooth: true,
     insuranceAvailable: true,
-    insuranceNote: "건강보험 적용 가능 (레진 직접 수복, 본인부담 30%)",
+    insuranceNote: "만 12세 이하 영구치 레진은 건강보험 적용 (본인부담 30%). 성인 레진은 비보험, 아말감 등은 보험",
     options: [
       {
         id: "small",  label: "소 (1면)",      low: 3,  avg: 5,  high: 8,
@@ -124,14 +118,14 @@ export const DTC_TREATMENTS: DentalTreatment[] = [
     label: "스케일링",
     perTooth: false,
     insuranceAvailable: true,
-    insuranceNote: "연 1회 건강보험 적용 (본인부담 20~30%)",
+    insuranceNote: "만 19세 이상 연 1회 건강보험 적용 (의원 본인부담 30%)",
     options: [
       {
-        id: "insured",   label: "보험 스케일링 (연 1회)", low: 15, avg: 18, high: 20,
-        insuranceLow: 15, insuranceHigh: 20,
-        insuranceCondition: "연 1회 한도",
+        id: "insured",   label: "보험 스케일링 (연 1회)", low: 1.5, avg: 1.8, high: 2,
+        insuranceLow: 1.5, insuranceHigh: 2,
+        insuranceCondition: "만 19세 이상, 연 1회",
       },
-      { id: "uninsured", label: "비보험 스케일링",        low: 50, avg: 75, high: 120 },
+      { id: "uninsured", label: "비보험 스케일링",        low: 5, avg: 7.5, high: 12 },
     ],
   },
   {
@@ -200,7 +194,7 @@ export const DTC_FAQS: FaqItem[] = [
   {
     question: "스케일링은 보험 적용이 되나요?",
     answer:
-      "연 1회에 한해 건강보험이 적용됩니다. 본인부담률은 20~30% 수준이며 1.5만~2만원 정도입니다. 연 1회 이후 추가 스케일링은 비보험으로 적용됩니다.",
+      "만 19세 이상은 연 1회(1월~12월) 건강보험이 적용됩니다. 의원 기준 본인부담률은 30%로 1.5만~2만원 정도입니다. 그 뒤 추가 스케일링은 비보험으로 적용됩니다.",
   },
   {
     question: "견적이 높다고 나오면 어떻게 해야 하나요?",
@@ -218,8 +212,8 @@ export const DTC_INSURANCE_TABLE = [
   { treatment: "임플란트",       condition: "만 65세 이상, 평생 2개 한도", rate: "30%" },
   { treatment: "완전틀니",       condition: "만 65세 이상",                rate: "30%" },
   { treatment: "부분틀니",       condition: "만 65세 이상",                rate: "30%" },
-  { treatment: "스케일링",       condition: "연 1회",                      rate: "20~30%" },
-  { treatment: "충치 치료",      condition: "레진·아말감 직접 수복",        rate: "30%" },
+  { treatment: "스케일링",       condition: "만 19세 이상, 연 1회",         rate: "30%" },
+  { treatment: "충치 치료",      condition: "만 12세 이하 레진, 아말감 등", rate: "30%" },
   { treatment: "신경치료",       condition: "조건 없음",                   rate: "30%" },
   { treatment: "파노라마 X-ray", condition: "조건 없음",                   rate: "30%" },
 ];

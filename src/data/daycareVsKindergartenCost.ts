@@ -18,6 +18,8 @@ export type AgeSupport = {
     public: number;
     private: number;
   };
+  /** 2026년 3월부터 4~5세에게 더 주는 무상교육·보육 지원금 */
+  freeCareExtra?: { daycare: number; kindergartenPublic: number; kindergartenPrivate: number };
   eligible: boolean;
   note: string;
 };
@@ -114,6 +116,7 @@ export const AGE_SUPPORT_TABLE: AgeSupport[] = [
     daycareVoucher: 280000,
     kindergartenEducation: 280000,
     kindergartenAfterschool: { public: 50000, private: 70000 },
+    freeCareExtra: { daycare: 70000, kindergartenPublic: 20000, kindergartenPrivate: 110000 },
     eligible: true,
     note: "누리과정 지원 대상입니다. 사립유치원은 추가 학부모 부담금이 생길 수 있습니다.",
   },
@@ -123,6 +126,7 @@ export const AGE_SUPPORT_TABLE: AgeSupport[] = [
     daycareVoucher: 280000,
     kindergartenEducation: 280000,
     kindergartenAfterschool: { public: 50000, private: 70000 },
+    freeCareExtra: { daycare: 70000, kindergartenPublic: 20000, kindergartenPrivate: 110000 },
     eligible: true,
     note: "누리과정 지원 대상입니다. 지원 기간과 취학 시점은 기관에 확인하세요.",
   },
@@ -243,7 +247,7 @@ export const DAYCARE_KINDERGARTEN_FAQ = [
   {
     question: "만 0~2세도 유치원 비용 비교가 가능한가요?",
     answer:
-      "만 0~2세는 일반적으로 유치원 입학 대상이 아니어서 이 계산기에서는 유치원 비용을 참고값으로만 표시합니다. 실질 비교는 만 3~5세 구간에서 보는 것이 적절합니다.",
+      "만 0~2세는 일반적으로 유치원 입학 대상이 아니어서 이 계산기에서는 유치원 칸에 '대상 아님'으로 표시합니다. 실질 비교는 만 3~5세 구간에서 보는 것이 적절합니다.",
   },
   {
     question: "계산 결과가 실제 고지서 금액과 다른 이유는 무엇인가요?",

@@ -1,3 +1,5 @@
+import { shareInputs } from "./form-share-url.js?v=20261227a";
+
 (function () {
   "use strict";
 
@@ -21,7 +23,6 @@
   const fieldMap = {
     householdSize: "dvcc-household-size",
     weeklyDeliveryOrders: "dvcc-weekly-orders",
-    mealsPerOrder: "dvcc-meals-per-order",
     weeksPerMonth: "dvcc-weeks-per-month",
     monthlyBudget: "dvcc-monthly-budget",
     deliveryFoodCost: "dvcc-delivery-food-cost",
@@ -176,7 +177,8 @@
   }
 
   function calculate(input) {
-    const monthlyOrderCount = input.weeklyDeliveryOrders * input.weeksPerMonth * input.mealsPerOrder;
+    // 음식값과 식재료비는 모두 주문 1회(한 끼 전체) 금액이다.
+    const monthlyOrderCount = input.weeklyDeliveryOrders * input.weeksPerMonth;
     const delivery = calculateDeliveryCost(input);
     const cooking = calculateCookingCost(input);
     const monthlyDeliveryCost = monthlyOrderCount * delivery.comparableCost;
@@ -274,7 +276,7 @@
     setText("dvcc-r-delivery-monthly", formatKrw(result.monthlyDeliveryCost));
     setText("dvcc-r-cooking-monthly", formatKrw(result.monthlyCookingCost));
     setText("dvcc-r-break-even", result.breakEvenFoodCost > 0 ? formatFullKrw(result.breakEvenFoodCost) : "0원 이하");
-    setText("dvcc-r-order-count", `월 ${result.monthlyOrderCount.toFixed(1)}식 기준`);
+    setText("dvcc-r-order-count", `월 ${result.monthlyOrderCount.toFixed(1)}회 · 1인 한 끼 배달 ${formatFullKrw(result.delivery.comparableCost / state.householdSize)}, 요리 ${formatFullKrw(result.cooking.comparableCost / state.householdSize)}`);
     setText("dvcc-r-comment", `${result.decisionMessage} 배달 부대비용 비중은 ${formatPercent(result.deliveryExtraCostRatio)}입니다.`);
 
     const decision = $("dvcc-r-decision");
@@ -309,49 +311,11 @@
   function updateConditionalFields() {
     const timeFields = $("dvcc-time-fields");
     const waitField = document.querySelector(".dvcc-wait-field");
-    if (timeFields) timeFields.hidden = !state.includeTimeCost;
+    if (timeFields) timeFields.hidden = !state.includeTimeCost && !state.includeDeliveryWaitTime; // 대기 시간도 시급으로 계산한다
     if (waitField) waitField.hidden = !state.includeDeliveryWaitTime;
   }
 
-  function updateUrl() {
-    const params = new URLSearchParams();
-    params.set("hh", state.householdSize);
-    params.set("wo", state.weeklyDeliveryOrders);
-    params.set("food", state.deliveryFoodCost);
-    params.set("fee", state.deliveryFee);
-    params.set("tip", state.riderTip);
-    params.set("coupon", state.couponDiscount);
-    params.set("ing", state.cookingIngredientCost);
-    params.set("waste", state.ingredientWasteRate);
-    params.set("time", state.includeTimeCost ? "1" : "0");
-    params.set("wage", state.hourlyWage);
-    params.set("cookMin", state.cookingMinutes);
-    window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
-  }
-
-  function restoreFromUrl() {
-    const params = new URLSearchParams(window.location.search);
-    const urlMap = {
-      hh: "householdSize",
-      wo: "weeklyDeliveryOrders",
-      food: "deliveryFoodCost",
-      fee: "deliveryFee",
-      tip: "riderTip",
-      coupon: "couponDiscount",
-      ing: "cookingIngredientCost",
-      waste: "ingredientWasteRate",
-      wage: "hourlyWage",
-      cookMin: "cookingMinutes",
-    };
-    Object.entries(urlMap).forEach(([param, key]) => {
-      if (!params.has(param)) return;
-      state[key] = key === "ingredientWasteRate" ? clampNumber(params.get(param), 0, 0.4) : clampNumber(params.get(param), 0);
-    });
-    if (params.has("time")) state.includeTimeCost = params.get("time") === "1";
-  }
-
   async function copyShareLink() {
-    updateUrl();
     try {
       await navigator.clipboard.writeText(window.location.href);
       const button = $("dvcc-copy-link");
@@ -371,7 +335,6 @@
     Object.assign(state, defaultInput, preset.input || {});
     syncInputs();
     render(calculate(state));
-    updateUrl();
     document.querySelectorAll(".dvcc-preset").forEach((button) => {
       button.classList.toggle("is-active", button.dataset.preset === id);
       button.setAttribute("aria-pressed", button.dataset.preset === id ? "true" : "false");
@@ -386,13 +349,11 @@
         readForm();
         updateConditionalFields();
         render(calculate(state));
-        updateUrl();
       });
       el.addEventListener("change", () => {
         readForm();
         updateConditionalFields();
         render(calculate(state));
-        updateUrl();
       });
     });
     document.querySelectorAll(".dvcc-preset").forEach((button) => {
@@ -402,13 +363,34 @@
       Object.assign(state, defaultInput);
       syncInputs();
       render(calculate(state));
-      updateUrl();
     });
     $("dvcc-copy-link")?.addEventListener("click", copyShareLink);
   }
 
-  restoreFromUrl();
   syncInputs();
   bindEvents();
   render(calculate(state));
+  shareInputs({
+    hh: "dvcc-household-size",
+    wo: "dvcc-weekly-orders",
+    weeks: "dvcc-weeks-per-month",
+    budget: "dvcc-monthly-budget",
+    food: "dvcc-delivery-food-cost",
+    fee: "dvcc-delivery-fee",
+    tip: "dvcc-rider-tip",
+    svc: "dvcc-service-fee",
+    coupon: "dvcc-coupon-discount",
+    ing: "dvcc-cooking-ingredient-cost",
+    energy: "dvcc-energy-cost",
+    cons: "dvcc-consumable-cost",
+    wp: "dvcc-waste-rate",
+    gd: "dvcc-grocery-delivery-fee",
+    time: "dvcc-include-time-cost",
+    wage: "dvcc-hourly-wage",
+    gMin: "dvcc-grocery-minutes",
+    cookMin: "dvcc-cooking-minutes",
+    clMin: "dvcc-cleanup-minutes",
+    wait: "dvcc-include-wait-time",
+    wMin: "dvcc-delivery-wait-minutes",
+  });
 })();
