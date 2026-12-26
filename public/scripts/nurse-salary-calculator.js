@@ -174,7 +174,7 @@ function applyPreset(id) {
 }
 
 function applyQueryParams() {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const hospitalTypeId = params.get("hospitalTypeId");
   if (hospitalTypeId && hospitalTypes.some((t) => t.id === hospitalTypeId)) state.hospitalTypeId = hospitalTypeId;
   const year = params.get("year");
@@ -232,7 +232,7 @@ function init() {
   const copyBtn = document.getElementById("nscCopyBtn");
   if (copyBtn) {
     copyBtn.addEventListener("click", async () => {
-      const url = new URL(window.location.href);
+      const url = new URL(pageAddress.href);
       url.searchParams.set("hospitalTypeId", state.hospitalTypeId);
       url.searchParams.set("year", String(state.year));
       url.searchParams.set("nightShiftId", state.nightShiftId);

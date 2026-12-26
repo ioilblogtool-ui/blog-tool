@@ -41,7 +41,7 @@ if (root) {
 
   root.addEventListener("input", render);
   root.addEventListener("change", render);
-  document.getElementById("resetJvwBtn")?.addEventListener("click", () => location.reload());
-  document.getElementById("copyJvwLinkBtn")?.addEventListener("click", () => navigator.clipboard?.writeText(location.href));
+  document.getElementById("resetJvwBtn")?.addEventListener("click", () => pageAddress.reset());
+  document.getElementById("copyJvwLinkBtn")?.addEventListener("click", () => navigator.clipboard?.writeText(pageAddress.href));
   render();
 }

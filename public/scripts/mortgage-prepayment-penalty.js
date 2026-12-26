@@ -226,7 +226,7 @@ import { calculatePrepayment } from "./prepayment-penalty-core.js?v=20261225";
       rt: state.repayment,
       ar: Number(state.annualRatePercent).toFixed(3),
     });
-    window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${window.location.pathname}?${params.toString()}`);
   }
 
   function render() {
@@ -290,7 +290,7 @@ import { calculatePrepayment } from "./prepayment-penalty-core.js?v=20261225";
   }
 
   function loadFromUrl() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     const loanTypes = loanTypePresets.map((preset) => preset.id);
     if (loanTypes.includes(params.get("lt"))) state.loanType = params.get("lt");
     if (["full", "partial"].includes(params.get("pm"))) state.prepaymentMode = params.get("pm");
@@ -345,7 +345,7 @@ import { calculatePrepayment } from "./prepayment-penalty-core.js?v=20261225";
   if (els.copyBtn) {
     els.copyBtn.addEventListener("click", () => {
       syncUrlParams();
-      navigator.clipboard?.writeText(window.location.href).then(() => {
+      navigator.clipboard?.writeText(pageAddress.href).then(() => {
         const original = els.copyBtn.textContent;
         els.copyBtn.textContent = "복사됨";
         setTimeout(() => {

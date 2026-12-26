@@ -283,7 +283,7 @@ document.getElementById("copyMeccLinkBtn")?.addEventListener("click", async (eve
   const button = event.currentTarget;
   const original = button.textContent;
   try {
-    await navigator.clipboard.writeText(location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     button.textContent = "링크 복사됨";
   } catch {
     button.textContent = "복사 실패";

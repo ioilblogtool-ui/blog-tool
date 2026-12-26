@@ -100,11 +100,11 @@
     const params = new URLSearchParams();
     params.set("category", state.category);
     params.set("rank", state.rankId);
-    history.replaceState(null, "", `${location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${location.pathname}?${params.toString()}`);
   }
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (Object.hasOwn(optionsByCategory, params.get("category"))) state.category = params.get("category");
     if (params.has("rank")) state.rankId = params.get("rank");
   }
@@ -139,10 +139,10 @@
 
   document.getElementById("msCopyBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
     } catch (error) {
       const textarea = document.createElement("textarea");
-      textarea.value = location.href;
+      textarea.value = pageAddress.href;
       document.body.appendChild(textarea);
       textarea.select();
       document.execCommand("copy");

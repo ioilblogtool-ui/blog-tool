@@ -63,7 +63,7 @@
     });
 
     // URL 파라미터로 초기 오픈
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     const rankParam = params.get("rank");
     if (rankParam) {
       const target = grid.querySelector(`[data-rank-id="${rankParam}"]`);

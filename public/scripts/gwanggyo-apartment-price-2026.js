@@ -171,16 +171,16 @@
 
   function writeStateToUrl() {
     try {
-      var url = new URL(window.location.href);
+      var url = new URL(pageAddress.href);
       url.searchParams.set("complex", activeId);
       url.searchParams.set("sort", activeSort);
-      window.history.replaceState({}, "", url);
+      pageAddress.replace(url);
     } catch (e) {}
   }
 
   function readStateFromUrl() {
     try {
-      var params = new URLSearchParams(window.location.search);
+      var params = new URLSearchParams(pageAddress.search);
       var complex = params.get("complex");
       var sort = params.get("sort");
       if (complex && allowedIds.indexOf(complex) >= 0) activeId = complex;

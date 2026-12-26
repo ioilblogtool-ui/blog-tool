@@ -218,11 +218,11 @@ function syncUrlParams(input) {
   params.set("pi", String(input.monthlyPassiveIncome));
   params.set("pen", String(input.monthlyPension));
   params.set("pa", String(input.pensionStartAge));
-  history.replaceState(null, "", `?${params.toString()}`);
+  pageAddress.replace(`?${params.toString()}`);
 }
 
 function loadFromUrlParams() {
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const mappings = {
     age: ["currentAge", 20, 70],
     retire: ["targetRetireAge", 30, 90],
@@ -504,7 +504,7 @@ function resetAll() {
 
 async function copyLink() {
   try {
-    await navigator.clipboard.writeText(location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     if (copyBtn) copyBtn.textContent = "링크 복사됨";
     setTimeout(() => { if (copyBtn) copyBtn.textContent = "링크 복사"; }, 1600);
   } catch (error) {

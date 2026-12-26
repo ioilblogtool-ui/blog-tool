@@ -23,8 +23,8 @@ export const PWD_META = {
     "부모님 나이·가구구성·소득·재산·건강 정보를 입력하면 기초연금, 기초생활보장, 장기요양보험, 노인일자리, 고령자 주거지원과 요금 감면을 함께 점검하는 자가진단 계산기입니다.",
   dataNote:
     "이 진단은 여러 복지 제도를 한 번에 훑어보는 자가 점검용 자료이며, 공식 수급자격을 확정하는 결과가 아닙니다. 복지로 모의계산과 결과가 다를 수 있습니다.",
-  criteriaDateLabel: "2026년 제도 기준(2026-07-22 갱신)",
-  updatedAt: "2026-07-22",
+  criteriaDateLabel: "기초연금·생계급여 2026년, 장기요양 2027년 기준(2026-12-27 갱신)",
+  updatedAt: "2026-12-27",
 };
 
 export const PWD_JUDGEMENT_LABELS: Record<PwdJudgement, string> = {

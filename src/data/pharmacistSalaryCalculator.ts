@@ -1,118 +1,56 @@
 // ============================================================
-// 약사 근무처별 연봉·실수령 계산기
-// 기반 데이터: pharmacistSalary2026.ts (근무형태별·경력별·지역별 연봉 데이터)
+// 약사 연봉 실수령 계산기. 금액은 pharmacistSalary2026.ts 의 공개 자료를 그대로 쓴다.
 // ============================================================
-
 import {
-  PHARMACIST_TYPES,
-  CAREER_ROWS,
-  REGION_ROWS,
-  PHARMACIST_ALLOWANCES,
-  PHARMACIST_FAQ,
-  type PharmacistType,
-  type CareerRow,
-  type RegionRow,
-  type PharmacistAllowance,
-} from "./pharmacistSalary2026";
+  CAREER_ROWS, EMPLOYED_2025, HOSPITAL_POSTINGS, OWNER_2024, OWNER_REGIONS, PHARMACIST_AVG_2023, PHARMACIST_FAQ, formatMan,
+} from "./pharmacistSalary2026.ts";
 
-export interface PscInput {
-  workTypeId: PharmacistType["id"];
-  career: string;
-  region: string;
-}
-
-export interface PscPreset {
-  id: string;
-  label: string;
-  description: string;
-  input: PscInput;
-}
-
-export interface FaqItem {
-  question: string;
-  answer: string;
-}
-
-export interface RelatedLink {
-  href: string;
-  label: string;
-}
-
-// ── Meta ──────────────────────────────────────────────────────
 export const PSC_META = {
-  title: "약사 연봉·실수령 계산기",
-  seoTitle: "약사 연봉 계산기 - 병원·약국·제약사·개국 실수령 2026",
+  title: "약사 연봉 실수령 계산기",
+  seoTitle: "약사 연봉 계산기 2026 | 병원·약국 세후 월급 바로 계산",
   seoDescription:
-    "근무 형태(병원약사·약국약사·제약사·공공기관·개국약사)와 경력, 지역을 선택하면 2026년 기준 연봉과 월 실수령액 범위를 추정하는 페이지",
-  dataNote:
-    "이 계산기는 대한약사회 실태조사, 병원약사회, 제약업계 공시 자료를 종합한 추정 데이터를 사용합니다. 실제 금액은 근무처·지역·성과급 구조에 따라 크게 달라질 수 있습니다.",
-} as const;
-
-// ── 근무 형태 데이터 (리포트와 동일 데이터 재사용) ────────────────
-export const PSC_WORK_TYPES: PharmacistType[] = PHARMACIST_TYPES;
-
-// ── 경력별 연봉 흐름 데이터 (병원·약국 봉직약사용) ────────────────
-export const PSC_CAREER_ROWS: CareerRow[] = CAREER_ROWS;
-
-// ── 지역별 데이터 (개국약사용) ───────────────────────────────
-export const PSC_REGION_ROWS: RegionRow[] = REGION_ROWS;
-
-// ── 수당·복리후생 ────────────────────────────────────────────
-export const PSC_ALLOWANCES: PharmacistAllowance[] = PHARMACIST_ALLOWANCES;
-
-// ── 기본 입력값 ──────────────────────────────────────────────
-export const PSC_DEFAULT_INPUT: PscInput = {
-  workTypeId: "community",
-  career: "신입",
-  region: "서울 기타",
+    "대학병원 채용 공고나 내 연봉을 고르면 세금과 4대보험을 뺀 약사 월 실수령액을 바로 계산. 경력별 평균 월급과 10개 지역 약국 운영 소득, 전체 약사 평균과의 차이 비교 포함.",
 };
 
-// ── 프리셋 ──────────────────────────────────────────────────
-export const PSC_PRESETS: PscPreset[] = [
-  {
-    id: "hospital-new",
-    label: "병원약사 신입",
-    description: "면허 취득 직후, 종합병원 약제부",
-    input: { workTypeId: "hospital", career: "신입", region: "서울 기타" },
-  },
-  {
-    id: "community-5year",
-    label: "약국약사 5년차",
-    description: "봉직약사, 경력 5년, 전문약사 자격 고려",
-    input: { workTypeId: "community", career: "5년차", region: "서울 기타" },
-  },
-  {
-    id: "pharma",
-    label: "제약·바이오 약사",
-    description: "제약사 영업·마케팅·연구·RA 등",
-    input: { workTypeId: "pharma", career: "신입", region: "서울 기타" },
-  },
-  {
-    id: "public",
-    label: "공공기관·공무원 약사",
-    description: "식약처·건강보험공단·보건소 등",
-    input: { workTypeId: "public", career: "신입", region: "서울 기타" },
-  },
-  {
-    id: "owner-gangnam",
-    label: "강남 개국약사",
-    description: "서울 강남·서초 개국, 처방전 수 많음",
-    input: { workTypeId: "owner", career: "신입", region: "서울 강남·서초" },
-  },
+export const PSC_WORK_TYPES = [
+  { id: "hospital", name: "대학병원 약사", badge: "채용 공고 금액" },
+  { id: "employed", name: "월급 받는 약사", badge: "정부 조사 평균" },
+  { id: "owner", name: "약국 운영", badge: "국세청 신고 평균" },
+  { id: "custom", name: "내 연봉 입력", badge: "직접 계산" },
+] as const;
+
+const won = (man: number) => Math.round(man * 10_000);
+
+/** 근무 형태마다 고를 수 있는 항목. annual 은 원 단위 세전 금액 */
+export const PSC_OPTIONS = {
+  hospital: HOSPITAL_POSTINGS.map((p) => ({
+    id: p.id, label: `${p.name} (${p.area})`, annual: won(p.annual), note: `${p.date} 공고. ${p.note}${p.orMore ? ". 공고에는 이 금액 이상으로 적혀 있습니다" : ""}.`,
+  })),
+  employed: [
+    { id: "average", label: "전체 평균 (2025년)", annual: won(EMPLOYED_2025.annual), note: "고용노동부 2025년 조사. 한약사 포함." },
+    ...CAREER_ROWS.map((r) => ({ id: r.id, label: `경력 ${r.label} (2022년)`, annual: won(r.monthly * 12), note: "고용노동부 2022년 월급에 12를 곱한 금액. 한약사 포함." })),
+  ],
+  owner: [
+    { id: "전국", label: "전국 평균", annual: won(OWNER_2024.average), note: "국세청 2024년 신고 소득. 한약사 포함." },
+    ...OWNER_REGIONS.map((r) => ({ id: r.name, label: r.name, annual: won(r.income), note: "국세청 2024년 신고 소득. 한약사 포함." })),
+  ],
+};
+
+export const PSC_AVERAGES = { employee: won(PHARMACIST_AVG_2023), owner: won(OWNER_2024.average) };
+export const PSC_DEFAULT = { type: "hospital", option: HOSPITAL_POSTINGS.find((p) => p.id === "inha")!.id, annual: PHARMACIST_AVG_2023 };
+
+export const PSC_INTRO = [
+  "약사로 취업할 때 가장 궁금한 것은 통장에 들어오는 돈입니다. 이 계산기는 대학병원 채용 공고, 정부 조사 평균, 직접 넣은 연봉 가운데 하나를 골라 세금과 4대보험을 뺀 한 달 실수령을 계산합니다. 병원 공고 금액은 기사에 나온 날짜를 함께 보여 주므로, 지금 조건은 병원에 다시 확인해야 합니다.",
+  `전체 약사의 평균 연봉은 보건복지부 2023년 조사에서 ${formatMan(PHARMACIST_AVG_2023)}이었습니다. 계산 결과에는 이 평균보다 얼마나 많거나 적은지도 나옵니다. 나이와 근무시간이 다른 약사를 모두 합친 평균이므로, 신입이라면 평균보다 낮게 나와도 이상한 일이 아닙니다. 병원과 약국을 나눈 평균은 발표되지 않았습니다.`,
+  "약국을 운영하는 약사는 월급이 아니라 사업소득을 얻고 종합소득세를 냅니다. 건강보험료를 내는 방식과 공제도 달라 월급처럼 실수령을 계산하면 틀립니다. 그래서 약국 운영을 고르면 비용을 뺀 뒤 세금을 내기 전 소득을 12로 나눈 금액까지만 보여 줍니다. 실제로 쓸 수 있는 돈은 여기서 세금과 보험료, 대출 원금을 더 빼야 합니다.",
+  "약국에 취업한 약사는 세후 금액으로 월급을 약속하는 경우가 있습니다. 세후 400만 원과 세전 400만 원은 다른 조건이고, 퇴직금을 계산할 때도 차이가 납니다. 제안받은 금액이 세후라면 세전 연봉이 얼마인지 물어본 뒤 직접 입력 칸에 넣어 다른 곳과 비교하세요. 주당 근무시간도 함께 맞춰야 합니다.",
 ];
 
-// ── FAQ ──────────────────────────────────────────────────────
-export const PSC_FAQ: FaqItem[] = PHARMACIST_FAQ.map((item) => ({
-  question: item.q,
-  answer: item.a,
-}));
+export const PSC_FAQ = PHARMACIST_FAQ.map((item) => ({ question: item.q, answer: item.a }));
 
-// ── 관련 링크 ────────────────────────────────────────────────
-export const PSC_RELATED_LINKS: RelatedLink[] = [
-  { href: "/reports/pharmacist-salary-2026/", label: "약사 연봉·수입 완전 정리 2026" },
+export const PSC_RELATED_LINKS = [
+  { href: "/reports/pharmacist-salary-2026/", label: "약사 연봉 2026" },
   { href: "/tools/salary/", label: "연봉 실수령 계산기" },
-  { href: "/tools/salary-tier/", label: "연봉 티어 계산기" },
-  { href: "/tools/doctor-salary-calculator/", label: "의사 연봉·실수령 계산기" },
-  { href: "/tools/nurse-salary-calculator/", label: "간호사 연차별 연봉·실수령 계산기" },
-  { href: "/reports/doctor-salary-2026/", label: "의사 연봉 2026" },
+  { href: "/tools/doctor-salary-calculator/", label: "의사 연봉 계산기" },
+  { href: "/tools/nurse-salary-calculator/", label: "간호사 연봉 계산기" },
 ];

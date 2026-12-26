@@ -378,7 +378,7 @@ function renderTimeline(rows, scenarios) {
 }
 
 function applyQueryState() {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const mapping = {
     birth: 'plswChildBirthDate',
     base: 'plswBaseDate',
@@ -416,7 +416,7 @@ function syncQuery(state) {
   params.set('plan', String(state.plannedLeaveMonths));
   params.set('scenario', state.scenarioMode);
   const next = `${window.location.pathname}?${params.toString()}`;
-  window.history.replaceState({}, '', next);
+  pageAddress.replace(next);
 }
 
 function render() {
@@ -483,7 +483,7 @@ if (page === 'parental-leave-short-work-calculator') {
   });
   $('copyPlswLinkBtn')?.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       flashButton($('copyPlswLinkBtn'), '링크 복사됨');
     } catch {
       flashButton($('copyPlswLinkBtn'), '복사 실패');

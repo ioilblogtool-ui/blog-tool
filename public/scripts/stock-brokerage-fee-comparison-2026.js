@@ -59,9 +59,9 @@ const setInvestorType = (type, shouldPush = true) => {
   renderRecommendation(recommendation.investorType);
 
   if (shouldPush) {
-    const url = new URL(window.location.href);
+    const url = new URL(pageAddress.href);
     url.searchParams.set("type", recommendation.investorType);
-    window.history.replaceState({}, "", url);
+    pageAddress.replace(url);
   }
 };
 
@@ -72,7 +72,7 @@ const bindInvestorTabs = () => {
     });
   });
 
-  const initialType = new URLSearchParams(window.location.search).get("type") || defaultInvestorType;
+  const initialType = new URLSearchParams(pageAddress.search).get("type") || defaultInvestorType;
   setInvestorType(initialType, false);
 };
 

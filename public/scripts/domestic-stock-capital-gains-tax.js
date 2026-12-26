@@ -226,7 +226,7 @@ function syncUrlParams() {
   params.set("lots", String(state.lots.length));
   const taxableKind = state.lots.some((lot) => lot.isMajorShareholder) ? "major" : state.lots.some((lot) => lot.tradeType !== "listed") ? "taxable" : "small";
   params.set("taxable", taxableKind);
-  history.replaceState(null, "", `?${params.toString()}`);
+  pageAddress.replace(`?${params.toString()}`);
 }
 
 function runCalculation() {
@@ -260,7 +260,7 @@ function addLot() {
 
 async function copyLink() {
   try {
-    await navigator.clipboard.writeText(location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     if (!copyBtn) return;
     const original = copyBtn.textContent;
     copyBtn.textContent = "링크 복사됨";

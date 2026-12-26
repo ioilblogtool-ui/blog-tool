@@ -318,12 +318,12 @@ function initCalculator(root, cfg) {
   }
   function syncUrl() {
     // 입력값은 서버에 보내지 않는 URL fragment에 저장한다. 구버전 query는 제거.
-    const url = new URL(location.href);
+    const url = new URL(pageAddress.href);
     fields.forEach(field => url.searchParams.delete(field.url));
     url.searchParams.delete('don');
     url.searchParams.delete('v');
     url.hash = 'yetc=' + serializeState(state, fields).toString();
-    history.replaceState(null, '', url);
+    pageAddress.replace(url);
   }
   function update(sync = true) {
     if (!readInputs()) return;
@@ -343,7 +343,7 @@ function initCalculator(root, cfg) {
     all('[data-yetc-panel]').forEach(panel => { panel.hidden = panel.dataset.yetcPanel !== id; });
   }
   const hash = location.hash.startsWith('#yetc=') ? location.hash.slice(6) : '';
-  const restored = restoreState(new URLSearchParams(hash || location.search), defaults, fields, rules);
+  const restored = restoreState(new URLSearchParams(hash || pageAddress.search), defaults, fields, rules);
   state = restored.state;
   migrationWarnings = restored.warnings;
   writeInputs(state);
@@ -403,13 +403,13 @@ function initCalculator(root, cfg) {
     if (!valid) return;
     syncUrl();
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       set('yetcCopyStatus', '입력값이 포함된 링크를 복사했어요.');
       q('#yetcCopyFallback').hidden = true;
     } catch {
       set('yetcCopyStatus', '자동 복사가 안 되면 아래 링크를 선택해 직접 복사하세요.');
       const input = q('#yetcCopyFallback');
-      input.value = location.href; input.hidden = false; input.focus(); input.select();
+      input.value = pageAddress.href; input.hidden = false; input.focus(); input.select();
     }
   });
   switchTab('basic');

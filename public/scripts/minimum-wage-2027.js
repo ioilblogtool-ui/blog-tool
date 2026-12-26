@@ -11,7 +11,7 @@ const initialState = () => ({ year: DEFAULT_YEAR, hourly: current.hourly, ...def
 const inRange = (key, value) => Number.isFinite(value) && value >= LIMITS[key][0] && value <= LIMITS[key][1];
 
 let state = initialState();
-const params = new URLSearchParams(location.search);
+const params = new URLSearchParams(pageAddress.search);
 // 합치기 전 2026 계산기에서 공유한 주소(daily·days·wage·holiday)도 같은 조건으로 연다
 if (params.has("daily") && params.has("days")) {
   params.set("year", "2026");
@@ -78,7 +78,7 @@ function syncInputs() {
 function syncUrl() {
   if (!isValid()) return;
   const next = new URLSearchParams({ year: state.year, hourly: state.hourly, hpd: state.hoursPerDay, dpw: state.daysPerWeek, wh: state.includeWeeklyHoliday ? "1" : "0" });
-  window.history.replaceState(null, "", `?${next}`);
+  pageAddress.replace(`?${next}`);
 }
 
 function update() {
@@ -107,7 +107,7 @@ document.getElementById("mw27ResetBtn")?.addEventListener("click", () => {
   update();
 });
 document.getElementById("mw27CopyLinkBtn")?.addEventListener("click", () => {
-  navigator.clipboard.writeText(location.href).catch(() => {});
+  navigator.clipboard.writeText(pageAddress.href).catch(() => {});
 });
 
 function countryChart(id, rows, pick, label, tooltip) {

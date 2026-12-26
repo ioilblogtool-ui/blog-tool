@@ -44,10 +44,10 @@ function calcOutcome(amount, asset) {
 }
 
 function syncQuery() {
-  const url = new URL(window.location.href);
+  const url = new URL(pageAddress.href);
   url.searchParams.set("mode", state.compareMode);
   url.searchParams.set("amount", String(state.investmentAmount));
-  window.history.replaceState({}, "", url);
+  pageAddress.replace(url);
 }
 
 const powerOfTen = (value) => (Number.isInteger(Math.log10(value)) ? value.toLocaleString("ko-KR") : "");
@@ -258,7 +258,7 @@ function bindAmountControls() {
 }
 
 function readQuery() {
-  const url = new URL(window.location.href);
+  const url = new URL(pageAddress.href);
   const mode = url.searchParams.get("mode");
   const amount = Number(url.searchParams.get("amount"));
 

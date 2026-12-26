@@ -115,7 +115,7 @@ import { readParam, writeParams } from "./url-state.js";
 
   $("#yrscCopyBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       $("#yrscCopyBtn").textContent = "링크 복사 완료";
       setTimeout(() => { $("#yrscCopyBtn").textContent = "링크 복사"; }, 1600);
     } catch {

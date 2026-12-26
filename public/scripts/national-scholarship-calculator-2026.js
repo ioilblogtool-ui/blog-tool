@@ -120,11 +120,11 @@ import { calcNationalScholarship } from "./national-scholarship-core.js?v=202612
   }
 
   document.getElementById("nsResetBtn")?.addEventListener("click", () => {
-    window.location.href = window.location.pathname;
+    pageAddress.reset();
   });
   document.getElementById("nsCopyBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       const btn = document.getElementById("nsCopyBtn");
       if (btn) {
         const original = btn.textContent;

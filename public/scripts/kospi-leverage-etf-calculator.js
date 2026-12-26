@@ -501,7 +501,7 @@ $("#klcResetBtn")?.addEventListener("click", () => {
 $("#klcCopyLinkBtn")?.addEventListener("click", async (event) => {
   render();
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     event.currentTarget.textContent = "링크 복사됨";
     window.setTimeout(() => {
       event.currentTarget.textContent = "링크 복사";

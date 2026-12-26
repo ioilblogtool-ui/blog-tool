@@ -103,11 +103,11 @@ import { calcLoanRepayment } from "./student-loan-core.js?v=20261225d";
   document.querySelectorAll('input[name="slrCourse"]').forEach((el) => el.addEventListener("change", render));
 
   document.getElementById("slrResetBtn")?.addEventListener("click", () => {
-    window.location.href = window.location.pathname;
+    pageAddress.reset();
   });
   document.getElementById("slrCopyBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       const btn = document.getElementById("slrCopyBtn");
       if (btn) {
         const original = btn.textContent;

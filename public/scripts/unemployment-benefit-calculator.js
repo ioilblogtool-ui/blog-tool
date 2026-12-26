@@ -1,4 +1,4 @@
-import { calcDailyBenefit } from "./unemployment-benefit-core.js?v=20261207";
+import { calcDailyBenefit, rulesFor } from "./unemployment-benefit-core.js?v=20261207";
 
 (() => {
   const dataEl = document.getElementById("ubc-data");
@@ -26,6 +26,12 @@ import { calcDailyBenefit } from "./unemployment-benefit-core.js?v=20261207";
     }
     return formatMoney(rounded);
   };
+
+  // 2026년 말에는 2027년 1월 1일 퇴사로 시작한다
+  function defaultLeaveDate() {
+    const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    return today < "2027-01-01" ? "2027-01-01" : today;
+  }
 
   function parseMoney(value) {
     const parsed = Number(String(value ?? "").replace(/[^\d.-]/g, ""));
@@ -69,10 +75,6 @@ import { calcDailyBenefit } from "./unemployment-benefit-core.js?v=20261207";
   }
 
   // 하한액은 1일 소정근로시간에 비례 (최저임금 × 80% × 시간) — 단시간 근로자는 8시간 기준보다 낮다
-  function calculateDailyBenefit(dailyAverageWage, dailyWorkHours) {
-    return calcDailyBenefit(dailyAverageWage, dailyWorkHours);
-  }
-
   function getPeriod(input) {
     return periods.find((period) => period.id === input.insurancePeriodId) || periods[1];
   }
@@ -132,9 +134,14 @@ import { calcDailyBenefit } from "./unemployment-benefit-core.js?v=20261207";
   }
 
   function buildInterpretation(input, result) {
+    const rules = rulesFor(input.leaveDate);
+    const year = rules.minimumWage === 10700 ? 2027 : 2026;
+    const floorOverCap = result.floor >= rules.dailyCap && result.baseDailyBenefit > result.floor;
     const limitMessages = {
-      floor: `평균임금의 60%가 2026년 1일 하한액 ${formatMoney(result.floor)}(1일 ${input.dailyWorkHours}시간 기준)보다 낮아 하한액이 적용됐습니다.`,
-      cap: `평균임금의 60%가 2026년 1일 상한액 ${formatMoney(constants.dailyCap)}을 초과해 상한액이 적용됐습니다.`,
+      floor: floorOverCap
+        ? `${year}년 1일 하한액 ${formatMoney(result.floor)}이 현행 상한액 ${formatMoney(rules.dailyCap)}보다 높아 하한액이 적용됐습니다. 상한액을 올리는 개정안이 확정되면 이보다 늘 수 있습니다.`
+        : `평균임금의 60%가 ${year}년 1일 하한액 ${formatMoney(result.floor)}(1일 ${input.dailyWorkHours}시간 기준)보다 낮아 하한액이 적용됐습니다.`,
+      cap: `평균임금의 60%가 ${year}년 1일 상한액 ${formatMoney(rules.dailyCap)}을 초과해 상한액이 적용됐습니다.`,
       standard: "평균임금의 60%가 상한·하한 범위 안에 있어 평균임금 기준 금액이 적용됐습니다.",
     };
     return `입력한 조건 기준 1일 구직급여액은 ${formatMoney(result.dailyBenefit)}으로 추정됩니다. ${limitMessages[result.limitType]} ${result.period.label}, ${result.ageGroup === "over50OrDisabled" ? "50세 이상 및 장애인" : "50세 미만"} 기준 예상 수급기간은 ${result.benefitDays}일입니다.`;
@@ -142,7 +149,7 @@ import { calcDailyBenefit } from "./unemployment-benefit-core.js?v=20261207";
 
   function calculate(input) {
     const dailyAverageWage = calculateAverageWage(input);
-    const daily = calculateDailyBenefit(dailyAverageWage, input.dailyWorkHours);
+    const daily = calcDailyBenefit(dailyAverageWage, input.dailyWorkHours, rulesFor(input.leaveDate));
     const benefitDays = getBenefitDays(input);
     const reason = getLeaveReason(input);
     const totalBenefit = daily.dailyBenefit * benefitDays.days;
@@ -244,7 +251,7 @@ import { calcDailyBenefit } from "./unemployment-benefit-core.js?v=20261207";
 
   function reset() {
     applyPreset("salary-350-3y");
-    setValue("leaveDate", new Date().toISOString().slice(0, 10));
+    setValue("leaveDate", defaultLeaveDate());
     setValue("isDisabled", false);
     setValue("useDirectAverageWage", false);
     setValue("dailyWorkHours", "8");
@@ -253,7 +260,7 @@ import { calcDailyBenefit } from "./unemployment-benefit-core.js?v=20261207";
 
   function copyResult() {
     const text = [
-      "실업급여 계산기 2026 결과",
+      `실업급여 계산기 결과 (퇴사일 ${byData("leaveDate")?.value || "미입력"})`,
       `예상 총 실업급여: ${q("#ubcTotalBenefit")?.textContent || "-"}`,
       `1일 구직급여액: ${q("#ubcDailyBenefit")?.textContent || "-"}`,
       `예상 수급기간: ${q("#ubcBenefitDays")?.textContent || "-"}`,
@@ -283,7 +290,7 @@ import { calcDailyBenefit } from "./unemployment-benefit-core.js?v=20261207";
   }
 
   bindEvents();
+  setValue("leaveDate", defaultLeaveDate());
   applyPreset("salary-350-3y");
-  setValue("leaveDate", new Date().toISOString().slice(0, 10));
 })();
 

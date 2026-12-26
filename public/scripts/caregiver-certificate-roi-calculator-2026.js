@@ -67,10 +67,10 @@ import { shareInputs } from "./form-share-url.js?v=20261226b";
   });
 
   document.getElementById("ccrcResetBtn")?.addEventListener("click", () => {
-    window.location.href = window.location.pathname;
+    pageAddress.reset();
   });
   document.getElementById("ccrcCopyBtn")?.addEventListener("click", async () => {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
   });
 
   syncCostSlider();

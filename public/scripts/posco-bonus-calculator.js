@@ -382,7 +382,7 @@ $("resetPoscoBonusBtn")?.addEventListener("click", () => {
 
 $("copyPoscoBonusLinkBtn")?.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     flashButton($("copyPoscoBonusLinkBtn"), "링크 복사됨");
   } catch {
     flashButton($("copyPoscoBonusLinkBtn"), "복사 실패");

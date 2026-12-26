@@ -387,11 +387,11 @@ function syncUrlParams(input) {
   if (input.hospitalStayDays) params.set("stay", String(input.hospitalStayDays));
   if (input.prenatalAdjustment) params.set("prenatalAdj", String(input.prenatalAdjustment));
   if (input.postpartumCustomCost) params.set("careCost", String(input.postpartumCustomCost));
-  history.replaceState(null, "", `?${params.toString()}`);
+  pageAddress.replace(`?${params.toString()}`);
 }
 
 function loadFromUrlParams() {
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
   if (params.has("weeks") && fields.gestationalWeeks) fields.gestationalWeeks.value = params.get("weeks");
   if (params.has("delivery") && fields.deliveryType) fields.deliveryType.value = params.get("delivery");
   if (params.has("tier") && fields.hospitalTier) fields.hospitalTier.value = params.get("tier");
@@ -457,7 +457,7 @@ if (resetBtn) {
 if (copyBtn) {
   copyBtn.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       copyBtn.textContent = "링크 복사됨";
       setTimeout(() => {
         copyBtn.textContent = "링크 복사";

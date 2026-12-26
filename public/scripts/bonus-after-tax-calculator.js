@@ -310,7 +310,7 @@ function applyPreset(id) {
 }
 
 function applyQueryParams() {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const bonus = parseNumber(params.get("bonus"));
   const salary = parseNumber(params.get("salary"));
   const company = params.get("company");
@@ -363,7 +363,7 @@ function init() {
   const copyBtn = document.getElementById("batCopyBtn");
   if (copyBtn) {
     copyBtn.addEventListener("click", async () => {
-      const url = new URL(window.location.href);
+      const url = new URL(pageAddress.href);
       url.searchParams.set("bonus", String(state.bonusGrossAmount));
       url.searchParams.set("salary", String(state.annualSalary));
       url.searchParams.set("year", payrollYear.value);

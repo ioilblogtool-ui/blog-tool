@@ -181,9 +181,9 @@ import { calcSeptember, fairMarketRatio } from "./property-tax-september-core.js
     });
   });
 
-  document.getElementById("ptspResetBtn")?.addEventListener("click", () => { window.location.href = window.location.pathname; });
+  document.getElementById("ptspResetBtn")?.addEventListener("click", () => { pageAddress.reset(); });
   document.getElementById("ptspCopyBtn")?.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(window.location.href); } catch {}
+    try { await navigator.clipboard.writeText(pageAddress.href); } catch {}
   });
 
   function restoreFromUrl() {

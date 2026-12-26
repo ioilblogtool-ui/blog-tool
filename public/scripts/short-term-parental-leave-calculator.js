@@ -194,14 +194,14 @@
       used: s.hasUsedGeneralLeaveThisYear ? "1" : "0",
       usedMonth: String(s.generalLeaveMonthNumber),
     });
-    window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${window.location.pathname}?${params.toString()}`);
   }
 
   // 공유 주소에 쓰는 이름. 광고·유입 추적 값(utm_source 등)만 붙은 주소는 복원하지 않는다.
   const SHARE_KEYS = ["wage", "unit", "six", "sixMonth", "used", "usedMonth"];
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (!SHARE_KEYS.some((key) => params.has(key))) return false;
     applyState({
       monthlyWage: num(params.get("wage"), initialState.monthlyWage),
@@ -266,7 +266,7 @@
     document.getElementById("stplResetBtn")?.addEventListener("click", () => applyPreset("school-break"));
     document.getElementById("stplCopyBtn")?.addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(pageAddress.href);
         const button = document.getElementById("stplCopyBtn");
         if (button) {
           const original = button.textContent;
@@ -276,7 +276,7 @@
           }, 1600);
         }
       } catch {
-        window.prompt("아래 주소를 복사하세요.", window.location.href);
+        window.prompt("아래 주소를 복사하세요.", pageAddress.href);
       }
     });
   }

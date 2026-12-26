@@ -51,17 +51,17 @@
   };
 
   const syncUrl = () => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     rateInputs.forEach((input) => {
       params.set(input.getAttribute("data-rate-input").toLowerCase(), input.value);
     });
     if (viewMode) params.set("view", viewMode.value);
     const next = `${window.location.pathname}?${params.toString()}`;
-    window.history.replaceState({}, "", next);
+    pageAddress.replace(next);
   };
 
   const restoreFromUrl = () => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     rateInputs.forEach((input) => {
       const code = input.getAttribute("data-rate-input");
       const value = params.get(code.toLowerCase());
@@ -157,7 +157,7 @@
   if (copyButton) {
     copyButton.addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(pageAddress.href);
         if (copyStatus) copyStatus.textContent = "링크를 복사했습니다.";
       } catch (_error) {
         if (copyStatus) copyStatus.textContent = "주소창의 링크를 복사해 주세요.";

@@ -130,7 +130,7 @@ function updateUrl() {
     if (isMine && state.mySalary === 0) return;
     params.set(field.param, String(state[field.key] / field.scale));
   });
-  history.replaceState({}, "", `${location.pathname}?${params.toString()}`);
+  pageAddress.replace(`${location.pathname}?${params.toString()}`);
 }
 
 function render() {
@@ -141,7 +141,7 @@ function render() {
 }
 
 function restoreFromUrl() {
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
   const mode = params.get("mode");
   if (mode === "adjunct" || mode === "fulltime") state.mode = mode;
   const typeId = OLD_TYPES[params.get("type")] ?? params.get("type");
@@ -206,7 +206,7 @@ function bindEvents() {
   $("#pscCopyBtn")?.addEventListener("click", async () => {
     const button = $("#pscCopyBtn");
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       button.textContent = "링크 복사 완료";
       setTimeout(() => {
         button.textContent = "링크 복사";
@@ -218,6 +218,6 @@ function bindEvents() {
 }
 
 restoreFromUrl();
-if (location.search) markPreset(null);
+if (pageAddress.search) markPreset(null);
 bindEvents();
 render();

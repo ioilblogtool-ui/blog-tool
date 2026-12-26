@@ -317,7 +317,7 @@ import { shareInputs } from "./form-share-url.js?v=20261227a";
 
   async function copyShareLink() {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
       const button = $("dvcc-copy-link");
       if (button) {
         const original = button.textContent;

@@ -55,11 +55,11 @@ if (seedElement) {
   };
 
   const syncQuery = (stageMode, feedingMode, childcareMode) => {
-    const url = new URL(window.location.href);
+    const url = new URL(pageAddress.href);
     url.searchParams.set("stage", stageMode);
     url.searchParams.set("feeding", feedingMode);
     url.searchParams.set("care", childcareMode);
-    window.history.replaceState({}, "", url);
+    pageAddress.replace(url);
   };
 
   const render = () => {
@@ -79,7 +79,7 @@ if (seedElement) {
   };
 
   const applyInitialQuery = () => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     const stage = params.get("stage");
     const feeding = params.get("feeding");
     const care = params.get("care");

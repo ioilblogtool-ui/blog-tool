@@ -1,6 +1,6 @@
 // 최근 환율을 받아 계산기의 기본 환율로 넣는다. 받지 못하면 페이지에 적힌 기본값을 그대로 쓴다.
 // 계산기가 주소를 고쳐 쓰기 전에 처음 열린 주소를 읽어 둔다
-const opened = new URLSearchParams(globalThis.location?.search ?? "");
+const opened = new URLSearchParams(globalThis.pageAddress?.search ?? "");
 const UNITS = { USD: "1달러", JPY: "100엔", EUR: "1유로", GBP: "1파운드", AUD: "1호주달러", SGD: "1싱가포르달러", THB: "1바트", PHP: "1페소", VND: "100동", TWD: "1대만달러" };
 const PER_100 = ["JPY", "VND"];
 

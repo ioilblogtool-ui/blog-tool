@@ -174,12 +174,12 @@ function saveUrl(input) {
     ry: input.residenceYears, sp: input.sellPrice, ap: input.acquirePrice, ex: input.expenses,
     hy: Math.floor(input.holdingMonths / 12), hm: input.holdingMonths % 12,
   });
-  history.replaceState(null, "", `${location.pathname}?${params}${location.hash}`);
+  pageAddress.replace(`${location.pathname}?${params}${location.hash}`);
 }
 
 function inputFromUrl() {
   const base = { ...DEFAULTS, saleYear: currentSaleYear() };
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
   if (!params.has("sp") && !params.has("yr")) return base;
   const number = (key, fallback, max) => (params.has(key) ? clamp(params.get(key), 0, max) : fallback);
   const flag = (key) => params.get(key) === "1";
@@ -252,7 +252,7 @@ $("cgt-reset").addEventListener("click", () => {
   writeInput({ ...DEFAULTS, saleYear: currentSaleYear() });
   clearActive("[data-quick-sell], [data-quick-acquire], [data-sim]");
   render();
-  history.replaceState(null, "", location.pathname);
+  pageAddress.replace(location.pathname);
 });
 
 $("cgt-copy-link").addEventListener("click", async (event) => {
@@ -260,7 +260,7 @@ $("cgt-copy-link").addEventListener("click", async (event) => {
   const original = button.textContent;
   update();
   try {
-    await navigator.clipboard.writeText(location.href);
+    await navigator.clipboard.writeText(pageAddress.href);
     button.textContent = "복사했습니다";
   } catch {
     button.textContent = "주소창의 링크를 복사하세요";

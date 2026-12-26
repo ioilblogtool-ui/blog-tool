@@ -190,9 +190,9 @@ import { readParam, writeParams } from "./url-state.js";
     });
   });
 
-  document.getElementById("npbResetBtn")?.addEventListener("click", () => { window.location.href = window.location.pathname; });
+  document.getElementById("npbResetBtn")?.addEventListener("click", () => { pageAddress.reset(); });
   document.getElementById("npbCopyBtn")?.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(window.location.href); } catch {}
+    try { await navigator.clipboard.writeText(pageAddress.href); } catch {}
   });
 
   function restoreFromUrl() {

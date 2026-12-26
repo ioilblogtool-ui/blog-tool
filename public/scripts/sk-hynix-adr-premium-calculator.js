@@ -201,7 +201,7 @@ function resetAll() {
 
 function copyLink() {
   persistState();
-  navigator.clipboard?.writeText(window.location.href).then(() => {
+  navigator.clipboard?.writeText(pageAddress.href).then(() => {
     if (!copyBtn) return;
     const original = copyBtn.textContent;
     copyBtn.textContent = "링크 복사됨";

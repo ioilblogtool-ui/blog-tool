@@ -14,7 +14,7 @@
   };
 
   // URL 복원
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(pageAddress.search);
   if (params.get('cp'))   state.carPrice    = +params.get('cp');
   if (params.get('ca'))   state.carAge      = params.get('ca');
   if (params.get('da'))   state.driverAge   = +params.get('da');
@@ -155,7 +155,7 @@
       cov: state.coverage,
       disc: state.checkedDiscounts.join(','),
     });
-    history.replaceState(null, '', '?' + p.toString());
+    pageAddress.replace('?' + p.toString());
   }
 
   function bindInputs() {
@@ -208,7 +208,7 @@
   if (copyBtn) {
     copyBtn.addEventListener('click', () => {
       syncURL();
-      navigator.clipboard.writeText(location.href).catch(() => {});
+      navigator.clipboard.writeText(pageAddress.href).catch(() => {});
     });
   }
 

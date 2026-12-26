@@ -16,7 +16,7 @@ const STORE_KEY = "snc-stock";
 const FAV_KEY = "snc-favorites";
 
 const NEWS = JSON.parse($("sncData").textContent).sort((a, b) => (a.date < b.date ? -1 : 1));
-const params = new URLSearchParams(location.search);
+const params = new URLSearchParams(pageAddress.search);
 const stored = (() => { try { return localStorage.getItem(STORE_KEY); } catch { return null; } })();
 const favorites = (() => {
   try {
@@ -55,7 +55,7 @@ function saveState() {
   if (state.range !== "6") next.set("range", state.range);
   if (state.mode !== "price") next.set("mode", state.mode);
   if (state.news) next.set("news", state.news);
-  history.replaceState(null, "", `${location.pathname}?${next}${location.hash}`);
+  pageAddress.replace(`${location.pathname}?${next}${location.hash}`);
   try { localStorage.setItem(STORE_KEY, state.stock); } catch { /* 저장이 막힌 브라우저에서는 기억하지 않는다 */ }
 }
 

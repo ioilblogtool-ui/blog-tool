@@ -221,14 +221,14 @@ import { binOf, formatWon, nextStep, percentText, shownPercent, topPercent } fro
       dt: String(Math.round(s.debt)),
       ag: age,
     });
-    window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${window.location.pathname}?${params.toString()}`);
   }
 
   // 공유 주소에 쓰는 이름. 광고·유입 추적 값(utm_source 등)만 붙은 주소는 복원하지 않는다.
   const SHARE_KEYS = ["re", "jd", "sv", "ds", "os", "cr", "pe", "dt", "ag"];
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (!SHARE_KEYS.some((key) => params.has(key))) return false;
     setAge(params.get("ag"));
     applyState({
@@ -334,7 +334,7 @@ import { binOf, formatWon, nextStep, percentText, shownPercent, topPercent } fro
     document.getElementById("nwpResetBtn")?.addEventListener("click", () => applyPreset("capital-owner-30s"));
     document.getElementById("nwpCopyBtn")?.addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(pageAddress.href);
         const button = document.getElementById("nwpCopyBtn");
         if (button) {
           const original = button.textContent;
@@ -344,7 +344,7 @@ import { binOf, formatWon, nextStep, percentText, shownPercent, topPercent } fro
           }, 1600);
         }
       } catch {
-        window.prompt("아래 주소를 복사하세요.", window.location.href);
+        window.prompt("아래 주소를 복사하세요.", pageAddress.href);
       }
     });
   }

@@ -37,7 +37,7 @@ import { calcElectricityBill, tierIndex, tiersFor } from "./aircon-electricity-c
   // --- URL 파라미터 ---
 
   function readUrlParams() {
-    const p = new URLSearchParams(location.search);
+    const p = new URLSearchParams(pageAddress.search);
     if (p.has("w")) { const el = q("[data-acc-watt]"); if (el) el.value = p.get("w"); }
     if (p.has("h")) { const el = q("[data-acc-hours]"); if (el) el.value = p.get("h"); }
     if (p.has("d")) { const el = q("[data-acc-days]"); if (el) el.value = p.get("d"); }
@@ -269,7 +269,7 @@ import { calcElectricityBill, tierIndex, tiersFor } from "./aircon-electricity-c
         qa("[data-acc-preset]").forEach((b, i) => b.classList.toggle("is-active", i === 1));
         syncRangeDisplay();
         recalculate();
-        history.replaceState(null, "", location.pathname);
+        pageAddress.replace(location.pathname);
       });
     }
 

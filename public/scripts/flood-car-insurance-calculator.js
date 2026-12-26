@@ -213,14 +213,14 @@
     params.set("scenario", state.floodScenario);
     params.set("value", String(Math.round(state.vehicleValue)));
     params.set("repair", String(Math.round(state.repairCost)));
-    window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${window.location.pathname}?${params.toString()}`);
   }
 
   // 공유 주소에 쓰는 이름. 광고·유입 추적 값(utm_source 등)만 붙은 주소는 복원하지 않는다.
   const SHARE_KEYS = ["collision", "single", "scenario", "value", "repair"];
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (!SHARE_KEYS.some((key) => params.has(key))) return;
     if (params.get("collision")) state.collisionCoverage = params.get("collision");
     if (params.get("single")) state.singleAccidentCoverage = params.get("single");
@@ -262,7 +262,7 @@
     document.getElementById("fciCopyBtn")?.addEventListener("click", async () => {
       const btn = document.getElementById("fciCopyBtn");
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(pageAddress.href);
         if (btn) {
           const original = btn.textContent;
           btn.textContent = "링크 복사됨";

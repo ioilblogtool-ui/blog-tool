@@ -291,11 +291,11 @@ import { calculateRentVsBuy } from "./newlywed-rent-vs-buy-core.js?v=20261225";
       sp: s.isSpecialLoan ? '1' : '0',
       sr: (s.specialLoanRate * 100).toFixed(1),
     });
-    history.replaceState(null, '', '?' + p.toString());
+    pageAddress.replace('?' + p.toString());
   }
 
   function restoreFromUrl() {
-    const p = new URLSearchParams(location.search);
+    const p = new URLSearchParams(pageAddress.search);
     if (!p.has('bp')) return;
 
     const setComma = (sel, val) => {
@@ -365,7 +365,7 @@ import { calculateRentVsBuy } from "./newlywed-rent-vs-buy-core.js?v=20261225";
 
     const copyBtn = document.getElementById('nrbCopyLinkBtn');
     if (copyBtn) copyBtn.addEventListener('click', () => {
-      navigator.clipboard?.writeText(location.href).catch(() => {});
+      navigator.clipboard?.writeText(pageAddress.href).catch(() => {});
     });
   }
 

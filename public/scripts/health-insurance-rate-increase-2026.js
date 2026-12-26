@@ -219,11 +219,11 @@
     params.set(state.incomeMode === "annualSalary" ? "salary" : "wage", String(Math.round(getMonthlyWage() * (state.incomeMode === "annualSalary" ? 12 : 1))));
     params.set("view", state.viewMode);
     const nextUrl = `${window.location.pathname}?${params.toString()}`;
-    window.history.replaceState(null, "", nextUrl);
+    pageAddress.replace(nextUrl);
   }
 
   function readUrl() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     const mode = params.get("mode");
     const view = params.get("view");
 
@@ -305,7 +305,7 @@
     if (copyBtn) {
       copyBtn.addEventListener("click", async () => {
         try {
-          await navigator.clipboard.writeText(window.location.href);
+          await navigator.clipboard.writeText(pageAddress.href);
           copyBtn.textContent = "링크 복사됨";
           setTimeout(() => {
             copyBtn.textContent = "링크 복사";

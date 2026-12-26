@@ -200,7 +200,7 @@ if (salaryInput) {
 // ── URL 파라미터 동기화 ──────────────────────
 function readUrlParam() {
   try {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     const salaryParam = params.get("salary");
     if (salaryParam) {
       const val = Number(salaryParam);
@@ -212,10 +212,10 @@ function readUrlParam() {
 
 function writeUrlParam(salary) {
   try {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     params.set("salary", String(salary));
     const newUrl = `${window.location.pathname}?${params.toString()}`;
-    window.history.replaceState(null, "", newUrl);
+    pageAddress.replace(newUrl);
   } catch (_) {}
 }
 
@@ -250,10 +250,10 @@ const copyBtn = $(`#fbcCopyBtn`);
 if (copyBtn) {
   copyBtn.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
     } catch (_) {
       const ta = document.createElement("textarea");
-      ta.value = window.location.href;
+      ta.value = pageAddress.href;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand("copy");

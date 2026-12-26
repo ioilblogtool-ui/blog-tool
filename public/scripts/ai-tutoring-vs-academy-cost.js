@@ -315,7 +315,7 @@ import { shareInputs } from "./form-share-url.js?v=20261227a";
   }
 
   async function copyLink() {
-    await navigator.clipboard?.writeText(location.href);
+    await navigator.clipboard?.writeText(pageAddress.href);
     const button = $("#atacCopyLinkBtn");
     if (button) {
       const old = button.textContent;

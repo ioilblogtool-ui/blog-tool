@@ -231,11 +231,11 @@
     params.set('volume', state.volume);
     params.set('region', state.region);
     if (state.checkedRisks.length) params.set('risk', state.checkedRisks.join('.'));
-    history.replaceState(null, '', `?${params.toString()}`);
+    pageAddress.replace(`?${params.toString()}`);
   }
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(pageAddress.search);
     if (params.has('py')) state.pyeong = clamp(Number(params.get('py')) || cfg.defaults.pyeong, 1, 99);
     if (params.has('km')) state.distanceKm = clamp(Number(params.get('km')) || cfg.defaults.distanceKm, 1, 200);
     ['type', 'ladder', 'floor', 'volume', 'region'].forEach((key) => {
@@ -322,7 +322,7 @@
       copyBtn.addEventListener('click', async () => {
         syncUrl();
         try {
-          await navigator.clipboard.writeText(location.href);
+          await navigator.clipboard.writeText(pageAddress.href);
           copyBtn.textContent = '링크 복사 완료';
           setTimeout(() => { copyBtn.textContent = '링크 복사'; }, 1600);
         } catch (error) {

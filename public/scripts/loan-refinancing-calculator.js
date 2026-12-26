@@ -381,7 +381,7 @@ import { monthlyPayment as calculateMonthlyPayment, prepaymentFee, recoveryMonth
       pt: String(Math.round(state.penaltyTotalMonths)),
       ex: String(Math.round(state.penaltyExemptAmount)),
     });
-    window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+    pageAddress.replace(`${window.location.pathname}?${params.toString()}`);
   }
 
   function render() {
@@ -451,7 +451,7 @@ import { monthlyPayment as calculateMonthlyPayment, prepaymentFee, recoveryMonth
   }
 
   function loadFromUrl() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     const loanTypes = loanTypePresets.map((preset) => preset.id);
     if (loanTypes.includes(params.get("type"))) state.loanType = params.get("type");
     if (params.has("balance")) state.currentBalance = parseWon(params.get("balance"));
@@ -536,7 +536,7 @@ import { monthlyPayment as calculateMonthlyPayment, prepaymentFee, recoveryMonth
   if (els.copyBtn) {
     els.copyBtn.addEventListener("click", () => {
       syncUrlParams();
-      navigator.clipboard?.writeText(window.location.href).then(() => {
+      navigator.clipboard?.writeText(pageAddress.href).then(() => {
         const original = els.copyBtn.textContent;
         els.copyBtn.textContent = "복사됨";
         setTimeout(() => {

@@ -1,17 +1,17 @@
 import {
-  WBE_2026_THRESHOLDS,
+  WBE_2027_THRESHOLDS,
 } from "./welfareBenefitEligibility";
 import { WBE_ASSET_DEDUCTION_BY_REGION, WBE_REGION_LABELS } from "./livelihoodRegions";
 
 export const BLAS_META = {
   slug: "basic-livelihood-recipient-asset-standard",
-  title: "기초생활수급자 재산 기준 계산기 2026",
-  seoTitle: "기초생활수급자 재산 기준 계산기 2026 | 전세보증금·예금·자동차 확인",
+  title: "기초생활수급자 재산 기준 계산기 2027",
+  seoTitle: "기초생활수급자 재산 기준 계산기 2027 | 전세보증금·예금·자동차 확인",
   seoDescription:
     "주거재산, 금융재산, 일반재산, 부채, 자동차 정보를 입력해 기초생활수급자 재산 기준에서 소득환산액과 확인 필요 항목을 자가 점검합니다.",
   dataNote:
     "재산 기준은 실제 조사에서 재산 종류, 지역, 자동차 용도, 부채 인정 여부에 따라 달라질 수 있습니다. 이 계산기는 신청 전 이해를 돕는 자가 점검용 추정입니다.",
-  updatedAt: "2026-12-25",
+  updatedAt: "2026-12-27",
 };
 
 export const BLAS_REGION_LABELS = WBE_REGION_LABELS;
@@ -114,7 +114,8 @@ export const BLAS_SEO_CONTENT = {
     "자동차, 부채, 고액 금융재산처럼 주민센터 확인이 필요한 항목을 알 수 있습니다.",
   ],
   criteria: [
-    "기본재산액과 환산율은 기존 복지급여 계산기의 2026년 기준값을 사용합니다.",
+    "생계급여 선정기준은 2027년 1월 1일부터 적용되는 금액입니다(4인 가구 월 2,217,563원).",
+    "기본재산액과 환산율은 현행 기준이며, 바뀌면 다시 반영합니다.",
     "기본재산액과 부채는 주거재산, 일반재산, 금융재산 순서로 빼며, 금융재산에서는 생활준비금 500만 원을 먼저 뺍니다.",
     "자동차, 부채, 재산 특례는 실제 조사에서 달라질 수 있어 확인 필요로 표시합니다.",
     "수급 가능성 전체 판단은 기초생활수급자 자격 계산기에서 다시 확인하는 흐름을 권장합니다.",
@@ -122,7 +123,7 @@ export const BLAS_SEO_CONTENT = {
 };
 
 export const BLAS_CONFIG = {
-  thresholds: WBE_2026_THRESHOLDS,
+  thresholds: WBE_2027_THRESHOLDS,
   assetDeductions: WBE_ASSET_DEDUCTION_BY_REGION,
   presets: BLAS_PRESETS,
   labels: {

@@ -82,6 +82,6 @@ export const HEALTH_INSURANCE_SEO = {
   criteria: ["요율 확인일: 2026-12-21, 적용 연도 2026·2027을 구분합니다.", "이론값은 상하한·단수처리·감면·정산을 반영하지 않습니다.", "장기요양은 소득 대비 2026년 0.9448%, 2027년 0.9994%를 씁니다. 2027년 상하한은 고시를 확인한 뒤 반영합니다.", "연간값은 같은 조건 12개월 환산이며 실제 연간 고지액이 아닙니다."],
   related: [
     { href: "/tools/four-insurance-calculator/", label: "4대보험 계산기 2027" }, { href: "/tools/salary/", label: "연봉 실수령액 계산기" },
-    { href: "/tools/minimum-wage-2027/", label: "2027 최저임금 계산기" }, { href: "/tools/unemployment-benefit-calculator/", label: "실업급여 계산기 2026" },
+    { href: "/tools/minimum-wage-2027/", label: "2027 최저임금 계산기" }, { href: "/tools/unemployment-benefit-calculator/", label: "실업급여 계산기 2027" },
   ],
 };

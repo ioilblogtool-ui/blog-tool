@@ -40,6 +40,7 @@ async function runScript(slug, { values = {}, texts = {} } = {}) {
   globalThis.document = { querySelector: element, querySelectorAll: () => [], getElementById: (id) => element(`#${id}`) };
   globalThis.location = { search: `?year=${year}`, pathname: '/', href: 'http://localhost/' };
   globalThis.window = { location: globalThis.location };
+  globalThis.pageAddress = { ...globalThis.location, replace() {} };
   await import(`../public/scripts/${slug}.js?run=${Math.random()}`);
   return element;
 }

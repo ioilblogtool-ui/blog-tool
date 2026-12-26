@@ -40,7 +40,7 @@ import { GUARD_DEFAULTS, GUARD_PATTERNS, calcGuardPay, normalizeBreaks } from ".
   }
 
   function readUrl() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     const state = { ...GUARD_DEFAULTS };
     if (Object.hasOwn(GUARD_PATTERNS, params.get("p") ?? "")) state.pattern = params.get("p");
     state.hourlyWage = num(params.get("w"), state.hourlyWage);
@@ -53,10 +53,10 @@ import { GUARD_DEFAULTS, GUARD_PATTERNS, calcGuardPay, normalizeBreaks } from ".
   }
 
   function writeUrl(state) {
-    const url = new URL(window.location.href);
+    const url = new URL(pageAddress.href);
     const values = { p: state.pattern, w: state.hourlyWage, b: state.breakHours, nb: state.nightBreakHours, ap: Number(state.approved), d: Number(state.deduct), age: state.ageBand };
     for (const [key, value] of Object.entries(values)) url.searchParams.set(key, String(value));
-    window.history.replaceState(null, "", url);
+    pageAddress.replace(url);
   }
 
   function render() {
@@ -89,7 +89,7 @@ import { GUARD_DEFAULTS, GUARD_PATTERNS, calcGuardPay, normalizeBreaks } from ".
     if (el.type === "text" || el.type === "number") el.addEventListener("change", () => { writeForm(readForm()); render(); });
   });
   document.getElementById("sgscResetBtn")?.addEventListener("click", () => { writeForm(GUARD_DEFAULTS); render(); });
-  document.getElementById("sgscCopyBtn")?.addEventListener("click", () => { navigator.clipboard?.writeText(window.location.href).catch(() => {}); });
+  document.getElementById("sgscCopyBtn")?.addEventListener("click", () => { navigator.clipboard?.writeText(pageAddress.href).catch(() => {}); });
 
   render();
 })();

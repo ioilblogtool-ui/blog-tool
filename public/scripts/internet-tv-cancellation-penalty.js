@@ -254,7 +254,7 @@ import { discountReturn, discountReturnRate, installFeeReturn } from "./internet
     });
     const query = params.toString();
     const nextUrl = `${window.location.pathname}${query ? `?${query}` : ""}`;
-    window.history.replaceState(null, "", nextUrl);
+    pageAddress.replace(nextUrl);
   }
 
   function render() {
@@ -284,7 +284,7 @@ import { discountReturn, discountReturnRate, installFeeReturn } from "./internet
   }
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     Object.entries(urlKeys).forEach(([key, param]) => {
       if (!params.has(param)) return;
       const raw = params.get(param);
@@ -341,10 +341,10 @@ import { discountReturn, discountReturnRate, installFeeReturn } from "./internet
 
     document.getElementById("itcpCopyLinkBtn")?.addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(pageAddress.href);
       } catch (error) {
         const textarea = document.createElement("textarea");
-        textarea.value = window.location.href;
+        textarea.value = pageAddress.href;
         document.body.appendChild(textarea);
         textarea.select();
         document.execCommand("copy");

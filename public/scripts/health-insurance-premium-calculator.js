@@ -4,7 +4,7 @@ import { parseNumericInput, validateState, calculateEmployee, calculateCompariso
 const dataEl = document.getElementById("hip-data");
 if (dataEl) {
   const data = JSON.parse(dataEl.textContent);
-  const restored = parseUrlState(location.search, data.defaultInput);
+  const restored = parseUrlState(pageAddress.search, data.defaultInput);
   let state = restored.state;
   const drafts = { ...restored.errors };
   let notices = restored.notices;
@@ -121,7 +121,7 @@ if (dataEl) {
     // 무효 원문을 정규화된 숫자로 URL에 저장하지 않는다.
     if (!Object.keys(errors).length && !Object.keys(drafts).some((path) => q(`[data-hip-input="${path}"]`)?.closest("[hidden]") === null)) syncUrl();
   }
-  function syncUrl() { history.replaceState(null, "", `${location.pathname}?${serializeUrlState(state)}${location.hash}`); }
+  function syncUrl() { pageAddress.replace(`${location.pathname}?${serializeUrlState(state)}${location.hash}`); }
   qa("[data-hip-input]").forEach((input) => {
     input.addEventListener("input", () => {
       const path = input.dataset.hipInput;
@@ -157,8 +157,8 @@ if (dataEl) {
   el("hipCopyLinkBtn").addEventListener("click", async () => {
     if (Object.keys(validateState(state)).length) { text("hipActionStatus", "입력값을 확인한 뒤 링크를 복사해 주세요."); return; }
     syncUrl();
-    try { if (!navigator.clipboard?.writeText) throw new Error("clipboard"); await navigator.clipboard.writeText(location.href); text("hipActionStatus", "공유 링크를 복사했습니다."); }
-    catch { el("hipManualLink").hidden = false; el("hipManualLink").value = location.href; el("hipManualLink").select(); text("hipActionStatus", "자동 복사가 되지 않았습니다. 아래 링크를 직접 복사해 주세요."); }
+    try { if (!navigator.clipboard?.writeText) throw new Error("clipboard"); await navigator.clipboard.writeText(pageAddress.href); text("hipActionStatus", "공유 링크를 복사했습니다."); }
+    catch { el("hipManualLink").hidden = false; el("hipManualLink").value = pageAddress.href; el("hipManualLink").select(); text("hipActionStatus", "자동 복사가 되지 않았습니다. 아래 링크를 직접 복사해 주세요."); }
   });
   hydrate(); render();
 }

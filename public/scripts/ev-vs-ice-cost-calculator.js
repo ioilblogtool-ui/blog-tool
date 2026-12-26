@@ -552,7 +552,7 @@ const initialValues = Object.fromEntries(EXTRA_PARAMS.map(([key, group, field]) 
 
 function readUrlParams() {
   try {
-    const p = new URLSearchParams(window.location.search);
+    const p = new URLSearchParams(pageAddress.search);
     if (p.get("evPrice")) state.ev.vehiclePrice = Number(p.get("evPrice"));
     if (p.get("evNat")) state.ev.nationalSubsidy = Number(p.get("evNat"));
     if (p.get("evLocal")) state.ev.localSubsidy = Number(p.get("evLocal"));
@@ -589,7 +589,7 @@ function scheduleUrlWrite() {
       EXTRA_PARAMS.forEach(([key, group, field]) => {
         if (state[group][field] !== initialValues[key] || key === "fuel" && state.ice.fuelType !== "gasoline") p.set(key, state[group][field]);
       });
-      window.history.replaceState(null, "", `${window.location.pathname}?${p.toString()}`);
+      pageAddress.replace(`${window.location.pathname}?${p.toString()}`);
     } catch (_) {}
   }, 400);
 }
@@ -614,10 +614,10 @@ const copyBtn = $("#evcCopyBtn");
 if (copyBtn) {
   copyBtn.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(pageAddress.href);
     } catch (_) {
       const ta = document.createElement("textarea");
-      ta.value = window.location.href;
+      ta.value = pageAddress.href;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand("copy");

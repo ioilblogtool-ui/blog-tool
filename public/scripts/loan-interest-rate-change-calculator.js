@@ -531,11 +531,11 @@
       params.set("d", String(round3(state.rateDelta)));
     }
     const qs = params.toString();
-    window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+    pageAddress.replace(`${window.location.pathname}${qs ? `?${qs}` : ""}`);
   }
 
   function loadFromUrl() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pageAddress.search);
     const num = (key) => (params.has(key) ? toNumber(params.get(key)) : null);
     const b = num("b");
     if (b !== null && b > 0) state.balance = clamp(b, limits.balance.min, limits.balance.max);
@@ -605,7 +605,7 @@
   if (els.copyBtn) {
     els.copyBtn.addEventListener("click", () => {
       syncUrl();
-      navigator.clipboard?.writeText(window.location.href).then(() => {
+      navigator.clipboard?.writeText(pageAddress.href).then(() => {
         const original = els.copyBtn.textContent;
         els.copyBtn.textContent = "링크를 복사했어요";
         setTimeout(() => {

@@ -11,6 +11,12 @@ export const UB_2026 = {
   wageReplacementRate: 0.6,
 };
 
+// 2027년: 최저임금은 확정(고용노동부 고시). 상한액을 올리는 시행령 개정안은 2026-09-22 입법예고 뒤 공포 전이라 현행 금액을 둔다.
+export const UB_2027 = { ...UB_2026, minimumWage: 10_700 };
+
+/** 퇴사일(마지막 근무일)이 2027년이면 2027년 기준 */
+export const rulesFor = (leaveDate) => (String(leaveDate || "") >= "2027-01-01" ? UB_2027 : UB_2026);
+
 // 소정급여일수 (고용보험법 별표1) — 가입기간: 1년 미만, 1~3년, 3~5년, 5~10년, 10년 이상
 export const UB_BENEFIT_DAYS = {
   under50: [120, 150, 180, 210, 240],
@@ -18,17 +24,17 @@ export const UB_BENEFIT_DAYS = {
 };
 
 /** 1일 하한액: 최저임금 × 80% × 1일 소정근로시간(최대 8시간) */
-export function dailyFloor(dailyWorkHours = UB_2026.standardWorkHours) {
-  const hours = Math.min(UB_2026.standardWorkHours, Math.max(1, Number(dailyWorkHours) || UB_2026.standardWorkHours));
-  return UB_2026.minimumWage * UB_2026.floorRate * hours;
+export function dailyFloor(dailyWorkHours = 8, rules = UB_2026) {
+  const hours = Math.min(rules.standardWorkHours, Math.max(1, Number(dailyWorkHours) || rules.standardWorkHours));
+  return Math.round(rules.minimumWage * rules.floorRate * hours);
 }
 
-/** 1일 구직급여액: 평균임금 60%, 상·하한 적용 */
-export function calcDailyBenefit(dailyAverageWage, dailyWorkHours = UB_2026.standardWorkHours) {
-  const floor = dailyFloor(dailyWorkHours);
-  const base = Math.max(0, dailyAverageWage) * UB_2026.wageReplacementRate;
-  const dailyBenefit = Math.min(UB_2026.dailyCap, Math.max(floor, base));
-  const limitType = base < floor ? "floor" : base > UB_2026.dailyCap ? "cap" : "standard";
+/** 1일 구직급여액: 평균임금 60%, 상·하한 적용. 하한액이 상한액보다 높으면 하한액을 준다(고용보험법 제46조). */
+export function calcDailyBenefit(dailyAverageWage, dailyWorkHours = 8, rules = UB_2026) {
+  const floor = dailyFloor(dailyWorkHours, rules);
+  const base = Math.max(0, dailyAverageWage) * rules.wageReplacementRate;
+  const dailyBenefit = Math.max(floor, Math.min(rules.dailyCap, base));
+  const limitType = floor >= rules.dailyCap || base < floor ? "floor" : base > rules.dailyCap ? "cap" : "standard";
   return { baseDailyBenefit: base, dailyBenefit, limitType, floor };
 }
 
