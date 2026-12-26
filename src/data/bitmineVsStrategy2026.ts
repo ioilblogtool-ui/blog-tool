@@ -1,5 +1,5 @@
 import { BTC_PRICE_JUNE_2026, BTC_YEARS } from "./bitcoinAnnualReturn";
-import { ethereumReturnRows } from "./ethereumHistoricalReturns20152026";
+import { ETH_PRICE_JUNE_2026, ethereumReturnRows } from "./ethereumHistoricalReturns20152026";
 
 // ── 타입 ──────────────────────────────────────────
 
@@ -111,20 +111,21 @@ const pct = (value: number) => `${value > 0 ? "+" : ""}${value}%`;
 const btc2023 = BTC_YEARS.find((y) => y.year === 2023)!;
 const btc2026 = BTC_YEARS.find((y) => y.year === 2026)!;
 const eth2023 = ethereumReturnRows.find((y) => y.year === 2023)!;
-const eth2026 = ethereumReturnRows.find((y) => y.year === 2026)!;
+const ethEnd2022 = ethereumReturnRows.find((y) => y.year === 2022)!.end;
+const ethEnd2025 = ethereumReturnRows.find((y) => y.year === 2025)!.end;
 
 export const BVS_PRICE_HISTORY: YearPriceRow[] = [
   {
     year: 2023,
     label: "2023년 (연초 → 연말)",
     btcRange: `${usd(Math.round(btc2023.startPrice))} → ${usd(Math.round(btc2023.endPrice))} (${pct(Math.round(btc2023.returnPct))})`,
-    ethRange: `${usd(eth2023.startPrice!)} → ${usd(eth2023.endPrice)} (${pct(Math.round(eth2023.returnRate!))})`,
+    ethRange: `${usd(Math.round(ethEnd2022))} → ${usd(Math.round(eth2023.end))} (${pct(Math.round(eth2023.returnRate!))})`,
   },
   {
     year: 2026,
     label: "2026년 (연초 → 6월 말)",
     btcRange: `${usd(Math.round(btc2026.startPrice))} → ${usd(BTC_PRICE_JUNE_2026)} (${pct(Math.round((BTC_PRICE_JUNE_2026 / btc2026.startPrice - 1) * 100))})`,
-    ethRange: `${usd(eth2026.startPrice!)} → ${usd(eth2026.endPrice)} (${pct(Math.round(eth2026.returnRate!))})`,
+    ethRange: `${usd(Math.round(ethEnd2025))} → ${usd(Math.round(ETH_PRICE_JUNE_2026))} (${pct(Math.round((ETH_PRICE_JUNE_2026 / ethEnd2025 - 1) * 100))})`,
   },
 ];
 
