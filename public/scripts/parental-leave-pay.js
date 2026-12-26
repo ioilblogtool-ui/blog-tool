@@ -1,3 +1,4 @@
+import { shareInputs } from "./form-share-url.js?v=20261226b";
 import { LEAVE_PAY_PHASES, allowedLeaveMonths, estimateLeavePay, leavePayForMonth } from "./parental-leave-pay-core.js?v=20261207";
 
 const $ = (id) => document.getElementById(id);
@@ -145,4 +146,5 @@ if (page === "parental-leave-pay") {
   });
 
   renderParentalLeavePay();
+  shareInputs({ wage: "leavePayMonthlyWage", months: "leavePayMonths", ext: "leavePayExtensionType", who: "leavePayUser", start: "leavePayStartMonth" });
 }

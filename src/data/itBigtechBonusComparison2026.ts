@@ -85,7 +85,6 @@ export const BIGTECH_COMPANIES: BigtechCompanyConfig[] = [
   },
 ];
 
-export const BIGTECH_SIMPLE_TAX_RATE = 0.22;
 
 export interface BigtechCompanyProfile {
   id: BigtechCompanyId;

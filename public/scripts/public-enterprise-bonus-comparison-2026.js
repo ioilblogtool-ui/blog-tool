@@ -1,3 +1,5 @@
+import { bonusAfterTax } from "./bonus-net-core.js?v=20261226a";
+
 (() => {
   const root = document.querySelector(".pebc-page");
   const dataEl = document.getElementById("pebc-data");
@@ -36,7 +38,7 @@
 
   function calcEntry(entry) {
     const grossBonus = state.salary * (entry.defaultSalaryPercent / 100);
-    const netBonus = grossBonus * (1 - Number(cfg.taxRate || 0.22));
+    const { net: netBonus } = bonusAfterTax(state.salary, grossBonus);
     return {
       ...entry,
       grossBonus,

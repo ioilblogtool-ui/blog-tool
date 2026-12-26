@@ -17,7 +17,7 @@ export interface RelatedLink {
 export const CJSC_META = {
   slug: "cleaning-job-salary-calculator-2026",
   title: "건물 미화 월급 계산기 2027",
-  seoTitle: "건물 미화 월급 계산기 2027 | 파트타임 실수령액 바로 계산",
+  seoTitle: "건물 미화 월급 계산기 2027 | 주휴수당 포함 세전 월급 바로 계산",
   seoDescription:
     "하루 근무시간·주 근무일수 입력하면 건물 미화 파트타임 예상 월급 바로 계산. 주휴수당 적용 여부 포함.",
   updatedAt: "2026-12-25",

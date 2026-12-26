@@ -1,4 +1,5 @@
 ---
+import { bonusAfterTax } from "../../../public/scripts/bonus-net-core.js";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
@@ -11,7 +12,6 @@ import {
   BONUS_RANKING_FAQ,
   BONUS_HUB_CARDS,
   CBR_BASE_SALARY,
-  CBR_TAX_RATE,
   CBR_KPI,
   CBR_META,
   BONUS_RANKING_INDUSTRY_COLORS,
@@ -67,7 +67,6 @@ const config = {
   entries: sorted,
   top10,
   baseSalary: CBR_BASE_SALARY,
-  taxRate: CBR_TAX_RATE,
   industryLabels: BONUS_RANKING_INDUSTRY_LABELS,
   industryColors: BONUS_RANKING_INDUSTRY_COLORS,
 };
@@ -176,7 +175,7 @@ const seoIntro = [
           <tbody id="cbrTableBody">
             {sorted.map((entry, i) => {
               const gross = CBR_BASE_SALARY * entry.salaryPercent / 100;
-              const net = gross * (1 - CBR_TAX_RATE);
+              const { net } = bonusAfterTax(CBR_BASE_SALARY, gross);
               return (
                 <tr data-cbr-industry={entry.industry}>
                   <td><span class="cbr-rank-badge">{i + 1}</span></td>

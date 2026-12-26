@@ -1,3 +1,5 @@
+import { shareInputs } from "./form-share-url.js?v=20261226b";
+
 (function () {
   const root = document.querySelector('[data-calculator="samsung-electronics-housing-loan-benefit-calculator"]');
   if (!root) return;
@@ -48,7 +50,7 @@
 
   function readState() {
     return {
-      principal: clamp(parseNumber(inputs.principal?.value), 0, 1000000000),
+      principal: clamp(parseNumber(inputs.principal?.value), 0, 10_000_000_000),
       benefitRate: clamp(parseNumber(inputs.benefitRate?.value), 0, 10),
       marketRate: clamp(parseNumber(inputs.marketRate?.value), 0, 15),
       years: clamp(parseNumber(inputs.years?.value), 1, 40),
@@ -182,6 +184,8 @@
     renderWarning(state, result);
     renderMarketRows(state);
     renderPrincipalRows(state);
+    writeText(root.querySelector("[data-sehl-caption=\"market\"]"), `${formatWon(state.principal)}·복지금리 ${formatPercent(state.benefitRate)} 기준 시중금리별 이자 절감액`);
+    writeText(root.querySelector("[data-sehl-caption=\"principal\"]"), `복지금리 ${formatPercent(state.benefitRate)}, 시중금리 ${formatPercent(state.marketRate)} 기준 대출원금별 절감액`);
   }
 
   function reset() {
@@ -223,4 +227,5 @@
   });
 
   render();
+  shareInputs({ principal: "sehlPrincipal", benefit: "sehlBenefitRate", market: "sehlMarketRate", years: "sehlYears", tax: "sehlTaxRate" });
 })();

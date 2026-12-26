@@ -16,7 +16,6 @@ export interface TelecomCompanyConfig {
   badges: EvidenceBadge[];
 }
 
-export const TELECOM_SIMPLE_TAX_RATE = 0.22;
 
 export const TELECOM_COMPANIES: TelecomCompanyConfig[] = [
   {

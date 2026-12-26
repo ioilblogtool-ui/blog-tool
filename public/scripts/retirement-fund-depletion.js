@@ -1,3 +1,5 @@
+import { requiredAssets, simulateRetirement } from "./living-cost-core.js?v=20261226b";
+
 const rfdConfigEl = document.getElementById("rfdConfig");
 const {
   defaults = {},
@@ -110,68 +112,29 @@ function calcMonthlyCostAtRetirement(input) {
   return input.monthlyLivingCost * Math.pow(1 + input.inflationRate, years);
 }
 
+// 국민연금은 물가에 맞춰 오르므로 오늘 기준 예상액을 은퇴 시점 금액으로 바꾼다.
+function pensionAtRetirement(input) {
+  return input.monthlyPension * Math.pow(1 + input.inflationRate, input.retirementAge - input.currentAge);
+}
+
 function calcAnnualNetExpenseAtRetirement(input) {
   const monthlyCost = calcMonthlyCostAtRetirement(input);
-  const monthlyIncome = input.monthlyPension + input.otherRetirementIncome;
+  const monthlyIncome = pensionAtRetirement(input) + input.otherRetirementIncome;
   return Math.max(0, (monthlyCost - monthlyIncome) * 12);
 }
 
-function simulateRetirementYears(input, startingAssets) {
-  const projection = [];
-  const retirementYears = input.lifeExpectancy - input.retirementAge;
-  let balance = startingAssets;
-  let annualExpense = calcMonthlyCostAtRetirement(input) * 12;
-  const annualIncome = (input.monthlyPension + input.otherRetirementIncome) * 12;
-  let depletionAge = null;
-  let depletionYearOffset = null;
+const retirementPlan = (input) => ({
+  annualExpense: calcMonthlyCostAtRetirement(input) * 12,
+  annualPension: pensionAtRetirement(input) * 12,
+  annualOther: input.otherRetirementIncome * 12,
+  inflation: input.inflationRate,
+  returnRate: input.annualReturnRate,
+  retirementAge: input.retirementAge,
+  retirementYears: input.lifeExpectancy - input.retirementAge,
+});
 
-  for (let i = 0; i <= retirementYears; i += 1) {
-    const age = input.retirementAge + i;
-    const startBalance = balance;
-    const netExpense = Math.max(0, annualExpense - annualIncome);
-    const investmentReturn = startBalance * input.annualReturnRate;
-    const endBalance = startBalance + investmentReturn - netExpense;
-
-    projection.push({
-      age,
-      yearOffset: i,
-      startBalance,
-      annualExpense,
-      annualIncome,
-      investmentReturn,
-      endBalance,
-    });
-
-    if (depletionAge === null && endBalance <= 0) {
-      depletionAge = age;
-      depletionYearOffset = i;
-    }
-
-    balance = endBalance;
-    annualExpense *= 1 + input.inflationRate;
-  }
-
-  return { projection, depletionAge, depletionYearOffset };
-}
-
-function calcRequiredAssetsAtRetirement(input) {
-  let low = 0;
-  let high = 10000000000;
-
-  for (let i = 0; i < 60; i += 1) {
-    const mid = (low + high) / 2;
-    const simulated = simulateRetirementYears(input, mid);
-    const last = simulated.projection[simulated.projection.length - 1];
-
-    if (last.endBalance >= 0 && simulated.depletionAge === null) {
-      high = mid;
-    } else {
-      low = mid;
-    }
-  }
-
-  return Math.round(high);
-}
+const simulateRetirementYears = (input, startingAssets) => simulateRetirement({ ...retirementPlan(input), startingAssets });
+const calcRequiredAssetsAtRetirement = (input) => requiredAssets(retirementPlan(input));
 
 function calcRequiredAdditionalMonthlyContribution(shortfallAmount, input) {
   if (shortfallAmount <= 0) return 0;

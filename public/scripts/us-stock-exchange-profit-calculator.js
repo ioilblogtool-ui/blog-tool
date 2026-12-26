@@ -1,3 +1,4 @@
+import { shareInputs } from "./form-share-url.js?v=20261226b";
 const $ = (id) => document.getElementById(id);
 const won = (v) => `${Math.round(v).toLocaleString("ko-KR")}원`;
 const usd = (v) => `$${Number(v).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
@@ -39,13 +40,15 @@ function calculate(input) {
     fxProfitKrw,
     fxImpactRatePoint,
     fxImpactRatio,
-    rows: simulationRows(buyAmountKrw, sellAmountUsd),
+    rows: simulationRows(buyAmountKrw, sellAmountUsd, input.sellExchangeRate),
   };
 }
 
-function simulationRows(buyAmountKrw, sellAmountUsd) {
+// 입력한 매도 환율을 가운데 두고 위아래 200원을 50원 간격으로 보여준다.
+function simulationRows(buyAmountKrw, sellAmountUsd, sellRate) {
   const rows = [];
-  for (let rate = 1100; rate <= 1500; rate += 50) {
+  const center = Math.max(250, Math.round((sellRate || 1300) / 50) * 50);
+  for (let rate = center - 200; rate <= center + 200; rate += 50) {
     const sellKrw = sellAmountUsd * rate;
     const profit = sellKrw - buyAmountKrw;
     rows.push({ rate, sellKrw, profit, returnRate: buyAmountKrw > 0 ? (profit / buyAmountKrw) * 100 : 0 });
@@ -129,5 +132,6 @@ document.addEventListener("DOMContentLoaded", () => {
     await navigator.clipboard?.writeText(window.location.href);
   });
   render();
+  shareInputs({ buyRate: "usepBuyRate", sellRate: "usepSellRate", buy: "usepBuyPrice", sell: "usepSellPrice", qty: "usepQuantity", fee: "usepFeeRate", useFee: "usepIncludeFee" });
 });
 

@@ -89,10 +89,10 @@ const faqSchema = PSC_FAQ.map((item) => ({
           <p class="panel-heading__summary">대표 케이스를 먼저 선택한 뒤 근무 형태·경력·지역을 조정하세요.</p>
         </div>
         <div class="psc-preset-grid">
-          {PSC_PRESETS.map((preset, index) => (
+          {PSC_PRESETS.map((preset) => (
             <button
               type="button"
-              class={`psc-preset-btn${index === 0 ? " is-active" : ""}`}
+              class={`psc-preset-btn${JSON.stringify({ ...PSC_DEFAULT_INPUT, ...preset.input }) === JSON.stringify(PSC_DEFAULT_INPUT) ? " is-active" : ""}`}
               data-preset={preset.id}
             >
               <strong>{preset.label}</strong>

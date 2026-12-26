@@ -63,6 +63,7 @@ import { readParam, writeParams } from "./url-state.js";
   }
 
   function renderBreakdown(state, result) {
+    document.querySelectorAll("[data-ucc-years]").forEach((el) => { el.textContent = `${state.yearsEnrolled}년`; });
     const wrap = $("[data-ucc-breakdown]");
     if (!wrap) return;
     const viewMode = getViewMode();

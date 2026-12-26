@@ -87,10 +87,10 @@ const faqSchema = NSC_FAQ.map((item) => ({
           <p class="panel-heading__summary">대표 케이스를 먼저 선택한 뒤 병원 유형·연차·나이트 조건을 조정하세요.</p>
         </div>
         <div class="nsc-preset-grid">
-          {NSC_PRESETS.map((preset, index) => (
+          {NSC_PRESETS.map((preset) => (
             <button
               type="button"
-              class={`nsc-preset-btn${index === 0 ? " is-active" : ""}`}
+              class={`nsc-preset-btn${JSON.stringify({ ...NSC_DEFAULT_INPUT, ...preset.input }) === JSON.stringify(NSC_DEFAULT_INPUT) ? " is-active" : ""}`}
               data-preset={preset.id}
             >
               <strong>{preset.label}</strong>

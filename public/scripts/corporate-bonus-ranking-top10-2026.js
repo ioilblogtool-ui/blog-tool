@@ -2,7 +2,7 @@
   "use strict";
 
   const cfg = JSON.parse(document.getElementById("cbrConfig")?.textContent || "{}");
-  const { entries = [], top10 = [], baseSalary = 60_000_000, taxRate = 0.22, industryColors = {}, industryLabels = {} } = cfg;
+  const { entries = [], top10 = [], baseSalary = 60_000_000, industryColors = {}, industryLabels = {} } = cfg;
 
   let state = { activeIndustry: "all" };
   let chart = null;
