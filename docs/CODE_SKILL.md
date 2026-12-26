@@ -235,3 +235,14 @@ python scripts/generate-og-tools.py
 - 내부 링크에 base 경로를 붙일 때는 `src/utils/base.ts` 의 `withBase` 를 import 해서 쓴다. 컴포넌트·페이지 안에 로컬 복사본을 만들지 않는다.
 - `withBase` 는 외부 URL(`https://`, `mailto:` 등)을 그대로 둔다. 로컬 복사본은 외부 URL 앞에 `/` 를 붙여 `/https://...` 로 깨뜨린 사례가 있다.
 - 내부 링크는 항상 트레일링 슬래시(`/tools/<slug>/`)를 붙이고, 대상이 `/tools/` 인지 `/reports/` 인지 확인한다. 깨진 내부 링크는 `check-seo.mjs` 가 CI 오류로 잡는다.
+
+---
+
+## 최근 환율을 기본값으로 쓰기
+
+"지금 환율"이 기본값이어야 하는 계산기는 환율을 숫자로 적지 말고 `public/scripts/exchange-rate.js`의 `useTodayRates`를 쓴다. 값은 `/api/exchange-rates`가 하루 한 번 바뀌는 유럽중앙은행 자료로 준다.
+
+- 페이지에는 환율을 받지 못할 때 쓸 기본값과 안내 문구(`class="fx-note"`)를 적어 둔다.
+- 공유 주소에 담긴 환율과 직접 입력한 환율은 덮어쓰지 않는다(`param`, `keep`).
+- 기준일이 있는 리포트와 과거 수치, 다른 값과 묶인 예시(SK하이닉스 ADR 등)에는 쓰지 않는다. 숫자가 서로 맞지 않게 된다.
+- 검사: `node scripts/check-exchange-rates.mjs`, 배포 후 `--live`

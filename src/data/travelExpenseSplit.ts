@@ -74,9 +74,9 @@ export const EXPENSE_CATEGORY_LABELS: Record<ExpenseCategory, string> = {
 
 export const CURRENCY_OPTIONS = [
   { code: "KRW", label: "원화", unit: "원", exchangeRate: 1 },
-  { code: "JPY", label: "엔화", unit: "엔", exchangeRate: 9.5 },
-  { code: "USD", label: "달러", unit: "달러", exchangeRate: 1400 },
-  { code: "EUR", label: "유로", unit: "유로", exchangeRate: 1500 },
+  { code: "JPY", label: "엔화", unit: "엔", exchangeRate: 8.241 },
+  { code: "USD", label: "달러", unit: "달러", exchangeRate: 1335 },
+  { code: "EUR", label: "유로", unit: "유로", exchangeRate: 1428 },
 ] as const;
 
 export const TES_DEFAULT_PARTICIPANTS: Participant[] = [

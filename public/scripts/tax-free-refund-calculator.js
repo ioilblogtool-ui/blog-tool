@@ -1,5 +1,6 @@
 // url-state.js는 브라우저에 캐시될 수 있어 deleteParams가 있는 사본을 받도록 버전 쿼리를 붙인다.
 import { readParam, writeParams, deleteParams } from "./url-state.js?v=20261027";
+import { rateNote, roundRate, useTodayRates } from "./exchange-rate.js";
 
 const configEl = document.getElementById("tfrConfig");
 const config = configEl ? JSON.parse(configEl.textContent || "{}") : {};
@@ -76,6 +77,14 @@ function setError(key, text) {
   if (el) el.textContent = text;
 }
 
+// ─── 최근 환율 ───
+let todayRates = null;
+function showFxNote(country) {
+  const rate = todayRates?.[country.currency];
+  const note = $("#tfrFxNote");
+  if (note && todayRates) note.textContent = rate ? rateNote(country.currency, rate) : "실제 환율로 바꿔 입력하세요.";
+}
+
 // ─── 국가 전환 ───
 function applyCountry(code, { resetAmount }) {
   const country = findCountry(code);
@@ -97,6 +106,7 @@ function applyCountry(code, { resetAmount }) {
     formatAmountField(country);
   }
   if (!state.fxEdited) fields.fx.value = String(FX[country.currency] || "");
+  showFxNote(country);
 
   const rateWrap = $("[data-tfr-rate-wrap]");
   if (rateWrap) rateWrap.hidden = !country.reducedRate;
@@ -336,3 +346,17 @@ $("#tfrCopyLinkBtn")?.addEventListener("click", async (event) => {
 
 hydrateFromUrl();
 render();
+useTodayRates({
+  // 직접 입력했는지는 state.fxEdited 가 통화별로 관리한다
+  apply: (rates) => {
+    todayRates = rates;
+    Object.keys(FX).forEach((code) => {
+      if (FX[code] && rates[code]) FX[code] = roundRate(rates[code].krw);
+    });
+    const country = findCountry(state.country);
+    showFxNote(country);
+    if (state.fxEdited || !FX[country.currency]) return;
+    fields.fx.value = String(FX[country.currency]);
+    render();
+  },
+});

@@ -1,3 +1,5 @@
+import { roundRate, useTodayRates } from "./exchange-rate.js";
+
 (() => {
   const root = document.querySelector(".ist-page");
   if (!root) return;
@@ -148,7 +150,7 @@
     const tier = currentTier(school);
     if (!school || !tier) return;
 
-    const fxRate = num(fxRateInput.value, 1380);
+    const fxRate = num(fxRateInput.value, 1335);
     const children = Math.max(1, Math.round(num(childrenInput.value, 1)));
     const incomeManwon = num(incomeInput.value, 0);
     const years = Math.max(1, Math.round(num(yearsInput.value, tier.suggestedYears)));
@@ -244,4 +246,13 @@
   });
 
   populateSchools();
+  useTodayRates({
+    input: fxRateInput,
+    note: document.getElementById("istFxNote"),
+    apply: ({ USD }, keep) => {
+      if (keep) return;
+      fxRateInput.value = String(roundRate(USD.krw));
+      render();
+    },
+  });
 })();

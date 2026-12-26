@@ -29,40 +29,40 @@ export interface MethodConfig {
 
 // ─── 통화 목록 ─────────────────────────────────────────────
 export const CURRENCIES: CurrencyInfo[] = [
-  { code: "JPY", label: "일본 엔화 (JPY)",        unit: 100, defaultRate: 900  },
-  { code: "USD", label: "미국 달러 (USD)",         unit: 1,   defaultRate: 1380 },
-  { code: "EUR", label: "유로 (EUR)",              unit: 1,   defaultRate: 1500 },
-  { code: "THB", label: "태국 바트 (THB)",         unit: 1,   defaultRate: 38   },
-  { code: "VND", label: "베트남 동 (VND, 100동)",  unit: 100, defaultRate: 5.5  },
-  { code: "SGD", label: "싱가포르 달러 (SGD)",     unit: 1,   defaultRate: 1030 },
-  { code: "TWD", label: "대만 달러 (TWD)",         unit: 1,   defaultRate: 43   },
-  { code: "PHP", label: "필리핀 페소 (PHP)",       unit: 1,   defaultRate: 24   },
+  { code: "JPY", label: "일본 엔화 (JPY)",        unit: 100, defaultRate: 824.1  },
+  { code: "USD", label: "미국 달러 (USD)",         unit: 1,   defaultRate: 1335 },
+  { code: "EUR", label: "유로 (EUR)",              unit: 1,   defaultRate: 1428 },
+  { code: "THB", label: "태국 바트 (THB)",         unit: 1,   defaultRate: 39.36   },
+  { code: "VND", label: "베트남 동 (VND, 100동)",  unit: 100, defaultRate: 5.13  },
+  { code: "SGD", label: "싱가포르 달러 (SGD)",     unit: 1,   defaultRate: 1027 },
+  { code: "TWD", label: "대만 달러 (TWD)",         unit: 1,   defaultRate: 40.38   },
+  { code: "PHP", label: "필리핀 페소 (PHP)",       unit: 1,   defaultRate: 20.82   },
 ];
 
 // ─── 국가 프리셋 ────────────────────────────────────────────
 export const COUNTRY_PRESETS: CountryPreset[] = [
   {
-    country: "일본", flag: "🇯🇵", currency: "JPY", unit: 100, defaultRate: 900,
+    country: "일본", flag: "🇯🇵", currency: "JPY", unit: 100, defaultRate: 824.1,
     tip: "대부분의 대형 매장·교통·편의점은 카드 가능. 소규모 식당·전통 시장은 현금 선호. 트래블카드 70% + 엔화 현금 30% 조합 추천.",
   },
   {
-    country: "미국", flag: "🇺🇸", currency: "USD", unit: 1, defaultRate: 1380,
+    country: "미국", flag: "🇺🇸", currency: "USD", unit: 1, defaultRate: 1335,
     tip: "카드 결제 환경 최상. 트래블카드·신용카드 중심으로 쓰고 팁 문화 대비 소액 현금만 준비. ATM surcharge 주의.",
   },
   {
-    country: "유럽", flag: "🇪🇺", currency: "EUR", unit: 1, defaultRate: 1500,
+    country: "유럽", flag: "🇪🇺", currency: "EUR", unit: 1, defaultRate: 1428,
     tip: "카드 결제 인프라 잘 갖춰짐. DCC 원화결제 거절 필수. 소도시·재래시장은 현금 일부 필요. 트래블카드 80% + 현금 20% 추천.",
   },
   {
-    country: "태국", flag: "🇹🇭", currency: "THB", unit: 1, defaultRate: 38,
+    country: "태국", flag: "🇹🇭", currency: "THB", unit: 1, defaultRate: 39.36,
     tip: "현금 사용 비중 높음. ATM 고정 수수료(약 220밧) 발생 가능. 현금 50% + ATM 30% + 카드 20% 조합 현실적.",
   },
   {
-    country: "베트남", flag: "🇻🇳", currency: "VND", unit: 100, defaultRate: 5.5,
+    country: "베트남", flag: "🇻🇳", currency: "VND", unit: 100, defaultRate: 5.13,
     tip: "VND 국내 환전 어렵고 단위가 큼. USD 환전 후 현지에서 VND로 교환하는 방식이 일반적. ATM 한도와 수수료 사전 확인 필요.",
   },
   {
-    country: "싱가포르", flag: "🇸🇬", currency: "SGD", unit: 1, defaultRate: 1030,
+    country: "싱가포르", flag: "🇸🇬", currency: "SGD", unit: 1, defaultRate: 1027,
     tip: "카드·트래블카드 결제 환경 최상. 현금 필요성 낮음. 트래블카드 중심으로 결제하고 소액 현금만 보조로 준비.",
   },
 ];

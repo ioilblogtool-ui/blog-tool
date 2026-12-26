@@ -234,7 +234,7 @@ export const AI_CALC_META = {
   subtitle:
     "ChatGPT, Claude, Cursor, Perplexity, Canva, Notion AI 같은 툴을 조합했을 때 월간·연간 비용과 예산별 추천 스택을 바로 확인하는 계산기입니다.",
   updatedAt: "2026년 4월",
-  defaultExchangeRate: 1380,
+  defaultExchangeRate: 1335,
   priceNote:
     "가격 정보는 각 서비스 공식 페이지의 개인 플랜 기준 정가를 참고해 수동 정리한 값입니다. 실제 청구액은 환율, VAT, 카드 수수료, 연간 결제 할인 여부에 따라 달라질 수 있습니다.",
 };

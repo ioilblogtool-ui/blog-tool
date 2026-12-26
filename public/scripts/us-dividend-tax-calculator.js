@@ -1,8 +1,9 @@
 import { calcUsDividend, US_WITHHOLDING } from "./us-dividend-tax-core.js?v=20261225";
 import { readParam, writeParams } from "./url-state.js";
+import { roundRate, useTodayRates } from "./exchange-rate.js";
 
 (() => {
-  const DEFAULTS = { dividendUsd: 1000, rate: 1380, annualIncome: 5_000_000, otherIncome: 40_000_000 };
+  const DEFAULTS = { dividendUsd: 1000, rate: 1335, annualIncome: 5_000_000, otherIncome: 40_000_000 };
   const state = { ...DEFAULTS };
 
   const fmtKrw = n => {
@@ -90,4 +91,16 @@ import { readParam, writeParams } from "./url-state.js";
   });
   showAll();
   render();
+  useTodayRates({
+    input: els.rate,
+    param: "r",
+    note: document.getElementById("udtaFxNote"),
+    apply: ({ USD }, keep) => {
+      DEFAULTS.rate = roundRate(USD.krw); // 초기화해도 최근 환율로 돌아간다
+      if (keep) return;
+      state.rate = DEFAULTS.rate;
+      show(els.rate, state.rate);
+      render();
+    },
+  });
 })();

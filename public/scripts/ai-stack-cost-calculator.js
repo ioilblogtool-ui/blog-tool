@@ -1,5 +1,6 @@
 import { buildDefaultOptions } from "./chart-config.js";
 import { readBool, readParam, writeParams } from "./url-state.js";
+import { roundRate, useTodayRates } from "./exchange-rate.js";
 
 const configEl = document.getElementById("aiStackCalculatorConfig");
 const config = JSON.parse(configEl?.textContent || "{}");
@@ -485,6 +486,19 @@ document.addEventListener("DOMContentLoaded", () => {
   calculateBtn?.addEventListener("click", runCalculation);
   resetBtn?.addEventListener("click", resetState);
   copyBtn?.addEventListener("click", copyLink);
+  useTodayRates({
+    input: exchangeRateInput,
+    param: "fx",
+    note: document.getElementById("aiFxNote"),
+    apply: ({ USD }, keep) => {
+      const rate = roundRate(USD.krw);
+      AI_DEFAULT_STATE.exchangeRate = rate; // 초기화해도 최근 환율로 돌아간다
+      AI_CALC_META.defaultExchangeRate = rate;
+      if (keep || !exchangeRateInput) return;
+      exchangeRateInput.value = String(rate);
+      runCalculation();
+    },
+  });
 
   if (window.Chart) {
     initDonutChart();
