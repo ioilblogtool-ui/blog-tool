@@ -90,20 +90,11 @@ const grade3 = NH_COST_TABLE.find(r => r.grade === "3")!;
             {NH_COST_TABLE.map(row => (
               <tr>
                 <td><strong>{row.label}</strong></td>
-                {row.grade === "5" ? (
-                  <>
-                    <td class="nhc-cost-table__na">이용 불가</td>
-                    <td class="nhc-cost-table__na">—</td>
-                  </>
-                ) : (
-                  <>
-                    <td>{row.facilityBurdenGeneral.toLocaleString()}원</td>
-                    <td>{row.facilityTotalGeneral.toLocaleString()}원</td>
-                  </>
-                )}
+                <td>{row.facilityBurdenGeneral.toLocaleString()}원</td>
+                <td>{row.facilityTotalGeneral.toLocaleString()}원</td>
                 <td>{row.homeCareBurdenGeneral.toLocaleString()}원</td>
                 <td class="nhc-cost-table__diff">
-                  {row.grade !== "5" ? `+${row.diff.toLocaleString()}원` : "—"}
+                  +{row.diff.toLocaleString()}원
                 </td>
               </tr>
             ))}
@@ -111,7 +102,7 @@ const grade3 = NH_COST_TABLE.find(r => r.grade === "3")!;
         </table>
       </div>
       <p style="font-size:0.75rem;color:var(--color-text-muted);margin-top:0.5rem">
-        * 요양원 추가비용(식비·기타 약 22만원) 포함 기준 / 재가는 월 한도 100% 이용 가정 / 추정값
+        * 3~5등급은 가족이 돌보기 어려운 사정 등을 인정받아야 요양원에 들어갈 수 있습니다. 요양원 추가비용(식비·기타 약 22만원) 포함 기준 / 재가는 월 한도 100% 이용 가정 / 추정값
       </p>
     </section>
 

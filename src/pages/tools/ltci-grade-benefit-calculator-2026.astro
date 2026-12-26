@@ -104,7 +104,7 @@ const description = "장기요양 1~5등급 입력하면 월 급여 한도·본�
         <InfoNotice
           title="참고 안내"
           lines={[
-            "수가는 건강보험공단 고시(2026년 기준) 추정치이며 지역·시설에 따라 다를 수 있습니다.",
+            "월 한도액과 시설 수가는 보건복지부가 정한 2026년 금액입니다. 재가급여는 한도를 모두 쓴 경우로 계산합니다.",
             "시설급여에는 식비·이미용비 등 비급여 항목이 별도로 발생합니다.",
           ]}
         />
@@ -130,7 +130,7 @@ const description = "장기요양 1~5등급 입력하면 월 급여 한도·본�
                 <td><strong>{g.label}</strong></td>
                 <td>{g.homeCareLimit.toLocaleString()}원</td>
                 <td style={g.eligible ? "color:var(--color-brand-primary);font-weight:600" : "color:#92400e;font-weight:600"}>
-                  {g.eligible ? "가능" : "불가"}
+                  {!g.eligible ? "불가" : Number(g.grade) >= 3 ? "사유 인정 시 가능" : "가능"}
                 </td>
                 <td style="font-size:0.8125rem;color:#5d6b82;white-space:normal">{g.desc}</td>
               </tr>
@@ -154,7 +154,7 @@ const description = "장기요양 1~5등급 입력하면 월 급여 한도·본�
             </div>
             <p class="ltci-service-card__desc">{s.desc}</p>
             <p class="ltci-service-card__rate">
-              단위당 약 {s.ratePerUnit.toLocaleString()}원/{s.unit}&nbsp;<span style="font-size:0.75rem;color:var(--color-text-muted)">(추정)</span>
+              {s.ratePerUnit && <>1{s.unit}&nbsp;{s.ratePerUnit.toLocaleString()}원&nbsp;</>}<span style="font-size:0.75rem;color:var(--color-text-muted)">{s.rateNote}</span>
             </p>
           </article>
         ))}
@@ -276,4 +276,4 @@ const description = "장기요양 1~5등급 입력하면 월 급여 한도·본�
   </main>
 </BaseLayout>
 
-<script src="/scripts/ltci-grade-benefit-calculator-2026.js" defer></script>
+<script src="/scripts/ltci-grade-benefit-calculator-2026.js?v=20261225f" defer></script>

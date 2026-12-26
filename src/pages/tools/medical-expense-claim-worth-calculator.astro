@@ -15,12 +15,11 @@ import {
   MECC_CLAIM_STEPS,
   MECC_META,
   NON_CLAIM_DISCOUNT_PERIOD_MONTHS,
-  NHI_COVERED_RATE,
+  MECC_HOSPITALS,
 } from "../../data/medicalExpenseClaimCalculator";
 
 const config = {
   generations: MECC_GENERATIONS,
-  nhiRate: NHI_COVERED_RATE,
   nonClaimPeriod: NON_CLAIM_DISCOUNT_PERIOD_MONTHS,
   defaults: MECC_DEFAULT,
 };
@@ -85,13 +84,19 @@ const relatedLinks = MECC_RELATED_LINKS;
           </div>
 
           <div class="form-grid form-grid--compact" style="margin-top:12px">
+            <label class="field field-span-full" id="hospitalTypeField">
+              <span>병원 종류</span>
+              <select id="hospitalTypeInput" class="select">
+                {MECC_HOSPITALS.map((h) => <option value={h.id}>{h.label}</option>)}
+              </select>
+            </label>
             <label class="field field-span-full">
-              <span>급여 진료비</span>
+              <span>급여 진료비 총액</span>
               <div class="input-with-unit">
                 <input type="number" id="coveredFeeInput" value={MECC_DEFAULT.coveredFee} min="0" step="1000" />
                 <span>원</span>
               </div>
-              <p class="field__hint">급여 항목(건강보험 적용 진료비)</p>
+              <p class="field__hint">공단부담금을 포함한 급여 진료비 전체</p>
             </label>
             <label class="field">
               <span>비급여 진료비</span>
@@ -101,7 +106,7 @@ const relatedLinks = MECC_RELATED_LINKS;
               </div>
             </label>
             <label class="field">
-              <span>약제비</span>
+              <span>약국에서 낸 돈</span>
               <div class="input-with-unit">
                 <input type="number" id="medicineFeeInput" value={MECC_DEFAULT.medicineFee} min="0" step="1000" />
                 <span>원</span>
@@ -144,7 +149,7 @@ const relatedLinks = MECC_RELATED_LINKS;
             <label class="field">
               <span>비급여 자기부담률</span>
               <div class="input-with-unit">
-                <input type="number" id="nonCoveredCoPayRateInput" value="30" min="0" max="100" step="1" />
+                <input type="number" id="nonCoveredCoPayRateInput" value="20" min="0" max="100" step="1" />
                 <span>%</span>
               </div>
             </label>
@@ -154,7 +159,7 @@ const relatedLinks = MECC_RELATED_LINKS;
         <!-- Panel 3: 무청구 할인 (선택) -->
         <article class="panel">
           <div class="mecc-toggle-row">
-            <span class="mecc-toggle-label">무청구 할인 특약 있음</span>
+            <span class="mecc-toggle-label">2년 미청구 할인 반영</span>
             <button class="mecc-toggle" id="discountToggle" aria-pressed="false">OFF</button>
           </div>
           <div class="mecc-toggle-target" id="discountFields" hidden>
@@ -176,10 +181,10 @@ const relatedLinks = MECC_RELATED_LINKS;
               <label class="field field-span-full">
                 <span>현재 무청구 경과 기간</span>
                 <div class="input-with-unit">
-                  <input type="number" id="monthsElapsedInput" value="0" min="0" max="36" step="1" />
+                  <input type="number" id="monthsElapsedInput" value="0" min="0" max="24" step="1" />
                   <span>개월</span>
                 </div>
-                <p class="field__hint">0~35개월: 할인 미달성 / 36개월: 이미 할인 적용 중</p>
+                <p class="field__hint">마지막으로 보험금을 받은 뒤 지난 기간. 24개월 이상이면 24로 넣으세요. 4세대는 비급여, 5세대는 비중증 비급여 보험금 기준입니다.</p>
               </label>
             </div>
           </div>
@@ -301,10 +306,10 @@ const relatedLinks = MECC_RELATED_LINKS;
               <p>비급여 자기부담률</p><strong id="genInfoNonCoveredCoPayRate">-</strong>
             </div>
             <div class="mecc-gen-info-item">
-              <p>통원 공제금액</p><strong id="genInfoOutpatientDeductible">-</strong>
+              <p>통원 최소 공제</p><strong id="genInfoOutpatientDeductible">-</strong>
             </div>
             <div class="mecc-gen-info-item">
-              <p>약제비 공제금액</p><strong id="genInfoMedicineDeductible">-</strong>
+              <p>따로 적용되는 최소 공제</p><strong id="genInfoMedicineDeductible">-</strong>
             </div>
           </div>
           <p class="mecc-gen-info-note" id="genInfoNote"></p>
@@ -348,19 +353,19 @@ const relatedLinks = MECC_RELATED_LINKS;
         <div class="logic-grid">
           <div class="logic-card">
             <strong>급여 환급</strong>
-            <p>급여 진료비 × (1-공단부담률) → 통원공제 적용 후 → (1-자기부담률)</p>
+            <p>급여 진료비 중 내가 낸 돈 - (자기부담률 금액과 최소 공제 중 큰 금액)</p>
           </div>
           <div class="logic-card">
             <strong>비급여 환급</strong>
-            <p>비급여 진료비 × (1-비급여 자기부담률)</p>
+            <p>1~3세대는 급여와 합쳐 한 번, 4·5세대는 비급여만 따로 최소 공제를 적용</p>
           </div>
           <div class="logic-card">
             <strong>약제비 환급</strong>
-            <p>약제비 - 약제비 공제금액 (세대별 5천~8천원)</p>
+            <p>2·3세대는 8천원과 자기부담률 중 큰 금액, 4·5세대는 급여에 합산</p>
           </div>
           <div class="logic-card">
             <strong>무청구 할인 손실</strong>
-            <p>월 보험료 × 할인율 × 잔여 무청구 기간(개월)</p>
+            <p>월 보험료 × 할인율 × 지금까지 쌓은 미청구 기간(최대 24개월)</p>
           </div>
         </div>
       </section>
@@ -379,15 +384,15 @@ const relatedLinks = MECC_RELATED_LINKS;
         introTitle="실손보험 청구 실익, 계산하고 결정하세요"
         intro={[
           "병원비 영수증을 들고 실손보험을 청구하려다 '이 정도 금액이면 청구할 가치가 있을까' 고민되는 경우가 많습니다. 특히 무청구 할인 특약에 가입했다면 소액 청구로 받는 환급액보다 할인 혜택을 잃는 손실이 더 클 수 있어, 단순히 진료비 영수증만 보고 청구 여부를 결정하면 오히려 손해를 보기 쉽습니다.",
-          "실손보험(실비보험)은 가입 세대(1~4세대)에 따라 자기부담률과 공제금액 기준이 다릅니다. 이 계산기는 급여 진료비는 공단부담률(통원 70%·입원 80%) 제외 후 자기부담률을 적용하고, 비급여 진료비는 세대별 비급여 자기부담률을, 약제비는 세대별 공제금액(5천~8천원)을 차감해 항목별 예상 환급액을 자동으로 계산합니다.",
+          "실손보험(실비보험)은 가입 세대(1~5세대)에 따라 자기부담률과 공제금액 기준이 다릅니다. 이 계산기는 급여 진료비에서 병원 종류별 환자 부담분을 구한 뒤, 통원이면 자기부담률로 계산한 금액과 세대별 최소 공제금액 중 큰 금액을 빼 항목별 예상 환급액을 자동으로 계산합니다.",
           "결과 화면의 '예상 환급액'이 단순 보상 금액이고, '청구 실익'은 여기서 무청구 할인 상실액을 뺀 순이익입니다. 무청구 할인 특약이 있다면 청구 실익이 양수일 때만 청구가 유리하며, 음수라면 소액 진료비는 청구하지 않고 무청구 할인을 유지하는 것이 장기적으로 더 이득입니다.",
           "다만 이 계산은 표준적인 실손보험 약관 기준의 추정치이며, 실제 가입한 상품의 자기부담률·공제금액·무청구 할인 조건은 약관마다 다를 수 있습니다. 정확한 환급액과 할인 조건은 가입한 보험사 약관이나 고객센터를 통해 반드시 확인하세요.",
         ]}
         criteria={[
-          "급여 진료비: 공단부담률(통원 70%·입원 80%) 제외 후 자기부담률 적용",
-          "비급여 진료비: 세대별 비급여 자기부담률 적용 후 환급",
-          "약제비: 세대별 공제금액(5천~8천원) 차감 후 환급",
-          "무청구 할인 손실: 월 보험료 × 할인율 × 잔여 무청구 기간",
+          "급여 환자 부담: 통원 의원 30%·병원 40%·종합병원 50%·상급종합병원 60%, 입원 20%",
+          "통원 공제: 자기부담률 금액과 최소 공제 중 큰 금액. 4세대는 급여 1만원(종합병원 이상 2만원), 비급여 3만원",
+          "약제비: 2·3세대는 8천원 최소 공제, 4·5세대는 급여에 합쳐 공제. 통원 1회 한도와 연간 한도는 반영하지 않습니다",
+          "미청구 할인 손실(추정): 월 보험료 × 할인율 × 지금까지 쌓은 미청구 기간(최대 24개월)",
           "청구 실익 = 예상 환급액 - 무청구 할인 상실액",
         ]}
         faq={faqItems}
@@ -397,5 +402,5 @@ const relatedLinks = MECC_RELATED_LINKS;
   </SimpleToolShell>
 
   <script id="meccConfig" type="application/json" set:html={JSON.stringify(config)} />
-  <script src="/scripts/medical-expense-claim-worth-calculator.js" type="module" />
+  <script src="/scripts/medical-expense-claim-worth-calculator.js?v=20261225f" type="module" />
 </BaseLayout>
