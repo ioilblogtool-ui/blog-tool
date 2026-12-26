@@ -148,7 +148,7 @@ git push origin --delete <branch>     # 또는 PR 화면의 Delete branch
 
 - 배포 완료 후(보통 수 분) **실제 사이트에서** 바뀐 페이지를 확인한다. 캐시 우회는 `?v=<임의값>`.
 - 확인 전에는 "배포 완료"라고 보고하지 않는다.
-- 새 페이지나 크게 고친 페이지는 반영을 확인한 뒤 `node scripts/indexnow.mjs https://bigyocalc.com/<경로>/` 로 네이버·Bing 등에 알린다. 구글은 서치콘솔에서 따로 요청한다.
+- 새 페이지나 크게 고친 페이지는 `public/sitemap.xml` 의 `lastmod` 를 바꾼다. 병합하면 `.github/workflows/indexnow.yml` 이 배포를 기다렸다가 네이버·Bing 등에 자동으로 알린다. 직접 보낼 때만 `node scripts/indexnow.mjs https://bigyocalc.com/<경로>/` 를 쓴다. 구글은 서치콘솔에서 따로 요청한다.
 
 ---
 
