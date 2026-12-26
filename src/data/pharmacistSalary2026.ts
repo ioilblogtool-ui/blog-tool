@@ -1,305 +1,206 @@
 // ============================================================
-// 약사 연봉·수입 완전 정리 2026
-// 출처: 대한약사회 실태조사, 병원약사회, 제약업계 공시 자료 참고 추정치
-// 세후 추정: 미혼·부양가족 없음 기준
+// 약사 연봉 2026: 공개 조사, 국세청 신고 자료, 기사에 나온 병원 채용 공고 금액만 싣는다.
+// 금액 단위는 만 원. 조사마다 연도와 대상이 달라 항상 함께 적는다. (확인일 2026-12-27)
+// 약국에서 일하는 약사만 따로 낸 평균, 제약회사 약사 평균은 공개 자료를 찾지 못해 싣지 않는다.
 // ============================================================
+import { formatMan, monthlyNetMan } from "./doctorSalary2026.ts";
+import { PSS_GRADES } from "./publicServantSalary2026.ts";
+import { JOBS, SOURCE as MOEL_SOURCE } from "./salaryQuiz.ts";
 
-export type PharmacistType = {
-  id: "hospital" | "community" | "pharma" | "public" | "owner";
-  name: string;
-  badge: string;
-  description: string;
-  annualMin: number;
-  annualMax: number;
-  monthlyNetMin: number;
-  monthlyNetMax: number;
-  pros: string[];
-  cons: string[];
-  colorVar: string;
+export { formatMan, monthlyNetMan };
+
+export const PH_SOURCES = {
+  survey2023: {
+    label: "보건복지부 제2차 보건의료인력 실태조사",
+    note: "2023년 요양기관(병원·약국 등) 약사 평균 연봉. 2026년 9월 발표",
+    url: "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1492074",
+  },
+  workplace: {
+    label: "약사공론, 약사 인력 10년 변화",
+    note: "같은 조사의 근무처별 인원과 평균 나이",
+    url: "https://www.kpanews.co.kr/news/articleView.html?idxno=545024",
+  },
+  moel: {
+    label: "고용노동부 고용형태별근로실태조사",
+    note: `${MOEL_SOURCE.year}년 약사 및 한약사 월급. 월급을 받는 사람만 조사`,
+    url: MOEL_SOURCE.url,
+  },
+  career2022: {
+    label: "데일리팜, 경력별 약사 월급",
+    note: "고용노동부 2022년 자료. 2023년 8월 기사",
+    url: "https://www.dailypharm.com/newsView.html?ID=303572",
+  },
+  ownerIncome: {
+    label: "데일리팜, 약사 사업소득",
+    note: "국세청 2024년 신고 자료. 한약사 포함",
+    url: "https://www.dailypharm.com/user/news/341421",
+  },
+  ownerRegion: {
+    label: "데일리팜, 지역별 약사 사업소득",
+    note: "같은 국세청 자료의 시도별 평균",
+    url: "https://www.dailypharm.com/user/news/341462",
+  },
+  jobs202501: {
+    label: "데일리팜, 대학병원 약사 채용",
+    note: "2025년 1월 3일 기사",
+    url: "https://www.dailypharm.com/user/news/9610",
+  },
+  jobs202412: {
+    label: "데일리팜, 종합병원 약사 구인",
+    note: "2024년 12월 10일 기사",
+    url: "https://www.dailypharm.com/user/news/10307",
+  },
+  jobs202409: {
+    label: "데일리팜, 지방병원 약사 구인",
+    note: "2024년 9월 24일 기사",
+    url: "https://www.dailypharm.com/user/news/13125",
+  },
+  jobs202402: {
+    label: "데일리팜, 대학병원 약사 채용",
+    note: "2024년 2월 14일 기사",
+    url: "https://www.dailypharm.com/newsView.html?ID=308839",
+  },
+  officer: {
+    label: "청년의사, 약무직 특수업무수당 인상",
+    note: "2026년 1월부터 월 14만 원",
+    url: "http://www.docdocdoc.co.kr/news/articleView.html?idxno=3035320",
+  },
+} as const;
+
+// ─── 평균 ──────────────────────────────────────────────────
+export const PHARMACIST_AVG_2023 = 8_426;
+export const PHARMACIST_AVG_2020 = 8_416;
+
+const moel = JOBS.find((job) => job.code === "242")!;
+/** 월급 받는 약사(한약사 포함)의 2025년 월급과 연봉 */
+export const EMPLOYED_2025 = {
+  monthly: Math.round(moel.monthly / 10),
+  annual: Math.round((moel.monthly * 12) / 10),
+  hours: moel.hours,
+  workers: moel.workers,
 };
 
-export type CareerRow = {
-  years: string;
-  label: string;
-  hospitalMin: number;
-  hospitalMax: number;
-  communityMin: number;
-  communityMax: number;
-  note: string;
+// ─── 대학병원 채용 공고 (연봉이 높은 순서) ──────────────────
+export type HospitalPosting = {
+  id: string; name: string; area: string; metro: boolean; annual: number; orMore?: boolean; date: string; note: string; source: keyof typeof PH_SOURCES;
 };
 
-export type RegionRow = {
-  region: string;
-  avgAnnual: number;
-  openingCost: string;
-  demandLevel: "매우 높음" | "높음" | "중간" | "낮음";
-  note: string;
-};
+export const HOSPITAL_POSTINGS: HospitalPosting[] = [
+  { id: "dankook", name: "단국대병원", area: "충남 천안", metro: false, annual: 8_700, date: "2024년 2월", note: "정규직, 수당 포함", source: "jobs202402" },
+  { id: "sch-gumi", name: "순천향대 구미병원", area: "경북 구미", metro: false, annual: 8_040, date: "2025년 1월", note: "주간 근무, 당직·연장 수당 별도", source: "jobs202501" },
+  { id: "cha-gumi", name: "차의과대 구미차병원", area: "경북 구미", metro: false, annual: 8_000, date: "2024년 12월", note: "주간 초임, 월 2회 당직", source: "jobs202412" },
+  { id: "wonkwang", name: "원광대병원", area: "전북 익산", metro: false, annual: 7_700, date: "2025년 1월", note: "정규직, 면허 취득 예정자도 지원 가능", source: "jobs202501" },
+  { id: "inha", name: "인하대병원", area: "인천", metro: true, annual: 7_177, date: "2024년 9월", note: "정규직, 월세 일부 지원", source: "jobs202409" },
+  { id: "wonju", name: "원주세브란스기독병원", area: "강원 원주", metro: false, annual: 7_000, orMore: true, date: "2024년 9월", note: "정규직, 야간·시간외 수당 별도", source: "jobs202409" },
+  { id: "bundang-cha", name: "분당차병원", area: "경기 성남", metro: true, annual: 6_500, date: "2024년 2월", note: "정규직", source: "jobs202402" },
+  { id: "gil", name: "가천대 길병원", area: "인천", metro: true, annual: 6_400, date: "2024년 9월", note: "정규직", source: "jobs202409" },
+];
 
-export type PharmacistAllowance = {
-  name: string;
-  amount: string;
-  condition: string;
-  type: "fixed" | "performance" | "benefit";
-};
+/** 신규 약사 기준이라고 밝힌 공고 */
+export const NEW_HIRE_INHA_2024 = 6_476;
 
-export type TotalCompRow = {
-  label: string;
-  stage: string;
-  annualMin: number;
-  annualMax: number;
-  note: string;
-};
+/** 야간 전담 약사가 한 번 일하고 받는 돈 (만 원) */
+export const NIGHT_POSTINGS = [
+  { name: "차의과대 구미차병원", perShift: 75, date: "2024년 12월" },
+  { name: "순천향대 구미병원", perShift: 69.75, date: "2024년 9월" },
+  { name: "가천대 길병원", perShift: 60, date: "2024년 9월" },
+] as const;
+/** 길병원 공고의 월 평균 근무 횟수 */
+export const NIGHT_SHIFTS_PER_MONTH = 10;
 
-export type PharmacistFAQ = {
-  q: string;
-  a: string;
-};
+const postingAmounts = HOSPITAL_POSTINGS.map((p) => p.annual);
+export const POSTING_MIN = Math.min(...postingAmounts);
+export const POSTING_MAX = Math.max(...postingAmounts);
 
-// ─── Meta ─────────────────────────────────────────────────
+// ─── 근무처별 인원 (2023년) ─────────────────────────────────
+export const WORKPLACE_ROWS = [
+  { name: "약국", people: 32_906, age: 49.4 },
+  { name: "상급종합병원", people: 2_387, age: 34.8 },
+  { name: "종합병원", people: 2_121, age: 39.9 },
+  { name: "요양병원", people: 1_634, age: 57.2 },
+  { name: "병원", people: 1_350, age: 51.9 },
+] as const;
+export const WORKPLACE_TOTAL = 40_748;
+
+// ─── 경력별 월급 (2022년, 만 원) ────────────────────────────
+/** 5~10년 금액은 기사에 단위가 잘못 적혀 있어 싣지 않는다 */
+export const CAREER_ROWS = [
+  { id: "under1", label: "1년 미만", monthly: 432.5 },
+  { id: "1to3", label: "1~3년", monthly: 456.8 },
+  { id: "3to5", label: "3~5년", monthly: 478.6 },
+  { id: "over10", label: "10년 이상", monthly: 514.2 },
+] as const;
+
+// ─── 약국을 운영하는 약사의 사업소득 (국세청 2024년, 만 원) ──
+export const OWNER_2024 = { people: 27_640, average: 10_116, previous: 10_288, top1: 72_143, top10: 32_917, male: 10_456, female: 9_765 } as const;
+
+export const OWNER_REGIONS = [
+  { name: "울산", income: 12_448 },
+  { name: "충북", income: 12_156 },
+  { name: "전남", income: 11_865 },
+  { name: "경북", income: 11_769 },
+  { name: "경남", income: 11_090 },
+  { name: "인천", income: 10_095 },
+  { name: "부산", income: 9_974 },
+  { name: "제주", income: 9_722 },
+  { name: "경기", income: 9_632 },
+  { name: "서울", income: 9_283 },
+] as const;
+
+export const OWNER_AGES = [
+  { label: "40세 미만", male: 9_027, female: 7_567 },
+  { label: "40대", male: 12_209, female: 10_706 },
+  { label: "50대", male: 12_316, female: 11_186 },
+  { label: "60세 이상", male: 9_129, female: 8_972 },
+] as const;
+
+// ─── 약무직 공무원 ─────────────────────────────────────────
+const grade7 = PSS_GRADES.find((grade) => grade.id === "7")!.hobong[0];
+export const OFFICER_ALLOWANCE = 140_000;
+export const OFFICER_7_BASE = grade7.monthlyBase;
+/** 7급 1호봉 봉급 + 직급보조비 + 급식비 + 약무직 특수업무수당 */
+export const OFFICER_7_MONTHLY = grade7.monthlyGross + OFFICER_ALLOWANCE;
+
+// ─── 문구 ──────────────────────────────────────────────────
+const num = (n: number) => n.toLocaleString("ko-KR");
+const range = `${num(POSTING_MIN)}만~${num(POSTING_MAX)}만 원`;
+
 export const PH_META = {
-  title: "약사 연봉 실수령액 2026 — 근무처별·경력별 완전 비교 | 비교계산소",
-  description:
-    "2026년 약사 연봉이 궁금하신가요? 병원약사·약국약사·제약사·개국 약사 연봉 비교, 경력별 연봉 흐름, 지역별 수입 격차까지 한눈에 정리했습니다.",
-} as const;
+  title: "약사 연봉 2026 | 대학병원·약국·개국 약사 비교",
+  description: `약사 평균 연봉은 ${formatMan(PHARMACIST_AVG_2023)}, 대학병원 채용 공고는 ${range}. 월급 받는 약사와 약국 주인의 소득, 경력별 월급, 지역별 차이와 세후 실수령까지 비교.`,
+  updatedAt: "2026-12-27",
+};
 
-export const PH_HERO_STATS = {
-  hospitalEntryAnnual: 45_000_000,
-  communityAvgAnnual: 70_000_000,
-  ownerAvgAnnual: 150_000_000,
-  pharmaAvgAnnual: 65_000_000,
-} as const;
-
-// ─── 근무 형태별 비교 ──────────────────────────────────────
-export const PHARMACIST_TYPES: PharmacistType[] = [
-  {
-    id: "hospital",
-    name: "병원 약사",
-    badge: "병원 고용",
-    description: "종합병원·대학병원 약제부 근무. 조제·복약지도·임상 업무 담당. 급여는 낮지만 경력 인정도 높음.",
-    annualMin: 40_000_000,
-    annualMax: 80_000_000,
-    monthlyNetMin: 2_800_000,
-    monthlyNetMax: 5_500_000,
-    pros: ["체계적 임상 경험", "공무원연금 유사 복지", "정규직 안정성"],
-    cons: ["상대적으로 낮은 급여", "야간·교대 근무 가능", "연봉 상한선 낮음"],
-    colorVar: "--ph-color-hospital",
-  },
-  {
-    id: "community",
-    name: "약국 약사 (봉직)",
-    badge: "약국 고용",
-    description: "개인약국·체인약국에 고용된 약사. 시급제 또는 연봉제. 지역·약국 규모에 따라 편차 큼.",
-    annualMin: 50_000_000,
-    annualMax: 100_000_000,
-    monthlyNetMin: 3_500_000,
-    monthlyNetMax: 7_000_000,
-    pros: ["병원보다 높은 급여", "비교적 규칙적 근무", "이직 유연성"],
-    cons: ["약국별 처우 편차 큼", "정년·복지 미보장", "주말 근무 가능"],
-    colorVar: "--ph-color-community",
-  },
-  {
-    id: "pharma",
-    name: "제약·바이오회사",
-    badge: "기업 근무",
-    description: "제약사 영업·마케팅·연구·임상·RA 등 다양한 직무. 직무·회사 규모에 따라 연봉 차이 큼.",
-    annualMin: 45_000_000,
-    annualMax: 120_000_000,
-    monthlyNetMin: 3_200_000,
-    monthlyNetMax: 8_000_000,
-    pros: ["다양한 직무 선택", "대기업급 복지", "성과급·스톡옵션 가능"],
-    cons: ["조제 실무와 거리 생김", "영업직 업무 강도 높음", "이직 잦음"],
-    colorVar: "--ph-color-pharma",
-  },
-  {
-    id: "public",
-    name: "공공기관·공무원",
-    badge: "공직",
-    description: "식약처·건강보험공단·보건소 등 공공기관 근무 약사. 안정성 최상이나 급여는 낮은 편.",
-    annualMin: 38_000_000,
-    annualMax: 75_000_000,
-    monthlyNetMin: 2_600_000,
-    monthlyNetMax: 5_200_000,
-    pros: ["정년 보장", "공무원연금", "워라밸 우수"],
-    cons: ["가장 낮은 급여", "진급 속도 느림", "업무 자율성 제한"],
-    colorVar: "--ph-color-public",
-  },
-  {
-    id: "owner",
-    name: "개국 약사",
-    badge: "자영업",
-    description: "직접 약국 운영. 입지·처방전 수에 따라 수입이 크게 달라짐. 초기 개국 비용 부담.",
-    annualMin: 60_000_000,
-    annualMax: 500_000_000,
-    monthlyNetMin: 4_000_000,
-    monthlyNetMax: 30_000_000,
-    pros: ["수입 상한 없음", "자율적 운영", "처방전 확보 시 고수익"],
-    cons: ["초기 개국 비용 3~8억", "입지 선정 리스크", "수입 불안정"],
-    colorVar: "--ph-color-owner",
-  },
+export const PH_INTRO = [
+  `약사 연봉을 찾으면 자료마다 금액이 다릅니다. 보건복지부 조사 평균은 ${formatMan(PHARMACIST_AVG_2023)}이고, 고용노동부 조사로 계산하면 ${formatMan(EMPLOYED_2025.annual)}입니다. 고용노동부는 월급을 받는 사람만 조사하고 한약사도 함께 셉니다. 어느 한쪽이 틀린 것이 아니라 조사한 사람이 다르므로, 내 상황에 가까운 쪽을 보면 됩니다.`,
+  `대학병원 약사 연봉은 병원 종류별로 나눈 정부 통계가 없습니다. 그래서 채용 기사에 금액이 나온 병원만 모았고, 범위는 ${range}입니다. 당직비와 야간 수당을 넣은 금액인지 뺀 금액인지가 병원마다 다르므로, 공고를 비교할 때는 총액보다 포함된 수당부터 확인해야 합니다.`,
+  `약국을 직접 운영하는 약사는 월급이 아니라 사업소득을 얻습니다. 2024년 평균은 ${formatMan(OWNER_2024.average)}으로 임대료와 직원 월급, 약값을 뺀 뒤 세금을 내기 전 금액입니다. 상위 10%가 평균 ${formatMan(OWNER_2024.top10)}을 벌어 평균을 끌어올리므로, 보통 약국의 소득은 평균보다 낮을 수 있습니다.`,
+  "약국에 고용된 약사만 따로 낸 평균과 제약회사 약사 평균은 공개된 조사를 찾지 못해 싣지 않았습니다. 구인 글이나 추정 글에 나오는 금액은 세후 월급인지 세전 연봉인지 섞여 있는 경우가 많습니다. 제안을 받았다면 세전 금액, 주당 근무시간, 퇴직금 포함 여부를 같은 기준으로 맞춰 비교하세요.",
 ];
 
-// ─── 경력별 연봉 흐름 ──────────────────────────────────────
-export const CAREER_ROWS: CareerRow[] = [
-  {
-    years: "신입",
-    label: "면허 취득 직후",
-    hospitalMin: 38_000_000,
-    hospitalMax: 45_000_000,
-    communityMin: 45_000_000,
-    communityMax: 60_000_000,
-    note: "병원은 수련·레지던트 과정 가능",
-  },
-  {
-    years: "3년차",
-    label: "경력 3년",
-    hospitalMin: 45_000_000,
-    hospitalMax: 55_000_000,
-    communityMin: 55_000_000,
-    communityMax: 75_000_000,
-    note: "약국은 시급 협상력 높아짐",
-  },
-  {
-    years: "5년차",
-    label: "경력 5년",
-    hospitalMin: 50_000_000,
-    hospitalMax: 65_000_000,
-    communityMin: 60_000_000,
-    communityMax: 85_000_000,
-    note: "전문약사 자격 취득 가능",
-  },
-  {
-    years: "10년차",
-    label: "경력 10년",
-    hospitalMin: 60_000_000,
-    hospitalMax: 80_000_000,
-    communityMin: 65_000_000,
-    communityMax: 100_000_000,
-    note: "관리약사·파트장 직함 가능",
-  },
-  {
-    years: "15년차+",
-    label: "경력 15년 이상",
-    hospitalMin: 65_000_000,
-    hospitalMax: 90_000_000,
-    communityMin: 70_000_000,
-    communityMax: 120_000_000,
-    note: "약국장·수석약사 직급",
-  },
-];
-
-// ─── 지역별 약국 약사 연봉 ─────────────────────────────────
-export const REGION_ROWS: RegionRow[] = [
-  {
-    region: "서울 강남·서초",
-    avgAnnual: 90_000_000,
-    openingCost: "5억~15억",
-    demandLevel: "높음",
-    note: "처방전 수 많고 권리금 높음",
-  },
-  {
-    region: "서울 기타",
-    avgAnnual: 75_000_000,
-    openingCost: "3억~10억",
-    demandLevel: "높음",
-    note: "지역별 처방전 편차 큼",
-  },
-  {
-    region: "수도권 (경기·인천)",
-    avgAnnual: 70_000_000,
-    openingCost: "2억~7억",
-    demandLevel: "높음",
-    note: "신도시 약국은 초반 처방 확보 어려움",
-  },
-  {
-    region: "지방 광역시",
-    avgAnnual: 65_000_000,
-    openingCost: "1억~5억",
-    demandLevel: "중간",
-    note: "개국 비용 낮고 경쟁도 낮음",
-  },
-  {
-    region: "지방 중소도시",
-    avgAnnual: 55_000_000,
-    openingCost: "5천~2억",
-    demandLevel: "낮음",
-    note: "의원 의존도 높고 처방전 수 제한적",
-  },
-];
-
-// ─── 수당·복리후생 ────────────────────────────────────────
-export const PHARMACIST_ALLOWANCES: PharmacistAllowance[] = [
-  { name: "야간·휴일 수당",  amount: "통상임금의 50~100%", condition: "야간·휴일 조제 근무",        type: "fixed" },
-  { name: "관리약사 수당",   amount: "월 20~50만 원",      condition: "약국 관리약사 지정 시",      type: "fixed" },
-  { name: "성과급",          amount: "연봉의 5~20%",       condition: "제약사·대형병원 성과 기준",  type: "performance" },
-  { name: "연구개발비",      amount: "연 100~300만 원",    condition: "제약·바이오 연구직",         type: "benefit" },
-  { name: "처방전 인센티브", amount: "처방전당 500~2,000원", condition: "개국·약국 체인 인센티브",  type: "performance" },
-  { name: "복지포인트",      amount: "연 50~200만 원",     condition: "대형병원·제약사 재직",       type: "benefit" },
-];
-
-// ─── 총보상 커리어 흐름 ───────────────────────────────────
-export const TOTAL_COMP: TotalCompRow[] = [
-  {
-    label: "신입 병원 약사",
-    stage: "면허 후 1~2년",
-    annualMin: 38_000_000,
-    annualMax: 48_000_000,
-    note: "대학병원 레지던트 과정 시 더 낮을 수 있음",
-  },
-  {
-    label: "신입 약국 약사",
-    stage: "면허 후 1~2년",
-    annualMin: 45_000_000,
-    annualMax: 65_000_000,
-    note: "시급제 약국은 연 5천만 이상 가능",
-  },
-  {
-    label: "경력 5년 봉직",
-    stage: "병원·약국 경력",
-    annualMin: 55_000_000,
-    annualMax: 85_000_000,
-    note: "전문약사 자격 보유 시 우대",
-  },
-  {
-    label: "개국 초기",
-    stage: "개국 1~3년차",
-    annualMin: 50_000_000,
-    annualMax: 150_000_000,
-    note: "입지·처방전 확보 여부에 따라 편차 극대",
-  },
-  {
-    label: "개국 안정기",
-    stage: "개국 5년+ 이후",
-    annualMin: 80_000_000,
-    annualMax: 500_000_000,
-    note: "병원 인근 약국은 수억 수입도 가능",
-  },
-];
-
-// ─── FAQ ──────────────────────────────────────────────────
-export const PHARMACIST_FAQ: PharmacistFAQ[] = [
+export const PHARMACIST_FAQ = [
   {
     q: "약사 평균 연봉은 얼마인가요?",
-    a: "근무 형태에 따라 크게 다릅니다. 병원 약사는 4천~8천만 원, 약국 봉직약사는 5천~1억, 개국 약사는 입지에 따라 6천만~수억까지 차이납니다. '약사 평균'이라는 단일 수치는 실제 체감과 다를 수 있습니다.",
+    a: `보건복지부 조사에서 2023년 병원과 약국 등에서 일하는 약사의 평균 연봉은 세전 ${formatMan(PHARMACIST_AVG_2023)}입니다. 전부 월급으로 받는다고 보면 한 달 실수령은 약 ${num(monthlyNetMan(PHARMACIST_AVG_2023))}만 원으로 추정됩니다.`,
   },
   {
-    q: "병원 약사와 약국 약사 중 어느 쪽이 유리한가요?",
-    a: "안정성과 커리어를 원하면 병원 약사, 급여를 원하면 약국 봉직약사가 유리합니다. 장기적으로는 개국을 목표로 한다면 지역 인맥과 약국 운영 경험을 쌓는 것이 중요합니다.",
+    q: "대학병원 약사 초봉은 얼마인가요?",
+    a: `인하대병원은 2024년 2월 신규 약사 기준 연봉을 ${formatMan(NEW_HIRE_INHA_2024)}으로 공고했고, 구미차병원은 2024년 12월 주간 초임을 8,000만 원으로 공고했습니다. 서울의 대형 대학병원은 공고에 금액을 적지 않는 곳이 많아 지원 전에 병원에 확인해야 합니다.`,
   },
   {
-    q: "약국 개국 비용은 얼마나 드나요?",
-    a: "지역과 입지에 따라 천차만별입니다. 지방 중소도시는 5천만~2억 원, 서울 강남권은 권리금 포함 5억~15억 원까지도 소요됩니다. 병원 근처 약국 입지를 확보하는 것이 개국 성공의 핵심입니다.",
+    q: "지방 병원이 연봉을 더 많이 주나요?",
+    a: "모은 공고에서는 그랬습니다. 인천과 성남의 병원은 6,400만~7,177만 원, 천안·구미·익산·원주의 병원은 7,000만~8,700만 원이었습니다. 다만 병원 8곳의 공고라 전국 평균으로 볼 수는 없습니다.",
   },
   {
-    q: "제약회사 약사는 어떤 일을 하나요?",
-    a: "크게 영업(MR)·마케팅·연구개발(R&D)·임상시험관리(CRA)·인허가(RA) 업무로 나뉩니다. 연봉은 직무·회사 규모에 따라 다르며 대형 제약사 영업직은 성과급 포함 1억 이상도 가능합니다.",
+    q: "약국을 차리면 얼마나 버나요?",
+    a: `국세청에 신고한 2024년 약사(한약사 포함) 사업소득은 평균 ${formatMan(OWNER_2024.average)}입니다. 비용을 빼고 세금을 내기 전 금액입니다. 시도별로는 울산이 ${formatMan(OWNER_REGIONS[0].income)}으로 가장 높고 서울이 ${formatMan(OWNER_REGIONS[OWNER_REGIONS.length - 1].income)}으로 가장 낮습니다.`,
   },
   {
-    q: "약사 면허 취득까지 얼마나 걸리나요?",
-    a: "약학대학 6년 과정(2+4년제 통합 운영 중)을 이수하고 국가면허시험에 합격하면 됩니다. 의대(10~11년)보다 짧고 진입 장벽이 비교적 명확해 커리어 설계가 상대적으로 예측 가능합니다.",
+    q: "경력이 쌓이면 월급이 많이 오르나요?",
+    a: "의사나 간호사보다 적게 오릅니다. 2022년 고용노동부 자료에서 1년 미만은 월 432만 5천 원, 10년 이상은 514만 2천 원으로 약 19% 차이였습니다. 같은 자료에서 간호사는 62%, 의사는 83% 차이가 났습니다.",
   },
   {
-    q: "전문약사 자격이 연봉에 도움이 되나요?",
-    a: "병원 약사 승진과 대형병원 취업 시 유리합니다. 종양·정신·노인·소아 등 전문 분야 자격 취득 후 대학병원 수석약사나 임상약사로 전환하면 연봉이 10~20% 이상 상승할 수 있습니다.",
+    q: "공무원 약사는 얼마를 받나요?",
+    a: `7급 1호봉이라면 봉급과 직급보조비, 급식비, 약무직 특수업무수당을 더해 세전 월 약 ${num(Math.round(OFFICER_7_MONTHLY / 10_000))}만 원입니다. 특수업무수당은 2026년 1월부터 월 7만 원에서 14만 원으로 올랐습니다. 명절휴가비와 성과상여금은 따로 받습니다.`,
   },
 ];

@@ -342,16 +342,16 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "pharmacist-salary-calculator",
-    title: "약사 연봉·실수령 계산기",
-    description: "근무 형태(병원약사·약국약사·제약사·공공기관·개국약사)와 경력, 지역을 입력하면 2026년 기준 연봉과 월 실수령액 범위를 추정하는 페이지",
+    title: "약사 연봉 실수령 계산기",
+    description: "대학병원 채용 공고나 내 연봉을 고르면 약사 월 실수령액을 바로 계산합니다. 경력별 월급과 약국 운영 소득 비교 포함.",
     order: 1.69,
     eyebrow: "약사 연봉",
     category: "calculator",
     iframeReady: true,
-    badges: ["신규", "약사", "연봉"],
+    badges: ["약사", "병원약사", "연봉"],
     previewStats: [
-      { label: "약국약사 연봉", value: "약 5,000만~1억" },
-      { label: "기준", value: "2026 추정" }
+      { label: "약사 평균 연봉", value: "8,426만 원" },
+      { label: "기준", value: "2023년 조사" }
     ]
   },
   {
