@@ -1,3 +1,5 @@
+import { estimateSalaryNet } from "./payroll-estimate-2026-core.js";
+
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 
@@ -55,9 +57,14 @@ function calculate(input) {
   const yearPoint = getYearPoint(input.hospitalTypeId, input.year);
   const night = getNightShiftOption(input.nightShiftId);
 
-  const nightAnnual = [night.monthlyExtraRange[0] * 12, night.monthlyExtraRange[1] * 12];
-  const annualGross = addRange(yearPoint.salary.annualGross, nightAnnual);
-  const monthlyNet = addRange(yearPoint.salary.monthlyNetEstimate, night.monthlyExtraRange);
+  // 표의 금액에 나이트가 이미 들어 있으면 더하지 않는다. 더할 때는 세금·4대보험을 뺀 금액만 실수령에 더한다.
+  const extra = yearPoint.includesNight ? [0, 0] : night.monthlyExtraRange;
+  const annualGross = addRange(yearPoint.salary.annualGross, extra.map((monthly) => monthly * 12));
+  const netExtra = extra.map((monthly, i) => {
+    const base = yearPoint.salary.annualGross[i];
+    return estimateSalaryNet(base + monthly * 12).monthlyNet - estimateSalaryNet(base).monthlyNet;
+  });
+  const monthlyNet = addRange(yearPoint.salary.monthlyNetEstimate, netExtra);
 
   return { type, yearPoint, night, annualGross, monthlyNet };
 }
@@ -137,7 +144,7 @@ function render() {
 
   setText("#nscMonthlyNet", formatRangeWon(result.monthlyNet));
   setText("#nscAnnualGross", formatRangeWon(result.annualGross));
-  setText("#nscNightExtra", result.night.monthlyExtraRange[0] === 0 && result.night.monthlyExtraRange[1] === 0
+  setText("#nscNightExtra", result.yearPoint.includesNight ? "표 금액에 이미 포함" : result.night.monthlyExtraRange[0] === 0 && result.night.monthlyExtraRange[1] === 0
     ? "없음"
     : `월 ${formatMan(result.night.monthlyExtraRange[0])} ~ ${formatMan(result.night.monthlyExtraRange[1])}원`);
   setText("#nscHospitalLabel", result.type.shortName);

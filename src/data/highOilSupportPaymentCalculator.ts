@@ -2,9 +2,9 @@ export type HighOilTargetType =
   | "basic-livelihood-recipient"
   | "near-poverty-class"
   | "single-parent-family"
-  | "unknown";
+  | "income-70";
 
-export type HighOilResidenceArea = "capital-area" | "non-capital-area";
+export type HighOilResidenceArea = "capital" | "nonCapital" | "depopPreferred" | "depopSpecial";
 
 export interface HighOilPreset {
   id: string;
@@ -13,15 +13,14 @@ export interface HighOilPreset {
   targetType: HighOilTargetType;
   eligiblePeople: number;
   residenceArea: HighOilResidenceArea;
-  isPopulationDeclineArea: boolean;
 }
 
 export const HIGH_OIL_META = {
   slug: "high-oil-support-payment-calculator",
   title: "고유가 피해지원금 계산기",
   description:
-    "2026년 고유가 피해지원금 대상 유형, 가구 인원, 거주 지역을 입력해 1인당 지원액과 예상 수령액을 확인합니다.",
-  updatedAt: "2026.06.04",
+    "2026년 고유가 피해지원금이 대상 유형과 거주 지역별로 얼마였는지 확인합니다. 신청은 7월 3일, 사용은 8월 31일에 끝났습니다.",
+  updatedAt: "2026.12.26",
 };
 
 export const HIGH_OIL_SUPPORT_2026 = {
@@ -29,15 +28,21 @@ export const HIGH_OIL_SUPPORT_2026 = {
   firstRoundStart: "2026-04-27",
   secondRoundStart: "2026-05-18",
   secondRoundEnd: "2026-07-03",
+  useBy: "2026-08-31",
   baseAmounts: {
     "basic-livelihood-recipient": 550000,
     "near-poverty-class": 450000,
     "single-parent-family": 450000,
-    unknown: 0,
-  } satisfies Record<HighOilTargetType, number>,
+  } satisfies Record<Exclude<HighOilTargetType, "income-70">, number>,
+  // 소득 하위 70%(2차)
+  generalAmounts: { capital: 100000, nonCapital: 150000, depopPreferred: 200000, depopSpecial: 250000 } satisfies Record<HighOilResidenceArea, number>,
   regionalExtraAmount: 50000,
   maxPeople: 20,
   sources: [
+    {
+      label: "대한민국 정책브리핑 대상·지역별 지급액(2026.4.13)",
+      url: "https://korea.kr/news/policyNewsView.do?newsId=148962546",
+    },
     {
       label: "대한민국 정책브리핑 고유가 피해지원금 지급 개시",
       url: "https://www.korea.kr/news/policyFocusView.do?newsId=148963458&pWise=main&pWiseMain=F2&pkgId=49500834",
@@ -53,26 +58,26 @@ export const HIGH_OIL_TARGET_OPTIONS = [
   {
     value: "basic-livelihood-recipient",
     label: "기초생활수급자",
-    amountLabel: "1인 55만 원",
+    amountLabel: "1인 55만~60만 원",
     description: "생계·의료·주거·교육급여 수급자 기준으로 계산합니다.",
   },
   {
     value: "near-poverty-class",
     label: "차상위계층",
-    amountLabel: "1인 45만 원",
+    amountLabel: "1인 45만~50만 원",
     description: "차상위 확인서 등 지자체 인정 기준을 확인해야 합니다.",
   },
   {
     value: "single-parent-family",
     label: "한부모가족",
-    amountLabel: "1인 45만 원",
+    amountLabel: "1인 45만~50만 원",
     description: "한부모가족 증명 또는 지자체 확인 기준으로 계산합니다.",
   },
   {
-    value: "unknown",
-    label: "대상 여부 확인 필요",
-    amountLabel: "계산 보류",
-    description: "대상 유형이 확정되지 않았다면 주민센터 또는 복지로에서 먼저 확인하세요.",
+    value: "income-70",
+    label: "소득 하위 70%",
+    amountLabel: "1인 10만~25만 원",
+    description: "2차 대상입니다. 수도권 10만, 비수도권 15만, 인구감소지역 20만~25만 원이었습니다.",
   },
 ] satisfies Array<{
   value: HighOilTargetType;
@@ -88,8 +93,7 @@ export const HIGH_OIL_PRESETS: HighOilPreset[] = [
     description: "가장 기본적인 1인 수급자 계산",
     targetType: "basic-livelihood-recipient",
     eligiblePeople: 1,
-    residenceArea: "capital-area",
-    isPopulationDeclineArea: false,
+    residenceArea: "capital",
   },
   {
     id: "near-poverty-two",
@@ -97,52 +101,50 @@ export const HIGH_OIL_PRESETS: HighOilPreset[] = [
     description: "2인 가구 차상위계층 계산",
     targetType: "near-poverty-class",
     eligiblePeople: 2,
-    residenceArea: "capital-area",
-    isPopulationDeclineArea: false,
+    residenceArea: "capital",
   },
   {
     id: "regional-four",
     label: "비수도권 4인",
-    description: "인구감소지역 추가 5만 원 반영",
+    description: "비수도권은 1인 5만 원 더 지급",
     targetType: "basic-livelihood-recipient",
     eligiblePeople: 4,
-    residenceArea: "non-capital-area",
-    isPopulationDeclineArea: true,
+    residenceArea: "nonCapital",
   },
 ];
 
 export const HIGH_OIL_CHECKLIST = [
-  "주민등록상 주소지와 실제 신청 지자체가 일치하는지 확인합니다.",
-  "가구원별 대상 유형이 같은지, 일부만 대상인지 구분합니다.",
-  "비수도권 인구감소지역 추가 지원은 지자체 공고로 최종 확인합니다.",
-  "2차 신청은 2026년 7월 3일 마감 기준으로 역산해 서류를 준비합니다.",
+  "신청은 2026년 7월 3일 오후 6시에 끝났고, 이의신청은 7월 17일까지 받았습니다.",
+  "지급받은 금액은 2026년 8월 31일까지 쓸 수 있었고, 남은 금액은 환불 없이 소멸됐습니다.",
+  "이미 받은 지원금의 사용 내역은 카드사나 지역사랑상품권 앱에서 확인할 수 있습니다.",
+  "비슷한 지원이 다시 나오면 정부24와 주민센터 안내에서 대상과 신청 기간을 먼저 확인하세요.",
 ];
 
 export const HIGH_OIL_FAQ = [
   {
-    question: "고유가 피해지원금은 누구에게 지급되나요?",
+    question: "고유가 피해지원금을 지금도 신청할 수 있나요?",
     answer:
-      "2026년 기준 기초생활수급자, 차상위계층, 한부모가족 등 취약계층을 중심으로 지급됩니다. 실제 대상 여부는 주민등록지 지자체 확인이 필요합니다.",
+      "아니요. 2차 신청이 2026년 7월 3일에 끝났고 이의신청도 7월 17일에 마감됐습니다. 받은 지원금은 8월 31일까지 써야 했고 남은 금액은 소멸됐습니다.",
   },
   {
-    question: "비수도권이면 모두 5만 원이 추가되나요?",
+    question: "고유가 피해지원금은 누구에게 얼마나 지급됐나요?",
     answer:
-      "아닙니다. 비수도권이면서 인구감소지역 등 추가 지원 대상 지역에 해당해야 합니다. 계산기는 추가 가능성을 표시하지만 최종 금액은 지자체 공고를 확인해야 합니다.",
+      "기초생활수급자는 1인 55만 원, 차상위계층과 한부모가족은 45만 원이었고 수도권 밖에 살면 5만 원을 더 받았습니다. 그 밖의 소득 하위 70%는 수도권 10만 원, 비수도권 15만 원, 인구감소 우대지역 20만 원, 특별지역 25만 원이었습니다.",
   },
   {
-    question: "신청 마감일은 언제인가요?",
+    question: "비수도권이면 모두 5만 원이 추가됐나요?",
     answer:
-      "2차 신청 마감 기준은 2026년 7월 3일입니다. 마감 직전에는 서류 보완 시간이 부족할 수 있으므로 주민센터 안내를 먼저 확인하는 편이 안전합니다.",
+      "기초생활수급자·차상위계층·한부모가족은 그렇습니다. 인구감소지역인지와 관계없이 수도권 밖이면 1인 60만 원 또는 50만 원이었습니다.",
   },
   {
-    question: "계산 결과가 실제 지급액과 다를 수 있나요?",
+    question: "1차에 받은 사람도 2차에 신청할 수 있었나요?",
     answer:
-      "네. 이 계산기는 공개된 지원 단가를 바탕으로 한 모의계산입니다. 가구원 인정, 중복 지원, 지역 추가금, 지급 방식은 지자체 심사 결과에 따라 달라질 수 있습니다.",
+      "아니요. 1차에 받은 기초생활수급자·차상위·한부모 가구는 2차에 다시 신청할 수 없었습니다. 1차에 신청하지 못한 경우만 2차 기간에 신청할 수 있었습니다.",
   },
   {
-    question: "기초생활수급자와 차상위계층·한부모가족의 지원액이 다른가요?",
+    question: "앞으로 다시 지급되나요?",
     answer:
-      "네. 기초생활수급자는 1인 55만원, 차상위계층과 한부모가족은 1인 45만원으로 기본 지급 기준이 다릅니다. 여기에 비수도권 인구감소지역 조건을 충족하면 1인당 5만원이 추가될 가능성이 있습니다.",
+      "한시 지원금이라 다시 지급된다는 발표는 확인하지 못했습니다. 새 지원이 나오면 정부24와 주민센터 안내를 확인하세요.",
   },
 ];
 
@@ -165,32 +167,31 @@ export const HIGH_OIL_RELATED_LINKS = [
 ];
 
 export const HIGH_OIL_SEO_CONTENT = {
-  introTitle: "2026년 고유가 피해지원금 계산 기준",
+  introTitle: "2026년 고유가 피해지원금, 대상별로 얼마였나",
   intro: [
-    "고유가 피해지원금은 기름값과 난방비 부담이 특히 큰 취약계층을 대상으로 한 한시 지원 제도입니다. 기초생활수급자나 차상위계층, 한부모가족 가구가 \"내가 대상인지\", \"얼마나 받을 수 있는지\"를 신청 마감 전에 빠르게 확인하려는 수요가 많아, 2차 신청 마감(7월 3일)이 가까워질수록 검색이 늘어나는 시기성 지원금입니다.",
-    "이 계산기는 가구 유형(기초생활수급자·차상위계층·한부모가족)과 대상 인원을 입력받아 1인당 지급 기준(기초생활수급자 55만 원, 차상위계층·한부모가족 45만 원)을 곱해 가구 전체 예상 지원금을 계산합니다. 여기에 비수도권 인구감소지역에 거주하는 경우 추가 지원 가능성도 별도로 표시해, 지역 조건까지 반영한 더 정확한 추정값을 보여줍니다.",
-    "결과를 해석할 때는 가구원 수가 그대로 지급 인원으로 인정되는 것이 아니라는 점을 먼저 봐야 합니다. 실제로는 수급자격을 보유한 가구원만 대상 인원으로 잡히므로, 가구원 전체 수와 지원 대상 인원 수가 다를 수 있습니다. 이 계산기의 결과는 두 수치를 구분해 보여주므로, 내가 입력한 인원이 실제 지급 대상과 일치하는지 다시 확인하는 것이 좋습니다.",
-    "다만 이 지원금은 지자체별 예산과 세부 기준에 따라 실제 지급액이나 대상 범위가 달라질 수 있는 한시적 사업입니다. 이 계산기는 중앙 정부 기준을 단순화한 추정치이므로, 정확한 신청 자격과 지급액은 거주지 행정복지센터 또는 복지로 공고문을 통해 신청 마감 전에 최종 확인하는 것이 좋습니다.",
-    "가구 유형별 기본 지원액은 기초생활수급자 1인 55만원, 차상위계층·한부모가족 1인 45만원이며, 비수도권 인구감소지역에 해당하면 1인당 5만원 추가 지원 가능성도 함께 표시됩니다. 신청 구분은 1차 지급 확인과 2차 신청으로 나눠 선택할 수 있고, 희망 지급 방식도 계좌 입금·지역화폐(카드)·지자체 안내 확인 중에서 고를 수 있어 실제 신청 절차와 맞춰 결과를 확인할 수 있습니다.",
+    "고유가 피해지원금은 2026년 상반기에 기름값과 난방비 부담을 덜기 위해 지급한 한시 지원금입니다. 신청은 2026년 7월 3일, 사용은 8월 31일에 끝났습니다. 이 페이지는 내가 대상이었는지, 얼마를 받을 수 있었는지 확인하는 용도로 남겨 둔 기록입니다.",
+    "지급은 두 차례였습니다. 1차(4월 27일~5월 8일)는 기초생활수급자와 차상위계층, 한부모가족이 대상이었고, 2차(5월 18일~7월 3일)는 소득 하위 70%와 1차에 신청하지 못한 가구가 대상이었습니다.",
+    "기초생활수급자는 1인 55만 원, 차상위계층과 한부모가족은 45만 원이었고 수도권 밖에 살면 5만 원을 더 받았습니다. 소득 하위 70%는 수도권 10만 원, 비수도권 15만 원, 인구감소 우대지역 20만 원, 특별지역 25만 원이었습니다.",
+    "금액은 가구가 아니라 1인당 기준입니다. 대상 인원에는 실제로 자격이 있는 가구원만 넣어야 하고, 1차와 2차를 겹쳐 받을 수는 없었습니다. 그래서 가구원마다 대상 유형이 다르면 유형별로 나눠 계산해 더해야 합니다.",
+    "지금 생활비 지원이 필요하다면 생계급여·주거급여·에너지바우처처럼 계속 신청할 수 있는 제도를 먼저 확인하는 것이 좋습니다. 소득과 가구원 수로 받을 가능성을 살펴보려면 복지급여 자격 체크 계산기를 이용해 보세요.",
   ],
   inputPoints: [
-    "대상 유형: 기초생활수급자, 차상위계층, 한부모가족 중 해당 항목",
-    "대상 인원: 실제 지급 대상자로 인정될 가능성이 있는 가구원 수",
-    "지역 조건: 수도권 여부와 인구감소지역 추가 지원 가능성",
-    "신청 일정: 2026년 7월 3일 2차 신청 마감 전 접수 여부",
+    "대상 유형: 기초생활수급자, 차상위계층, 한부모가족, 소득 하위 70% 중 하나",
+    "대상 인원: 자격이 있는 가구원 수",
+    "거주 지역: 수도권, 비수도권, 인구감소 우대·특별지역",
   ],
   criteria: [
     {
       title: "기본 지원액",
-      body: "기초생활수급자는 1인 55만 원, 차상위계층과 한부모가족은 1인 45만 원으로 계산합니다.",
+      body: "기초생활수급자 1인 55만 원, 차상위계층과 한부모가족 45만 원, 소득 하위 70% 10만~25만 원입니다.",
     },
     {
       title: "지역 추가 지원",
-      body: "비수도권 인구감소지역 등에 해당하면 1인 5만 원 추가 가능성을 반영합니다.",
+      body: "기초생활수급자·차상위·한부모는 수도권 밖이면 1인 5만 원을 더합니다.",
     },
     {
-      title: "최종 확인",
-      body: "실제 지급액과 신청 가능 여부는 주민등록지 지자체 공고와 심사 결과를 우선합니다.",
+      title: "신청 종료",
+      body: "신청은 2026년 7월 3일, 사용은 8월 31일에 끝났습니다.",
     },
   ],
 };

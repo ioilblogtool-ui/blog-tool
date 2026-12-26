@@ -11,14 +11,12 @@ import {
   ORBC_FAQS,
   ORBC_META,
   ORBC_RELATED_CALCULATORS,
-  ORBC_TAX_RATE_BRACKETS,
   ORBC_TERMS,
   OIL_REFINERY_BONUS_COMPANIES,
 } from "../../data/oilRefineryBonusComparison";
 
 const config = {
   companies: OIL_REFINERY_BONUS_COMPANIES,
-  taxBrackets: ORBC_TAX_RATE_BRACKETS,
 };
 
 const faqSchema = ORBC_FAQS.map((item) => ({
@@ -62,7 +60,7 @@ const faqSchema = ORBC_FAQS.map((item) => ({
           ORBC_META.dataNote,
           "기본 성과급률은 입력 편의를 위한 예시값이며 공식 지급률이 아닙니다.",
           "실제 비교가 필요하면 회사별 지급 기준에 맞게 직접 수정해 주세요.",
-          "예상 세후 금액은 간편 공제율을 적용한 추정값이며 실제 통장 입금액과 다를 수 있습니다.",
+          "예상 세후 금액은 연봉에 성과급이 더해질 때 늘어나는 세금·4대보험을 뺀 추정값이며 실제 통장 입금액과 다를 수 있습니다.",
         ]}
       />
     </Fragment>
@@ -98,7 +96,7 @@ const faqSchema = ORBC_FAQS.map((item) => ({
             <label class="field">
               <span>세후 계산 방식</span>
               <select data-orbc-tax-mode>
-                <option value="simple">간편 추정</option>
+                <option value="simple">세금·4대보험 자동 계산</option>
                 <option value="manual">직접 세율 입력</option>
               </select>
             </label>
@@ -185,7 +183,7 @@ const faqSchema = ORBC_FAQS.map((item) => ({
           <p class="panel-heading__eyebrow">계산 결과</p>
           <h2 class="panel__title">정유 성과급 비교 결과</h2>
         </div>
-        <p class="panel-heading__summary" data-orbc-tax-note>세후 금액은 간편 공제율 기준 추정입니다.</p>
+        <p class="panel-heading__summary" data-orbc-tax-note>세후 금액은 세금·4대보험을 뺀 추정입니다.</p>
       </div>
 
       <div class="orbc-kpi-grid" aria-live="polite">
@@ -230,7 +228,7 @@ const faqSchema = ORBC_FAQS.map((item) => ({
       </div>
 
       <div class="orbc-result-cards" data-orbc-result-cards></div>
-      <p class="orbc-disclaimer">예상 세후 금액은 간편 공제율을 적용한 추정값입니다. 실제 통장 입금액은 지급월 급여, 부양가족, 비과세 항목, 4대보험, 연말정산 결과에 따라 달라질 수 있습니다.</p>
+      <p class="orbc-disclaimer">예상 세후 금액은 연봉만 받을 때와 성과급까지 받을 때의 소득세·지방소득세·4대보험 차이를 뺀 추정값입니다(1인 가구 기준). 실제 통장 입금액은 지급월 급여, 부양가족, 비과세 항목, 4대보험, 연말정산 결과에 따라 달라질 수 있습니다.</p>
     </section>
 
     <section class="content-section orbc-guide">
@@ -304,18 +302,18 @@ const faqSchema = ORBC_FAQS.map((item) => ({
           "사용자가 연봉 대비 %, 월급 n개월, 고정 금액 중 원하는 방식을 직접 입력하므로 특정 회사의 확정 지급액을 단정하지 않습니다. 본인이 알고 있는 실제 지급률이나 보도된 추정치를 넣으면 더 정확한 비교를 해볼 수 있고, 입사 제안을 받은 회사와 현재 회사의 보상 차이도 같은 기준으로 견줘볼 수 있습니다.",
           "세전 성과급, 예상 세후 실수령액, 월평균 환산액, 성과급 포함 총보상을 한 번에 비교할 수 있어, 단순 연봉 비교보다 더 현실적인 기준으로 회사 간 보상 수준을 가늠할 수 있습니다. 정제마진이 좋았던 해와 나빴던 해의 성과급 편차를 함께 살펴보면 회사별 변동성도 비교할 수 있습니다.",
           "다만 이 계산기에 표시되는 지급률은 보도 및 업계 추정을 기반으로 한 시뮬레이션 수치이며, 각 회사의 공식 발표 지급률이 아닙니다. 정유업계 실적은 유가 변동에 민감하므로, 정확한 성과급 지급률은 각 회사의 공식 공지나 노사협의 결과를 통해 매년 다시 확인하시기 바랍니다.",
-          "기본값은 연봉 8,000만 원, 세후 공제율 22%를 기준으로 계산되며, 회사별로 입력 방식을 연봉 대비 %·월급 n개월·고정 금액 중 다르게 선택해 섞어서 비교할 수도 있습니다. 결과 표에서는 세전 성과급뿐 아니라 연봉과 성과급을 합친 총보상까지 함께 보여줘, 성과급만 비교했을 때와 총보상으로 비교했을 때 순위가 달라지는지도 확인할 수 있습니다.",
+          "기본값은 연봉 8,000만 원이며 세후 금액은 이 연봉에 맞춘 세금·4대보험으로 계산하고, 회사별로 입력 방식을 연봉 대비 %·월급 n개월·고정 금액 중 다르게 선택해 섞어서 비교할 수도 있습니다. 결과 표에서는 세전 성과급뿐 아니라 연봉과 성과급을 합친 총보상까지 함께 보여줘, 성과급만 비교했을 때와 총보상으로 비교했을 때 순위가 달라지는지도 확인할 수 있습니다.",
         ]}
         inputPoints={[
           "SK이노베이션·GS칼텍스·S-OIL·HD현대오일뱅크·롯데케미칼 성과급을 같은 연봉 기준으로 비교할 수 있습니다.",
           "연봉 대비 %, 월급 n개월, 고정 금액 방식을 모두 지원합니다.",
           "세전 성과급, 예상 세후, 월평균 환산액, 성과급 포함 총보상을 한 번에 확인할 수 있습니다.",
-          "간편 추정 세율과 직접 세율 입력 방식을 선택할 수 있습니다.",
+          "자동 계산과 직접 공제율 입력 방식을 선택할 수 있습니다.",
         ]}
         criteria={[
           "기본 입력값은 실제 지급률이 아니라 계산 흐름을 보여주기 위한 예시값입니다.",
           "정유사별 성과급 명칭(PS·PI·특별성과급 등)은 회사마다 다릅니다.",
-          "세후 결과는 간편 공제율 기준 추정값이며 실제 원천징수와 연말정산 결과는 달라질 수 있습니다.",
+          "세후 결과는 1인 가구 기준으로 계산한 추정값이며 실제 원천징수와 연말정산 결과는 달라질 수 있습니다.",
           "롯데케미칼은 석유화학 업종으로 정유사와 실적 구조가 다릅니다.",
         ]}
         faq={ORBC_FAQS}
@@ -324,5 +322,5 @@ const faqSchema = ORBC_FAQS.map((item) => ({
   </SimpleToolShell>
 
   <script id="orbcConfig" type="application/json" set:html={JSON.stringify(config)}></script>
-  <script src="/scripts/oil-refinery-bonus-comparison.js" defer></script>
+  <script type="module" is:inline src="/scripts/oil-refinery-bonus-comparison.js?v=20261226a"></script>
 </BaseLayout>

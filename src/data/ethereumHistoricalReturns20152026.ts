@@ -1,14 +1,27 @@
-export interface EthereumReturnRow {
+// 달러 가격: Coin Metrics 일별 기준가(UTC 마감). 최고가와 최저가도 하루 마감 가격 기준이다.
+// 환율과 기준일은 비트코인 연도별 리포트와 같은 값을 쓴다.
+import { BTC_AS_OF, BTC_YEARS, formatKrw, formatPct } from "./bitcoinAnnualReturn.ts";
+
+export { formatKrw, formatPct };
+export const ETH_AS_OF = BTC_AS_OF;
+// 2026년 6월 30일 가격. 6월 말 기준으로 쓴 비트마인, ETF 자금 흐름 리포트용(BTC_PRICE_JUNE_2026과 같은 날)
+export const ETH_PRICE_JUNE_2026 = 1568.2;
+
+type RawRow = {
   year: number;
-  startPrice: number | null;
-  endPrice: number;
-  returnRate: number | null;
-  highPrice?: number;
-  lowPrice?: number;
+  end: number;
+  high: number;
+  low: number;
   marketPhase: string;
   mainEvent: string;
   interpretation: string;
-}
+};
+
+export type EthereumReturnRow = RawRow & {
+  usdKrw: number;
+  endKrw: number;
+  returnRate: number | null;
+};
 
 export interface EthereumMilestone {
   year: string;
@@ -36,165 +49,57 @@ export interface EthereumFaq {
 }
 
 export interface EthereumDrawdownEvent {
-  rank: number;
   label: string;
   period: string;
   peakPrice: number;
   troughPrice: number;
-  drawdownPct: number;
   recovery: string;
   cause: string;
-  lesson: string;
 }
 
 export const ETHEREUM_HISTORICAL_RETURNS_SLUG = "ethereum-historical-returns-2015-2026";
 
-export const ethereumReturnRows: EthereumReturnRow[] = [
-  {
-    year: 2015,
-    startPrice: 2.83,
-    endPrice: 0.9335,
-    returnRate: null,
-    highPrice: 3.54,
-    lowPrice: 0.4209,
-    marketPhase: "출시 초기",
-    mainEvent: "메인넷 출시, 첫 거래 데이터 형성",
-    interpretation:
-      "거래소별 초기 가격 차이가 커서 연간 수익률보다 출시 가격, ICO 가격, 첫 종가를 구분해 보는 해입니다.",
-  },
-  {
-    year: 2016,
-    startPrice: 0.9337,
-    endPrice: 7.97,
-    returnRate: 753.58,
-    highPrice: 21.52,
-    lowPrice: 0.9298,
-    marketPhase: "스마트컨트랙트 실험기",
-    mainEvent: "The DAO 해킹, Ethereum/Ethereum Classic 분기",
-    interpretation:
-      "가격은 크게 올랐지만 DAO 사태로 스마트컨트랙트 리스크와 거버넌스 논쟁이 동시에 드러났습니다.",
-  },
-  {
-    year: 2017,
-    startPrice: 7.98,
-    endPrice: 756.73,
-    returnRate: 9383,
-    highPrice: 881.94,
-    lowPrice: 7.98,
-    marketPhase: "ICO 폭발",
-    mainEvent: "ERC-20 토큰 발행과 ICO 열풍",
-    interpretation:
-      "이더리움이 단순 코인이 아니라 토큰 발행 플랫폼으로 인식되며 역사상 가장 큰 연간 상승률을 기록한 구간입니다.",
-  },
-  {
-    year: 2018,
-    startPrice: 755.76,
-    endPrice: 133.37,
-    returnRate: -82.35,
-    highPrice: 1433,
-    lowPrice: 82.83,
-    marketPhase: "버블 붕괴",
-    mainEvent: "ICO 프로젝트 부실화, 크립토 겨울",
-    interpretation:
-      "전년의 과열이 꺼지며 -80%대 하락을 겪었습니다. ETH는 네트워크의 가능성과 가격 변동성이 동시에 각인됐습니다.",
-  },
-  {
-    year: 2019,
-    startPrice: 133.42,
-    endPrice: 130.2,
-    returnRate: -2.41,
-    highPrice: 365.07,
-    lowPrice: 102.39,
-    marketPhase: "정체와 구축",
-    mainEvent: "DeFi 기초 프로토콜 성장",
-    interpretation:
-      "가격은 거의 제자리였지만 MakerDAO, Uniswap, Compound 같은 DeFi 기반이 쌓인 해로 볼 수 있습니다.",
-  },
-  {
-    year: 2020,
-    startPrice: 130.79,
-    endPrice: 737.11,
-    returnRate: 463.56,
-    highPrice: 753.89,
-    lowPrice: 89.35,
-    marketPhase: "DeFi Summer",
-    mainEvent: "유동성 채굴, DEX, 대출 프로토콜 급성장",
-    interpretation:
-      "ETH가 DeFi의 담보자산과 수수료 자산으로 쓰이면서 네트워크 사용량과 가격이 함께 반응했습니다.",
-  },
-  {
-    year: 2021,
-    startPrice: 728.75,
-    endPrice: 3679,
-    returnRate: 404.84,
-    highPrice: 4858,
-    lowPrice: 717.53,
-    marketPhase: "NFT와 L1 경쟁",
-    mainEvent: "NFT 대중화, EIP-1559, 가스비 급등",
-    interpretation:
-      "NFT와 DeFi가 폭발하며 수요가 커졌고, 동시에 높은 가스비가 L2와 대체 L1 논쟁을 키웠습니다.",
-  },
-  {
-    year: 2022,
-    startPrice: 3765,
-    endPrice: 1196,
-    returnRate: -68.23,
-    highPrice: 3883,
-    lowPrice: 1008,
-    marketPhase: "Merge와 하락장",
-    mainEvent: "Proof of Work에서 Proof of Stake로 전환",
-    interpretation:
-      "가격은 약세였지만 The Merge로 에너지 사용량을 크게 줄이고 스테이킹 중심의 네트워크로 바뀌었습니다.",
-  },
-  {
-    year: 2023,
-    startPrice: 1200,
-    endPrice: 2281,
-    returnRate: 89.98,
-    highPrice: 2441,
-    lowPrice: 1194,
-    marketPhase: "회복과 스테이킹",
-    mainEvent: "Shanghai/Capella 업그레이드, 출금 가능한 스테이킹",
-    interpretation:
-      "스테이킹 출금 불확실성이 줄며 ETH가 수익을 낳는 네트워크 자산이라는 관점이 강화됐습니다.",
-  },
-  {
-    year: 2024,
-    startPrice: 2351,
-    endPrice: 3340,
-    returnRate: 42.07,
-    highPrice: 4094,
-    lowPrice: 2155,
-    marketPhase: "ETF와 L2 확장",
-    mainEvent: "미국 현물 ETH ETF 승인, Dencun 업그레이드",
-    interpretation:
-      "기관 접근성이 좋아졌고 L2 비용을 낮추는 방향의 업그레이드가 진행되며 Ethereum이 정산층으로 재해석됐습니다.",
-  },
-  {
-    year: 2025,
-    startPrice: 3360,
-    endPrice: 2971,
-    returnRate: -11.59,
-    highPrice: 4952,
-    lowPrice: 1396,
-    marketPhase: "트레저리와 스테이블코인",
-    mainEvent: "기업 ETH 보유, 스테이블코인·RWA 논의 확대",
-    interpretation:
-      "가격은 약세였지만 기업 트레저리와 온체인 달러 결제, RWA, L2 사용량이 투자 서사의 중심으로 올라왔습니다.",
-  },
-  {
-    year: 2026,
-    startPrice: 3000,
-    endPrice: 1581,
-    returnRate: -47.3,
-    highPrice: 3394,
-    lowPrice: 1546,
-    marketPhase: "YTD 조정",
-    mainEvent: "AI 에이전트 결제, 스테이블코인 레일 경쟁",
-    interpretation:
-      "2026년 수익률은 연중 값입니다. 가격은 조정 중이지만 AI 에이전트 결제와 스테이블코인 정산 레이어 논의가 계속됩니다.",
-  },
+const RAW_ROWS: RawRow[] = [
+  { year: 2015, end: 0.94884, high: 1.8848, low: 0.42, marketPhase: "출시", mainEvent: "7월 메인넷 출시, 8월 거래 시작", interpretation: "거래가 막 시작돼 가격이 하루에도 크게 흔들렸습니다. 1년을 채우지 않아 수익률은 계산하지 않았습니다." },
+  { year: 2016, end: 8.12633, high: 20.7289, low: 0.92037, marketPhase: "첫 상승과 해킹", mainEvent: "6월 더다오(The DAO) 해킹, 이더리움 클래식과 분리", interpretation: "6월에 20달러를 넘었다가 해킹 사건으로 12월 초까지 67% 떨어졌습니다. 그래도 연초보다는 8배 넘게 올랐습니다." },
+  { year: 2017, end: 742.255, high: 823.847, low: 8.17785, marketPhase: "코인 공개 열풍", mainEvent: "이더리움으로 새 코인을 발행하는 ICO 유행", interpretation: "새 코인을 사려면 이더리움이 필요해 수요가 몰렸습니다. 한 해 상승률로는 지금까지 가장 큽니다." },
+  { year: 2018, end: 130.79, high: 1380.145, low: 82.8302, marketPhase: "거품 붕괴", mainEvent: "부실 코인 정리, 각국 규제 강화", interpretation: "1월 최고가에서 12월까지 94% 떨어졌습니다. 이더리움 역사에서 가장 깊은 하락입니다." },
+  { year: 2019, end: 128.511, high: 334.035, low: 103.299, marketPhase: "제자리", mainEvent: "코인 대출·교환 서비스(디파이) 준비기", interpretation: "6월에 334달러까지 올랐지만 연말에는 연초 수준으로 돌아왔습니다." },
+  { year: 2020, end: 739.026, high: 751.208, low: 110.328, marketPhase: "디파이 확산", mainEvent: "3월 코로나 급락, 여름부터 디파이 성장, 12월 스테이킹 시작", interpretation: "3월에 110달러까지 밀렸다가 연말에 739달러로 끝났습니다. 저점에서 약 6.7배 오른 셈입니다." },
+  { year: 2021, end: 3686.95, high: 4811.156, low: 730.914, marketPhase: "NFT 유행", mainEvent: "NFT 거래 급증, 수수료 일부를 없애는 EIP-1559 도입", interpretation: "11월에 4,811달러까지 올랐습니다. 이 기록은 2025년 8월에야 깨졌습니다." },
+  { year: 2022, end: 1195.33, high: 3832.366, low: 992.79, marketPhase: "금리 인상과 하락", mainEvent: "5월 루나 붕괴, 9월 지분증명 전환(더 머지), 11월 FTX 파산", interpretation: "기술적으로 가장 큰 변화가 있었지만 가격은 3분의 1로 줄었습니다. 좋은 소식이 곧바로 가격을 올리지는 않았습니다." },
+  { year: 2023, end: 2279.08, high: 2378.567, low: 1200.006, marketPhase: "회복", mainEvent: "4월 스테이킹 출금 시작", interpretation: "맡긴 이더리움을 찾을 수 있게 되면서 불확실성이 줄었고, 가격도 연말로 갈수록 올랐습니다." },
+  { year: 2024, end: 3332.45, high: 4072.904, low: 2207.343, marketPhase: "ETF 상장", mainEvent: "3월 덴쿤 업그레이드, 7월 미국 현물 ETF 거래 시작", interpretation: "주식 계좌로도 살 수 있게 됐지만, 3월에 찍은 최고가는 ETF 상장 뒤에도 넘지 못했습니다." },
+  { year: 2025, end: 2968.13, high: 4831.105, low: 1471.091, marketPhase: "신고가 뒤 하락", mainEvent: "기업들의 이더리움 매수, 8월 역대 최고가, 10월 급락", interpretation: "4월 1,471달러에서 8월 4,831달러까지 올랐다가 연말에는 연초보다 낮게 끝났습니다." },
+  { year: 2026, end: 1560.82, high: 3356.499, low: 1322.554, marketPhase: "하락", mainEvent: "미국 현물 ETF 10주 연속 자금 유출, 12월 초 1,300달러대", interpretation: "1월 14일이 올해 최고가였고 12월 5일에 최저가를 기록했습니다. 올해 수익률은 아직 확정된 값이 아닙니다." },
 ];
+
+export const ethereumReturnRows: EthereumReturnRow[] = RAW_ROWS.map((row, i) => {
+  const { usdKrw } = BTC_YEARS.find((btc) => btc.year === row.year)!;
+  return { ...row, usdKrw, endKrw: row.end * usdKrw, returnRate: i ? (row.end / RAW_ROWS[i - 1].end - 1) * 100 : null };
+});
+
+const first = ethereumReturnRows[0];
+const latest = ethereumReturnRows[ethereumReturnRows.length - 1];
+const peakRow = ethereumReturnRows.reduce((a, b) => (b.high > a.high ? b : a));
+const btcLatest = BTC_YEARS[BTC_YEARS.length - 1];
+
+// 그 해 마지막 날 샀을 때 지금 몇 배인지(원화). 비트코인도 같은 날 산 것으로 계산
+export const ethereumBuyRows = ethereumReturnRows.slice(0, -1).map((row) => ({
+  year: row.year,
+  buyKrw: row.endKrw,
+  multiple: latest.endKrw / row.endKrw,
+  btcMultiple: btcLatest.endKrw / BTC_YEARS.find((btc) => btc.year === row.year)!.endKrw,
+}));
+
+export const ethereumSummary = {
+  price: latest.end,
+  priceKrw: latest.endKrw,
+  peakPrice: peakRow.high,
+  peakDate: "2025년 8월 22일",
+  fromPeak: (latest.end / peakRow.high - 1) * 100,
+  multipleUsd: latest.end / first.end,
+};
 
 export const ethereumMilestones: EthereumMilestone[] = [
   {
@@ -206,7 +111,7 @@ export const ethereumMilestones: EthereumMilestone[] = [
   },
   {
     year: "2015",
-    title: "Ethereum 메인넷 출시",
+    title: "이더리움 메인넷 출시",
     tag: "출시",
     body:
       "2015년 7월 메인넷이 열리며 스마트컨트랙트와 분산 애플리케이션을 실제로 배포할 수 있는 범용 블록체인이 등장했습니다.",
@@ -216,21 +121,21 @@ export const ethereumMilestones: EthereumMilestone[] = [
     title: "The DAO와 체인 분기",
     tag: "위기",
     body:
-      "DAO 해킹은 코드 취약점, 불변성, 커뮤니티 거버넌스를 한꺼번에 드러낸 사건입니다. 이후 Ethereum과 Ethereum Classic으로 갈라졌습니다.",
+      "DAO 해킹은 코드 취약점, 불변성, 커뮤니티 거버넌스를 한꺼번에 드러낸 사건입니다. 이후 이더리움과 이더리움 클래식으로 갈라졌습니다.",
   },
   {
     year: "2017",
     title: "ICO와 ERC-20 표준",
     tag: "토큰",
     body:
-      "ERC-20은 토큰 발행을 표준화했고, 수많은 프로젝트가 Ethereum 위에서 자금을 조달했습니다. 2017년 가격 급등의 핵심 배경입니다.",
+      "ERC-20은 토큰 발행을 표준화했고, 수많은 프로젝트가 이더리움 위에서 자금을 조달했습니다. 2017년 가격 급등의 핵심 배경입니다.",
   },
   {
     year: "2020",
     title: "DeFi Summer",
     tag: "금융",
     body:
-      "Uniswap, Aave, Compound, MakerDAO 같은 프로토콜이 사용자를 모으며 Ethereum은 탈중앙 금융의 기본 결제·담보 레이어가 됐습니다.",
+      "Uniswap, Aave, Compound, MakerDAO 같은 프로토콜이 사용자를 모으며 이더리움은 탈중앙 금융의 기본 결제·담보 레이어가 됐습니다.",
   },
   {
     year: "2021",
@@ -244,14 +149,14 @@ export const ethereumMilestones: EthereumMilestone[] = [
     title: "The Merge",
     tag: "PoS",
     body:
-      "Ethereum은 작업증명에서 지분증명으로 전환했습니다. 가격과 별개로 네트워크 경제 구조와 에너지 사용 구조가 바뀐 가장 큰 업그레이드입니다.",
+      "이더리움은 작업증명에서 지분증명으로 전환했습니다. 가격과 별개로 네트워크 경제 구조와 에너지 사용 구조가 바뀐 가장 큰 업그레이드입니다.",
   },
   {
     year: "2024-2026",
     title: "L2, 스테이블코인, AI 에이전트 결제",
     tag: "인프라",
     body:
-      "Ethereum은 모든 사용자가 직접 L1에서 거래하는 체인보다, L2와 스테이블코인이 연결되는 정산층으로 해석되는 비중이 커졌습니다.",
+      "수수료가 싼 보조 네트워크(L2)와 달러 연동 코인이 이더리움 위에서 늘었습니다. 다음 업그레이드인 글램스테르담은 2027년 1월 26일을 목표로 시험 중입니다.",
   },
 ];
 
@@ -261,7 +166,7 @@ export const ethereumThemes: EthereumTheme[] = [
     summary:
       "2017년 상승의 핵심은 단순 투기만이 아니라 ERC-20 기반 토큰 발행이 쉬워졌다는 점입니다.",
     bullets: [
-      "프로젝트는 자체 체인을 만들지 않고 Ethereum 위에서 토큰을 발행할 수 있었습니다.",
+      "프로젝트는 자체 체인을 만들지 않고 이더리움 위에서 토큰을 발행할 수 있었습니다.",
       "ETH는 ICO 참여와 네트워크 수수료에 쓰이며 수요가 커졌습니다.",
       "2018년 하락은 ICO 과열과 부실 프로젝트 정리의 반작용이었습니다.",
     ],
@@ -269,7 +174,7 @@ export const ethereumThemes: EthereumTheme[] = [
   {
     title: "스마트컨트랙트: 가격보다 중요한 차별점",
     summary:
-      "Ethereum의 핵심은 ETH라는 코인 자체보다, 조건에 따라 자동 실행되는 계약을 범용적으로 배포할 수 있다는 점입니다.",
+      "이더리움의 핵심은 ETH라는 코인 자체보다, 조건에 따라 자동 실행되는 계약을 범용적으로 배포할 수 있다는 점입니다.",
     bullets: [
       "대출, 거래소, NFT, 스테이블코인, DAO가 같은 실행 환경을 공유합니다.",
       "프로그램 오류가 곧 돈의 손실로 이어질 수 있어 보안 리스크도 큽니다.",
@@ -277,9 +182,9 @@ export const ethereumThemes: EthereumTheme[] = [
     ],
   },
   {
-    title: "DeFi와 NFT: 사용량이 가격 서사가 된 시기",
+    title: "DeFi와 NFT: 사용량이 늘어난 시기",
     summary:
-      "2020년 DeFi, 2021년 NFT는 Ethereum이 실제 사용되는 네트워크라는 인식을 강화했습니다.",
+      "2020년 DeFi, 2021년 NFT는 이더리움이 실제 사용되는 네트워크라는 인식을 강화했습니다.",
     bullets: [
       "DEX, 대출, 스테이블코인 담보, 유동성 공급이 ETH 수요를 만들었습니다.",
       "NFT는 예술·게임·멤버십 등 비금융 사용 사례를 대중화했습니다.",
@@ -297,173 +202,81 @@ export const ethereumThemes: EthereumTheme[] = [
     ],
   },
   {
-    title: "L2와 스테이블코인: Ethereum은 결제의 백엔드가 됐다",
+    title: "L2와 스테이블코인: 이더리움은 결제의 백엔드가 됐다",
     summary:
-      "Base, Arbitrum, Optimism, Polygon 같은 확장 네트워크는 저렴한 거래를 처리하고 Ethereum을 정산층으로 활용합니다.",
+      "Base, Arbitrum, Optimism, Polygon 같은 확장 네트워크는 저렴한 거래를 처리하고 이더리움을 정산층으로 활용합니다.",
     bullets: [
       "스테이블코인은 달러 표시 가치와 온체인 정산을 결합합니다.",
       "AI 에이전트는 API·데이터·툴 사용료를 작은 단위로 자주 결제해야 해 온체인 결제와 잘 맞습니다.",
-      "Ethereum 생태계는 토큰 표준, 지갑, 스마트컨트랙트, L2가 이미 있어 결제 실험의 기본 인프라가 됩니다.",
+      "이더리움 생태계는 토큰 표준, 지갑, 스마트컨트랙트, L2가 이미 있어 결제 실험의 기본 인프라가 됩니다.",
     ],
   },
 ];
 
 export const ethereumDrawdownEvents: EthereumDrawdownEvent[] = [
-  {
-    rank: 1,
-    label: "2018년 ICO 버블 붕괴",
-    period: "2018.01 고점 -> 2018.12 저점",
-    peakPrice: 1433,
-    troughPrice: 82.83,
-    drawdownPct: -94.2,
-    recovery: "이전 고점 회복까지 약 3년, 2021년 강세장에서 돌파",
-    cause: "ICO 과열 해소, 규제 우려, 실사용 부재 논란, 크립토 겨울이 겹치며 ETH가 가장 깊은 조정을 겪었습니다.",
-    lesson: "연간 수익률이 좋아 보여도 사이클 고점에서 진입하면 90% 이상 손실 구간을 견뎌야 할 수 있습니다.",
-  },
-  {
-    rank: 2,
-    label: "2021-2022년 NFT 이후 크립토 겨울",
-    period: "2021.11 고점 -> 2022.06 저점권",
-    peakPrice: 4858,
-    troughPrice: 880,
-    drawdownPct: -81.9,
-    recovery: "2024년 ETF 기대와 2025년 재상승 구간에서 고점권 재접근",
-    cause: "금리 인상, 레버리지 청산, Terra·FTX 충격, NFT 거래 둔화가 동시에 반영됐습니다.",
-    lesson: "The Merge 같은 기술적 호재가 있어도 유동성 축소 국면에서는 가격이 먼저 무너질 수 있습니다.",
-  },
-  {
-    rank: 3,
-    label: "2016년 The DAO 해킹 조정",
-    period: "2016.06 고점 -> 2016.12 저점권",
-    peakPrice: 21.52,
-    troughPrice: 6,
-    drawdownPct: -72.1,
-    recovery: "2017년 ICO 사이클에서 빠르게 회복 후 신고가 경신",
-    cause: "The DAO 해킹과 Ethereum Classic 분기로 스마트컨트랙트 보안·거버넌스 리스크가 가격에 반영됐습니다.",
-    lesson: "초기 기술 플랫폼은 가격보다 코드 보안, 커뮤니티 합의, 체인 분기 리스크가 더 큰 변수로 작동할 수 있습니다.",
-  },
-  {
-    rank: 4,
-    label: "2025년 트레저리·거시 변동성 조정",
-    period: "2025년 고점 -> 2025년 저점",
-    peakPrice: 4952,
-    troughPrice: 1396,
-    drawdownPct: -71.8,
-    recovery: "2026년 6월 기준 이전 고점 미회복",
-    cause: "기업 ETH 보유 기대, 스테이블코인·RWA 서사가 컸지만 고점 이후 거시 불확실성과 차익 실현이 커졌습니다.",
-    lesson: "새로운 기관 수요 서사가 생겨도 실제 매수 지속성, 락업, 회계 처리, 시장 유동성을 함께 확인해야 합니다.",
-  },
-  {
-    rank: 5,
-    label: "2020년 코로나 유동성 쇼크",
-    period: "2020.02 고점권 -> 2020.03 저점",
-    peakPrice: 288,
-    troughPrice: 89.35,
-    drawdownPct: -69,
-    recovery: "DeFi Summer와 유동성 회복으로 2020년 말 강하게 반등",
-    cause: "코로나19 초기 글로벌 위험자산 급락과 온체인 담보 청산이 겹치며 단기 폭락이 발생했습니다.",
-    lesson: "ETH는 장기 성장 서사가 있어도 단기에는 주식·레버리지 시장과 함께 급락하는 위험자산 성격을 보입니다.",
-  },
+  { label: "코인 공개 거품 붕괴", period: "2018년 1월 → 2018년 12월", peakPrice: 1380.145, troughPrice: 82.8302, recovery: "3년 뒤인 2021년 1월", cause: "2017년에 쏟아진 새 코인 상당수가 실패하면서 자금이 빠져나갔습니다." },
+  { label: "금리 인상과 루나 붕괴", period: "2021년 11월 → 2022년 6월", peakPrice: 4811.156, troughPrice: 992.79, recovery: "3년 9개월 뒤인 2025년 8월", cause: "미국 금리가 빠르게 오르고 5월 루나 붕괴로 코인 대출 업체가 잇따라 무너졌습니다." },
+  { label: "거래 시작 직후", period: "2015년 8월 → 2015년 10월", peakPrice: 1.8848, troughPrice: 0.42, recovery: "5개월 뒤인 2016년 1월", cause: "거래 규모가 아주 작아 적은 매도에도 가격이 크게 흔들렸습니다." },
+  { label: "이번 하락", period: "2025년 8월 → 2026년 12월", peakPrice: 4831.105, troughPrice: 1322.554, recovery: "아직 회복 전", cause: "2025년 10월 급락 뒤 매수세가 약해졌고, 미국 현물 ETF에서 자금이 계속 빠져나갔습니다." },
+  { label: "더다오 해킹", period: "2016년 6월 → 2016년 12월", peakPrice: 20.7289, troughPrice: 6.73352, recovery: "9개월 뒤인 2017년 3월", cause: "투자 모임 더다오가 해킹당해 약 360만 개가 빠져나갔고, 처리 방법을 두고 이더리움이 둘로 갈라졌습니다." },
 ];
 
 export const ethereumSources: EthereumSource[] = [
-  {
-    label: "Ethereum Returns by Year",
-    organization: "SlickCharts",
-    href: "https://www.slickcharts.com/currency/ETH/returns",
-    note: "전년 종가 대비 당해 종가 기준 연간 수익률 보조 검증값입니다.",
-  },
-  {
-    label: "ETH Historical Prices",
-    organization: "CoinLore",
-    href: "https://www.coinlore.com/coin/ethereum/historical-data",
-    note: "2015년부터 2026년까지 연도별 시작가, 종가, 고가, 저가, 수익률 표의 기본 데이터입니다.",
-  },
-  {
-    label: "What is Ethereum?",
-    organization: "ethereum.org",
-    href: "https://ethereum.org/en/what-is-ethereum/",
-    note: "Ethereum의 스마트컨트랙트, dApp, 네트워크 목적을 설명하는 공식 문서입니다.",
-  },
-  {
-    label: "The Merge",
-    organization: "ethereum.org",
-    href: "https://ethereum.org/en/roadmap/merge/",
-    note: "작업증명에서 지분증명으로 전환된 Merge 설명 자료입니다.",
-  },
-  {
-    label: "Stablecoins and AI agent payments",
-    organization: "CoinDesk",
-    href: "https://www.coindesk.com/business/2026/05/21/crypto-rails-are-becoming-the-default-payment-layer-for-ai-agents-report-says",
-    note: "AI 에이전트 결제와 스테이블코인 레일 논의의 최신 맥락을 확인하는 보조 자료입니다.",
-  },
+  { label: "이더리움 일별 가격", organization: "Coin Metrics", href: "https://docs.coinmetrics.io/api/v4/", note: "연말가, 최고가, 최저가와 하락폭 계산에 썼습니다." },
+  { label: "원·달러 환율", organization: "미국 연준(FRED)", href: "https://fred.stlouisfed.org/series/DEXKOUS", note: "해마다 마지막으로 고시된 환율로 원화 가격을 계산했습니다." },
+  { label: "이더리움 ETF 10주 연속 유출", organization: "비인크립토", href: "https://kr.beincrypto.com/ethereum-etfs-record-outflow-streak-bitcoin/", note: "2026년 12월 4일까지 약 34억 달러가 빠져나갔다는 보도입니다." },
+  { label: "더 머지 설명", organization: "ethereum.org", href: "https://ethereum.org/en/roadmap/merge/", note: "2022년 지분증명 전환을 설명한 공식 문서입니다." },
+  { label: "글램스테르담 일정", organization: "Bankless", href: "https://www.bankless.com/read/news/ethereum-devs-pencil-in-jan-26th-for-glamsterdam-mainnet", note: "다음 업그레이드 목표일을 2027년 1월 26일로 잡았다는 보도입니다." },
 ];
 
+const row = (year: number) => ethereumReturnRows.find((item) => item.year === year)!;
+const buy = (year: number) => ethereumBuyRows.find((item) => item.year === year)!;
+const usd = formatUsd;
+const times = (value: number) => `${value.toLocaleString("ko-KR", { maximumFractionDigits: value >= 100 ? 0 : 1 })}배`;
+
 export const ethereumFaq: EthereumFaq[] = [
-  {
-    q: "이더리움은 2015년부터 2026년까지 얼마나 올랐나요?",
-    a: "2015년 말 약 0.9335달러에서 2026년 6월 초 약 1,581달러 수준으로 커졌습니다. 단, 2026년 값은 연중 값이며 거래소·데이터 제공사마다 시작가와 종가가 조금 다를 수 있습니다.",
-  },
-  {
-    q: "이더리움 최고 수익률 연도는 언제인가요?",
-    a: "CoinLore 연도별 시작가·종가 기준으로는 2017년 약 +9,383%가 가장 큽니다. ICO와 ERC-20 토큰 발행 열풍이 핵심 배경입니다.",
-  },
-  {
-    q: "SlickCharts 수익률과 CoinLore 수익률이 왜 다른가요?",
-    a: "데이터 제공사마다 거래소 기준, 첫 거래일, 종가 산정 시각, 연중 현재가 반영 방식이 다릅니다. 그래서 이 페이지는 전체 연도 표는 CoinLore를 기본으로, 2021~2026 주요 연도 해석은 SlickCharts 값도 함께 참고합니다.",
-  },
-  {
-    q: "The Merge가 가격을 바로 올렸나요?",
-    a: "2022년에는 Merge가 있었지만 ETH 가격은 -60%대 하락했습니다. 업그레이드는 네트워크 구조를 바꾼 사건이고, 단기 가격은 금리, 레버리지 청산, 시장 심리의 영향을 크게 받았습니다.",
-  },
-  {
-    q: "왜 AI 에이전트와 스테이블코인 글에서 Ethereum이 나오나요?",
-    a: "AI 에이전트는 API·데이터·툴 사용료를 작은 단위로 자동 결제해야 합니다. Ethereum 생태계는 스테이블코인, 스마트컨트랙트, 지갑, L2가 이미 연결돼 있어 이런 결제 실험의 기본 레일로 자주 언급됩니다.",
-  },
+  { q: "이더리움은 지금 얼마인가요?", a: `${ETH_AS_OF} 기준 1개에 ${usd(latest.end)}, 원화로 약 ${formatKrw(latest.endKrw)}입니다. 역대 최고가인 ${ethereumSummary.peakDate}의 ${usd(peakRow.high)}보다 ${Math.abs(ethereumSummary.fromPeak).toFixed(0)}% 낮습니다.` },
+  { q: "이더리움이 가장 많이 오른 해는 언제인가요?", a: `2017년입니다. ${usd(row(2016).end)}에서 ${usd(row(2017).end)}로 ${formatPct(row(2017).returnRate!)} 올랐습니다. 이더리움으로 새 코인을 발행하는 ICO가 유행하면서 수요가 몰렸습니다.` },
+  { q: "2020년 말에 이더리움을 샀다면 지금 얼마인가요?", a: `100만 원어치를 샀다면 원화 기준 약 ${formatKrw(buy(2020).multiple * 1_000_000)}입니다. 1년 뒤인 2021년 말에 샀다면 약 ${formatKrw(buy(2021).multiple * 1_000_000)}으로 줄어, 산 시점에 따라 결과가 크게 다릅니다.` },
+  { q: "비트코인과 이더리움 중 어느 쪽 수익률이 높았나요?", a: `2016년 말에 샀다면 이더리움이 ${times(buy(2016).multiple)}, 비트코인이 ${times(buy(2016).btcMultiple)}로 이더리움이 높습니다. 반대로 2021년부터 2025년까지는 어느 해 연말에 샀어도 지금은 비트코인 쪽 결과가 낫습니다.` },
+  { q: "더 머지 때 이더리움 가격이 올랐나요?", a: `아닙니다. 2022년 9월에 전환이 끝났지만 그해 가격은 ${formatPct(row(2022).returnRate!)}였습니다. 금리 인상과 루나·FTX 사태의 영향이 더 컸습니다.` },
+  { q: "다음 이더리움 업그레이드는 언제인가요?", a: "글램스테르담 업그레이드가 예정돼 있고, 개발자들은 2027년 1월 26일을 목표로 잡았습니다. 시험 결과에 따라 바뀔 수 있는 잠정 일정이며, 업그레이드가 가격 상승을 뜻하지는 않습니다." },
 ];
 
 export const ethereumRelatedLinks = [
-  { href: "/reports/bitcoin-annual-return-history/", label: "비트코인 연도별 수익률 역사" },
-  { href: "/tools/dca-investment-calculator/", label: "적립식 투자 계산기" },
+  { href: "/reports/bitcoin-annual-return-history/", label: "비트코인 연도별 가격" },
+  { href: "/reports/bitcoin-gold-sp500-10year-comparison-2026/", label: "비트코인·금·S&P500 10년 비교" },
   { href: "/tools/coin-dca-calculator/", label: "코인 적립식 계산기" },
   { href: "/tools/coin-tax-calculator/", label: "코인 세금 계산기" },
-  { href: "/reports/bitcoin-gold-sp500-10year-comparison-2026/", label: "비트코인·금·S&P500 10년 비교" },
   { href: "/reports/coin-exchange-comparison-2026/", label: "코인 거래소 수수료 비교" },
 ];
 
 export const ethereumHistoricalReturns20152026 = {
   meta: {
     slug: ETHEREUM_HISTORICAL_RETURNS_SLUG,
-    title: "이더리움 역사 수익률 2015-2026 | 매년 얼마 올랐나",
-    description:
-      "이더리움 2015~2026년 연도별 가격과 수익률을 ICO, 스마트컨트랙트, DeFi, NFT, Merge, 스테이킹, L2, 스테이블코인 흐름과 함께 정리합니다.",
-    h1: "이더리움 역사 수익률 2015-2026: 매년 얼마 올랐나",
-    eyebrow: "암호화폐 역사 수익률",
-    updatedAt: "2026.06.06",
-    dataBasis: "CoinLore 연도별 가격 데이터, SlickCharts 연간 수익률 보조 확인, ethereum.org 공식 설명",
-    caution:
-      "암호화폐 가격은 거래소와 데이터 제공사 기준에 따라 다를 수 있습니다. 2026년 수익률은 연중 값이며 투자 권유가 아닌 과거 데이터 해석 자료입니다.",
+    title: "이더리움 연도별 가격 2015~2026 | 매년 얼마 올랐나",
+    description: `이더리움 가격을 2015년부터 ${ETH_AS_OF} ${formatKrw(latest.endKrw)}까지 원화와 달러로 정리했습니다. 연도별 수익률과 최고가, 산 해별 지금 금액 계산 포함.`,
+    h1: "이더리움 연도별 가격, 매년 얼마나 올랐을까?",
+    eyebrow: "이더리움 가격 역사",
+    updatedAt: "2026.12.26",
+    dateModified: "2026-12-26",
+    dataBasis: `연말가는 그 해 마지막 날, 2026년은 ${ETH_AS_OF} 가격입니다. 최고가와 최저가는 하루 마감 가격 기준이라 장중 가격과 다를 수 있습니다.`,
+    caution: "해외 가격에 환율을 곱한 값이라 국내 거래소 가격과 차이가 날 수 있습니다. 과거 기록이며 투자를 권하지 않습니다.",
   },
   rows: ethereumReturnRows,
+  buyRows: ethereumBuyRows,
+  summary: ethereumSummary,
   milestones: ethereumMilestones,
   themes: ethereumThemes,
-  drawdownEvents: ethereumDrawdownEvents,
+  drawdownEvents: ethereumDrawdownEvents.map((event) => ({ ...event, drawdownPct: (event.troughPrice / event.peakPrice - 1) * 100 })),
   sources: ethereumSources,
   faq: ethereumFaq,
   relatedLinks: ethereumRelatedLinks,
 };
 
-export function formatUsd(value: number | null) {
-  if (value === null) return "초기 거래가 차이";
-  if (value >= 1000) return `$${value.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
-  if (value >= 10) return `$${value.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
-  return `$${value.toLocaleString("en-US", { maximumFractionDigits: 4 })}`;
-}
-
-export function formatReturn(value: number | null) {
-  if (value === null) return "기준 차이";
-  const sign = value > 0 ? "+" : "";
-  return `${sign}${value.toLocaleString("ko-KR", { maximumFractionDigits: 2 })}%`;
+export function formatUsd(value: number) {
+  const digits = value >= 100 ? 0 : 2;
+  return `$${value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 }
 
 export function getReturnTone(value: number | null) {
@@ -472,9 +285,4 @@ export function getReturnTone(value: number | null) {
   if (value >= 0) return "positive";
   if (value <= -50) return "danger";
   return "negative";
-}
-
-export function calcMultipleFromLaunch(endPrice: number) {
-  const firstClose = 0.9335;
-  return endPrice / firstClose;
 }

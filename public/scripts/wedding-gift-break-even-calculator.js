@@ -1,3 +1,5 @@
+import { breakEvenGuests } from "./wedding-break-even-core.js?v=20261226a";
+
 // wedding-gift-break-even-calculator.js
 
 (function () {
@@ -126,7 +128,7 @@
     const totalGiftAmount = avgGiftAmount * expectedGuests;
     const estimatedPnl = totalGiftAmount - totalWeddingCost;
     const breakEvenGiftPerPerson = totalWeddingCost / expectedGuests;
-    const breakEvenGuestCount = totalWeddingCost / avgGiftAmount;
+    const breakEvenGuestCount = breakEvenGuests({ fixedCost: totalFixedCost, mealCost: mealCostPerPerson, lossRate: mealTicketLossRate, guaranteedGuests, averageGift: avgGiftAmount });
     const riskLevel = getRiskLevel(estimatedPnl, totalWeddingCost);
 
     return {
@@ -181,7 +183,7 @@
     const estimatedPnl = totalGiftAmount - totalWeddingCost;
     const effectiveGuests = totalGuestCount - noShowCount;
     const breakEvenGiftPerPerson = effectiveGuests > 0 ? totalWeddingCost / effectiveGuests : 0;
-    const breakEvenGuestCount = weightedAvgGift > 0 ? totalWeddingCost / weightedAvgGift : 0;
+    const breakEvenGuestCount = breakEvenGuests({ fixedCost: totalFixedCost, mealCost: mealCostPerPerson, lossRate: mealTicketLossRate, guaranteedGuests, averageGift: weightedAvgGift });
     const riskLevel = getRiskLevel(estimatedPnl, totalWeddingCost);
 
     return {
@@ -237,6 +239,10 @@
       msgs.push(`평균 축의금이 ${Math.ceil(result.breakEvenGiftPerPerson / 10000).toLocaleString()}만원 이상이 되어야 본전입니다.`);
     } else {
       msgs.push(`현재 조건으로 약 ${Math.round(result.estimatedPnl / 10000).toLocaleString()}만원 흑자가 예상됩니다.`);
+    }
+
+    if (result.breakEvenGuestCount === null) {
+      msgs.push('1인 식대가 평균 축의금보다 비싸 하객이 늘어도 본전이 되지 않습니다. 식대나 고정비를 줄여야 합니다.');
     }
 
     if (currentMode === 'detail' && result.totalGuestCount > 0) {
@@ -393,7 +399,7 @@
     }
 
     setVal('wgbeBreakEvenGift', fmt(result.breakEvenGiftPerPerson));
-    setVal('wgbeBreakEvenGuests', fmtGuests(result.breakEvenGuestCount));
+    setVal('wgbeBreakEvenGuests', result.breakEvenGuestCount === null ? '본전 어려움' : fmtGuests(Math.ceil(result.breakEvenGuestCount - 1e-6)));
 
     const riskEl = el('wgbeRiskBadge');
     if (riskEl) {

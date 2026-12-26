@@ -104,7 +104,7 @@ const faqSchema = BIGTECH_BONUS_FAQ.map((item) => ({
             <label class="field" for="ibbTaxMode">
               <span>세후 계산 방식</span>
               <select id="ibbTaxMode" data-ibb-tax-mode>
-                <option value="simple" selected>간편 추정 (22%)</option>
+                <option value="simple" selected>세금·4대보험 자동 계산</option>
                 <option value="manual">직접 세율 입력</option>
               </select>
             </label>
@@ -217,7 +217,7 @@ const faqSchema = BIGTECH_BONUS_FAQ.map((item) => ({
           <tbody data-ibb-result-table></tbody>
         </table>
       </div>
-      <p class="ibb-footnote">예상 세후 금액은 간편 공제율(또는 직접 입력한 공제율)을 적용한 추정값입니다. 실제 통장 입금액은 지급월 급여, 부양가족, 비과세 항목, 4대보험, 연말정산 결과에 따라 달라질 수 있습니다.</p>
+      <p class="ibb-footnote">예상 세후 금액은 연봉만 받을 때와 성과급까지 받을 때의 소득세·지방소득세·4대보험 차이를 뺀 추정값입니다(1인 가구 기준). 직접 공제율을 고르면 그 비율로 계산합니다. 실제 통장 입금액은 지급월 급여, 부양가족, 비과세 항목, 4대보험, 연말정산 결과에 따라 달라질 수 있습니다.</p>
     </section>
 
     <section class="ibb-chart-section">
@@ -318,13 +318,13 @@ const faqSchema = BIGTECH_BONUS_FAQ.map((item) => ({
         inputPoints={[
           "기준 연봉을 입력하면 월 기본급이 자동으로 계산되며, 직접 수정도 가능합니다.",
           "5사 각각 성과급 입력 방식을 연봉 대비 %, 월급 개월 수, 고정 금액 중에서 선택할 수 있습니다.",
-          "세율은 간편 추정(22%) 또는 직접 입력 중 선택할 수 있습니다.",
+          "세후 금액은 연봉에 맞춘 자동 계산과 직접 공제율 중에서 고를 수 있습니다.",
           "입력값을 바꾸면 KPI 카드, 결과 표, 비교 차트가 실시간으로 갱신됩니다.",
         ]}
         criteria={[
           "연간 성과급(세전) = 기준액 × 입력값 (모드별로 연봉, 월급, 고정 금액 중 하나를 기준으로 사용)",
           "회사별 기본 성과급률은 보도·업계 추정 기반 시뮬레이션 값으로 공식 지급률이 아닙니다.",
-          "세후 추정은 간편 공제율(22%) 또는 사용자가 입력한 세율을 적용한 참고값입니다.",
+          "세후 금액은 연봉만 받을 때와 성과급까지 받을 때의 소득세·지방소득세·4대보험 차이를 뺀 추정값입니다(1인 가구 기준).",
           "쿠팡의 RSU 등 주식 기반 보상은 계산에 포함되지 않으며 현금 성과급 기준으로만 비교합니다.",
         ]}
         faq={BIGTECH_BONUS_FAQ}
@@ -334,5 +334,5 @@ const faqSchema = BIGTECH_BONUS_FAQ.map((item) => ({
 
   <script id="ibbConfig" type="application/json" set:html={JSON.stringify(config)}></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script type="module" src={withBase("/scripts/it-bigtech-bonus-comparison.js")}></script>
+  <script type="module" src={withBase("/scripts/it-bigtech-bonus-comparison.js?v=20261226a")}></script>
 </BaseLayout>

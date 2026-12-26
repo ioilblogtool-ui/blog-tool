@@ -51,13 +51,6 @@ export interface FinanceBonusSectorInfo {
   keyDifference: string;
 }
 
-export interface TaxRateBracket {
-  minAnnualSalary: number;
-  maxAnnualSalary: number | null;
-  estimatedDeductionRate: number;
-  label: string;
-}
-
 export interface FaqItem {
   question: string;
   answer: string;
@@ -296,39 +289,6 @@ export const FINANCE_SECTOR_INFO: FinanceBonusSectorInfo[] = [
 // 세후 추정 구간
 // ─────────────────────────────────────────────
 
-export const FBC_TAX_BRACKETS: TaxRateBracket[] = [
-  {
-    minAnnualSalary: 0,
-    maxAnnualSalary: 50_000_000,
-    estimatedDeductionRate: 0.12,
-    label: "5천만 원 이하",
-  },
-  {
-    minAnnualSalary: 50_000_001,
-    maxAnnualSalary: 80_000_000,
-    estimatedDeductionRate: 0.18,
-    label: "5천만~8천만 원",
-  },
-  {
-    minAnnualSalary: 80_000_001,
-    maxAnnualSalary: 120_000_000,
-    estimatedDeductionRate: 0.24,
-    label: "8천만~1.2억 원",
-  },
-  {
-    minAnnualSalary: 120_000_001,
-    maxAnnualSalary: 200_000_000,
-    estimatedDeductionRate: 0.3,
-    label: "1.2억~2억 원",
-  },
-  {
-    minAnnualSalary: 200_000_001,
-    maxAnnualSalary: null,
-    estimatedDeductionRate: 0.36,
-    label: "2억 원 초과",
-  },
-];
-
 // ─────────────────────────────────────────────
 // FAQ
 // ─────────────────────────────────────────────
@@ -412,7 +372,7 @@ export const FBC_SEO_INTRO: string[] = [
   "시중은행 4개사(KB국민·신한·하나·우리)와 NH농협은행은 노사 임협을 통해 매년 상여율이 확정된다. 여기에 금융지주 연간 실적 기반의 경영성과급이 더해지는 구조다. 반면 미래에셋증권·한국투자증권·삼성증권 같은 대형 증권사는 부문별 딜 수수료와 거래량에 직접 연동되는 인센티브 구조이므로, 동일 회사 내에서도 IB 딜러와 리테일 지원 직원의 성과급은 극단적으로 다를 수 있다.",
   "이 도구는 사용자가 입력한 연봉을 기준으로 시중은행 5개사 예상 성과급을 비교하는 시뮬레이션을 제공한다. 증권사는 부문별 편차가 극단적이므로 계산기 기본값은 일반 직원 기준 추정값임을 명시한다. 보험사는 내근직 기준으로만 제공하며, 설계사 수수료 구조는 이 계산기 적용 범위에서 제외한다.",
   "금융권 성과급을 판단할 때는 현금 상여 규모만이 아니라 임협 확정 상태, 경영성과급 지급 조건, 업권별 변동성을 함께 고려해야 한다. 이 도구의 결과는 참고용 시뮬레이션이며 공식 지급 데이터가 아니다. 실제 연봉 협상 시에는 임협 타결 내용이나 채용 담당자에게 직접 확인하길 권장한다.",
-  "간이 공제율은 연봉 구간별로 다르게 적용된다. 연봉 5천만원 이하는 12%, 5천만~8천만원은 18%, 8천만~1.2억원은 24%, 1.2억~2억원은 30%, 2억원 초과는 36% 공제율을 적용해 세후 예상 성과급을 계산한다. 이 공제율은 실제 근로소득세·4대보험 원천징수와 정확히 일치하지 않는 간이 추정치이므로, 세전 금액과 세후 금액을 함께 비교해 대략적인 체감 차이를 가늠하는 용도로 활용해야 한다.",
+  "세후 금액은 연봉만 받을 때와 성과급까지 받을 때의 세금·4대보험 차이를 빼서 계산한다. 연봉이 높을수록 성과급에 붙는 세율도 높아져 같은 성과급이라도 손에 쥐는 금액이 달라진다. 1인 가구 기준 추정이라 부양가족이나 다른 공제가 있으면 실제 금액은 달라질 수 있다.",
 ];
 
 export const FBC_INPUT_POINTS: string[] = [
@@ -424,7 +384,7 @@ export const FBC_INPUT_POINTS: string[] = [
 export const FBC_CRITERIA: string[] = [
   "은행 성과급 추정값: 재직자 후기·공시·임협 보도 기반 시뮬레이션",
   "증권사 성과급: 일반 직원 기준 추정값 (IB·트레이딩 고성과자와 다름)",
-  "세후 추정: 연봉 구간별 간이 공제율 적용 (실제 세금과 다를 수 있음)",
+  "세후 추정: 연봉만 받을 때와 성과급까지 받을 때의 세금·4대보험 차이를 뺀 값 (1인 가구 기준)",
 ];
 
 export const FBC_META = {

@@ -984,15 +984,15 @@ export const tools: ToolMeta[] = [
   {
     slug: "high-oil-support-payment-calculator",
     title: "고유가 피해지원금 계산기",
-    description: "2026년 고유가 피해지원금 대상 유형과 거주 지역을 입력하면 1인당 지원액, 총 예상 수령액, 2차 신청 마감 체크리스트를 확인합니다.",
+    description: "2026년 고유가 피해지원금 대상 유형과 거주 지역을 입력하면 얼마를 받을 수 있었는지 확인합니다. 신청은 2026년 7월 3일에 끝났습니다.",
     order: 11.75,
-    eyebrow: "고유가 피해지원금",
+    eyebrow: "신청 종료",
     category: "support",
     iframeReady: true,
-    badges: ["신규", "2026", "지원금"],
+    badges: ["신청 종료", "2026"],
     previewStats: [
       { label: "기초생활수급자", value: "55만 원" },
-      { label: "2차 신청 마감", value: "7월 3일" }
+      { label: "신청", value: "종료" }
     ]
   },
   {

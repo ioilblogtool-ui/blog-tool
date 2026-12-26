@@ -18,6 +18,7 @@ import {
   ITCP_SEO_CRITERIA,
   ITCP_SEO_INTRO,
   calculatePenalty,
+  ITCP_CARRIER_OPTIONS,
   calculateSwitchProfit,
   formatKrw,
   formatPercent,
@@ -158,6 +159,13 @@ const jsonLd = [
             </div>
           </label>
         </div>
+
+        <label class="itcp-field">
+          <span>현재 통신사</span>
+          <select data-itcp-input="graceMonths">
+            {ITCP_CARRIER_OPTIONS.map((option) => <option value={option.value}>{option.label}</option>)}
+          </select>
+        </label>
 
         <div class="itcp-field-grid">
           <label class="itcp-field">
@@ -367,5 +375,5 @@ const jsonLd = [
     <SeoContent introTitle="인터넷 TV 약정 해지 위약금 계산 기준" intro={ITCP_SEO_INTRO} criteria={ITCP_SEO_CRITERIA} faq={ITCP_FAQ} />
   </SimpleToolShell>
 
-  <script src="/scripts/internet-tv-cancellation-penalty.js" defer></script>
+  <script type="module" is:inline src="/scripts/internet-tv-cancellation-penalty.js?v=20261226a"></script>
 </BaseLayout>

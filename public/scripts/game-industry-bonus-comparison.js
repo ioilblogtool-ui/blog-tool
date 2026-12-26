@@ -1,4 +1,6 @@
 import { buildDefaultOptions, makeLabelPlugin, formatKRW } from "./chart-config.js";
+import { bonusAfterTax } from "./bonus-net-core.js?v=20261226a";
+import { shareFormUrl } from "./form-share-url.js?v=20261226a";
 
 (() => {
   const configEl = document.getElementById("gbcConfig");
@@ -7,8 +9,6 @@ import { buildDefaultOptions, makeLabelPlugin, formatKRW } from "./chart-config.
 
   const config = JSON.parse(configEl.textContent || "{}");
   const companies = Array.isArray(config.companies) ? config.companies : [];
-
-  const TAX_RATE_SIMPLE = 0.22;
 
   const state = {
     annualSalary: 80_000_000,
@@ -64,10 +64,7 @@ import { buildDefaultOptions, makeLabelPlugin, formatKRW } from "./chart-config.
   const escapeHtml = (value) =>
     String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[char]);
 
-  function getTaxRate() {
-    if (state.taxMode === "manual") return Math.min(Math.max(state.manualTaxRate, 0), 0.6);
-    return TAX_RATE_SIMPLE;
-  }
+  const getManualRate = () => (state.taxMode === "manual" ? state.manualTaxRate : null);
 
   function calculateGrossBonus(input) {
     if (input.mode === "salaryPercent") return state.annualSalary * (input.salaryPercent / 100);
@@ -82,11 +79,10 @@ import { buildDefaultOptions, makeLabelPlugin, formatKRW } from "./chart-config.
   }
 
   function calculateResults() {
-    const taxRate = getTaxRate();
     return companies.map((company) => {
       const input = state.companies[company.id];
       const grossBonus = calculateGrossBonus(input);
-      const netBonus = Math.max(grossBonus * (1 - taxRate), 0);
+      const { net: netBonus } = bonusAfterTax(state.annualSalary, grossBonus, getManualRate());
       return {
         company,
         input,
@@ -108,7 +104,7 @@ import { buildDefaultOptions, makeLabelPlugin, formatKRW } from "./chart-config.
     }
     if (els.taxMode) els.taxMode.value = state.taxMode;
     if (els.manualTaxRate) {
-      els.manualTaxRate.value = String(Math.round(state.manualTaxRate * 1000) / 10);
+      if (els.manualTaxRate !== document.activeElement) els.manualTaxRate.value = String(Math.round(state.manualTaxRate * 1000) / 10);
       els.manualTaxRate.disabled = state.taxMode !== "manual";
     }
 
@@ -119,8 +115,8 @@ import { buildDefaultOptions, makeLabelPlugin, formatKRW } from "./chart-config.
       const multiple = root.querySelector(`[data-gbc-monthly-multiple="${company.id}"]`);
       const fixed = root.querySelector(`[data-gbc-fixed-amount="${company.id}"]`);
       if (mode) mode.value = input.mode;
-      if (percent) percent.value = String(input.salaryPercent);
-      if (multiple) multiple.value = String(input.monthlyMultiple);
+      if (percent && percent !== document.activeElement) percent.value = String(input.salaryPercent);
+      if (multiple && multiple !== document.activeElement) multiple.value = String(input.monthlyMultiple);
       if (fixed) fixed.value = formatInputNumber(input.fixedAmount);
 
       root.querySelectorAll(`[data-gbc-field-group="${company.id}"]`).forEach((field) => {
@@ -282,4 +278,6 @@ import { buildDefaultOptions, makeLabelPlugin, formatKRW } from "./chart-config.
   });
 
   update();
+  const syncUrl = shareFormUrl(root, "gbc");
+  [els.resetBtn, els.resetMonthly].forEach((button) => button?.addEventListener("click", syncUrl));
 })();

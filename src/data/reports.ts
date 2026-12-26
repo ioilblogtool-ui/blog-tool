@@ -567,8 +567,8 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "ethereum-historical-returns-2015-2026",
-    title: "이더리움 역사 수익률 2015-2026 | 매년 얼마 올랐나",
-    description: "이더리움 2015~2026년 연도별 가격과 수익률을 ICO, 스마트컨트랙트, DeFi, NFT, Merge, 스테이킹, L2, 스테이블코인 흐름과 함께 정리합니다.",
+    title: "이더리움 연도별 가격 2015~2026 | 매년 얼마 올랐나",
+    description: "이더리움 가격을 2015년부터 2026년 12월까지 원화와 달러로 정리하고, 그때 샀다면 지금 얼마인지 비트코인과 비교합니다.",
     order: 26.1,
     badges: ["이더리움", "ETH", "연도별 수익률", "2026"],
   },

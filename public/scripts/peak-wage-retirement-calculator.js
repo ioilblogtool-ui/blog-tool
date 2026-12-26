@@ -1,3 +1,5 @@
+import { breakEvenLabel, calculatePeakWage } from "./peak-wage-core.js?v=20261226a";
+
 (function () {
   const els = {
     currentSalary: document.getElementById("pwrc-current-salary"),
@@ -39,60 +41,6 @@
     return `${sign}${Math.round(abs).toLocaleString("ko-KR")}만원`;
   };
 
-  const calculateWithoutBreakEven = (input) => {
-    const currentSalary = Math.max(input.currentSalaryManwon, 0);
-    const currentYears = Math.max(input.currentServiceYears, 0);
-    const yearsUntilPeak = Math.max(input.yearsUntilPeak, 0);
-    const yearsAfterPeak = Math.max(input.yearsAfterPeak, 0);
-    const cutRate = Math.min(Math.max(input.salaryCutRate, 0), 80);
-    const dcReturn = Math.max(input.dcReturnRate, -20) / 100;
-
-    const serviceAtSwitch = currentYears + yearsUntilPeak;
-    const totalServiceYears = serviceAtSwitch + yearsAfterPeak;
-    const postPeakSalaryManwon = currentSalary * (1 - cutRate / 100);
-    const dbKeepManwon = (postPeakSalaryManwon / 12) * totalServiceYears;
-    const dbNoCutBasisManwon = (currentSalary / 12) * totalServiceYears;
-    const dbImpactManwon = Math.max(dbNoCutBasisManwon - dbKeepManwon, 0);
-    const transferPrincipalManwon = (currentSalary / 12) * serviceAtSwitch;
-    const grownPrincipal = transferPrincipalManwon * Math.pow(1 + dcReturn, yearsAfterPeak);
-
-    let dcFutureContributionManwon = 0;
-    for (let year = 1; year <= yearsAfterPeak; year += 1) {
-      dcFutureContributionManwon += (postPeakSalaryManwon / 12) * Math.pow(1 + dcReturn, yearsAfterPeak - year);
-    }
-
-    const switchToDcManwon = grownPrincipal + dcFutureContributionManwon;
-    const diffManwon = switchToDcManwon - dbKeepManwon;
-
-    return {
-      postPeakSalaryManwon,
-      dbKeepManwon,
-      dbImpactManwon,
-      switchToDcManwon,
-      diffManwon,
-    };
-  };
-
-  const findBreakEvenReturn = (input) => {
-    const zeroInput = { ...input, dcReturnRate: 0 };
-    const zero = calculateWithoutBreakEven(zeroInput);
-    if (zero.switchToDcManwon - zero.dbKeepManwon >= 0) return 0;
-
-    const highInput = { ...input, dcReturnRate: 15 };
-    const high = calculateWithoutBreakEven(highInput);
-    if (high.switchToDcManwon - high.dbKeepManwon < 0) return null;
-
-    let low = 0;
-    let highRate = 15;
-    for (let i = 0; i < 32; i += 1) {
-      const mid = (low + highRate) / 2;
-      const midResult = calculateWithoutBreakEven({ ...input, dcReturnRate: mid });
-      if (midResult.switchToDcManwon - midResult.dbKeepManwon >= 0) highRate = mid;
-      else low = mid;
-    }
-    return highRate;
-  };
-
   const readInput = () => ({
     currentSalaryManwon: toNumber(els.currentSalary, 8000),
     currentServiceYears: toNumber(els.currentYears, 20),
@@ -104,10 +52,8 @@
 
   const update = () => {
     const input = readInput();
-    const result = calculateWithoutBreakEven(input);
-    const diffPct = result.dbKeepManwon > 0 ? (result.diffManwon / result.dbKeepManwon) * 100 : 0;
-    const breakEven = findBreakEvenReturn(input);
-    const absDiffPct = Math.abs(diffPct);
+    const result = calculatePeakWage(input);
+    const absDiffPct = Math.abs(result.diffPct);
 
     let title = "비슷한 구간";
     let copy = "두 방식의 차이가 크지 않습니다. 전환 가능 여부와 운용 부담을 먼저 확인하세요.";
@@ -126,7 +72,7 @@
     els.diff.textContent = formatManwon(result.diffManwon);
     els.postSalary.textContent = formatManwon(result.postPeakSalaryManwon);
     els.dbImpact.textContent = formatManwon(result.dbImpactManwon);
-    els.breakEven.textContent = breakEven === null ? "15% 초과" : `${breakEven.toFixed(1)}%`;
+    els.breakEven.textContent = breakEvenLabel(result.breakEvenReturnRate);
 
     const maxAmount = Math.max(result.dbKeepManwon, result.switchToDcManwon, 1);
     els.dbBar.style.width = `${Math.max(8, (result.dbKeepManwon / maxAmount) * 100)}%`;

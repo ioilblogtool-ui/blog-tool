@@ -11,7 +11,7 @@
     if (v >= 10000) {
       var eok = Math.floor(v / 10000);
       var rem = Math.round((v % 10000) / 100) * 100;
-      if (rem > 0) return eok.toLocaleString("ko-KR") + "억 " + (rem / 10000 * 10000 / 100).toFixed(0) + "백만";
+      if (rem > 0) return eok.toLocaleString("ko-KR") + "억 " + rem.toLocaleString("ko-KR") + "만";
       return eok.toLocaleString("ko-KR") + "억";
     }
     return Math.round(v).toLocaleString("ko-KR") + "만";

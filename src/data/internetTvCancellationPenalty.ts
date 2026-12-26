@@ -1,3 +1,5 @@
+import { DEFAULT_GRACE_MONTHS, discountReturn, discountReturnRate, installFeeReturn } from "../../public/scripts/internet-penalty-core.js";
+
 export type InternetTvProductType = "internetOnly" | "internetTv" | "internetTvPhone";
 export type GiftReturnMode = "fullBeforeThreshold" | "prorated" | "none";
 export type PenaltyResultStatus = "goodToSwitch" | "checkAgain" | "likelyLoss" | "contractEnded";
@@ -12,6 +14,8 @@ export interface PenaltyInput {
   productType: InternetTvProductType;
   contractMonths: number;
   usedMonths: number;
+  /** 받은 할인을 전액 돌려줘야 하는 초반 기간(개월) */
+  graceMonths: number;
   monthlyFee: number;
   monthlyDiscount: number;
   deviceDiscount: number;
@@ -98,6 +102,11 @@ export const ITCP_CONTRACT_MONTH_OPTIONS: SelectOption<number>[] = [
   { value: 36, label: "3년 약정" },
 ];
 
+export const ITCP_CARRIER_OPTIONS = [
+  { value: 8, label: "SK브로드밴드·LG유플러스 (8개월까지 전액)" },
+  { value: 6, label: "KT (6개월까지 전액)" },
+];
+
 export const ITCP_GIFT_RETURN_MODE_OPTIONS: SelectOption<GiftReturnMode>[] = [
   { value: "fullBeforeThreshold", label: "기준개월 전 전액 반환" },
   { value: "prorated", label: "남은 기간 비례 반환" },
@@ -108,6 +117,7 @@ export const ITCP_DEFAULT_INPUT: PenaltyInput = {
   productType: "internetTv",
   contractMonths: 36,
   usedMonths: 18,
+  graceMonths: DEFAULT_GRACE_MONTHS,
   monthlyFee: 44000,
   monthlyDiscount: 13200,
   deviceDiscount: 3300,
@@ -195,6 +205,11 @@ export const ITCP_FAQ: FaqItem[] = [
       "약정할인 반환금, 장비 임대료 할인 반환금, 설치비, 사은품 반환 조건이 함께 묶일 수 있기 때문입니다. 특히 가입 초기에는 사은품 반환 조건까지 겹쳐 체감 위약금이 커질 수 있습니다.",
   },
   {
+    question: "할인반환금은 언제 가장 많이 나오나요?",
+    answer:
+      "받은 할인이 쌓이는 동안에는 늘다가, 약정 중반을 지나면 줄어듭니다. 3년 약정에서 월 13,200원씩 할인받았다면 8개월에 약 10만 6천원, 18개월에 약 15만 3천원, 30개월에 약 8만 5천원이고 36개월을 채우면 0원입니다. 2023년 하반기 이전 가입자는 옛 산식이 적용될 수 있어 고객센터에서 확인하세요.",
+  },
+  {
     question: "사은품은 무조건 반환해야 하나요?",
     answer:
       "아닙니다. 대리점·통신사·가입 조건에 따라 6개월, 9개월, 12개월 등 유지 조건이 다릅니다. 계산기에서는 기준개월과 반환 방식을 직접 바꿔 예상액을 볼 수 있게 했습니다.",
@@ -212,7 +227,7 @@ export const ITCP_FAQ: FaqItem[] = [
   {
     question: "기본 예시 조건은 어떻게 구성되어 있나요?",
     answer:
-      "36개월 약정 중 18개월을 사용한 인터넷+TV 결합 상품을 기본값으로 둡니다. 월요금 44,000원에 약정할인 13,200원, 장비할인 3,300원, 가입 사은품 45만원(12개월 유지 조건)이 반영되어 있어 실제 내 조건에 맞게 값을 바꿔가며 비교할 수 있습니다.",
+      "36개월 약정 중 18개월을 사용한 인터넷+TV 결합 상품을 기본값으로 둡니다. 월요금 44,000원에 약정할인 13,200원, 장비할인 3,300원, 가입 사은품 45만원(12개월 유지 조건), SK브로드밴드·LG유플러스 기준이 반영되어 있어 실제 내 조건에 맞게 값을 바꿔가며 비교할 수 있습니다.",
   },
 ];
 
@@ -225,7 +240,7 @@ export const ITCP_SEO_INTRO = [
 ];
 
 export const ITCP_SEO_CRITERIA = [
-  "약정 할인반환금: 월 할인액에 남은 약정 비율을 곱해 추정합니다.",
+  "약정 할인반환금: 지금까지 받은 할인 합계 × 반환율. SK브로드밴드·LG유플러스는 8개월, KT는 6개월까지 전액이고, 이후에는 남은 기간 ÷ (약정기간 − 초반 기간)으로 줄어듭니다. 약정을 채우면 0원입니다.",
   "장비 할인반환금: 셋톱박스·공유기 임대료 할인액을 별도로 계산합니다.",
   "사은품 반환: 기준개월 전 해지 시 전액 또는 비례 반환으로 설정할 수 있습니다.",
   "갈아타기 손익: 신규 사은품, 설치비, 월요금 차이, 포기하는 혜택을 함께 반영합니다.",
@@ -288,15 +303,16 @@ export function calculateGiftReturn(input: PenaltyInput): number {
 export function calculatePenalty(rawInput: Partial<PenaltyInput>): PenaltyResult {
   const input = normalizePenaltyInput(rawInput);
   const remainingMonths = Math.max(0, input.contractMonths - input.usedMonths);
-  const returnRate = getReturnRate(input);
-  const contractDiscountReturn = Math.round(input.monthlyDiscount * remainingMonths * returnRate);
-  const deviceDiscountReturn = Math.round(input.deviceDiscount * remainingMonths * returnRate);
+  const returnRate = discountReturnRate(input);
+  const contractDiscountReturn = discountReturn(input.monthlyDiscount, input);
+  const deviceDiscountReturn = discountReturn(input.deviceDiscount, input);
+  const installReturn = installFeeReturn(input);
   const giftReturn = calculateGiftReturn(input);
   const totalPenalty =
     contractDiscountReturn +
     deviceDiscountReturn +
     giftReturn +
-    input.installFeeReturn +
+    installReturn +
     input.deviceNonReturnFee;
 
   return {
@@ -306,7 +322,7 @@ export function calculatePenalty(rawInput: Partial<PenaltyInput>): PenaltyResult
     contractDiscountReturn,
     deviceDiscountReturn,
     giftReturn,
-    installFeeReturn: input.installFeeReturn,
+    installFeeReturn: installReturn,
     deviceNonReturnFee: input.deviceNonReturnFee,
     totalPenalty,
     breakdown: [
@@ -314,7 +330,7 @@ export function calculatePenalty(rawInput: Partial<PenaltyInput>): PenaltyResult
         id: "contractDiscountReturn",
         label: "약정 할인반환금",
         amount: contractDiscountReturn,
-        description: "월 약정할인액과 남은 약정기간을 기준으로 추정했습니다.",
+        description: "지금까지 받은 약정할인 합계에 반환율을 곱했습니다.",
       },
       {
         id: "deviceDiscountReturn",
@@ -331,7 +347,7 @@ export function calculatePenalty(rawInput: Partial<PenaltyInput>): PenaltyResult
       {
         id: "installFeeReturn",
         label: "설치비 반환",
-        amount: input.installFeeReturn,
+        amount: installReturn,
         description: "면제받은 설치비가 청구되는 경우를 반영합니다.",
       },
       {

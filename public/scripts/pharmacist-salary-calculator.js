@@ -1,3 +1,5 @@
+import { estimateSalaryNet } from "./payroll-estimate-2026-core.js";
+
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 
@@ -14,8 +16,6 @@ const { workTypes, careerRows, regionRows, allowances, defaultInput, presets } =
 const state = { ...defaultInput };
 const numberFormatter = new Intl.NumberFormat("ko-KR");
 
-const HOSPITAL_NET_RATIO = 0.78;
-const COMMUNITY_NET_RATIO = 0.75;
 const OWNER_NET_RATIO = 0.65;
 
 function formatMan(value) {
@@ -69,8 +69,7 @@ function calculate(input) {
     const career = getCareerRow(input.career);
     const isHospital = input.workTypeId === "hospital";
     annualRange = isHospital ? [career.hospitalMin, career.hospitalMax] : [career.communityMin, career.communityMax];
-    const ratio = isHospital ? HOSPITAL_NET_RATIO : COMMUNITY_NET_RATIO;
-    monthlyRange = [Math.round((annualRange[0] / 12) * ratio), Math.round((annualRange[1] / 12) * ratio)];
+    monthlyRange = annualRange.map((annual) => Math.round(estimateSalaryNet(annual).monthlyNet));
     detailLabel = career.label;
     detailNote = career.note;
   } else if (input.workTypeId === "owner") {

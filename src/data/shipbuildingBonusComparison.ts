@@ -30,13 +30,6 @@ export interface ShipbuildingCompanyConfig {
   badges: EvidenceBadge[];
 }
 
-export interface TaxRateBracket {
-  minAnnualSalary: number;
-  maxAnnualSalary: number | null;
-  estimatedDeductionRate: number;
-  label: string;
-}
-
 export interface ShipbuildingTermGuide {
   term: string;
   meaning: string;
@@ -111,14 +104,6 @@ export const SHIPBUILDING_BONUS_COMPANIES: ShipbuildingCompanyConfig[] = [
   },
 ];
 
-export const SHBC_TAX_RATE_BRACKETS: TaxRateBracket[] = [
-  { minAnnualSalary: 0, maxAnnualSalary: 50_000_000, estimatedDeductionRate: 0.12, label: "5천만 원 이하" },
-  { minAnnualSalary: 50_000_001, maxAnnualSalary: 80_000_000, estimatedDeductionRate: 0.18, label: "5천만~8천만 원" },
-  { minAnnualSalary: 80_000_001, maxAnnualSalary: 120_000_000, estimatedDeductionRate: 0.24, label: "8천만~1.2억 원" },
-  { minAnnualSalary: 120_000_001, maxAnnualSalary: 200_000_000, estimatedDeductionRate: 0.30, label: "1.2억~2억 원" },
-  { minAnnualSalary: 200_000_001, maxAnnualSalary: null, estimatedDeductionRate: 0.36, label: "2억 원 초과" },
-];
-
 export const SHBC_TERMS: ShipbuildingTermGuide[] = [
   {
     term: "월급 n개월",
@@ -189,7 +174,7 @@ export const SHBC_FAQS: FaqItem[] = [
   {
     question: "조선업 성과급은 세후로 얼마나 줄어드나요?",
     answer:
-      "성과급은 근로소득으로 과세되며 지급월 급여, 부양가족, 4대보험, 연말정산 결과에 따라 실수령액이 달라질 수 있습니다. 이 페이지는 비교용 간편 공제율로 예상 세후 금액을 보여줍니다.",
+      "성과급은 근로소득으로 과세되며 지급월 급여, 부양가족, 4대보험, 연말정산 결과에 따라 실수령액이 달라질 수 있습니다. 이 페이지는 연봉에 맞춘 세금·4대보험 계산으로 예상 세후 금액을 보여줍니다.",
   },
   {
     question: "기본 입력값은 실제 회사 지급률인가요?",

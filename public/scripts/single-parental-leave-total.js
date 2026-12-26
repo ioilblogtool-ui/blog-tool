@@ -1,4 +1,6 @@
-﻿const $ = (id) => document.getElementById(id);
+import { allowedLeaveMonths, leavePayForMonth } from "./parental-leave-pay-core.js";
+
+const $ = (id) => document.getElementById(id);
 
 // ── 도넛 차트 ─────────────────────────────────────────────────────────────────
 function initOrUpdateDonut(leaveTotal, spouseTotal, supportTotal, welcomeTotal) {
@@ -147,23 +149,13 @@ function childAllowanceForMonth(monthIndex) {
   return monthIndex < 24 ? 100000 : 0;
 }
 
-function leavePayForMonth(monthlyWage, monthNumber) {
-  if (monthNumber <= 3) return Math.min(monthlyWage, 2500000);
-  if (monthNumber <= 6) return Math.min(monthlyWage, 2000000);
-  return Math.min(monthlyWage * 0.8, 1600000);
-}
-
-function allowedLeaveMonths(extensionType) {
-  return extensionType === "NONE" ? 12 : 18;
-}
-
 function buildTimeline(monthlyWage, spouseSalary, leaveMonths, childOrder, includeVoucher) {
   const voucher = getVoucher(childOrder, includeVoucher);
   const timeline = [];
 
   for (let month = 0; month < 24; month += 1) {
     const onLeave = month < leaveMonths;
-    const leaveUserIncome = onLeave ? leavePayForMonth(monthlyWage, month + 1) : monthlyWage;
+    const leaveUserIncome = onLeave ? leavePayForMonth(monthlyWage, month + 1).pay : monthlyWage;
     const spouseIncome = spouseSalary;
     const parentBenefit = parentBenefitForMonth(month);
     const childAllowance = childAllowanceForMonth(month);
@@ -244,6 +236,8 @@ function renderSingleLeaveTotal() {
   initOrUpdateDonut(leaveUserIncomeTotal, spouseIncomeTotal, supportTotal, voucherTotal);
   updateBreakdownCards(leaveUserIncomeTotal, spouseIncomeTotal, supportTotal, voucherTotal);
 
+  syncUrl();
+
   const timelineRows = timeline.map(r => ({
     leaveIncome: r.leaveUserIncome,
     spouseIncome: r.spouseIncome,
@@ -273,6 +267,29 @@ function renderSingleLeaveTotal() {
       `;
     })
     .join("");
+}
+
+// 공유 링크: 입력값을 주소에 담고, 열 때 되돌린다.
+const URL_FIELDS = {
+  who: "singleLeaveUser", wage: "singleMonthlyWage", spouse: "singleSpouseSalary", months: "singleLeaveMonths",
+  ext: "singleExtensionType", child: "singleChildOrder", status: "singleCurrentStatus", voucher: "includeVoucherToggle",
+};
+
+function syncUrl() {
+  const params = new URLSearchParams(Object.entries(URL_FIELDS).map(([key, id]) => [key, $(id).type === "checkbox" ? ($(id).checked ? "1" : "0") : $(id).value]));
+  history.replaceState(null, "", `${location.pathname}?${params}`);
+}
+
+function restoreFromUrl() {
+  const params = new URLSearchParams(location.search);
+  Object.entries(URL_FIELDS).forEach(([key, id]) => {
+    const el = $(id);
+    const value = params.get(key);
+    if (!el || value === null) return;
+    if (el.type === "checkbox") el.checked = value === "1";
+    else if (el.tagName === "SELECT") { if ([...el.options].some((option) => option.value === value)) el.value = value; }
+    else if (value !== "" && Number(value) >= 0) el.value = value;
+  });
 }
 
 const page = document.querySelector("[data-calculator]")?.dataset.calculator;
@@ -313,16 +330,8 @@ if (page === "single-parental-leave-total") {
     }
   });
 
+  restoreFromUrl();
   renderSingleLeaveTotal();
 
-  // URL 파라미터 있으면 자동 계산
-  const urlParams = new URLSearchParams(window.location.search);
-  const hasParams = urlParams.has('wage') || urlParams.has('spouse') || urlParams.has('months');
-  if (hasParams) {
-    setTimeout(() => {
-      const calcBtn = $("calcSingleLeaveBtn") ||
-                      document.querySelector('.button--primary[type="button"]');
-      if (calcBtn) calcBtn.click();
-    }, 150);
-  }
+
 }
