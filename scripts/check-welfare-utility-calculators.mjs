@@ -39,11 +39,11 @@ eq("4세대 입원 비급여 100만", claim("gen4", { visitType: "inpatient", no
 eq("방금 청구한 뒤 잃는 할인", lostNoClaimDiscount({ monthlyPremium: 60_000, discountRate: 0.1, monthsElapsed: 0 }, 24), 0);
 eq("2년 채운 뒤 잃는 할인", lostNoClaimDiscount({ monthlyPremium: 60_000, discountRate: 0.1, monthsElapsed: 24 }, 24), 144_000);
 
-// 장기요양 2026년 금액(보건복지부 2025-11-04 결정)
+// 장기요양 2027년 금액(보건복지부 2026-10-30 결정)
 const ltci = page("tools/ltci-grade-benefit-calculator-2026");
-[["1", 2_512_900, 93_070], ["2", 2_331_200, 86_340], ["3", 1_528_200, 81_540], ["4", 1_409_700, 81_540], ["5", 1_208_900, 81_540], ["인지지원", 676_320, 0]].forEach(([grade, limit, rate]) =>
+[["1", 2_891_400, 96_380], ["2", 2_682_300, 89_410], ["3", 1_586_300, 84_440], ["4", 1_462_000, 84_440], ["5", 1_254_900, 84_440], ["인지지원", 700_200, 0]].forEach(([grade, limit, rate]) =>
   has(`장기요양 ${grade}`, ltci, `data-grade="${grade}" data-home-limit="${limit}" data-facility-rate="${rate}"`));
-has("요양원 리포트", page("reports/nursing-home-vs-home-care-cost-2026"), "229,230원");
+has("요양원 리포트", page("reports/nursing-home-vs-home-care-cost-2026"), "237,945원");
 
 // 청약통장 전환 기한
 const sacc = page("tools/subscription-account-conversion-calculator");

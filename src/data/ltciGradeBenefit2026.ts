@@ -6,6 +6,8 @@ export type LtciGradeRow = {
   grade: LtciGrade;
   label: string;
   homeCareLimit: number;
+  /** 2026년 12월까지의 한도 */
+  homeCareLimit2026: number;
   facilityRate: number;
   eligible: boolean;
   desc: string;
@@ -33,52 +35,59 @@ export type LtciFaqItem = {
   a: string;
 };
 
-// 2026년 월 한도액·시설 1일 수가: 보건복지부 2025-11-04 장기요양위원회 결정 자료(붙임)
+// 2027년 월 한도액·시설 1일 수가: 보건복지부 2026-10-30 보도자료 붙임 2 (제5차 장기요양위원회 의결)
+// https://mohw.go.kr/board.es?act=view&bid=0027&list_no=1492396&mid=a10503010100
 export const LTCI_GRADES: LtciGradeRow[] = [
   {
     grade: "1",
     label: "1등급",
-    homeCareLimit: 2512900,
-    facilityRate: 93070,
+    homeCareLimit: 2891400,
+    homeCareLimit2026: 2512900,
+    facilityRate: 96380,
     eligible: true,
     desc: "심신 기능 저하로 일상생활 전적 타인 도움 필요 (장기요양인정점수 95점 이상)",
   },
   {
     grade: "2",
     label: "2등급",
-    homeCareLimit: 2331200,
-    facilityRate: 86340,
+    homeCareLimit: 2682300,
+    homeCareLimit2026: 2331200,
+    facilityRate: 89410,
     eligible: true,
     desc: "일상생활 대부분 타인 도움 필요 (75점 이상~95점 미만)",
   },
   {
     grade: "3",
     label: "3등급",
-    homeCareLimit: 1528200,
-    facilityRate: 81540,
+    homeCareLimit: 1586300,
+    homeCareLimit2026: 1528200,
+    facilityRate: 84440,
     eligible: true,
     desc: "일상생활 일정 부분 타인 도움 필요 (60점 이상~75점 미만)",
   },
   {
     grade: "4",
     label: "4등급",
-    homeCareLimit: 1409700,
-    facilityRate: 81540,
+    homeCareLimit: 1462000,
+    homeCareLimit2026: 1409700,
+    facilityRate: 84440,
     eligible: true,
     desc: "일상생활 일부 타인 도움 필요 (51점 이상~60점 미만)",
   },
   {
     grade: "5",
     label: "5등급",
-    homeCareLimit: 1208900,
-    facilityRate: 81540,
+    homeCareLimit: 1254900,
+    homeCareLimit2026: 1208900,
+    facilityRate: 84440,
     eligible: true,
     desc: "치매 환자 (45점 이상~51점 미만, 치매 진단 필수)",
   },
   {
     grade: "인지지원",
     label: "인지지원등급",
-    homeCareLimit: 676320,
+    homeCareLimit: 700200,
+    homeCareLimit2026: 676320,
     facilityRate: 0,
     eligible: false,
     desc: "경증 치매 (45점 미만, 치매 진단 필수) — 주야간보호·치매전문교육 한정",
@@ -98,11 +107,15 @@ export const LTCI_SERVICES: LtciServiceItem[] = [
   { name: "방문간호",     desc: "간호사·물리치료사 등이 방문, 의료·재활 지원",       unit: "회", rateNote: "이용 시간에 따라 다름", badge: "재가" },
   { name: "주야간보호",   desc: "낮/밤 동안 시설에서 케어 후 귀가",                 unit: "일", rateNote: "등급과 이용 시간에 따라 다름", badge: "재가" },
   { name: "단기보호",     desc: "일시적 시설 입소 (월 9일 이내)",                   unit: "일", rateNote: "등급에 따라 다름", badge: "재가" },
-  { name: "노인요양시설", desc: "24시간 시설 입소 케어 (요양원)",                   unit: "일", ratePerUnit: 93070, rateNote: "1등급. 2등급 86,340원, 3~5등급 81,540원", badge: "시설" },
-  { name: "공동생활가정", desc: "소규모 가정형 시설 (5~9인)",                       unit: "일", ratePerUnit: 74590, rateNote: "1등급. 2등급 69,210원, 3~5등급 63,800원", badge: "시설" },
+  { name: "노인요양시설", desc: "24시간 시설 입소 케어 (요양원)",                   unit: "일", ratePerUnit: 96380, rateNote: "1등급. 2등급 89,410원, 3~5등급 84,440원", badge: "시설" },
+  { name: "공동생활가정", desc: "소규모 가정형 시설 (5~9인)",                       unit: "일", ratePerUnit: 77260, rateNote: "1등급. 2등급 71,690원, 3~5등급 66,080원", badge: "시설" },
 ];
 
 export const LTCI_FAQ: LtciFaqItem[] = [
+  {
+    q: "2027년에 장기요양 한도는 얼마나 오르나요?",
+    a: "집에서 돌봄을 받는 재가급여의 월 한도가 1등급은 251만 2,900원에서 289만 1,400원, 2등급은 233만 1,200원에서 268만 2,300원으로 각각 15.1% 오릅니다. 3~5등급과 인지지원등급은 3.5~3.8% 오릅니다. 3시간 방문요양으로 쓰면 1등급은 월 44회에서 48회, 2등급은 40회에서 45회까지 이용할 수 있습니다.",
+  },
   {
     q: "장기요양등급은 어떻게 신청하나요?",
     a: "국민건강보험공단 지사 방문, 전화(1577-1000), 또는 온라인(노인장기요양보험 홈페이지)으로 신청할 수 있습니다. 신청 후 공단 직원이 가정을 방문해 심신 기능 상태를 조사합니다.",
@@ -113,7 +126,7 @@ export const LTCI_FAQ: LtciFaqItem[] = [
   },
   {
     q: "3등급과 4등급의 혜택 차이는 얼마나 되나요?",
-    a: "2026년 재가급여 한도가 3등급은 월 152만 8,200원, 4등급은 140만 9,700원으로 약 12만원 차이가 납니다. 3~5등급은 가족이 돌보기 어려운 사정 등을 인정받아야 시설급여(요양원)를 이용할 수 있습니다.",
+    a: "2027년 재가급여 한도가 3등급은 월 158만 6,300원, 4등급은 146만 2,000원으로 약 12만원 차이가 납니다. 3~5등급은 가족이 돌보기 어려운 사정 등을 인정받아야 시설급여(요양원)를 이용할 수 있습니다.",
   },
   {
     q: "기초생활수급자는 본인부담이 전혀 없나요?",
@@ -234,9 +247,9 @@ export const LTCI_SEO_INTRO = [
 ];
 
 export const LTCI_SEO_CRITERIA = [
-  "2026년 장기요양 재가급여 월 한도: 1등급 251만 2,900원 / 2등급 233만 1,200원 / 3등급 152만 8,200원 / 4등급 140만 9,700원 / 5등급 120만 8,900원 / 인지지원등급 67만 6,320원",
+  "2027년 장기요양 재가급여 월 한도: 1등급 289만 1,400원 / 2등급 268만 2,300원 / 3등급 158만 6,300원 / 4등급 146만 2,000원 / 5등급 125만 4,900원 / 인지지원등급 70만 200원",
   "본인부담률: 재가급여 일반 15%, 시설급여 일반 20% (기초수급자 면제)",
   "시설급여(요양원)는 1·2등급이 바로 이용할 수 있고, 3~5등급은 사유를 인정받아야 합니다. 인지지원등급은 이용할 수 없습니다",
   "가족요양보호사 자격 취득 시 가족이 직접 돌보며 급여 수령 가능",
-  "모든 수가·한도는 건강보험공단 고시 기준이며 매년 개정될 수 있습니다",
+  "한도와 수가는 2026년 10월 30일 장기요양위원회가 의결한 2027년 금액입니다 (보건복지부 보도자료)",
 ];

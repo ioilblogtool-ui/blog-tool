@@ -47,7 +47,7 @@ export type NhFaqItem = {
   a: string;
 };
 
-// 금액은 ltciGradeBenefit2026.ts 의 2026년 한도·수가에서 계산한다. 감경(Reduced)은 40% 기준.
+// 금액은 ltciGradeBenefit2026.ts 의 2027년 한도·수가에서 계산한다. 감경(Reduced)은 40% 기준.
 const FACILITY_EXTRA = 220000;
 
 export const NH_COST_TABLE: NhCostRow[] = LTCI_GRADES.filter((g) => g.eligible).map((g) => {
@@ -76,29 +76,30 @@ export const NH_EXTRA_ITEMS: NhExtraItem[] = [
   { label: "상급 침실 (1인실)", monthly: "+50,000~200,000원", note: "선택 사항, 2인실 기본 포함" },
 ];
 
+// 2027년 수가(보건복지부 2026-10-30), 3등급: 방문요양 180분 59,190 / 120분 45,080 / 60분 26,280, 주야간보호 8~10시간 61,750, 방문목욕(차량 없이) 51,870
 export const NH_SERVICE_COMBOS: NhServiceCombo[] = [
   {
     name: "방문요양 집중형",
     content: "방문요양 하루 3시간 × 20일",
-    monthlyEstimate: 1108200,
+    monthlyEstimate: 59_190 * 20,
     badge: "재가",
   },
   {
     name: "주야간보호 중심형",
-    content: "주야간보호 주 5일",
-    monthlyEstimate: 1297800,
+    content: "주야간보호 하루 8~10시간, 월 22일",
+    monthlyEstimate: 61_750 * 22,
     badge: "재가",
   },
   {
     name: "혼합형",
-    content: "방문요양 2시간×12일 + 주야간보호 주 3일",
-    monthlyEstimate: 1530000,
+    content: "방문요양 2시간×12일 + 주야간보호 월 13일",
+    monthlyEstimate: 45_080 * 12 + 61_750 * 13,
     badge: "재가",
   },
   {
     name: "가족요양 중심형",
     content: "가족요양보호사 하루 60분×20일 + 방문목욕 2회",
-    monthlyEstimate: 560000,
+    monthlyEstimate: 26_280 * 20 + 51_870 * 2,
     badge: "절약형",
   },
 ];
@@ -298,7 +299,7 @@ export const NH_SEO_INTRO = [
 export const NH_SEO_CRITERIA = [
   "시설급여(요양원) 본인부담: 일반 20%, 감경 12%, 기초수급자 면제",
   "재가급여 본인부담: 일반 15%, 감경 9%, 기초수급자 면제",
-  "3등급 기준 요양원 총비용(추가비용 포함): 약 71만원/월 vs 재가요양 약 23만원/월(한도를 모두 쓸 때)",
+  "3등급 기준 요양원 총비용(추가비용 포함): 약 73만원/월 vs 재가요양 약 24만원/월(한도를 모두 쓸 때)",
   "가족요양보호사 활용 시 재가 월비용 약 20만원대로 절감 가능",
-  "모든 수가·비용은 2026년 기준 추정값이며 지역·시설에 따라 다릅니다",
+  "모든 수가·비용은 2027년 기준 추정값이며 지역·시설에 따라 다릅니다",
 ];

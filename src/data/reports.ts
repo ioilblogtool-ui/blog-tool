@@ -1211,10 +1211,10 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "nursing-home-vs-home-care-cost-2026",
-    title: "요양원 vs 재가요양 월비용 비교 2026 | 등급별 본인부담 얼마나 차이날까",
+    title: "요양원 vs 재가요양 월비용 비교 2027 | 등급별 본인부담 얼마나 차이날까",
     description: "장기요양 1~5등급별 요양원·재가요양 월비용 나란히 비교. 식비·추가비용 포함 실제 부담액, 선택 기준 체크리스트 포함.",
     order: 65,
-    badges: ["복지", "노인", "요양원", "재가요양", "장기요양", "2026"],
+    badges: ["복지", "노인", "요양원", "재가요양", "장기요양", "2027"],
   },
   {
     slug: "samsung-q2-earnings-bonus-outlook-2026",

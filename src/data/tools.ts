@@ -538,15 +538,15 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "unemployment-benefit-calculator",
-    title: "실업급여 계산기 2026",
-    description: "평균임금, 고용보험 가입기간, 나이, 퇴사 사유를 입력해 2026년 기준 예상 구직급여액과 수급기간을 계산합니다.",
+    title: "실업급여 계산기 2027",
+    description: "평균임금, 고용보험 가입기간, 나이, 퇴사 사유를 입력해 2027년 하한액을 반영한 예상 구직급여액과 수급기간을 계산합니다.",
     order: 4.6,
     eyebrow: "구직급여",
     category: "calculator",
     iframeReady: true,
-    badges: ["신규", "2026", "퇴사"],
+    badges: ["2027", "퇴사"],
     previewStats: [
-      { label: "1일 상한", value: "68,100원" },
+      { label: "2027 하한", value: "68,480원" },
       { label: "수급기간", value: "120~270일" }
     ]
   },
@@ -969,7 +969,7 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "basic-livelihood-recipient-asset-standard",
-    title: "기초생활수급자 재산 기준 계산기 2026",
+    title: "기초생활수급자 재산 기준 계산기 2027",
     description: "전세보증금, 예금, 부채, 자동차를 입력해 기초생활수급자 재산 기준과 월 소득환산액 영향을 자가 점검합니다.",
     order: 11.72,
     eyebrow: "기초생활 재산 기준",
@@ -2264,14 +2264,14 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "ltci-grade-benefit-calculator-2026",
-    title: "장기요양등급 혜택·비용 계산기 2026",
+    title: "장기요양등급 혜택·비용 계산기 2027",
     description: "1~5등급 입력 시 월 급여 한도·본인부담금·공단지원액 바로 계산. 재가 vs 시설 비교 포함.",
     order: 60.8,
     eyebrow: "복지 계산기",
     category: "복지·지원금",
     badges: ["신규", "복지", "노인", "장기요양"],
     previewStats: [
-      { label: "1등급 재가 한도", value: "230만원/월" },
+      { label: "1등급 재가 한도", value: "289만원/월" },
       { label: "일반 본인부담", value: "재가 15%" },
     ],
   },
