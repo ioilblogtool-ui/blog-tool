@@ -20,7 +20,7 @@ import {
   NWP_RELATED_LINKS,
 } from "../../data/netWorthPercentileCalculator";
 import { formatWon } from "../../../public/scripts/net-worth-percentile-core.js";
-import { koreaRichTop10Seed } from "../../data/koreaRichTop10Current";
+import { formatUsdB, koreaRichTop10Seed } from "../../data/koreaRichTop10Current";
 import "../../styles/scss/pages/_net-worth-percentile-calculator.scss";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
@@ -39,7 +39,7 @@ const config = {
   presets: NWP_PRESETS,
   koreaTop1NetWorthKrw,
   koreaTop1Name: top1Entry.name,
-  koreaTop1Display: `$${top1Entry.netWorthUsdB}B`,
+  koreaTop1Display: formatUsdB(top1Entry.netWorthUsdB),
 };
 
 const maxShare = Math.max(...NWP_BINS.map((bin) => bin.share));

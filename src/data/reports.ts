@@ -287,8 +287,8 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "korea-rich-top10-assets",
-    title: "한국 부자 TOP 10 자산 비교 리포트",
-    description: "2026년 현재 최신 공개 기준으로 한국 상위 10명의 자산과 서울 국평, 그랜저 환산값을 함께 보는 인터랙티브 리포트입니다.",
+    title: "2026 한국 부자 순위 TOP 10",
+    description: "포브스 2026년 순위로 본 한국 부자 10명의 재산과 작년 순위, 12월 주식 부자 순위를 함께 비교합니다.",
     order: 9,
     badges: ["KRW 기준"],
   },
