@@ -11,6 +11,8 @@ export type SalaryBand = {
 };
 
 export type NurseYearPoint = {
+  /** 표의 금액에 나이트수당이 이미 들어 있는가 */
+  includesNight?: boolean;
   year: number;
   label: string;
   gradeLabel: string;
@@ -76,6 +78,7 @@ function makeYearPoint(
   gradeLabel: string,
   note?: string,
   highlight = false,
+  includesNight = false,
 ): NurseYearPoint {
   return {
     year,
@@ -83,6 +86,7 @@ function makeYearPoint(
     gradeLabel,
     salary: { annualGross, monthlyNetEstimate, note },
     highlight,
+    includesNight,
   };
 }
 
@@ -98,7 +102,7 @@ export const NURSE_HOSPITAL_TYPES: NurseHospitalType[] = [
     entryRange: [48_000_000, 65_000_000],
     year20Range: [85_000_000, 120_000_000],
     yearlyProgression: [
-      makeYearPoint(0, "신입", [48_000_000, 65_000_000], [3_300_000, 4_400_000], "신규간호사", "나이트·성과급 포함 범위"),
+      makeYearPoint(0, "신입", [48_000_000, 65_000_000], [3_300_000, 4_400_000], "신규간호사", "나이트·성과급 포함 범위", false, true),
       makeYearPoint(1, "1년차", [50_000_000, 68_000_000], [3_450_000, 4_600_000], "일반간호사"),
       makeYearPoint(3, "3년차", [56_000_000, 75_000_000], [3_850_000, 5_100_000], "일반간호사"),
       makeYearPoint(5, "5년차", [62_000_000, 85_000_000], [4_200_000, 5_800_000], "주임간호사 예시", "이직/전과 분기점", true),

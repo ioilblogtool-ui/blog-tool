@@ -79,6 +79,8 @@ function setError(key, text) {
 // ─── 국가 전환 ───
 function applyCountry(code, { resetAmount }) {
   const country = findCountry(code);
+  // 직접 넣은 환율은 그 통화에만 맞는다. 통화가 바뀌면 기본 환율로 되돌린다.
+  if (findCountry(state.country).currency !== country.currency) state.fxEdited = false;
   state.country = country.code;
   if (!country.reducedRate) state.rateType = "standard";
 
@@ -263,6 +265,7 @@ function writeState(country, amount, fee = null) {
 function hydrateFromUrl() {
   const code = readParam("c", DEFAULTS.country);
   const country = findCountry(code);
+  state.country = country.code; // 링크에 담긴 환율이 나라 전환으로 지워지지 않게 먼저 맞춘다.
   state.rateType = readParam("rt", "standard") === "reduced" ? "reduced" : "standard";
   const fx = Number(readParam("fx", ""));
   if (safe(fx) && fx > 0) {
