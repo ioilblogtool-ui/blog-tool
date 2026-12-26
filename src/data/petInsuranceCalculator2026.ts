@@ -55,7 +55,8 @@ export const PIC_DEFAULTS = {
   coverageLimit: 3_000_000,
   coverageRate: 0.8,
   deductibleRate: 0.2,
-  annualRoutine: 300_000,
+  annualRoutine: 150_000,
+  annualTreatment: 150_000,
   emergencyProb: 0.15,
   emergencyCost: 1_500_000,
   analysisYears: 10,
@@ -65,7 +66,7 @@ export interface FaqItem { question: string; answer: string; }
 export const PIC_FAQ: FaqItem[] = [
   {
     question: "펫보험, 가입하는 게 유리한가요?",
-    answer: "반려동물이 건강하고 병원을 거의 안 가는 경우 단기적으로는 비보험이 유리합니다. 그러나 큰 수술(십자인대·종양·디스크 등) 한 번이면 200~500만원이 발생하며, 이 경우 보험 수년치 보험료보다 훨씬 큽니다. 응급 발생 확률을 현실적으로 설정해 직접 비교해보세요.",
+    answer: "반려동물이 건강하고 병원을 거의 안 가는 경우 단기적으로는 비보험이 유리합니다. 그러나 큰 수술(십자인대·종양·디스크 등) 한 번이면 200~500만원이 발생하며, 이 경우 보험금이 몇 년 치 보험료보다 클 수 있습니다. 예방접종과 정기검진은 보장되지 않습니다. 응급 발생 확률을 현실적으로 설정해 직접 비교해보세요.",
   },
   {
     question: "보험 가입 시기는 언제가 좋은가요?",

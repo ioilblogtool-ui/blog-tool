@@ -2,8 +2,15 @@
 
 const LEAVE_OUT = /preset|panel|group|field/;
 
+// 여러 개를 고르는 체크박스 묶음
+const isCheckGroup = (els) => els.length > 1 && els[0].type === "checkbox";
+// 버튼으로 고르는 칸: 고른 버튼에 is-active 가 붙고 값은 data-value 에 있다.
+const isButtonGroup = (el) => !/^(INPUT|SELECT)$/.test(el.tagName);
+
 function readField(els) {
   const el = els[0];
+  if (isCheckGroup(els)) return els.filter((box) => box.checked).map((box) => box.value).join(".");
+  if (isButtonGroup(el)) return el.querySelector("[data-value].is-active")?.dataset.value ?? "";
   if (el.type === "radio") return els.find((radio) => radio.checked)?.value ?? "";
   if (el.type === "checkbox") return el.checked ? "1" : "0";
   return el.value.replace(/,/g, "");
@@ -13,6 +20,17 @@ function readField(els) {
 function writeField(els, value) {
   const el = els[0];
   let target = el;
+  if (isCheckGroup(els)) {
+    const picked = value.split(".");
+    els.forEach((box) => { box.checked = picked.includes(box.value); });
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    return true;
+  }
+  if (isButtonGroup(el)) {
+    const button = [...el.querySelectorAll("[data-value]")].find((item) => item.dataset.value === value);
+    button?.click();
+    return Boolean(button);
+  }
   if (el.type === "radio") {
     target = els.find((radio) => radio.value === value);
     if (!target) return false;
@@ -40,6 +58,12 @@ function share(root, fields) {
   fields.forEach(({ els, key }) => {
     if (params.has(key)) writeField(els, params.get(key));
   });
+  // 한 칸을 복원하면서 다른 칸이 따라 바뀌었을 수 있다. 주소에 없는 칸은 처음 값이었다는 뜻이므로 되돌린다.
+  if (fields.some(({ key }) => params.has(key))) {
+    fields.forEach(({ els, key }) => {
+      if (!params.has(key) && readField(els) !== defaults.get(key)) writeField(els, defaults.get(key));
+    });
+  }
 
   const sync = () => {
     const next = new URLSearchParams();
@@ -72,11 +96,11 @@ export function shareFormUrl(root, prefix) {
   return share(root, fields);
 }
 
-/** 칸을 id 나 라디오 name 으로 구분하는 화면. map 은 { 주소 이름: id 또는 라디오 name } */
+/** 칸을 id 나 라디오·체크박스 name 으로 구분하는 화면. map 은 { 주소 이름: id 또는 name }. 버튼 묶음은 감싼 요소의 id 를 준다. */
 export function shareInputs(map) {
   const fields = Object.entries(map).flatMap(([key, id]) => {
     const el = document.getElementById(id);
-    const els = el ? [el] : [...document.querySelectorAll(`input[type="radio"][name="${id}"]`)];
+    const els = el ? [el] : [...document.querySelectorAll(`input[name="${id}"]`)];
     return els.length ? [{ els, key }] : [];
   });
   return share(document, fields);

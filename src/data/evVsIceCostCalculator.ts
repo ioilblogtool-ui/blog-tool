@@ -122,15 +122,15 @@ export const EVC_META = {
     "보조금·취득세·충전비·유지비·보험료를 전부 합산한 총보유비용(TCO)으로 전기차와 내연기관차를 비교합니다. 프리셋 차종을 선택하거나 직접 입력하세요.",
   caution:
     "이 계산기는 참고용 시뮬레이션입니다. 실제 보조금은 지자체·차종·소득 기준에 따라 다르며, 전기요금·유가는 시기에 따라 변동됩니다. 정비비·보험료는 추정값입니다.",
-  updatedAt: "2026년 5월 기준",
+  updatedAt: "2026년 12월 기준",
 };
 
 // ─── 기본값 ──────────────────────────────────────────────────────────────────
 
 export const EVC_DEFAULT_EV: EvInput = {
   vehiclePrice: 55_000_000,
-  nationalSubsidy: 4_000_000,
-  localSubsidy: 1_000_000,
+  nationalSubsidy: 2_900_000,
+  localSubsidy: 800_000,
   energyEfficiency: 6.0,
   slowChargingRatio: 0.7,
   annualInsurance: 1_000_000,
@@ -162,28 +162,6 @@ export const EVC_FUEL_PRICES: FuelPrice[] = [
   { type: "lpg",      label: "LPG",   pricePerLiter: 1_010, badge: "참고" },
 ];
 
-// ─── 취득세 기준 ─────────────────────────────────────────────────────────────
-
-export const EVC_ACQUISITION_TAX = {
-  evReductionMax: 1_400_000,  // EV 취득세 감면 최대 140만원
-  iceRatePercent: 7,
-  basis: "조세특례제한법 제109조 (2026년 기준)",
-  badge: "공식" as EvidenceBadge,
-};
-
-// ─── 자동차세 기준 ───────────────────────────────────────────────────────────
-// 지방세법 제127조 기준 (배기량 1600cc 이하: 18원/cc, 초과: 19원/cc)
-// 지방교육세 30% 가산
-
-export const EVC_VEHICLE_TAX = {
-  evFixedAmountWon: 130_000,
-  iceRatePerCC_below1600: 18,
-  iceRatePerCC_above1600: 19,
-  educationTaxRate: 0.3,
-  basis: "지방세법 제127조 (2026년 기준)",
-  badge: "공식" as EvidenceBadge,
-};
-
 // ─── 프리셋 ──────────────────────────────────────────────────────────────────
 
 export const EVC_PRESETS: CarPreset[] = [
@@ -193,8 +171,8 @@ export const EVC_PRESETS: CarPreset[] = [
     description: "중형 세단 비교 — 아이오닉6 (EV) vs K8 2.5 가솔린",
     ev: {
       vehiclePrice: 55_000_000,
-      nationalSubsidy: 4_000_000,
-      localSubsidy: 1_000_000,
+      nationalSubsidy: 2_900_000,
+      localSubsidy: 800_000,
       energyEfficiency: 6.3,
       slowChargingRatio: 0.7,
     },
@@ -211,7 +189,7 @@ export const EVC_PRESETS: CarPreset[] = [
     description: "프리미엄 비교 — 테슬라 모델3 (EV) vs 그랜저 HEV",
     ev: {
       vehiclePrice: 57_000_000,
-      nationalSubsidy: 3_500_000,
+      nationalSubsidy: 2_900_000,
       localSubsidy: 800_000,
       energyEfficiency: 6.1,
       slowChargingRatio: 0.6,
@@ -246,12 +224,12 @@ export const EVC_PRESETS: CarPreset[] = [
 // ─── 보조금 참고표 ────────────────────────────────────────────────────────────
 
 export const EVC_SUBSIDY_REFERENCE: SubsidyInfo[] = [
-  { region: "서울",   nationalMax: 4_000_000, localMin: 800_000,  localMax: 1_200_000, note: "차종별 상이", badge: "참고" },
-  { region: "경기",   nationalMax: 4_000_000, localMin: 500_000,  localMax: 2_000_000, note: "시·군별 상이", badge: "참고" },
-  { region: "부산",   nationalMax: 4_000_000, localMin: 1_000_000, localMax: 1_500_000, note: "", badge: "참고" },
-  { region: "대구",   nationalMax: 4_000_000, localMin: 1_200_000, localMax: 1_500_000, note: "", badge: "참고" },
-  { region: "인천",   nationalMax: 4_000_000, localMin: 800_000,  localMax: 1_200_000, note: "", badge: "참고" },
-  { region: "제주",   nationalMax: 4_000_000, localMin: 3_000_000, localMax: 4_000_000, note: "최상위 지원", badge: "참고" },
+  { region: "서울",   nationalMax: 5_800_000, localMin: 800_000,  localMax: 1_200_000, note: "차종별 상이", badge: "참고" },
+  { region: "경기",   nationalMax: 5_800_000, localMin: 500_000,  localMax: 2_000_000, note: "시·군별 상이", badge: "참고" },
+  { region: "부산",   nationalMax: 5_800_000, localMin: 1_000_000, localMax: 1_500_000, note: "", badge: "참고" },
+  { region: "대구",   nationalMax: 5_800_000, localMin: 1_200_000, localMax: 1_500_000, note: "", badge: "참고" },
+  { region: "인천",   nationalMax: 5_800_000, localMin: 800_000,  localMax: 1_200_000, note: "", badge: "참고" },
+  { region: "제주",   nationalMax: 5_800_000, localMin: 3_000_000, localMax: 4_000_000, note: "최상위 지원", badge: "참고" },
 ];
 
 // ─── FAQ ─────────────────────────────────────────────────────────────────────
@@ -260,7 +238,7 @@ export const EVC_FAQ: FaqItem[] = [
   {
     question: "전기차 보조금은 얼마인가요?",
     answer:
-      "2026년 기준 국고 보조금 최대 400만원 내외이며, 차량 가격·성능·충전 속도 조건에 따라 달라집니다. 지자체 보조금은 서울 80~120만원, 제주 최대 400만원 등 지역별로 차이가 큽니다. 이 계산기에서 직접 입력해 시뮬레이션하세요.",
+      "2026년 국고 보조금은 중·대형 승용차 최대 580만원, 소형 최대 530만원입니다. 차 가격이 5,300만원 미만이면 전액, 5,300만원 이상 8,500만원 미만이면 절반을 받고, 8,500만원 이상이면 받지 못합니다. 내연기관차를 처분하고 바꾸면 전환지원금 국비 100만원이 더해집니다. 지자체 보조금은 서울 80~120만원, 제주 최대 400만원 등 지역별로 차이가 큽니다. 이 계산기에서 직접 입력해 시뮬레이션하세요.",
   },
   {
     question: "전기요금이 오르면 계산 결과가 달라지나요?",
@@ -340,8 +318,8 @@ export const EVC_INPUT_POINTS: string[] = [
 ];
 
 export const EVC_CRITERIA: string[] = [
-  "취득세: 조세특례제한법 제109조 (2026년 EV 최대 140만원 감면)",
-  "자동차세: 지방세법 제127조 기준 (1600cc 초과 19원/cc + 지방교육세 30%)",
+  "취득세: 차 가격의 7%, 전기차는 지방세특례제한법에 따라 최대 140만원 감면 (2026년 12월 31일 등록분까지, 이후 한도는 개정 결과에 따라 달라짐)",
+  "자동차세: 비영업용 승용차 기준 1,000cc 이하 80원, 1,600cc 이하 140원, 초과 200원/cc에 지방교육세 30%, 3년째부터 해마다 5% 경감. 전기차는 연 13만원",
   "충전 단가·유가: 2026년 5월 평균 기준 참고값 (변동 가능)",
   "정비비·보험료: 업계 평균 범위 추정값 (직접 수정 가능)",
 ];

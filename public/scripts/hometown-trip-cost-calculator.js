@@ -1,3 +1,5 @@
+import { calcTripCost } from "./hometown-trip-core.js?v=20261227a";
+
 (() => {
   const root = document.querySelector(".htc-page");
   const dataEl = document.getElementById("htc-data");
@@ -31,103 +33,9 @@
     return routes.find((r) => r.id === state.routeId) || routes[0];
   }
 
-  function calcLocalTransit() {
-    const oneWayMinutes = state.homeToStationMinutes + state.stationToDestMinutes;
-    const oneWayCost = state.homeToStationCost + state.stationToDestCost;
-    return { roundTripMinutes: oneWayMinutes * 2, roundTripCostPerPerson: oneWayCost * 2 };
-  }
-
-  function calcTrainMode(train) {
-    if (!train) return null;
-    const local = calcLocalTransit();
-    const fareCost = train.fareOneWay * 2 * state.adultCount + train.childFareOneWay * 2 * state.childCount;
-    const totalPassengers = state.adultCount + state.childCount;
-    const localTransitCost = local.roundTripCostPerPerson * totalPassengers;
-    const totalCost = fareCost + localTransitCost;
-    return {
-      fareCost,
-      localTransitCost,
-      totalCost,
-      perPersonCost: totalPassengers > 0 ? Math.round(totalCost / totalPassengers) : 0,
-      rideDurationMin: train.durationMin,
-      totalDurationMin: train.durationMin + local.roundTripMinutes,
-    };
-  }
-
-  function calcBusMode(route) {
-    const fareOneWay = state.busTier === "premium" ? route.busPremiumFareOneWay : route.busGeneralFareOneWay;
-    const local = calcLocalTransit();
-    const totalPassengers = state.adultCount + state.childCount;
-    const fareCost = fareOneWay * 2 * totalPassengers;
-    const localTransitCost = local.roundTripCostPerPerson * totalPassengers;
-    const totalCost = fareCost + localTransitCost;
-    return {
-      fareCost,
-      localTransitCost,
-      totalCost,
-      perPersonCost: totalPassengers > 0 ? Math.round(totalCost / totalPassengers) : 0,
-      rideDurationMin: route.busDurationMin,
-      totalDurationMin: route.busDurationMin + local.roundTripMinutes,
-    };
-  }
-
-  function calcCarMode(route) {
-    const fuelNeeded = (route.distanceKm * 2) / state.fuelEfficiencyKmPerLiter;
-    const fuelCost = Math.round(fuelNeeded * state.fuelPricePerLiter);
-    const tollCost = state.tollFreeAssumption ? 0 : route.tollOneWay * 2;
-    const cashCost = fuelCost + tollCost + state.parkingCost;
-    const maintenanceCost = state.includeVehicleMaintenance ? Math.round(route.distanceKm * 2 * state.maintenanceCostPerKm) : 0;
-    const totalCost = cashCost + maintenanceCost;
-    const totalPassengers = Math.max(state.adultCount + state.childCount, 1);
-    const traffic = trafficScenarios[state.trafficScenario] || trafficScenarios.normal;
-
-    return {
-      cashCost,
-      totalCost,
-      perPersonCost: Math.round(totalCost / totalPassengers),
-      durationMinLow: Math.round(route.carDurationMin * traffic.multiplierMin),
-      durationMinHigh: Math.round(route.carDurationMin * traffic.multiplierMax),
-    };
-  }
-
-  function calcBreakeven(route, cheapestPublicLabel) {
-    const fareOneWay = cheapestPublicLabel === "KTX" ? route.ktx?.fareOneWay
-      : cheapestPublicLabel === "SRT" ? route.srt?.fareOneWay
-      : (state.busTier === "premium" ? route.busPremiumFareOneWay : route.busGeneralFareOneWay);
-    if (fareOneWay === undefined) return null;
-    const local = calcLocalTransit();
-    for (let n = 1; n <= 8; n++) {
-      const testCarInput = { ...state, adultCount: n, childCount: 0 };
-      const savedState = state;
-      state = testCarInput;
-      const testCar = calcCarMode(route);
-      state = savedState;
-      const testPublicTotal = fareOneWay * 2 * n + local.roundTripCostPerPerson * n;
-      if (testCar.totalCost <= testPublicTotal) return n;
-    }
-    return null;
-  }
-
   function calculate() {
     const route = getRoute();
-    const ktx = calcTrainMode(route.ktx);
-    const srt = calcTrainMode(route.srt);
-    const bus = calcBusMode(route);
-    const car = calcCarMode(route);
-
-    const candidates = [];
-    if (ktx) candidates.push({ label: "KTX", cost: ktx.totalCost, duration: ktx.totalDurationMin });
-    if (srt) candidates.push({ label: "SRT", cost: srt.totalCost, duration: srt.totalDurationMin });
-    candidates.push({ label: "고속버스", cost: bus.totalCost, duration: bus.totalDurationMin });
-    candidates.push({ label: "자가용", cost: car.totalCost, duration: (car.durationMinLow + car.durationMinHigh) / 2 });
-
-    const cheapest = candidates.reduce((a, b) => (b.cost < a.cost ? b : a));
-    const fastest = candidates.reduce((a, b) => (b.duration < a.duration ? b : a));
-    const cheapestPublic = candidates.filter((c) => c.label !== "자가용").reduce((a, b) => (b.cost < a.cost ? b : a), candidates[0]);
-
-    const breakevenPassengers = calcBreakeven(route, cheapestPublic.label);
-
-    return { route, ktx, srt, bus, car, cheapestLabel: cheapest.label, fastestLabel: fastest.label, breakevenPassengers };
+    return { route, ...calcTripCost(route, state, trafficScenarios) };
   }
 
   function setText(selector, value) {
@@ -158,11 +66,13 @@
 
   function syncInputs() {
     const el = (name) => $(`[data-htc-input="${name}"]`);
-    if (el("adultCount")) el("adultCount").value = state.adultCount;
-    if (el("childCount")) el("childCount").value = state.childCount;
-    if (el("homeToStationMinutes")) el("homeToStationMinutes").value = state.homeToStationMinutes;
+    // 입력 중인 칸은 다시 쓰지 않는다
+    const put = (name, value) => { if (el(name) && document.activeElement !== el(name)) el(name).value = value; };
+    put("adultCount", state.adultCount);
+    put("childCount", state.childCount);
+    put("homeToStationMinutes", state.homeToStationMinutes);
     if (el("homeToStationCost") && document.activeElement !== el("homeToStationCost")) el("homeToStationCost").value = Math.round(state.homeToStationCost).toLocaleString("ko-KR");
-    if (el("stationToDestMinutes")) el("stationToDestMinutes").value = state.stationToDestMinutes;
+    put("stationToDestMinutes", state.stationToDestMinutes);
     if (el("stationToDestCost") && document.activeElement !== el("stationToDestCost")) el("stationToDestCost").value = Math.round(state.stationToDestCost).toLocaleString("ko-KR");
     if (el("busTier")) el("busTier").value = state.busTier;
     if (el("carType")) el("carType").value = state.carType;
@@ -171,7 +81,7 @@
     if (el("trafficScenario")) el("trafficScenario").value = state.trafficScenario;
     if (el("tollFreeAssumption")) el("tollFreeAssumption").checked = state.tollFreeAssumption;
     if (el("includeVehicleMaintenance")) el("includeVehicleMaintenance").checked = state.includeVehicleMaintenance;
-    if (el("maintenanceCostPerKm")) el("maintenanceCostPerKm").value = state.maintenanceCostPerKm;
+    put("maintenanceCostPerKm", state.maintenanceCostPerKm);
 
     const maintenanceField = $("[data-htc-maintenance-field]");
     if (maintenanceField) maintenanceField.hidden = !state.includeVehicleMaintenance;
@@ -181,7 +91,7 @@
     readInputs();
     const result = calculate();
 
-    setText('[data-htc-result="routeLabel"]', `${result.route.label} · 왕복·문전 기준`);
+    setText('[data-htc-result="routeLabel"]', `${result.route.label} · 비용은 왕복, 시간은 편도`);
 
     const ktxCard = $('[data-htc-mode="KTX"]');
     if (ktxCard) {
@@ -189,7 +99,7 @@
       if (result.ktx) {
         setText('[data-htc-result="ktx.totalCost"]', won(result.ktx.totalCost));
         setText('[data-htc-result="ktx.perPersonCost"]', `1인당 ${won(result.ktx.perPersonCost)}`);
-        setText('[data-htc-result="ktx.totalDurationMin"]', `문전 총 ${durationLabel(result.ktx.totalDurationMin)}`);
+        setText('[data-htc-result="ktx.totalDurationMin"]', `문전 편도 ${durationLabel(result.ktx.totalDurationMin)}`);
       }
     }
     const srtCard = $('[data-htc-mode="SRT"]');
@@ -198,15 +108,15 @@
       if (result.srt) {
         setText('[data-htc-result="srt.totalCost"]', won(result.srt.totalCost));
         setText('[data-htc-result="srt.perPersonCost"]', `1인당 ${won(result.srt.perPersonCost)}`);
-        setText('[data-htc-result="srt.totalDurationMin"]', `문전 총 ${durationLabel(result.srt.totalDurationMin)}`);
+        setText('[data-htc-result="srt.totalDurationMin"]', `문전 편도 ${durationLabel(result.srt.totalDurationMin)}`);
       }
     }
     setText('[data-htc-result="bus.totalCost"]', won(result.bus.totalCost));
     setText('[data-htc-result="bus.perPersonCost"]', `1인당 ${won(result.bus.perPersonCost)}`);
-    setText('[data-htc-result="bus.totalDurationMin"]', `문전 총 ${durationLabel(result.bus.totalDurationMin)}`);
+    setText('[data-htc-result="bus.totalDurationMin"]', `문전 편도 ${durationLabel(result.bus.totalDurationMin)}`);
     setText('[data-htc-result="car.totalCost"]', won(result.car.totalCost));
     setText('[data-htc-result="car.perPersonCost"]', `1인당 ${won(result.car.perPersonCost)}`);
-    setText('[data-htc-result="car.duration"]', `${durationLabel(result.car.durationMinLow)} ~ ${durationLabel(result.car.durationMinHigh)}`);
+    setText('[data-htc-result="car.duration"]', `편도 ${durationLabel(result.car.durationMinLow)} ~ ${durationLabel(result.car.durationMinHigh)}`);
     setText('[data-htc-result="sourceNote"]', result.route.sourceNote);
     setText(
       '[data-htc-result="breakeven"]',
@@ -236,11 +146,17 @@
     params.set("bus", state.busTier);
     params.set("car", state.carType);
     params.set("traffic", state.trafficScenario);
+    EXTRA_KEYS.forEach((key) => {
+      if (state[key] !== defaultInput[key]) params.set(key, String(state[key]));
+    });
     window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
   }
 
+  // 처음 값과 다를 때만 주소에 담는 칸
+  const EXTRA_KEYS = ["homeToStationMinutes", "homeToStationCost", "stationToDestMinutes", "stationToDestCost", "fuelPricePerLiter", "parkingCost", "maintenanceCostPerKm", "tollFreeAssumption", "includeVehicleMaintenance"];
+
   // 공유 주소에 쓰는 이름. 광고·유입 추적 값(utm_source 등)만 붙은 주소는 복원하지 않는다.
-  const SHARE_KEYS = ["route", "adults", "children", "bus", "car", "traffic"];
+  const SHARE_KEYS = ["route", "adults", "children", "bus", "car", "traffic", ...EXTRA_KEYS];
 
   function restoreFromUrl() {
     const params = new URLSearchParams(window.location.search);
@@ -256,6 +172,9 @@
       state.fuelEfficiencyKmPerLiter = carDefaults[carType].fuelEfficiencyKmPerLiter;
     }
     if (params.get("traffic") && trafficScenarios[params.get("traffic")]) state.trafficScenario = params.get("traffic");
+    EXTRA_KEYS.forEach((key) => {
+      if (params.has(key)) state[key] = typeof defaultInput[key] === "boolean" ? params.get(key) === "true" : num(params.get(key), state[key]);
+    });
     syncInputs();
   }
 

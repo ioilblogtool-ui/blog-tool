@@ -1,6 +1,8 @@
 export type PncRegion = "seoul" | "gyeonggi" | "incheon" | "busan" | "daegu" | "daejeon" | "gwangju" | "local";
 export type PncBirthType = "single" | "twin" | "triplet_plus";
 export type PncChildOrder = "first" | "second" | "third_plus";
+/** 다태아 관리사 수: base 는 쌍태아 1명·삼태아 2명, plus 는 한 명 더 */
+export type PncStaff = "base" | "plus";
 export type PncIncomeType = "ga" | "tonghap" | "ra" | "unknown";
 export type PncServicePeriod = "short" | "standard" | "extended";
 export type PncCareTimeType = "day" | "night" | "live_in" | "full_time_24h";
@@ -9,7 +11,8 @@ export type PncSourceBadge = "공식" | "참고" | "추정";
 export interface PostnatalCareRate {
   year: number;
   birthType: PncBirthType;
-  childOrder: PncChildOrder;
+  childOrder?: PncChildOrder;
+  staff?: PncStaff;
   incomeType: PncIncomeType;
   servicePeriod: PncServicePeriod;
   serviceDays: number;
@@ -89,9 +92,9 @@ export const POSTNATAL_INCOME_OPTIONS: PostnatalCareOption[] = [
 ];
 
 export const POSTNATAL_SERVICE_PERIOD_OPTIONS: PostnatalCareOption[] = [
-  { key: "short", label: "단축", description: "단태아 첫째아 기준 5일" },
-  { key: "standard", label: "표준", description: "단태아 첫째아 기준 10일" },
-  { key: "extended", label: "연장", description: "단태아 첫째아 기준 15일" },
+  { key: "short", label: "단축", description: "첫째 5일, 둘째 이상·쌍태아 10일, 삼태아 15일" },
+  { key: "standard", label: "표준", description: "첫째 10일, 둘째 이상·쌍태아 15일, 삼태아 25일" },
+  { key: "extended", label: "연장", description: "첫째 15일, 둘째 이상·쌍태아 20일, 삼태아 40일" },
 ];
 
 export const POSTNATAL_CARE_TIME_OPTIONS: PostnatalCareExtraCost[] = [
@@ -125,125 +128,36 @@ export const POSTNATAL_CARE_TIME_OPTIONS: PostnatalCareExtraCost[] = [
   },
 ];
 
-export const POSTNATAL_CARE_RATES_2026: PostnatalCareRate[] = [
-  {
-    year: 2026,
-    birthType: "single",
-    childOrder: "first",
-    incomeType: "ga",
-    servicePeriod: "short",
-    serviceDays: 5,
-    totalPrice: 732000,
-    governmentSubsidy: 659000,
-    userPayment: 73000,
-    sourceBadge: "공식",
-    sourceLabel: "2026년 산모·신생아 건강관리 지원사업 공개표",
-  },
-  {
-    year: 2026,
-    birthType: "single",
-    childOrder: "first",
-    incomeType: "ga",
-    servicePeriod: "standard",
-    serviceDays: 10,
-    totalPrice: 1464000,
-    governmentSubsidy: 1165000,
-    userPayment: 299000,
-    sourceBadge: "공식",
-    sourceLabel: "2026년 산모·신생아 건강관리 지원사업 공개표",
-  },
-  {
-    year: 2026,
-    birthType: "single",
-    childOrder: "first",
-    incomeType: "ga",
-    servicePeriod: "extended",
-    serviceDays: 15,
-    totalPrice: 2196000,
-    governmentSubsidy: 1525000,
-    userPayment: 671000,
-    sourceBadge: "공식",
-    sourceLabel: "2026년 산모·신생아 건강관리 지원사업 공개표",
-  },
-  {
-    year: 2026,
-    birthType: "single",
-    childOrder: "first",
-    incomeType: "tonghap",
-    servicePeriod: "short",
-    serviceDays: 5,
-    totalPrice: 732000,
-    governmentSubsidy: 569000,
-    userPayment: 163000,
-    sourceBadge: "공식",
-    sourceLabel: "2026년 산모·신생아 건강관리 지원사업 공개표",
-  },
-  {
-    year: 2026,
-    birthType: "single",
-    childOrder: "first",
-    incomeType: "tonghap",
-    servicePeriod: "standard",
-    serviceDays: 10,
-    totalPrice: 1464000,
-    governmentSubsidy: 1002000,
-    userPayment: 462000,
-    sourceBadge: "공식",
-    sourceLabel: "2026년 산모·신생아 건강관리 지원사업 공개표",
-  },
-  {
-    year: 2026,
-    birthType: "single",
-    childOrder: "first",
-    incomeType: "tonghap",
-    servicePeriod: "extended",
-    serviceDays: 15,
-    totalPrice: 2196000,
-    governmentSubsidy: 1303000,
-    userPayment: 893000,
-    sourceBadge: "공식",
-    sourceLabel: "2026년 산모·신생아 건강관리 지원사업 공개표",
-  },
-  {
-    year: 2026,
-    birthType: "single",
-    childOrder: "first",
-    incomeType: "ra",
-    servicePeriod: "short",
-    serviceDays: 5,
-    totalPrice: 732000,
-    governmentSubsidy: 456000,
-    userPayment: 276000,
-    sourceBadge: "공식",
-    sourceLabel: "2026년 산모·신생아 건강관리 지원사업 공개표",
-  },
-  {
-    year: 2026,
-    birthType: "single",
-    childOrder: "first",
-    incomeType: "ra",
-    servicePeriod: "standard",
-    serviceDays: 10,
-    totalPrice: 1464000,
-    governmentSubsidy: 764000,
-    userPayment: 700000,
-    sourceBadge: "공식",
-    sourceLabel: "2026년 산모·신생아 건강관리 지원사업 공개표",
-  },
-  {
-    year: 2026,
-    birthType: "single",
-    childOrder: "first",
-    incomeType: "ra",
-    servicePeriod: "extended",
-    serviceDays: 15,
-    totalPrice: 2196000,
-    governmentSubsidy: 1035000,
-    userPayment: 1161000,
-    sourceBadge: "공식",
-    sourceLabel: "2026년 산모·신생아 건강관리 지원사업 공개표",
-  },
+// 2026년 태아 유형·출산 순위별 서비스 가격과 정부지원금 (천원). 단축·표준·연장 순서.
+// 출처: 송파구 보건소 2026년 이용금액표. 다태아는 출산 순위가 아니라 관리사 수로 나뉜다.
+const RATE_TABLE: { birthType: PncBirthType; childOrder?: PncChildOrder; staff?: PncStaff; days: number[]; price: number[]; subsidy: Record<"ga" | "tonghap" | "ra", number[]> }[] = [
+  { birthType: "single", childOrder: "first", days: [5, 10, 15], price: [732, 1464, 2196], subsidy: { ga: [659, 1165, 1525], tonghap: [569, 1002, 1303], ra: [456, 764, 1035] } },
+  { birthType: "single", childOrder: "second", days: [10, 15, 20], price: [1464, 2196, 2928], subsidy: { ga: [1345, 1794, 2094], tonghap: [1165, 1525, 1767], ra: [943, 1193, 1440] } },
+  { birthType: "single", childOrder: "third_plus", days: [10, 15, 20], price: [1464, 2196, 2928], subsidy: { ga: [1374, 1838, 2154], tonghap: [1195, 1548, 1797], ra: [973, 1236, 1499] } },
+  { birthType: "twin", staff: "base", days: [10, 15, 20], price: [1832, 2748, 3664], subsidy: { ga: [1758, 2357, 2771], tonghap: [1572, 2050, 2436], ra: [1274, 1605, 1952] } },
+  { birthType: "twin", staff: "plus", days: [10, 15, 20], price: [2848, 4272, 5696], subsidy: { ga: [2614, 3478, 4289], tonghap: [2369, 3165, 3915], ra: [2004, 2698, 3353] } },
+  { birthType: "triplet_plus", staff: "base", days: [15, 25, 40], price: [5544, 9240, 14784], subsidy: { ga: [5431, 8303, 12088], tonghap: [4983, 7368, 11039], ra: [4253, 6337, 9540] } },
+  { birthType: "triplet_plus", staff: "plus", days: [15, 25, 40], price: [6408, 10680, 17088], subsidy: { ga: [6278, 9596, 13968], tonghap: [5759, 8514, 12755], ra: [4769, 7321, 11020] } },
 ];
+
+export const POSTNATAL_CARE_RATES_2026: PostnatalCareRate[] = RATE_TABLE.flatMap((row) =>
+  (["ga", "tonghap", "ra"] as const).flatMap((incomeType) =>
+    (["short", "standard", "extended"] as const).map((servicePeriod, i) => ({
+      year: 2026,
+      birthType: row.birthType,
+      childOrder: row.childOrder,
+      staff: row.staff,
+      incomeType,
+      servicePeriod,
+      serviceDays: row.days[i],
+      totalPrice: row.price[i] * 1000,
+      governmentSubsidy: row.subsidy[incomeType][i] * 1000,
+      userPayment: (row.price[i] - row.subsidy[incomeType][i]) * 1000,
+      sourceBadge: "공식" as const,
+      sourceLabel: "2026년 산모·신생아 건강관리 지원사업 공개표",
+    })),
+  ),
+);
 
 export const POSTNATAL_COST_FAQ = [
   {
@@ -259,7 +173,7 @@ export const POSTNATAL_COST_FAQ = [
   {
     question: "기준중위소득 150%를 넘으면 지원을 못 받나요?",
     answer:
-      "기본 지원은 기준중위소득 150% 이하가 중심이지만, 둘째아 이상, 다태아, 미숙아, 희귀난치성질환 산모, 장애 산모 등은 예외 지원 대상이 될 수 있습니다. 거주지 보건소 기준을 반드시 확인해야 합니다.",
+      "기본 지원은 기준중위소득 150% 이하가 중심이지만, 둘째아 이상, 다태아, 미숙아, 희귀난치성질환 산모, 장애 산모 등은 예외 지원 대상이 될 수 있습니다. 150% 초과 가구의 지원 여부는 지자체 예산에 따라 달라, 구리시처럼 2026년 10월부터 지원을 끝낸 곳도 있습니다. 거주지 보건소에 먼저 확인하세요.",
   },
   {
     question: "산후도우미 신청은 언제 해야 하나요?",

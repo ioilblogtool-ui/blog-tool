@@ -5,7 +5,6 @@ export type DecisionTone = "positive" | "neutral" | "caution";
 export interface DeliveryVsCookingInput {
   householdSize: HouseholdSize;
   weeklyDeliveryOrders: number;
-  mealsPerOrder: number;
   weeksPerMonth: number;
   monthlyBudget: number;
   deliveryFoodCost: number;
@@ -61,7 +60,6 @@ export const DVCC_META = {
 export const DVCC_DEFAULT_INPUT: DeliveryVsCookingInput = {
   householdSize: 1,
   weeklyDeliveryOrders: 3,
-  mealsPerOrder: 1,
   weeksPerMonth: 4.345,
   monthlyBudget: 300000,
   deliveryFoodCost: 18000,
@@ -163,7 +161,7 @@ export const DVCC_SCENARIOS: DeliveryVsCookingScenario[] = [
     title: "1인 가구",
     target: "배달 횟수가 많고 남는 재료가 부담인 경우",
     summary: "식재료 폐기율을 현실적으로 넣어야 집밥 절약액을 과대평가하지 않습니다.",
-    monthlySavingHint: "주 1회만 줄여도 월 7만~10만원대 차이가 날 수 있습니다.",
+    monthlySavingHint: "기본 조건에서는 주 1회를 줄일 때마다 월 3만 5천원가량 줄어듭니다.",
   },
   {
     title: "맞벌이 가구",

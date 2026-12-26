@@ -2111,8 +2111,8 @@ export const tools: ToolMeta[] = [
     iframeReady: true,
     badges: ["신규", "월드컵"],
     previewStats: [
-      { label: "16강 1인당", value: "1.5억" },
-      { label: "우승 1인당", value: "6.5억" },
+      { label: "실제 1인당", value: "8,000만원" },
+      { label: "26명 합계", value: "20.8억" },
     ],
   },
   {
@@ -2517,14 +2517,14 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "hometown-trip-cost-calculator",
-    title: "추석 귀성길 교통수단 비교 계산기",
-    description: "KTX·SRT·고속버스·자가용의 왕복 총비용과 문전 이동시간을 인원수 기준으로 비교합니다.",
+    title: "명절 귀성길 교통수단 비교 계산기",
+    description: "KTX·고속버스·자가용의 왕복 총비용과 문전 이동시간을 인원수 기준으로 비교합니다.",
     order: 78.3,
-    eyebrow: "추석 귀성길",
+    eyebrow: "명절 귀성길",
     category: "여행·교통",
-    badges: ["신규", "추석", "2026"],
+    badges: ["설", "추석", "2027"],
     previewStats: [
-      { label: "KTX vs SRT", value: "출발역부터 비교" },
+      { label: "KTX 서울~부산", value: "54,400원" },
       { label: "문전 기준", value: "역 이동비 포함" },
     ],
   },

@@ -1,3 +1,5 @@
+import { BGS_DAYCARE_SUBSIDY, BGS_HOME_CARE_ALLOWANCE, BGS_PARENTAL_BENEFIT } from "./babyGovernmentSupport.ts";
+
 export type ChildAge = "age0" | "age1" | "age2" | "age3to5";
 export type DaycareType = "public" | "private";
 export type HomeCareMode = "sitterFull" | "sitterPart" | "shortWork";
@@ -16,21 +18,20 @@ export const DVB_CHILD_AGE_OPTIONS: Option<ChildAge>[] = [
   { id: "age3to5", label: "3~5세" },
 ];
 
-// 어린이집 보육료 지원(바우처, 시설 직지급) — babyGovernmentSupport.ts BGS_DAYCARE_SUBSIDY와 동일 기준
-export const DVB_DAYCARE_SUBSIDY: Record<ChildAge, number> = {
-  age0: 540000,
-  age1: 475000,
-  age2: 394000,
-  age3to5: 280000,
-};
+// 금액은 정부지원금 계산기와 같은 표를 쓴다.
+export const DVB_DAYCARE_SUBSIDY = BGS_DAYCARE_SUBSIDY as Record<ChildAge, number>;
 
-// 가정양육수당 — babyGovernmentSupport.ts BGS_HOME_CARE_ALLOWANCE 기준 (3세 이상은 가정양육수당 미지급)
-export const DVB_HOME_CARE_ALLOWANCE: Record<ChildAge, number> = {
-  age0: 200000,
-  age1: 150000,
-  age2: 100000,
-  age3to5: 0,
-};
+const parentalBenefit = (age: ChildAge) => BGS_PARENTAL_BENEFIT[age] ?? 0;
+
+// 집에서 돌볼 때 받는 현금: 0~1세는 부모급여, 24~86개월 미만은 가정양육수당
+export const DVB_HOME_CARE_ALLOWANCE = Object.fromEntries(
+  DVB_CHILD_AGE_OPTIONS.map(({ id }) => [id, parentalBenefit(id) + (BGS_HOME_CARE_ALLOWANCE[id] ?? 0)]),
+) as Record<ChildAge, number>;
+
+// 어린이집을 다녀도 부모급여가 보육료보다 많으면 차액을 현금으로 받는다(0세).
+export const DVB_DAYCARE_CASH = Object.fromEntries(
+  DVB_CHILD_AGE_OPTIONS.map(({ id }) => [id, Math.max(0, parentalBenefit(id) - DVB_DAYCARE_SUBSIDY[id])]),
+) as Record<ChildAge, number>;
 
 export type DaycareExtraCostPreset = {
   type: DaycareType;
@@ -62,7 +63,7 @@ export type SitterWagePreset = {
 };
 
 export const DVB_SITTER_WAGE_PRESETS: SitterWagePreset[] = [
-  { id: "gov", label: "정부 아이돌봄 단가", hourlyWage: 12180, note: "2026년 아이돌봄서비스 시간당 단가 추정" },
+  { id: "gov", label: "정부 아이돌봄 단가", hourlyWage: 12790, note: "2026년 아이돌봄 시간제 기본형 요금" },
   { id: "private", label: "민간 평균 시세", hourlyWage: 15000, note: "민간 매칭 플랫폼 평균 시급 추정" },
   { id: "premium", label: "민간 상급 시세", hourlyWage: 20000, note: "경력·자격증 보유 베이비시터 평균 시급 추정" },
 ];
@@ -102,7 +103,7 @@ export const DVB_DEFAULT_INPUT: DaycareVsBabysitterInput = {
   daycareType: "public",
   extraCostMonthly: 50000,
   homeCareMode: "sitterFull",
-  sitterHourlyWage: 12180,
+  sitterHourlyWage: 12790,
   sitterWeeklyHours: 40,
   monthlyOrdinaryWage: 3_000_000,
   weeklyHoursBefore: 40,
@@ -117,7 +118,7 @@ export const DVB_META = {
   seoTitle: "어린이집 vs 가정보육 비용 비교 계산기 2026 | 정부지원 반영 실질비용 바로 계산",
   description:
     "자녀 나이와 보육 형태를 입력하면 어린이집 순부담액과 베이비시터·단축근무 가정보육 비용을 정부지원금까지 반영해 바로 비교합니다. 월별 비용표 제공.",
-  updatedAt: "2026-06-27",
+  updatedAt: "2026-12-26",
 };
 
 export const DVB_FAQ = [
@@ -127,9 +128,9 @@ export const DVB_FAQ = [
       "국공립·민간 어린이집 모두 정부 보육료 지원이 시설에 직접 지급되는 구조라 표준 보육료는 부모가 별도로 내지 않는 경우가 많습니다. 다만 특별활동비, 현장학습비, 차량비 등 추가비용은 시설별로 다르게 청구될 수 있습니다.",
   },
   {
-    question: "베이비시터 비용이 가정양육수당보다 항상 비싼가요?",
+    question: "베이비시터 비용이 부모급여보다 항상 비싼가요?",
     answer:
-      "대체로 그렇습니다. 가정양육수당은 월 10~20만 원 수준인 반면, 풀타임 베이비시터 인건비는 시세에 따라 월 150만 원 이상이 될 수 있어 순부담액이 어린이집보다 훨씬 큰 경우가 많습니다.",
+      "풀타임이면 대체로 그렇습니다. 집에서 돌보면 0세는 월 100만 원, 1세는 50만 원의 부모급여를, 24개월부터는 월 10만 원의 가정양육수당을 받습니다. 풀타임 베이비시터는 월 200만 원이 넘는 경우가 많아 순부담액이 어린이집보다 훨씬 큰 경우가 많습니다.",
   },
   {
     question: "단축근무와 베이비시터 중 어느 쪽이 유리한가요?",
@@ -139,7 +140,7 @@ export const DVB_FAQ = [
   {
     question: "가정양육수당은 몇 세까지 받을 수 있나요?",
     answer:
-      "가정양육수당은 어린이집·유치원을 이용하지 않는 0~2세 아동에게 지급되며, 3세 이상은 보육료·유아학비 지원 체계로 전환되어 가정양육수당이 지급되지 않습니다.",
+      "어린이집·유치원·종일제 아이돌봄을 이용하지 않는 24개월부터 86개월 미만 아동이 월 10만 원을 받습니다. 24개월 전에는 가정양육수당 대신 부모급여(0세 100만 원, 1세 50만 원)를 받습니다.",
   },
   {
     question: "이 계산기의 비용은 정확한 금액인가요?",

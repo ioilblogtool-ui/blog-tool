@@ -27,6 +27,8 @@
         state.treatmentId = btn.dataset.treatment;
         state.optionId = null;
         state.userPrice = null;
+        var priceInput = $("#dtc-price");
+        if (priceInput) priceInput.value = "";
         render();
       });
     });
@@ -83,7 +85,7 @@
 
   function fmt(n) {
     if (n === null || isNaN(n)) return "—";
-    return (n * 10000).toLocaleString("ko-KR") + "원";
+    return Math.round(n * 10000).toLocaleString("ko-KR") + "원";
   }
 
   // ---- Render ----
@@ -162,6 +164,9 @@
   function renderRangeTable(treatment, selectedOption, count) {
     var tbody = $("#dtc-range-tbody");
     if (!tbody) return;
+    // 임플란트 건강보험은 평생 2개까지다.
+    var insuredCount = treatment.id === "implant" ? Math.min(count, 2) : count;
+    var limitNote = insuredCount < count ? " (2개까지)" : "";
     tbody.innerHTML = treatment.options.map(function (o) {
       var isSelected = o.id === selectedOption.id;
       return '<tr class="' + (isSelected ? "dtc-row--selected" : "") + '">' +
@@ -169,7 +174,7 @@
         '<td class="dtc-col-low">' + fmt(o.low * count) + "</td>" +
         '<td class="dtc-col-avg">' + fmt(o.avg * count) + "</td>" +
         '<td class="dtc-col-high">' + fmt(o.high * count) + "</td>" +
-        (o.insuranceLow ? '<td>' + fmt(o.insuranceLow * count) + " ~ " + fmt(o.insuranceHigh * count) + "</td>" : "<td>—</td>") +
+        (o.insuranceLow ? '<td>' + fmt(o.insuranceLow * insuredCount) + " ~ " + fmt(o.insuranceHigh * insuredCount) + limitNote + "</td>" : "<td>—</td>") +
         "</tr>";
     }).join("");
   }
@@ -206,7 +211,7 @@
   // ---- URL state ----
   function restoreFromUrl() {
     var params = new URLSearchParams(location.search);
-    if (params.get("t")) state.treatmentId = params.get("t");
+    if (getTreatment(params.get("t"))) state.treatmentId = params.get("t");
     if (params.get("o")) state.optionId = params.get("o");
     if (params.get("c")) state.count = parseInt(params.get("c"), 10) || 1;
     if (params.get("p")) {

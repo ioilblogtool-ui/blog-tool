@@ -1,59 +1,18 @@
+import { longTermCost } from "./vehicle-cost-core.js?v=20261227a";
+
 (function () {
   const cfg = JSON.parse(document.getElementById("eviConfig").textContent);
   let state = { ...cfg.defaults };
   let chart = null;
 
   const fmt = (v) => Math.round(v).toLocaleString("ko-KR") + "만원";
-  const EV_EFFICIENCY = 6.0; // km/kWh
-
-  function getSubsidy() {
-    const sub = cfg.subsidies[state.region] || { national: 650, local: 0 };
-    return sub.national + sub.local;
-  }
-
-  function calcEvAnnualCharge() {
-    const totalKwh = state.annualKm / EV_EFFICIENCY;
-    const homeKwh = totalKwh * state.homeChargePct / 100;
-    const publicKwh = totalKwh * (1 - state.homeChargePct / 100);
-    return (homeKwh * state.homeChargeRate + publicKwh * state.publicChargeRate) / 10000;
-  }
-
-  function calcIceAnnualFuel() {
-    return state.annualKm / state.iceFuelEff * state.iceFuelPrice / 10000;
-  }
-
-  function calcYearly() {
-    const subsidy = getSubsidy();
-    const evNetPrice = state.evPrice - subsidy;
-    const evTax = evNetPrice * 0.07;
-    const evAnnualCharge = calcEvAnnualCharge();
-    const iceFuel = calcIceAnnualFuel();
-    const iceTax = state.icePrice * 0.07;
-
-    const evYearly = [], iceYearly = [];
-    for (let y = 1; y <= state.holdYears; y++) {
-      let evCumul = evNetPrice + evTax + evAnnualCharge * y + state.evInsuranceAnnual * y;
-      if (state.includeBatteryReplace && y >= 10) evCumul += 1000;
-      evYearly.push(evCumul);
-      const iceCumul = state.icePrice + iceTax + (iceFuel + state.iceMaintenanceAnnual + state.iceInsuranceAnnual) * y;
-      iceYearly.push(iceCumul);
-    }
-    return { evYearly, iceYearly, evNetPrice, evTax, evAnnualCharge, iceFuel, iceTax, subsidy };
-  }
-
-  function findBreakEven(evY, iceY) {
-    for (let i = 0; i < evY.length; i++) {
-      if (evY[i] <= iceY[i]) return i + 1;
-    }
-    return null;
-  }
 
   function render(data) {
-    const { evYearly, iceYearly, evNetPrice, evTax, evAnnualCharge, iceFuel, iceTax, subsidy } = data;
+    const { evYearly, iceYearly, evNetPrice, evTax, evAnnualCharge, iceFuel, iceTax, breakEven } = data;
+    const subsidy = data.national + data.local;
     const evTotal = evYearly[evYearly.length - 1];
     const iceTotal = iceYearly[iceYearly.length - 1];
     const diff = evTotal - iceTotal;
-    const breakEven = findBreakEven(evYearly, iceYearly);
 
     document.getElementById("eviEvTotal").textContent = fmt(evTotal);
     document.getElementById("eviIceTotal").textContent = fmt(iceTotal);
@@ -63,7 +22,7 @@
     document.getElementById("eviBreakEven").textContent = breakEven ? `${breakEven}년차` : `${state.holdYears}년 내 없음`;
 
     const bLabel = document.getElementById("eviBreakevenLabel");
-    bLabel.textContent = breakEven ? `${breakEven}년차부터 전기차가 내연기관보다 유리해집니다` : `보유기간 내 전기차가 역전되지 않습니다`;
+    bLabel.textContent = breakEven ? `${breakEven}년차부터 전기차가 내연기관보다 유리해집니다` : `${state.holdYears}년 뒤에는 내연기관이 더 저렴합니다`;
 
     document.getElementById("eviEvPriceRow").textContent = fmt(evNetPrice);
     document.getElementById("eviIcePriceRow").textContent = fmt(state.icePrice);
@@ -73,7 +32,11 @@
     document.getElementById("eviIceFuelRow").textContent = fmt(iceFuel * state.holdYears);
     document.getElementById("eviEvInsRow").textContent = fmt(state.evInsuranceAnnual * state.holdYears);
     document.getElementById("eviIceInsRow").textContent = fmt(state.iceInsuranceAnnual * state.holdYears);
-    document.getElementById("eviEvMaintRow").textContent = "—";
+    document.getElementById("eviEvMaintRow").textContent = fmt(state.evMaintenanceAnnual * state.holdYears);
+    document.getElementById("eviEvCarTaxRow").textContent = fmt(data.evCarTax);
+    document.getElementById("eviIceCarTaxRow").textContent = fmt(data.iceCarTax);
+    document.getElementById("eviNationalSubsidy").textContent = data.national;
+    document.getElementById("eviLocalSubsidy").textContent = data.local;
     document.getElementById("eviIceMaintRow").textContent = fmt(state.iceMaintenanceAnnual * state.holdYears);
 
     const batteryRow = document.getElementById("eviEvBatteryRow");
@@ -120,15 +83,9 @@
     document.head.appendChild(s);
   }
 
-  function updateSubsidyDisplay() {
-    const sub = cfg.subsidies[state.region] || { national: 650, local: 0 };
-    document.getElementById("eviNationalSubsidy").textContent = sub.national;
-    document.getElementById("eviLocalSubsidy").textContent = sub.local;
-  }
-
   function update() {
-    updateSubsidyDisplay();
-    const data = calcYearly();
+    // 보유 기간을 지우는 중에도 계산이 멈추지 않게 1~20년으로 본다.
+    const data = longTermCost({ ...state, holdYears: Math.min(20, Math.max(1, Math.round(state.holdYears) || 1)) }, cfg.subsidies);
     render(data);
     renderChart(data.evYearly, data.iceYearly);
     syncUrl();
@@ -195,6 +152,7 @@
   }
 
   loadUrl();
+  document.querySelectorAll(".evi-region-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.region === state.region));
   bindInputs();
   bindRegion();
   bindReset();
