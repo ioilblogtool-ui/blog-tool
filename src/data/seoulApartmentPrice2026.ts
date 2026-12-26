@@ -120,6 +120,6 @@ export const formatEok = (manwon: number) => `${(manwon / 10000).toFixed(1).repl
 export const formatChange = (value: number | null) => (value === null ? "-" : `${value > 0 ? "+" : ""}${value.toFixed(1)}%`);
 
 export const SAP_SOURCES = [
-  { label: "서울부동산정보광장 실거래가", href: "https://land.seoul.go.kr/land/rtms/rtmsApartment.do", text: "이 페이지의 모든 가격과 거래 건수" },
+  { label: "서울부동산정보광장 실거래가", href: "https://land.seoul.go.kr/land/", text: "이 페이지의 모든 가격과 거래 건수" },
   { label: "국토교통부 실거래가 공개시스템", href: "https://rt.molit.go.kr/", text: "계약 해제 여부와 최신 거래를 다시 확인할 때" },
 ];
