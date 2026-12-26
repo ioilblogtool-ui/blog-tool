@@ -1,3 +1,5 @@
+import { calcElectricityBill, tierIndex, tiersFor } from "./aircon-electricity-core.js?v=20261225f";
+
 (function () {
   const root = document.querySelector(".acc-page");
   const configNode = document.getElementById("accConfig");
@@ -17,47 +19,8 @@
 
   // --- 요금 계산 함수 ---
 
-  function calcBasicCharge(kwh) {
-    for (const entry of rates.basicCharge) {
-      if (kwh <= entry.maxKwh) return entry.charge;
-    }
-    return rates.basicCharge.at(-1).charge;
-  }
-
-  function calcEnergyCharge(kwh, tiers) {
-    let charge = 0;
-    let remaining = kwh;
-    let prevMax = 0;
-    for (const tier of tiers) {
-      const bracket = Math.min(remaining, tier.maxKwh - prevMax);
-      if (bracket <= 0) break;
-      charge += bracket * tier.rate;
-      remaining -= bracket;
-      prevMax = tier.maxKwh;
-      if (remaining <= 0) break;
-    }
-    return charge;
-  }
-
-  function calcBillDetail(kwh, isSummer) {
-    const tiers = isSummer ? rates.summerTiers : rates.normalTiers;
-    const basic = calcBasicCharge(kwh);
-    const energy = calcEnergyCharge(kwh, tiers);
-    const climate = kwh * rates.climateCharge;
-    const fuel = kwh * rates.fuelAdjustment;
-    const subtotal = basic + energy + climate + fuel;
-    const taxAmount = subtotal * (rates.vatRate + rates.fundRate);
-    const total = Math.floor((subtotal + taxAmount) / 10) * 10;
-    return { basic, energy, climate, fuel, taxAmount, total, subtotal };
-  }
-
-  function getTier(kwh, isSummer) {
-    const t1 = isSummer ? 300 : 200;
-    const t2 = isSummer ? 450 : 400;
-    if (kwh <= t1) return 1;
-    if (kwh <= t2) return 2;
-    return 3;
-  }
+  const calcBillDetail = (kwh, isSummer) => calcElectricityBill(kwh, isSummer, rates);
+  const getTier = (kwh, isSummer) => tierIndex(kwh, tiersFor(isSummer, rates)) + 1;
 
   // --- 입력 읽기 ---
 
@@ -66,7 +29,7 @@
     const isInverter = Boolean(q("[data-acc-inverter]")?.checked);
     const hours = Math.max(0.5, Math.min(24, Number(q("[data-acc-hours]")?.value) || 8));
     const days = Math.max(1, Math.min(31, Number(q("[data-acc-days]")?.value) || 25));
-    const base = Math.max(50, Math.min(400, Number(q("[data-acc-base]")?.value) || 200));
+    const base = Math.max(50, Math.min(600, Number(q("[data-acc-base]")?.value) || 200));
     const isSummer = q("[data-acc-season]")?.value === "summer";
     return { watt, isInverter, hours, days, base, isSummer };
   }
@@ -188,11 +151,12 @@
     // 누진 구간 설명
     const t1 = s.isSummer ? 300 : 200;
     const t2 = s.isSummer ? 450 : 400;
+    const tierRate = tiersFor(s.isSummer, rates)[tier - 1].rate.toFixed(1);
     const tierDesc = q("[data-acc-tier-desc]");
     if (tierDesc) {
-      if (tier === 1) tierDesc.textContent = `1단계 구간 (${t1}kWh 이하) · 93.3원/kWh`;
-      else if (tier === 2) tierDesc.textContent = `2단계 구간 (${t1+1}~${t2}kWh) · 187.9원/kWh`;
-      else tierDesc.textContent = `3단계 구간 (${t2+1}kWh 초과) · 280.6원/kWh`;
+      if (tier === 1) tierDesc.textContent = `1단계 구간 (${t1}kWh 이하) · ${tierRate}원/kWh`;
+      else if (tier === 2) tierDesc.textContent = `2단계 구간 (${t1+1}~${t2}kWh) · ${tierRate}원/kWh`;
+      else tierDesc.textContent = `3단계 구간 (${t2}kWh 초과) · ${tierRate}원/kWh`;
     }
 
     // 도넛 차트

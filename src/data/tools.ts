@@ -2570,11 +2570,11 @@ export const tools: ToolMeta[] = [
   {
     slug: "subscription-account-conversion-calculator",
     title: "청약통장 전환 금리·자격 비교 계산기",
-    description: "청약예금·부금·저축을 주택청약종합저축으로 전환할 때 금리 차이, 실적 인정 범위, 소득공제 효과를 함께 비교합니다. 전환 마감 2026년 9월 30일.",
+    description: "청약예금·부금·저축을 주택청약종합저축으로 전환할 때 금리 차이, 실적 인정 범위, 소득공제 효과를 함께 비교합니다. 전환 기한 2027년 9월 30일.",
     order: 78.7,
     eyebrow: "청약통장 전환",
     category: "부동산",
-    badges: ["신규", "9월 30일 마감"],
+    badges: ["2027년 9월까지"],
     previewStats: [
       { label: "전환 후 금리", value: "최대 3.1%" },
       { label: "마감", value: "9/30" },
