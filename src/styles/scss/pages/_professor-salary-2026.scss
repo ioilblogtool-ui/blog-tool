@@ -136,168 +136,92 @@
     }
   }
 
-  // ── 대학 유형 카드 ─────────────────────────────────────────
-  .pf-type-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 12px;
-    align-items: start;
-  }
-
-  .pf-type-card {
-    border: 1px solid var(--color-line);
-    border-radius: 8px;
-    background: #ffffff;
-    overflow: hidden;
-    cursor: pointer;
-
-    &:hover,
-    &.is-active {
-      border-color: var(--color-brand-primary);
-    }
-  }
-
-  .pf-type-card__body {
-    padding: 16px 16px 0;
-  }
-
-  .pf-type-card__header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 6px;
-
-    strong {
-      font-size: 17px;
-      color: var(--color-text);
-    }
-  }
-
-  .pf-type-card__desc {
-    margin: 0 0 8px;
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--color-text-muted);
-    word-break: keep-all;
-  }
-
-  .pf-type-card__range {
-    margin: 0 0 12px;
-    font-size: 15px;
-    color: var(--color-text);
-  }
-
-  .pf-type-card__toggle {
-    width: 100%;
-    min-height: 44px;
-    border: 0;
-    border-top: 1px solid var(--color-line);
-    background: none;
-    font: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--color-brand-primary);
-    cursor: pointer;
-
-    &:focus-visible {
-      outline: 3px solid var(--color-brand-mid);
-      outline-offset: -3px;
-    }
-  }
-
-  .pf-type-panel {
-    padding: 14px 16px;
-    border-top: 1px solid var(--color-line);
-    background: var(--color-surface-soft);
-    font-size: 14px;
-
-    ul {
-      margin: 0;
-      padding-left: 16px;
-      line-height: 1.75;
-      color: var(--color-text);
-      word-break: keep-all;
-    }
-  }
-
-  .pf-type-panel__cols {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .pf-type-panel__col-title {
-    margin: 0 0 4px;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--color-text);
-  }
-
-  // ── 직급표와 범위 막대 ─────────────────────────────────────
-  .pf-rank-table {
+  // ── 대학 구분별 평균표 ─────────────────────────────────────
+  .pf-avg-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 15px;
+    font-size: 16px;
     color: var(--color-text);
+    font-variant-numeric: tabular-nums;
 
-    th {
-      padding: 10px 16px 10px 0;
-      border-bottom: 2px solid var(--color-text);
+    caption {
+      padding-bottom: 8px;
       text-align: left;
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    th,
+    td {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--color-line);
+      text-align: right;
+    }
+
+    th:first-child {
+      text-align: left;
+      word-break: keep-all;
+    }
+
+    thead th {
+      border-bottom: 2px solid var(--color-text);
       font-size: 14px;
       font-weight: 600;
       color: var(--color-text-muted);
     }
 
-    td {
-      padding: 14px 16px 14px 0;
+    tbody tr:first-child {
+      font-weight: 700;
+    }
+  }
+
+  // ── 봉급표 ─────────────────────────────────────────────────
+  .pf-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    columns: 3 220px;
+    column-gap: 28px;
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
       border-bottom: 1px solid var(--color-line);
-      vertical-align: top;
-      word-break: keep-all;
+      break-inside: avoid;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-text);
     }
 
-    td[data-label] {
-      width: 25%;
-    }
-  }
-
-  .pf-rank-en {
-    margin: 2px 0 0;
-    font-size: 13px;
-    color: var(--color-text-muted);
-  }
-
-  .pf-rank-note {
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--color-text-muted);
-  }
-
-  .pf-range__text {
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .pf-range {
-    display: block;
-    height: 8px;
-    margin-top: 8px;
-    background: var(--color-surface-footer);
-
-    i {
-      display: block;
-      height: 100%;
+    span {
+      color: var(--color-text-muted);
     }
   }
 
-  // 범위는 옅은 바탕 위에서 구분돼야 하므로 테두리색(5:1 이상)을 쓴다.
-  .pf-range__national {
-    background: var(--color-control-border);
-  }
+  // ── 출처 ───────────────────────────────────────────────────
+  .pf-sources {
+    margin: 0;
+    padding: 0;
+    list-style: none;
 
-  .pf-range__private {
-    background: var(--color-brand-primary);
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 12px;
+      font-size: 15px;
+      color: var(--color-text-muted);
+    }
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--color-brand-primary);
+      text-decoration: underline;
+    }
   }
 
   .pf-range-note,
@@ -308,7 +232,7 @@
     color: var(--color-text-muted);
   }
 
-  // ── 대학 그룹 순위 ─────────────────────────────────────────
+  // ── 대학별 순위 ─────────────────────────────────────────
   .pf-uni-summary {
     margin: 0;
     font-size: 17px;
@@ -446,68 +370,15 @@
     margin: 0;
     font-size: 14px;
     color: var(--color-text-muted);
-  }
-
-  .pf-research-card__freq {
-    font-size: 14px;
-    color: var(--color-text-muted);
-  }
-
-  // ── FAQ ────────────────────────────────────────────────────
-  .pf-faq-item {
-    border-bottom: 1px solid var(--color-line);
-
-    &:last-child {
-      border-bottom: 0;
-    }
-
-    &.is-open .pf-faq-icon {
-      transform: rotate(180deg);
-    }
-  }
-
-  .pf-faq-q {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    min-height: 48px;
-    padding: 12px 0;
-    border: 0;
-    background: none;
-    font: inherit;
-    font-size: 16px;
-    font-weight: 600;
-    line-height: 1.5;
-    text-align: left;
-    color: var(--color-text);
     word-break: keep-all;
-    cursor: pointer;
-
-    &:focus-visible {
-      outline: 3px solid var(--color-brand-mid);
-      outline-offset: 2px;
-    }
   }
 
-  .pf-faq-icon {
-    flex-shrink: 0;
-    font-size: 13px;
-    color: var(--color-text-muted);
-  }
-
-  .pf-faq-a {
-    padding: 0 0 16px;
-
-    p {
-      margin: 0;
-      max-width: 44em;
-      font-size: 15px;
-      line-height: 1.75;
-      color: var(--color-text-muted);
-      word-break: keep-all;
-    }
+  .pf-research-card__summary {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-brand-primary);
+    word-break: keep-all;
   }
 }
 
@@ -526,52 +397,6 @@
 
     .pf-finding__amount {
       font-size: 32px;
-    }
-
-    // 표를 직급별 묶음으로 쌓아 가로로 넘기지 않고 읽게 한다.
-    .pf-rank-table {
-      &,
-      tbody {
-        display: block;
-      }
-
-      thead {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-      }
-
-      tr {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 10px 12px;
-        padding: 16px 0;
-        border-bottom: 1px solid var(--color-line);
-      }
-
-      tr:last-child {
-        border-bottom: 0;
-      }
-
-      td {
-        padding: 0;
-        border: 0;
-      }
-
-      td[data-label],
-      .pf-rank-note {
-        grid-column: 1 / -1;
-        width: auto;
-      }
-
-      td[data-label]::before {
-        content: attr(data-label);
-        float: left;
-        margin-right: 8px;
-        color: var(--color-text-muted);
-      }
     }
   }
 }
