@@ -15,6 +15,12 @@ import {
   DCA_EXTERNAL_LINKS,
   DCA_AFFILIATE_PRODUCTS,
   USD_KRW_RATES,
+  DCA_END_YEAR,
+  DCA_FETCHED_AT,
+  DCA_EXAMPLE_IDS,
+  DCA_EXAMPLE_YEARS,
+  dcaExample,
+  wonText,
 } from "../../data/dcaInvestment";
 import "../../styles/scss/pages/_affiliate-box.scss";
 import "../../styles/scss/pages/_dca-investment-calculator.scss";
@@ -24,12 +30,18 @@ const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   : `${import.meta.env.BASE_URL}/`;
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
 
-const config = { DCA_ASSETS, PERIOD_OPTIONS, DEFAULT_SELECTED_ASSETS, USD_KRW_RATES };
+const config = { DCA_ASSETS, PERIOD_OPTIONS, DEFAULT_SELECTED_ASSETS, USD_KRW_RATES, DCA_END_YEAR };
+const assetCount = DCA_ASSETS.length;
+const nameOf = (id: string) => DCA_ASSETS.find((a) => a.id === id)?.name ?? id;
+const sp10 = dcaExample("SP500", 10);
+const sp20 = dcaExample("SP500", 20);
+const kospi10 = dcaExample("KOSPI", 10);
+const description = `매달 30만원씩 10년 넣었다면 S&P500은 ${wonText(sp10.finalValue)}, 코스피는 ${wonText(kospi10.finalValue)}. 월 투자금과 기간을 바꿔 지수·주식·ETF ${assetCount}개의 결과를 바로 비교하세요.`;
 ---
 
 <BaseLayout
-  title="DCA 적립식 투자 계산기 | S&P500·TQQQ·SOXL·삼성전자 등 70종목 비교"
-  description="S&P500, 나스닥100, TQQQ, SOXL, 삼성전자, 에코프로, 애플, 엔비디아 등 70개 이상 자산에 월 적립식 투자했을 때 수익이 어떻게 달랐는지 비교하는 DCA 계산기. 미국·한국 주식, 지수, ETF, 레버리지 ETF까지 한 번에 비교."
+  title="적립식 투자 계산기 2026 | 매달 30만원 10년이면 얼마"
+  description={description}
   ogImage="/og/tools/dca-investment-calculator.png"
 >
   <SiteHeader />
@@ -37,9 +49,9 @@ const config = { DCA_ASSETS, PERIOD_OPTIONS, DEFAULT_SELECTED_ASSETS, USD_KRW_RA
   <SimpleToolShell calculatorId="dca-investment-calculator" pageClass="dca-page" resultFirst={true}>
     <Fragment slot="hero">
       <CalculatorHero
-        eyebrow="DCA 적립식 투자 시뮬레이터 · 70종목"
-        title="적립식 투자 수익 비교 계산기"
-        description="S&P500·나스닥·삼성전자·에코프로·TQQQ·SOXL 등 미국·한국 주식, 지수, ETF, 레버리지 ETF 70종목 이상을 한 번에 비교합니다. 매달 같은 금액을 넣었을 때 수익 차이를 확인하세요."
+        eyebrow="적립식 투자(DCA)"
+        title="적립식 투자 계산기"
+        description={`매달 같은 금액을 넣었다면 지금 얼마가 됐을까요? 지수·주식·ETF ${assetCount}개를 실제 시세로 비교합니다.`}
       />
     </Fragment>
 
@@ -90,15 +102,15 @@ const config = { DCA_ASSETS, PERIOD_OPTIONS, DEFAULT_SELECTED_ASSETS, USD_KRW_RA
             <span>투자 기간</span>
             <select id="dcaPeriodSelect" class="select">
               {PERIOD_OPTIONS.map((opt) => (
-                <option value={opt.value} selected={opt.value === 10}>{opt.label}</option>
+                <option value={opt.value} selected={opt.value === 10}>{opt.label} ({DCA_END_YEAR - opt.value + 1}~{DCA_END_YEAR})</option>
               ))}
             </select>
           </label>
 
           <!-- 토글: 환율 반영 -->
           <label class="check-field">
-            <input id="dcaFxToggle" type="checkbox" />
-            <span>환율 반영 (USD→KRW)</span>
+            <input id="dcaFxToggle" type="checkbox" checked />
+            <span>환율 반영 (원화로 투자)</span>
           </label>
 
           <!-- 토글: 배당 재투자 -->
@@ -264,16 +276,39 @@ const config = { DCA_ASSETS, PERIOD_OPTIONS, DEFAULT_SELECTED_ASSETS, USD_KRW_RA
     </article>
 
     <!-- ── 안내 ─────────────────────────────────────────────────────────── -->
+    <section class="dca-section">
+      <div class="dca-section__head">
+        <h2>매달 30만원씩 넣었다면</h2>
+        <p class="dca-section__sub">{DCA_END_YEAR}년 말 기준, 배당 재투자와 환율 반영. 원금은 5년 1,800만원, 10년 3,600만원, 20년 7,200만원입니다.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="dca-rank-table dca-example-table">
+          <thead>
+            <tr>
+              <th>자산</th>
+              {DCA_EXAMPLE_YEARS.map((y) => <th>{y}년</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {DCA_EXAMPLE_IDS.map((id) => (
+              <tr>
+                <td>{nameOf(id)}</td>
+                {DCA_EXAMPLE_YEARS.map((y) => <td>{wonText(dcaExample(id, y).finalValue)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <InfoNotice
+      title="계산 기준"
       lines={[
-        "이 계산기는 연간 종가 기준 참고 수익률을 사용한 시뮬레이션이며, 실제 투자 결과와 다를 수 있습니다.",
-        "2025년 수익률은 2026년 5월 21일 Yahoo Finance chart 데이터의 2024년 말·2025년 말 종가 기준으로 갱신했습니다.",
-        "2026년은 아직 진행 중인 연도라 연간 적립식 계산에는 포함하지 않았습니다.",
-        "환율은 연평균 원/달러 환율을 사용합니다. 실제 매매 환율과 차이가 있을 수 있습니다.",
-        "배당 재투자는 연간 배당수익률을 그해 수익률에 더하는 방식이며 세금·거래 비용은 반영되지 않습니다. S&P500·VOO·VTI·SCHD·BND의 2024년까지 수익률에는 배당이 이미 들어 있어 더하지 않습니다.",
-        "연 수익률은 매달 나눠 넣은 시점을 반영한 값이라, 처음에 한 번에 넣었다고 보는 CAGR과 다릅니다.",
-        "TQQQ·SOXL·TECL 등 레버리지 ETF는 일일 기준 추종 상품입니다. 장기 보유 시 변동성 감쇠(Volatility Decay)로 인해 기초자산의 단순 배수와 실제 수익이 크게 달라질 수 있습니다.",
-        "과거 수익률은 미래 성과를 보장하지 않습니다. 투자 전 반드시 공식 자료와 전문가 상담을 병행하세요."
+        `${DCA_END_YEAR}년까지 해마다 마지막 거래일 종가로 계산한 참고용 추정값입니다. 끝나지 않은 해는 넣지 않습니다.`,
+        "한 해 수익률을 열두 달에 고르게 나눠 계산하므로 실제로 매달 샀을 때와 조금 차이가 납니다.",
+        "세금, 매매 수수료, 환전 비용은 빼지 않았습니다.",
+        "코스피 배당은 KODEX 200 분배금으로 추정해 2010년부터 넣었고, 코스닥은 배당을 넣지 않았습니다.",
+        "과거 수익률이 앞으로의 수익을 보장하지 않습니다.",
       ]}
     />
 
@@ -358,27 +393,24 @@ const config = { DCA_ASSETS, PERIOD_OPTIONS, DEFAULT_SELECTED_ASSETS, USD_KRW_RA
     <Fragment slot="seo">
       <SeoContent
         faqMicrodata
-        introTitle="적립식 투자(DCA) 계산기 활용 가이드"
+        introTitle="적립식 투자, 결과를 가르는 세 가지"
         intro={[
-          "매달 일정 금액을 꾸준히 투자하는 적립식 투자(DCA)는 막연히 좋다는 이야기를 듣지만, 실제로 어떤 종목에 얼마씩 넣었을 때 과거에 얼마나 벌었을지는 직접 계산해보지 않으면 감이 잡히지 않습니다. 이 계산기는 S&P500·나스닥100·코스피·코스닥·DJIA·러셀2000 등 주요 지수부터 애플·엔비디아·삼성전자·에코프로·크래프톤, TQQQ·SOXL 같은 레버리지 ETF까지 70종목 이상을 대상으로 매달 일정 금액을 투자했을 때의 수익을 비교하는 DCA(정액 분할매수) 시뮬레이터입니다.",
-          "미국 주식(27종)·한국 주식(26종)·미국 지수(4종)·한국 지수(2종)·ETF 및 레버리지 ETF(16종)를 탭별로 분류해 한 번에 비교할 수 있습니다. 투자 기간(3~20년), 월 투자금(10만~300만원), 환율 반영, 배당 재투자 여부를 조합해 2005~2025년 과거 데이터 기반 시뮬레이션 결과를 확인할 수 있으며, 2025년 수익률은 2026년 5월 21일 조회한 2024년 말·2025년 말 종가 기준으로 갱신했습니다.",
-          "결과를 볼 때는 단순 수익률뿐 아니라 같은 기간 다른 종목과 비교했을 때의 상대적인 위치, 그리고 환율 반영 여부에 따라 결과가 어떻게 달라지는지를 함께 살펴보는 것이 좋습니다. 특히 레버리지 ETF는 변동성이 커서 단기 구간을 잘라 보면 결과가 크게 출렁이므로, 투자 기간을 길게 설정해 장기 추세를 함께 확인하는 것을 권장합니다.",
-          "다만 이 시뮬레이션은 과거 데이터를 기반으로 한 결과이며, 과거 수익률이 미래 수익을 보장하지 않는다는 점을 분명히 해야 합니다. 환율, 세금, 매매 수수료 등 실제 투자에서 발생하는 비용은 단순화되어 있어 실제 투자 결과와 차이가 날 수 있으므로, 이 계산기는 투자 전 과거 흐름을 참고하는 용도로만 활용하시기 바랍니다.",
-          "화면에서는 종목명이나 티커로 검색하거나, 미국 지수·미국 주식·한국 지수·한국 주식·ETF·반도체 여섯 개 탭을 눌러 자산을 고를 수 있습니다. 탭 전체 선택과 전체 해제 버튼으로 비교 대상을 빠르게 조정할 수 있고, 차트에는 선택한 자산 중 수익률 상위 6개만 자동으로 표시되며 순위 테이블에는 선택한 모든 자산이 나열됩니다. 자산 목록이 많아 화면이 복잡해 보일 수 있지만, 이 필터 구조 덕분에 비교하고 싶은 자산만 골라 좁혀볼 수 있습니다.",
+          `적립식 투자는 정해진 금액을 매달 꾸준히 사는 방법입니다. 이 계산기는 미국·한국 지수와 주식, ETF ${assetCount}개를 과거 실제 시세로 계산해 같은 돈을 넣었을 때 결과가 얼마나 달랐는지 보여 줍니다. 매달 30만원씩 10년이면 원금은 3,600만원인데, S&P500은 ${wonText(sp10.finalValue)}, 코스피는 ${wonText(kospi10.finalValue)}이 됐습니다.`,
+          `기간이 길수록 수익이 수익을 낳는 효과가 커집니다. S&P500에 매달 30만원을 넣은 경우 10년 뒤에는 원금의 ${(sp10.finalValue / sp10.principal).toFixed(1)}배였지만, 20년 뒤에는 원금 7,200만원이 ${wonText(sp20.finalValue)}으로 ${(sp20.finalValue / sp20.principal).toFixed(1)}배가 됐습니다. 이 20년에는 지수가 한 해에 40% 가까이 떨어진 2008년도 들어 있습니다.`,
+          "미국 자산은 환율도 결과를 바꿉니다. 최근 10년은 달러가 비싸지면서 원화로 투자한 사람의 수익이 더 커졌지만, 반대로 달러가 싸지면 주가가 올라도 수익이 줄어듭니다. 환율 반영을 껐다 켜면서 비교하면 내 수익 가운데 환율이 만든 부분이 얼마인지 알 수 있습니다.",
+          "개별 주식은 이미 크게 오른 종목이 눈에 띄기 마련이라 과거 결과만 보고 고르면 실제보다 쉬워 보입니다. 순위 1위 종목보다 지수와 채권, 금이 같은 기간에 어땠는지를 함께 보고, 중간에 크게 떨어진 해를 버틸 수 있을지도 연도별 그래프로 확인해 보세요.",
         ]}
         inputPoints={[
-          "월 투자금 슬라이더 또는 직접 입력으로 10만~300만원 사이에서 설정합니다.",
-          "투자 기간은 3·5·7·10·15·20년 중 선택하며, 종료 시점은 2025년 기준입니다. 2026년은 진행 중인 연도라 연간 DCA 계산에는 포함하지 않았습니다.",
-          "종목명·티커 검색 또는 미국 지수·미국 주식·한국 지수·한국 주식·ETF 탭에서 자산을 선택합니다. 차트는 수익 상위 6개를 자동 표시하고, 순위 테이블은 선택된 모든 자산을 비교합니다.",
-          "환율 반영 ON 시 USD 자산을 연평균 원/달러 환율로 원화 환산해 보여줍니다. TIGER 미국S&P500 등 원화 표시 ETF는 환율 토글과 무관하게 원화 기준으로 계산됩니다.",
-          "TQQQ·SOXL·TECL 같은 레버리지 ETF는 일일 기준 추종 상품으로, 장기 적립 시 변동성 누적 효과가 반영됩니다. 단기 성과와 장기 수익 곡선을 반드시 함께 확인하세요."
+          "월 투자금은 10만원부터 300만원까지 정할 수 있습니다.",
+          `기간은 3년부터 20년까지 고를 수 있고, 모두 ${DCA_END_YEAR}년 말에 끝납니다.`,
+          "종목은 이름이나 티커로 찾거나 탭에서 고르세요. 그래프에는 최종 금액이 큰 6개만, 표에는 고른 자산이 모두 나옵니다.",
+          "주소를 복사하면 지금 고른 조건 그대로 다른 사람에게 보여 줄 수 있습니다.",
         ]}
         criteria={[
-          "수익률 데이터는 각 지수·종목의 연간 종가 기준 참고 추정값으로, 2025년 데이터는 Yahoo Finance chart의 2024년 말·2025년 말 종가를 기준으로 갱신했습니다.",
-          "배당 재투자는 연간 배당수익률을 12등분해 월 수익률에 단순 가산하며, 세금·거래 비용은 반영되지 않습니다.",
-          "상장 연도가 늦은 종목은 해당 연도 이후 기간만 시뮬레이션됩니다. 예: Meta(2012년~), NAVER(2008년~), PLTR·에코프로비엠(2020년~), COIN·크래프톤·카카오뱅크(2022년~), NVDL(2023년~).",
-          "레버리지·인버스 ETF는 장기 보유 시 변동성 감쇠(Volatility Decay) 영향으로 기초자산의 단순 배수와 실제 성과가 크게 달라질 수 있습니다.",
-          "이 시뮬레이션은 과거 데이터 기반이며 미래 투자 수익을 보장하지 않습니다. 투자 전 반드시 공식 자료와 전문가 상담을 병행하세요."
+          `미국 자산과 배당은 야후 파이낸스, 한국 지수와 종목 가격은 네이버 금융 시세를 ${DCA_FETCHED_AT.replaceAll("-", ".")}에 받아 계산했습니다.`,
+          "환율은 연말 원/달러 환율의 변화를 그해 수익률에 곱해 반영합니다. 원화로 거래하는 국내 상장 ETF에는 따로 적용하지 않습니다.",
+          "연 수익률은 돈을 넣은 시점까지 반영한 값이라, 한 번에 넣었다고 보는 수익률과 다릅니다.",
+          "주식 분할과 회사 분할은 거래소 수정주가 기준으로 반영했습니다. 한국 종목의 오래된 배당 기록은 일부 빠지거나 다를 수 있습니다.",
         ]}
         faq={DCA_FAQ}
         related={[
@@ -394,5 +426,5 @@ const config = { DCA_ASSETS, PERIOD_OPTIONS, DEFAULT_SELECTED_ASSETS, USD_KRW_RA
 
   <script id="dcaConfig" type="application/json" set:html={JSON.stringify(config)}></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script type="module" src={withBase("/scripts/dca-investment-calculator.js?v=20261225f")}></script>
+  <script type="module" src={withBase("/scripts/dca-investment-calculator.js?v=20261226")}></script>
 </BaseLayout>

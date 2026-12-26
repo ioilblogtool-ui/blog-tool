@@ -1,11 +1,11 @@
 // DCA 적립식 투자 계산기 — 클라이언트 스크립트
 // 모든 수치는 과거 데이터 기반 참고 추정값이며, 미래 수익을 보장하지 않습니다.
 
-import { calcDca } from "./dca-investment-core.js?v=20261225f";
+import { calcDca } from "./dca-investment-core.js?v=20261226";
 
 // ── 설정 로드 ─────────────────────────────────────────────────────────────────
 const configEl = document.getElementById("dcaConfig");
-const { DCA_ASSETS, PERIOD_OPTIONS, DEFAULT_SELECTED_ASSETS, USD_KRW_RATES } =
+const { DCA_ASSETS, PERIOD_OPTIONS, DEFAULT_SELECTED_ASSETS, USD_KRW_RATES, DCA_END_YEAR } =
   JSON.parse(configEl?.textContent || "{}");
 
 // ── DOM 참조 ──────────────────────────────────────────────────────────────────
@@ -101,7 +101,7 @@ function renderKpiCards(results, monthlyAmount, periods) {
 
   const count = results.length;
   if (elResultSub) {
-    elResultSub.textContent = `${count}개 자산 · ${periods}년 · 월 ${fmtMan(monthlyAmount)} 기준`;
+    elResultSub.textContent = `${count}개 자산 · ${DCA_END_YEAR - periods + 1}~${DCA_END_YEAR}년 · 월 ${fmtMan(monthlyAmount)} 기준`;
   }
 }
 
@@ -269,7 +269,7 @@ function renderInsight(results, monthlyAmount, periods) {
 function runCalculation() {
   const monthlyAmount  = getMonthlyAmount();
   const periods        = getSelectedPeriod();
-  const endYear        = 2025;
+  const endYear        = DCA_END_YEAR;
   const startYear      = endYear - periods + 1;
   const useFx          = fxToggle?.checked || false;
   const useDividend    = dividendToggle?.checked !== false;
@@ -330,7 +330,7 @@ function loadFromUrlParams() {
     });
   }
 
-  if (fxToggle)       fxToggle.checked       = params.get("fx")  === "1";
+  if (fxToggle)       fxToggle.checked       = params.get("fx")  !== "0";
   if (dividendToggle) dividendToggle.checked  = params.get("div") !== "0";
 
   const tab = params.get("tab");
@@ -448,7 +448,7 @@ function resetAll() {
   updateMonthlyLabel(300000);
 
   if (periodSelect) periodSelect.value = "10";
-  if (fxToggle)     fxToggle.checked   = false;
+  if (fxToggle)     fxToggle.checked   = true;
   if (dividendToggle) dividendToggle.checked = true;
 
   // 검색 초기화

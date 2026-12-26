@@ -3,17 +3,16 @@
 /** 연 수익률을 그해 12개월로 나눈다. 12번 곱하면 정확히 연 수익률이 된다. */
 export const monthlyFromAnnual = (annual) => Math.pow(1 + Math.max(annual, -0.999999), 1 / 12) - 1;
 
-/**
- * 그해 적용할 연 수익률.
- * totalReturnThrough 가 있는 자산은 그 해까지의 수익률에 배당이 이미 들어 있다.
- * 배당 재투자를 켜면 그대로 쓰고, 끄면 배당률을 뺀다. 나머지는 켰을 때 배당률을 더한다.
- */
-export function annualReturnFor(asset, year, useDividend) {
-  const base = asset.yearlyReturns[year] ?? 0;
-  const dividend = asset.dividendYields?.[year] ?? 0;
-  const includesDividend = asset.totalReturnThrough !== undefined && year <= asset.totalReturnThrough;
-  if (includesDividend) return useDividend ? base : base - dividend;
-  return useDividend ? base + dividend : base;
+/** 그해 적용할 연 수익률. 배당 재투자를 켜면 가격 수익률에 배당 수익률을 더한다. */
+export const annualReturnFor = (asset, year, useDividend) =>
+  (asset.yearlyReturns[year] ?? 0) + (useDividend ? asset.dividendYields?.[year] ?? 0 : 0);
+
+/** 환율까지 반영한 원화 기준 연 수익률. fxRates 는 연말 환율이라 전년 말 대비 변화를 곱한다. */
+export function wonReturnFor(asset, year, useFx, useDividend, fxRates) {
+  const own = annualReturnFor(asset, year, useDividend);
+  if (!useFx || asset.currency !== "USD") return own;
+  if (!fxRates[year] || !fxRates[year - 1]) throw new Error(`환율 없음: ${year}`);
+  return (1 + own) * (fxRates[year] / fxRates[year - 1]) - 1;
 }
 
 /** 매월 초 같은 금액을 넣어 finalValue 가 됐을 때의 연 수익률(%). 돈이 들어간 시점을 반영한다. */
@@ -47,13 +46,8 @@ export function calcDca(asset, monthlyAmount, startYear, periods, useFx, useDivi
   let value = 0;
   const yearlyValues = [];
   for (let year = effectiveStart; year <= endYear; year += 1) {
-    const monthlyRate = monthlyFromAnnual(annualReturnFor(asset, year, useDividend));
+    const monthlyRate = monthlyFromAnnual(wonReturnFor(asset, year, useFx, useDividend, fxRates));
     for (let month = 0; month < 12; month += 1) value = (value + monthlyAmount) * (1 + monthlyRate);
-    if (useFx && asset.currency === "USD") {
-      const fxThis = fxRates[year] ?? 1300;
-      const fxPrev = fxRates[year - 1] ?? fxThis;
-      value *= fxThis / fxPrev;
-    }
     yearlyValues.push({ year, value: Math.round(value) });
   }
 
