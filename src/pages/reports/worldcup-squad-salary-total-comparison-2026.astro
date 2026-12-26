@@ -4,52 +4,44 @@ import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
+import { withBase } from "../../utils/base";
+import { KWSS_EXCHANGE_RATES } from "../../data/koreaWorldcupSquadSalary2026";
 import {
+  WCSST_COUNTRIES,
+  WCSST_COUNTRY_SOURCE,
   WCSST_FAQ,
   WCSST_META,
   WCSST_RELATED_LINKS,
-  WCSST_TEAMS,
+  WCSST_SQUADS,
+  formatOriginal,
 } from "../../data/worldcupSquadSalaryTotalComparison2026";
 import "../../styles/scss/pages/_worldcup-squad-salary-total-comparison-2026.scss";
 
 const siteBase = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/, "");
 const reportUrl = `${siteBase}/reports/${WCSST_META.slug}/`;
-const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
-  ? import.meta.env.BASE_URL
-  : `${import.meta.env.BASE_URL}/`;
-const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
 
-const rankedTeams = [...WCSST_TEAMS]
-  .sort((a, b) => b.estimatedTotalBillion - a.estimatedTotalBillion)
-  .map((team, index) => ({ ...team, rank: index + 1 }));
-const korea = rankedTeams.find((team) => team.id === "korea")!;
-const brazil = rankedTeams.find((team) => team.id === "brazil")!;
-const france = rankedTeams.find((team) => team.id === "france")!;
-const england = rankedTeams.find((team) => team.id === "england")!;
-const japan = rankedTeams.find((team) => team.id === "japan")!;
-const maxTotal = Math.max(...rankedTeams.map((team) => team.estimatedTotalBillion));
-const koreaShareOfBrazil = Math.round((korea.estimatedTotalBillion / brazil.estimatedTotalBillion) * 100);
-const sonShare = Math.round((korea.topPlayerSalaryBillion / korea.estimatedTotalBillion) * 100);
-const confederationLabels: Record<string, string> = {
-  AFC: "아시아",
-  UEFA: "유럽",
-  CONMEBOL: "남미",
-  CONCACAF: "북중미",
-  CAF: "아프리카",
-  OFC: "오세아니아",
-};
-const comparisonTeams = [england, france, brazil, japan];
-const formatBillion = (value: number) => `${value.toLocaleString("ko-KR")}억`;
-const compareText = (value: number) => {
-  const diff = value - korea.estimatedTotalBillion;
-  if (diff === 0) return "한국과 동일";
-  return diff > 0 ? `한국보다 ${formatBillion(diff)} 높음` : `한국보다 ${formatBillion(Math.abs(diff))} 낮음`;
-};
+const rates = Object.fromEntries(KWSS_EXCHANGE_RATES.map((rate) => [rate.code, rate.krwRate]));
+const rateInputs = KWSS_EXCHANGE_RATES.filter((rate) => ["USD", "EUR", "GBP"].includes(rate.code));
+const toKrw = (amount: number, currency: string) => amount * rates[currency];
+const squads = WCSST_SQUADS.map((squad) => ({
+  ...squad,
+  players: squad.players
+    .map((player) => ({ ...player, krw: toKrw(player.salaryAmount, player.salaryCurrency) }))
+    .sort((a, b) => b.krw - a.krw),
+}));
+const allPlayers = squads
+  .flatMap((squad) => squad.players.map((player) => ({ ...player, country: squad.nameKo })))
+  .sort((a, b) => b.krw - a.krw);
+const korea = squads.find((squad) => squad.id === "korea")!;
+const koreaTotal = korea.players.reduce((sum, player) => sum + player.krw, 0);
+const maxCountry = WCSST_COUNTRIES[0].millionGbp;
 
-const reportData = {
-  teams: WCSST_TEAMS,
-  defaultMode: "estimatedTotalBillion",
+// 표기 규칙은 public/scripts/worldcup-squad-salary-total-comparison-2026.js 와 같아야 한다
+const formatEok = (krw: number) => {
+  const eok = krw / 100_000_000;
+  return `${eok >= 100 ? Math.round(eok).toLocaleString("ko-KR") : eok.toFixed(1)}억`;
 };
+const formatMatch = (krw: number) => `${(Math.round((krw / 525_600) * 90 / 10_000)).toLocaleString("ko-KR")}만원`;
 
 const jsonLd = [
   {
@@ -88,233 +80,186 @@ const jsonLd = [
   <main class="container page-shell report-page wcsst-page" data-report={WCSST_META.slug}>
     <CalculatorHero
       eyebrow="월드컵·스포츠 연봉 리포트"
-      title="한국 대표팀 연봉 총액은 월드컵 몇 위일까?"
-      description="2026 월드컵 본선 주요국 스쿼드의 클럽 연봉 추정 합계를 원화 억 단위로 맞춰 한국과 브라질, 프랑스, 잉글랜드, 일본의 격차를 한눈에 비교합니다."
+      title={WCSST_META.title}
+      description="2026 월드컵에 나선 대표팀의 연봉을 국가별 합계와 선수별로 비교합니다. 한국, 아르헨티나, 프랑스, 브라질은 선수 한 명씩 볼 수 있습니다."
     />
 
     <InfoNotice
-      title="데이터 해석 안내"
+      title="먼저 확인하세요"
       lines={[
-        "2026 월드컵은 48개국 체제입니다. 이 페이지는 검색 수요가 큰 주요국부터 비교하고, 본선 진출국과 최종 명단이 확정될 때 확장하는 구조입니다.",
-        WCSST_META.dataNote,
-        "순위는 전력 순위가 아니라 클럽 연봉 시장 기준의 참고 지표입니다.",
+        "대표팀이 주는 돈이 아니라 선수가 소속 구단에서 받는 세전 연봉입니다. 보너스, 광고 수입, 세금은 뺐습니다.",
+        "구단은 연봉을 공개하지 않는 경우가 많아 대부분 보도와 추정치입니다. 소속은 2026년 6~7월 대회 당시 기준입니다.",
       ]}
     />
 
-    <section class="content-section wcsst-kpis" aria-label="한국 대표팀 연봉 총액 요약">
+    <section class="content-section wcsst-kpis" aria-label="대표팀 연봉 요약">
       <article class="wcsst-kpi wcsst-kpi--primary">
-        <span>한국 추정 순위</span>
-        <strong>{korea.rank}위</strong>
-        <small>주요 {rankedTeams.length}개국 비교 기준</small>
+        <span>한국 1위</span>
+        <strong>{korea.players[0].nameKo}</strong>
+        <small>{formatEok(korea.players[0].krw)} · 2위 {korea.players[1].nameKo} {formatEok(korea.players[1].krw)}</small>
       </article>
       <article class="wcsst-kpi">
-        <span>한국 총액</span>
-        <strong>{formatBillion(korea.estimatedTotalBillion)}</strong>
-        <small>확인 합계 {formatBillion(korea.confirmedTotalBillion)} + 보정</small>
+        <span>네 나라 선수 중 1위</span>
+        <strong>{allPlayers[0].nameKo.split(" ").pop()}</strong>
+        <small>{allPlayers[0].country} · {formatEok(allPlayers[0].krw)}</small>
       </article>
       <article class="wcsst-kpi">
-        <span>브라질 대비</span>
-        <strong>{koreaShareOfBrazil}%</strong>
-        <small>{compareText(brazil.estimatedTotalBillion)}</small>
+        <span>국가별 합계 1위</span>
+        <strong>{WCSST_COUNTRIES[0].nameKo}</strong>
+        <small>예상 선발 11명 {formatEok(toKrw(WCSST_COUNTRIES[0].millionGbp * 1_000_000, "GBP"))}</small>
       </article>
       <article class="wcsst-kpi">
-        <span>손흥민 비중</span>
-        <strong>{sonShare}%</strong>
-        <small>한국 총액 내 최고 연봉 선수 기준</small>
+        <span>한국 11명 합계</span>
+        <strong>{formatEok(koreaTotal)}</strong>
+        <small>연봉 근거를 찾은 선수만 더한 금액</small>
       </article>
     </section>
+
+    <nav class="wcsst-jump" aria-label="페이지 안에서 이동">
+      {squads.map((squad) => <a href={`#${squad.id}`}>{squad.nameKo}</a>)}
+      <a href="#total">국가별 합계</a>
+      <a href="#top10">선수 TOP 10</a>
+    </nav>
 
     <section class="content-section wcsst-controls" aria-labelledby="wcsst-controls-title">
       <div class="wcsst-section-heading">
-        <p>순위 필터</p>
-        <h2 id="wcsst-controls-title">추정 총액과 확인 합계를 번갈아 보기</h2>
-        <span>확인된 선수만 합산하면 커버리지가 높은 팀이 유리합니다. 그래서 기본값은 최종 명단 26인 보정 추정 총액입니다.</span>
+        <h2 id="wcsst-controls-title">환율 바꿔 보기</h2>
+        <span>환율을 바꾸면 아래 모든 표의 원화 금액과 순위가 다시 계산됩니다. 위 요약은 기본 환율 기준입니다.</span>
       </div>
       <div class="wcsst-control-grid">
-        <label>
-          <span>랭킹 기준</span>
-          <select data-wcsst-mode>
-            <option value="estimatedTotalBillion">추정 보정 합계</option>
-            <option value="confirmedTotalBillion">확인 합계</option>
-          </select>
-        </label>
-        <label>
-          <span>권역</span>
-          <select data-wcsst-confederation>
-            <option value="all">전체</option>
-            <option value="AFC">아시아</option>
-            <option value="UEFA">유럽</option>
-            <option value="CONMEBOL">남미</option>
-            <option value="CONCACAF">북중미</option>
-            <option value="CAF">아프리카</option>
-          </select>
-        </label>
-        <label>
-          <span>보기</span>
-          <select data-wcsst-featured>
-            <option value="all">전체 국가</option>
-            <option value="featured">관심 국가만</option>
-          </select>
-        </label>
+        {rateInputs.map((rate) => (
+          <label>
+            <span>1{rate.label} (원)</span>
+            <input type="number" inputmode="numeric" min="100" max="3000" name={`rate-${rate.code.toLowerCase()}`} value={rate.krwRate} data-rate={rate.code} data-default={rate.krwRate} />
+          </label>
+        ))}
       </div>
-      <p class="wcsst-control-status" data-wcsst-status aria-live="polite">전체 국가를 추정 보정 합계 기준으로 표시 중입니다.</p>
+      <div class="wcsst-control-actions">
+        <button type="button" data-rate-reset>기본 환율로</button>
+        <button type="button" data-copy-link>링크 복사</button>
+        <span data-copy-status aria-live="polite"></span>
+      </div>
     </section>
 
-    <section class="content-section wcsst-ranking" aria-labelledby="wcsst-ranking-title">
-      <div class="wcsst-section-heading">
-        <p>대표팀 연봉 총액 순위</p>
-        <h2 id="wcsst-ranking-title">한국은 유럽·남미 강팀과 어느 정도 차이일까?</h2>
-        <span>막대 길이는 현재 선택한 랭킹 기준에서 가장 높은 팀을 100으로 둔 상대값입니다.</span>
-      </div>
+    {squads.map((squad) => (
+      <section class="content-section wcsst-squad" id={squad.id} aria-labelledby={`wcsst-${squad.id}-title`}>
+        <div class="wcsst-section-heading">
+          <p>{squad.result}</p>
+          <h2 id={`wcsst-${squad.id}-title`}>{squad.nameKo} 대표팀 연봉 순위</h2>
+          <span>{squad.summary}</span>
+        </div>
+        <div class="wcsst-table-wrap">
+          <table class="wcsst-table">
+            <caption>{squad.nameKo} 월드컵 대표팀 선수 연봉 순위</caption>
+            <thead>
+              <tr><th>순위</th><th>선수</th><th>연봉</th><th>월급</th><th>90분 환산</th><th>원래 금액</th><th>출처</th></tr>
+            </thead>
+            <tbody data-squad={squad.nameKo}>
+              {squad.players.map((player, index) => (
+                <tr data-player={player.id} data-name={player.nameKo} data-club={player.club} data-amount={player.salaryAmount} data-currency={player.salaryCurrency}>
+                  <td data-rank>{index + 1}</td>
+                  <td><strong>{player.nameKo}</strong><small>{player.club} · {player.position}</small></td>
+                  <td><strong data-annual>{formatEok(player.krw)}</strong></td>
+                  <td class="wcsst-amount" data-monthly>{formatEok(player.krw / 12)}</td>
+                  <td class="wcsst-amount" data-match>{formatMatch(player.krw)}</td>
+                  <td class="wcsst-amount">{formatOriginal(player.salaryAmount, player.salaryCurrency)}</td>
+                  <td>
+                    <span class="wcsst-badge" data-badge={player.sourceBadge}>{player.sourceBadge}</span>
+                    <small>{player.sourceUrl ? <a href={player.sourceUrl} target="_blank" rel="noopener noreferrer">{player.sourceLabel}</a> : player.sourceLabel}</small>
+                    {player.note && <small>{player.note}</small>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {squad.id === "korea" && (
+          <p class="wcsst-more">
+            한 명씩 자세히 보기:
+            <a href={withBase("/reports/son-heung-min-lafc-salary-net-worth-2026/")}>손흥민 주급·재산</a>
+            <a href={withBase("/reports/lee-kang-in-psg-salary-2026/")}>이강인 주급·실수령액</a>
+          </p>
+        )}
+      </section>
+    ))}
 
+    <section class="content-section" id="total" aria-labelledby="wcsst-total-title">
+      <div class="wcsst-section-heading">
+        <p>예상 선발 11명 합계</p>
+        <h2 id="wcsst-total-title">국가별 대표팀 연봉 합계 순위</h2>
+        <span>
+          <a href={WCSST_COUNTRY_SOURCE.url} target="_blank" rel="noopener noreferrer">{WCSST_COUNTRY_SOURCE.label}</a>가 연봉 정보 사이트 Capology의 기본급을 더한 추정치입니다. 대회 전 예상 선발이라 실제 출전 선수와 다를 수 있습니다.
+        </span>
+      </div>
       <div class="wcsst-table-wrap">
-        <table class="wcsst-table">
-          <caption>2026 월드컵 주요국 대표팀 연봉 총액 추정 순위</caption>
-          <thead>
-            <tr>
-              <th>순위</th>
-              <th>국가</th>
-              <th>추정 총액</th>
-              <th>확인 합계</th>
-              <th>한국 대비</th>
-              <th>상위 선수</th>
-              <th>커버리지</th>
-            </tr>
-          </thead>
-          <tbody data-wcsst-body>
-            {rankedTeams.map((team) => (
-              <tr
-                data-wcsst-row={team.id}
-                data-confederation={team.confederation}
-                data-featured={team.isFeatured ? "true" : "false"}
-              >
-                <td><strong data-rank>{team.rank}</strong></td>
+        <table class="wcsst-table wcsst-table--short">
+          <caption>월드컵 국가별 예상 선발 11명 연봉 합계</caption>
+          <thead><tr><th>순위</th><th>국가</th><th>원화 합계</th><th>원래 금액</th></tr></thead>
+          <tbody>
+            {WCSST_COUNTRIES.map((country, index) => (
+              <tr>
+                <td>{index + 1}</td>
                 <td>
-                  <div class="wcsst-team-cell">
-                    <span>{team.flag}</span>
-                    <div>
-                      <strong>{team.nameKo}</strong>
-                      <small>{team.nameEn} · {confederationLabels[team.confederation]}</small>
-                    </div>
-                  </div>
-                  <div class="wcsst-bar" aria-hidden="true">
-                    <span style={`width: ${(team.estimatedTotalBillion / maxTotal) * 100}%`}></span>
-                  </div>
+                  <strong>{country.nameKo}</strong>
+                  {country.note && <small>{country.note}</small>}
+                  <div class="wcsst-bar" aria-hidden="true"><span style={`width: ${(country.millionGbp / maxCountry) * 100}%`}></span></div>
                 </td>
-                <td data-value="estimated">{formatBillion(team.estimatedTotalBillion)}</td>
-                <td data-value="confirmed">{formatBillion(team.confirmedTotalBillion)}</td>
-                <td>{compareText(team.estimatedTotalBillion)}</td>
-                <td>
-                  <strong>{team.topPlayerKo}</strong>
-                  <small>{team.topPlayerClub} · {formatBillion(team.topPlayerSalaryBillion)}</small>
-                </td>
-                <td>
-                  <span class:list={["wcsst-badge", `wcsst-badge--${team.coverageBadge}`]}>{team.coverageBadge}</span>
-                  <small>{team.sourceBadge}</small>
-                </td>
+                <td><strong data-country-gbp={country.millionGbp * 1_000_000}>{formatEok(toKrw(country.millionGbp * 1_000_000, "GBP"))}</strong></td>
+                <td>{formatOriginal(country.millionGbp * 1_000_000, "GBP")}</td>
               </tr>
+            ))}
+            <tr class="wcsst-reference">
+              <td>참고</td>
+              <td><strong>한국</strong><small>위 표에 실은 {korea.players.length}명 합계. 선발 11명이 아니라 기준이 다릅니다.</small></td>
+              <td><strong data-korea-total>{formatEok(koreaTotal)}</strong></td>
+              <td>여러 통화</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section" id="top10" aria-labelledby="wcsst-top10-title">
+      <div class="wcsst-section-heading">
+        <p>한국·아르헨티나·프랑스·브라질</p>
+        <h2 id="wcsst-top10-title">네 나라 선수 연봉 TOP 10</h2>
+        <span>호날두(포르투갈)나 케인(잉글랜드)처럼 다른 나라 선수는 들어 있지 않습니다.</span>
+      </div>
+      <div class="wcsst-table-wrap">
+        <table class="wcsst-table wcsst-table--short">
+          <caption>네 나라 대표팀 선수 연봉 상위 10명</caption>
+          <thead><tr><th>순위</th><th>선수</th><th>나라</th><th>연봉</th></tr></thead>
+          <tbody data-top10>
+            {allPlayers.slice(0, 10).map((player, index) => (
+              <tr><td>{index + 1}</td><td><strong>{player.nameKo}</strong><small>{player.club}</small></td><td>{player.country}</td><td><strong>{formatEok(player.krw)}</strong></td></tr>
             ))}
           </tbody>
         </table>
       </div>
     </section>
 
-    <section class="content-section wcsst-compare" aria-labelledby="wcsst-compare-title">
-      <div class="wcsst-section-heading">
-        <p>한국과 직접 비교</p>
-        <h2 id="wcsst-compare-title">“한국이 몇 위냐”를 클릭하게 만드는 핵심 격차</h2>
-        <span>상위권 팀과는 총액 격차가 크지만, 아시아권에서는 일본과 바로 비교되는 구도가 검색 수요에 맞습니다.</span>
-      </div>
-      <div class="wcsst-compare-grid">
-        {comparisonTeams.map((team) => {
-          const multiple = team.estimatedTotalBillion / korea.estimatedTotalBillion;
-          return (
-            <article class="wcsst-compare-card">
-              <span>{team.flag} {team.nameKo}</span>
-              <strong>{multiple.toFixed(multiple >= 3 ? 1 : 2)}배</strong>
-              <p>{formatBillion(team.estimatedTotalBillion)}로 한국보다 {formatBillion(team.estimatedTotalBillion - korea.estimatedTotalBillion)} 높게 잡힙니다.</p>
-            </article>
-          );
-        })}
-      </div>
-    </section>
-
-    <section class="content-section wcsst-player-cta" aria-labelledby="wcsst-player-cta-title">
-      <div class="wcsst-section-heading">
-        <p>한국 대표팀 핵심 선수 연봉</p>
-        <h2 id="wcsst-player-cta-title">손흥민·이강인 개인 연봉은 얼마나 될까?</h2>
-        <span>한국 총액 중 {sonShare}%를 차지하는 손흥민과, 유럽 빅리그에서 몸값을 키운 이강인의 실제 주급·실수령액을 확인해보세요.</span>
-      </div>
-      <div class="wcsst-compare-grid">
-        <a class="wcsst-compare-card" href={withBase("reports/son-heung-min-lafc-salary-net-worth-2026/")}>
-          <span>🇰🇷 손흥민</span>
-          <strong>LAFC 연봉 보기</strong>
-          <p>LAFC 이적 후 주급·세후 실수령액·재산 추정까지 한 번에 확인할 수 있습니다.</p>
-        </a>
-        <a class="wcsst-compare-card" href={withBase("reports/lee-kang-in-psg-salary-2026/")}>
-          <span>🇰🇷 이강인</span>
-          <strong>PSG 연봉 보기</strong>
-          <p>PSG 주급·월급과 세후 실수령액 추정을 비교 페이지에서 바로 볼 수 있습니다.</p>
-        </a>
-      </div>
-    </section>
-
-    <section class="content-section wcsst-method" aria-labelledby="wcsst-method-title">
-      <div class="wcsst-section-heading">
-        <p>산정 기준</p>
-        <h2 id="wcsst-method-title">공식 급여가 아니라 시장 연봉을 비교합니다</h2>
-        <span>대표팀 수당이나 월드컵 보너스는 국가마다 공개 방식이 달라 제외했습니다.</span>
-      </div>
-      <div class="wcsst-method-grid">
-        <article>
-          <strong>확인 합계</strong>
-          <p>연봉 보도 또는 공개 데이터가 있는 선수만 합산한 금액입니다. 커버리지가 낮은 팀은 과소 집계될 수 있습니다.</p>
-        </article>
-        <article>
-          <strong>추정 보정 합계</strong>
-          <p>최종 26인 명단을 가정해 미확인 선수 구간을 보수적으로 보정한 금액입니다. 이 페이지의 기본 랭킹 기준입니다.</p>
-        </article>
-        <article>
-          <strong>커버리지</strong>
-          <p>선수별 데이터가 얼마나 촘촘한지 표시합니다. 낮음 배지는 순위보다 방향성만 보는 것이 좋습니다.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="content-section wcsst-notes" aria-labelledby="wcsst-notes-title">
-      <h2 id="wcsst-notes-title">업데이트 메모</h2>
-      <ul>
-        <li>본선 진출국 확정, 최종 26인 명단 발표, 주요 선수 이적 및 계약 보도 발생 시 금액이 바뀔 수 있습니다.</li>
-        <li>검색 제목은 32개국보다 “48개국 주요국 순위” 또는 “주요 32개국 추정 순위”가 사실관계상 안전합니다.</li>
-        <li>한국 단독 선수별 연봉은 별도 리포트로 연결해 체류 시간을 늘리는 구조가 좋습니다.</li>
-      </ul>
-    </section>
-
     <SeoContent
-      introTitle="월드컵 대표팀 연봉 총액 비교를 보는 방법"
+      introTitle="대표팀 연봉을 비교할 때 알아 둘 점"
       intro={[
-        "이 리포트는 국가대표팀이 선수에게 지급하는 수당을 비교하는 페이지가 아닙니다. 각 선수가 소속 클럽에서 받는 것으로 알려진 연봉 또는 추정 보수를 합산해 국가별 스쿼드의 시장 규모를 비교합니다.",
-        "한국은 손흥민, 김민재, 이강인처럼 상단을 끌어올리는 해외파가 있지만 잉글랜드, 프랑스, 브라질처럼 명단 전체가 유럽 빅리그 고연봉 선수로 채워지는 팀과는 격차가 큽니다.",
-        "반대로 일본, 멕시코, 모로코처럼 총액권이 가까운 팀과 비교하면 한국 대표팀의 선수층과 해외파 저변을 더 현실적으로 볼 수 있습니다.",
-        "2026 월드컵은 48개국 체제이므로 최종 확장판에서는 전체 본선 진출국을 추가하고, 현재 페이지는 주요 검색 수요 국가 중심의 선공개판으로 운영하는 것이 적합합니다.",
-        "숫자로 보면 격차가 더 뚜렷합니다. 잉글랜드 추정 총액은 6,200억 원, 프랑스는 5,800억 원 수준인 반면 한국은 760억 원으로 추정돼 잉글랜드의 약 12% 수준입니다. 그중 손흥민 한 명의 추정 연봉이 154억 원으로 한국 대표팀 전체 총액의 약 20%를 차지해, 소수 해외파에 대한 의존도가 유럽 강팀보다 훨씬 높다는 점을 보여줍니다. 반대로 잉글랜드나 프랑스는 특정 선수 한 명에게 총액이 쏠리지 않고 명단 전반이 고르게 고연봉으로 채워져 있어, 총액 격차뿐 아니라 선수층의 두께 차이도 함께 드러납니다. 표에서는 확인 합계와 추정 보정 합계를 구분해 보여주므로, 어떤 기준으로 순위를 매겼는지 함께 확인하는 것이 좋습니다. 선수단 규모(스쿼드 사이즈)와 확인된 선수 수도 함께 표기해, 표본이 얼마나 완전한지 가늠할 수 있게 했습니다. 최종 명단은 대회 직전까지 부상 등으로 바뀔 수 있어 총액도 함께 변동될 수 있습니다.",
+        "2026 월드컵은 스페인이 결승에서 아르헨티나를 연장 끝에 1-0으로 이기며 끝났습니다. 선발 11명의 연봉 합계로는 스페인이 10개국 가운데 6위였고, 합계가 가장 큰 포르투갈은 우승하지 못했습니다. 연봉 합계는 구단이 선수에게 매긴 값일 뿐 대표팀 성적을 말해 주지 않습니다.",
+        "합계는 한 선수에게 크게 흔들립니다. 포르투갈은 호날두의 사우디 연봉이 전체의 약 3분의 2라서, 호날두를 빼면 프랑스보다 적습니다. 반면 잉글랜드에서 가장 많이 받는 케인은 전체의 5분의 1쯤입니다.",
+        "한국은 김민재와 손흥민 두 사람이 이 페이지에 실은 11명 합계의 절반을 넘습니다. 두 선수의 금액은 유로와 달러라 환율에 따라 원화 금액이 크게 달라집니다. 환율 칸에 오늘 환율을 넣으면 지금 기준으로 다시 볼 수 있습니다.",
+        "출처마다 금액이 다른 점도 감안하세요. 같은 선수라도 기본급만 적은 곳, 보너스를 더한 곳, 세후 금액을 적은 곳이 있습니다. 여기서는 세전 금액만 골랐고, 주급이나 월급으로 보도된 금액은 52주 또는 12개월을 곱했습니다.",
       ]}
       inputPoints={[
-        "한국 대표팀이 주요국 중 몇 위권인지 빠르게 확인할 수 있습니다.",
-        "브라질·프랑스·잉글랜드와 한국의 총액 격차를 억 단위로 비교할 수 있습니다.",
-        "추정 보정 합계와 확인 합계를 바꿔 보며 데이터 신뢰도를 함께 판단할 수 있습니다.",
+        "한국·아르헨티나·프랑스·브라질 선수의 연봉을 원화와 월급으로 비교할 수 있습니다.",
+        "달러·유로·파운드 환율을 바꿔 원화 순위가 어떻게 달라지는지 볼 수 있습니다.",
+        "예상 선발 11명 기준으로 10개국의 연봉 합계를 비교할 수 있습니다.",
       ]}
       criteria={[
-        "금액은 원화 억 단위이며, 환율과 보도 기준 변화에 따라 업데이트될 수 있습니다.",
-        "대표팀 수당, 월드컵 상금, 광고 수입, 세금, 에이전트 수수료는 제외했습니다.",
-        "순위는 전력 평가가 아니라 클럽 연봉 시장에서 평가된 선수 보수의 합산값입니다.",
-        "최종 명단이 확정되기 전까지는 후보군 기반 추정이므로 커버리지 배지를 함께 확인해야 합니다.",
+        "선수는 최종 명단 26명에 든 경우만 싣고, 소속은 대회 당시 기준입니다. 대회 뒤 이적한 선수의 새 연봉은 반영하지 않았습니다.",
+        "나라마다 자료의 시점과 출처가 달라 비슷한 금액의 순위는 바뀔 수 있습니다.",
+        "국가별 합계는 선발 11명, 선수별 표는 근거를 찾은 선수 기준이라 서로 더하거나 바로 비교할 수 없습니다.",
       ]}
       faq={WCSST_FAQ}
       related={WCSST_RELATED_LINKS}
     />
 
-    <script type="application/json" id="wcsst-data" set:html={JSON.stringify(reportData)} />
-    <script src={withBase("scripts/worldcup-squad-salary-total-comparison-2026.js")} defer></script>
+    <script src={withBase("/scripts/worldcup-squad-salary-total-comparison-2026.js")} defer></script>
   </main>
 </BaseLayout>

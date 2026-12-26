@@ -414,14 +414,9 @@ export const calcPointCostKrw = (manager: ManagerSalaryRecord) => {
 
 export const WMCS_RELATED_LINKS: RelatedLink[] = [
   {
-    href: "/reports/korea-worldcup-squad-salary-2026/",
-    label: "한국 월드컵 대표팀 선수 연봉 비교",
-    description: "손흥민·김민재·이강인 등 대표팀 선수 연봉을 함께 비교합니다.",
-  },
-  {
     href: "/reports/worldcup-squad-salary-total-comparison-2026/",
-    label: "월드컵 대표팀 선수단 연봉 총액 비교",
-    description: "국가별 선수단 연봉 총액과 한국 대표팀 위치를 확인합니다.",
+    label: "월드컵 대표팀 연봉 순위 2026",
+    description: "한국·브라질·프랑스·아르헨티나 선수별 연봉과 국가별 합계를 비교합니다.",
   },
   {
     href: "/tools/worldcup-prize-money-calculator/",

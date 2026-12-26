@@ -303,14 +303,9 @@ export const SIC_RELATED_LINKS: RelatedLink[] = [
     description: "성적별 협회 상금과 선수단 포상금을 계산합니다.",
   },
   {
-    href: "/reports/korea-worldcup-squad-salary-2026/",
-    label: "대한민국 월드컵 대표팀 연봉 순위",
-    description: "대표팀 선수단의 추정 연봉 구조를 함께 확인합니다.",
-  },
-  {
     href: "/reports/worldcup-squad-salary-total-comparison-2026/",
-    label: "월드컵 대표팀 연봉 총액 비교",
-    description: "국가별 선수단 연봉 총액을 비교합니다.",
+    label: "월드컵 대표팀 연봉 순위 2026",
+    description: "한국·브라질·프랑스·아르헨티나 선수별 연봉과 국가별 합계를 비교합니다.",
   },
   {
     href: "/reports/korea-football-legends-salary-comparison-2026/",
