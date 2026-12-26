@@ -64,7 +64,7 @@ blog-tool/
 │   │       └── <slug>.astro    ← 리포트 페이지
 │   │
 │   └── styles/
-│       ├── app.scss            ← 전체 SCSS 진입점 (모든 partial import)
+│       ├── app.scss            ← 전체 SCSS 진입점 (공통 스타일만, 페이지 스타일은 각 페이지가 import)
 │       ├── scss/_tokens.scss   ← 디자인 토큰 (색상·타이포·반경)
 │       ├── scss/layouts/       ← 레이아웃 쉘 스타일
 │       └── scss/pages/         ← 페이지별 partial (_<slug>.scss)
@@ -119,7 +119,7 @@ public/scripts/<slug>.js            ← 3. 클라이언트 인터랙션
 src/styles/scss/pages/_<slug>.scss  ← 4. 페이지 전용 스타일
 ```
 
-추가로 `src/data/tools.ts`에 메타 등록, `public/sitemap.xml`에 URL 추가, `src/styles/app.scss`에 `@use` import가 필요합니다.
+추가로 `src/data/tools.ts`에 메타 등록, `public/sitemap.xml`에 URL 추가, 페이지 `.astro` 파일에 `scss/pages/_<slug>.scss` import가 필요합니다.
 
 ---
 
@@ -165,12 +165,12 @@ public/scripts/<slug>.js
 - [ ] `src/data/tools.ts` — slug, title, order, badges
 - [ ] `src/pages/tools/index.astro` — `topicBySlug` 카테고리 (누락 시 "기타")
 - [ ] `src/pages/index.astro` — `topicBySlug` 카테고리 (누락 시 "기타")
-- [ ] `src/styles/app.scss` — `@use` 추가
+- [ ] 페이지 `.astro` 파일 — `scss/pages/_<slug>.scss` import 추가
 - [ ] `public/sitemap.xml` — URL 추가
 
 리포트:
 - [ ] `src/data/reports.ts` — slug, title, order
 - [ ] `src/pages/reports/index.astro` — eyebrow, tags, category
 - [ ] `src/pages/index.astro` — category, isNew
-- [ ] `src/styles/app.scss` — `@use` 추가
+- [ ] 페이지 `.astro` 파일 — `scss/pages/_<slug>.scss` import 추가
 - [ ] `public/sitemap.xml` — URL 추가

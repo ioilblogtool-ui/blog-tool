@@ -24,7 +24,7 @@ for (const slug of slugs) {
   for (const map of maps) assert.ok(map.has(slug), `${slug}: 목록 분류 누락`);
   const url = `https://bigyocalc.com/tools/${slug}/`;
   assert.equal(read('public/sitemap.xml').split(`<loc>${url}</loc>`).length - 1, 1, `${slug}: 사이트맵 중복·누락`);
-  assert.ok(read('src/styles/app.scss').includes(slug), `${slug}: 스타일 등록 누락`);
+  assert.ok(read(`src/pages/tools/${slug}.astro`).includes(`scss/pages/_${slug}.scss`), `${slug}: 스타일 등록 누락`);
   const html = read(`dist/tools/${slug}/index.html`);
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${slug}: H1 개수`);
   assert.ok(html.includes(`href="${url}"`), `${slug}: canonical`);

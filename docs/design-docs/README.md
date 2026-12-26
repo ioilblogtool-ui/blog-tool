@@ -33,7 +33,7 @@ Claude/Codex가 설계 문서만 보고 바로 구현에 착수할 수 있어야
 | 페이지 섹션 구성 | 필수 | Astro 마크업 스케치 |
 | JS 인터랙션 | 필수 | 상태 객체, 함수 목록, 핵심 로직 |
 | SCSS 설계 | 필수 | prefix, 주요 컴포넌트 |
-| 등록 작업 | 필수 | tools.ts 또는 reports.ts, 카테고리 매핑, app.scss, sitemap.xml |
+| 등록 작업 | 필수 | tools.ts 또는 reports.ts, 카테고리 매핑, 페이지 스타일 import, sitemap.xml |
 | 구현 순서 | 권장 | 1~N 순서 |
 | QA 포인트 | 권장 | 테스트 체크리스트 |
 
