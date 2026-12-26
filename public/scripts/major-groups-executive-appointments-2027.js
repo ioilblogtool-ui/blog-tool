@@ -1,7 +1,7 @@
 // 주소 끝의 #lg, #lg-roster 같은 위치가 그룹 펼침 항목 안에 있으면 펼쳐서 보여 준다.
 // 합치기 전 그룹별 페이지의 주소도 여기로 온다.
 function openTarget(id) {
-  const target = id && document.getElementById(id);
+  const target = document.getElementById(id);
   const group = target?.closest(".mea-detail");
   if (!group) return;
   document.querySelectorAll(".mea-detail").forEach((el) => { el.open = el === group; });

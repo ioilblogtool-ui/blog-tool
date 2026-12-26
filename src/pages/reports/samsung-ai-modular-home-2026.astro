@@ -97,20 +97,22 @@ const jsonLd = [
 
     <section class="op-section">
       <h2>평형별 예상 비용</h2>
-      <table class="samh-price-table">
-        <thead>
-          <tr><th>평형</th><th>기본형 (평당 500만원)</th><th class="samh-price-table__package">AI 가전 패키지 포함 (평당 650만원)</th></tr>
-        </thead>
-        <tbody>
-          {SAMH_PRICE_TABLE.map((row) => (
-            <tr>
-              <td>{row.size}{row.note && <small> ({row.note})</small>}</td>
-              <td>{formatWon(row.basicPrice)}</td>
-              <td class="samh-price-table__package">{formatWon(row.packagePrice)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="표 (옆으로 밀어서 보기)">
+        <table class="samh-price-table">
+          <thead>
+            <tr><th>평형</th><th>기본형 (평당 500만원)</th><th class="samh-price-table__package">AI 가전 패키지 포함 (평당 650만원)</th></tr>
+          </thead>
+          <tbody>
+            {SAMH_PRICE_TABLE.map((row) => (
+              <tr>
+                <td>{row.size}{row.note && <small> ({row.note})</small>}</td>
+                <td>{formatWon(row.basicPrice)}</td>
+                <td class="samh-price-table__package">{formatWon(row.packagePrice)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p class="op-message">부지 매입비, 기초공사, 인허가, 상하수도 인입 등 부대비용은 포함되지 않습니다.</p>
       <div class="samh-cta-group">
         <a href={withBase("/tools/home-purchase-fund/")}>내 집 마련 자금 계산기로 예산 확인하기 →</a>
