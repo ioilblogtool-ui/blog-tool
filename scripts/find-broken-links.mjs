@@ -31,11 +31,12 @@ export function externalLinks(html) {
  */
 export function classify(url, { status, finalUrl, errorCode }) {
   if (errorCode) return errorCode === "ENOTFOUND" ? "gone" : "unknown";
-  if (status === 404 || status === 410) return "gone";
-  if (status < 200 || status >= 300) return "unknown";
   const from = new URL(url);
-  const to = new URL(finalUrl);
   const isHome = (u) => /^\/(index\.\w+|main\.\w+)?$/.test(u.pathname) && !u.search;
+  // 첫 화면이 404·410 이면 해외 접속을 막은 것이다(삼성증권은 해외에 410 으로 답한다)
+  if (status === 404 || status === 410) return isHome(from) ? "unknown" : "gone";
+  if (status < 200 || status >= 300) return "unknown";
+  const to = new URL(finalUrl);
   // noti.kinfa.or.kr 처럼 점검 안내 화면으로 잠시 넘기는 경우는 깨진 것이 아니다
   if (/^(noti|notice)\./.test(to.hostname) && to.hostname !== from.hostname) return "unknown";
   return !isHome(from) && isHome(to) ? "home" : "ok";
