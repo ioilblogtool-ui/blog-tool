@@ -16,6 +16,9 @@ import {
   HBC_FAQ,
   HBC_RELATED_LINKS,
   HBC_SEO_CONTENT,
+  HBC_NET_HEAD,
+  HBC_NET_TABLE,
+  HBC_SOURCES,
 } from "../../data/holidayBonusAfterTaxCalculator";
 import { calcHolidayBonus } from "../../../public/scripts/holiday-bonus-core.js";
 
@@ -68,8 +71,8 @@ const pageData = {
       <CalculatorHero
         eyebrow="명절 상여금 실수령"
         title={HBC_META.title}
-        description="설·추석 상여금과 떡값을 받으면 세금이 얼마나 공제되고 실제로 얼마가 입금되는지 계산합니다."
-        badges={["추석", "설", "간이 추정", "2026"]}
+        description="설·추석 상여금과 연봉을 넣으면 세금과 보험료를 빼고 실제로 얼마를 받는지 보여 줍니다."
+        badges={["설", "추석", "2027"]}
       />
       <InfoNotice
         title="계산 기준 안내"
@@ -117,7 +120,14 @@ const pageData = {
           <label class="field">
             <span>연봉</span>
             <input type="text" inputmode="numeric" data-hbc-input="annualSalary" value={HBC_DEFAULT_INPUT.annualSalary.toLocaleString("ko-KR")} />
-            <small>소득세 간이 추정에만 사용하며, 실제 원천징수는 부양가족·지급 대상 기간에 따라 달라집니다.</small>
+            <small>상여금을 뺀 1년 급여입니다. 소득세 추정에만 사용하며, 실제 원천징수는 부양가족·지급 대상 기간에 따라 달라집니다.</small>
+          </label>
+          <label class="field">
+            <span>상여금 받는 해</span>
+            <select data-hbc-input="taxYear">
+              <option value="2027" selected>2027년 (2월 7일 설)</option>
+              <option value="2026">2026년</option>
+            </select>
           </label>
         </div>
       </article>
@@ -152,7 +162,7 @@ const pageData = {
           <p class="panel-heading__eyebrow">계산 결과</p>
           <h2 class="panel__title">예상 실수령액 (간이 추정)</h2>
         </div>
-        <p class="panel-heading__summary" data-hbc-result="bracketLabel">연봉 {(HBC_DEFAULT_INPUT.annualSalary / 10000).toLocaleString("ko-KR")}만원에 상여를 더했을 때 늘어나는 세금 기준</p>
+        <p class="panel-heading__summary" data-hbc-result="bracketLabel">{HBC_DEFAULT_INPUT.taxYear}년, 연봉 {(HBC_DEFAULT_INPUT.annualSalary / 10000).toLocaleString("ko-KR")}만 원에 상여를 더했을 때 늘어나는 세금 기준</p>
       </div>
       <div class="hbc-kpi-grid">
         <article class="hbc-kpi hbc-kpi--main">
@@ -212,12 +222,32 @@ const pageData = {
     <article class="panel">
       <div class="panel-heading">
         <div>
+          <p class="panel-heading__eyebrow">한눈에 보기</p>
+          <h2 class="panel__title">연봉별 명절 상여금 실수령액 (2027년 추정)</h2>
+        </div>
+      </div>
+      <div class="table-wrap hbc-table-wrap">
+        <table class="hbc-net-table">
+          <thead><tr><th scope="col">연봉</th>{HBC_NET_HEAD.map((head) => <th scope="col">{head}</th>)}</tr></thead>
+          <tbody>
+            {HBC_NET_TABLE.map((row) => (
+              <tr><th scope="row">{row.salary}</th>{row.nets.map((net) => <td>{net}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="hbc-table-note">맨 윗줄은 세전 상여금입니다. 소득세, 지방소득세, 고용보험을 뺀 금액이며 1인 가구 기준입니다.</p>
+    </article>
+
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
           <p class="panel-heading__eyebrow">왜 근사치인가</p>
           <h2 class="panel__title">명절 상여금 세금은 어떻게 계산되나?</h2>
         </div>
       </div>
       <p class="hbc-notice">
-        상여금의 소득세는 단순히 상여금에 개인의 연봉 구간 세율을 곱해 계산하지 않습니다. 회사는 상여금 지급 대상 기간, 지급월 급여, 부양가족 수와 이미 지급된 급여 등을 반영해 소득세를 원천징수합니다. 이 계산기는 근로소득 간이세액표와 상여 원천징수 방식을 그대로 재현하지 않고, 상여금 때문에 늘어나는 연간 세금을 계산한 추정입니다.
+        회사는 상여금을 지급 대상 기간의 개월 수로 나눠 월급에 더하고, 간이세액표로 찾은 세금에 개월 수를 곱한 뒤 이미 뗀 세금을 뺍니다. 기간이 정해지지 않은 상여는 1월부터 지급한 달까지를 기간으로 봅니다. 같은 해에 두 번째로 받는 상여는 앞선 상여를 받은 다음 달부터 셉니다. 이 계산기는 지급월에 떼는 금액이 아니라 연말정산까지 마쳤을 때 상여금 때문에 늘어나는 세금을 추정합니다.
       </p>
       <div class="table-wrap hbc-table-wrap">
         <table class="hbc-compare-table">
@@ -248,7 +278,7 @@ const pageData = {
           </tbody>
         </table>
       </div>
-      <p class="hbc-table-note">회사가 근로의 대가로 지급하는 현금 명절 상여금과 상품권은 일반적으로 과세 근로소득에 포함됩니다. 현물 선물은 지급 목적과 회사의 복리후생·급여 처리 방식에 따라 세무 처리가 달라질 수 있으므로 급여명세서 또는 회사 담당 부서에서 확인해야 합니다.</p>
+      <p class="hbc-table-note">현물 선물은 회사가 급여로 처리했는지에 따라 명세서에 나타나지 않을 수 있습니다. 궁금하면 급여 담당 부서에 확인하세요.</p>
     </article>
 
     <article class="panel">
@@ -268,7 +298,10 @@ const pageData = {
           </tbody>
         </table>
       </div>
-      <p class="hbc-table-note">취업규칙이나 근로계약에 따라 정기적·일률적으로 지급되고 근로의 대가로 인정되는 명절 상여금은 평균임금이나 통상임금 판단에 영향을 줄 수 있습니다. 단순히 명칭이 "떡값"이라는 이유만으로 포함 또는 제외되는 것은 아닙니다.</p>
+      <p class="hbc-table-note">이름이 "떡값"인지는 중요하지 않습니다. 정해진 때에, 정해진 대상 모두에게 주는지가 기준입니다. 재직자 조건은 2024년 12월 19일 대법원 판결 뒤로 통상임금에서 빼는 이유가 되지 않습니다.</p>
+      <ul class="hbc-sources">
+        {HBC_SOURCES.map((source) => <li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}
+      </ul>
     </article>
 
     <Fragment slot="seo">
@@ -283,5 +316,5 @@ const pageData = {
   </SimpleToolShell>
 
   <script id="hbc-data" type="application/json" set:html={JSON.stringify(pageData)}></script>
-  <script type="module" src={withBase("/scripts/holiday-bonus-after-tax-calculator.js?v=20261226a")}></script>
+  <script type="module" src={withBase("/scripts/holiday-bonus-after-tax-calculator.js?v=20261226b")}></script>
 </BaseLayout>
