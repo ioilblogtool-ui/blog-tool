@@ -1,4 +1,5 @@
-import { ethereumReturnRows } from "./ethereumHistoricalReturns20152026";
+import { BTC_YEARS } from "./bitcoinAnnualReturn.ts";
+import { ETH_AS_OF, ethereumReturnRows, formatPct, formatUsd } from "./ethereumHistoricalReturns20152026.ts";
 
 // ── 타입 ──────────────────────────────────────────
 
@@ -24,7 +25,11 @@ export type RelatedLink = {
 // ── 데이터 ────────────────────────────────────────
 
 const eth2026 = ethereumReturnRows.find((y) => y.year === 2026)!;
-const eth2026PriceLabel = `$${eth2026.startPrice!.toLocaleString("en-US")} → $${eth2026.endPrice.toLocaleString("en-US")} (${eth2026.returnRate}%)`;
+const eth2025 = ethereumReturnRows.find((y) => y.year === 2025)!;
+const eth2026PriceLabel = `${formatUsd(eth2025.end)} → ${formatUsd(eth2026.end)} (${formatPct(eth2026.returnRate!)})`;
+// 이더리움 1개 가격 ÷ 비트코인 1개 가격
+const ethBtc = (year: number) => (ethereumReturnRows.find((y) => y.year === year)!.end / BTC_YEARS.find((y) => y.year === year)!.endPrice).toFixed(4);
+export const EUT_ETH_BTC = `이더리움 1개는 ${ETH_AS_OF} 기준 비트코인 ${ethBtc(2026)}개 가격입니다. 2021년 말 ${ethBtc(2021)}개의 절반에 못 미쳐, 과거 수준으로 돌아갈 여력이 있다는 주장의 근거로 쓰입니다. 다만 최근 1년만 보면 0.0257~0.0352개 사이에서 높은 편이라 지금이 저점이라고 보기는 어렵습니다.`;
 
 export const EUT_META = {
   slug: "ethereum-undervaluation-thesis-2026",
@@ -33,9 +38,9 @@ export const EUT_META = {
   seoDescription:
     "이더리움 저평가론의 핵심 근거(스테이블코인 점유율 50~60%, RWA 토큰화 전망, ETH/BTC 비율)와 반대로 제기되는 회의론(L2 가치 유출, ETF 유출)까지 균형 있게 정리했습니다.",
   description: "스테이블코인·RWA 관점의 이더리움 저평가론과, 이에 반박하는 회의론을 함께 정리한 리포트입니다.",
-  updatedAt: "2026-07-07",
+  updatedAt: "2026-12-26",
   dataNote:
-    "이 리포트가 다루는 '저평가'는 비교계산소의 결론이 아니라 톰 리 등 특정 분석가·매체가 제기하는 투자 논리입니다. 스테이블코인 점유율, RWA 전망, ETH/BTC 비율 등은 2026년 상반기 보도·조회 시점 기준이며 실시간으로 변동합니다. 이 리포트는 투자를 추천하지 않으며, 근거와 반대 논거를 함께 소개하는 정보성 콘텐츠입니다.",
+    "이 리포트가 다루는 '저평가'는 비교계산소의 결론이 아니라 톰 리 등 특정 분석가·매체가 제기하는 투자 논리입니다. 스테이블코인 점유율과 RWA 전망은 2026년 상반기 보도 기준, 가격과 ETH/BTC 비율은 2026년 12월 24일 기준입니다. 이 리포트는 투자를 추천하지 않으며, 근거와 반대 논거를 함께 소개하는 정보성 콘텐츠입니다.",
 };
 
 export const EUT_BULL_POINTS: ArgumentPoint[] = [
@@ -56,9 +61,9 @@ export const EUT_BULL_POINTS: ArgumentPoint[] = [
   {
     id: "eth-btc-ratio",
     label: "ETH/BTC 교환비율",
-    value: "약 0.0344 (52주 중 낮은 구간)",
-    detail: "최근 52주 ETH/BTC 비율은 0.0177~0.0605 사이에서 움직였습니다. 현재 수준은 이 범위의 낮은 편에 위치해 있어, 역사적 평균으로 회귀할 여력이 있다는 주장의 근거로 쓰입니다.",
-    sourceLabel: "2026-07 조회 기준",
+    value: `${ethBtc(2026)} (2021년 말 ${ethBtc(2021)})`,
+    detail: EUT_ETH_BTC,
+    sourceLabel: "Coin Metrics, 2026년 12월 24일",
   },
   {
     id: "network-usage",
@@ -95,8 +100,8 @@ export const EUT_SKEPTIC_POINTS: ArgumentPoint[] = [
     id: "actual-price",
     label: "2026년 실제 가격 흐름",
     value: eth2026PriceLabel,
-    detail: "저평가 논의와 별개로, 2026년 연초 대비 현재까지(YTD) 이더리움 가격 자체는 하락했습니다.",
-    sourceLabel: "사이트 내 이더리움 역사 수익률 리포트와 동일 출처",
+    detail: "저평가 논의와 별개로, 2025년 말부터 2026년 12월 24일까지 이더리움 가격 자체는 하락했습니다.",
+    sourceLabel: "이더리움 연도별 가격 리포트와 같은 자료",
   },
 ];
 
@@ -104,7 +109,7 @@ export const EUT_FAQ: FaqItem[] = [
   {
     question: "이더리움이 저평가라는 근거는 뭔가요?",
     answer:
-      "스테이블코인 점유율(약 50~60%), RWA(실물자산 토큰화) 인프라로서의 위상, 역사적으로 낮은 편인 ETH/BTC 교환비율, 늘어나는 네트워크 사용량이 주요 근거로 제시됩니다. 다만 이는 특정 분석가·매체의 해석이며 확정된 사실이 아닙니다.",
+      "스테이블코인 점유율(약 50~60%), RWA(실물자산 토큰화) 인프라로서의 위상, 2021년보다 크게 낮아진 ETH/BTC 교환비율, 늘어나는 네트워크 사용량이 주요 근거로 제시됩니다. 다만 이는 특정 분석가·매체의 해석이며 확정된 사실이 아닙니다.",
   },
   {
     question: "스테이블코인이 왜 이더리움에 유리한가요?",
