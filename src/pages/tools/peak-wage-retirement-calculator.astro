@@ -1,4 +1,5 @@
 ---
+import { breakEvenLabel } from "../../../public/scripts/peak-wage-core.js";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
@@ -188,9 +189,9 @@ const defaultResult = calculatePeakWageRetirement(DEFAULT_PEAK_WAGE_INPUT);
       <article class="content-section">
         <p class="pwrc-card-eyebrow">손익분기 수익률</p>
         <strong id="pwrc-break-even">
-          {defaultResult.breakEvenReturnRate === null ? "15% 초과" : `${defaultResult.breakEvenReturnRate.toFixed(1)}%`}
+          {breakEvenLabel(defaultResult.breakEvenReturnRate)}
         </strong>
-        <span>DB 유지와 DC 전환 추정액이 비슷해지는 수익률</span>
+        <span>DC 운용수익률이 이보다 높으면 전환이 앞섭니다</span>
       </article>
     </section>
 
@@ -278,12 +279,12 @@ const defaultResult = calculatePeakWageRetirement(DEFAULT_PEAK_WAGE_INPUT);
       criteria={[
         "DB 유지 금액은 임금피크 후 연봉을 퇴직 직전 기준으로 단순 환산해 총 근속연수를 곱한 추정값입니다.",
         "DC 전환 금액은 전환 시점까지의 DB 기준 금액과 이후 DC 납입액을 입력 수익률로 운용한다고 가정한 추정값입니다.",
-        "손익분기 수익률이 높게 나오면 실제 달성 가능성이 낮을 수 있으므로 전환 판단을 보수적으로 봐야 합니다.",
+        "손익분기 수익률이 마이너스라도 DC는 운용 손실을 본인이 떠안습니다. 원금보장 상품과 투자 상품의 비중을 함께 정하세요.",
         "실제 퇴직급여와 전환 가능 여부는 회사 규약과 퇴직연금 사업자 기준을 반드시 확인해야 합니다.",
       ]}
       faq={PEAK_WAGE_FAQ}
     />
   </main>
 
-  <script src={withBase("scripts/peak-wage-retirement-calculator.js")} defer></script>
+  <script type="module" src={withBase("/scripts/peak-wage-retirement-calculator.js?v=20261226a")}></script>
 </BaseLayout>

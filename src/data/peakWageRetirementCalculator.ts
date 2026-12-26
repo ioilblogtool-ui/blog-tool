@@ -1,3 +1,5 @@
+import { calculatePeakWage } from "../../public/scripts/peak-wage-core.js";
+
 export type PeakWageInput = {
   currentSalaryManwon: number;
   currentServiceYears: number;
@@ -74,7 +76,7 @@ export const PEAK_WAGE_FAQ = [
   {
     question: "손익분기 수익률은 무엇인가요?",
     answer:
-      "DB형을 그대로 유지했을 때의 예상 금액과 DC 전환 시 예상 금액이 비슷해지는 연평균 운용수익률입니다. 이 수익률이 높게 나오면 실제로 달성하기 어려울 수 있으므로 보수적으로 봐야 합니다.",
+      "DB형을 그대로 유지했을 때의 예상 금액과 DC 전환 시 예상 금액이 같아지는 연평균 운용수익률입니다. 임금이 깎이면 DB는 낮아진 임금에 전체 근속연수를 곱하기 때문에, 이 값은 보통 마이너스로 나옵니다. 예를 들어 -6.9%라면 DC로 옮긴 뒤 해마다 6.9%씩 손실이 나야 두 금액이 같아진다는 뜻입니다.",
   },
   {
     question: "이미 임금피크제가 시작된 뒤에도 계산할 수 있나요?",
@@ -96,112 +98,7 @@ export const PEAK_WAGE_RELATED_LINKS = [
   { href: "/tools/irp-pension-calculator/", label: "IRP 연금 계산기" },
 ];
 
-export function calculatePeakWageRetirement(input: PeakWageInput): PeakWageResult {
-  const currentSalary = Math.max(input.currentSalaryManwon, 0);
-  const currentYears = Math.max(input.currentServiceYears, 0);
-  const yearsUntilPeak = Math.max(input.yearsUntilPeak, 0);
-  const yearsAfterPeak = Math.max(input.yearsAfterPeak, 0);
-  const cutRate = Math.min(Math.max(input.salaryCutRate, 0), 80);
-  const dcReturn = Math.max(input.dcReturnRate, -20) / 100;
-
-  const serviceAtSwitch = currentYears + yearsUntilPeak;
-  const totalServiceYears = serviceAtSwitch + yearsAfterPeak;
-  const postPeakSalaryManwon = currentSalary * (1 - cutRate / 100);
-
-  const dbKeepManwon = (postPeakSalaryManwon / 12) * totalServiceYears;
-  const dbNoCutBasisManwon = (currentSalary / 12) * totalServiceYears;
-  const dbImpactManwon = Math.max(dbNoCutBasisManwon - dbKeepManwon, 0);
-
-  const transferPrincipalManwon = (currentSalary / 12) * serviceAtSwitch;
-  const grownPrincipal = transferPrincipalManwon * Math.pow(1 + dcReturn, yearsAfterPeak);
-
-  let dcFutureContributionManwon = 0;
-  for (let year = 1; year <= yearsAfterPeak; year += 1) {
-    const remainingYears = yearsAfterPeak - year;
-    dcFutureContributionManwon += (postPeakSalaryManwon / 12) * Math.pow(1 + dcReturn, remainingYears);
-  }
-
-  const switchToDcManwon = grownPrincipal + dcFutureContributionManwon;
-  const diffManwon = switchToDcManwon - dbKeepManwon;
-  const diffPct = dbKeepManwon > 0 ? (diffManwon / dbKeepManwon) * 100 : 0;
-  const verdict = Math.abs(diffPct) < 3 ? "similar" : diffManwon > 0 ? "switch" : "keep";
-
-  return {
-    serviceAtSwitch,
-    totalServiceYears,
-    postPeakSalaryManwon,
-    dbKeepManwon,
-    dbNoCutBasisManwon,
-    dbImpactManwon,
-    transferPrincipalManwon,
-    dcFutureContributionManwon,
-    switchToDcManwon,
-    diffManwon,
-    diffPct,
-    breakEvenReturnRate: findBreakEvenReturn(input),
-    verdict,
-  };
-}
-
-export function findBreakEvenReturn(input: PeakWageInput): number | null {
-  const targetInput = { ...input, dcReturnRate: 0 };
-  const zero = calculateWithoutBreakEven(targetInput).switchToDcManwon - calculateWithoutBreakEven(targetInput).dbKeepManwon;
-  if (zero >= 0) return 0;
-
-  const highInput = { ...input, dcReturnRate: 15 };
-  const high = calculateWithoutBreakEven(highInput).switchToDcManwon - calculateWithoutBreakEven(highInput).dbKeepManwon;
-  if (high < 0) return null;
-
-  let low = 0;
-  let highRate = 15;
-  for (let i = 0; i < 32; i += 1) {
-    const mid = (low + highRate) / 2;
-    const midInput = { ...input, dcReturnRate: mid };
-    const diff = calculateWithoutBreakEven(midInput).switchToDcManwon - calculateWithoutBreakEven(midInput).dbKeepManwon;
-    if (diff >= 0) highRate = mid;
-    else low = mid;
-  }
-  return highRate;
-}
-
-function calculateWithoutBreakEven(input: PeakWageInput): Omit<PeakWageResult, "breakEvenReturnRate" | "verdict" | "diffPct"> {
-  const currentSalary = Math.max(input.currentSalaryManwon, 0);
-  const currentYears = Math.max(input.currentServiceYears, 0);
-  const yearsUntilPeak = Math.max(input.yearsUntilPeak, 0);
-  const yearsAfterPeak = Math.max(input.yearsAfterPeak, 0);
-  const cutRate = Math.min(Math.max(input.salaryCutRate, 0), 80);
-  const dcReturn = Math.max(input.dcReturnRate, -20) / 100;
-
-  const serviceAtSwitch = currentYears + yearsUntilPeak;
-  const totalServiceYears = serviceAtSwitch + yearsAfterPeak;
-  const postPeakSalaryManwon = currentSalary * (1 - cutRate / 100);
-  const dbKeepManwon = (postPeakSalaryManwon / 12) * totalServiceYears;
-  const dbNoCutBasisManwon = (currentSalary / 12) * totalServiceYears;
-  const dbImpactManwon = Math.max(dbNoCutBasisManwon - dbKeepManwon, 0);
-  const transferPrincipalManwon = (currentSalary / 12) * serviceAtSwitch;
-  const grownPrincipal = transferPrincipalManwon * Math.pow(1 + dcReturn, yearsAfterPeak);
-
-  let dcFutureContributionManwon = 0;
-  for (let year = 1; year <= yearsAfterPeak; year += 1) {
-    dcFutureContributionManwon += (postPeakSalaryManwon / 12) * Math.pow(1 + dcReturn, yearsAfterPeak - year);
-  }
-
-  const switchToDcManwon = grownPrincipal + dcFutureContributionManwon;
-  const diffManwon = switchToDcManwon - dbKeepManwon;
-
-  return {
-    serviceAtSwitch,
-    totalServiceYears,
-    postPeakSalaryManwon,
-    dbKeepManwon,
-    dbNoCutBasisManwon,
-    dbImpactManwon,
-    transferPrincipalManwon,
-    dcFutureContributionManwon,
-    switchToDcManwon,
-    diffManwon,
-  };
-}
+export const calculatePeakWageRetirement = (input: PeakWageInput) => calculatePeakWage(input) as PeakWageResult;
 
 export function formatManwon(value: number): string {
   const sign = value < 0 ? "-" : "";

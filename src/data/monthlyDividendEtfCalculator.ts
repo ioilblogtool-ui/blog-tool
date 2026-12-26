@@ -386,7 +386,7 @@ export function fmtManwon(v: number): string {
   if (v >= 10000) {
     const eok = Math.floor(v / 10000);
     const rem = Math.round((v % 10000) / 100) * 100;
-    if (rem > 0) return `${eok}억 ${(rem / 100).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}백만`;
+    if (rem > 0) return `${eok.toLocaleString("ko-KR")}억 ${rem.toLocaleString("ko-KR")}만`;
     return `${eok.toLocaleString("ko-KR")}억`;
   }
   return `${Math.round(v).toLocaleString("ko-KR")}만`;
