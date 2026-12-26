@@ -3,347 +3,212 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
+import NextSteps from "../../components/NextSteps.astro";
 import SeoContent from "../../components/SeoContent.astro";
+import { withBase } from "../../utils/base";
 import {
-  FA_META,
-  FA_HERO_STATS,
-  AIRLINE_ROWS,
-  RANK_ROWS,
-  FA_ALLOWANCES,
-  FA_CAREER,
-  FA_FAQ,
+  AIRLINE_ROWS, CREW_MOEL, CREW_SURVEY, ENTRY_REPORTED, FA_CRITERIA, FA_FAQ, FA_INTRO, FA_META, FA_SOURCES,
+  KAL, KAL_DEAL_2026, LCC_MAX, LCC_MIN, NET_EXAMPLES, OVERSEAS_EXEMPT_MONTHLY, PAY_PARTS, PILOT_AVG_AAR_2025, STATUS_ROWS,
+  formatMan, monthlyNetMan,
 } from "../../data/flightAttendantSalary2026";
 
-const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
-  ? import.meta.env.BASE_URL
-  : `${import.meta.env.BASE_URL}/`;
-const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
-
-const fmt    = (n: number) => Math.round(n / 10_000).toLocaleString("ko-KR");
-const fmtWon = (n: number) => n.toLocaleString("ko-KR");
-
-const fscAirlines = AIRLINE_ROWS.filter((a) => a.type === "FSC");
-const lccAirlines = AIRLINE_ROWS.filter((a) => a.type === "LCC");
-
-const allowanceFlight  = FA_ALLOWANCES.filter((a) => a.type === "flight");
-const allowanceFixed   = FA_ALLOWANCES.filter((a) => a.type === "fixed");
-const allowanceBenefit = FA_ALLOWANCES.filter((a) => a.type === "benefit");
-
-const faqItems = FA_FAQ.map((f) => ({ question: f.q, answer: f.a }));
-
-const chartLabels = RANK_ROWS.map((r) => r.rank);
-const chartData   = RANK_ROWS.map((r) => Math.round(r.annualEstimate / 10_000));
-
-let activeAirlineId: string | null = null;
+const num = (n: number) => n.toLocaleString("ko-KR");
+/** 좁은 표에서 금액이 두 줄로 갈라지지 않게 한다 */
+const won = (man: number) => formatMan(man).replaceAll(" ", "\u00a0");
+const entry = `${num(ENTRY_REPORTED.min)}만~${num(ENTRY_REPORTED.max)}만\u00a0원`;
 ---
 
 <BaseLayout title={FA_META.title} description={FA_META.description}>
   <SiteHeader />
 
   <main class="container page-shell report-page fa-page">
-
-    <!-- A. Hero -->
     <CalculatorHero
       eyebrow="직업·연봉 리포트"
-      title="항공사 승무원 연봉 완전 정리 2026"
-      description="대한항공·아시아나·LCC 항공사별 초봉 비교 · 직급별 연봉 흐름 · 비행수당·체재비 구조까지 한눈에"
+      title="승무원 연봉 2026"
+      description={`승무원의 평균 연봉은 ${formatMan(CREW_MOEL.annual)}입니다. 항공사별 평균 급여와 신입 초봉, 매달 받는 돈을 비교했습니다.`}
     />
 
-    <!-- B. InfoNotice -->
     <InfoNotice
-      title="데이터 기준 안내"
+      title="금액을 볼 때 확인하세요"
       lines={[
-        "연봉 데이터는 각 항공사 채용 공고 및 업계 공개 자료 기반 추정치입니다.",
-        "비행수당·체재비는 비행 편수와 노선에 따라 실제 수령액 편차가 매우 큽니다.",
-        "세후 실수령은 미혼·부양가족 없음 기준 추정치이며 공제 조건에 따라 달라집니다.",
-        "LCC 항공사별 연봉은 회사 재무 상황에 따라 변동이 있을 수 있습니다.",
+        "항공사는 객실승무원 급여를 따로 공개하지 않습니다. 항공사별 비교에는 승무원이 많이 속한 여성 직원 평균을 썼습니다.",
+        "연봉은 모두 세전이고, 월 실수령은 1인 가구 기준 추정액입니다.",
       ]}
     />
 
-    <!-- C. Hero KPI -->
-    <section class="content-section fa-kpi-section" aria-label="핵심 지표">
+    <section class="content-section" aria-label="핵심 금액">
       <div class="fa-kpi-grid">
         <div class="fa-kpi-card">
-          <p class="fa-kpi-card__label">대한항공 신입 연봉</p>
-          <p class="fa-kpi-card__value">약 {fmt(FA_HERO_STATS.kal_entry_annual)}만 원</p>
-          <span class="ts-badge ts-badge--estimate">추정</span>
-          <p class="fa-kpi-card__sub">비행수당 포함</p>
+          <p class="fa-kpi-card__label">승무원 평균 연봉</p>
+          <p class="fa-kpi-card__value">{won(CREW_MOEL.annual)}</p>
+          <p class="fa-kpi-card__sub">{CREW_MOEL.year}년, 평균 {CREW_MOEL.age}세</p>
         </div>
         <div class="fa-kpi-card">
-          <p class="fa-kpi-card__label">대한항공 사무장</p>
-          <p class="fa-kpi-card__value">약 {fmt(FA_HERO_STATS.kal_senior_annual)}만 원</p>
-          <span class="ts-badge ts-badge--estimate">추정</span>
-          <p class="fa-kpi-card__sub">14년차+ 기준</p>
+          <p class="fa-kpi-card__label">대한항공 여성 직원</p>
+          <p class="fa-kpi-card__value">{won(KAL.women2025)}</p>
+          <p class="fa-kpi-card__sub">2025년, 평균 근속 {KAL.womenYears}년</p>
         </div>
         <div class="fa-kpi-card">
-          <p class="fa-kpi-card__label">LCC 신입 연봉</p>
-          <p class="fa-kpi-card__value">약 {fmt(FA_HERO_STATS.lcc_entry_annual)}만 원</p>
-          <span class="ts-badge ts-badge--estimate">추정</span>
-          <p class="fa-kpi-card__sub">항공사별 편차</p>
+          <p class="fa-kpi-card__label">LCC 여성 직원</p>
+          <p class="fa-kpi-card__value">{num(LCC_MIN)}만~<wbr />{won(LCC_MAX)}</p>
+          <p class="fa-kpi-card__sub">2025년, 4개 항공사</p>
         </div>
         <div class="fa-kpi-card">
-          <p class="fa-kpi-card__label">월 비행수당 평균</p>
-          <p class="fa-kpi-card__value">약 {fmt(FA_HERO_STATS.flight_allowance_avg)}만 원</p>
-          <span class="ts-badge ts-badge--estimate">추정</span>
-          <p class="fa-kpi-card__sub">편수·노선에 따라 큰 차이</p>
+          <p class="fa-kpi-card__label">신입 초봉</p>
+          <p class="fa-kpi-card__value">{num(ENTRY_REPORTED.min)}만~<wbr />{won(ENTRY_REPORTED.max)}</p>
+          <p class="fa-kpi-card__sub">{ENTRY_REPORTED.year}년 보도, 참고용</p>
         </div>
       </div>
     </section>
 
-    <!-- D. 항공사별 비교 -->
+    <NextSteps
+      title="내 조건으로 이어서 확인하기"
+      steps={[
+        { href: "/tools/salary/", label: "연봉 실수령 계산", description: "제안받은 연봉을 넣어 매달 통장에 들어올 돈을 계산합니다." },
+        { href: "/tools/airline-bonus-comparison/", label: "항공사 성과급 비교", description: "같은 연봉일 때 항공사별 성과급이 얼마나 다른지 봅니다." },
+      ]}
+    />
+
     <section class="content-section" aria-labelledby="fa-airline-title">
       <div class="section-header--compact">
         <p class="section-header__eyebrow">항공사별 비교</p>
-        <h2 id="fa-airline-title">대한항공 · 아시아나 · LCC — 어느 항공사가 유리할까?</h2>
-        <p>카드를 클릭하면 장단점 상세를 볼 수 있습니다.</p>
+        <h2 id="fa-airline-title">대한항공은 LCC보다 {formatMan(KAL.women2025 - LCC_MAX)} 이상 높습니다</h2>
+        <p>2025년 여성 직원 1인 평균 급여입니다. 사무직과 공항 직원도 들어 있습니다.</p>
       </div>
-
-      <div class="fa-airline-tabs" role="tablist" aria-label="항공사 유형">
-        <button class="fa-airline-tab is-active" data-tab="FSC" aria-selected="true">FSC (대형항공사)</button>
-        <button class="fa-airline-tab" data-tab="LCC" aria-selected="false">LCC (저비용항공사)</button>
-      </div>
-
-      {[
-        { key: "FSC", rows: fscAirlines, hidden: false },
-        { key: "LCC", rows: lccAirlines, hidden: true  },
-      ].map(({ key, rows, hidden }) => (
-        <div class="fa-airline-grid" data-tab={key} id={`fa-grid-${key}`} {...(hidden ? { hidden: true } : {})}>
-          {rows.map((a) => (
-            <div
-              class="fa-airline-card"
-              data-airline-id={a.id}
-              role="button"
-              tabindex="0"
-              aria-expanded="false"
-            >
-              <div class="fa-airline-bar" style={`background: var(${a.colorVar})`}></div>
-              <div class="fa-airline-card__body">
-                <div class="fa-airline-card__header">
-                  <strong>{a.name}</strong>
-                  <span class="ts-badge ts-badge--ref">{a.badge}</span>
-                </div>
-                <p class="fa-airline-card__range">
-                  신입 <strong>{fmt(a.entryAnnualMin)}~{fmt(a.entryAnnualMax)}만 원</strong>
-                  <span class="ts-badge ts-badge--estimate" style="margin-left:4px">추정</span>
-                </p>
-                <p class="fa-airline-card__senior">
-                  고경력 <strong>{fmt(a.seniorAnnualMin)}~{fmt(a.seniorAnnualMax)}만 원</strong>
-                </p>
-                <p class="fa-airline-card__layover">{a.layoverNote}</p>
-                <button class="fa-airline-card__toggle" aria-label={`${a.name} 상세 보기`}>
-                  장단점 보기 <span class="fa-toggle-icon">▼</span>
-                </button>
-              </div>
-              <div class="fa-airline-panel" hidden>
-                <div class="fa-airline-panel__cols">
-                  <div class="fa-airline-panel__col fa-airline-panel__col--pros">
-                    <p class="fa-airline-panel__col-title">장점</p>
-                    <ul>{a.pros.map((p) => <li>{p}</li>)}</ul>
-                  </div>
-                  <div class="fa-airline-panel__col fa-airline-panel__col--cons">
-                    <p class="fa-airline-panel__col-title">단점</p>
-                    <ul>{a.cons.map((c) => <li>{c}</li>)}</ul>
-                  </div>
-                </div>
-                <p class="fa-airline-panel__flight">{a.flightAllowanceNote}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      ))}
-    </section>
-
-    <!-- E. 직급별 연봉 (대한항공 기준) -->
-    <section class="content-section" aria-labelledby="fa-rank-title">
-      <div class="section-header--compact">
-        <p class="section-header__eyebrow">직급별 연봉</p>
-        <h2 id="fa-rank-title">신입 → 선임 → 사무장 — 직급별 월 수령 추정 <span class="ts-badge ts-badge--estimate">추정</span></h2>
-        <p>대한항공 기준 추정치. 비행 편수·노선에 따라 실제 수령액은 크게 달라집니다.</p>
-      </div>
-
-      <div class="fa-rank-table-wrap">
-        <table class="fa-rank-table">
-          <thead>
-            <tr>
-              <th>직급</th>
-              <th>경력</th>
-              <th>월 기본급</th>
-              <th>월 비행수당</th>
-              <th>월 체재비</th>
-              <th>월 합계</th>
-              <th>연 추정</th>
-            </tr>
-          </thead>
+      <ul class="fa-bars">
+        {AIRLINE_ROWS.map((a) => (
+          <li>
+            <span class="fa-bars__name">{a.name}</span>
+            <span class="fa-bars__track" aria-hidden="true"><span class="fa-bars__fill" style={`width:${((a.women2025 / KAL.women2025) * 100).toFixed(1)}%`}></span></span>
+            <strong class="fa-bars__value">{won(a.women2025)}</strong>
+          </li>
+        ))}
+      </ul>
+      <div class="fa-table-wrap">
+        <table class="fa-table">
+          <thead><tr><th>항공사</th><th>2024년보다</th><th>평균 근속</th><th>전 직원 평균</th></tr></thead>
           <tbody>
-            {RANK_ROWS.map((r) => (
-              <tr class={r.rank === "신입 사원" ? "fa-row--highlight" : ""}>
-                <td><strong>{r.rank}</strong></td>
-                <td>{r.years}</td>
-                <td>{fmtWon(r.monthlyBase)}원</td>
-                <td>{fmtWon(r.monthlyFlightMin)}~{fmtWon(r.monthlyFlightMax)}원</td>
-                <td>약 {fmtWon(r.monthlyLayover)}원</td>
-                <td><strong>약 {fmtWon(r.monthlyTotal)}원</strong></td>
-                <td>
-                  약 {fmt(r.annualEstimate)}만 원
-                  <span class="ts-badge ts-badge--estimate">추정</span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p class="fa-rank-note">※ 비행수당과 체재비는 월 비행 편수·노선·시간에 따라 실제 편차가 매우 큽니다.</p>
-
-      <div class="fa-chart-wrap">
-        <canvas id="fa-rank-chart"
-          data-labels={JSON.stringify(chartLabels)}
-          data-values={JSON.stringify(chartData)}
-        ></canvas>
-      </div>
-    </section>
-
-    <!-- F. 수당 구조 -->
-    <section class="content-section" aria-labelledby="fa-allowance-title">
-      <div class="section-header--compact">
-        <p class="section-header__eyebrow">수당·복리후생</p>
-        <h2 id="fa-allowance-title">승무원 수당 및 복리후생 구조</h2>
-        <p>기본급 외 비행수당·체재비가 실수령의 핵심입니다.</p>
-      </div>
-
-      <div class="ts-allowance-tabs" role="tablist" aria-label="수당 유형">
-        <button class="ts-allowance-tab is-active" data-tab="flight"  aria-selected="true">비행 관련</button>
-        <button class="ts-allowance-tab"             data-tab="fixed"   aria-selected="false">고정 수당</button>
-        <button class="ts-allowance-tab"             data-tab="benefit" aria-selected="false">복리후생</button>
-      </div>
-
-      <div class="ts-allowance-list" data-tab="flight">
-        {allowanceFlight.map((a) => (
-          <div class="ts-allowance-card">
-            <div class="ts-allowance-card__top">
-              <strong>{a.name}</strong>
-              <span class="ts-allowance-card__amount">{a.amount}</span>
-            </div>
-            <p class="ts-allowance-card__cond">{a.condition}</p>
-          </div>
-        ))}
-      </div>
-      <div class="ts-allowance-list" data-tab="fixed" hidden>
-        {allowanceFixed.map((a) => (
-          <div class="ts-allowance-card">
-            <div class="ts-allowance-card__top">
-              <strong>{a.name}</strong>
-              <span class="ts-allowance-card__amount">{a.amount}</span>
-            </div>
-            <p class="ts-allowance-card__cond">{a.condition}</p>
-          </div>
-        ))}
-      </div>
-      <div class="ts-allowance-list" data-tab="benefit" hidden>
-        {allowanceBenefit.map((a) => (
-          <div class="ts-allowance-card">
-            <div class="ts-allowance-card__top">
-              <strong>{a.name}</strong>
-              <span class="ts-allowance-card__amount">{a.amount}</span>
-            </div>
-            <p class="ts-allowance-card__cond">{a.condition}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <!-- G. 커리어 단계별 수입 -->
-    <section class="content-section" aria-labelledby="fa-career-title">
-      <div class="section-header--compact">
-        <p class="section-header__eyebrow">커리어 흐름</p>
-        <h2 id="fa-career-title">승무원 커리어 단계별 예상 수입 <span class="ts-badge ts-badge--estimate">추정</span></h2>
-        <p>항공사 유형(FSC/LCC)에 따라 차이가 납니다. 아래는 FSC·LCC 전체 평균 범위입니다.</p>
-      </div>
-      <div class="fa-career-table-wrap">
-        <table class="fa-career-table">
-          <thead>
-            <tr>
-              <th>단계</th>
-              <th>시기</th>
-              <th>연 수입 범위</th>
-              <th>비고</th>
-            </tr>
-          </thead>
-          <tbody>
-            {FA_CAREER.map((row) => (
+            {AIRLINE_ROWS.map((a) => (
               <tr>
-                <td><strong>{row.stage}</strong></td>
-                <td>{row.label}</td>
-                <td>
-                  약 {fmt(row.annualMin)}~{fmt(row.annualMax)}만 원
-                  <span class="ts-badge ts-badge--estimate">추정</span>
-                </td>
-                <td class="fa-career-note">{row.note}</td>
+                <th scope="row">{a.name}{a.note && <span class="fa-table__note">{a.note}</span>}</th>
+                <td>{a.women2025 === a.women2024 ? "같음" : `+${num(a.women2025 - a.women2024)}만\u00a0원`}</td>
+                <td>{a.womenYears.toFixed(1)}년</td>
+                <td>{won(a.all2025)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <p class="fa-footnote">전 직원 평균에는 조종사가 들어 있어 승무원 연봉으로 보면 안 됩니다. 아시아나항공 남성 조종사의 평균은 {formatMan(PILOT_AVG_AAR_2025)}입니다.</p>
     </section>
 
-    <!-- I. 관련 콘텐츠 -->
+    <section class="content-section" aria-labelledby="fa-survey-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">조사별 차이</p>
+        <h2 id="fa-survey-title">왜 자료마다 승무원 연봉이 다를까요?</h2>
+        <p>누구에게 물었는지, 몇 년 차가 많은지에 따라 금액이 두 배 넘게 벌어집니다.</p>
+      </div>
+      <div class="fa-table-wrap">
+        <table class="fa-table">
+          <thead><tr><th>자료</th><th>연봉</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row">고용노동부 {CREW_MOEL.year}년<span class="fa-table__note">승무원 {num(CREW_MOEL.workers)}명, 평균 {CREW_MOEL.age}세. 선박·열차 승무원 포함</span></th>
+              <td>{won(CREW_MOEL.annual)}</td>
+            </tr>
+            <tr>
+              <th scope="row">한국고용정보원 {CREW_SURVEY.year}년<span class="fa-table__note">재직자 약 {CREW_SURVEY.people}명이 직접 답한 값</span></th>
+              <td>{won(CREW_SURVEY.mid)}<span class="fa-table__note">하위 25% {num(CREW_SURVEY.low)}만, 상위 25% {num(CREW_SURVEY.high)}만</span></td>
+            </tr>
+            <tr>
+              <th scope="row">신입 보도 {ENTRY_REPORTED.year}년<span class="fa-table__note">공식 발표가 아닌 기사 속 금액</span></th>
+              <td>{entry}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="fa-net-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">월 실수령</p>
+        <h2 id="fa-net-title">연봉별로 매달 받는 돈 <span class="ts-badge ts-badge--estimate">추정</span></h2>
+        <p>연봉을 열두 달로 나눠 받을 때 2026년 세금과 4대보험을 뺀 금액입니다.</p>
+      </div>
+      <div class="fa-table-wrap">
+        <table class="fa-table">
+          <thead><tr><th>세전 연봉</th><th>월 실수령</th></tr></thead>
+          <tbody>
+            {NET_EXAMPLES.map((man) => <tr><th scope="row">{won(man)}</th><td>{num(monthlyNetMan(man))}만&nbsp;원</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p class="fa-footnote">국제선 비행으로 받은 보수는 월 {OVERSEAS_EXEMPT_MONTHLY}만 원까지 소득세가 붙지 않아, 국제선을 탄 달에는 표보다 조금 더 받을 수 있습니다.</p>
+    </section>
+
+    <section class="content-section" aria-labelledby="fa-parts-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">월급 구성</p>
+        <h2 id="fa-parts-title">승무원 월급은 네 가지로 나뉩니다</h2>
+        <p>비행수당과 체류비의 단가는 항공사가 공개하지 않아 금액을 싣지 않았습니다.</p>
+      </div>
+      <dl class="fa-parts">
+        {PAY_PARTS.map((p) => <div><dt>{p.name}</dt><dd>{p.text}</dd></div>)}
+      </dl>
+      <p class="fa-footnote">대한항공 노사는 2026년 7월, 통합 특별 공로금 {KAL_DEAL_2026.bonusMan}만 원을 12월에 주기로 합의했습니다.</p>
+    </section>
+
+    <section class="content-section" aria-labelledby="fa-status-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">항공사 통합</p>
+        <h2 id="fa-status-title">지원하기 전에 알아 둘 변화</h2>
+      </div>
+      <dl class="fa-parts">
+        {STATUS_ROWS.map((s) => <div><dt>{s.name}</dt><dd>{s.text}</dd></div>)}
+      </dl>
+    </section>
+
     <section class="content-section" aria-labelledby="fa-related-title">
       <div class="section-header--compact">
-        <p class="section-header__eyebrow">내부 연결</p>
-        <h2 id="fa-related-title">같이 보면 좋은 계산기·리포트</h2>
+        <p class="section-header__eyebrow">함께 보기</p>
+        <h2 id="fa-related-title">다른 직업과 비교하기</h2>
       </div>
       <div class="ts-link-grid">
-        <a class="ts-link-card" href={withBase("/tools/salary/")}>
-          <span class="ts-link-card__eyebrow">계산기</span>
-          <strong>연봉 실수령 계산기</strong>
-          <p>승무원 연봉을 넣고 세후 실수령을 확인합니다.</p>
-        </a>
-        <a class="ts-link-card" href={withBase("/tools/salary-tier/")}>
-          <span class="ts-link-card__eyebrow">계산기</span>
-          <strong>연봉 티어 계산기</strong>
-          <p>내 연봉이 전체 직장인 어느 구간인지 확인.</p>
-        </a>
-        <a class="ts-link-card" href={withBase("/reports/korea-flight-price-comparison-2026/")}>
-          <span class="ts-link-card__eyebrow">관련 리포트</span>
-          <strong>한국인 해외여행 항공권 가격 2026</strong>
-          <p>승무원이 일하는 노선 항공권 가격 비교.</p>
+        <a class="ts-link-card" href={withBase("/play/salary-quiz/")}>
+          <span class="ts-link-card__eyebrow">게임</span>
+          <strong>연봉 맞히기</strong>
+          <p>승무원과 다른 직업 중 누가 더 버는지 맞혀 봅니다.</p>
         </a>
         <a class="ts-link-card" href={withBase("/reports/nurse-salary-2026/")}>
-          <span class="ts-link-card__eyebrow">관련 리포트</span>
-          <strong>간호사 연차별 연봉 2026</strong>
-          <p>서비스·의료직 연봉 비교.</p>
+          <span class="ts-link-card__eyebrow">리포트</span>
+          <strong>간호사 연봉 2026</strong>
+          <p>병원 규모와 연차별 연봉을 비교합니다.</p>
         </a>
         <a class="ts-link-card" href={withBase("/reports/new-employee-salary-2026/")}>
-          <span class="ts-link-card__eyebrow">관련 리포트</span>
-          <strong>2026 신입 초봉 순위</strong>
-          <p>대기업·공기업 초봉과 비교.</p>
-        </a>
-        <a class="ts-link-card" href={withBase("/reports/")}>
-          <span class="ts-link-card__eyebrow">리포트 모음</span>
-          <strong>전체 비교 리포트 보기</strong>
-          <p>다른 직업·자산·생활 리포트까지 탐색.</p>
+          <span class="ts-link-card__eyebrow">리포트</span>
+          <strong>신입 초봉 2026</strong>
+          <p>대기업과 공기업의 초봉을 비교합니다.</p>
         </a>
       </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="fa-source-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">자료 출처</p>
+        <h2 id="fa-source-title">금액을 확인한 자료</h2>
+      </div>
+      <ul class="fa-sources">
+        {FA_SOURCES.map((s) => <li><a href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a></li>)}
+      </ul>
     </section>
 
     <SeoContent
       faqMicrodata
-      introTitle="항공사 승무원 연봉 완전 정리 2026 — 비교계산소 해설"
-      intro={[
-        "승무원 연봉은 기본급만 보면 낮아 보이지만, 비행수당과 체재비를 더하면 실수령이 크게 달라집니다. 대한항공 신입 기준 기본급은 월 180만 원 수준이지만, 국제선 비행수당과 체재비를 합하면 월 350~400만 원 이상 수령하는 달도 있습니다.",
-        "FSC(대한항공·아시아나)와 LCC(제주항공 등)의 연봉 격차는 신입 기준 연 500만~1,000만 원 이상입니다. FSC는 장거리 국제선 체재비 혜택이 크고, LCC는 상대적으로 입사가 쉽고 직급 상승이 빠른 편입니다.",
-        "항공권 할인 혜택은 비금전적 보상 중 가장 눈에 띄는 항목입니다. 가족 포함 할인 항공권은 연간 수백만 원의 금전적 가치를 가집니다. 이 때문에 실질 총보상은 기본급+수당 합계보다 체감적으로 더 높습니다.",
-        "이 리포트의 연봉 수치는 각 항공사의 채용 공고와 업계 공개 자료를 기반으로 한 추정치이며, 실제 수령액은 비행 노선, 직급, 개인의 비행 시간에 따라 달라질 수 있습니다. 정확한 처우는 채용 공고나 실제 입사 후 확인하는 것이 안전합니다.",
-      ]}
-      criteria={[
-        "연봉 데이터는 각 항공사 채용 공고 및 업계 공개 자료 기반 추정치",
-        "비행수당·체재비는 월 비행 편수·노선에 따라 실제 편차 매우 큼",
-        "세후 실수령은 미혼·부양가족 없음 기준 추정치",
-        "직급별 연봉은 대한항공 기준 추정치이며 타 항공사는 상이",
-      ]}
-      faq={faqItems}
+      introTitle="승무원 연봉, 어떤 금액을 믿어야 할까요?"
+      intro={FA_INTRO}
+      criteriaTitle="금액을 정리한 기준"
+      criteria={FA_CRITERIA}
+      faq={FA_FAQ}
     />
   </main>
-
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="/scripts/flight-attendant-salary-2026.js" defer></script>
 </BaseLayout>
