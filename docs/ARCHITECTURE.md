@@ -102,6 +102,7 @@ blog-tool/
     ├── generate-brand-assets.mjs ← 파비콘·앱 아이콘·기본 OG 생성
     ├── generate-og.mjs         ← 계산기 13개의 OG 초안 SVG (`npm run og:generate`)
     ├── indexnow.mjs            ← 병합 후 Naver·Bing 등에 새 주소 알림 (indexnow.yml 이 자동 실행)
+    ├── watch-official-values.mjs ← 봉급표·보험료율 등 확정 여부 확인 (watch-official-values.yml 이 매일 실행)
     ├── check-seo.mjs           ← dist SEO 검사 (CI 자동 실행)
     └── check-*.mjs             ← 페이지별 검증 스크립트 (이름 패턴으로 CI 자동 실행)
 ```
