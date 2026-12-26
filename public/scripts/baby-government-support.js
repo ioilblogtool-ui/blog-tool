@@ -22,8 +22,8 @@ import { formatManwon, monthlySupportItems, monthlySupportTotal } from "./baby-s
       div.className = 'bgs-child-row';
       const labelText = state.childCount > 1 ? `${i + 1}번째 자녀 나이` : '자녀 나이';
       div.innerHTML = `
-        <label class="bgs-label">${labelText}</label>
-        <select class="bgs-select bgs-age-select" data-index="${i}">
+        <label class="bgs-label" for="bgs-child-age-${i}">${labelText}</label>
+        <select id="bgs-child-age-${i}" class="bgs-select bgs-age-select" data-index="${i}">
           ${ageOptions.map(o => `<option value="${o.value}"${child.age === o.value ? ' selected' : ''}>${o.label}</option>`).join('')}
         </select>
       `;

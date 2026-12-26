@@ -247,9 +247,9 @@ function collectCustomItems() {
 function renderCustomItems() {
   const markup = state.customItems.map((item) => `
     <div class="wedding-custom-item" data-custom-id="${escapeHtml(item.id)}">
-      <input type="text" value="${escapeHtml(item.name)}" data-custom-name placeholder="항목명" />
+      <input type="text" value="${escapeHtml(item.name)}" data-custom-name aria-label="추가 항목 이름" placeholder="항목명" />
       <div class="wedding-inline-input">
-        <input type="number" min="0" step="1" value="${item.amount}" data-custom-amount />
+        <input type="number" min="0" step="1" value="${item.amount}" aria-label="${escapeHtml(item.name)} 금액(만원)" data-custom-amount />
         <em>만원</em>
       </div>
       <button type="button" class="wedding-remove-btn" data-remove-custom="${escapeHtml(item.id)}">삭제</button>
