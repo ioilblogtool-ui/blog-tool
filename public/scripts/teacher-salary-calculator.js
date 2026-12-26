@@ -1,3 +1,5 @@
+import { calculateTeacherPay, estimateTeacherMonthlyNet } from "./teacher-net-core.js?v=20261226";
+
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 
@@ -9,6 +11,8 @@ if (!configNode) {
 
 const { steps, allowances, defaultInput, presets } = JSON.parse(configNode.textContent || "{}");
 
+// 공유 주소에 담는 조건 (호봉은 step)
+const SHARED_FLAGS = ["classTeacher", "position", "specialEducation", "careerUnder5", "fixedTerm"];
 const state = { ...defaultInput };
 const numberFormatter = new Intl.NumberFormat("ko-KR");
 
@@ -17,9 +21,9 @@ function formatWon(value) {
 }
 
 function formatMan(value) {
-  const amount = Math.round(Number(value || 0));
-  const eok = Math.floor(amount / 100000000);
-  const man = Math.floor((amount % 100000000) / 10000);
+  const totalMan = Math.round(Number(value || 0) / 10000);
+  const eok = Math.floor(totalMan / 10000);
+  const man = totalMan % 10000;
 
   if (eok > 0 && man > 0) return `${eok}억 ${numberFormatter.format(man)}만원`;
   if (eok > 0) return `${eok}억원`;
@@ -35,46 +39,9 @@ function getStepRow(step) {
   return steps.find((s) => s.step === step) || steps[0];
 }
 
-function getAllowanceBreakdown(input) {
-  const items = [
-    { name: "교직수당", amount: allowances.dutyAllowance, condition: "전 교사 공통", applied: true },
-    { name: "정액급식비", amount: allowances.mealAllowance, condition: "전 공무원 공통", applied: true },
-    {
-      name: "교원연구비",
-      amount: input.careerUnder5 ? allowances.researchAllowanceJunior : allowances.researchAllowanceSenior,
-      condition: input.careerUnder5 ? "경력 5년 미만" : "경력 5년 이상",
-      applied: true,
-    },
-    { name: "담임수당", amount: allowances.classTeacherAllowance, condition: "담임교사 배정 시", applied: input.classTeacher },
-    { name: "보직수당", amount: allowances.positionAllowance, condition: "교무·연구·학생부장 등", applied: input.position },
-    { name: "특수교사 수당", amount: allowances.specialEducationAllowance, condition: "특수학교·특수학급 배치 시", applied: input.specialEducation },
-  ];
-
-  return items;
-}
-
 function calculate(input) {
   const row = getStepRow(input.step);
-  const allowanceItems = getAllowanceBreakdown(input);
-  const appliedAllowances = allowanceItems.filter((item) => item.applied);
-  const allowanceSum = appliedAllowances.reduce((sum, item) => sum + item.amount, 0);
-
-  const netRatio = row.monthlyBase > 0 ? row.monthlyNetEstimate / row.monthlyBase : 0.82;
-
-  const monthlyNet = row.monthlyNetEstimate + allowanceSum * netRatio;
-  const holidayBonus = row.monthlyBase * allowances.holidayBonusRate * 2;
-  const annualGross = row.annualGross + allowanceSum * 12 + holidayBonus;
-  const annualNet = row.monthlyNetEstimate * 12 + (allowanceSum * 12 + holidayBonus) * netRatio;
-
-  return {
-    row,
-    allowanceItems,
-    allowanceSum,
-    monthlyNet,
-    annualGross,
-    annualNet,
-    netRatio,
-  };
+  return { row, ...calculateTeacherPay(input, row.monthlyBase, allowances) };
 }
 
 function getNearbySteps(step) {
@@ -108,7 +75,7 @@ function renderNearbyTable(step) {
       <td><strong>${row.step}호봉</strong></td>
       <td>${formatWon(row.monthlyBase)}</td>
       <td>${formatWon(row.annualGross)}</td>
-      <td>${formatWon(row.monthlyNetEstimate)}</td>
+      <td>${formatWon(state.fixedTerm ? Math.round(estimateTeacherMonthlyNet(row.monthlyBase, 0, { fixedTerm: true }) / 1000) * 1000 : row.monthlyNetEstimate)}</td>
     </tr>
   `).join("");
 }
@@ -156,7 +123,7 @@ function render() {
   setText("#tscStepLabel", String(state.step));
   setText(
     "#tscSummaryText",
-    `${state.step}호봉 기준 월 실수령은 약 ${formatMan(result.monthlyNet)}, 연봉은 약 ${formatMan(result.annualGross)}으로 추정됩니다.`
+    `${state.step}호봉${state.fixedTerm ? " 기간제" : ""} 기준 월 실수령은 약 ${formatMan(result.monthlyNet)}, 연봉은 약 ${formatMan(result.annualGross)}으로 추정됩니다.`
   );
 
   renderAllowanceTable(result);
@@ -181,8 +148,9 @@ function applyQueryParams() {
   const params = new URLSearchParams(window.location.search);
   const step = params.get("step");
   if (step) state.step = clampStep(step);
-  if (params.get("classTeacher") !== null) state.classTeacher = params.get("classTeacher") === "true";
-  if (params.get("position") !== null) state.position = params.get("position") === "true";
+  SHARED_FLAGS.forEach((key) => {
+    if (params.get(key) !== null) state[key] = params.get(key) === "true";
+  });
 }
 
 function init() {
@@ -237,8 +205,7 @@ function init() {
     copyBtn.addEventListener("click", async () => {
       const url = new URL(window.location.href);
       url.searchParams.set("step", String(state.step));
-      url.searchParams.set("classTeacher", String(state.classTeacher));
-      url.searchParams.set("position", String(state.position));
+      SHARED_FLAGS.forEach((key) => url.searchParams.set(key, String(Boolean(state[key]))));
       await navigator.clipboard?.writeText(url.toString());
       copyBtn.textContent = "링크 복사됨";
       setTimeout(() => { copyBtn.textContent = "링크 복사"; }, 1600);

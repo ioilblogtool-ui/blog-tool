@@ -183,7 +183,7 @@ export const TEACHER_ALLOWANCES: TeacherAllowance[] = [
   // 고정
   { name: "교직수당",    amount: "월 250,000원",    condition: "전 교사 공통",             basis: "공무원수당규정 별표 11",             type: "fixed" },
   { name: "정액급식비",  amount: "월 160,000원",    condition: "전 공무원 공통",            basis: "공무원수당규정 제18조",       type: "fixed" },
-  { name: "교원연구비",  amount: "월 60,000~70,000원", condition: "경력 5년 미만 7만원, 이상 6만원 (참고: 학교급·교육청별로 다를 수 있음)", basis: "학교 회계 지급 항목",         type: "fixed" },
+  { name: "교원연구비",  amount: "월 60,000~75,000원", condition: "경력 5년 미만 7만 5천원, 5년 이상·보직 6만원 (참고: 국립학교 기준, 교육청별로 다를 수 있음)", basis: "교육부훈령 「교원연구비 지급에 관한 규정」", type: "fixed" },
   // 역할
   { name: "담임수당",    amount: "월 200,000원",    condition: "담임교사 배정 시",          basis: "공무원수당규정 별표 11",             type: "role" },
   { name: "보직수당",    amount: "월 150,000원",    condition: "교무·연구·학생부장 등",      basis: "공무원수당규정 별표 11",             type: "role" },
