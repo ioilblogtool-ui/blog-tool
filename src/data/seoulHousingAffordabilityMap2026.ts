@@ -1,4 +1,16 @@
-import { seoulApartmentDistricts, type SeoulApartmentDistrict } from "./seoulApartmentPrice2026";
+import { DISTRICT_IDS, SAP_PERIOD, formatEok, sapBudgetBands, sapDistricts } from "./seoulApartmentPrice2026";
+
+/** 단위: 원. 서울 구별 실거래가 리포트와 같은 자료를 쓴다. */
+export const seoulApartmentDistricts = sapDistricts.map((item) => ({
+  district: item.name,
+  price59: (item.m59.median ?? 0) * 10000,
+  price84: (item.m84.median ?? 0) * 10000,
+  jeonse: item.jeonse.average * 10000,
+}));
+export type SeoulApartmentDistrict = (typeof seoulApartmentDistricts)[number];
+
+const highest = sapDistricts[0];
+const lowest = sapDistricts[sapDistricts.length - 1];
 
 export type AffordabilityTier = "buyable" | "stretch" | "jeonse-only" | "hard";
 export type LtvAssumption = 60 | 70 | 80;
@@ -14,13 +26,12 @@ export interface BudgetBand {
   budget: string;
   options: string;
   strategy: string;
-  caution: string;
 }
 
 export interface AffordabilityResult {
   districtId: string;
   districtName: string;
-  averagePrice: number;
+  price59: number;
   price84: number;
   jeonsePrice: number;
   tier: AffordabilityTier;
@@ -38,12 +49,12 @@ export const SHAA_META = {
   title: "내 연봉으로 서울 어디 살 수 있나 | 구별 PIR 지도 2026",
   seoTitle: "서울 집값 PIR 지도 2026 | 내 연봉으로 살 수 있는 구 확인",
   seoDescription:
-    "연소득과 보유 현금을 입력하면 서울 25개 구 매매·전세 가능 여부를 지도로 바로 확인합니다. 구별 평균가, 전세가율, 예산대별 추천 지역까지 한 번에 비교하세요.",
+    "연소득과 보유 현금을 입력하면 서울 25개 구 매매·전세 가능 여부를 지도로 바로 확인합니다. 구별 59㎡·84㎡ 실거래가, 전셋값, 예산대별 지역까지 한 번에 비교하세요.",
   description:
-    "연소득과 보유 현금을 입력하면 서울 25개 구 중 매매 가능, 대출 부담, 전세만 가능, 진입 어려움 구간을 지도로 바로 보여주는 인터랙티브 리포트입니다.",
-  updatedAt: "2026-06-20",
+    "연소득과 보유 현금을 입력하면 서울 25개 구 중 84㎡ 가능, 59㎡ 가능, 전세만 가능, 진입 어려움 구간을 지도로 바로 보여주는 인터랙티브 리포트입니다.",
+  updatedAt: SAP_PERIOD.asOf,
   dataNote:
-    "구별 평균가·전세가율은 2024~2026년 공개 실거래 구조를 바탕으로 재구성한 표본·추정 리포트 기준입니다. 대출 가능액은 LTV만 반영한 단순 추정이며, 실제 DSR, 신용도, 규제지역별 차등은 반영하지 않습니다.",
+    `구별 가격은 ${SAP_PERIOD.label} 서울부동산정보광장에 신고된 아파트 실거래의 중간값이고, 전셋값은 같은 기간 평균입니다. 대출 가능액은 LTV만 반영한 단순 추정이며, 실제 DSR, 신용도, 규제지역별 차등은 반영하지 않습니다.`,
 };
 
 export const SHAA_MAP_SHAPES: DistrictMapShape[] = [
@@ -74,15 +85,7 @@ export const SHAA_MAP_SHAPES: DistrictMapShape[] = [
   { id: "gangdong", d: "M812 240 L910 246 L936 338 L858 396 L792 330 Z", x: 860, y: 314 },
 ];
 
-export const SHAA_DISTRICT_ID_BY_NAME: Record<string, string> = {
-  "강남구": "gangnam", "서초구": "seocho", "송파구": "songpa", "용산구": "yongsan",
-  "성동구": "seongdong", "마포구": "mapo", "양천구": "yangcheon", "광진구": "gwangjin",
-  "동작구": "dongjak", "종로구": "jongno", "중구": "jung", "영등포구": "yeongdeungpo",
-  "강동구": "gangdong", "서대문구": "seodaemun", "동대문구": "dongdaemun", "성북구": "seongbuk",
-  "강서구": "gangseo", "은평구": "eunpyeong", "관악구": "gwanak", "구로구": "guro",
-  "중랑구": "jungnang", "노원구": "nowon", "금천구": "geumcheon", "강북구": "gangbuk",
-  "도봉구": "dobong",
-};
+export const SHAA_DISTRICT_ID_BY_NAME = DISTRICT_IDS;
 
 export const SHAA_DEFAULTS = {
   annualIncomeManwon: 6000,
@@ -91,24 +94,22 @@ export const SHAA_DEFAULTS = {
   jeonseLoanRatio: 0.8,
 };
 
-export const SHAA_BUDGET_BANDS: BudgetBand[] = [
-  { budget: "6억 이하", options: "도봉·강북·금천 일부 소형 또는 구축", strategy: "실거주 안정성과 관리상태를 최우선으로 확인", caution: "84㎡는 선택지가 좁고 대출·수리비 변수가 큼" },
-  { budget: "6억~9억", options: "노원·도봉·강북·금천·중랑·구로 59㎡ 또는 구축 84㎡", strategy: "역세권, 대단지, 거래량이 있는 생활권부터 좁히기", caution: "전세가율이 높으면 하락장 리스크를 더 보수적으로 봐야 함" },
-  { budget: "9억~12억", options: "강서·은평·성북·동대문·서대문 일부 59~84㎡", strategy: "실거주 편의와 환금성의 균형을 비교", caution: "동일 구 안에서도 신축과 구축 가격 차이가 큼" },
-  { budget: "12억~15억", options: "영등포·강동·동작·광진 일부, 마용성 소형", strategy: "학군, 직주근접, 신축 프리미엄을 분리해 계산", caution: "고점 거래 1건이 평균을 끌어올렸는지 확인" },
-  { budget: "15억 이상", options: "마용성 84㎡ 일부, 강남3구 소형·준신축", strategy: "장기 보유와 세금·대출 규제를 함께 검토", caution: "취득세, 보유세, 대출 규제 체감액이 커짐" },
-];
+export const SHAA_BUDGET_BANDS: BudgetBand[] = sapBudgetBands.map((band) => ({
+  budget: band.budget,
+  options: `84㎡: ${band.m84.join("·") || "없음"}`,
+  strategy: `59㎡: ${band.m59.join("·") || "없음"}`,
+}));
 
 export const SHAA_FAQ: FaqItem[] = [
   {
     question: "이 지도의 매매 가능 등급은 어떻게 계산되나요?",
     answer:
-      "보유 현금을 LTV(담보대출비율) 가정으로 나눠 최대 매매 가능 예산을 구합니다. 예를 들어 보유 현금 3억원, LTV 70% 가정이면 최대 매매 가능 예산은 3억 ÷ (1-0.7) = 약 10억원입니다. 이 예산이 구 평균가 이상이면 '매매 가능', 84㎡ 평균가 이상이지만 평균가에는 못 미치면 '대출 부담 큼'으로 분류합니다.",
+      "보유 현금을 LTV(담보대출비율) 가정으로 나눠 최대 매매 가능 예산을 구합니다. 예를 들어 보유 현금 3억원, LTV 70% 가정이면 최대 매매 가능 예산은 3억 ÷ (1-0.7) = 약 10억원입니다. 이 예산이 그 구의 84㎡ 실거래 중간값 이상이면 '84㎡ 가능', 84㎡에는 못 미치지만 59㎡ 중간값 이상이면 '59㎡ 가능'으로 분류합니다.",
   },
   {
     question: "전세 가능 여부는 어떻게 계산하나요?",
     answer:
-      "보유 현금에 전세대출로 추가 확보 가능한 금액(보유 현금의 80% 가정)을 더해 최대 전세 가능 예산을 구합니다. 이 예산이 해당 구의 추정 전세가(평균 매매가 × 전세가율) 이상이면 '전세 가능'으로 분류합니다.",
+      "보유 현금에 전세대출로 추가 확보 가능한 금액(보유 현금의 80% 가정)을 더해 최대 전세 가능 예산을 구합니다. 이 예산이 해당 구의 평균 전셋값 이상이면 '전세 가능'으로 분류합니다.",
   },
   {
     question: "이 계산은 실제 대출 한도와 같은가요?",
@@ -116,14 +117,14 @@ export const SHAA_FAQ: FaqItem[] = [
       "아닙니다. 실제 대출 한도는 LTV뿐 아니라 DSR(소득 대비 부채상환비율), 신용점수, 규제지역 여부, 보유 주택 수에 따라 크게 달라집니다. 이 리포트는 LTV만 반영한 단순 추정이며, 정확한 한도는 '부동산 매매 자금 계산기'나 은행 상담을 통해 확인해야 합니다.",
   },
   {
-    question: "구별 평균가는 어떤 기준인가요?",
+    question: "구별 가격은 어떤 기준인가요?",
     answer:
-      "2024~2026년 공개 실거래 구조를 바탕으로 비교계산소가 재구성한 표본·추정 리포트 기준입니다. 같은 구 안에서도 단지별 편차가 크기 때문에 평균가를 특정 단지의 확정 시세로 해석하면 안 됩니다.",
+      `${SAP_PERIOD.label} 서울부동산정보광장에 신고된 아파트 매매의 중간값입니다. 전용 59㎡대와 84㎡대를 따로 계산했고 해제된 계약은 뺐습니다. 같은 구 안에서도 단지별 편차가 크기 때문에 이 값을 특정 단지의 확정 시세로 해석하면 안 됩니다.`,
   },
   {
     question: "LTV 가정을 바꾸면 결과가 많이 달라지나요?",
     answer:
-      "네, LTV 60%에서 80%로 올리면 같은 보유 현금으로 매매 가능 예산이 크게 늘어납니다. 다만 LTV가 높을수록 매달 갚아야 하는 원리금 부담도 커지므로, 등급이 '매매 가능'으로 나왔다고 해서 무리한 대출까지 권장하는 것은 아닙니다.",
+      "네, LTV 60%에서 80%로 올리면 같은 보유 현금으로 매매 가능 예산이 크게 늘어납니다. 다만 LTV가 높을수록 매달 갚아야 하는 원리금 부담도 커지므로, 등급이 '84㎡ 가능'으로 나왔다고 해서 무리한 대출까지 권장하는 것은 아닙니다.",
   },
   {
     question: "지도에 표시되는 행정구역은 정확한가요?",
@@ -133,28 +134,29 @@ export const SHAA_FAQ: FaqItem[] = [
 ];
 
 export const SHAA_SEO_INTRO: string[] = [
-  "서울 집값이 무섭다는 말은 이제 흔한 표현이 됐지만, 실제로 내 연봉과 보유 현금으로 서울 어디를 살 수 있는지를 구체적으로 따져보는 사람은 많지 않습니다. 이 리포트는 연소득과 보유 현금을 입력하면 서울 25개 구를 매매 가능, 대출 부담 큼, 전세만 가능, 진입 어려움 네 단계로 나눠 지도에 바로 표시해주는 인터랙티브 콘텐츠입니다. 평균값만 보여주는 기존 통계와 달리, 입력값을 바꿀 때마다 지도 색이 즉시 바뀌기 때문에 내 상황을 기준으로 구별 격차를 체감할 수 있습니다.",
-  "계산 방식은 단순합니다. 매매는 보유 현금을 LTV(담보대출비율) 가정으로 나눠 최대 매매 가능 예산을 구하고, 이 예산을 구별 평균 매매가와 비교합니다. 전세는 보유 현금에 전세대출로 추가 확보 가능한 금액을 더해 최대 전세 예산을 구하고, 구별 평균 전세가(매매가 × 전세가율)와 비교합니다. 두 계산 모두 실제 DSR이나 규제지역별 차등을 반영하지 않은 단순 추정이므로, 결과는 '대략적인 방향'으로 읽는 것이 맞습니다.",
-  "서울 25개 구의 평균 매매가는 강남·서초·송파 강남3구가 20억원대 이상으로 가장 높고, 노원·도봉·강북 등 노도강 권역은 6억원대~8억원대로 상대적으로 접근성이 높습니다. 다만 같은 구 안에서도 신축과 구축, 역세권과 외곽의 가격 차이가 매우 크기 때문에 구 평균가를 특정 단지의 확정 시세처럼 받아들이면 안 됩니다. 이 리포트는 구별 비교의 출발점으로 활용하고, 실제 매물 확인은 국토교통부 실거래가 공개시스템이나 부동산 플랫폼에서 진행하는 것을 권장합니다.",
+  "서울 집값이 무섭다는 말은 이제 흔한 표현이 됐지만, 실제로 내 연봉과 보유 현금으로 서울 어디를 살 수 있는지를 구체적으로 따져보는 사람은 많지 않습니다. 이 리포트는 연소득과 보유 현금을 입력하면 서울 25개 구를 84㎡ 가능, 59㎡ 가능, 전세만 가능, 진입 어려움 네 단계로 나눠 지도에 바로 표시해주는 인터랙티브 콘텐츠입니다. 평균값만 보여주는 기존 통계와 달리, 입력값을 바꿀 때마다 지도 색이 즉시 바뀌기 때문에 내 상황을 기준으로 구별 격차를 체감할 수 있습니다.",
+  "계산 방식은 단순합니다. 매매는 보유 현금을 LTV(담보대출비율) 가정으로 나눠 최대 매매 가능 예산을 구하고, 이 예산을 구별 84㎡·59㎡ 실거래 중간값과 비교합니다. 전세는 보유 현금에 전세대출로 추가 확보 가능한 금액을 더해 최대 전세 예산을 구하고, 구별 평균 전셋값과 비교합니다. 두 계산 모두 실제 DSR이나 규제지역별 차등을 반영하지 않은 단순 추정이므로, 결과는 '대략적인 방향'으로 읽는 것이 맞습니다.",
+  `서울 25개 구의 84㎡ 실거래 중간값은 ${highest.name}가 ${formatEok(highest.m84.median ?? 0)} 원으로 가장 높고, ${lowest.name}가 ${formatEok(lowest.m84.median ?? 0)} 원으로 가장 낮습니다. 다만 같은 구 안에서도 신축과 구축, 역세권과 외곽의 가격 차이가 매우 크기 때문에 이 값을 특정 단지의 확정 시세처럼 받아들이면 안 됩니다. 이 리포트는 구별 비교의 출발점으로 활용하고, 실제 매물 확인은 국토교통부 실거래가 공개시스템이나 부동산 플랫폼에서 진행하는 것을 권장합니다.`,
   "전세와 매매를 같은 화면에서 토글로 전환할 수 있다는 점도 이 리포트의 특징입니다. 최근 서울에서는 전세 매물 자체가 줄고 전세가가 오르면서, 매매는 부담스럽고 전세도 만만치 않은 이중 부담 구조가 형성됐습니다. 이 리포트에서 매매 탭과 전세 탭을 번갈아 눌러보면, 내 예산으로 매매가 가능한 구와 전세만 가능한 구, 둘 다 어려운 구가 어떻게 갈리는지 한눈에 비교할 수 있습니다.",
   "이 리포트는 대출 상담이나 투자 추천이 아닙니다. 비교계산소의 다른 부동산 리포트와 동일하게, 공개된 시세 데이터를 기준으로 단순화한 비교 정보를 제공하는 데 목적이 있습니다. 정확한 대출 한도나 세금, 자금 계획은 '부동산 매매 자금 계산기'와 금융기관 상담을 통해 별도로 확인하는 것이 안전합니다.",
 ];
 
 export const SHAA_SEO_CRITERIA: string[] = [
-  "구별 평균가·전세가율은 2024~2026년 공개 실거래 구조를 재구성한 표본·추정 데이터입니다.",
+  "구별 가격은 서울부동산정보광장 아파트 실거래의 중간값, 전셋값은 평균입니다.",
   "매매 가능 예산은 보유 현금을 LTV 가정으로 나눈 단순 추정값이며, DSR·신용도·규제지역 차등은 반영하지 않습니다.",
   "전세 가능 예산은 보유 현금에 전세대출 가정 비율을 더한 단순 추정값입니다.",
   "지도 경계는 빠른 탐색용 단순화 SVG로 실제 행정 경계와 다릅니다.",
 ];
 
 export const SHAA_TIER_LABELS: Record<AffordabilityTier, string> = {
-  buyable: "매매 가능",
-  stretch: "대출 부담 큼",
+  buyable: "84㎡ 가능",
+  stretch: "59㎡ 가능",
   "jeonse-only": "전세만 가능",
   hard: "진입 어려움",
 };
 
 export const SHAA_RELATED_LINKS = [
+  { href: "/reports/seoul-apartment-price-2026/", label: "서울 25개 구 아파트 실거래가", description: "84㎡ 가격 순위와 단지별 실거래가" },
   { href: "/reports/seoul-housing-2016-vs-2026/", label: "서울 집값 2016 vs 2026", description: "아파트 매매가·전셋값·월세의 10년 변화" },
   { href: "/reports/seoul-jeonwolse-ratio-2026/", label: "서울 전월세 비중 2026", description: "25개 구 전세·월세 비율 비교" },
   { href: "/reports/seoul-apartment-jeonse-report/", label: "서울 아파트 전세 2026", description: "평균 전셋값과 월세 비중, 전세대출 이자 비교" },
@@ -165,9 +167,9 @@ export function normalizeDistrictId(districtName: string): string {
   return SHAA_DISTRICT_ID_BY_NAME[districtName] ?? "";
 }
 
-export function formatManwonToEok(value: number) {
+export function formatWonToEok(value: number) {
   if (!Number.isFinite(value) || value <= 0) return "0원";
-  const eok = value / 10000;
+  const eok = value / 100000000;
   return `${eok >= 10 ? eok.toFixed(1) : eok.toFixed(2)}억원`;
 }
 
@@ -186,16 +188,15 @@ export function classifyDistrict(
   maxBuyBudgetManwon: number,
   maxJeonseBudgetManwon: number,
 ): AffordabilityResult {
-  const averagePriceManwon = district.average / 10000;
+  const price59Manwon = district.price59 / 10000;
   const price84Manwon = district.price84 / 10000;
-  const jeonsePriceManwon = (district.average * (district.jeonseRatio / 100)) / 10000;
+  const jeonsePriceManwon = district.jeonse / 10000;
 
-  // price84(국민평형 84㎡ 평균가)는 average(전체 평형 평균가)보다 항상 높은 값이므로
-  // 더 큰 임계값(price84)을 먼저 확인해야 "대출 부담 큼" 구간이 정상적으로 분류된다.
+  // 넓은 84㎡를 살 수 있는지 먼저 확인한다. (새 소형 단지가 많은 구는 59㎡가 더 비쌀 수도 있다)
   let tier: AffordabilityTier;
   if (maxBuyBudgetManwon >= price84Manwon) {
     tier = "buyable";
-  } else if (maxBuyBudgetManwon >= averagePriceManwon) {
+  } else if (maxBuyBudgetManwon >= price59Manwon) {
     tier = "stretch";
   } else if (maxJeonseBudgetManwon >= jeonsePriceManwon) {
     tier = "jeonse-only";
@@ -203,19 +204,19 @@ export function classifyDistrict(
     tier = "hard";
   }
 
-  const referenceManwon = tier === "buyable" ? price84Manwon : averagePriceManwon;
+  const referenceManwon = tier === "buyable" ? price84Manwon : price59Manwon;
   const gapManwon = tier === "buyable"
     ? maxBuyBudgetManwon - referenceManwon
     : referenceManwon - maxBuyBudgetManwon;
 
   const gapLabel = tier === "buyable"
-    ? `예산 여유 약 ${formatManwonToEok(gapManwon * 10000)}`
-    : `예산 부족 약 ${formatManwonToEok(gapManwon * 10000)}`;
+    ? `예산 여유 약 ${formatWonToEok(gapManwon * 10000)}`
+    : `예산 부족 약 ${formatWonToEok(gapManwon * 10000)}`;
 
   return {
     districtId: normalizeDistrictId(district.district),
     districtName: district.district,
-    averagePrice: district.average,
+    price59: district.price59,
     price84: district.price84,
     jeonsePrice: jeonsePriceManwon * 10000,
     tier,

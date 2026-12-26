@@ -514,14 +514,9 @@ export const HMAP_FAQ: HanamMisaFaqItem[] = [
 
 export const HMAP_RELATED_LINKS: RelatedLink[] = [
   {
-    href: "/reports/gangdong-apartment-price-2026/",
-    label: "강동 대장 아파트 Top10",
-    description: "고덕·상일·둔촌 생활권 주요 단지의 실거래가와 저점 대비 변화를 확인합니다.",
-  },
-  {
-    href: "/reports/songpa-apartment-price-2026/",
-    label: "송파 대장 아파트 Top10",
-    description: "잠실·가락·문정 생활권 주요 단지의 실거래가와 저점 대비 변화를 확인합니다.",
+    href: "/reports/seoul-apartment-price-2026/#gangdong",
+    label: "서울 강동·송파 아파트 실거래가",
+    description: "강 건너 강동구와 송파구의 84㎡ 실거래 중간값과 단지별 가격을 확인합니다.",
   },
   {
     href: "/reports/gwanggyo-apartment-price-2026/",

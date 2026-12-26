@@ -4,8 +4,8 @@ import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
-import { seoulApartmentDistricts } from "../../data/seoulApartmentPrice2026";
 import {
+  seoulApartmentDistricts,
   SHAA_META,
   SHAA_MAP_SHAPES,
   SHAA_DEFAULTS,
@@ -18,7 +18,7 @@ import {
   normalizeDistrictId,
   classifyAllDistricts,
   getTierSummary,
-  formatManwonToEok,
+  formatWonToEok,
 } from "../../data/seoulHousingAffordabilityMap2026";
 import { withBase } from "../../utils/base";
 import "../../styles/scss/pages/_seoul-housing-affordability-map-2026.scss";
@@ -131,12 +131,12 @@ const jsonLd = [
 
       <div class="shaa-summary-grid">
         <article class="shaa-summary-card shaa-summary-card--buyable">
-          <span>매매 가능</span>
+          <span>84㎡ 가능</span>
           <strong id="shaaCountBuyable">{initialSummary.buyable}</strong>
           <small>개 구</small>
         </article>
         <article class="shaa-summary-card shaa-summary-card--stretch">
-          <span>대출 부담 큼</span>
+          <span>59㎡ 가능</span>
           <strong id="shaaCountStretch">{initialSummary.stretch}</strong>
           <small>개 구</small>
         </article>
@@ -200,8 +200,8 @@ const jsonLd = [
           </svg>
           <div id="shaaTooltip" class="shaa-tooltip" aria-hidden="true"></div>
           <div class="shaa-legend" aria-label="지도 범례">
-            <span class="shaa-legend__item shaa-legend__item--buyable">매매 가능</span>
-            <span class="shaa-legend__item shaa-legend__item--stretch">대출 부담 큼</span>
+            <span class="shaa-legend__item shaa-legend__item--buyable">84㎡ 가능</span>
+            <span class="shaa-legend__item shaa-legend__item--stretch">59㎡ 가능</span>
             <span class="shaa-legend__item shaa-legend__item--jeonse-only">전세만 가능</span>
             <span class="shaa-legend__item shaa-legend__item--hard">진입 어려움</span>
           </div>
@@ -214,9 +214,9 @@ const jsonLd = [
             {SHAA_TIER_LABELS[initialSelected.tier]}
           </div>
           <dl class="shaa-panel__facts">
-            <div><dt>평균 매매가</dt><dd id="shaaPanelAverage">{formatManwonToEok(initialSelected.averagePrice)}</dd></div>
-            <div><dt>84㎡ 평균가</dt><dd id="shaaPanelPrice84">{formatManwonToEok(initialSelected.price84)}</dd></div>
-            <div><dt>추정 전세가</dt><dd id="shaaPanelJeonse">{formatManwonToEok(initialSelected.jeonsePrice)}</dd></div>
+            <div><dt>59㎡ 중간값</dt><dd id="shaaPanelPrice59">{formatWonToEok(initialSelected.price59)}</dd></div>
+            <div><dt>84㎡ 중간값</dt><dd id="shaaPanelPrice84">{formatWonToEok(initialSelected.price84)}</dd></div>
+            <div><dt>평균 전셋값</dt><dd id="shaaPanelJeonse">{formatWonToEok(initialSelected.jeonsePrice)}</dd></div>
             <div><dt>예산 격차</dt><dd id="shaaPanelGap">{initialSelected.gapLabel}</dd></div>
           </dl>
         </aside>
@@ -235,7 +235,6 @@ const jsonLd = [
             <strong>{band.budget}</strong>
             <p class="shaa-budget-options">{band.options}</p>
             <p class="shaa-budget-strategy">{band.strategy}</p>
-            <p class="shaa-budget-caution">⚠ {band.caution}</p>
           </article>
         ))}
       </div>
@@ -257,7 +256,7 @@ const jsonLd = [
         </article>
         <article>
           <h3>등급 분류 기준</h3>
-          <p>매매 예산이 구 평균가 이상이면 매매 가능, 84㎡가 이상이면 대출 부담 큼, 전세 예산이 추정 전세가 이상이면 전세만 가능, 둘 다 부족하면 진입 어려움으로 분류합니다.</p>
+          <p>매매 예산이 84㎡ 중간값 이상이면 84㎡ 가능, 59㎡ 중간값 이상이면 59㎡ 가능, 전세 예산이 평균 전셋값 이상이면 전세만 가능, 둘 다 부족하면 진입 어려움으로 분류합니다.</p>
         </article>
       </div>
     </section>

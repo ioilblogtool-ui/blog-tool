@@ -101,6 +101,7 @@
 > 국제학교 동남아 4→1 적용(2026-12-25, 대표 `korea-vs-southeast-asia-international-school-2026`). 학비·환율은 7월 9일 확인분 그대로다.
 > SK하이닉스 ADR 리포트 2개를 계산기로 통합(2026-12-25, 대표 `sk-hynix-adr-premium-calculator`). 김치프리미엄 방향과 순스프레드 계산, SKHY 배당 설명을 함께 고쳤다.
 > 여행 비용 리포트 3→1 적용(2026-12-25, 대표 `overseas-travel-cost-compare-2026`). FAQ 금액을 표와 같은 계산값으로 바꾸고 도시세를 2026년 기준으로 고쳤다. 기준 인원이 없던 성수기 금액은 대표 페이지 항공권 데이터로 다시 계산했다.
+> 서울 구별 아파트 시세 9→1 적용(2026-12-26, 대표 `seoul-apartment-price-2026`). 옛 페이지의 단지 가격은 확인 전 후보값, 대표 페이지의 구별 가격은 추정값이어서 옮기지 않았다. 서울부동산정보광장 1~10월 실거래로 새로 만들었고(`scripts/update-seoul-apartment-trades.mjs`), 같은 추정값을 쓰던 `seoul-housing-affordability-map-2026`도 함께 바꿨다.
 
 같은 검색 의도를 여러 URL로 쪼갠 묶음. 내용을 대표 페이지 하나로 합치고 나머지는 `public/_redirects`에서 301 처리한다.
 

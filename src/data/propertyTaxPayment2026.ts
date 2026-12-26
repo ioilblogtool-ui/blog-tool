@@ -388,8 +388,8 @@ export const PTX_RELATED_LINKS = [
     desc: "취득세·보유세·양도세 구조를 함께 정리합니다.",
   },
   {
-    label: "서울 구별 아파트 집값 순위 2026",
-    href: "/reports/seoul-district-apartment-price-ranking-2026/",
+    label: "서울 구별 아파트 실거래가 순위 2026",
+    href: "/reports/seoul-apartment-price-2026/",
     desc: "보유세 부담과 함께 볼 서울 아파트 가격 리포트입니다.",
   },
 ];
