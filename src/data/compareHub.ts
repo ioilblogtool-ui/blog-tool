@@ -666,7 +666,7 @@ export const COMPARE_ITEMS: CompareItem[] = [
   {
     id: "pharmacist-salary",
     title: "약사 연봉 2026 | 근무지별 비교",
-    description: "병원약사·약국약사·제약회사 약사 경력별 연봉과 실수령액을 비교합니다.",
+    description: "대학병원 약사와 월급 받는 약사, 약국 운영 약사의 소득을 비교합니다.",
     href: "/reports/pharmacist-salary-2026/",
     type: "report",
     categoryId: "salary",
