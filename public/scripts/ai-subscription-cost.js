@@ -1,5 +1,6 @@
 import { buildDefaultOptions } from "./chart-config.js";
 import { readBool, readParam, writeParams } from "./url-state.js";
+import { roundRate, useTodayRates } from "./exchange-rate.js";
 
 const configEl = document.getElementById("aiSubscriptionCostData");
 const seed = JSON.parse(configEl?.textContent || "{}");
@@ -412,4 +413,16 @@ document.addEventListener("DOMContentLoaded", () => {
   bindEvents();
   if (window.Chart) initCostChart();
   calculate();
+  useTodayRates({
+    input: inputs.exchangeRate,
+    param: "fx",
+    note: document.getElementById("aisFxNote"),
+    apply: ({ USD }, keep) => {
+      defaults.exchangeRate = roundRate(USD.krw); // 초기화해도 최근 환율로 돌아간다
+      if (keep) return;
+      state.exchangeRate = defaults.exchangeRate;
+      syncInputs();
+      calculate();
+    },
+  });
 });

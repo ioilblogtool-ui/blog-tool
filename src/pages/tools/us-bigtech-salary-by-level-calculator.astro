@@ -88,7 +88,7 @@ const siteBase = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/
         title="데이터 기준 안내"
         lines={[
           "levels.fyi에 공개된 2025년 하반기~2026년 상반기 데이터를 기준으로 한 참고용 추정치이며, 공식 연봉 자료가 아닙니다.",
-          `기본 환율은 1달러 = ${EXCHANGE_RATE_KRW.toLocaleString()}원이며, 슬라이더로 ${EXCHANGE_RATE_RANGE.min.toLocaleString()}~${EXCHANGE_RATE_RANGE.max.toLocaleString()}원 사이에서 조정할 수 있습니다.`,
+          `기본 환율은 최근 환율(10원 단위)이며, 슬라이더로 ${EXCHANGE_RATE_RANGE.min.toLocaleString()}~${EXCHANGE_RATE_RANGE.max.toLocaleString()}원 사이에서 조정할 수 있습니다.`,
           `데이터 갱신: ${UBG_META.updatedAt}`,
         ]}
       />
@@ -138,6 +138,7 @@ const siteBase = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/
             <span>{EXCHANGE_RATE_RANGE.min.toLocaleString()}원</span>
             <span>{EXCHANGE_RATE_RANGE.max.toLocaleString()}원</span>
           </div>
+          <small class="fx-note" id="ubgFxNote">실제 환율로 바꿔 입력하세요.</small>
         </div>
       </article>
     </Fragment>
@@ -257,7 +258,7 @@ const siteBase = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/
         ]}
         criteria={[
           "levels.fyi 2025년 하반기~2026년 상반기 데이터를 기준으로 한 참고용 추정치입니다.",
-          `기본 환율은 1달러 = ${EXCHANGE_RATE_KRW.toLocaleString()}원이며, 직접 조정할 수 있습니다.`,
+          "기본 환율은 최근 환율(10원 단위)이며, 직접 조정할 수 있습니다.",
           "공식 연봉 자료가 아니므로 실제 오퍼 협상에는 참고용으로만 활용하세요.",
         ]}
         faq={UBG_FAQ}
@@ -265,7 +266,7 @@ const siteBase = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/
       />
       <script type="application/json" id="ubgConfig" set:html={JSON.stringify(config)}></script>
       <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-      <script type="module" src={withBase("/scripts/us-bigtech-salary-by-level-calculator.js")}></script>
+      <script type="module" src={withBase("/scripts/us-bigtech-salary-by-level-calculator.js?v=20261226fx")}></script>
     </Fragment>
   </SimpleToolShell>
 </BaseLayout>

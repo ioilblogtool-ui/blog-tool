@@ -1,3 +1,5 @@
+import { rateSource, roundRate, useTodayRates } from "./exchange-rate.js";
+
 const configEl = document.getElementById("travelExpenseSplitData");
 const seed = JSON.parse(configEl?.textContent || "{}");
 
@@ -720,6 +722,19 @@ function init() {
   bindEvents();
   if (!restoreFromUrl() && presets[0]) applyPreset(presets[0].id);
   else renderAll();
+  useTodayRates({
+    apply: (rates) => {
+      const before = Object.fromEntries(currencies.map((item) => [item.code, item.exchangeRate]));
+      currencies.forEach((item) => {
+        if (rates[item.code]) item.exchangeRate = roundRate(rates[item.code].krw);
+      });
+      setText($("tesFxNote"), `외화를 고르면 최근 환율이 들어갑니다 (${rateSource(rates.USD)}).`);
+      // 기본 환율 그대로인 항목만 바꾸고 직접 고친 환율은 둔다
+      const old = state.expenses.filter((item) => item.currency !== "KRW" && item.exchangeRate === before[item.currency]);
+      old.forEach((item) => { item.exchangeRate = getCurrency(item.currency).exchangeRate; });
+      if (old.length) renderAll();
+    },
+  });
 }
 
 document.addEventListener("DOMContentLoaded", init);

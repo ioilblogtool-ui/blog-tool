@@ -66,7 +66,7 @@
 ## 4. 사용자 입력 처리
 
 모든 계산은 브라우저에서 실행되고, 입력값을 우리 서버로 보내지 않습니다.
-서버 함수는 주가 조회(`functions/api/stock-prices.js`) 하나이며 종목 코드만 받습니다.
+서버 함수는 주가 조회(`functions/api/stock-prices.js`)와 환율 조회(`functions/api/exchange-rates.js`) 둘입니다. 주가는 종목 코드만 받고, 환율은 입력을 받지 않습니다.
 
 ```js
 // ✅ 올바른 방법: textContent 사용

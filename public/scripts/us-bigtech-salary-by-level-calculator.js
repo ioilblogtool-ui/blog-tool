@@ -1,5 +1,6 @@
 import { buildDefaultOptions, formatKRW, CHART_COLORS } from "./chart-config.js";
 import { readParam, writeParams } from "./url-state.js";
+import { useTodayRates } from "./exchange-rate.js";
 
 const configEl = document.getElementById("ubgConfig");
 const config = JSON.parse(configEl.textContent || "{}");
@@ -229,3 +230,17 @@ if (!Number.isNaN(initialFx) && initialFx >= exchangeRange.min && initialFx <= e
 }
 
 render();
+useTodayRates({
+  input: els.fxRate,
+  param: "fx",
+  note: document.getElementById("ubgFxNote"),
+  apply: ({ USD }, keep) => {
+    // 슬라이더가 10원 단위라 가장 가까운 눈금에 맞춘다
+    const rate = Math.round(USD.krw / exchangeRange.step) * exchangeRange.step;
+    if (rate < exchangeRange.min || rate > exchangeRange.max) return;
+    config.exchangeRate = rate; // 초기화해도 최근 환율로 돌아간다
+    if (keep) return;
+    els.fxRate.value = String(rate);
+    render();
+  },
+});
