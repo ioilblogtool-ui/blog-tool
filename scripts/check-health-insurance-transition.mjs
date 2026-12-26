@@ -1,5 +1,6 @@
 // 건강보험료 계산기의 퇴직 비교 검증. 기대값은 설계 문서의 손계산 값
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { calculateTransition } from "../public/scripts/health-insurance-premium-core.js";
 import { HEALTH_INSURANCE_RULES_BY_YEAR as rules } from "../src/data/healthInsurancePremiumCalculator.ts";
 
@@ -30,4 +31,9 @@ assert.deepEqual([noWage.before.monthlyTotal.reason, noWage.difference.reason], 
 
 // 고지액은 단수처리 기준을 확인하기 전까지 내지 않는다
 assert.equal(run(2027, 4_000_000, 200_000).difference.value, null);
+// 화면은 비어 있는 고지액이 아니라 이론값 항목을 읽어야 한다
+const view = readFileSync(new URL("../public/scripts/health-insurance-premium-calculator.js", import.meta.url), "utf8");
+for (const key of ["before.monthlyTotal", "before.annualTotal", "difference", "continuationDifference"]) assert.ok(view.includes(`transition.theory.${key})`), key);
+assert.ok(!/transition\.(before\.employee|difference|continuationDifference)\b/.test(view));
+
 console.log("건강보험료 퇴직 비교: 이론값·차이·사유 통과");
