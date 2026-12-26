@@ -1278,14 +1278,14 @@ export const tools: ToolMeta[] = [
   {
     slug: "dca-investment-calculator",
     title: "적립식 투자 수익 비교 계산기",
-    description: "S&P500·TQQQ·SOXL·삼성전자·에코프로 등 70종목에 매달 같은 금액을 넣었을 때 수익을 비교하는 DCA 시뮬레이터",
+    description: "매달 같은 금액을 넣었다면 얼마가 됐을지 S&P500·코스피·삼성전자·ETF 등 85개를 실제 시세로 비교",
     order: 18,
-    eyebrow: "DCA 투자 시뮬레이터",
+    eyebrow: "적립식 투자",
     category: "투자·재테크",
     iframeReady: true,
-    badges: ["신규", "추천"],
+    badges: ["업데이트", "추천"],
     previewStats: [
-      { label: "비교 자산", value: "70종+" },
+      { label: "비교 자산", value: "85개" },
       { label: "최대 기간", value: "20년" },
     ],
   },

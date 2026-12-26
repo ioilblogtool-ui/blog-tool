@@ -19,16 +19,43 @@ const dividend = { mode: "principal", principal: 5e7, targetMonthlyIncome: 5e5, 
 eq("배당 세후 월", calculateDividendIncome(dividend).netMonthly, 176_250);
 eq("월 50만원에 필요한 원금", calculateDividendIncome({ ...dividend, mode: "targetIncome" }).requiredPrincipal, 141_843_972);
 
-// 적립식: 1년 수익률이 그대로 재현되고, 배당이 든 수익률에는 배당을 더하지 않는다
-const { DCA_ASSETS } = config(page("tools/dca-investment-calculator"), "dcaConfig");
+// 적립식: 1년 수익률이 그대로 재현되고, 배당과 환율이 한 번씩만 반영된다
+const { DCA_ASSETS, USD_KRW_RATES, DCA_END_YEAR } = config(page("tools/dca-investment-calculator"), "dcaConfig");
 const asset = (id) => DCA_ASSETS.find((a) => a.id === id);
 const flat = { availableFrom: 2020, yearlyReturns: { 2020: 0.75, 2021: 0 }, currency: "KRW" };
 eq("첫 달 적립금의 1년 수익", calcDca({ ...flat, yearlyReturns: { 2020: 0, 2021: 0.75 } }, 1e6, 2020, 2, false, false).yearlyValues[0].value, 12e6);
 eq("이전 원금에 75% 반영", calcDca({ ...flat, yearlyReturns: { 2020: 0, 2021: 0.75 } }, 1e6, 2020, 2, false, false).finalValue - calcDca({ ...flat, availableFrom: 2021, yearlyReturns: { 2021: 0.75 } }, 1e6, 2021, 1, false, false).finalValue, 21e6, 2);
 const dca = (id, dividendOn = true) => calcDca(asset(id), 300_000, 2016, 10, false, dividendOn);
-eq("코스피 10년(만원)", dca("KOSPI").finalValue / 1e4, 6297);
-eq("엔비디아 10년(만원)", dca("NVDA").finalValue / 1e4, 121_664);
-if (asset("SP500").totalReturnThrough !== 2024) errors.push("S&P500 수익률에 배당이 포함됐다는 표시가 없음");
+// 실제 월말 종가로 매달 산 결과(Yahoo, 배당 제외)와 크게 벌어지지 않아야 한다
+for (const [id, real] of Object.entries({ SP500: 7296, KOSPI: 6280, NVDA: 119_913, SEC: 8203, SKHYNIX: 28_305, KIA: 8290, GLD: 9113, ALTEOGEN: 119_554, LLY: 24_734 })) {
+  eq(`${id} 10년(만원)`, dca(id, false).finalValue / 1e4, real, real * 0.05);
+}
+// 공개된 배당 포함 연 수익률
+for (const [id, year, total] of [["SP500", 2008, -0.37], ["SP500", 2013, 0.324], ["SP500", 2022, -0.181], ["SP500", 2024, 0.25], ["RUSSELL2000", 2013, 0.388]]) {
+  eq(`${id} ${year}년 배당 포함`, asset(id).yearlyReturns[year] + asset(id).dividendYields[year], total, 0.002);
+}
+// 같은 지수를 따르는 상품은 결과가 비슷해야 한다
+eq("나스닥100과 QQQ", dca("QQQ").finalValue / dca("NASDAQ100").finalValue, 1, 0.01);
+eq("S&P500과 VOO", dca("VOO").finalValue / dca("SP500").finalValue, 1, 0.01);
+for (const a of DCA_ASSETS) {
+  const years = Object.keys(a.yearlyReturns).map(Number);
+  if (years[0] !== a.availableFrom || years.at(-1) !== DCA_END_YEAR || years.length !== DCA_END_YEAR - a.availableFrom + 1) errors.push(`${a.id}: 빠진 해가 있음`);
+}
+for (const [id, first] of Object.entries({ OKINS: 2015, TSLA: 2011, META: 2013, CELLTRION: 2009 })) eq(`${id} 시작 연도`, asset(id).availableFrom, first, 0);
+for (let y = 2006; y <= 2009; y += 1) eq(`SK하이닉스 ${y}년 무배당`, asset("SKHYNIX").dividendYields[y] ?? 0, 0, 0);
+// 환율만 10% 오르면 달러 자산은 10%, 원화 자산은 그대로
+const usd = { ...flat, yearlyReturns: { 2020: 0 }, currency: "USD" };
+const oneYear = (a) => calcDca(a, 1e6, 2020, 1, true, false, { 2019: 1000, 2020: 1100 }).finalValue;
+eq("환율 10% 상승 뒤 연 수익률", calcDca(usd, 1e6, 2020, 1, true, false, { 2019: 1000, 2020: 1100 }).annualReturn, 10, 0.1);
+eq("원화 자산은 환율 무관", oneYear({ ...usd, currency: "KRW" }), 12e6);
+const dcaHtml = page("tools/dca-investment-calculator");
+for (const old of ["70종목", "70개 이상", "2026년 5월 21일", "최대 6개 자산"]) hasNot("적립식", dcaHtml, old);
+for (const id of ["SP500", "KOSPI"]) {
+  const value = Math.round(calcDca(asset(id), 300_000, DCA_END_YEAR - 9, 10, true, true, USD_KRW_RATES).finalValue / 1e4);
+  has("적립식 예시", dcaHtml, `${value.toLocaleString("ko-KR")}만원`);
+}
+const dcaDescription = dcaHtml.match(/<meta name="description" content="([^"]*)"/)[1].replace("&amp;", "&");
+if (dcaDescription.length < 80 || dcaDescription.length > 120) errors.push(`적립식 설명 길이 ${dcaDescription.length}`);
 if (!(dca("SP500", false).finalValue < dca("SP500").finalValue)) errors.push("배당을 꺼도 S&P500 결과가 줄지 않음");
 eq("연 수익률 역산", annualizedDcaReturn(1e5, 120, Array.from({ length: 120 }).reduce((v) => (v + 1e5) * Math.pow(1.08, 1 / 12), 0)), 8, 0.001);
 
