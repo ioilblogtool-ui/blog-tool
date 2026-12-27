@@ -242,9 +242,9 @@ export const BS_NEXT_REPORTS = {
     {
       href: "/reports/insurance-salary-bonus-comparison-2026/",
       title: "국내 TOP 보험사 평균 연봉·성과급 비교",
-      desc: "삼성화재, 삼성생명, 메리츠화재, 현대해상 등 주요 보험사의 평균 연봉과 총보상을 비교합니다.",
-      badges: ["보험", "총보상"],
-      cta: "보험사 총보상 비교 보기",
+      desc: "삼성화재, 삼성생명, 메리츠화재, 현대해상 등 주요 보험사의 평균 연봉과 성과급을 비교합니다.",
+      badges: ["보험", "성과급"],
+      cta: "보험사 연봉 비교 보기",
     },
     {
       href: "/reports/construction-salary-bonus-comparison-2026/",
