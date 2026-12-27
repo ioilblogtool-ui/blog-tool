@@ -1,4 +1,5 @@
 import { estimateSalaryNet } from "./payroll-estimate-2026-core.js";
+import { initPayrollYear } from "./payroll-year.js";
 
 const { options, average, defaults } = JSON.parse(document.getElementById("nscConfig").textContent);
 const $ = (id) => document.getElementById(id);
@@ -30,6 +31,8 @@ const option = params.get("option") ?? oldHospital;
 if (state.type !== "custom" && options[state.type].some((o) => o.id === option)) state.option[state.type] = option;
 if (params.has("annual")) state.annual = clampMan(params.get("annual"));
 
+const payrollYear = initPayrollYear(() => render(), ["type", "hospitalTypeId", "option", "annual"]);
+
 function current() {
   if (state.type === "custom") return { label: "직접 입력한 연봉", annual: state.annual * 10_000, note: "세전 연봉을 전부 월급으로 받는다고 보고 계산합니다." };
   const selected = options[state.type].find((o) => o.id === state.option[state.type]);
@@ -47,12 +50,12 @@ function render() {
   document.querySelectorAll("[data-nsc-field]").forEach((el) => { el.hidden = el.dataset.nscField !== state.type; });
 
   $("nscTarget").textContent = label;
-  $("nscMonthlyNet").textContent = annual > 0 ? man(estimateSalaryNet(annual).monthlyNet) : "-";
+  $("nscMonthlyNet").textContent = annual > 0 ? man(estimateSalaryNet(annual, { year: payrollYear.value }).monthlyNet) : "-";
   $("nscAnnualGross").textContent = annual > 0 ? man(annual) : "-";
   $("nscDiff").textContent = annual <= 0 ? "-" : diff === 0 ? "평균과 같음" : `${man(diff)} ${diff > 0 ? "많음" : "적음"}`;
   $("nscNote").textContent = `${note} 비교한 전체 평균은 2023년 ${man(average)}입니다.`;
 
-  const query = new URLSearchParams({ type: state.type });
+  const query = new URLSearchParams({ type: state.type, year: payrollYear.value });
   if (state.type === "custom") query.set("annual", state.annual);
   else query.set("option", state.option[state.type]);
   pageAddress.replace(`${location.pathname}?${query}${location.hash}`);
@@ -67,7 +70,7 @@ document.querySelectorAll("[data-nsc-type]").forEach((el) => el.addEventListener
 document.querySelectorAll("[data-nsc-option]").forEach((el) => el.addEventListener("change", () => { state.option[el.dataset.nscOption] = el.value; render(); }));
 $("nscAnnual").addEventListener("input", (event) => { state.annual = clampMan(event.target.value); render(); });
 $("nscAnnual").addEventListener("change", syncInputs);
-$("nscResetBtn").addEventListener("click", () => { state = initialState(); syncInputs(); render(); });
+$("nscResetBtn").addEventListener("click", () => { state = initialState(); payrollYear.reset(); syncInputs(); render(); });
 $("nscCopyBtn").addEventListener("click", async (event) => {
   const button = event.currentTarget;
   const original = button.innerHTML;

@@ -63,7 +63,7 @@ assert.equal(defaultPayrollYear(new Date("2026-12-31T14:59:59Z")), "2026");
 assert.equal(defaultPayrollYear(new Date("2026-12-31T15:00:00Z")), "2027");
 
 // 5. 화면: 선택 상자와 연결
-const withField = ["lg-bonus", "posco-bonus-calculator", "bonus-after-tax-calculator", "overtime-pay-calculator", "couple-monthly-cashflow-calculator", "household-income", "couple-salary-rank-calculator", "parental-leave", "kbo-salary-calculator", "company-bonus-capacity-score-calculator", "bonus-etf-investment-calculator", "pharmacist-salary-calculator"];
+const withField = ["lg-bonus", "posco-bonus-calculator", "bonus-after-tax-calculator", "overtime-pay-calculator", "couple-monthly-cashflow-calculator", "household-income", "couple-salary-rank-calculator", "parental-leave", "kbo-salary-calculator", "company-bonus-capacity-score-calculator", "bonus-etf-investment-calculator", "pharmacist-salary-calculator", "nurse-salary-calculator"];
 for (const slug of withField) {
   const path = `dist/tools/${slug}/index.html`;
   assert.ok(existsSync(path), `${path} 없음. 먼저 npm run build 를 실행하세요.`);

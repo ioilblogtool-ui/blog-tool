@@ -171,11 +171,11 @@ export const NS_INTRO = [
 export const NURSE_FAQ = [
   {
     q: "간호사 평균 연봉은 얼마인가요?",
-    a: `보건복지부 조사에서 2023년 평균은 세전 ${formatMan(NURSE_AVG_2023)}입니다. 전부 월급으로 받는다고 보면 한 달 실수령은 약 ${num(monthlyNetMan(NURSE_AVG_2023))}만 원으로 추정됩니다. 전문간호사 자격이 있는 간호사의 평균은 ${formatMan(SPECIALIST_AVG_2023)}이었습니다.`,
+    a: `보건복지부 조사에서 2023년 평균은 세전 ${formatMan(NURSE_AVG_2023)}입니다. 전부 월급으로 받는다고 보면 2026년 요율로 한 달 실수령은 약 ${num(monthlyNetMan(NURSE_AVG_2023))}만 원으로 추정됩니다. 전문간호사 자격이 있는 간호사의 평균은 ${formatMan(SPECIALIST_AVG_2023)}이었습니다.`,
   },
   {
     q: "신규 간호사 초봉은 얼마인가요?",
-    a: `2023년 병원 200곳의 4년제 졸업자 초봉은 평균 ${formatMan(NEW_HIRE_AVG)}이고, 한 달 실수령으로는 약 ${num(monthlyNetMan(NEW_HIRE_AVG))}만 원입니다. 200병상 미만은 평균 ${formatMan(small.four)}, 2,000병상 이상은 ${formatMan(large.four)}이었습니다.`,
+    a: `2023년 병원 200곳의 4년제 졸업자 초봉은 평균 ${formatMan(NEW_HIRE_AVG)}이고, 2026년 요율로 한 달 실수령은 약 ${num(monthlyNetMan(NEW_HIRE_AVG))}만 원입니다. 200병상 미만은 평균 ${formatMan(small.four)}, 2,000병상 이상은 ${formatMan(large.four)}이었습니다.`,
   },
   {
     q: "빅5 병원 간호사 초봉은 얼마인가요?",

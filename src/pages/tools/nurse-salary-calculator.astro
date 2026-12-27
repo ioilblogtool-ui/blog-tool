@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
+import PayrollYearField from "../../components/PayrollYearField.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
@@ -53,7 +54,7 @@ const won = (man: number) => formatMan(Math.round(man)).replaceAll(" ", "\u00a0"
       <InfoNotice
         title="계산 전 확인"
         lines={[
-          "실수령은 1인 가구, 월 식대 20만 원 비과세, 2026년 세율과 4대보험료율로 계산한 추정액입니다.",
+          "실수령은 1인 가구, 월 식대 20만 원 비과세, 선택한 연도의 4대보험료율로 계산한 추정액입니다.",
           "조사한 해가 서로 다릅니다. 같은 버튼 안의 금액끼리 비교하세요.",
         ]}
       />
@@ -86,6 +87,7 @@ const won = (man: number) => formatMan(Math.round(man)).replaceAll(" ", "\u00a0"
           <span>세전 연봉 (만 원)</span>
           <input id="nscAnnual" type="number" inputmode="numeric" min="0" max="100000" step="100" value={NSC_DEFAULT.annual} />
         </label>
+        <PayrollYearField class="field psc-field" />
       </article>
     </Fragment>
 
@@ -111,7 +113,7 @@ const won = (man: number) => formatMan(Math.round(man)).replaceAll(" ", "\u00a0"
     <section class="panel">
       <div class="panel-heading">
         <h2 class="panel__title">조건별 실수령 비교</h2>
-        <p class="panel-heading__summary">표마다 조사한 해가 달라 다른 표의 금액과는 바로 비교할 수 없습니다.</p>
+        <p class="panel-heading__summary">표마다 조사한 해가 달라 다른 표의 금액과는 바로 비교할 수 없습니다. 실수령은 2027년 요율로 추정했습니다.</p>
       </div>
       <div class="psc-table-wrap">
         <table class="psc-table">
@@ -120,7 +122,7 @@ const won = (man: number) => formatMan(Math.round(man)).replaceAll(" ", "\u00a0"
               <thead><tr><th>{table.title}</th><th>세전 연봉</th><th>월 실수령 (추정)</th></tr></thead>
               <tbody>
                 {table.rows.map((row) => (
-                  <tr><td>{row.label}</td><td>{won(toMan(row.annual))}</td><td>{monthlyNetMan(toMan(row.annual))}만&nbsp;원</td></tr>
+                  <tr><td>{row.label}</td><td>{won(toMan(row.annual))}</td><td>{monthlyNetMan(toMan(row.annual), "2027")}만&nbsp;원</td></tr>
                 ))}
               </tbody>
             </Fragment>
