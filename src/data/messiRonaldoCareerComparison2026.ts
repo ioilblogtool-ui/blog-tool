@@ -343,7 +343,7 @@ export const MRCC_RELATED_LINKS = [
   },
   {
     href: "/reports/worldcup-squad-salary-total-comparison-2026/",
-    label: "월드컵 대표팀 연봉 총액 순위 보기",
+    label: "월드컵 대표팀 연봉 순위 보기",
   },
   {
     href: "/tools/worldcup-prize-money-calculator/",

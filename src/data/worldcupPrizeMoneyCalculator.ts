@@ -100,7 +100,7 @@ export const WPM_FAQ: PageFaqItem[] = [
 ];
 
 export const WPM_RELATED_LINKS = [
-  { href: "/reports/korea-worldcup-squad-salary-2026/", label: "2026 대한민국 월드컵 대표팀 연봉 순위" },
+  { href: "/reports/worldcup-squad-salary-total-comparison-2026/", label: "월드컵 대표팀 연봉 순위 2026" },
   { href: "/tools/bonus-after-tax-calculator/", label: "성과급 세후 계산기" },
   { href: "/tools/salary-tier/", label: "연봉 티어 계산기" },
 ];

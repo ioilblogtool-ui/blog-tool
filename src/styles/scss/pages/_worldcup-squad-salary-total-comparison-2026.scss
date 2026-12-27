@@ -105,7 +105,7 @@
     font-weight: 800;
   }
 
-  select {
+  input {
     width: 100%;
     min-height: 46px;
     padding: 0 12px;
@@ -117,13 +117,6 @@
   }
 }
 
-.wcsst-control-status {
-  margin: 14px 0 0;
-  color: var(--wcsst-muted);
-  font-size: 0.94rem;
-  line-height: 1.6;
-}
-
 .wcsst-table-wrap {
   overflow-x: auto;
   border: 1px solid var(--wcsst-line);
@@ -133,7 +126,7 @@
 
 .wcsst-table {
   width: 100%;
-  min-width: 940px;
+  min-width: 760px;
   border-collapse: collapse;
 
   caption {
@@ -177,25 +170,8 @@
   }
 }
 
-.wcsst-team-cell {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  min-width: 220px;
-
-  > span {
-    display: inline-flex;
-    min-width: 42px;
-    height: 30px;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--wcsst-line);
-    border-radius: 6px;
-    background: #ffffff;
-    color: var(--wcsst-ink);
-    font-weight: 900;
-    font-size: 0.8rem;
-  }
+.wcsst-table--short {
+  min-width: 0;
 }
 
 .wcsst-bar {
@@ -225,128 +201,101 @@
   white-space: nowrap;
 }
 
-.wcsst-badge--높음 {
-  background: rgba(5, 150, 105, 0.12);
-  color: #047857;
-}
-
-.wcsst-badge--중간 {
+.wcsst-badge {
   background: rgba(37, 99, 235, 0.12);
   color: #1d4ed8;
+
+  &[data-badge="공식 발표"] {
+    background: rgba(5, 150, 105, 0.12);
+    color: #047857;
+  }
+
+  &[data-badge="확인 필요"] {
+    background: rgba(220, 38, 38, 0.1);
+    color: #b91c1c;
+  }
 }
 
-.wcsst-badge--낮음 {
-  background: rgba(220, 38, 38, 0.1);
-  color: #b91c1c;
+.wcsst-squad,
+.wcsst-page [id] {
+  scroll-margin-top: 88px;
 }
 
-.wcsst-compare-grid,
-.wcsst-method-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+.wcsst-jump,
+.wcsst-more,
+.wcsst-control-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
-.wcsst-compare-card,
-.wcsst-method-grid article {
-  padding: 18px;
+.wcsst-more {
+  margin: 14px 0 0;
+  color: var(--wcsst-muted);
+}
+
+.wcsst-jump a,
+.wcsst-more a,
+.wcsst-control-actions button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
   border: 1px solid var(--wcsst-line);
   border-radius: 8px;
   background: #ffffff;
-}
-
-.wcsst-compare-card {
-  display: grid;
-  gap: 8px;
+  color: var(--wcsst-ink);
+  font: inherit;
+  font-weight: 700;
   text-decoration: none;
-  color: inherit;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
 
-  span {
-    color: var(--wcsst-muted);
-    font-weight: 800;
-  }
-
-  strong {
-    color: #b91c1c;
-    font-size: 1.8rem;
-    line-height: 1;
-  }
-
-  p {
-    margin: 0;
-    color: var(--wcsst-ink);
-    line-height: 1.6;
+  &:hover,
+  &:focus-visible {
+    border-color: var(--wcsst-blue);
+    color: var(--wcsst-blue);
   }
 }
 
-a.wcsst-compare-card:hover,
-a.wcsst-compare-card:focus-visible {
-  border-color: var(--wcsst-red);
-  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.12);
+.wcsst-control-actions {
+  margin-top: 14px;
 }
 
-.wcsst-method-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-
-  strong {
-    color: var(--wcsst-ink);
-    font-size: 1.05rem;
-  }
-
-  p {
-    margin: 8px 0 0;
-    color: var(--wcsst-muted);
-    line-height: 1.7;
-  }
+.wcsst-amount,
+.wcsst-table [data-annual],
+.wcsst-table [data-country-gbp],
+.wcsst-table [data-korea-total],
+[data-top10] td:last-child {
+  white-space: nowrap;
 }
 
-.wcsst-notes {
-  padding: 20px;
-  border: 1px solid rgba(37, 99, 235, 0.28);
-  border-radius: 8px;
-  background: #f7fbff;
-
-  h2 {
-    margin: 0 0 12px;
-    color: var(--wcsst-ink);
-    font-size: 1.25rem;
-  }
-
-  ul {
-    display: grid;
-    gap: 8px;
-    margin: 0;
-    padding-left: 20px;
-    color: var(--wcsst-muted);
-    line-height: 1.7;
-  }
+.wcsst-reference td {
+  background: #f8fafc;
 }
 
 @media (max-width: 900px) {
-  .wcsst-kpis,
-  .wcsst-compare-grid {
+  .wcsst-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .wcsst-control-grid,
-  .wcsst-method-grid {
-    grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 560px) {
-  .wcsst-kpis,
-  .wcsst-compare-grid {
+  .wcsst-control-grid {
     grid-template-columns: 1fr;
   }
 
-  .wcsst-controls,
-  .wcsst-notes {
+  .wcsst-controls {
     padding: 16px;
   }
 
   .wcsst-kpi {
     min-height: auto;
+    padding: 14px;
+  }
+
+  .wcsst-table th,
+  .wcsst-table td {
+    padding: 12px 10px;
   }
 }

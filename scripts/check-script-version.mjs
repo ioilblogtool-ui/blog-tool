@@ -45,7 +45,17 @@ const walk = (dir) => readdirSync(dir, { withFileTypes: true }).forEach((entry) 
   }
 });
 walk("dist");
-if (refs < 300) errors.push(`페이지의 스크립트 주소를 ${refs}개만 찾음`);
+// 페이지 소스가 부르는 스크립트는 빌드된 그 페이지에도 있어야 한다. 페이지를 합치면 전체 개수가 줄므로 개수 대신 하나씩 대조한다.
+let sourceRefs = 0;
+for (const file of readdirSync("src/pages", { recursive: true }).map((name) => name.replaceAll("\\", "/"))) {
+  if (!file.endsWith(".astro") || file.includes("[")) continue;
+  const built = join("dist", file.replace(/(^|\/)index\.astro$|\.astro$/, "$1").replace(/\/?$/, "/index.html"));
+  for (const [, name] of readFileSync(join("src/pages", file), "utf8").matchAll(/<script\b[^>]*scripts\/([\w.-]+\.js)/g)) {
+    sourceRefs++;
+    if (!existsSync(built) || !readFileSync(built, "utf8").includes(`/scripts/${name}?v=`)) errors.push(`${file}: ${name} 이 빌드 결과에 없음`);
+  }
+}
+if (sourceRefs === 0 || refs < sourceRefs) errors.push(`소스는 스크립트를 ${sourceRefs}번 부르는데 빌드 결과에서는 ${refs}개만 찾음`);
 if (errors.length) {
   console.error(`스크립트 버전 검사 실패 ${errors.length}건\n- ${errors.slice(0, 20).join("\n- ")}`);
   process.exit(1);

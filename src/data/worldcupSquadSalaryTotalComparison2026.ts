@@ -1,472 +1,201 @@
-export type Confederation = "AFC" | "UEFA" | "CONMEBOL" | "CONCACAF" | "CAF" | "OFC";
-export type CoverageBadge = "높음" | "중간" | "낮음";
-export type SalarySourceBadge = "보도 기준" | "추정" | "확인 필요";
+import { KWSS_PLAYERS, type SquadSalaryPlayer } from "./koreaWorldcupSquadSalary2026.ts";
 
-export interface WorldcupSquadTeamSalary {
-  id: string;
-  nameKo: string;
-  nameEn: string;
-  flag: string;
-  confederation: Confederation;
-  groupLabel: string;
-  confirmedPlayers: number;
-  squadSize: number;
-  confirmedTotalBillion: number;
-  estimatedTotalBillion: number;
-  topPlayerKo: string;
-  topPlayerClub: string;
-  topPlayerSalaryBillion: number;
-  sourceBadge: SalarySourceBadge;
-  coverageBadge: CoverageBadge;
-  note: string;
-  isFeatured: boolean;
-}
-
-export interface WorldcupSquadFaq {
-  question: string;
-  answer: string;
-}
+// 2026-12-27 한국·아르헨티나·프랑스·브라질 대표팀 연봉 페이지를 이 리포트로 합쳤다.
+// 선수는 2026 월드컵 최종 명단 26명 안에서만 싣고, 소속은 대회 당시 기준이다. (scripts/check-korea-worldcup-squad.mjs 가 검사)
 
 export const WCSST_META = {
   slug: "worldcup-squad-salary-total-comparison-2026",
-  title: "2026 월드컵 대표팀 연봉 총액 순위",
-  seoTitle: "월드컵 대표팀 연봉 총액 순위 2026 | 한국은 몇 위? 브라질·프랑스 비교",
+  title: "2026 월드컵 대표팀 연봉 순위",
+  seoTitle: "월드컵 대표팀 연봉 순위 2026 | 한국·브라질·프랑스 선수별 비교",
   seoDescription:
-    "2026 월드컵 본선 주요국 대표팀 스쿼드의 추정 연봉 합계를 원화로 환산해 한국, 브라질, 프랑스, 잉글랜드, 아르헨티나의 격차와 순위를 비교합니다.",
-  description:
-    "한국 대표팀 스쿼드 추정 연봉 총액을 브라질, 프랑스, 잉글랜드, 아르헨티나 등 주요 월드컵 강팀과 비교합니다.",
-  updatedAt: "2026-06-12",
-  dataNote:
-    "국가별 연봉 총액은 각 협회가 공식 발표한 급여 총액이 아닙니다. 공개 보도, 선수별 연봉 데이터베이스, 계약 추정치를 합산한 참고용 추정값이며 대표팀 수당, 월드컵 상금, 광고 수입, 세금은 제외했습니다.",
+    "2026 월드컵 대표팀 연봉을 국가별 합계와 선수별로 비교합니다. 김민재·손흥민·메시·음바페 연봉을 원화와 월급으로 확인하고, 환율을 바꿔 순위 변화도 볼 수 있습니다.",
+  updatedAt: "2026-12-27",
 };
 
-export const WCSST_TEAMS: WorldcupSquadTeamSalary[] = [
+const SOURCES = {
+  mls: { label: "MLS 선수협 2026년 5월 발표 (ESPN)", url: "https://global.espn.com/football/story/_/id/48747094/messi-mls-salary-jumps-283m-inter-miami-dominates-spending" },
+  lance: { label: "브라질 매체 Lance! (2025년 3월)", url: "https://www.lance.com.br/lancebiz/salario-dos-jogadores-da-selecao-argentina-veja-ranking.html" },
+  realMadrid: { label: "The National (2025년 8월), 주급×52", url: "https://www.thenationalnews.com/sport/football/2025/08/19/real-madrid-salaries-2025-26" },
+  barcelona: { label: "The National (2025년 8월), 주급×52", url: "https://www.thenationalnews.com/sport/football/2025/08/15/barcelona-salaries-2025-26-rashford-yamal" },
+  arsenal: { label: "The National (2025년 8월), 주급×52", url: "https://www.thenationalnews.com/sport/football/2025/08/13/arsenal-salaries-2025-26-gyokeres" },
+  psg: { label: "90min 프랑스판 (2026년 4월), 월급×12", url: "https://www.90min.com/fr/les-meilleurs-salaires-du-psg-reveles-avec-hakimi-et-kvaratskhelia-tres-bien-classes-01-04-2026" },
+  bayern: { label: "90min 독일판 (2025년 9월)", url: "https://www.90min.de/gehaltsranking-so-viel-verdienen-die-spieler-des-fc-bayern-2025-26" },
+  milan: { label: "TuttoMercatoWeb (2025년 10월)", url: "https://www.tuttomercatoweb.com/serie-a/stipendi-milan-a-leao-si-sono-uniti-nkunku-e-rabiot-che-al-lordo-costano-di-piu-2155205" },
+  brazil: { label: "풋볼채널, Capology 추정 (2026년 6월)", url: "https://www.footballchannel.jp/2026/06/28/post932916/" },
+} as const;
+
+type Row = [id: string, nameKo: string, position: SquadSalaryPlayer["position"], club: string, league: string, millions: number, currency: SquadSalaryPlayer["salaryCurrency"], source: keyof typeof SOURCES, note?: string];
+
+const toPlayers = (rows: Row[]): SquadSalaryPlayer[] =>
+  rows.map(([id, nameKo, position, club, league, millions, salaryCurrency, source, note = ""]) => ({
+    id,
+    nameKo,
+    nameEn: "",
+    position,
+    club,
+    league,
+    salaryAmount: Math.round(millions * 1_000_000),
+    salaryCurrency,
+    sourceBadge: source === "mls" ? "보도 기준" : "추정",
+    sourceLabel: SOURCES[source].label,
+    sourceUrl: SOURCES[source].url,
+    note,
+  }));
+
+const ARGENTINA = toPlayers([
+  ["lionel-messi", "리오넬 메시", "FW", "인터 마이애미", "MLS", 28.333333, "USD", "mls", "기본급 2,500만 달러에 보장 보너스를 더한 금액입니다."],
+  ["lautaro-martinez", "라우타로 마르티네스", "FW", "인터 밀란", "세리에A", 16.8, "EUR", "lance"],
+  ["enzo-fernandez", "엔소 페르난데스", "MF", "첼시", "프리미어리그", 11.5, "EUR", "lance"],
+  ["cristian-romero", "크리스티안 로메로", "DF", "토트넘", "프리미어리그", 10.2, "EUR", "lance"],
+  ["emiliano-martinez", "에밀리아노 마르티네스", "GK", "아스톤 빌라", "프리미어리그", 9.3, "EUR", "lance"],
+  ["alexis-mac-allister", "알렉시스 막알리스테르", "MF", "리버풀", "프리미어리그", 9.3, "EUR", "lance"],
+  ["rodrigo-de-paul", "로드리고 데 파울", "MF", "인터 마이애미", "MLS", 9.6, "USD", "mls"],
+  ["julian-alvarez", "훌리안 알바레스", "FW", "아틀레티코 마드리드", "라리가", 7.1, "EUR", "lance"],
+]);
+
+const FRANCE = toPlayers([
+  ["kylian-mbappe", "킬리안 음바페", "FW", "레알 마드리드", "라리가", 0.6 * 52, "EUR", "realMadrid"],
+  ["ousmane-dembele", "우스만 뎀벨레", "FW", "파리 생제르맹", "리그1", 1.5 * 12, "EUR", "psg"],
+  ["dayot-upamecano", "다요 우파메카노", "DF", "바이에른 뮌헨", "분데스리가", 16, "EUR", "bayern"],
+  ["jules-kounde", "쥘 쿤데", "DF", "바르셀로나", "라리가", 0.26 * 52, "EUR", "barcelona"],
+  ["lucas-hernandez", "뤼카 에르난데스", "DF", "파리 생제르맹", "리그1", 1.1 * 12, "EUR", "psg"],
+  ["michael-olise", "마이클 올리세", "FW", "바이에른 뮌헨", "분데스리가", 13, "EUR", "bayern"],
+  ["aurelien-tchouameni", "오렐리앙 추아메니", "MF", "레알 마드리드", "라리가", 0.24 * 52, "EUR", "realMadrid"],
+  ["william-saliba", "윌리암 살리바", "DF", "아스널", "프리미어리그", 0.19 * 52, "GBP", "arsenal", "2025년 9월 재계약 전 금액입니다. 재계약 뒤에는 더 높을 수 있습니다."],
+  ["warren-zaire-emery", "워렌 자이르에메리", "MF", "파리 생제르맹", "리그1", 0.95 * 12, "EUR", "psg"],
+  ["adrien-rabiot", "아드리앵 라비오", "MF", "AC 밀란", "세리에A", 9.3, "EUR", "milan"],
+  ["bradley-barcola", "브래들리 바르콜라", "FW", "파리 생제르맹", "리그1", 0.55 * 12, "EUR", "psg"],
+  ["desire-doue", "데지레 두에", "FW", "파리 생제르맹", "리그1", 0.5 * 12, "EUR", "psg"],
+  ["mike-maignan", "마이크 마냥", "GK", "AC 밀란", "세리에A", 3.6, "EUR", "milan"],
+]);
+
+const BRAZIL = toPlayers([
+  ["vinicius-junior", "비니시우스 주니오르", "FW", "레알 마드리드", "라리가", 25, "EUR", "brazil"],
+  ["casemiro", "카제미루", "MF", "맨체스터 유나이티드", "프리미어리그", 21, "EUR", "brazil"],
+  ["raphinha", "하피냐", "FW", "바르셀로나", "라리가", 16.67, "EUR", "brazil"],
+  ["fabinho", "파비뉴", "MF", "알이티하드", "사우디 프로리그", 14, "EUR", "brazil"],
+  ["marquinhos", "마르키뉴스", "DF", "파리 생제르맹", "리그1", 13.45, "EUR", "brazil"],
+  ["gabriel-martinelli", "가브리엘 마르티넬리", "FW", "아스널", "프리미어리그", 10.8, "EUR", "brazil"],
+  ["matheus-cunha", "마테우스 쿠냐", "FW", "맨체스터 유나이티드", "프리미어리그", 10.8, "EUR", "brazil"],
+  ["bruno-guimaraes", "브루누 기마랑이스", "MF", "뉴캐슬", "프리미어리그", 9.61, "EUR", "brazil"],
+  ["bremer", "브레메르", "DF", "유벤투스", "세리에A", 9.26, "EUR", "brazil"],
+  ["alisson", "알리송 베케르", "GK", "리버풀", "프리미어리그", 9.01, "EUR", "brazil"],
+]);
+
+export interface WorldcupSquad {
+  id: "korea" | "argentina" | "france" | "brazil";
+  nameKo: string;
+  result: string;
+  summary: string;
+  players: SquadSalaryPlayer[];
+}
+
+export const WCSST_SQUADS: WorldcupSquad[] = [
   {
-    id: "england",
-    nameKo: "잉글랜드",
-    nameEn: "England",
-    flag: "ENG",
-    confederation: "UEFA",
-    groupLabel: "UEFA",
-    confirmedPlayers: 22,
-    squadSize: 26,
-    confirmedTotalBillion: 5600,
-    estimatedTotalBillion: 6200,
-    topPlayerKo: "해리 케인",
-    topPlayerClub: "바이에른 뮌헨",
-    topPlayerSalaryBillion: 420,
-    sourceBadge: "추정",
-    coverageBadge: "높음",
-    note: "프리미어리그와 유럽 빅클럽 소속 선수가 많아 추정 총액이 최상위권으로 잡힙니다.",
-    isFeatured: true,
-  },
-  {
-    id: "france",
-    nameKo: "프랑스",
-    nameEn: "France",
-    flag: "FRA",
-    confederation: "UEFA",
-    groupLabel: "I조",
-    confirmedPlayers: 21,
-    squadSize: 26,
-    confirmedTotalBillion: 5200,
-    estimatedTotalBillion: 5800,
-    topPlayerKo: "킬리안 음바페",
-    topPlayerClub: "레알 마드리드",
-    topPlayerSalaryBillion: 520,
-    sourceBadge: "추정",
-    coverageBadge: "높음",
-    note: "음바페, 그리즈만, 추아메니 등 상위권 선수 연봉이 총액을 크게 끌어올립니다.",
-    isFeatured: true,
-  },
-  {
-    id: "brazil",
-    nameKo: "브라질",
-    nameEn: "Brazil",
-    flag: "BRA",
-    confederation: "CONMEBOL",
-    groupLabel: "남미",
-    confirmedPlayers: 20,
-    squadSize: 26,
-    confirmedTotalBillion: 4600,
-    estimatedTotalBillion: 5200,
-    topPlayerKo: "비니시우스 주니오르",
-    topPlayerClub: "레알 마드리드",
-    topPlayerSalaryBillion: 360,
-    sourceBadge: "추정",
-    coverageBadge: "높음",
-    note: "레알 마드리드, 프리미어리그, 사우디 리그 소속 선수가 섞여 총액 변동성이 큽니다.",
-    isFeatured: true,
-  },
-  {
-    id: "portugal",
-    nameKo: "포르투갈",
-    nameEn: "Portugal",
-    flag: "POR",
-    confederation: "UEFA",
-    groupLabel: "K조",
-    confirmedPlayers: 20,
-    squadSize: 26,
-    confirmedTotalBillion: 3900,
-    estimatedTotalBillion: 4500,
-    topPlayerKo: "크리스티아누 호날두",
-    topPlayerClub: "알나스르",
-    topPlayerSalaryBillion: 2100,
-    sourceBadge: "추정",
-    coverageBadge: "중간",
-    note: "호날두 보수 보도는 총액을 크게 흔들 수 있어 단일 선수 영향이 가장 큰 팀입니다.",
-    isFeatured: true,
+    id: "korea",
+    nameKo: "한국",
+    result: "1승 2패, 조 3위로 조별리그 탈락",
+    summary:
+      "연봉 1위는 손흥민이 아니라 김민재입니다. 조현우는 프로축구연맹이 발표한 2025년 실지급액이고, 이강인은 대회 당시 소속이던 PSG 기준입니다. 최종 명단 26명 가운데 연봉 근거를 찾은 11명만 실었습니다.",
+    players: KWSS_PLAYERS,
   },
   {
     id: "argentina",
     nameKo: "아르헨티나",
-    nameEn: "Argentina",
-    flag: "ARG",
-    confederation: "CONMEBOL",
-    groupLabel: "남미",
-    confirmedPlayers: 19,
-    squadSize: 26,
-    confirmedTotalBillion: 3600,
-    estimatedTotalBillion: 4300,
-    topPlayerKo: "리오넬 메시",
-    topPlayerClub: "인터 마이애미",
-    topPlayerSalaryBillion: 280,
-    sourceBadge: "추정",
-    coverageBadge: "중간",
-    note: "메시 외에도 유럽 빅리그 주전급이 많지만 MLS와 유럽 보수 기준이 함께 섞입니다.",
-    isFeatured: true,
+    result: "준우승 (결승에서 스페인에 연장 0-1 패)",
+    summary:
+      "메시와 데 파울은 인터 마이애미에서 함께 뜁니다. MLS는 선수협이 연봉을 직접 공개해 다른 선수보다 근거가 확실합니다. 유럽파 금액은 2025년 3월 보도라 이후 재계약은 빠져 있습니다.",
+    players: ARGENTINA,
   },
   {
-    id: "spain",
-    nameKo: "스페인",
-    nameEn: "Spain",
-    flag: "ESP",
-    confederation: "UEFA",
-    groupLabel: "UEFA",
-    confirmedPlayers: 21,
-    squadSize: 26,
-    confirmedTotalBillion: 3650,
-    estimatedTotalBillion: 4100,
-    topPlayerKo: "로드리",
-    topPlayerClub: "맨체스터 시티",
-    topPlayerSalaryBillion: 260,
-    sourceBadge: "추정",
-    coverageBadge: "높음",
-    note: "라리가와 프리미어리그 상위권 선수 비중이 높습니다.",
-    isFeatured: true,
+    id: "france",
+    nameKo: "프랑스",
+    result: "4위 (준결승에서 스페인에 패)",
+    summary:
+      "음바페의 연봉이 두 번째인 뎀벨레보다 훨씬 높습니다. 프랑스는 선수 13명을 한 번에 다룬 자료가 없어 구단별 보도를 모았습니다. 알힐랄의 테오 에르난데스는 확인할 수 있는 원문을 찾지 못해 뺐습니다.",
+    players: FRANCE,
   },
   {
-    id: "germany",
-    nameKo: "독일",
-    nameEn: "Germany",
-    flag: "GER",
-    confederation: "UEFA",
-    groupLabel: "UEFA",
-    confirmedPlayers: 21,
-    squadSize: 26,
-    confirmedTotalBillion: 3450,
-    estimatedTotalBillion: 3900,
-    topPlayerKo: "자말 무시알라",
-    topPlayerClub: "바이에른 뮌헨",
-    topPlayerSalaryBillion: 230,
-    sourceBadge: "추정",
-    coverageBadge: "높음",
-    note: "분데스리가와 프리미어리그 고연봉 선수가 고르게 분포합니다.",
-    isFeatured: true,
-  },
-  {
-    id: "netherlands",
-    nameKo: "네덜란드",
-    nameEn: "Netherlands",
-    flag: "NED",
-    confederation: "UEFA",
-    groupLabel: "UEFA",
-    confirmedPlayers: 19,
-    squadSize: 26,
-    confirmedTotalBillion: 2800,
-    estimatedTotalBillion: 3200,
-    topPlayerKo: "버질 반 다이크",
-    topPlayerClub: "리버풀",
-    topPlayerSalaryBillion: 250,
-    sourceBadge: "추정",
-    coverageBadge: "중간",
-    note: "프리미어리그와 유럽 상위 리그 선수 중심으로 총액이 형성됩니다.",
-    isFeatured: true,
-  },
-  {
-    id: "belgium",
-    nameKo: "벨기에",
-    nameEn: "Belgium",
-    flag: "BEL",
-    confederation: "UEFA",
-    groupLabel: "UEFA",
-    confirmedPlayers: 18,
-    squadSize: 26,
-    confirmedTotalBillion: 2200,
-    estimatedTotalBillion: 2500,
-    topPlayerKo: "케빈 더 브라위너",
-    topPlayerClub: "맨체스터 시티",
-    topPlayerSalaryBillion: 380,
-    sourceBadge: "추정",
-    coverageBadge: "중간",
-    note: "세대교체 속도에 따라 최종 명단 총액이 크게 달라질 수 있습니다.",
-    isFeatured: false,
-  },
-  {
-    id: "croatia",
-    nameKo: "크로아티아",
-    nameEn: "Croatia",
-    flag: "CRO",
-    confederation: "UEFA",
-    groupLabel: "L조",
-    confirmedPlayers: 17,
-    squadSize: 26,
-    confirmedTotalBillion: 1450,
-    estimatedTotalBillion: 1700,
-    topPlayerKo: "요슈코 그바르디올",
-    topPlayerClub: "맨체스터 시티",
-    topPlayerSalaryBillion: 180,
-    sourceBadge: "추정",
-    coverageBadge: "중간",
-    note: "젊은 빅리그 선수와 베테랑의 보수 차이가 큽니다.",
-    isFeatured: false,
-  },
-  {
-    id: "uruguay",
-    nameKo: "우루과이",
-    nameEn: "Uruguay",
-    flag: "URU",
-    confederation: "CONMEBOL",
-    groupLabel: "남미",
-    confirmedPlayers: 16,
-    squadSize: 26,
-    confirmedTotalBillion: 1250,
-    estimatedTotalBillion: 1500,
-    topPlayerKo: "페데리코 발베르데",
-    topPlayerClub: "레알 마드리드",
-    topPlayerSalaryBillion: 180,
-    sourceBadge: "추정",
-    coverageBadge: "중간",
-    note: "유럽 빅클럽 핵심 선수는 높지만 전체 명단 평균은 강팀 대비 낮습니다.",
-    isFeatured: false,
-  },
-  {
-    id: "colombia",
-    nameKo: "콜롬비아",
-    nameEn: "Colombia",
-    flag: "COL",
-    confederation: "CONMEBOL",
-    groupLabel: "남미",
-    confirmedPlayers: 16,
-    squadSize: 26,
-    confirmedTotalBillion: 1100,
-    estimatedTotalBillion: 1300,
-    topPlayerKo: "루이스 디아스",
-    topPlayerClub: "리버풀",
-    topPlayerSalaryBillion: 150,
-    sourceBadge: "추정",
-    coverageBadge: "중간",
-    note: "상위권 공격수 연봉이 눈에 띄지만 중하위권 선수 추정 폭이 있습니다.",
-    isFeatured: false,
-  },
-  {
-    id: "usa",
-    nameKo: "미국",
-    nameEn: "United States",
-    flag: "USA",
-    confederation: "CONCACAF",
-    groupLabel: "공동 개최",
-    confirmedPlayers: 17,
-    squadSize: 26,
-    confirmedTotalBillion: 1020,
-    estimatedTotalBillion: 1200,
-    topPlayerKo: "크리스천 풀리식",
-    topPlayerClub: "AC 밀란",
-    topPlayerSalaryBillion: 95,
-    sourceBadge: "추정",
-    coverageBadge: "중간",
-    note: "유럽파와 MLS 선수가 섞여 있으며 월드컵 개최국 프리미엄 관심도가 큽니다.",
-    isFeatured: true,
-  },
-  {
-    id: "japan",
-    nameKo: "일본",
-    nameEn: "Japan",
-    flag: "JPN",
-    confederation: "AFC",
-    groupLabel: "C조",
-    confirmedPlayers: 18,
-    squadSize: 26,
-    confirmedTotalBillion: 760,
-    estimatedTotalBillion: 900,
-    topPlayerKo: "미토마 가오루",
-    topPlayerClub: "브라이턴",
-    topPlayerSalaryBillion: 65,
-    sourceBadge: "추정",
-    coverageBadge: "중간",
-    note: "유럽파 저변이 넓어 한국보다 선수층 총액이 다소 높게 잡힙니다.",
-    isFeatured: true,
-  },
-  {
-    id: "korea",
-    nameKo: "한국",
-    nameEn: "Korea Republic",
-    flag: "KOR",
-    confederation: "AFC",
-    groupLabel: "A조",
-    confirmedPlayers: 18,
-    squadSize: 26,
-    confirmedTotalBillion: 630,
-    estimatedTotalBillion: 760,
-    topPlayerKo: "손흥민",
-    topPlayerClub: "LAFC",
-    topPlayerSalaryBillion: 154,
-    sourceBadge: "추정",
-    coverageBadge: "중간",
-    note: "손흥민, 김민재, 이강인 등 해외파가 상단을 만들지만 전체 총액은 유럽 강팀과 격차가 큽니다.",
-    isFeatured: true,
-  },
-  {
-    id: "mexico",
-    nameKo: "멕시코",
-    nameEn: "Mexico",
-    flag: "MEX",
-    confederation: "CONCACAF",
-    groupLabel: "A조",
-    confirmedPlayers: 15,
-    squadSize: 26,
-    confirmedTotalBillion: 610,
-    estimatedTotalBillion: 720,
-    topPlayerKo: "산티아고 히메네스",
-    topPlayerClub: "AC 밀란",
-    topPlayerSalaryBillion: 55,
-    sourceBadge: "추정",
-    coverageBadge: "중간",
-    note: "리가 MX와 유럽파가 섞여 있어 한국과 비슷한 총액권으로 볼 수 있습니다.",
-    isFeatured: false,
-  },
-  {
-    id: "morocco",
-    nameKo: "모로코",
-    nameEn: "Morocco",
-    flag: "MAR",
-    confederation: "CAF",
-    groupLabel: "E조",
-    confirmedPlayers: 16,
-    squadSize: 26,
-    confirmedTotalBillion: 570,
-    estimatedTotalBillion: 680,
-    topPlayerKo: "아슈라프 하키미",
-    topPlayerClub: "파리 생제르맹",
-    topPlayerSalaryBillion: 120,
-    sourceBadge: "추정",
-    coverageBadge: "중간",
-    note: "유럽 빅리그 주전급이 적지 않아 아프리카 팀 중 상위권으로 분류됩니다.",
-    isFeatured: false,
-  },
-  {
-    id: "senegal",
-    nameKo: "세네갈",
-    nameEn: "Senegal",
-    flag: "SEN",
-    confederation: "CAF",
-    groupLabel: "CAF",
-    confirmedPlayers: 15,
-    squadSize: 26,
-    confirmedTotalBillion: 520,
-    estimatedTotalBillion: 620,
-    topPlayerKo: "사디오 마네",
-    topPlayerClub: "알나스르",
-    topPlayerSalaryBillion: 240,
-    sourceBadge: "추정",
-    coverageBadge: "낮음",
-    note: "마네 보수 추정치 영향이 커서 실제 명단 구성에 따라 총액 차이가 큽니다.",
-    isFeatured: false,
-  },
-  {
-    id: "australia",
-    nameKo: "호주",
-    nameEn: "Australia",
-    flag: "AUS",
-    confederation: "AFC",
-    groupLabel: "AFC",
-    confirmedPlayers: 14,
-    squadSize: 26,
-    confirmedTotalBillion: 260,
-    estimatedTotalBillion: 320,
-    topPlayerKo: "잭슨 어빈",
-    topPlayerClub: "장크트 파울리",
-    topPlayerSalaryBillion: 20,
-    sourceBadge: "추정",
-    coverageBadge: "낮음",
-    note: "유럽 중위권 리그와 자국 리그 비중이 높아 상위 AFC 팀보다 낮게 잡힙니다.",
-    isFeatured: false,
-  },
-  {
-    id: "saudi-arabia",
-    nameKo: "사우디아라비아",
-    nameEn: "Saudi Arabia",
-    flag: "KSA",
-    confederation: "AFC",
-    groupLabel: "AFC",
-    confirmedPlayers: 13,
-    squadSize: 26,
-    confirmedTotalBillion: 240,
-    estimatedTotalBillion: 300,
-    topPlayerKo: "살렘 알다우사리",
-    topPlayerClub: "알힐랄",
-    topPlayerSalaryBillion: 45,
-    sourceBadge: "추정",
-    coverageBadge: "낮음",
-    note: "자국 리그 보수 공개 범위가 제한적이라 커버리지 낮음으로 표시했습니다.",
-    isFeatured: false,
+    id: "brazil",
+    nameKo: "브라질",
+    result: "16강 탈락 (노르웨이에 1-2 패)",
+    summary:
+      "연봉 정보 사이트 Capology의 2025-26시즌 추정치로 정리한 상위 10명입니다. 네이마르는 유럽 5대 리그와 사우디 리그만 다룬 이 순위에 들어 있지 않습니다.",
+    players: BRAZIL,
   },
 ];
 
-export const WCSST_FAQ: WorldcupSquadFaq[] = [
+// Bookies.com 2026-03-25: Capology 기본급으로 예상 선발 11명을 더한 연간 합계(백만 파운드)
+export const WCSST_COUNTRY_SOURCE = {
+  label: "Bookies.com 집계 (2026년 3월)",
+  url: "https://bookies.com/news/2026-world-cup-wage-bill-how-much-do-players-make",
+};
+
+export const WCSST_COUNTRIES = [
+  { nameKo: "포르투갈", millionGbp: 263.0, note: "호날두 한 명이 약 3분의 2" },
+  { nameKo: "프랑스", millionGbp: 133.9, note: "" },
+  { nameKo: "브라질", millionGbp: 113.3, note: "" },
+  { nameKo: "독일", millionGbp: 112.8, note: "" },
+  { nameKo: "잉글랜드", millionGbp: 111.7, note: "케인이 약 5분의 1" },
+  { nameKo: "스페인", millionGbp: 108.1, note: "대회 우승" },
+  { nameKo: "네덜란드", millionGbp: 102.3, note: "" },
+  { nameKo: "아르헨티나", millionGbp: 75.0, note: "메시의 2026년 인상분이 빠져 실제보다 낮음" },
+  { nameKo: "벨기에", millionGbp: 65.5, note: "" },
+  { nameKo: "미국", millionGbp: 32.7, note: "" },
+];
+
+export const WCSST_FAQ = [
   {
-    question: "2026 월드컵은 32개국이 아니라 48개국 아닌가요?",
+    question: "2026 월드컵 대표팀 연봉 1위 국가는 어디인가요?",
     answer:
-      "맞습니다. 2026년 북중미 월드컵 본선은 48개국 체제입니다. 이 페이지는 전체 48개국 중 검색 수요가 큰 주요국을 먼저 비교하고, 실제 본선 진출국과 최종 명단이 확정될 때 확장하는 구조입니다.",
+      "예상 선발 11명의 연봉을 더한 2026년 3월 집계에서는 포르투갈이 2억 6,300만 파운드로 1위입니다. 다만 약 3분의 2가 호날두 한 명의 몫입니다. 2위는 프랑스, 3위는 브라질입니다.",
   },
   {
-    question: "대표팀 연봉 총액은 공식 자료인가요?",
+    question: "한국 대표팀에서 연봉이 가장 높은 선수는 누구인가요?",
     answer:
-      "아닙니다. 국가대표팀이 선수에게 지급하는 급여가 아니라 선수별 클럽 연봉 추정치를 합산한 참고 지표입니다. 그래서 모든 표에는 추정 또는 보도 기준 배지를 함께 표시합니다.",
+      "보도 기준으로는 김민재입니다. 바이에른 뮌헨에서 연 1,500만 유로를 받는 것으로 알려져, LAFC에서 약 1,120만 달러를 받는 손흥민보다 높습니다.",
   },
   {
-    question: "한국 순위가 왜 낮게 나오나요?",
+    question: "한국은 왜 국가별 순위에 번호가 없나요?",
     answer:
-      "손흥민, 김민재, 이강인처럼 고연봉 해외파가 있어도 전체 26인 명단으로 넓히면 유럽 빅리그 주전이 두껍게 깔린 잉글랜드, 프랑스, 브라질과 격차가 납니다.",
+      "국가별 자료를 만든 곳이 한국을 집계하지 않았기 때문입니다. 표의 한국 금액은 이 페이지에 실은 11명의 합계라 선발 11명을 더한 다른 나라와 기준이 다릅니다. 크기를 가늠하는 용도로만 보세요.",
   },
   {
-    question: "호날두나 메시처럼 한 명의 연봉이 너무 큰 국가는 어떻게 해석해야 하나요?",
+    question: "메시와 음바페 중 누구 연봉이 더 높나요?",
     answer:
-      "단일 스타 의존도가 큰 국가는 총액이 과장되어 보일 수 있습니다. 그래서 상위 선수, 커버리지, 추정 메모를 함께 확인해야 합니다.",
+      "구단에서 받는 금액만 보면 음바페가 높습니다. 음바페는 주급 60만 유로로 보도됐고, 메시는 MLS 발표 기준 연 2,833만 달러입니다. 메시가 MLS와 별도로 맺은 계약이나 광고 수입은 들어 있지 않습니다.",
   },
   {
-    question: "이 순위가 전력 순위와 같나요?",
+    question: "이 금액은 공식 자료인가요?",
     answer:
-      "아닙니다. 연봉 총액은 시장 가치와 클럽 계약 규모를 보여주는 지표일 뿐입니다. 전술, 조직력, 부상, 대표팀 적응도는 별도로 봐야 합니다.",
+      "대부분 아닙니다. 조현우는 프로축구연맹, 메시와 데 파울은 MLS 선수협이 발표한 금액입니다. 나머지는 현지 보도와 연봉 정보 사이트의 추정치라 표마다 출처를 붙였습니다.",
   },
   {
-    question: "최종 명단이 나오면 순위가 바뀌나요?",
+    question: "경기 90분 기준 금액은 출전 수당인가요?",
     answer:
-      "바뀔 가능성이 큽니다. 이 페이지는 현재 후보군 기반 추정이며, 최종 26인 명단 발표 이후 확인 합계와 추정 보정 합계를 업데이트하는 전제로 설계했습니다.",
+      "아닙니다. 연봉을 1년의 분 단위로 나눈 뒤 90을 곱한 체감용 계산입니다. 실제 경기 수당이나 월드컵 포상금과는 다릅니다.",
   },
   {
-    question: "왜 원화 억 단위로 보여주나요?",
+    question: "대표팀 26명을 모두 싣지 않은 이유는 무엇인가요?",
     answer:
-      "한국 검색 사용자가 격차를 가장 직관적으로 이해할 수 있게 원화 억 단위로 통일했습니다. 환율과 공개 자료 기준이 바뀌면 금액도 조정될 수 있습니다.",
+      "연봉 근거를 찾지 못한 선수는 숫자를 채우지 않았습니다. 김영권이나 호드리구처럼 최종 명단에 들지 않은 선수도 넣지 않았습니다.",
   },
 ];
 
 export const WCSST_RELATED_LINKS = [
-  { href: "/reports/korea-worldcup-squad-salary-2026/", label: "한국 월드컵 대표팀 선수별 연봉 보기" },
   { href: "/reports/son-heung-min-lafc-salary-net-worth-2026/", label: "손흥민 연봉 2026｜LAFC 주급·재산 추정" },
   { href: "/reports/lee-kang-in-psg-salary-2026/", label: "이강인 연봉 2026｜PSG 주급·실수령액" },
+  { href: "/reports/korea-football-legends-salary-comparison-2026/", label: "손흥민·김민재·이강인 vs 역대 레전드 연봉" },
+  { href: "/reports/worldcup-manager-salary-comparison-2026/", label: "월드컵 감독 연봉 비교" },
+  { href: "/reports/messi-ronaldo-career-comparison-2026/", label: "메시 vs 호날두 통산 기록·연봉 비교" },
+  { href: "/tools/worldcup-prize-money-calculator/", label: "월드컵 상금 계산기" },
   { href: "/reports/kleague-salary-comparison-2026/", label: "K리그 연봉 순위 비교" },
-  { href: "/reports/kbo-salary-comparison-2026/", label: "KBO 연봉 비교 리포트" },
-  { href: "/reports/large-company-salary-growth-by-years-2026/", label: "대기업 연차별 연봉 성장 비교" },
-  { href: "/tools/salary/", label: "연봉 실수령액 계산기" },
 ];
+
+// Astro 컴파일러가 나눗셈과 템플릿 문자열이 섞인 줄을 정규식으로 잘못 읽어 여기에 둔다
+export const formatOriginal = (amount: number, currency: string) => {
+  const units: Record<string, string> = { USD: "달러", EUR: "유로", GBP: "파운드", JPY: "엔", KRW: "원" };
+  const man = Math.round(amount / 10_000);
+  const parts = [Math.floor(man / 10_000) && `${Math.floor(man / 10_000)}억`, man % 10_000 && `${(man % 10_000).toLocaleString("ko-KR")}만`];
+  return `${parts.filter(Boolean).join(" ")} ${units[currency]}`;
+};

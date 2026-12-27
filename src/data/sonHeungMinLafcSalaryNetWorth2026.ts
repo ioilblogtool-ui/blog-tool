@@ -219,8 +219,8 @@ export const SHMS_RELATED_PLAYER_SALARIES: RelatedPlayerSalary[] = [
     league: "분데스리가",
     annualSalaryKrw: 22275000000,
     sourceBadge: "보도 기준",
-    href: "/reports/korea-worldcup-squad-salary-2026/",
-    note: "기존 대한민국 월드컵 대표팀 연봉 순위 리포트와 같은 기준입니다.",
+    href: "/reports/worldcup-squad-salary-total-comparison-2026/#korea",
+    note: "월드컵 대표팀 연봉 순위 리포트와 같은 기준입니다.",
   },
   {
     id: "son-heung-min",
@@ -251,19 +251,14 @@ export const SHMS_RELATED_LINKS: RelatedLink[] = [
     description: "이강인의 PSG 추정 연봉을 주급, 월급, 세후 실수령액으로 환산합니다.",
   },
   {
-    href: "/reports/korea-worldcup-squad-salary-2026/",
-    label: "2026 대한민국 월드컵 대표팀 연봉 순위",
-    description: "손흥민, 김민재, 이강인 등 대표팀 주요 선수 연봉 비교",
-  },
-  {
     href: "/reports/korea-football-legends-salary-comparison-2026/",
     label: "손흥민·김민재·이강인 vs 역대 레전드 연봉",
     description: "현재 대표팀 핵심 3인과 박지성·차범근 등 레전드 비교",
   },
   {
     href: "/reports/worldcup-squad-salary-total-comparison-2026/",
-    label: "월드컵 대표팀 연봉 총액 비교",
-    description: "한국 대표팀 스쿼드 연봉 총액과 주요 강팀 비교",
+    label: "월드컵 대표팀 연봉 순위 2026",
+    description: "한국·브라질·프랑스·아르헨티나 선수별 연봉과 국가별 합계를 비교합니다.",
   },
   {
     href: "/tools/worldcup-prize-money-calculator/",
