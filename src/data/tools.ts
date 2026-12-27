@@ -1165,15 +1165,15 @@ export const tools: ToolMeta[] = [
   {
     slug: "formula-cost",
     title: "아기 분유 값 계산기",
-    description: "신생아부터 돌까지 월령별 사용량을 자동 계산하고, 매일 앱솔루트·남양 임페리얼·일동후디스 등 브랜드별 총비용을 비교하는 페이지",
+    description: "앱솔루트 명작·임페리얼·압타밀 등 분유 10종의 한 달 비용과 돌까지 총비용을 2026년 12월 판매가로 비교합니다.",
     order: 15,
     eyebrow: "육아 양육",
     category: "parenting",
     iframeReady: true,
     badges: ["신규"],
     previewStats: [
-      { label: "돌까지 총 사용량", value: "약 40,000g" },
-      { label: "브랜드 절약액", value: "최대 60만원" },
+      { label: "돌까지 총 사용량", value: "약 37,800g" },
+      { label: "돌까지 비용", value: "약 99만~305만원" },
     ],
   },
   {

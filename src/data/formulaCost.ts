@@ -1,146 +1,39 @@
-﻿export const PAGE_META = {
+﻿import { FORMULA_PRICE_DATE, FORMULA_PRODUCTS, per100g } from "./formulaPrices2026.ts";
+
+export const PAGE_META = {
   title: "분유값 계산기 2026 | 브랜드별 한 달 분유 비용 비교",
-  subtitle: "한 달 분유값이 얼마인지 브랜드별로 바로 계산해보세요. 앱솔루트 명작, 임페리얼XO, 압타밀 등 100g당 가격 기준으로 월령별 사용량과 돌까지 총비용을 비교합니다.",
-  methodology: "월령별 평균 분유 사용량과 100g당 브랜드 가격을 바탕으로 추정한 참고값입니다.",
-  caution: "분유 사용량은 아이마다 다르고, 가격은 구매 시점과 옵션에 따라 달라질 수 있습니다.",
-  updatedAt: "2026년 3월 기준",
+  subtitle: "분유를 고르면 한 달 분유값과 돌까지 드는 총비용을 바로 계산. 2026년 12월 판매가로 명작·임페리얼·압타밀 등 10종을 비교하고, 내가 산 가격으로 바꿔 볼 수 있습니다.",
+  updatedAt: `${FORMULA_PRICE_DATE} 다나와 1단계 3캔 묶음 가격`,
 };
 
 export type FormulaBrand = {
   id: string;
   name: string;
-  position: string;
-  defaultPricePer100g: number;
-  canSize: number;
-  canPrice: number;
-  color: string;
   tag: string;
-  desc: string;
-  affiliateUrl: string;
+  defaultPricePer100g: number;
+  color: string;
+  /** 제휴 링크가 없는 제품은 쿠팡 검색으로 보낸다 */
+  affiliateUrl?: string;
 };
 
-export const BRANDS: FormulaBrand[] = [
-  {
-    id: "absoluteMungjak",
-    name: "앱솔루트 명작 2FL",
-    position: "국내 대표 / 대중형",
-    defaultPricePer100g: 2750,
-    canSize: 800,
-    canPrice: 22000,
-    color: "#0F6E56",
-    tag: "베스트셀러",
-    desc: "국내 시장에서 가장 대중적으로 비교되는 기본 라인",
-    affiliateUrl: "https://link.coupang.com/a/eaDhQj",
-  },
-  {
-    id: "imperialDreamXO",
-    name: "임페리얼드림XO",
-    position: "국내 대표 / 대중형",
-    defaultPricePer100g: 2875,
-    canSize: 800,
-    canPrice: 23000,
-    color: "#1565C0",
-    tag: "스테디셀러",
-    desc: "국내 인지도가 높은 스테디셀러 분유",
-    affiliateUrl: "https://link.coupang.com/a/eaDiwz",
-  },
-  {
-    id: "iamMother",
-    name: "아이엠마더",
-    position: "국내 대표 / 중상",
-    defaultPricePer100g: 3694,
-    canSize: 800,
-    canPrice: 29550,
-    color: "#E65100",
-    tag: "중상급",
-    desc: "국내 상위권 수요가 있는 중상급 라인",
-    affiliateUrl: "https://link.coupang.com/a/eaDkeJ",
-  },
-  {
-    id: "pasturWithmom",
-    name: "파스퇴르 위드맘 100일 제왕",
-    position: "국내 대표 / 중상",
-    defaultPricePer100g: 4200,
-    canSize: 750,
-    canPrice: 31500,
-    color: "#6A1B9A",
-    tag: "민감군",
-    desc: "신생아 초기 민감군에서 자주 비교되는 라인",
-    affiliateUrl: "https://link.coupang.com/a/eaDlPg",
-  },
-  {
-    id: "absoluteOrganic",
-    name: "앱솔루트 유기농 궁",
-    position: "국내 프리미엄 / 유기농",
-    defaultPricePer100g: 3988,
-    canSize: 800,
-    canPrice: 31900,
-    color: "#2E7D32",
-    tag: "유기농",
-    desc: "명작보다 한 단계 프리미엄인 국내 유기농 라인",
-    affiliateUrl: "https://link.coupang.com/a/eaDnHQ",
-  },
-  {
-    id: "iamMotherOrganic",
-    name: "아이엠마더 유기농 오가닉",
-    position: "국내 프리미엄 / 오가닉",
-    defaultPricePer100g: 4613,
-    canSize: 800,
-    canPrice: 36900,
-    color: "#4CAF50",
-    tag: "오가닉",
-    desc: "오가닉 계열로 비교되는 국내 프리미엄 제품",
-    affiliateUrl: "https://link.coupang.com/a/eaDs3s",
-  },
-  {
-    id: "truMomPremium",
-    name: "트루맘 뉴클래스 슈퍼프리미엄",
-    position: "국내 프리미엄",
-    defaultPricePer100g: 4975,
-    canSize: 800,
-    canPrice: 39800,
-    color: "#FF9800",
-    tag: "국내 프리미엄",
-    desc: "뉴트리시아 계열과 자주 비교되는 프리미엄 라인",
-    affiliateUrl: "https://link.coupang.com/a/eaDuh5",
-  },
-  {
-    id: "aptamil",
-    name: "압타밀 프로푸트라 어드밴스",
-    position: "해외 대표 / 프리미엄",
-    defaultPricePer100g: 5938,
-    canSize: 800,
-    canPrice: 47500,
-    color: "#0097A7",
-    tag: "해외 인기",
-    desc: "직구와 병행 수요가 높은 해외 대표 브랜드",
-    affiliateUrl: "https://link.coupang.com/a/eaDo4a",
-  },
-  {
-    id: "hipp",
-    name: "힙 유기농 콤비오틱",
-    position: "해외 대표 / 유기농 프리미엄",
-    defaultPricePer100g: 6225,
-    canSize: 800,
-    canPrice: 49800,
-    color: "#388E3C",
-    tag: "해외 유기농",
-    desc: "유기농 선호층에서 자주 찾는 수입 분유",
-    affiliateUrl: "https://link.coupang.com/a/eaDp5J",
-  },
-  {
-    id: "illuma",
-    name: "일루마 1단계",
-    position: "초프리미엄 / 수입",
-    defaultPricePer100g: 8260,
-    canSize: 810,
-    canPrice: 66910,
-    color: "#9C27B0",
-    tag: "초프리미엄",
-    desc: "가격대가 가장 높은 프리미엄 수입 분유",
-    affiliateUrl: "https://link.coupang.com/a/eaDrli",
-  },
+// [계산기 id(공유 링크에 쓰이므로 바꾸지 않는다), 가격 자료 id, 그래프 색, 쿠팡 링크]
+const BRAND_ROWS: [string, string, string, string?][] = [
+  ["imperialDreamXO", "imperial", "#1565C0", "https://link.coupang.com/a/eaDiwz"],
+  ["absoluteMungjak", "absolute", "#0F6E56", "https://link.coupang.com/a/eaDhQj"],
+  ["absoluteOrganic", "absolute-organic", "#2E7D32", "https://link.coupang.com/a/eaDnHQ"],
+  ["iamMother", "iammother", "#E65100", "https://link.coupang.com/a/eaDkeJ"],
+  ["pasturWithmom", "withmom", "#6A1B9A", "https://link.coupang.com/a/eaDlPg"],
+  ["truMomPremium", "truemom", "#FF9800", "https://link.coupang.com/a/eaDuh5"],
+  ["goatSignature", "goat", "#795548"],
+  ["hipp", "hipp", "#388E3C", "https://link.coupang.com/a/eaDp5J"],
+  ["aptamil", "aptamil", "#0097A7", "https://link.coupang.com/a/eaDo4a"],
+  ["illuma", "illuma", "#9C27B0", "https://link.coupang.com/a/eaDrli"],
 ];
+
+export const BRANDS: FormulaBrand[] = BRAND_ROWS.map(([id, productId, color, affiliateUrl]) => {
+  const product = FORMULA_PRODUCTS.find((p) => p.id === productId)!;
+  return { id, name: product.name, tag: product.kind, defaultPricePer100g: per100g(product), color, affiliateUrl };
+});
 
 export type MonthlyUsageRange = {
   label: string;
@@ -158,32 +51,22 @@ export const MONTHLY_USAGE_RANGES: MonthlyUsageRange[] = [
   { label: "10~12개월", monthStart: 10, monthEnd: 12, dailyGrams: 70, note: "이유식 비중 확대" },
 ];
 
-export const AFFILIATE_PRODUCTS = [
-  {
-    tag: "베스트셀러",
-    title: "앱솔루트 명작 2FL",
-    desc: "100g당 2,750원 수준의 국내 대표 대중형 분유",
-    url: "https://link.coupang.com/a/eaDhQj",
-  },
-  {
-    tag: "해외 인기",
-    title: "압타밀 프로푸트라 어드밴스",
-    desc: "100g당 5,938원 수준의 수입 분유 비교군",
-    url: "https://link.coupang.com/a/eaDo4a",
-  },
-  {
-    tag: "초프리미엄",
-    title: "일루마 1단계",
-    desc: "100g당 8,260원 수준의 프리미엄 수입 분유",
-    url: "https://link.coupang.com/a/eaDrli",
-  },
-  {
-    tag: "해외 유기농",
-    title: "힙 유기농 콤비오틱",
-    desc: "100g당 6,225원 수준의 유기농 수입 분유",
-    url: "https://link.coupang.com/a/eaDp5J",
-  },
-];
+const won = (value: number) => `${value.toLocaleString("ko-KR")}원`;
+const manWon = (value: number) => `${Math.round(value / 10_000)}만원`;
+const priceOf = (id: string) => BRANDS.find((brand) => brand.id === id)!.defaultPricePer100g;
+
+/** 태어나서 돌까지(0~11개월) 쓰는 분유. 한 달은 30일 */
+export const YEAR_GRAMS = Array.from({ length: 12 }, (_, age) =>
+  MONTHLY_USAGE_RANGES.find((row) => age >= row.monthStart && age <= row.monthEnd)!.dailyGrams * 30,
+).reduce((sum, grams) => sum + grams, 0);
+const PEAK_GRAMS = Math.max(...MONTHLY_USAGE_RANGES.map((row) => row.dailyGrams)) * 30;
+const yearCost = (id: string) => manWon((priceOf(id) * YEAR_GRAMS) / 100);
+const peakCost = (id: string) => `약 ${((priceOf(id) * PEAK_GRAMS) / 1_000_000).toFixed(1)}만원`;
+
+export const AFFILIATE_PRODUCTS = ["imperialDreamXO", "absoluteMungjak", "hipp", "aptamil"].map((id) => {
+  const brand = BRANDS.find((item) => item.id === id)!;
+  return { tag: brand.tag, title: brand.name, desc: `100g당 ${won(brand.defaultPricePer100g)}, 돌까지 약 ${yearCost(id)}`, url: brand.affiliateUrl! };
+});
 
 export const EXTERNAL_REFERENCE_LINKS = [
   {
@@ -203,30 +86,38 @@ export const EXTERNAL_REFERENCE_LINKS = [
   },
 ];
 
+export const PAGE_INTRO = [
+  `분유만 먹이면 태어나서 돌까지 약 ${YEAR_GRAMS.toLocaleString("ko-KR")}g, 800g 캔으로 ${Math.round(YEAR_GRAMS / 800)}캔 정도를 쓴다고 봅니다. ${FORMULA_PRICE_DATE} 다나와 가격으로 계산하면 임페리얼드림 XO 골드는 약 ${yearCost("imperialDreamXO")}, 앱솔루트 명작 2FL은 약 ${yearCost("absoluteMungjak")}, 압타밀은 약 ${yearCost("aptamil")}, 일루마는 약 ${yearCost("illuma")}입니다. 같은 양을 먹여도 제품에 따라 세 배까지 차이가 납니다.`,
+  `한 달 분유값은 아기 월령에 따라 달라집니다. 하루 사용량을 0~1개월 80g, 2~3개월 120g, 4~6개월 140g, 7~9개월 100g, 10~12개월 70g으로 잡았기 때문에 4~6개월에 가장 많이 듭니다. 이때 한 달 비용은 앱솔루트 명작 2FL이 ${peakCost("absoluteMungjak")}, 압타밀이 ${peakCost("aptamil")}입니다. 이유식을 시작하면 다시 줄어듭니다.`,
+  "제품을 비교할 때는 캔 가격보다 100g당 가격을 보는 편이 정확합니다. 캔 하나에 750g, 800g, 810g처럼 담긴 양이 다르고 묶음 수에 따라서도 단가가 달라지기 때문입니다. 산 가격을 전체 그램 수로 나눈 뒤 100을 곱하면 됩니다. 이 숫자를 제품 옆 칸에 넣으면 내가 산 가격으로 다시 계산합니다.",
+  "모유와 섞어 먹인다면 분유를 먹이는 비율만큼만 보면 됩니다. 절반을 분유로 먹이면 결과의 절반, 하루 세 번 가운데 한 번이면 3분의 1 정도입니다. 유축기와 저장팩처럼 모유를 먹일 때 드는 돈까지 함께 비교하려면 모유수유 vs 분유 비용 계산기를 이용하세요. 이 계산기는 분유 가격만 다룹니다.",
+  "처음에 들어 있는 가격은 1단계 제품 3캔 묶음의 다나와 대표 가격입니다. 배송비와 카드 할인은 넣지 않았고, 1단계 가격을 돌까지 그대로 쓴다고 단순하게 계산합니다. 실제로는 2단계와 3단계로 넘어가면서 가격이 달라지고, 행사 때 사거나 여러 캔을 묶어 사면 더 쌀 수 있습니다. 사기 직전에 판매처 가격을 한 번 더 확인하세요.",
+];
+
 export const PAGE_FAQ = [
   {
+    question: "분유만 먹이면 한 달에 얼마나 드나요?",
+    answer: `가장 많이 먹는 4~6개월을 기준으로 앱솔루트 명작 2FL은 한 달 ${peakCost("absoluteMungjak")}, 아이엠마더는 ${peakCost("iamMother")}, 압타밀은 ${peakCost("aptamil")}입니다. 하루 140g을 30일 먹이는 조건이며 아기마다 먹는 양이 다릅니다.`,
+  },
+  {
+    question: "돌까지 분유값은 모두 얼마인가요?",
+    answer: `이 페이지에 있는 ${BRANDS.length}개 제품으로 계산하면 약 ${yearCost("imperialDreamXO")}에서 ${yearCost("illuma")}입니다. 12개월 동안 ${YEAR_GRAMS.toLocaleString("ko-KR")}g을 먹인다고 본 추정 금액입니다.`,
+  },
+  {
     question: "분유는 언제까지 먹이나요?",
-    answer: "보통 만 12개월 전후까지 분유를 사용하고, 이후에는 생우유로 전환하는 경우가 많습니다. 이 계산기는 돌까지를 기본 구간으로 두고, 최대 18개월까지도 비교할 수 있게 구성했습니다.",
+    answer: "보통 돌 무렵까지 분유를 먹이고 그 뒤에 생우유로 바꾸는 경우가 많습니다. 처음에는 돌까지로 맞춰 두었고, 최대 18개월까지 늘려 볼 수 있습니다. 바꾸는 시기는 소아청소년과에서 상담하세요.",
   },
   {
     question: "신생아는 분유를 하루에 얼마나 먹나요?",
-    answer: "신생아 초기에는 적은 양을 자주 먹고, 2~6개월 구간에서 사용량이 가장 커지는 경우가 많습니다. 이 계산기는 완전 분유 수유 기준의 평균 사용량을 월령별로 단순화해 적용합니다.",
+    answer: "이 계산기는 0~1개월을 분유 가루로 하루 80g으로 잡았습니다. 신생아는 적은 양을 자주 먹고 자라면서 양이 늘어납니다. 월령별 평균을 단순하게 정한 값이라 우리 아기가 먹는 양과 다를 수 있습니다.",
   },
   {
-    question: "1단계, 2단계, 3단계 분유 차이가 있나요?",
-    answer: "단계별로 권장 월령과 영양 성분 비율이 다릅니다. 이 페이지는 세부 단계 차이보다는 100g당 가격과 월령별 총 사용량을 중심으로 브랜드 비용을 비교하는 용도입니다.",
+    question: "가격은 언제, 어디 기준인가요?",
+    answer: `${FORMULA_PRICE_DATE} 다나와에서 본 1단계 3캔 묶음의 대표 가격입니다. 시장 전체의 최저가는 아니며 배송비와 카드 할인은 넣지 않았습니다. 제품 옆 칸의 100g당 가격은 직접 바꿀 수 있습니다.`,
   },
   {
-    question: "브랜드는 어떻게 비교하면 좋나요?",
-    answer: "가성비를 먼저 보면 앱솔루트 명작, 임페리얼XO 같은 국내 대표군이 유리하고, 유기농이나 수입 프리미엄을 선호하면 힙, 압타밀, 일루마 같은 브랜드를 같이 놓고 총액 차이를 보는 방식이 가장 현실적입니다.",
-  },
-  {
-    question: "왜 돌 전후 비용 차이가 크게 나나요?",
-    answer: "생후 3~6개월 전후가 분유 소비량이 가장 큰 구간이기 때문입니다. 브랜드를 바꾸거나 할인 시점에 대용량으로 구매하면 연간 비용 차이가 크게 벌어질 수 있습니다.",
-  },
-  {
-    question: "계산 결과와 실제 비용이 왜 다를 수 있나요?",
-    answer: "이 값은 월령별 평균 사용량과 현재 입력한 100g당 가격을 기준으로 계산한 추정치입니다. 혼합 수유 여부, 이유식 시작 시점, 할인 행사 여부에 따라 실제 지출은 달라질 수 있습니다.",
+    question: "비싼 분유가 더 좋은가요?",
+    answer: "가격만으로는 알 수 없습니다. 이 계산기는 비용만 비교하고 영양이나 아기에게 맞는지는 보여 주지 않습니다. 소화 문제나 알레르기가 걱정되면 소아청소년과에서 상담하세요.",
   },
 ];
 
@@ -239,6 +130,8 @@ export const NEXT_CALCULATOR = {
 };
 
 export const relatedLinks = [
+  { href: "/reports/baby-formula-brand-cost-comparison-2026/", label: "분유 가격 비교표 2026" },
+  { href: "/tools/breastfeeding-vs-formula-cost/", label: "모유수유 vs 분유 비용 계산기" },
   { href: "/play/raise-child-to-20/", label: "아이 스무 살까지 키우기 (육아비 시뮬레이션)" },
   { href: "/tools/diaper-cost/", label: "아기 기저귀값 계산기" },
   { href: "/tools/birth-support-total/", label: "출산~2세 총지원금 계산기" },
