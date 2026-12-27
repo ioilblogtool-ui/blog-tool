@@ -29,6 +29,7 @@ const MAIN = [
   ["minimum-wage-2027", "#mw27Hourly", "12000", "#mw27GrossVal", "2,508,000원"], // 12,000 × 209시간
   ["security-guard-salary-calculator-2026", '[data-sgsc="breakHours"]', "10", '[data-sgsc-result="netPay"]'],
   ["apartment-holding-tax", '[data-aht="officialPrice"]', "1500000000", '[data-aht-output="totalHoldingTax"]'],
+  ["formula-cost", "#fcDurationSlider", "6", "#fc-min-cost", "약 53만원"], // 임페리얼 2,618원 × 20,400g ÷ 100
   ["loan-refinancing-calculator", "#lrcCurrentRate", "5.5", "#lrcNetSaving"],
   ["fire-calculator", "#fireCurrentAge", "40", "#fireTargetAssetValue"],
   ["gift-tax-calculator", '[data-gtc-input="giftAmount"]', "120000000", '[data-gtc-output="finalTax"]', "6,790,000원"], // (1.2억 − 5천만) × 10% − 3%

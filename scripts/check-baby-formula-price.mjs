@@ -42,6 +42,17 @@ for (const old of ["20,160", "베베쿡 유기농", "2026년 6월", "9개 브랜
   if (html.includes(old)) errors.push(`옛 문구 "${old}"가 남음`);
 }
 
+// 분유값 계산기: 같은 제품을 같은 단가로 계산하고, 옛 가격과 잘못된 안내가 없는지
+const calc = readFileSync(new URL("../dist/tools/formula-cost/index.html", import.meta.url), "utf8");
+const brands = JSON.parse(calc.match(/id="formulaCostConfig"[^>]*>([\s\S]*?)<\/script>/)[1]).BRANDS;
+if (brands.length !== products.length) errors.push(`계산기 제품이 ${brands.length}개`);
+for (const [name, , unit] of products) {
+  const brand = brands.find((b) => b.name === name);
+  if (!brand || `${brand.defaultPricePer100g.toLocaleString("ko-KR")}원` !== unit) errors.push(`계산기 ${name}: ${brand?.defaultPricePer100g} (맞는 값 ${unit})`);
+}
+for (const text of ["37,800g", "약 99만원", "약 305만원", "약 11.5만원", "약 17.3만원", "월평균"]) if (!calc.includes(text)) errors.push(`계산기에 "${text}" 없음`);
+for (const old of ["2026년 3월", "2,750원", "8,260원", "최대 5개", "캔 평균", "아이엠마더 유기농"]) if (calc.includes(old)) errors.push(`계산기에 옛 문구 "${old}"`);
+
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);

@@ -33,7 +33,7 @@ const fmtWon = (n) => `${fmt(n)}원`;
 const fmtMan = (n) => {
   const man = n / 10000;
   return man >= 10
-    ? `약 ${Math.round(man / 10) * 10}만원`
+    ? `약 ${Math.round(man).toLocaleString("ko-KR")}만원`
     : `약 ${man.toFixed(1)}만원`;
 };
 
@@ -110,9 +110,9 @@ function calculate() {
 
   // KPI 업데이트
   elMinCost.textContent  = fmtMan(cheapest.totalCost);
-  elMinBrand.textContent = cheapest.name;
+  elMinBrand.textContent = `${cheapest.name} · 월평균 ${fmtMan(cheapest.monthlyAvg)}`;
   elMaxCost.textContent  = fmtMan(priciest.totalCost);
-  elMaxBrand.textContent = priciest.name;
+  elMaxBrand.textContent = `${priciest.name} · 월평균 ${fmtMan(priciest.monthlyAvg)}`;
 
   if (results.length >= 2) {
     elSaveAmount.textContent = fmtMan(saveAmt);
@@ -153,7 +153,7 @@ function renderChart(months, monthlyArr, results) {
   const ctx = document.getElementById("fc-monthly-chart");
   if (!ctx) return;
 
-  const labels = Array.from({ length: months }, (_, i) => `${i + 1}개월`);
+  const labels = Array.from({ length: months }, (_, i) => `${i}개월`);
 
   const datasets = results.map((b) => ({
     label: b.name,
