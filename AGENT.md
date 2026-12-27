@@ -121,6 +121,14 @@ npm run check:all
 npm run check:mapping
 ```
 
+### 기존 페이지 본문을 고쳤을 때
+
+사이트맵 날짜를 오늘로 바꾼다. 날짜가 그대로면 네이버·Bing 자동 알림에서 빠지고, PR CI 가 실패한다. 계산 스크립트만 고쳐 결과가 달라진 경우는 CI 가 모르므로 꼭 직접 바꾼다.
+
+```bash
+node scripts/sitemap-dates.mjs tools/salary reports/teacher-salary-2026
+```
+
 ---
 
 ## 6. 파일 네이밍 컨벤션
