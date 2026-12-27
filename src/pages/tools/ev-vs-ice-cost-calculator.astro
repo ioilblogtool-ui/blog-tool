@@ -1,4 +1,5 @@
 ---
+import { FUEL_SOURCE } from "../../data/fuelPrices";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
@@ -86,6 +87,7 @@ const formatWon = (v: number) => `${nf.format(Math.round(v / 10_000))}만원`;
         title="계산 전 확인"
         lines={[
           EVC_META.caution,
+          `연료 단가는 ${FUEL_SOURCE}입니다.`,
           "보조금은 지자체·차종·연도별 예산 소진 상황에 따라 달라집니다. 구매 전 반드시 해당 지자체에 확인하세요.",
           "취득세 감면은 2026년 기준이며 세제 개편에 따라 변경될 수 있습니다.",
         ]}
@@ -178,8 +180,8 @@ const formatWon = (v: number) => `${nf.format(Math.round(v / 10_000))}만원`;
         </div>
         <div class="evc-field-group">
           <label class="field">
-            <span>휘발유 단가 <em class="evc-badge evc-badge--reference">참고</em></span>
-            <input id="evcFuelPriceInput" type="number" class="input-number" value="1750" min="800" max="4000" />
+            <span>연료 단가 <em class="evc-badge evc-badge--reference">참고</em></span>
+            <input id="evcFuelPriceInput" type="number" class="input-number" value={EVC_DEFAULT_COMMON.fuelPricePerLiter} min="800" max="4000" />
             <small>원/L</small>
           </label>
         </div>

@@ -1,4 +1,5 @@
 import { calcTripCost as calcTrip } from "../../public/scripts/hometown-trip-core.js";
+import { FUEL_PRICE, FUEL_SOURCE } from "./fuelPrices";
 
 export const HTC_META = {
   slug: "hometown-trip-cost-calculator",
@@ -75,7 +76,7 @@ export const HTC_CAR_DEFAULTS: Record<CarType, { fuelEfficiencyKmPerLiter: numbe
   suv: { fuelEfficiencyKmPerLiter: 9, label: "SUV·RV" },
 };
 
-export const HTC_DEFAULT_FUEL_PRICE = 1_830;
+export const HTC_DEFAULT_FUEL_PRICE = FUEL_PRICE.gasoline;
 export const HTC_DEFAULT_MAINTENANCE_COST_PER_KM = 100;
 
 // 명절 정체는 확정 수치가 아니라 참고용 배율 범위입니다.
@@ -230,6 +231,7 @@ export const HTC_SEO_CONTENT = {
   criteria: [
     "KTX 서울~부산 54,400원은 2026년 9월 통합 이후 운임이고, 수서역 출발 요금과 서울~대구·고속버스 요금은 확인이 필요한 추정값입니다.",
     "비용은 왕복, 시간은 편도 기준입니다.",
+    `유가 기본값은 휘발유 ${FUEL_SOURCE}이며 10원 단위로 반올림했습니다.`,
     "역·터미널 이동시간·비용은 사용자 입력값이며, 거주지에 따라 달라질 수 있습니다.",
     "명절 정체 시간은 확정치가 아닌 시나리오 범위(평시/보통 정체/극심한 정체)로 제공합니다.",
   ],
