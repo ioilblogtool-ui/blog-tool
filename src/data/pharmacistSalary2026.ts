@@ -181,7 +181,7 @@ export const PH_INTRO = [
 export const PHARMACIST_FAQ = [
   {
     q: "약사 평균 연봉은 얼마인가요?",
-    a: `보건복지부 조사에서 2023년 병원과 약국 등에서 일하는 약사의 평균 연봉은 세전 ${formatMan(PHARMACIST_AVG_2023)}입니다. 전부 월급으로 받는다고 보면 한 달 실수령은 약 ${num(monthlyNetMan(PHARMACIST_AVG_2023))}만 원으로 추정됩니다.`,
+    a: `보건복지부 조사에서 2023년 병원과 약국 등에서 일하는 약사의 평균 연봉은 세전 ${formatMan(PHARMACIST_AVG_2023)}입니다. 전부 월급으로 받는다고 보면 2026년 요율로 한 달 실수령은 약 ${num(monthlyNetMan(PHARMACIST_AVG_2023))}만 원으로 추정됩니다.`,
   },
   {
     q: "대학병원 약사 초봉은 얼마인가요?",

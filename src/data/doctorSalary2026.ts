@@ -71,7 +71,7 @@ export const formatMan = (man: number) => {
 };
 
 /** 연봉(만 원)을 전부 월급으로 받을 때의 월 실수령(만 원). 1인 가구, 2026년 요율 */
-export const monthlyNetMan = (annualMan: number) => Math.round(estimateSalaryNet(annualMan * 10_000).monthlyNet / 10_000);
+export const monthlyNetMan = (annualMan: number, year = "2026") => Math.round(estimateSalaryNet(annualMan * 10_000, { year }).monthlyNet / 10_000);
 
 // ─── 2023년 평균 ────────────────────────────────────────────
 export const DOCTOR_AVG_2023 = 28_518;

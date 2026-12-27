@@ -1,9 +1,12 @@
 import { fromGross, fromNet, maxNetMan, MAX_ANNUAL_MAN, MAX_FAMILY } from "./doctor-salary-core.js?v=20261225";
+import { initPayrollYear } from "./payroll-year.js";
 
 const $ = (id) => document.getElementById(id);
 const presets = JSON.parse($("dscConfig").textContent);
 const DEFAULT = { mode: presets[0].mode, amount: presets[0].amount, dependents: 0, children: 0 };
 const state = { ...DEFAULT };
+const payrollYear = initPayrollYear(() => render(), ["amount"]);
+const familyInput = () => ({ dependents: state.dependents, children: state.children, year: payrollYear.value });
 
 const num = (n) => Math.round(n).toLocaleString("ko-KR");
 const formatWon = (won) => {
@@ -16,7 +19,7 @@ const digits = (text) => Number(String(text).replace(/[^\d]/g, "")) || 0;
 const clampInt = (value, max) => Math.min(max, Math.max(0, Math.floor(Number(value) || 0)));
 
 function render({ keepAmount = false } = {}) {
-  const family = { dependents: state.dependents, children: state.children };
+  const family = familyInput();
   const isNet = state.mode === "net";
   const max = isNet ? maxNetMan(family) : MAX_ANNUAL_MAN;
   const over = state.amount > max;
@@ -65,7 +68,7 @@ function readUrl() {
 
 document.querySelectorAll('input[name="dscMode"]').forEach((el) => el.addEventListener("change", () => {
   // 금액은 유지하지 않고, 지금 결과에 해당하는 금액으로 바꾼다
-  const family = { dependents: state.dependents, children: state.children };
+  const family = familyInput();
   const valid = state.amount && state.amount <= (state.mode === "net" ? maxNetMan(family) : MAX_ANNUAL_MAN);
   if (valid) {
     state.amount = el.value === "net"
@@ -88,10 +91,10 @@ document.querySelectorAll("[data-preset]").forEach((el) => el.addEventListener("
   Object.assign(state, { mode, amount });
   render();
 }));
-$("dscResetBtn").addEventListener("click", () => { Object.assign(state, DEFAULT); render(); });
+$("dscResetBtn").addEventListener("click", () => { Object.assign(state, DEFAULT); payrollYear.reset(); render(); });
 $("dscCopyBtn").addEventListener("click", async (e) => {
   const url = new URL(window.location.pathname, window.location.origin);
-  url.search = new URLSearchParams({ mode: state.mode, amount: state.amount, dep: state.dependents, child: state.children }).toString();
+  url.search = new URLSearchParams({ mode: state.mode, amount: state.amount, dep: state.dependents, child: state.children, year: payrollYear.value }).toString();
   const button = e.currentTarget;
   const label = button.textContent;
   try {

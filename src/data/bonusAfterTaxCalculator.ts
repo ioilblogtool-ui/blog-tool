@@ -1,3 +1,8 @@
+import { estimateBonusNet } from "../../public/scripts/payroll-estimate-2026-core.js";
+
+/** 예시표·본문·FAQ 에 쓰는 요율 연도 */
+export const BAT_EXAMPLE_YEAR = "2027";
+
 export type BonusPaymentMethod = "single" | "twoInstallments" | "fourInstallments";
 export type IncomeTaxMode = "simple" | "conservative" | "manual";
 
@@ -165,6 +170,10 @@ export const BAT_PRESETS: BonusAfterTaxPreset[] = [
   },
 ];
 
+const manWon = (won: number) => `${Math.round(won / 10_000).toLocaleString("ko-KR")}만 원`;
+const faq3000 = estimateBonusNet({ annualSalary: 90_000_000, bonus: 30_000_000, year: BAT_EXAMPLE_YEAR });
+const faq1000 = estimateBonusNet({ annualSalary: 70_000_000, bonus: 10_000_000, year: BAT_EXAMPLE_YEAR });
+
 export const BAT_FAQ: FaqItem[] = [
   {
     question: "성과급에도 세금이 붙나요?",
@@ -179,12 +188,12 @@ export const BAT_FAQ: FaqItem[] = [
   {
     question: "성과급 3천만 원이면 세후 얼마인가요?",
     answer:
-      "연봉에 따라 크게 달라집니다. 1인 가구·기본공제 기준으로 연봉 9,000만 원인 사람이 성과급 3,000만 원을 받으면 연간 소득세가 약 698만 원, 지방소득세가 약 70만 원 늘고 건강·장기요양·고용보험이 약 149만 원 붙어 세후 약 2,083만 원(약 69%)이 남습니다. 연봉이 높을수록 성과급에 붙는 한계세율이 올라가 실수령률은 더 낮아집니다.",
+      `연봉에 따라 크게 달라집니다. 2027년 요율과 1인 가구·기본공제 기준으로 연봉 9,000만 원인 사람이 성과급 3,000만 원을 받으면 연간 소득세가 약 ${manWon(faq3000.incomeTax)}, 지방소득세가 약 ${manWon(faq3000.localTax)} 늘고 건강·장기요양·고용보험이 약 ${manWon(faq3000.health + faq3000.longTermCare + faq3000.employment)} 붙어 세후 약 ${manWon(faq3000.net)}(약 ${Math.round(faq3000.netRate)}%)이 남습니다. 연봉이 높을수록 성과급에 붙는 한계세율이 올라가 실수령률은 더 낮아집니다.`,
   },
   {
     question: "성과급 세율은 연봉의 평균 세율과 같나요?",
     answer:
-      "아닙니다. 성과급은 기존 연봉 위에 얹히는 소득이라 평균 세율이 아니라 그 위 구간의 한계세율(15%·24%·35% 등)이 적용됩니다. 예를 들어 연봉 7,000만 원에 성과급 1,000만 원이면 과세표준이 24% 구간으로 넘어가 성과급 소득세가 약 188만 원(실효 약 19%)으로 계산됩니다.",
+      `아닙니다. 성과급은 기존 연봉 위에 얹히는 소득이라 평균 세율이 아니라 그 위 구간의 한계세율(15%·24%·35% 등)이 적용됩니다. 예를 들어 연봉 7,000만 원에 성과급 1,000만 원이면 과세표준이 24% 구간으로 넘어가 성과급 소득세가 약 ${manWon(faq1000.incomeTax)}(실효 약 ${Math.round(faq1000.effectiveTaxRate)}%)으로 계산됩니다.`,
   },
   {
     question: "성과급 세금은 연말정산 때 다시 정산되나요?",
