@@ -1,3 +1,4 @@
+import { BASE_RATE, BASE_RATE_DATE, BASE_RATE_LABEL } from "./baseRate.ts";
 import type { ToolCategory } from "./categories";
 
 export type PreviewStat = {
@@ -1371,7 +1372,7 @@ export const tools: ToolMeta[] = [
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
-      { label: "법정 상한", value: "연 5.25%", context: "2026-11 기준금리 3.25%" },
+      { label: "법정 상한", value: `연 ${Math.min(10, BASE_RATE + 2).toFixed(2)}%`, context: `${BASE_RATE_DATE.slice(0, 7)} 기준금리 ${BASE_RATE_LABEL}` },
       { label: "핵심 비교", value: "총비용 + 유불리", context: "전세 vs 월세" },
     ],
   },
