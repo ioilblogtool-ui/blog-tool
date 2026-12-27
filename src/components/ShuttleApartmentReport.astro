@@ -1,0 +1,166 @@
+---
+// 삼성전자·SK하이닉스 셔틀 아파트 리포트의 공통 화면. 문구는 각 데이터 파일에서 받는다.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteHeader from "./SiteHeader.astro";
+import CalculatorHero from "./CalculatorHero.astro";
+import InfoNotice from "./InfoNotice.astro";
+import SeoContent from "./SeoContent.astro";
+import { SH_PERIOD, SH_SOURCES, areaRange, formatPrice, formatRange, nearest, shApartments } from "../data/shuttleApartments2026";
+import type { ShArea, ShSource } from "../data/shuttleApartments2026";
+import { withBase } from "../utils/base";
+import "../styles/scss/pages/_opportunities-202605.scss";
+import "../styles/scss/pages/_shuttle-apartments.scss";
+
+interface Props {
+  report: {
+    title: string;
+    description: string;
+    eyebrow: string;
+    heading: string;
+    lead: string;
+    cards: { label: string; value: string; text: string }[];
+    message: string;
+    areas: ShArea[];
+    shuttleFacts: { title: string; text: string; source: ShSource }[];
+    sources: ShSource[];
+    actions: { href: string; label: string }[];
+    introTitle: string;
+    intro: string[];
+    faq: { question: string; answer: string }[];
+    related: { href: string; label: string }[];
+  };
+}
+const { report } = Astro.props;
+const reported = report.areas.flatMap((area) => area.ids).map((id) => shApartments[id]).filter((item) => item.shuttle)
+  .filter((item, index, list) => list.findIndex((other) => other.name === item.name) === index) // 면적이 여러 개인 단지는 한 번만
+  .sort((a, b) => Number(b.shuttle!.samsung || b.shuttle!.hynix) - Number(a.shuttle!.samsung || a.shuttle!.hynix));
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: report.title,
+  description: report.description,
+  inLanguage: "ko-KR",
+  dateModified: SH_PERIOD.asOf,
+  author: { "@type": "Organization", name: "비교계산소" },
+};
+---
+
+<BaseLayout title={report.title} description={report.description} jsonLd={jsonLd}>
+  <SiteHeader />
+  <main class="container page-shell report-page op-page sha-page">
+    <CalculatorHero eyebrow={report.eyebrow} title={report.heading} description={report.lead} />
+    <InfoNotice title="자료 기준" lines={[
+      `가격은 ${SH_PERIOD.label}에 계약한 매매의 중간값입니다. ${SH_PERIOD.asOf}에 국토교통부 실거래가 공개시스템에서 조회했고, 해제된 계약과 직거래는 뺐습니다.`,
+      "회사는 셔틀 노선을 외부에 공개하지 않습니다. 언론에 나온 단지만 따로 표시했으며, 지금도 다니는지는 회사 안내로 확인하세요.",
+    ]} />
+
+    <section class="op-section" aria-label="핵심 요약">
+      <div class="op-result-grid">
+        {report.cards.map((card, index) => (
+          <article class:list={["op-result-card", index === 0 && "op-result-card--main"]}><p>{card.label}</p><strong>{card.value}</strong><span>{card.text}</span></article>
+        ))}
+      </div>
+      <p class="op-message">{report.message}</p>
+    </section>
+
+    <section class="op-section" id="areas">
+      <h2>지역별 84㎡ 실거래가 한눈에 보기</h2>
+      <div class="op-table-wrap sha-areas" role="region" aria-label="지역별 가격 표" tabindex="0">
+        <table>
+          <thead><tr><th>지역</th><th>84㎡ 매매 중간값</th></tr></thead>
+          <tbody>{report.areas.map((area) => <tr><td><a href={`#area-${area.ids[0]}`}>{area.name}</a></td><td><b>{formatRange(areaRange(area))}</b></td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="op-message">아래에 실은 대표 단지의 가격 범위입니다. 지역 전체 평균이 아니며, 지역 이름을 누르면 단지별 가격으로 이동합니다.</p>
+    </section>
+
+    <section class="op-section" id="shuttle">
+      <h2>셔틀이 선다고 보도된 단지</h2>
+      <div class="op-table-wrap sha-reported" role="region" aria-label="셔틀 보도 단지 표" tabindex="0">
+        <table>
+          <thead><tr><th>단지와 셔틀</th><th>매매 중간값</th><th>보도</th></tr></thead>
+          <tbody>
+            {reported.map((item) => (
+              <tr>
+                <td><b>{item.name}</b><small>{item.dong}</small><span class="sha-badge">{item.shuttle!.label}</span></td>
+                <td>{formatPrice(item.median)}<small>{item.size}㎡</small></td>
+                <td><a href={SH_SOURCES[item.shuttle!.source].href} target="_blank" rel="noopener noreferrer">{SH_SOURCES[item.shuttle!.source].label}</a><small>{SH_SOURCES[item.shuttle!.source].date}</small></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="op-message">기사도 정류장 위치나 시간표까지 싣지는 않았습니다. 표에 없는 단지에 셔틀이 없다는 뜻은 아닙니다.</p>
+      <div class="op-card-grid">
+        {report.shuttleFacts.map((fact) => (
+          <article><strong>{fact.title}</strong><p>{fact.text}</p><a href={SH_SOURCES[fact.source].href} target="_blank" rel="noopener noreferrer">{SH_SOURCES[fact.source].label} {SH_SOURCES[fact.source].date.slice(0, 4)}년</a></article>
+        ))}
+      </div>
+    </section>
+
+    <section class="op-section" id="complexes">
+      <h2>지역별 대표 단지 실거래가</h2>
+      {report.areas.map((area) => (
+        <div class="sha-area" id={`area-${area.ids[0]}`}>
+          <h3>{area.name}</h3>
+          <p>{area.text}</p>
+          <div class="sha-cards">
+            {area.ids.map((id) => shApartments[id]).map((item) => {
+              const campus = nearest(item, area.campuses);
+              return (
+                <article class="sha-card">
+                  <header><h4>{item.name}</h4><p>{item.dong} · 전용 {item.size}㎡{item.shuttle && <span class="sha-badge">셔틀 보도: {item.shuttle.label}</span>}</p></header>
+                  <strong>{formatPrice(item.median)}원</strong>
+                  <dl>
+                    <div><dt>거래 범위</dt><dd>{formatPrice(item.min)}~{formatPrice(item.max)} ({item.count}건)</dd></div>
+                    <div><dt>{SH_PERIOD.early} → {SH_PERIOD.late}</dt><dd>{item.change ? `${formatPrice(item.change.from)} → ${formatPrice(item.change.to)}` : "거래가 적어 비교 안 함"}</dd></div>
+                    <div><dt>새 전세 계약</dt><dd>{formatPrice(item.jeonse.median)} ({item.jeonse.count}건)</dd></div>
+                    {campus && <div><dt>가까운 캠퍼스</dt><dd>{campus.name} 직선 {Math.max(1, campus.km)}km</dd></div>}
+                  </dl>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+      <p class="op-message">거리는 지도에서 잰 직선거리라 실제 도로는 더 깁니다. 출근 시간대에 직접 다녀 보고 정하세요.</p>
+    </section>
+
+    <slot />
+
+    <section class="op-section">
+      <h2>내 예산으로 계산해 보기</h2>
+      <p>집값에 더해 취득세와 중개보수, 이사비가 듭니다. 성과급은 해마다 달라지므로 이미 받은 돈만 예산에 넣는 편이 안전합니다.</p>
+      <div class="sha-actions">
+        {report.actions.map((item, index) => <a class:list={["button", index === 0 ? "button--primary" : "button--secondary"]} href={withBase(item.href)}>{item.label}</a>)}
+      </div>
+    </section>
+
+    <section class="op-section">
+      <h2>자료 출처</h2>
+      <ul class="sha-sources">
+        {report.sources.map((id) => SH_SOURCES[id]).map((source) => (
+          <li><a href={source.href} target="_blank" rel="noopener noreferrer">{source.label}</a> ({source.date}) — {source.text}</li>
+        ))}
+      </ul>
+    </section>
+
+    <SeoContent
+      faqMicrodata
+      introTitle={report.introTitle}
+      intro={report.intro}
+      criteriaTitle="가격을 볼 때 알아둘 점"
+      criteria={[
+        "중간값은 거래를 가격순으로 세웠을 때 한가운데 있는 값입니다. 지금 나온 매물의 호가와는 다릅니다.",
+        "계약은 30일 안에 신고하므로 12월 거래는 앞으로 더 늘어날 수 있습니다.",
+        `${SH_PERIOD.early}과 ${SH_PERIOD.late}은 거래된 층과 동이 달라 같은 집이 그만큼 올랐다는 뜻은 아닙니다.`,
+        "특정 지역이나 단지를 사라고 권하는 내용이 아닙니다.",
+      ]}
+      faq={report.faq}
+      related={report.related}
+      relatedTitle="함께 보면 좋은 페이지"
+      relatedEyebrow="관련 페이지"
+      relatedLinkLabel="관련 페이지"
+    />
+  </main>
+</BaseLayout>
