@@ -1,402 +1,150 @@
-﻿export type CompanyType = "construction" | "engineering" | "plant";
-export type CompareMode = "avgSalary" | "bonus" | "newHire" | "totalComp" | "contractorRank";
-export type Scenario = "conservative" | "base" | "aggressive";
+// 건설사 연봉·성과급 비교 2026
+// 평균 연봉은 각 회사 사업보고서를 정리한 기사 금액이다. 성과급이 이미 들어 있으므로 성과급을 다시 더하지 않는다.
+// 단위: 만 원 (세전)
+import { estimateBonusNet } from "../../public/scripts/payroll-estimate-2026-core.js";
+import { formatMan, monthlyNetMan } from "./insuranceSalaryBonusComparison2026.ts";
 
-export type ConstructionCompanyEntry = {
-  slug: string;
-  companyId: string;
-  companyName: string;
-  nameEn: string;
-  companyType: CompanyType;
-  avgSalaryManwon: number;
-  newHireSalaryManwon: number;
-  managerSalaryManwon: number;
-  avgBonusManwon?: number;
-  maxBonusManwon?: number;
-  bonusRateMin: number;
-  bonusRateBase: number;
-  bonusRateMax: number;
-  extraBonusM?: number;
-  bonusComment: string;
-  estTotalCompBaseManwon: number;
-  employeeCount: number;
-  revenueEok: number;
-  revenueText: string;
-  contractorRank: number;
-  growthTag: string;
-  companyTag: string;
-  summary: string;
-  tags: string[];
-  hiringUrl?: string;
-  officialUrl?: string;
-  irUrl?: string;
-  updatedAt: string;
+export { formatMan, monthlyNetMan };
+
+export const CSB_SOURCES = {
+  pay: { label: "데이터뉴스 2026.4", url: "https://www.datanews.co.kr/news/article.html?no=144097", note: "9개 회사의 2024년·2025년 평균 연봉 (금융감독원 전자공시 사업보고서)" },
+  payAvg: { label: "아주경제 2026.4.29", url: "https://www.ajunews.com/view/20260429145929118", note: "9개 회사 평균 9,922만 원과 연봉이 오르내린 이유" },
+  samsungCnt: { label: "자본시장뉴스 2026.3", url: "https://www.jabon.co.kr/news/articleView.html?idxno=2109", note: "삼성물산 2025년 평균 급여" },
+  samsungCntBefore: { label: "아시아경제 2025.3", url: "https://core.asiae.co.kr/article/2025031916370989058", note: "삼성물산 2024년 평균 급여, GS건설 성과급" },
+  samsungEna: { label: "머니샐러리", url: "https://www.moneysalary.com/salary-db/listed/industry/construction", note: "삼성E&A 2025년 급여 총액을 직원 수로 나눈 금액" },
+  bonusHyundai: { label: "이데일리 2026.4.30", url: "https://edaily.co.kr/News/Read?mediaCodeNo=257&newsId=05530086645421368", note: "현대건설 2026년 연봉 인상률과 직군별 성과급" },
+  bonusTiming: { label: "이데일리 2025.1.25", url: "https://marketin.edaily.co.kr/News/ReadE?newsId=01361206642041656", note: "삼성물산 성과급과 회사별 지급 시기" },
+  bonusEna: { label: "아주경제 2026.11.10", url: "https://www.ajunews.com/view/20261110155840823", note: "삼성E&A 성과급을 주식으로 받는 제도" },
+  bonusNone: { label: "시사저널e 2024.4", url: "https://www.sisajournal-e.com/news/articleView.html?idxno=403072", note: "GS건설·HDC현대산업개발 2024년 성과급 미지급" },
+  staff: { label: "데이터뉴스 2026.9.4", url: "https://www.datanews.co.kr/news/article.html?no=146296", note: "2026년 상반기 직원 수와 현대건설 상반기 급여" },
+  half2025: { label: "데일리안 2025.9", url: "https://m.dailian.co.kr/news/view/1553384/", note: "2025년 상반기 급여" },
+  tenure: { label: "CEO스코어데일리 2025.4", url: "https://www.ceoscoredaily.com/page/view/2025041716183040954", note: "2024년 평균 근속연수" },
+  gender: { label: "뉴데일리 2025.4.3", url: "https://biz.newdaily.co.kr/site/data/html/2025/04/03/2025040300164.html", note: "2024년 남녀 평균 연봉 차이" },
+  rank: { label: "대한전문건설신문 2026.7", url: "https://www.koscaj.com/news/articleView.html?idxno=325558", note: "2026년 시공능력평가 순위" },
 };
 
-export type ConstructionSalaryBonusComparison2026Data = {
-  meta: {
-    slug: string;
-    title: string;
-    subtitle: string;
-    methodology: string;
-    caution: string;
-    updatedAt: string;
-  };
-  entries: ConstructionCompanyEntry[];
-  patternPoints: { title: string; body: string }[];
-  featureCards: { company: string; body: string }[];
-  faq: { q: string; a: string }[];
-  referenceLinks: {
-    hiring: { label: string; href: string }[];
-    official: { label: string; href: string }[];
-    ir: { label: string; href: string }[];
-  };
-  affiliateProducts: {
-    tag: string;
-    title: string;
-    desc: string;
-    url: string;
-  }[];
-};
+/** 직원 평균 연봉. 100만 원 단위로 발표된 값. rank 는 2026년 시공능력평가 순위 */
+export const PAY_ROWS = [
+  { name: "현대건설", rank: 2, y2025: 11_200, y2024: 10_900 },
+  { name: "GS건설", rank: 3, y2025: 10_500, y2024: 9_300 },
+  { name: "현대엔지니어링", rank: 4, y2025: 10_300, y2024: 10_200 },
+  { name: "대우건설", rank: 5, y2025: 9_900, y2024: 10_100 },
+  { name: "DL이앤씨", rank: 6, y2025: 9_800, y2024: 9_300 },
+  { name: "포스코이앤씨", rank: 8, y2025: 9_700, y2024: 10_300 },
+  { name: "롯데건설", rank: 7, y2025: 9_600, y2024: 9_600 },
+  { name: "SK에코플랜트", rank: 9, y2025: 9_300, y2024: 9_300 },
+  { name: "IPARK 현대산업개발", rank: 10, y2025: 9_000, y2024: 8_700 },
+];
+export const payChange = (row: { y2025: number; y2024: number }) => row.y2025 - row.y2024;
+export const payOf = (name: string) => PAY_ROWS.find((row) => row.name === name)!;
+export const PAY_AVG = Math.round(PAY_ROWS.reduce((sum, row) => sum + row.y2025, 0) / PAY_ROWS.length);
 
-const entries: ConstructionCompanyEntry[] = [
-  {
-    slug: "hyundai-enc",
-    companyId: "hyundai-enc",
-    companyName: "현대건설",
-    nameEn: "Hyundai Engineering & Construction",
-    companyType: "construction",
-    avgSalaryManwon: 11600,
-    newHireSalaryManwon: 4700,
-    managerSalaryManwon: 9800,
-    avgBonusManwon: 1800,
-    maxBonusManwon: 3200,
-    bonusRateMin: 0.12,
-    bonusRateBase: 0.26,
-    bonusRateMax: 0.42,
-    extraBonusM: 180,
-    bonusComment: "브랜드 주택과 대형 프로젝트 포트폴리오가 함께 반영되는 구조라, 기본 연봉과 성과급의 균형이 상대적으로 안정적인 편입니다.",
-    estTotalCompBaseManwon: 13600,
-    employeeCount: 7000,
-    revenueEok: 297000,
-    revenueText: "매출 29.7조원대",
-    contractorRank: 2,
-    growthTag: "대형 프로젝트·브랜드 주택",
-    companyTag: "시공능력 상위권 대표주",
-    summary: "대형 건설사 중 브랜드와 규모, 평균 연봉을 함께 보는 기준점 역할을 하는 회사입니다.",
-    tags: ["종합건설", "상위권", "브랜드", "대형 프로젝트"],
-    hiringUrl: "https://recruit.hdec.kr/",
-    officialUrl: "https://www.hdec.kr/",
-    irUrl: "https://www.hdec.kr/kr/ir/finance.aspx",
-    updatedAt: "2026-03"
-  },
-  {
-    slug: "gs-enc",
-    companyId: "gs-enc",
-    companyName: "GS건설",
-    nameEn: "GS Engineering & Construction",
-    companyType: "construction",
-    avgSalaryManwon: 11800,
-    newHireSalaryManwon: 4600,
-    managerSalaryManwon: 10100,
-    avgBonusManwon: 1900,
-    maxBonusManwon: 3400,
-    bonusRateMin: 0.14,
-    bonusRateBase: 0.28,
-    bonusRateMax: 0.45,
-    extraBonusM: 200,
-    bonusComment: "주택 사업 비중과 업황 민감도가 함께 작용해 성과급 편차가 생기지만, 상단 건설사 가운데서는 총보상 경쟁력이 강한 편입니다.",
-    estTotalCompBaseManwon: 15304,
-    employeeCount: 5400,
-    revenueEok: 135000,
-    revenueText: "매출 13.5조원대",
-    contractorRank: 5,
-    growthTag: "자이 브랜드·주택 강점",
-    companyTag: "주택 브랜드 강세",
-    summary: "주택 브랜드 인지도와 대형사 포지션 덕분에 취준생과 이직 준비자 모두에게 자주 비교되는 회사입니다.",
-    tags: ["종합건설", "브랜드", "주택 강세", "상위권"],
-    hiringUrl: "https://recruit.gsenc.com/",
-    officialUrl: "https://www.gsenc.com/",
-    irUrl: "https://www.gsenc.com/ko/ir/finance",
-    updatedAt: "2026-03"
-  },
-  {
-    slug: "daewoo-enc",
-    companyId: "daewoo-enc",
-    companyName: "대우건설",
-    nameEn: "Daewoo Engineering & Construction",
-    companyType: "construction",
-    avgSalaryManwon: 11200,
-    newHireSalaryManwon: 5100,
-    managerSalaryManwon: 9600,
-    avgBonusManwon: 1700,
-    maxBonusManwon: 3000,
-    bonusRateMin: 0.12,
-    bonusRateBase: 0.24,
-    bonusRateMax: 0.4,
-    extraBonusM: 180,
-    bonusComment: "대형 프로젝트와 주택 사업 흐름이 동시에 반영되는 구조이며, 신입 초봉 경쟁력도 비교적 높게 읽히는 편입니다.",
-    estTotalCompBaseManwon: 13068,
-    employeeCount: 6200,
-    revenueEok: 112000,
-    revenueText: "매출 11.2조원대",
-    contractorRank: 3,
-    growthTag: "대형 프로젝트·도시정비",
-    companyTag: "초봉 강세 대형사",
-    summary: "신입 초봉과 브랜드, 프로젝트 경험까지 같이 볼 수 있어 취업 시장에서 존재감이 큰 대형 건설사입니다.",
-    tags: ["종합건설", "초봉 강세", "대형사", "프로젝트"],
-    hiringUrl: "https://recruit.daewooenc.com/",
-    officialUrl: "https://www.daewooenc.com/",
-    irUrl: "https://www.daewooenc.com/ir/irMain.do",
-    updatedAt: "2026-03"
-  },
-  {
-    slug: "lotte-enc",
-    companyId: "lotte-enc",
-    companyName: "롯데건설",
-    nameEn: "Lotte Engineering & Construction",
-    companyType: "construction",
-    avgSalaryManwon: 10100,
-    newHireSalaryManwon: 4300,
-    managerSalaryManwon: 8700,
-    avgBonusManwon: 1300,
-    maxBonusManwon: 2400,
-    bonusRateMin: 0.08,
-    bonusRateBase: 0.18,
-    bonusRateMax: 0.3,
-    extraBonusM: 150,
-    bonusComment: "그룹 계열 특성이 반영돼 공격적인 성과급보다는 안정적 보상 구조로 읽히는 편이며, 브랜드와 복지 안정성을 함께 보는 사용자가 많습니다.",
-    estTotalCompBaseManwon: 12068,
-    employeeCount: 4600,
-    revenueEok: 76000,
-    revenueText: "매출 7.6조원대",
-    contractorRank: 8,
-    growthTag: "주택·그룹 계열 안정형",
-    companyTag: "그룹 계열 안정형",
-    summary: "연봉 상단보다는 그룹 계열 안정성과 주택사업 존재감을 함께 보는 지원자에게 비교 우선순위가 높은 회사입니다.",
-    tags: ["종합건설", "안정형", "그룹 계열", "주택"],
-    hiringUrl: "https://recruit.lottecon.co.kr/",
-    officialUrl: "https://www.lottecon.co.kr/",
-    irUrl: "https://www.lottecon.co.kr/pr/ir/financial.asp",
-    updatedAt: "2026-03"
-  },
-  {
-    slug: "hyundai-eng",
-    companyId: "hyundai-eng",
-    companyName: "현대엔지니어링",
-    nameEn: "Hyundai Engineering",
-    companyType: "engineering",
-    avgSalaryManwon: 10900,
-    newHireSalaryManwon: 4100,
-    managerSalaryManwon: 9300,
-    avgBonusManwon: 1600,
-    maxBonusManwon: 2900,
-    bonusRateMin: 0.12,
-    bonusRateBase: 0.22,
-    bonusRateMax: 0.38,
-    extraBonusM: 170,
-    bonusComment: "엔지니어링·해외 프로젝트 중심 성격이 강해 종합건설과는 보상 구조의 결이 다르게 읽히며, 프로젝트 성과 반영 폭도 존재합니다.",
-    estTotalCompBaseManwon: 12610,
-    employeeCount: 7200,
-    revenueEok: 149000,
-    revenueText: "매출 14.9조원대",
-    contractorRank: 4,
-    growthTag: "해외·엔지니어링 강점",
-    companyTag: "해외 프로젝트 경쟁력",
-    summary: "종합건설사와 다르게 엔지니어링과 해외 프로젝트 축으로 해석해야 하는 대표 회사입니다.",
-    tags: ["엔지니어링", "해외 프로젝트", "상위권", "현대차그룹"],
-    hiringUrl: "https://www.hec.co.kr/recruit/main.do",
-    officialUrl: "https://www.hec.co.kr/",
-    irUrl: "https://www.hec.co.kr/ir/finance.asp",
-    updatedAt: "2026-03"
-  },
-  {
-    slug: "samsung-ea",
-    companyId: "samsung-ea",
-    companyName: "삼성E&A",
-    nameEn: "Samsung E&A",
-    companyType: "plant",
-    avgSalaryManwon: 12400,
-    newHireSalaryManwon: 4700,
-    managerSalaryManwon: 10500,
-    avgBonusManwon: 2200,
-    maxBonusManwon: 3800,
-    bonusRateMin: 0.18,
-    bonusRateBase: 0.34,
-    bonusRateMax: 0.52,
-    extraBonusM: 220,
-    bonusComment: "플랜트·해외수주 성과가 보상에 반영되는 구조라 업황과 프로젝트 상황에 따라 성과급 체감이 크게 달라질 수 있습니다.",
-    estTotalCompBaseManwon: 16836,
-    employeeCount: 5200,
-    revenueEok: 102000,
-    revenueText: "매출 10.2조원대",
-    contractorRank: 11,
-    growthTag: "플랜트·해외수주 강세",
-    companyTag: "플랜트 상단권",
-    summary: "종합건설사와 다른 결의 보상 구조를 보여주는 대표 사례로, 플랜트·해외수주 경쟁력을 같이 해석해야 합니다.",
-    tags: ["플랜트", "상단권", "해외수주", "성과급 강세"],
-    hiringUrl: "https://www.samsungena.com/kr/careers/join-us/job-opening/list",
-    officialUrl: "https://www.samsungena.com/",
-    irUrl: "https://www.samsungena.com/kr/ir/financial-info/financial-snapshot",
-    updatedAt: "2026-03"
-  },
-  {
-    slug: "sk-ecoplant",
-    companyId: "sk-ecoplant",
-    companyName: "SK에코플랜트",
-    nameEn: "SK ecoplant",
-    companyType: "construction",
-    avgSalaryManwon: 10600,
-    newHireSalaryManwon: 5000,
-    managerSalaryManwon: 9100,
-    avgBonusManwon: 1500,
-    maxBonusManwon: 2800,
-    bonusRateMin: 0.1,
-    bonusRateBase: 0.22,
-    bonusRateMax: 0.36,
-    extraBonusM: 180,
-    bonusComment: "친환경 사업 전환과 그룹 계열 프리미엄이 동시에 반영되며, 신입 초봉과 브랜드 체감이 모두 준수한 축으로 읽힙니다.",
-    estTotalCompBaseManwon: 13112,
-    employeeCount: 4700,
-    revenueEok: 90000,
-    revenueText: "매출 9.0조원대",
-    contractorRank: 10,
-    growthTag: "친환경·전환 스토리",
-    companyTag: "친환경 전환 서사",
-    summary: "기존 종합건설 이미지보다 친환경·에너지 전환 스토리가 강해 성장성 관점에서 자주 비교되는 회사입니다.",
-    tags: ["종합건설", "친환경", "성장형", "그룹 계열"],
-    hiringUrl: "https://www.skecoplant.com/recruit/main",
-    officialUrl: "https://www.skecoplant.com/",
-    irUrl: "https://www.skecoplant.com/investor/financial-info",
-    updatedAt: "2026-03"
-  }
+/** 집계 기준이 달라 순위에 넣지 않은 두 회사 */
+export const SAMSUNG_CNT = { name: "삼성물산", y2025: 12_300, y2024: 13_400 };
+export const SAMSUNG_ENA = { name: "삼성E&A", y2025: 13_400 };
+
+/** 현대건설 2026년 직군별 성과급(기본급 대비 %)과 모두에게 준 격려금 */
+export const HYUNDAI_BONUS = [
+  { job: "건축", rate: 10.1 },
+  { job: "지원", rate: 7.8 },
+  { job: "토목", rate: 7.4 },
+  { job: "플랜트", rate: 5.7 },
+];
+export const HYUNDAI_BONUS_AVG = 7.8;
+export const HYUNDAI_CASH = 150;
+export const HYUNDAI_RAISE = 4.5;
+export const CSB_DEFAULT_SALARY = 7_000;
+
+export const bonusMan = (annualMan: number, rate: number, cash: number) => Math.round((annualMan * rate) / 100 + cash);
+/** 성과급에서 세금·4대보험을 뺀 금액(만 원). 2027년 요율 */
+export const bonusNetMan = (annualMan: number, rate: number, cash: number) =>
+  Math.round(estimateBonusNet({ annualSalary: annualMan * 10_000, bonus: (annualMan * rate * 100) + cash * 10_000, year: "2027" }).net / 10_000);
+
+/** 내 연봉 계산표. OPI 는 실제 지급률이 아니라 제도상 가장 높은 비율 */
+export const CALC_ROWS = [
+  ...HYUNDAI_BONUS.map((row) => ({ name: `현대건설 ${row.job}`, rate: row.rate, cash: HYUNDAI_CASH, note: `${row.rate}% + ${HYUNDAI_CASH}만 원` })),
+  { name: "삼성물산·삼성E&A", rate: 50, cash: 0, note: "최대로 받을 때 50%" },
 ];
 
-export const constructionSalaryBonusComparison2026: ConstructionSalaryBonusComparison2026Data = {
-  meta: {
-    slug: "construction-salary-bonus-comparison-2026",
-    title: "건설사 연봉 순위·성과급 비교 2026 | 현대건설·삼성E&A",
-    subtitle: "현대건설, GS건설, 대우건설, 롯데건설, 현대엔지니어링, 삼성E&A, SK에코플랜트 등 주요 건설사의 연봉 순위, 신입 초봉, 성과급, 총보상을 함께 비교하는 리포트입니다.",
-    methodology: "사업보고서, 기사, 채용 정보, 연봉 플랫폼 공개 수치를 교차 참고해 2026년 비교용 지표로 재구성했습니다.",
-    caution: "성과급과 총보상은 프로젝트 실적, 수주, 평가 정책에 따라 크게 달라질 수 있어 참고용 추정치로 해석해야 합니다.",
-    updatedAt: "2026년 3월 기준"
-  },
-  entries,
-  patternPoints: [
-    {
-      title: "종합건설 상위권은 브랜드와 규모가 동시에 작동한다",
-      body: "현대건설, GS건설, 대우건설처럼 브랜드와 대형 프로젝트 포트폴리오를 동시에 가진 회사는 평균 연봉과 총보상 모두에서 상단에 위치하는 경우가 많습니다. 취준생과 이직 준비자 모두 이 축을 먼저 보게 됩니다."
-    },
-    {
-      title: "플랜트·엔지니어링 회사는 연봉 구조의 결이 다르다",
-      body: "삼성E&A, 현대엔지니어링처럼 플랜트·엔지니어링 성격이 강한 회사는 종합건설사와 달리 해외 프로젝트와 수주 흐름을 같이 봐야 합니다. 같은 연봉표라도 해석 기준이 달라집니다."
-    },
-    {
-      title: "시공능력 순위와 연봉 순위는 반드시 같지 않다",
-      body: "시공능력은 규모와 수행 역량의 지표지만, 실제 연봉과 성과급은 사업 포트폴리오와 프로젝트 수익성에 따라 달라집니다. 그래서 순위표를 그대로 연봉표로 읽으면 왜곡될 수 있습니다."
-    },
-    {
-      title: "총보상 기준으로 다시 봐야 하는 회사가 있다",
-      body: "기본 연봉만 보면 비슷해 보이더라도 성과급과 추가 상여를 반영하면 체감이 크게 달라지는 회사가 존재합니다. 이 페이지에서 계산기를 붙인 이유도 그 차이를 빠르게 확인하기 위해서입니다."
-    }
-  ],
-  featureCards: [
-    { company: "현대건설", body: "시공능력 상위권과 브랜드, 대형 프로젝트를 함께 보는 기준점" },
-    { company: "GS건설", body: "주택 브랜드 인지도와 총보상 체감이 모두 강한 축" },
-    { company: "삼성E&A", body: "플랜트·해외수주 성격이 강해 종합건설과 다른 해석이 필요한 회사" },
-    { company: "SK에코플랜트", body: "친환경 전환 스토리까지 같이 읽는 성장형 건설사" }
-  ],
-  faq: [
-    {
-      q: "현대건설 성과급은 어느 정도로 봐야 하나요?",
-      a: "이 리포트의 기준 시나리오에서는 현대건설 성과급을 기본 연봉 대비 26% 수준의 비교용 추정치로 둡니다. 실제 지급액은 현장, 평가, 프로젝트 실적, 회사 정책에 따라 달라질 수 있습니다."
-    },
-    {
-      q: "삼성E&A 연봉과 성과급은 건설사 중 어느 위치인가요?",
-      a: "삼성E&A는 플랜트·해외수주 성격이 강해 종합건설사와 직접 비교하기보다 별도 축으로 보는 편이 좋습니다. 이 리포트 기준으로는 평균 연봉과 성과급 반영 총보상 모두 상단권에 위치합니다."
-    },
-    {
-      q: "대형 건설사 중 평균 연봉이 가장 높은 곳은 어디인가요?",
-      a: "이 리포트 기준으로는 삼성E&A와 GS건설, 현대건설이 상위권에 위치합니다. 다만 종합건설과 플랜트 기업은 보상 구조의 결이 달라 총보상 기준으로 함께 보는 편이 더 정확합니다."
-    },
-    {
-      q: "건설사 성과급이 높은 회사는 어디인가요?",
-      a: "기준 시나리오에서는 삼성E&A의 성과급 반영 비중이 가장 크게 설정돼 있습니다. 실제 지급 규모는 프로젝트 실적과 수주 흐름에 따라 크게 달라질 수 있습니다."
-    },
-    {
-      q: "건설사 신입 초봉은 어느 정도인가요?",
-      a: "대략 4,000만 원대 초반에서 5,000만 원대 초반까지 분포하며, 대우건설과 SK에코플랜트처럼 5,000만 원 안팎 추정치를 보이는 회사도 있습니다."
-    },
-    {
-      q: "시공능력 순위도 같이 봐야 하나요?",
-      a: "네. 건설업에서는 시공능력 순위와 매출 규모가 회사의 수행 역량과 브랜드를 읽는 중요한 지표입니다. 다만 연봉 순위와 반드시 같지는 않으므로 함께 비교해야 합니다."
-    },
-    {
-      q: "총보상 계산 결과는 얼마나 믿어야 하나요?",
-      a: "이 페이지의 총보상 계산은 기본 연봉과 성과급 시나리오를 단순화한 추정치입니다. 실제로는 현장수당, 프로젝트 인센티브, 평가, 지급 정책에 따라 차이가 큽니다."
-    },
-    {
-      q: "건설사 이직 시 연봉만 보면 되나요?",
-      a: "아닙니다. 건설사는 연봉 외에도 성과급, 프로젝트 경험, 시공능력, 회사 유형, 브랜드 포지션을 함께 봐야 실제 체감과 커리어 판단이 쉬워집니다."
-    }
-  ],
-  referenceLinks: {
-    hiring: [
-      { label: "현대건설 채용", href: "https://recruit.hdec.kr/" },
-      { label: "GS건설 채용", href: "https://recruit.gsenc.com/" },
-      { label: "대우건설 채용", href: "https://recruit.daewooenc.com/" },
-      { label: "삼성E&A 채용", href: "https://www.samsungena.com/kr/careers/join-us/job-opening/list" }
-    ],
-    official: [
-      { label: "현대건설", href: "https://www.hdec.kr/" },
-      { label: "GS건설", href: "https://www.gsenc.com/" },
-      { label: "현대엔지니어링", href: "https://www.hec.co.kr/" },
-      { label: "SK에코플랜트", href: "https://www.skecoplant.com/" }
-    ],
-    ir: [
-      { label: "현대건설 IR", href: "https://www.hdec.kr/kr/ir/finance.aspx" },
-      { label: "GS건설 IR", href: "https://www.gsenc.com/ko/ir/finance" },
-      { label: "대우건설 IR", href: "https://www.daewooenc.com/ir/irMain.do" },
-      { label: "삼성E&A IR", href: "https://www.samsungena.com/kr/ir/financial-info/financial-snapshot" }
-    ]
-  },
-  affiliateProducts: [
-    {
-      tag: "이직 준비",
-      title: "면접 복장 정리 스탠드",
-      desc: "현장·본사 면접 준비 시 복장과 서류를 함께 정리하기 좋은 보조 아이템입니다.",
-      url: "https://link.coupang.com/a/eedeUt"
-    },
-    {
-      tag: "업무 환경",
-      title: "A4 문서 클립보드",
-      desc: "문서와 도면, 체크리스트를 자주 다루는 환경에서 가볍게 쓰기 좋습니다.",
-      url: "https://link.coupang.com/a/eedc0F"
-    },
-    {
-      tag: "생산성",
-      title: "휴대용 보조배터리",
-      desc: "이동이 잦은 현장·외근 환경에서 기본적으로 챙기기 좋은 생산성 아이템입니다.",
-      url: "https://link.coupang.com/a/eeddOd"
-    }
-  ]
+export const BONUS_ROWS = [
+  { name: "현대건설", when: "4월", text: `2026년 기본급의 평균 ${HYUNDAI_BONUS_AVG}%와 격려금 ${HYUNDAI_CASH}만 원` },
+  { name: "삼성물산", when: "1월", text: "연봉의 최대 50%. 실제 비율은 확인 못 함" },
+  { name: "삼성E&A", when: "연초", text: "연봉의 최대 50%. 실제 비율은 확인 못 함" },
+  { name: "GS건설", when: "2월", text: "2024년에는 없었음. 2025년에는 늘어난 것으로 풀이" },
+  { name: "대우건설", when: "5~6월", text: "2025년에 줄어든 것으로 풀이" },
+  { name: "DL이앤씨", when: "3월", text: "비율 확인 못 함" },
+  { name: "IPARK 현대산업개발", when: "-", text: "2023년, 2024년에는 없었음" },
+];
+
+/** 직원 수는 2026년 상반기, 근속연수와 남녀 차이(만 원)는 2024년 */
+export const STAFF_ROWS: { name: string; staff: number; years: number; gap: number | null }[] = [
+  { name: "대우건설", staff: 5_110, years: 16.1, gap: 3_700 },
+  { name: "GS건설", staff: 4_871, years: 15.5, gap: 3_600 },
+  { name: "삼성물산 건설", staff: 6_298, years: 14.7, gap: null },
+  { name: "현대건설", staff: 6_954, years: 13.6, gap: 3_900 },
+  { name: "포스코이앤씨", staff: 5_887, years: 13.5, gap: 3_800 },
+  { name: "DL이앤씨", staff: 4_344, years: 13.1, gap: 3_700 },
+  { name: "롯데건설", staff: 3_518, years: 11.3, gap: 2_500 },
+  { name: "IPARK 현대산업개발", staff: 1_833, years: 11.0, gap: 2_900 },
+  { name: "현대엔지니어링", staff: 6_257, years: 10.3, gap: 3_200 },
+  { name: "SK에코플랜트", staff: 4_055, years: 9.6, gap: null },
+];
+/** 10곳 직원 수 합계 */
+export const STAFF_TOTAL = { h2025: 50_386, h2026: 49_127 };
+/** 현대건설 상반기(1~6월) 평균 급여 */
+export const HYUNDAI_HALF = { h2025: 5_500, h2026: 6_500 };
+
+const hyundai = payOf("현대건설");
+const gs = payOf("GS건설");
+const posco = payOf("포스코이앤씨");
+const daewoo = payOf("대우건설");
+const over100m = PAY_ROWS.filter((row) => row.y2025 >= 10_000);
+
+export const CSB_META = {
+  slug: "construction-salary-bonus-comparison-2026",
+  title: "건설사 연봉 순위·성과급 비교 2026 | 현대건설·삼성E&A",
+  description: `현대건설 ${formatMan(hyundai.y2025)}, GS건설 ${formatMan(gs.y2025)} 등 대형 건설사 평균 연봉 순위와 성과급을 비교. 내 연봉을 넣으면 현대건설 직군별 성과급 세후 금액도 계산.`,
+  updatedAt: "2026년 12월 27일",
 };
 
-export function formatManwon(value: number): string {
-  if (value >= 10000) {
-    const eok = value / 10000;
-    return `${Number.isInteger(eok) ? eok.toFixed(0) : eok.toFixed(1)}억원`;
-  }
+export const CSB_INTRO = [
+  `2025년 직원 평균 연봉은 현대건설이 ${formatMan(hyundai.y2025)}으로 가장 높고, GS건설 ${formatMan(gs.y2025)}, 현대엔지니어링 ${formatMan(payOf("현대엔지니어링").y2025)} 순입니다. 삼성물산과 삼성E&A는 이보다 높지만 집계 방식이 달라 순위에서 뺐습니다. 모두 세전 금액이고 성과급이 들어 있으며, 신입부터 부장까지 모든 직원의 평균입니다.`,
+  `같은 해에도 회사마다 방향이 달랐습니다. GS건설은 1년 사이 ${formatMan(payChange(gs))} 올랐지만 포스코이앤씨는 ${formatMan(-payChange(posco))}, 대우건설은 ${formatMan(-payChange(daewoo))} 줄었습니다. 기본 연봉이 바뀌어서라기보다 실적에 따라 성과급이 늘거나 줄어든 영향이 큰 것으로 풀이됩니다. 그래서 한 해 금액만 보고 회사를 고르면 다음 해 수입이 예상과 다를 수 있습니다.`,
+  `시공능력평가 순위는 공사 실적과 재무 상태, 기술력으로 매기는 점수라 연봉 순위와 다릅니다. 2026년 7위인 롯데건설과 8위인 포스코이앤씨의 평균 연봉은 ${formatMan(posco.y2025 - payOf("롯데건설").y2025)} 차이로 거의 같습니다. 큰 공사를 많이 하는 회사라고 해서 반드시 직원 연봉이 더 높은 것은 아닙니다.`,
+  `건설사 연봉은 어디에서 일하는지에 따라서도 달라집니다. 현장에서 일하면 현장수당이 붙고, 해외 현장은 수당이 더 큽니다. 평균 연봉에는 이런 수당과 기간제 직원의 급여가 함께 들어 있습니다. 입사나 이직 조건을 볼 때는 기본 연봉, 현장수당, 성과급을 나눠서 물어보는 것이 정확합니다.`,
+];
 
-  return `${value.toLocaleString("ko-KR")}만원`;
-}
+export const CSB_FAQ = [
+  {
+    q: "건설사 중 연봉이 가장 높은 곳은 어디인가요?",
+    a: `같은 기준으로 비교한 ${PAY_ROWS.length}곳 중에서는 현대건설이 ${formatMan(hyundai.y2025)}으로 1위입니다. 삼성E&A는 약 ${formatMan(SAMSUNG_ENA.y2025)}, 삼성물산은 ${formatMan(SAMSUNG_CNT.y2025)}으로 더 높지만, 삼성물산 금액에는 상사·패션·리조트 직원이 함께 들어 있습니다.`,
+  },
+  {
+    q: "평균 연봉에 성과급이 들어 있나요?",
+    a: "네, 사업보고서의 평균 연봉에는 그해에 지급한 성과급이 들어 있습니다. 여기에 성과급을 다시 더하면 실제보다 많이 계산됩니다. 채용 때 안내받는 연봉에는 성과급과 현장수당이 빠져 있을 수 있으니 어느 쪽 금액인지 확인하세요.",
+  },
+  {
+    q: "현대건설 2026년 성과급은 얼마인가요?",
+    a: `기본급의 평균 ${HYUNDAI_BONUS_AVG}%이고 건축 직군이 ${HYUNDAI_BONUS[0].rate}%로 가장 높습니다. 여기에 격려금 ${HYUNDAI_CASH}만 원이 따로 나왔습니다. 1년 기본급이 ${formatMan(CSB_DEFAULT_SALARY)}인 건축 직원이라면 세전 약 ${formatMan(bonusMan(CSB_DEFAULT_SALARY, HYUNDAI_BONUS[0].rate, HYUNDAI_CASH))}입니다.`,
+  },
+  {
+    q: "삼성물산과 삼성E&A 성과급은 얼마나 되나요?",
+    a: "두 회사는 목표보다 이익을 많이 내면 연봉의 최대 50%까지 연초에 성과급을 줍니다. 50%는 가장 많이 받을 때의 비율이고, 2026년 초에 실제로 지급한 비율은 보도에서 확인하지 못했습니다. 삼성E&A는 성과급 일부를 회사 주식으로 받을 수 있게 하기로 했습니다.",
+  },
+  {
+    q: "GS건설 연봉은 왜 많이 올랐나요?",
+    a: `2024년에는 직원 성과급을 주지 않아 평균 연봉이 ${formatMan(gs.y2024)}까지 내려갔습니다. 2025년에는 실적이 좋아지면서 성과급이 늘어 ${formatMan(gs.y2025)}이 된 것으로 풀이됩니다. 기본 연봉이 그만큼 올랐다고 보기는 어렵습니다.`,
+  },
+  {
+    q: "건설사 신입 초봉은 얼마인가요?",
+    a: "대형 건설사들은 신입 초봉을 사업보고서에 따로 공개하지 않습니다. 인터넷에 도는 금액은 현장수당과 성과급을 넣었는지가 제각각이라 같은 회사도 1,000만 원 넘게 차이 납니다. 그래서 이 페이지에는 싣지 않았습니다. 면접 때 기본 연봉과 현장수당을 나눠서 물어보세요.",
+  },
+];
 
-export function formatBonusRate(rate: number): string {
-  return `${Math.round(rate * 100)}%`;
-}
+export const CSB_NOTES = { over100m: over100m.length };
 
-export function getCompanyTypeLabel(type: CompanyType): string {
-  if (type === "engineering") return "엔지니어링";
-  if (type === "plant") return "플랜트";
-  return "종합건설";
-}
+export const affiliateProducts = [
+  { tag: "이직 준비", title: "면접 복장 정리 스탠드", desc: "면접 때 입을 옷과 서류를 한곳에 정리해 둘 수 있습니다.", url: "https://link.coupang.com/a/eedeUt" },
+  { tag: "업무 환경", title: "A4 문서 클립보드", desc: "현장에서 도면과 체크리스트를 들고 다닐 때 편합니다.", url: "https://link.coupang.com/a/eedc0F" },
+  { tag: "현장 근무", title: "휴대용 보조배터리", desc: "이동이 많은 현장 근무와 외근에 챙기기 좋습니다.", url: "https://link.coupang.com/a/eeddOd" },
+];

@@ -316,11 +316,11 @@ export const reports: ReportMeta[] = [
   {
     slug: "construction-salary-bonus-comparison-2026",
     title: "건설사 연봉 순위·성과급 비교 2026 | 현대건설·삼성E&A",
-    description: "현대건설, GS건설, 대우건설, 삼성E&A 등 주요 건설사의 연봉 순위, 신입 초봉, 성과급, 총보상을 함께 비교하는 리포트입니다.",
+    description: "현대건설, GS건설, 대우건설 등 대형 건설사의 2025년 평균 연봉 순위와 성과급, 근속연수를 비교합니다.",
     order: 5,
     category: "salary",
     eyebrow: "건설 비교",
-    tags: ["건설", "총보상", "2026"],
+    tags: ["건설", "연봉", "2026"],
     isNew: true,
     badges: ["건설", "성과급", "2026"],
   },
