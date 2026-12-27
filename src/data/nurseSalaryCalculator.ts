@@ -1,154 +1,58 @@
 // ============================================================
-// 간호사 연차별 연봉·실수령 계산기
-// 기반 데이터: nurseSalary2026.ts (병원 유형별 범위형 연봉·실수령 데이터)
-// 나이트 횟수는 채용공고·현직자 제보 기반 추정 수당을 합산
+// 간호사 연봉 실수령 계산기. 금액은 nurseSalary2026.ts 의 공개 자료를 그대로 쓴다.
 // ============================================================
+import {
+  CAREER_ROWS, HOSPITAL_ROWS, NEW_HIRE_AVG, NEW_HIRE_MAX, NEW_HIRE_MIN, NEW_HIRE_ROWS, NURSE_AVG_2023, NURSE_FAQ, REGION_ROWS, formatMan, monthlyNetMan,
+} from "./nurseSalary2026.ts";
 
-import { NURSE_HOSPITAL_TYPES, type NurseHospitalType } from "./nurseSalary2026";
+const num = (n: number) => n.toLocaleString("ko-KR");
 
-export interface NscYearOption {
-  value: number;
-  label: string;
-}
-
-export interface NscNightShiftOption {
-  id: string;
-  label: string;
-  monthlyExtraRange: [number, number];
-}
-
-export interface NscInput {
-  hospitalTypeId: string;
-  year: number;
-  nightShiftId: string;
-}
-
-export interface NscPreset {
-  id: string;
-  label: string;
-  description: string;
-  input: NscInput;
-}
-
-export interface FaqItem {
-  question: string;
-  answer: string;
-}
-
-export interface RelatedLink {
-  href: string;
-  label: string;
-}
-
-// ── Meta ──────────────────────────────────────────────────────
 export const NSC_META = {
-  title: "간호사 연차별 연봉·실수령 계산기",
-  seoTitle: "간호사 연봉 계산기 - 병원 유형·연차·나이트수당 실수령 2026",
+  title: "간호사 연봉 실수령 계산기",
+  seoTitle: "간호사 연봉 계산기 2026 | 신규·경력별 세후 월급 계산",
   seoDescription:
-    "병원 유형(빅5·대학병원·종합병원·중소병원·보건소·요양병원)과 연차, 나이트 근무 횟수를 입력하면 2026년 기준 연봉과 월 실수령액 범위를 추정하는 페이지",
-  dataNote:
-    "이 계산기는 채용공고·병원 공시·협회 자료·현직자 제보를 종합한 범위형 추정 데이터를 사용합니다. 실제 연봉·실수령액은 병원, 부서, 성과급 구조에 따라 달라질 수 있습니다.",
-} as const;
-
-// ── 연차 옵션 (병원 데이터의 yearlyProgression과 동일한 연차) ────
-export const NSC_YEAR_OPTIONS: NscYearOption[] = [
-  { value: 0, label: "신입" },
-  { value: 1, label: "1년차" },
-  { value: 3, label: "3년차" },
-  { value: 5, label: "5년차" },
-  { value: 7, label: "7년차" },
-  { value: 10, label: "10년차" },
-  { value: 15, label: "15년차" },
-  { value: 20, label: "20년차" },
-];
-
-// ── 나이트 근무 횟수별 추정 추가 수당 ────────────────────────────
-export const NSC_NIGHT_SHIFT_OPTIONS: NscNightShiftOption[] = [
-  { id: "none", label: "나이트 없음 (데이·이브닝 위주)", monthlyExtraRange: [0, 0] },
-  { id: "low", label: "월 4회 이하", monthlyExtraRange: [100_000, 200_000] },
-  { id: "mid", label: "월 5~8회", monthlyExtraRange: [200_000, 300_000] },
-  { id: "high", label: "월 9회 이상", monthlyExtraRange: [300_000, 400_000] },
-];
-
-// ── 병원 유형 데이터 (리포트와 동일 데이터 재사용) ────────────────
-export const NSC_HOSPITAL_TYPES: NurseHospitalType[] = NURSE_HOSPITAL_TYPES;
-
-// ── 기본 입력값 ──────────────────────────────────────────────
-export const NSC_DEFAULT_INPUT: NscInput = {
-  hospitalTypeId: "general",
-  year: 0,
-  nightShiftId: "mid",
+    "신규 초봉, 경력, 병원 종류, 지역을 고르거나 내 연봉을 넣으면 세금과 4대보험을 뺀 간호사 월 실수령액을 바로 계산. 전체 간호사 평균 연봉과의 차이, 조건별 비교표 포함.",
 };
 
-// ── 프리셋 ──────────────────────────────────────────────────
-export const NSC_PRESETS: NscPreset[] = [
-  {
-    id: "big5-new",
-    label: "빅5 신규간호사",
-    description: "빅5 상급종합병원, 신입, 월 5~8회 나이트",
-    input: { hospitalTypeId: "big5", year: 0, nightShiftId: "mid" },
-  },
-  {
-    id: "capital-5year",
-    label: "수도권 대학병원 5년차",
-    description: "수도권 대학병원, 5년차, 월 5~8회 나이트",
-    input: { hospitalTypeId: "capital-univ", year: 5, nightShiftId: "mid" },
-  },
-  {
-    id: "general-new",
-    label: "종합병원 신규간호사",
-    description: "종합병원, 신입, 월 5~8회 나이트",
-    input: { hospitalTypeId: "general", year: 0, nightShiftId: "mid" },
-  },
-  {
-    id: "public-7year",
-    label: "보건소 7년차",
-    description: "보건소·공공기관형, 7년차, 나이트 없음",
-    input: { hospitalTypeId: "public-health", year: 7, nightShiftId: "none" },
-  },
-  {
-    id: "local-small-3year",
-    label: "중소병원 3년차",
-    description: "중소·일반병원, 3년차, 월 9회 이상 나이트",
-    input: { hospitalTypeId: "local-small", year: 3, nightShiftId: "high" },
-  },
+export const NSC_WORK_TYPES = [
+  { id: "newhire", name: "신규 간호사", badge: "2023년 초봉" },
+  { id: "career", name: "경력별", badge: "2022년 평균" },
+  { id: "hospital", name: "병원 종류별", badge: "2020년 평균" },
+  { id: "region", name: "지역별", badge: "2023년 평균" },
+  { id: "custom", name: "내 연봉 입력", badge: "직접 계산" },
+] as const;
+
+const won = (man: number) => Math.round(man * 10_000);
+const NEW_HIRE_NOTE = "병원간호사회가 병원 200곳을 조사한 4년제 졸업자의 2023년 초봉.";
+
+/** 고르는 방법마다 선택할 수 있는 항목. annual 은 원 단위 세전 금액 */
+export const NSC_OPTIONS = {
+  newhire: [
+    { id: "average", label: "전체 평균", annual: won(NEW_HIRE_AVG), note: NEW_HIRE_NOTE },
+    ...NEW_HIRE_ROWS.map((r) => ({ id: r.id, label: `${r.name} 병원`, annual: won(r.four), note: NEW_HIRE_NOTE })),
+    { id: "min", label: "가장 낮은 병원", annual: won(NEW_HIRE_MIN), note: NEW_HIRE_NOTE },
+    { id: "max", label: "가장 높은 병원", annual: won(NEW_HIRE_MAX), note: NEW_HIRE_NOTE },
+  ],
+  career: CAREER_ROWS.map((r) => ({ id: r.id, label: `경력 ${r.label}`, annual: won(r.monthly * 12), note: "고용노동부 2022년 월급에 12를 곱한 금액. 병원 종류를 나누지 않은 평균." })),
+  hospital: HOSPITAL_ROWS.map((r) => ({ id: r.id, label: r.name, annual: won(r.annual), note: "보건복지부 2020년 조사의 평균. 신규부터 관리자까지 포함하고, 지금은 이보다 올랐을 수 있습니다." })),
+  region: REGION_ROWS.map((r) => ({ id: r.name, label: r.name, annual: won(r.annual), note: "보건복지부 2023년 조사의 평균. 신규부터 관리자까지 포함." })),
+};
+
+export const NSC_AVERAGE = won(NURSE_AVG_2023);
+export const NSC_DEFAULT = { type: "newhire", annual: NURSE_AVG_2023 };
+
+export const NSC_INTRO = [
+  "간호사로 취업하거나 옮길 때 가장 궁금한 것은 통장에 들어오는 돈입니다. 이 계산기는 신규 초봉, 경력, 병원 종류, 지역 가운데 하나를 고르거나 내 연봉을 직접 넣으면 세금과 4대보험을 뺀 한 달 실수령을 계산합니다. 금액은 모두 정부와 병원간호사회 조사에서 가져왔고, 조사한 해를 버튼에 함께 적었습니다.",
+  `신규 간호사의 평균 초봉 ${formatMan(NEW_HIRE_AVG)}을 전부 월급으로 받으면 한 달 실수령은 약 ${num(monthlyNetMan(NEW_HIRE_AVG))}만 원입니다. 실제로는 명절 상여금이나 성과급을 특정한 달에 몰아 주는 병원이 많아 평소 월급은 이보다 적을 수 있습니다. 합격한 병원에 상여금을 뺀 월급이 얼마인지 물어보면 차이를 알 수 있습니다.`,
+  "조사마다 연도가 달라 서로 다른 버튼의 금액을 그대로 견주면 안 됩니다. 병원 종류별 평균은 2020년, 경력별 월급은 2022년, 신규 초봉과 지역별 평균은 2023년 금액입니다. 같은 버튼 안에서 고른 항목끼리 비교하는 것이 정확합니다. 병원 종류와 경력을 함께 나눈 공개 자료는 찾지 못해 넣지 않았습니다.",
+  "근로계약서나 채용 공고의 연봉을 알고 있다면 내 연봉 입력을 고르세요. 나이트 수당과 성과급이 포함된 금액인지에 따라 결과가 달라지므로, 두 병원을 비교할 때는 같은 기준으로 맞춘 연봉을 넣어야 합니다. 식대처럼 세금을 내지 않는 돈이 많거나 부양가족이 있으면 실제 실수령은 계산보다 늘어납니다.",
 ];
 
-// ── FAQ ──────────────────────────────────────────────────────
-export const NSC_FAQ: FaqItem[] = [
-  {
-    question: "간호사 연봉은 왜 범위로만 나오나요?",
-    answer:
-      "간호사 연봉은 공무원처럼 단일 봉급표가 없고, 병원 규모·지역·부서·성과급 구조에 따라 같은 연차에서도 차이가 큽니다. 이 계산기는 채용공고·병원 공시·현직자 제보를 종합한 범위형 추정치를 제공하며, 실제 금액은 병원별로 달라질 수 있습니다.",
-  },
-  {
-    question: "나이트 횟수가 실수령에 얼마나 영향을 주나요?",
-    answer:
-      "월 나이트 근무 횟수에 따라 수당이 추가되며, 이 계산기에서는 월 4회 이하 10~20만원, 5~8회 20~30만원, 9회 이상 30~40만원을 추정 추가 수당으로 반영합니다. 실제 수당 기준은 병원별로 다릅니다.",
-  },
-  {
-    question: "빅5 병원과 중소병원의 연봉 차이는 어느 정도인가요?",
-    answer:
-      "신입 기준으로도 연 1,000만원 이상 차이가 날 수 있고, 20년차 기준으로는 최대 2배 이상 차이가 날 수 있습니다. 다만 빅5는 업무강도가 높은 편이고 중소병원은 워라밸·진입장벽 측면에서 강점이 있을 수 있습니다.",
-  },
-  {
-    question: "보건소·공공기관형 간호직도 이 계산기로 확인할 수 있나요?",
-    answer:
-      "네. 보건소·공공기관형은 병원형보다 초봉이 낮을 수 있지만 워라밸과 안정성이 강점입니다. 나이트 근무가 거의 없는 경우가 많아 '나이트 없음' 옵션을 선택하면 더 현실적인 추정치를 볼 수 있습니다.",
-  },
-  {
-    question: "이 계산기의 결과를 실제 연봉 협상에 사용할 수 있나요?",
-    answer:
-      "참고용 추정치로만 활용하시길 권장합니다. 실제 연봉은 병원의 성과급 지급 기준, 직급 승진 속도, 부서 이동, 개인 평가 등에 따라 달라지므로 채용 시 병원에서 제공하는 정확한 급여 테이블을 함께 확인하는 것이 좋습니다.",
-  },
-];
+export const NSC_FAQ = NURSE_FAQ.map((item) => ({ question: item.q, answer: item.a }));
 
-// ── 관련 링크 ────────────────────────────────────────────────
-export const NSC_RELATED_LINKS: RelatedLink[] = [
-  { href: "/reports/nurse-salary-2026/", label: "간호사 연차별 연봉 + 병원 규모별 비교 2026" },
+export const NSC_RELATED_LINKS = [
+  { href: "/reports/nurse-salary-2026/", label: "간호사 연봉 2026" },
   { href: "/tools/salary/", label: "연봉 실수령 계산기" },
   { href: "/tools/salary-tier/", label: "연봉 티어 계산기" },
-  { href: "/reports/police-salary-2026/", label: "경찰관 계급별 연봉 2026" },
-  { href: "/reports/firefighter-salary-2026/", label: "소방관 계급별 연봉 2026" },
-  { href: "/tools/police-firefighter-salary-calculator/", label: "경찰·소방 호봉 실수령액 계산기" },
+  { href: "/tools/pharmacist-salary-calculator/", label: "약사 연봉 계산기" },
 ];

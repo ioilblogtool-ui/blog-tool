@@ -688,8 +688,8 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "nurse-salary-2026",
-    title: "간호사 연차별 연봉 + 병원 규모별 비교 2026",
-    description: "빅5·대학병원·종합병원·중소병원·공공기관 등 병원 유형별 간호사 연봉과 나이트수당 구조를 범위형 데이터로 비교합니다.",
+    title: "간호사 연봉 2026 | 신규 초봉·경력별 월급·병원별 비교",
+    description: "신규 간호사 초봉, 경력별 월급, 병원 종류와 지역별 연봉을 정부와 병원간호사회 조사로 비교합니다.",
     order: 22,
     category: "salary",
     eyebrow: "직업 연봉",

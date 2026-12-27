@@ -3,399 +3,238 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
+import NextSteps from "../../components/NextSteps.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import {
-  NS_META,
-  NURSE_ALLOWANCE_GROUPS,
-  NURSE_CAREER_STAGES,
-  NURSE_FAQ,
-  NURSE_HERO_STATS,
-  NURSE_HOSPITAL_TYPES,
-  NURSE_WORK_LIFE_TABLE,
+  NS_META, NS_INTRO, NS_SOURCES, NURSE_FAQ, NURSE_AVG_2023, NURSE_AVG_2013, NURSE_AVG_2020, NURSE_2025, SPECIALIST_AVG_2023,
+  NEW_HIRE_AVG, NEW_HIRE_MIN, NEW_HIRE_MAX, NEW_HIRE_ROWS, NATIONAL_NEW_HIRE, NATIONAL_NEW_HIRE_AVG, CAREER_ROWS, CAREER_RISE,
+  HOSPITAL_ROWS, MANAGER_AVG_2023, SNUH_YEARS, YEAR20_ROWS, REGION_ROWS, NIGHT_EXAMPLES, NIGHT_HOURS, NIGHT_SHIFTS,
+  OFFICER_8_BASE, OFFICER_8_MONTHLY, formatMan, monthlyNetMan,
 } from "../../data/nurseSalary2026";
-import "../../styles/scss/pages/_nurse-salary-2026.scss";
-import "../../styles/scss/pages/_national-scholarship-calculator-2026.scss";
+import "../../styles/scss/pages/_teacher-salary-2026.scss";
+import "../../styles/scss/pages/_pharmacist-salary-2026.scss";
 
-const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
-  ? import.meta.env.BASE_URL
-  : `${import.meta.env.BASE_URL}/`;
-const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
-
-const fmtWonRange = (range: [number, number]) =>
-  `${(range[0] / 10_000).toLocaleString("ko-KR")}만 원 ~ ${(range[1] / 10_000).toLocaleString("ko-KR")}만 원`;
-
-const allowanceMap = Object.fromEntries(
-  NURSE_ALLOWANCE_GROUPS.map((group) => [group.id, group.items]),
-);
-
-const compareRows = NURSE_HOSPITAL_TYPES.map((type) => {
-  const point5 = type.yearlyProgression.find((point) => point.year === 5);
-  const point10 = type.yearlyProgression.find((point) => point.year === 10);
-  return {
-    ...type,
-    point5,
-    point10,
-  };
-});
-
-const faqItems = NURSE_FAQ.map((item) => ({ question: item.q, answer: item.a }));
+const num = (n: number) => n.toLocaleString("ko-KR");
+/** 좁은 표에서 금액이 두 줄로 갈라지지 않게 한다 */
+const won = (man: number) => formatMan(man).replaceAll(" ", "\u00a0");
+const net = (man: number) => `${num(monthlyNetMan(man))}만\u00a0원`;
+const [small, large] = NEW_HIRE_ROWS;
+const topRegion = REGION_ROWS[0];
+const lowRegion = REGION_ROWS[REGION_ROWS.length - 1];
 ---
 
 <BaseLayout title={NS_META.title} description={NS_META.description}>
   <SiteHeader />
 
-  <main class="container page-shell report-page ns-page">
+  <main class="container page-shell report-page ph-page">
     <CalculatorHero
       eyebrow="직업·연봉 리포트"
-      title="간호사 연차별 연봉 + 병원 규모별 비교 2026"
-      description="2026년 채용공고·병원공시·협회 자료 기반 · 신입~20년차 · 병원 유형별 범위형 비교"
+      title="간호사 연봉 2026"
+      description={`간호사 평균 연봉은 ${formatMan(NURSE_AVG_2023)}, 신규 초봉은 평균 ${formatMan(NEW_HIRE_AVG)}입니다. 병원 규모, 경력, 지역에 따라 얼마나 다른지 비교했습니다.`}
     />
 
     <InfoNotice
-      title="데이터 기준 안내"
+      title="금액을 볼 때 확인하세요"
       lines={[
-        "간호사 연봉 데이터는 공식 단일 봉급표가 아닌 채용공고·병원공시·협회 자료·현직자 제보를 종합한 범위형 추정치입니다.",
-        "세전 연봉은 범위형, 세후 실수령 월급은 추정치로 표기합니다.",
-        "성과급·나이트수당·특수파트 수당은 병원과 부서에 따라 큰 차이가 있습니다.",
-        "워라밸 점수와 성장성 평가는 비교계산소 편집 기준입니다.",
+        "연봉은 세전 금액이고 조사한 해를 함께 적었습니다. 지금은 이보다 올랐을 수 있습니다.",
+        "월 실수령은 연봉을 모두 월급으로 받는 1인 가구로 보고 2026년 세금과 4대보험을 뺀 추정액입니다.",
       ]}
     />
 
-    <section class="content-section ns-kpi-section" aria-label="핵심 지표">
-      <div class="ns-kpi-grid">
-        <div class="ns-kpi-card">
-          <p class="ns-kpi-card__label">비교 기관 수</p>
-          <p class="ns-kpi-card__value">{NURSE_HERO_STATS.categories}개 유형</p>
-          <span class="ns-badge ns-badge--range">범위형</span>
+    <section class="content-section" aria-label="핵심 금액">
+      <div class="ph-kpi-grid">
+        <div class="ph-kpi-card">
+          <p class="ph-kpi-card__label">간호사 평균 연봉</p>
+          <p class="ph-kpi-card__value">{won(NURSE_AVG_2023)}</p>
+          <p class="ph-kpi-card__sub">2023년, 월 실수령 약 {net(NURSE_AVG_2023)}</p>
         </div>
-        <div class="ns-kpi-card">
-          <p class="ns-kpi-card__label">비교 연차 구간</p>
-          <p class="ns-kpi-card__value">{NURSE_HERO_STATS.yearRange}</p>
-          <span class="ns-badge ns-badge--range">범위형</span>
+        <div class="ph-kpi-card">
+          <p class="ph-kpi-card__label">신규 간호사 초봉</p>
+          <p class="ph-kpi-card__value">{won(NEW_HIRE_AVG)}</p>
+          <p class="ph-kpi-card__sub">2023년, 월 실수령 약 {net(NEW_HIRE_AVG)}</p>
         </div>
-        <div class="ns-kpi-card">
-          <p class="ns-kpi-card__label">병원 규모 격차</p>
-          <p class="ns-kpi-card__value">{NURSE_HERO_STATS.maxGapLabel}</p>
-          <span class="ns-badge ns-badge--estimate">추정</span>
+        <div class="ph-kpi-card">
+          <p class="ph-kpi-card__label">2,000병상 이상 초봉</p>
+          <p class="ph-kpi-card__value">{won(large.four)}</p>
+          <p class="ph-kpi-card__sub">2023년, 200병상 미만은 {num(small.four)}만&nbsp;원</p>
         </div>
-        <div class="ns-kpi-card">
-          <p class="ns-kpi-card__label">이직률 인사이트</p>
-          <p class="ns-kpi-card__value">{NURSE_HERO_STATS.turnoverInsight}</p>
-          <span class="ns-badge ns-badge--editorial">편집 요약</span>
+        <div class="ph-kpi-card">
+          <p class="ph-kpi-card__label">경력 10년 이상 월급</p>
+          <p class="ph-kpi-card__value">{CAREER_ROWS[4].monthly}만&nbsp;원</p>
+          <p class="ph-kpi-card__sub">2022년 세전, 1년 미만은 {CAREER_ROWS[0].monthly}만&nbsp;원</p>
         </div>
-      </div>
-      <p class="ns-kpi-source">출처: 병원간호사회 자료실, 보건복지부 교대제 개선 지침, 병원 채용공고·병원 공시 종합</p>
-    </section>
-
-    <section class="content-section" aria-labelledby="insight-title">
-      <div class="section-header--compact">
-        <p class="section-header__eyebrow">핵심 인사이트</p>
-        <h2 id="insight-title">이 페이지에서 먼저 봐야 할 결론</h2>
-      </div>
-      <div class="ns-insight-strip">
-        <div class="ns-insight-chip">초봉은 빅5·상급종합병원이 강함</div>
-        <div class="ns-insight-chip">3~5년차 이직 구간이 중요</div>
-        <div class="ns-insight-chip">공공형은 워라밸 강점</div>
-        <div class="ns-insight-chip">중소병원은 상승폭 제한 가능</div>
-      </div>
-      <p class="ns-insight-note">병원 규모가 작을수록 사직률이 높아지는 경향이 있다는 협회 자료와 함께 읽으면 흐름이 더 명확합니다.</p>
-    </section>
-
-    <section class="content-section" aria-labelledby="hospital-title">
-      <div class="section-header--compact">
-        <p class="section-header__eyebrow">병원 유형별 연봉 비교</p>
-        <h2 id="hospital-title">병원 유형 선택 → 연차별 상세 확인</h2>
-        <p>카드를 클릭하면 연차별 세전 연봉, 세후 실수령(월, 추정), 성장성·워라밸 요약을 함께 볼 수 있습니다.</p>
-      </div>
-
-      <div class="ns-hospital-grid" id="ns-hospital-grid">
-        {NURSE_HOSPITAL_TYPES.map((type) => (
-          <div
-            class="ns-hospital-card"
-            data-type-id={type.id}
-            role="button"
-            tabindex="0"
-            aria-expanded="false"
-          >
-            <div class="ns-hospital-bar" style={`background: var(--ns-color-${type.id})`}></div>
-            <div class="ns-hospital-card__body">
-              <div class="ns-hospital-card__header">
-                <strong>{type.shortName}</strong>
-                <span class="ns-badge ns-badge--range">{type.badge}</span>
-              </div>
-              <p class="ns-hospital-card__examples">대표 예시: {type.examples.join(", ")}</p>
-              <p class="ns-hospital-card__range">
-                신입 세전<br />
-                <strong>{fmtWonRange(type.entryRange)}</strong>
-              </p>
-              <p class="ns-hospital-card__range">
-                20년차 범위<br />
-                <strong>{fmtWonRange(type.year20Range)}</strong>
-              </p>
-              <button class="ns-hospital-card__toggle" aria-label={`${type.name} 상세 보기`}>
-                상세 보기 <span class="ns-toggle-icon">▼</span>
-              </button>
-            </div>
-
-            <div class="ns-hospital-panel" hidden>
-              <p class="ns-hospital-panel__desc">{type.description}</p>
-
-              <div class="ns-hospital-panel__meta">
-                <div>
-                  <span>워라밸</span>
-                  <strong>{type.workLifeBalanceScore}/5</strong>
-                  <span class="ns-badge ns-badge--editorial">편집 기준</span>
-                </div>
-                <div>
-                  <span>성장성</span>
-                  <strong>{type.growthScore}/5</strong>
-                  <span class="ns-badge ns-badge--editorial">편집 기준</span>
-                </div>
-                <div>
-                  <span>이직 리스크</span>
-                  <strong>{type.turnoverRiskLabel}</strong>
-                  <span class="ns-badge ns-badge--editorial">편집 요약</span>
-                </div>
-              </div>
-
-              <div class="ns-year-table-wrap">
-                <table class="ns-year-table">
-                  <thead>
-                    <tr>
-                      <th>연차</th>
-                      <th>직급 예시</th>
-                      <th>세전 연봉</th>
-                      <th>세후 실수령(월, 추정)</th>
-                      <th>비고</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {type.yearlyProgression.map((point) => (
-                      <tr class={point.highlight ? "ns-year-row--highlight" : ""}>
-                        <td>{point.label}</td>
-                        <td>{point.gradeLabel}</td>
-                        <td>{fmtWonRange(point.salary.annualGross)}</td>
-                        <td>{fmtWonRange(point.salary.monthlyNetEstimate)}</td>
-                        <td>
-                          {point.highlight ? <span class="ns-badge ns-badge--estimate">핵심 구간</span> : null}
-                          {point.salary.note ? <span class="ns-year-note">{point.salary.note}</span> : null}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <div class="ns-allowance-note-list">
-                {type.allowanceNotes.map((note) => (
-                  <p>{note}</p>
-                ))}
-              </div>
-            </div>
-          </div>
-        ))}
       </div>
     </section>
 
-    <section class="content-section" aria-labelledby="growth-title">
-      <div class="section-header--compact">
-        <p class="section-header__eyebrow">연차별 성장 비교</p>
-        <h2 id="growth-title">병원 유형별 연차 성장 차트 <span class="ns-badge ns-badge--estimate">추정</span></h2>
-        <p>병원 유형에 따라 초봉, 성과급, 나이트수당 구조가 달라 동일 연차라도 차이가 큽니다.</p>
-      </div>
-      <div class="ns-growth-legend">
-        {NURSE_HOSPITAL_TYPES.map((type) => (
-          <button class="ns-legend-chip is-active" data-series-id={type.id} style={`--series-color: var(--ns-color-${type.id})`}>
-            <span class="ns-legend-chip__dot"></span>
-            {type.shortName}
-          </button>
-        ))}
-      </div>
-      <div class="ns-growth-chart-wrap">
-        <canvas id="ns-growth-chart"></canvas>
-      </div>
-    </section>
+    <NextSteps
+      title="내 조건으로 이어서 확인하기"
+      steps={[
+        { href: "/tools/nurse-salary-calculator/", label: "간호사 연봉 실수령 계산", description: "경력이나 내 연봉을 넣어 한 달에 받는 돈을 봅니다." },
+        { href: "/tools/salary-tier/", label: "내 연봉은 상위 몇 %일까", description: "전체 직장인과 비교한 내 연봉의 위치를 봅니다." },
+      ]}
+    />
 
-    <section class="content-section" aria-labelledby="compare-title">
+    <section class="content-section" aria-labelledby="ns-new-title">
       <div class="section-header--compact">
-        <p class="section-header__eyebrow">한눈에 비교</p>
-        <h2 id="compare-title">병원 유형별 요약 비교 테이블</h2>
-        <p>스니펫·스크랩 대응용 요약 테이블입니다. 세부 금액은 상세 패널에서 다시 확인하세요.</p>
+        <p class="section-header__eyebrow">신규 간호사</p>
+        <h2 id="ns-new-title">신규 초봉은 큰 병원이 {num(large.four - small.four)}만 원 더 많았습니다</h2>
+        <p>병원간호사회가 병원 200곳을 조사한 2023년 초봉입니다.</p>
       </div>
-      <div class="ns-compare-table-wrap">
-        <table class="ns-compare-table">
-          <thead>
-            <tr>
-              <th>병원 유형</th>
-              <th>신입 초봉 범위</th>
-              <th>5년차 범위</th>
-              <th>10년차 범위</th>
-              <th>20년차 범위</th>
-              <th>워라밸</th>
-              <th>특징</th>
-            </tr>
-          </thead>
+      <div class="ph-table-wrap">
+        <table class="ph-table">
+          <thead><tr><th>병원 규모</th><th>4년제 졸업</th><th>3년제 졸업</th><th>월 실수령 <span class="ts-badge ts-badge--estimate">추정</span></th></tr></thead>
           <tbody>
-            {compareRows.map((row) => (
-              <tr>
-                <td><strong>{row.name}</strong></td>
-                <td>{fmtWonRange(row.entryRange)}</td>
-                <td>{row.point5 ? fmtWonRange(row.point5.salary.annualGross) : "-"}</td>
-                <td>{row.point10 ? fmtWonRange(row.point10.salary.annualGross) : "-"}</td>
-                <td>{fmtWonRange(row.year20Range)}</td>
-                <td>{row.workLifeBalanceScore}/5</td>
-                <td>
-                  <div class="ns-tag-list">
-                    {row.tags.map((tag) => <span>{tag}</span>)}
-                  </div>
-                </td>
-              </tr>
-            ))}
+            {NEW_HIRE_ROWS.map((r) => <tr><th scope="row">{r.name}</th><td>{won(r.four)}</td><td>{won(r.three)}</td><td>{net(r.four)}</td></tr>)}
+            <tr class="ph-row--highlight"><th scope="row">전체 평균</th><td>{won(NEW_HIRE_AVG)}</td><td>-</td><td>{net(NEW_HIRE_AVG)}</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="ns-compare-note">같은 병원에서도 부서·교대 여부에 따라 월 실수령은 수십만 원 이상 달라질 수 있습니다.</p>
+      <p class="ph-footnote">4년제 졸업자 초봉은 {formatMan(NEW_HIRE_MIN)}부터 {formatMan(NEW_HIRE_MAX)}까지 있었습니다. 월 실수령은 4년제 기준이고, 중간 규모 병원의 평균은 기사에 나오지 않습니다.</p>
     </section>
 
-    <section class="content-section" aria-labelledby="allowance-title">
+    <section class="content-section" aria-labelledby="ns-national-title">
       <div class="section-header--compact">
-        <p class="section-header__eyebrow">급여 구성 요소</p>
-        <h2 id="allowance-title">수당 구조는 병원마다 크게 다릅니다</h2>
-        <p>성과급과 특수수당은 병원별 편차가 매우 크므로 예시 범위로만 확인해야 합니다.</p>
+        <p class="section-header__eyebrow">국립병원</p>
+        <h2 id="ns-national-title">국립병원 신입 초임은 서울대병원이 {formatMan(NATIONAL_NEW_HIRE[0].annual)}으로 가장 높습니다</h2>
+        <p>2025년 결산에 나온 금액입니다. 간호사만이 아니라 그해 들어온 신입 직원 전체의 평균입니다.</p>
       </div>
-
-      <div class="ns-allowance-tabs" role="tablist" aria-label="간호사 수당 유형">
-        <button class="ns-allowance-tab is-active" data-group="fixed" aria-selected="true">고정 수당</button>
-        <button class="ns-allowance-tab" data-group="special" aria-selected="false">특수 파트 수당</button>
-        <button class="ns-allowance-tab" data-group="annual" aria-selected="false">연간 특별 지급</button>
+      <div class="ph-table-wrap">
+        <table class="ph-table">
+          <thead><tr><th>병원</th><th>신입 초임</th><th>월 실수령 <span class="ts-badge ts-badge--estimate">추정</span></th></tr></thead>
+          <tbody>
+            {NATIONAL_NEW_HIRE.map((h) => <tr><th scope="row">{h.name}</th><td>{won(h.annual)}</td><td>{net(h.annual)}</td></tr>)}
+            <tr class="ph-row--highlight"><th scope="row">국립병원 13곳 평균</th><td>{won(NATIONAL_NEW_HIRE_AVG)}</td><td>{net(NATIONAL_NEW_HIRE_AVG)}</td></tr>
+          </tbody>
+        </table>
       </div>
-
-      {Object.entries(allowanceMap).map(([groupId, items]) => (
-        <div class="ns-allowance-list" data-group={groupId} hidden={groupId !== "fixed"}>
-          {items.map((item) => (
-            <div class="ns-allowance-card">
-              <div class="ns-allowance-card__top">
-                <strong>{item.name}</strong>
-                <span class="ns-allowance-card__amount">{item.amount}</span>
-              </div>
-              <p class="ns-allowance-card__basis">{item.basis}</p>
-              {item.note ? <p class="ns-allowance-card__note">{item.note}</p> : null}
-            </div>
-          ))}
-        </div>
-      ))}
+      <p class="ph-footnote">1위부터 5위까지와 가장 낮은 병원입니다. 서울아산병원, 삼성서울병원, 세브란스병원, 서울성모병원은 공식으로 공개된 금액을 찾지 못해 넣지 않았습니다.</p>
     </section>
 
-    <section class="content-section" aria-labelledby="career-title">
+    <section class="content-section" aria-labelledby="ns-career-title">
       <div class="section-header--compact">
-        <p class="section-header__eyebrow">직급 구조 & 커리어</p>
-        <h2 id="career-title">간호사는 연차보다 직급·부서·이직 여부가 더 중요합니다</h2>
-        <p>병원별 명칭과 승진 체계 차이가 커서, 아래 구조는 일반적인 예시로만 읽는 것이 안전합니다.</p>
+        <p class="section-header__eyebrow">경력</p>
+        <h2 id="ns-career-title">10년 넘게 일한 간호사는 1년 미만보다 {CAREER_RISE}% 더 받습니다</h2>
+        <p>고용노동부가 조사한 2022년 세전 월급입니다. 병원 종류를 나누지 않은 평균입니다.</p>
       </div>
-      <div class="ns-career-grid">
-        {NURSE_CAREER_STAGES.map((stage) => (
-          <article class="ns-career-card">
-            <p class="ns-career-card__stage">{stage.stage}</p>
-            <p class="ns-career-card__years">{stage.typicalYears}</p>
-            <p class="ns-career-card__examples">{stage.titleExamples.join(" · ")}</p>
-            <p class="ns-career-card__note">{stage.note}</p>
-            <span class="ns-badge ns-badge--editorial">예시</span>
-          </article>
-        ))}
+      <div class="ph-table-wrap">
+        <table class="ph-table">
+          <thead><tr><th>경력</th><th>세전 월급</th><th>연봉으로 계산</th><th>월 실수령 <span class="ts-badge ts-badge--estimate">추정</span></th></tr></thead>
+          <tbody>
+            {CAREER_ROWS.map((r) => <tr><th scope="row">{r.label}</th><td>{r.monthly}만&nbsp;원</td><td>{won(Math.round(r.monthly * 12))}</td><td>{net(r.monthly * 12)}</td></tr>)}
+          </tbody>
+        </table>
       </div>
+      <p class="ph-footnote">2025년 간호사 전체 평균은 월 {NURSE_2025.monthly}만 원, 연봉으로 {formatMan(NURSE_2025.annual)}입니다. 한 달에 {NURSE_2025.hours}시간 일했습니다.</p>
     </section>
 
-    <section class="content-section" aria-labelledby="balance-title">
+    <section class="content-section" aria-labelledby="ns-type-title">
       <div class="section-header--compact">
-        <p class="section-header__eyebrow">워라밸 비교</p>
-        <h2 id="balance-title">병원 유형별 워라밸·성장성·업무강도 비교 <span class="ns-badge ns-badge--editorial">편집 기준</span></h2>
-        <p>공식 수치가 아닌 비교계산소 편집부 기준의 상대 평가입니다.</p>
+        <p class="section-header__eyebrow">병원 종류</p>
+        <h2 id="ns-type-title">상급종합병원은 연봉이 가장 높고 이직률이 가장 낮았습니다</h2>
+        <p>평균 연봉과 이직률은 2020년, 중간관리자 연봉은 2023년 조사입니다.</p>
       </div>
-
-      <div class="ns-balance-grid">
-        {NURSE_WORK_LIFE_TABLE.map((row) => (
-          <article class="ns-balance-card">
-            <p class="ns-balance-card__name">{row.name}</p>
-            {row.metrics.map((metric) => (
-              <div class="ns-balance-row">
-                <span>{metric.label}</span>
-                <div class="ns-balance-bar">
-                  <div class="ns-balance-bar__fill" style={`width:${metric.score * 20}%`}></div>
-                </div>
-                <strong>{metric.score}/5</strong>
-              </div>
+      <div class="ph-table-wrap">
+        <table class="ph-table">
+          <thead><tr><th>병원</th><th>평균 연봉</th><th>이직률</th><th>중간관리자</th></tr></thead>
+          <tbody>
+            {HOSPITAL_ROWS.map((h) => (
+              <tr><th scope="row">{h.name}<span class="ph-table__note">{h.detail}</span></th><td>{won(h.annual)}</td><td>{h.turnover.toFixed(1)}%</td><td>{won(h.manager)}</td></tr>
             ))}
-          </article>
-        ))}
+            <tr class="ph-row--highlight"><th scope="row">전체 평균</th><td>{won(NURSE_AVG_2020)}</td><td>19.7%</td><td>{won(MANAGER_AVG_2023)}</td></tr>
+          </tbody>
+        </table>
       </div>
+      <ul class="ph-points">
+        <li>중간관리자가 되기까지 걸린 경력은 평균 21년 4개월이었습니다.</li>
+        <li>전문간호사 자격이 있으면 2023년 평균이 {formatMan(SPECIALIST_AVG_2023)}으로 전체 평균보다 {num(SPECIALIST_AVG_2023 - NURSE_AVG_2023)}만 원 많았습니다.</li>
+        <li>2023년 조사의 병원 종류별 간호사 평균은 발표 자료에 나오지 않습니다.</li>
+      </ul>
     </section>
 
-    <section class="content-section" aria-labelledby="ns-related-title">
+    <section class="content-section" aria-labelledby="ns-year20-title">
       <div class="section-header--compact">
-        <p class="section-header__eyebrow">내부 연결</p>
-        <h2 id="ns-related-title">같이 보면 좋은 계산기·리포트</h2>
-        <p>실수령 계산, 연봉 티어 비교, 다른 직군 연봉 리포트까지 바로 이어서 볼 수 있게 연결했습니다.</p>
+        <p class="section-header__eyebrow">20년차</p>
+        <h2 id="ns-year20-title">서울대병원은 초봉이 높지만 20년차는 다른 국립대병원보다 낮습니다</h2>
+        <p>서울대병원 노조가 2025년 9월에 공개한 20년차 간호사 연봉입니다. 병원이 발표한 금액이 아닙니다.</p>
       </div>
+      <div class="ph-table-wrap">
+        <table class="ph-table">
+          <thead><tr><th>병원</th><th>20년차 연봉</th><th>월 실수령 <span class="ts-badge ts-badge--estimate">추정</span></th></tr></thead>
+          <tbody>
+            {YEAR20_ROWS.map((h) => <tr><th scope="row">{h.name}</th><td>{won(h.annual)}</td><td>{net(h.annual)}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p class="ph-footnote">같은 자료에서 서울대병원 간호사는 {SNUH_YEARS.map((y) => `${y.label} ${formatMan(y.annual)}`).join(", ")}이었습니다.</p>
+    </section>
 
-      <div class="ns-link-grid">
-        <a class="ns-link-card" href={withBase("/tools/nurse-salary-calculator/")}>
-          <span class="ns-link-card__eyebrow">계산기</span>
-          <strong>간호사 연차별 연봉·실수령 계산기</strong>
-          <p>병원 유형·연차·나이트 횟수를 입력하면 연봉·월 실수령 범위를 바로 계산합니다.</p>
-        </a>
-        <a class="ns-link-card" href={withBase("/tools/salary/")}>
-          <span class="ns-link-card__eyebrow">계산기</span>
-          <strong>연봉 실수령 계산기</strong>
-          <p>간호사 연봉 범위를 넣고 세후 체감을 바로 확인해보세요.</p>
-        </a>
-        <a class="ns-link-card" href={withBase("/tools/salary-tier/")}>
-          <span class="ns-link-card__eyebrow">계산기</span>
-          <strong>연봉 티어 계산기</strong>
-          <p>내 연봉이 전체 직장인 분포에서 어느 구간인지 빠르게 비교합니다.</p>
-        </a>
-        <a class="ns-link-card" href={withBase("/reports/police-salary-2026/")}>
-          <span class="ns-link-card__eyebrow">관련 리포트</span>
-          <strong>경찰관 계급별 연봉 2026</strong>
-          <p>간호사와 다른 공공 직군의 급여 구조를 함께 비교해볼 수 있습니다.</p>
-        </a>
-        <a class="ns-link-card" href={withBase("/reports/firefighter-salary-2026/")}>
-          <span class="ns-link-card__eyebrow">관련 리포트</span>
-          <strong>소방관 계급별 연봉 2026</strong>
-          <p>교대근무 수당 구조와 성장 흐름을 나란히 비교할 수 있습니다.</p>
-        </a>
-        <a class="ns-link-card" href={withBase("/reports/large-company-salary-growth-by-years-2026/")}>
-          <span class="ns-link-card__eyebrow">관련 리포트</span>
-          <strong>대기업 연차별 연봉 성장 비교</strong>
-          <p>민간 대기업 연봉 성장 곡선과 간호사 커리어 곡선을 같이 볼 수 있습니다.</p>
-        </a>
-        <a class="ns-link-card" href={withBase("/reports/")}>
-          <span class="ns-link-card__eyebrow">리포트 모음</span>
-          <strong>전체 비교 리포트 보기</strong>
-          <p>다른 직업·자산·생활 리포트까지 한 번에 이어서 탐색할 수 있습니다.</p>
-        </a>
+    <section class="content-section" aria-labelledby="ns-region-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">지역</p>
+        <h2 id="ns-region-title">{topRegion.name} 간호사가 {lowRegion.name}보다 1년에 {num(topRegion.annual - lowRegion.annual)}만 원 더 받습니다</h2>
+        <p>2023년 시도별 평균 연봉입니다. 신규부터 관리자까지 모두 넣은 금액입니다.</p>
       </div>
+      <div class="ph-table-wrap">
+        <table class="ph-table">
+          <thead><tr><th>지역</th><th>평균 연봉</th><th>전국 평균과 차이</th></tr></thead>
+          <tbody>
+            {REGION_ROWS.map((r) => (
+              <tr><th scope="row">{r.name}</th><td>{won(r.annual)}</td><td>{r.annual > NURSE_AVG_2023 ? "+" : "-"}{num(Math.abs(r.annual - NURSE_AVG_2023))}만&nbsp;원</td></tr>
+            ))}
+            <tr class="ph-row--highlight"><th scope="row">전국</th><td>{won(NURSE_AVG_2023)}</td><td>-</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="ph-footnote">나머지 7개 시도는 기사에 금액이 없어 뺐습니다. 전국 평균은 2013년 {formatMan(NURSE_AVG_2013)}에서 10년 동안 {num(NURSE_AVG_2023 - NURSE_AVG_2013)}만 원 올랐습니다.</p>
+    </section>
+
+    <section class="content-section" aria-labelledby="ns-night-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">나이트 수당</p>
+        <h2 id="ns-night-title">나이트 한 번에 법으로 더 받는 돈</h2>
+        <p>직원이 5명 이상인 병원은 밤 10시부터 아침 6시까지 일한 시간에 통상시급의 50% 이상을 더 줘야 합니다. 쉬는 시간 1시간을 뺀 {NIGHT_HOURS}시간으로 계산한 예시입니다.</p>
+      </div>
+      <div class="ph-table-wrap">
+        <table class="ph-table">
+          <thead><tr><th>통상시급</th><th>나이트 1번</th><th>한 달 {NIGHT_SHIFTS}번</th></tr></thead>
+          <tbody>
+            {NIGHT_EXAMPLES.map((n) => <tr><th scope="row">{num(n.hourly)}원</th><td>{num(n.perShift)}원</td><td>{num(n.perShift * NIGHT_SHIFTS)}원</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <ul class="ph-points">
+        <li>세금을 떼기 전 금액이고, 병원이 따로 정한 나이트 수당은 넣지 않았습니다.</li>
+        <li>보건소의 간호직 공무원은 8급 1호봉 봉급이 월 {num(OFFICER_8_BASE)}원이고, 직급보조비와 급식비를 더하면 세전 월 {num(OFFICER_8_MONTHLY)}원입니다. 다른 수당은 따로 받습니다.</li>
+      </ul>
+    </section>
+
+    <section class="content-section" aria-labelledby="ns-source-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">출처</p>
+        <h2 id="ns-source-title">금액을 가져온 자료</h2>
+        <p>{NS_META.updatedAt}에 확인했습니다.</p>
+      </div>
+      <ul class="ph-points">
+        {Object.values(NS_SOURCES).map((s) => <li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>: {s.note}</li>)}
+      </ul>
     </section>
 
     <SeoContent
       faqMicrodata
-      introTitle="간호사 연차별 연봉 + 병원 규모별 비교 2026 — 비교계산소 해설"
-      intro={[
-        "간호사 연봉은 공무원처럼 단일 봉급표로 정리되지 않습니다. 병원 규모, 지역, 나이트 빈도, 부서, 성과급 구조에 따라 실제 체감 연봉이 크게 달라지기 때문에 범위형으로 읽는 것이 더 정확합니다.",
-        "이 페이지는 빅5 상급종합병원, 수도권 대학병원, 종합병원, 중소·일반병원, 보건소·공공기관, 요양·재활병원 6개 축으로 나눠 신입부터 20년차까지의 흐름을 비교할 수 있게 구성했습니다.",
-        "특히 간호사는 3~5년차가 이직과 전과를 가장 많이 고민하는 구간이라, 초봉만이 아니라 5년차와 10년차 성장폭, 워라밸, 수당 구조를 함께 보는 것이 중요합니다.",
-        "이 리포트의 연봉 범위는 일반적인 시세를 기준으로 한 추정치이며, 실제 연봉은 병원의 호봉제 여부와 개별 협상 결과에 따라 달라질 수 있습니다. 이직이나 전과를 결정하기 전에는 해당 병원의 정확한 처우 조건을 직접 확인하는 것을 권장합니다.",
-      ]}
+      introTitle="간호사 연봉을 읽는 법"
+      intro={NS_INTRO}
       criteria={[
-        "세전 연봉은 범위형, 세후 실수령은 월 추정 범위로 표기",
-        "성과급·상여금·특수수당은 병원별 편차가 크므로 예시 범위만 제공",
-        "워라밸·성장성·업무강도 평가는 비교계산소 편집 기준",
-        "병원 유형별 연봉은 채용공고·병원 공시·협회 자료·현직자 제보를 종합한 추정치",
-        "보건소·공공기관형은 병원형과 급여 구조가 다를 수 있어 별도 카테고리로 분리",
+        "간호사 평균 연봉은 건강보험료를 매기는 월급(보수월액)으로 계산한 정부 조사입니다.",
+        "2025년 연봉은 고용노동부 월급에 12를 곱했습니다. 이 월급에는 1년 상여금을 12로 나눈 금액이 들어 있습니다.",
+        "월 실수령은 1인 가구, 월 식대 20만 원 비과세, 2026년 세율과 4대보험료율로 계산한 추정액입니다.",
       ]}
-      faq={faqItems}
+      faq={NURSE_FAQ.map((f) => ({ question: f.q, answer: f.a }))}
+      related={[
+        { href: "/tools/nurse-salary-calculator/", label: "간호사 연봉 실수령 계산기" },
+        { href: "/reports/doctor-salary-2026/", label: "의사 연봉 2026" },
+        { href: "/reports/pharmacist-salary-2026/", label: "약사 연봉 2026" },
+        { href: "/tools/salary/", label: "연봉 실수령 계산기" },
+      ]}
     />
   </main>
-
-  <script is:inline defer src="/scripts/chart.umd.js"></script>
-  <script src="/scripts/nurse-salary-2026.js" defer></script>
 </BaseLayout>
