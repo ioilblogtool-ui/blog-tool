@@ -38,15 +38,10 @@ const SIZES = { PC: { width: 1280, height: 900 }, 휴대폰: { width: 390, heigh
 
 const only = process.argv[2];
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".png": "image/png", ".woff2": "font/woff2" };
-// 차트 라이브러리는 설치된 파일로 대신해 인터넷 상태에 따라 결과가 달라지지 않게 한다.
-const CHART = "/chart-for-test.js";
-const CHART_CDN = /https:\/\/cdn[^"'`]*\/chart\.js[^"'`]*/gi;
 const cache = new Map();
 function load(path) {
-  if (path === CHART) return readFileSync("node_modules/chart.js/dist/chart.umd.js");
   const file = join("dist", normalize(path));
-  if (!existsSync(file)) return null;
-  return /\.(html|js)$/.test(file) ? readFileSync(file, "utf8").replace(CHART_CDN, CHART) : readFileSync(file);
+  return existsSync(file) ? readFileSync(file) : null;
 }
 const server = createServer((request, response) => {
   let path = decodeURIComponent(new URL(request.url, "http://localhost").pathname);

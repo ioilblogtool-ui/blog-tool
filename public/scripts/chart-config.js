@@ -1,11 +1,11 @@
 /**
  * chart-config.js — Chart.js 공통 설정 & 헬퍼
  *
- * CDN (사용 페이지의 <head> 또는 모듈 스크립트 직전에 삽입):
- *   https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js
+ * 사용 페이지에서 이 스크립트보다 먼저 불러온다:
+ *   <script is:inline defer src="/scripts/chart.umd.js"></script>
  *
  * 이 파일을 import 하는 .js는 type="module"로 로드해야 합니다.
- * Chart 생성자는 window.Chart (UMD CDN) 를 통해 접근합니다.
+ * Chart 생성자는 window.Chart (chart.umd.js) 를 통해 접근합니다.
  */
 
 // ── 브랜드 색상 팔레트 ────────────────────────────────────────────────────────
