@@ -1,3 +1,5 @@
+import { FUEL_PRICE } from "./fuelPrices";
+
 // 만원. 국가 보조금은 2026년 중·대형 승용차 상한. 서울은 국비+시비 최대 754만원에서 국비를 뺀 값이고, 다른 지역은 추정이다.
 // 차 가격 5,300만원 이상은 절반, 8,500만원 이상은 0원으로 계산한다.
 export const EVI_SUBSIDIES = {
@@ -24,7 +26,7 @@ export const EVI_DEFAULTS = {
   icePrice: 3500,
   iceFuelEff: 12,
   iceCc: 2000,
-  iceFuelPrice: 1700,
+  iceFuelPrice: FUEL_PRICE.gasoline,
   iceMaintenanceAnnual: 50,
   iceInsuranceAnnual: 110,
 };
