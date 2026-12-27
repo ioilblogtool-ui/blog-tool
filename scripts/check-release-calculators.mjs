@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import ts from 'typescript';
+import { tools as registry } from '../src/data/tools.ts';
 
 const read = (path) => readFileSync(path, 'utf8');
-const moduleCode = ts.transpileModule(read('src/data/tools.ts'), { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText;
-const { tools: registry } = await import(`data:text/javascript;base64,${Buffer.from(moduleCode).toString('base64')}`);
 const slugs = ['welfare-benefit-eligibility', 'year-end-tax-refund-calculator', 'loan-interest-rate-change-calculator'];
 for (const slug of slugs) {
   assert.equal(registry.filter((tool) => tool.slug === slug).length, 1, `${slug}: 등록 중복·누락`);

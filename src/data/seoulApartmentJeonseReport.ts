@@ -1,3 +1,4 @@
+import { BASE_RATE, BASE_RATE_CHANGE_TEXT, BASE_RATE_DATE } from "./baseRate.ts";
 import { rentShareOf, seoulAptDealsMeta, seoulDistrictDeals, seoulLeaseByYear } from "./seoulApartmentDeals.ts";
 
 export interface JeonsePricePoint {
@@ -83,10 +84,12 @@ export const seoulApartmentJeonseReport = {
   ],
   // 한국은행. 전세대출은 예금은행 신규취급액 가중평균
   rates: {
-    baseRate: 3.25,
-    baseRateDate: "2026년 11월 26일",
+    baseRate: BASE_RATE,
+    baseRateDate: BASE_RATE_DATE,
+    baseRateChange: BASE_RATE_CHANGE_TEXT,
     jeonseLoan: 4.63,
     jeonseLoanLabel: "2026년 10월",
+    jeonseLoanMonth: "2026-10",
     history: [
       { label: "2025년 12월", baseRate: 2.5, jeonseLoan: 3.99 },
       { label: "2026년 5월", baseRate: 2.5, jeonseLoan: 3.97 },
