@@ -94,13 +94,12 @@ Each tool is composed of four files:
 
 ## Adding a New Calculator
 
-1. Add entry to `src/data/tools.ts`
+1. Add entry to `src/data/tools.ts` with a `category` from `src/data/categories.ts` (home, `/tools/` and search read this file)
 2. Create `src/pages/tools/<slug>.astro`
 3. Create `public/scripts/<slug>.js`
 4. Create `src/styles/scss/pages/_<slug>.scss` and import it in the page's `.astro` file (`import "../../styles/scss/pages/_<slug>.scss";`), not in `app.scss`
-5. Add the slug to `topicBySlug` in **both** `src/pages/index.astro` and `src/pages/tools/index.astro` (missing → shown as "기타")
-6. Add route to `public/sitemap.xml`
-7. Run `npm run build` and verify the route appears in `dist/`
+5. Add route to `public/sitemap.xml`
+6. Run `npm run build` and verify the route appears in `dist/`
 
 ## 메타 타이틀·디스크립션 작성 규칙
 

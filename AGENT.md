@@ -82,35 +82,28 @@ UI/스타일 수정?
 ## 5-1. 신규 페이지 등록 필수 체크포인트 ⚠️
 
 > 새 계산기·리포트를 구현할 때 아래 파일 등록을 **빠짐없이** 완료해야 한다.
-> 누락 시 메인/리포트 페이지에서 "기타" 표시 또는 목록에서 제외된다.
+> 목록·홈·검색은 등록 파일 하나(`tools.ts` 또는 `reports.ts`)를 읽는다. 빠지면 `npm run check:all` 이 실패한다.
 
 ### 계산기 (tools/) 신규 추가 시
 
 | 순서 | 파일 | 등록 내용 |
 |---|---|---|
-| 1 | `src/data/tools.ts` | `{ slug, title, order, badges }` 항목 추가 |
-| 2 | `src/pages/index.astro` → `topicBySlug` | `"<slug>": "<카테고리>"` 추가 (홈) |
-| 3 | `src/pages/tools/index.astro` → `topicBySlug` | `"<slug>": "<카테고리>"` 추가 (`/tools/` 목록, 카테고리 이름이 홈과 다름) |
-| 4 | 페이지 `.astro` 파일 | `import "../../styles/scss/pages/_<slug>.scss";` 추가 (`app.scss` 에 넣지 않음) |
-| 5 | `public/sitemap.xml` | `<url>` 블록 추가 |
+| 1 | `src/data/tools.ts` | `{ slug, title, description, order, category, badges }` 항목 추가 |
+| 2 | 페이지 `.astro` 파일 | `import "../../styles/scss/pages/_<slug>.scss";` 추가 (`app.scss` 에 넣지 않음) |
+| 3 | `public/sitemap.xml` | `<url>` 블록 추가 |
 
-**홈(`src/pages/index.astro`) 카테고리:**
-`"연봉·이직"` / `"성과급 비교"` / `"육아휴직·출산"` / `"육아·양육"` / `"복지·지원금"` / `"부동산·내집마련"` / `"투자·재테크"` / `"세금·연말정산"` / `"대출·금융"` / `"보험·의료비"` / `"결혼·웨딩"` / `"여행·생활"` / `"AI·생산성"` / `"스포츠"` / `"자동차"` / `"암호화폐"` / `"생활·유틸리티"`
-
-**`/tools/`(`src/pages/tools/index.astro`) 카테고리:**
+**`category` 값** (`src/data/categories.ts`, 홈에서는 일부가 다른 이름으로 보이지만 따로 적지 않는다):
 `"연봉·이직"` / `"성과급 비교"` / `"출산·육아 제도"` / `"육아 비용"` / `"복지·지원금"` / `"부동산·집 마련"` / `"투자·은퇴"` / `"세금·연말정산"` / `"대출·금융"` / `"보험·의료비"` / `"결혼·웨딩"` / `"여행·생활비"` / `"AI·생산성"` / `"스포츠·레저"` / `"자동차"` / `"암호화폐"` / `"반려동물"`
 
 ### 리포트 (reports/) 신규 추가 시
 
 | 순서 | 파일 | 등록 내용 |
 |---|---|---|
-| 1 | `src/data/reports.ts` | `{ slug, title, description, order, badges }` 항목 추가 |
-| 2 | `src/pages/index.astro` → `reportMetaBySlug` | `"<slug>": { category, isNew }` 추가 |
-| 3 | `src/pages/reports/index.astro` → `reportMetaBySlug` | `"<slug>": { eyebrow, tags, category, isNew }` 추가 |
-| 4 | 페이지 `.astro` 파일 | `import "../../styles/scss/pages/_<slug>.scss";` 추가 (`app.scss` 에 넣지 않음) |
-| 5 | `public/sitemap.xml` | `<url>` 블록 추가 |
+| 1 | `src/data/reports.ts` | `{ slug, title, description, order, category, eyebrow, tags, isNew, badges }` 항목 추가 |
+| 2 | 페이지 `.astro` 파일 | `import "../../styles/scss/pages/_<slug>.scss";` 추가 (`app.scss` 에 넣지 않음) |
+| 3 | `public/sitemap.xml` | `<url>` 블록 추가 |
 
-**`category` 값 목록 (reports/index.astro 필터 기준):**
+**`category` 값 목록 (`src/data/categories.ts`):**
 `"salary"` / `"bonus"` / `"estate"` / `"asset"` / `"life"` / `"culture"` / `"support"` / `"insurance"` / `"tax"` / `"politics"` / `"crypto"` / `"sports"`
 
 ### 구현 완료 후 검증 명령어
@@ -119,16 +112,13 @@ UI/스타일 수정?
 npm run check:all
 ```
 
-> `astro check`(타입·임포트 오류) + `check:mapping`(카테고리 누락)을 순서대로 실행.
+> `astro check`(타입·임포트 오류) + `check:mapping`(등록 누락·중복)을 순서대로 실행.
 > 둘 다 통과해야 커밋. 이어서 `npm run build` 와 `scripts/check-*.mjs`(SEO 검사 `check-seo.mjs` 포함)까지 돌리면 PR CI 와 같은 검사가 된다 — 순서는 [`docs/GIT_WORKFLOW.md`](./docs/GIT_WORKFLOW.md) §4.
 
-> ⚠️ `check:mapping` 은 `src/pages/tools/index.astro` 를 검사하지 않고, 홈의 계산기 매핑도 일부 누락을 놓친다. 통과했더라도 위 표의 두 `topicBySlug` 는 직접 확인한다.
-
-카테고리 누락만 빠르게 보려면:
+등록만 빠르게 보려면:
 
 ```bash
-npm run check:mapping        # 검사만
-npm run fix:mapping          # 자동 수정
+npm run check:mapping
 ```
 
 ---
