@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { SOCIAL_INSURANCE_RULES as rules } from "../src/data/socialInsuranceRules.ts";
 import { estimateSalaryForYear } from "../public/scripts/salary-year-core.js";
 import { estimateBonusNet, estimateSalaryNet, PAYROLL_2026, PAYROLL_2027, payrollRates } from "../public/scripts/payroll-estimate-2026-core.js";
+import { fromGross } from "../public/scripts/doctor-salary-core.js";
 import { estimateEarnedTakeHome } from "../public/scripts/income-estimate.js";
 import { defaultPayrollYear, payrollYearFromParams } from "../public/scripts/payroll-year.js";
 import { BAT_INSURANCE_CONFIGS } from "../src/data/bonusAfterTaxCalculator.ts";
@@ -62,7 +63,7 @@ assert.equal(defaultPayrollYear(new Date("2026-12-31T14:59:59Z")), "2026");
 assert.equal(defaultPayrollYear(new Date("2026-12-31T15:00:00Z")), "2027");
 
 // 5. 화면: 선택 상자와 연결
-const withField = ["lg-bonus", "posco-bonus-calculator", "bonus-after-tax-calculator", "overtime-pay-calculator", "couple-monthly-cashflow-calculator", "household-income", "couple-salary-rank-calculator", "parental-leave", "kbo-salary-calculator", "company-bonus-capacity-score-calculator", "bonus-etf-investment-calculator"];
+const withField = ["lg-bonus", "posco-bonus-calculator", "bonus-after-tax-calculator", "overtime-pay-calculator", "couple-monthly-cashflow-calculator", "household-income", "couple-salary-rank-calculator", "parental-leave", "kbo-salary-calculator", "company-bonus-capacity-score-calculator", "bonus-etf-investment-calculator", "pharmacist-salary-calculator"];
 for (const slug of withField) {
   const path = `dist/tools/${slug}/index.html`;
   assert.ok(existsSync(path), `${path} 없음. 먼저 npm run build 를 실행하세요.`);
@@ -74,6 +75,12 @@ for (const slug of withField) {
   const passed = calls.filter((call) => /year: payrollYear\.value/.test(call));
   assert.ok(passed.length > 0 && calls.every((call) => passed.includes(call) || /^estimateCoupleTakeHome\(mySalary/.test(call)), `${slug}: 연도를 넘기지 않는 계산이 있음\n${calls.join("\n")}`);
 }
+// 의사 계산기는 계산 모듈을 거쳐 연도를 넘긴다
+assert.match(readFileSync("public/scripts/doctor-salary-calculator.js", "utf8"), /children: state\.children, year: payrollYear\.value \}\);/);
+assert.equal(readFileSync("dist/tools/doctor-salary-calculator/index.html", "utf8").split('id="payrollYear"').length, 2);
+assert.equal(fromGross(20_000, { year: "2027" }).monthlyNet, estimateSalaryNet(200e6, { year: "2027" }).monthlyNet);
+// 성과급 세후 예시표는 2027년 요율
+assert.ok(readFileSync("dist/tools/bonus-after-tax-calculator/index.html", "utf8").includes(`${Math.round(estimateBonusNet({ annualSalary: 90e6, bonus: 30e6, year: "2027" }).net / 1e4).toLocaleString("ko-KR")}만원`));
 for (const slug of ["samsung-bonus", "sk-hynix-bonus", "hyundai-bonus"]) {
   assert.match(readFileSync(`public/scripts/${slug}.js`, "utf8"), /estimateSalaryNet\(person\[key\], \{ year: payrollYear\(\) \}\)/, slug);
 }

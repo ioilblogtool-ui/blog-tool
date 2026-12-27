@@ -73,10 +73,10 @@ for (const year of ['2026', '2027']) for (const [husbandSalary, wifeSalary, husb
   same(`${name} 합계`, out('totalMonthlyNet'), man(husband + wife + 300_000));
 }
 
-// 4. 본문 예시 금액, 옛 요율
+// 4. 본문 예시 금액(2027년 요율), 옛 요율
 const pages = {
-  'parental-leave': [`약 ${comma(Math.floor(net(52e6) / 10_000))}만 원`, `약 ${comma(Math.floor((net(52e6) - 1.5e6) / 10_000))}만 원`],
-  'kbo-salary-calculator': [`약 ${comma(net(100e6) / 10_000)}만 원`],
+  'parental-leave': [`약 ${comma(Math.floor(net(52e6, '2027') / 10_000))}만 원`, `약 ${comma(Math.floor((net(52e6, '2027') - 1.5e6) / 10_000))}만 원`],
+  'kbo-salary-calculator': [`약 ${comma(net(100e6, '2027') / 10_000)}만 원`],
   'couple-monthly-cashflow-calculator': ['부부를 각자 계산해 더한 추정값'],
 };
 for (const [slug, texts] of Object.entries(pages)) {

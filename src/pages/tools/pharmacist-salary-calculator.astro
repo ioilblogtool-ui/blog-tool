@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
+import PayrollYearField from "../../components/PayrollYearField.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
@@ -48,7 +49,7 @@ const won = (man: number) => formatMan(man).replaceAll(" ", "\u00a0");
       <InfoNotice
         title="계산 전 확인"
         lines={[
-          "실수령은 1인 가구, 월 식대 20만 원 비과세, 2026년 세율과 4대보험료율로 계산한 추정액입니다.",
+          "실수령은 1인 가구, 월 식대 20만 원 비과세, 선택한 연도의 4대보험료율로 계산한 추정액입니다.",
           "공고 금액은 2024년~2025년 1월 기사에 나온 것이라 지금 조건과 다를 수 있습니다.",
         ]}
       />
@@ -81,6 +82,7 @@ const won = (man: number) => formatMan(man).replaceAll(" ", "\u00a0");
           <span>세전 연봉 (만 원)</span>
           <input id="pscAnnual" type="number" inputmode="numeric" min="0" max="100000" step="100" value={PSC_DEFAULT.annual} />
         </label>
+        <PayrollYearField class="field psc-field" />
       </article>
     </Fragment>
 
@@ -106,14 +108,14 @@ const won = (man: number) => formatMan(man).replaceAll(" ", "\u00a0");
     <section class="panel">
       <div class="panel-heading">
         <h2 class="panel__title">병원 공고와 경력별 실수령 비교</h2>
-        <p class="panel-heading__summary">경력별 금액은 병원과 약국을 나누지 않은 평균입니다.</p>
+        <p class="panel-heading__summary">경력별 금액은 병원과 약국을 나누지 않은 평균입니다. 실수령은 2027년 요율로 추정했습니다.</p>
       </div>
       <div class="psc-table-wrap">
         <table class="psc-table">
           <thead><tr><th>구분</th><th>세전 연봉</th><th>월 실수령 (추정)</th></tr></thead>
           <tbody>
             {salaried.map((row) => (
-              <tr><td>{row.label}</td><td>{won(toMan(row.annual))}</td><td>{monthlyNetMan(toMan(row.annual))}만&nbsp;원</td></tr>
+              <tr><td>{row.label}</td><td>{won(toMan(row.annual))}</td><td>{monthlyNetMan(toMan(row.annual), "2027")}만&nbsp;원</td></tr>
             ))}
           </tbody>
         </table>

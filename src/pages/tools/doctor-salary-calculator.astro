@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
+import PayrollYearField from "../../components/PayrollYearField.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import NextSteps from "../../components/NextSteps.astro";
 import SeoContent from "../../components/SeoContent.astro";
@@ -42,7 +43,7 @@ const num = (n: number) => n.toLocaleString("ko-KR");
         title="계산 전 확인"
         lines={[
           "병원에서 월급을 받는 의사 기준입니다. 의원을 직접 운영하는 원장은 세금 계산이 다릅니다.",
-          "2026년 소득세와 4대보험으로 계산한 추정액이라 실제 급여명세서와 조금 다를 수 있습니다.",
+          "소득세와 선택한 연도의 4대보험으로 계산한 추정액이라 실제 급여명세서와 조금 다를 수 있습니다.",
         ]}
       />
     </Fragment>
@@ -64,6 +65,7 @@ const num = (n: number) => n.toLocaleString("ko-KR");
           <input id="dscAmount" type="text" inputmode="numeric" class="input-number" value={num(DSC_PRESETS[0].amount)} aria-describedby="dscMessage" />
         </label>
         <p id="dscMessage" class="dsc-message" role="status" hidden></p>
+        <PayrollYearField class="field" />
         <div class="dsc-family">
           <label class="field">
             <span>나를 뺀 부양가족 (명)</span>
@@ -128,7 +130,7 @@ const num = (n: number) => n.toLocaleString("ko-KR");
 
     <section class="panel" aria-labelledby="dscSpecialtyTitle">
       <h2 class="panel__title" id="dscSpecialtyTitle">전공과별 의원 의사 연봉</h2>
-      <p class="dsc-note">정부 조사에서 공개된 가장 최근 연도의 금액입니다. 2020년은 코로나19로 환자가 줄었던 해라 2022년 금액과 순위를 바로 비교하기 어렵습니다. 월 실수령은 월급으로 받는다고 보고 계산했습니다.</p>
+      <p class="dsc-note">정부 조사에서 공개된 가장 최근 연도의 금액입니다. 2020년은 코로나19로 환자가 줄었던 해라 2022년 금액과 순위를 바로 비교하기 어렵습니다. 월 실수령은 월급으로 받는다고 보고 2027년 요율로 계산했습니다.</p>
       <div class="dsc-table-wrap">
         <table class="dsc-table">
           <thead><tr><th>전공과</th><th>평균 연봉</th><th>월 실수령(추정)</th></tr></thead>
@@ -152,7 +154,7 @@ const num = (n: number) => n.toLocaleString("ko-KR");
           "부양가족과 자녀 수를 넣으면 세금 공제가 반영됩니다.",
         ]}
         criteria={[
-          "월 식대 20만 원을 비과세로 보고, 2026년 소득세율과 4대보험료율을 적용했습니다.",
+          "월 식대 20만 원을 비과세로 보고, 소득세율과 선택한 연도(2026·2027년)의 4대보험료율을 적용했습니다.",
           "소득세는 연말정산까지 마친 한 해 세금을 12로 나눈 금액입니다. 카드 사용액 같은 추가 공제는 넣지 않았습니다.",
           "평균 연봉은 보건복지부 보건의료인력 실태조사와 대한전공의협의회 조사에서 가져왔습니다.",
         ]}
@@ -163,5 +165,5 @@ const num = (n: number) => n.toLocaleString("ko-KR");
   </SimpleToolShell>
 
   <script id="dscConfig" type="application/json" set:html={JSON.stringify(DSC_PRESETS)} />
-  <script type="module" src={withBase("/scripts/doctor-salary-calculator.js?v=20261225")}></script>
+  <script type="module" src={withBase("/scripts/doctor-salary-calculator.js?v=20261227")}></script>
 </BaseLayout>
