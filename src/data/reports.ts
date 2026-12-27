@@ -629,8 +629,8 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "samsung-shuttle-real-estate-2026",
-    title: "삼성전자 셔틀버스 아파트 시세 정리 2026",
-    description: "수원·기흥·화성·평택 캠퍼스별 삼성전자 셔틀권 아파트 전세·매매 시세와 출퇴근 후보 지역을 비교합니다.",
+    title: "삼성전자 셔틀버스 아파트 실거래가 2026",
+    description: "셔틀이 선다고 보도된 단지와 동탄·광교·영통·평택 대표 단지의 2026년 매매·전세 실거래가를 비교합니다.",
     order: 31.1,
     badges: ["삼성전자", "셔틀권", "부동산", "2026"],
   },
@@ -896,8 +896,8 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "sk-hynix-shuttle-real-estate-2026",
-    title: "SK하이닉스 셔틀버스 노선별 아파트 시세 정리 2026",
-    description: "이천 발령 때 어디에 살지, 캠퍼스별 셔틀 권역 아파트 전세·매매 시세를 비교합니다.",
+    title: "SK하이닉스 셔틀버스 아파트 실거래가 2026",
+    description: "이천행 셔틀이 다닌다고 보도된 단지와 이천·동탄·분당·청주 대표 단지의 2026년 실거래가를 비교합니다.",
     order: 37.3,
     badges: ["SK하이닉스", "셔틀버스", "부동산", "이천"],
   },
