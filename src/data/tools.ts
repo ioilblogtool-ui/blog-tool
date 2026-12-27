@@ -316,16 +316,16 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "nurse-salary-calculator",
-    title: "간호사 연차별 연봉·실수령 계산기",
-    description: "병원 유형(빅5·대학병원·종합병원·중소병원·보건소·요양병원)과 연차, 나이트 근무 횟수를 입력하면 2026년 기준 연봉과 월 실수령액 범위를 추정하는 페이지",
+    title: "간호사 연봉 실수령 계산기",
+    description: "신규 초봉, 경력, 병원 종류, 지역을 고르거나 내 연봉을 넣으면 세금과 4대보험을 뺀 월 실수령액을 계산합니다.",
     order: 1.67,
     eyebrow: "간호사 연봉",
     category: "연봉·이직",
     iframeReady: true,
     badges: ["신규", "간호사", "연봉"],
     previewStats: [
-      { label: "종합병원 신입 연봉", value: "약 3,800~5,200만" },
-      { label: "기준", value: "2026 추정" }
+      { label: "신규 간호사 평균 초봉", value: "4,136만 원" },
+      { label: "결과", value: "월 실수령액" }
     ]
   },
   {

@@ -18,7 +18,7 @@ const MAIN = [
   ["professor-salary-calculator-2026", '[name="pscTypeId"][value="private"]', "click", "#pscMonthlyValue"],
   ["teacher-salary-calculator", '[data-tsc="step"]', "20", "#tscMonthlyNet"],
   ["pharmacist-salary-calculator", '[data-psc-type="owner"]', "click", "#pscMonthlyValue"],
-  ["nurse-salary-calculator", '[data-hospital-type="big5"]', "click", "#nscMonthlyNet"],
+  ["nurse-salary-calculator", '[data-nsc-type="hospital"]', "click", "#nscMonthlyNet"],
   ["livelihood-benefit-income-recognition", '[data-lbirc="earnedIncome"]', "1800000", '[data-lbirc-result="incomeRecognized"]', "126만 원"], // 180만 × 70%
   ["unemployment-benefit-calculator", '[data-ubc="insurancePeriodId"]', "last", "#ubcTotalBenefit"],
   ["retirement", "#yearsOfService", "10", "#retirementNet"],
