@@ -1,3 +1,15 @@
+import {
+  DIAPERS,
+  PRICE_DATE,
+  SUPPORT_2026,
+  SUPPORT_FIRST_YEAR,
+  diaperYear,
+  formula,
+  formulaYear,
+  man,
+  man1,
+} from "./babyFirstYearCost2026.ts";
+
 // ── 타입 정의 ─────────────────────────────────────────────────────────────────
 
 export type CostTier = "frugal" | "average" | "premium";
@@ -41,8 +53,7 @@ export type SubsidyRow = {
   tier: CostTier;
   label: string;
   totalCost: string;
-  subsidy: string;
-  actual: string;
+  left: string;
 };
 
 export type SavingTip = {
@@ -89,17 +100,53 @@ export type BabyCostGuideReport = {
 
 // ── 데이터 ─────────────────────────────────────────────────────────────────────
 
+const TIERS: CostTier[] = ["frugal", "average", "premium"];
+const TIER_LABEL: Record<CostTier, string> = { frugal: "가성비", average: "평균", premium: "프리미엄" };
+
+/** 만원 단위 [적게, 많이]. 프리미엄의 많이 쪽은 더 들 수 있어 화면에 + 를 붙인다 */
+const COST_PARTS: { category: string; ranges: Record<CostTier, [number, number]> }[] = [
+  { category: "초기 준비비", ranges: { frugal: [70, 150], average: [150, 300], premium: [300, 600] } },
+  { category: "분유·기저귀 등 소모품 12개월", ranges: { frugal: [120, 240], average: [240, 420], premium: [420, 720] } },
+  { category: "병원·예방접종", ranges: { frugal: [15, 30], average: [30, 60], premium: [60, 100] } },
+  { category: "이유식·식기·놀이", ranges: { frugal: [10, 25], average: [25, 60], premium: [60, 120] } },
+];
+
+const rangeText = ([low, high]: [number, number], tier: CostTier) =>
+  `${low.toLocaleString("ko-KR")}만~${high.toLocaleString("ko-KR")}만원${tier === "premium" ? "+" : ""}`;
+export const totalRange = (tier: CostTier): [number, number] => [
+  COST_PARTS.reduce((sum, part) => sum + part.ranges[tier][0], 0),
+  COST_PARTS.reduce((sum, part) => sum + part.ranges[tier][1], 0),
+];
+const totalText = (tier: CostTier) => rangeText(totalRange(tier), tier);
+/** 범위의 가운데 값(10만원 단위) */
+export const middleCost = (tier: CostTier) => Math.floor((totalRange(tier)[0] + totalRange(tier)[1]) / 20) * 10;
+const overview = (ranges: Record<CostTier, [number, number]>) => ({
+  frugal: rangeText(ranges.frugal, "frugal"),
+  average: rangeText(ranges.average, "average"),
+  premium: rangeText(ranges.premium, "premium"),
+});
+
+export const SUPPORT_MAN = SUPPORT_FIRST_YEAR / 10_000;
+const supportText = `${SUPPORT_MAN.toLocaleString("ko-KR")}만원`;
+const parentPayYear = man(SUPPORT_2026.parentPayAge0 * 12);
+const allowanceYear = man(SUPPORT_2026.childAllowance * 12);
+
+const formulaMonthly = (id: string) => `${formula(id).name} (약 ${man1(formulaYear(id) / 12)})`;
+const diaperMonthly = (id: keyof typeof DIAPERS) => `${DIAPERS[id].name} (약 ${man1(diaperYear(id) / 12)})`;
+const cheapFormula = man(formulaYear("imperial"));
+const highFormula = man(formulaYear("illuma"));
+
 export const babyCostGuideFirstYear: BabyCostGuideReport = {
   meta: {
-    seoTitle: "신생아~돌까지 육아 비용 총정리 | 가성비·평균·프리미엄 비교",
+    seoTitle: "돌까지 육아 비용 2026 | 분유·기저귀 포함 1년 총비용 비교",
     seoDescription:
-      "신생아부터 돌까지 기저귀, 분유, 병원비, 이유식, 육아용품까지 아기 1년 육아 비용을 가성비·평균·프리미엄 기준으로 비교했습니다. 지원금 반영 후 실제 부담도 확인하세요.",
+      "신생아부터 돌까지 육아 비용을 가성비·평균·프리미엄으로 비교. 분유·기저귀 월 비용은 2026년 12월 판매가 기준이고, 부모급여와 아동수당 등 첫해 지원금도 함께 보여줍니다.",
     ogTitle: "신생아~돌까지 육아 비용 총정리",
     ogDescription:
       "아기 1년 키우는 데 얼마 들까? 가성비·평균·프리미엄 기준으로 한눈에 비교해봅니다.",
     caution:
       "이 리포트의 비용은 가정별 소비 패턴, 수유 방식, 중고 활용 여부에 따라 실제와 차이가 있을 수 있습니다. 예산 감 잡기용 참고 자료로 활용하세요.",
-    updatedAt: "2026년 4월 기준 · 추정치",
+    updatedAt: `분유·기저귀 가격은 ${PRICE_DATE} 다나와 기준이고, 나머지 비용은 예산을 잡기 위한 추정치입니다.`,
   },
 
   tiers: [
@@ -123,57 +170,20 @@ export const babyCostGuideFirstYear: BabyCostGuideReport = {
     },
   ],
 
-  kpis: [
-    {
-      tier: "frugal",
-      label: "가성비 1년 총비용",
-      value: "250만~500만원",
-      sub: "지원금 반영 전 기준",
-    },
-    {
-      tier: "average",
-      label: "평균 1년 총비용",
-      value: "500만~900만원",
-      sub: "지원금 반영 전 기준",
-    },
-    {
-      tier: "premium",
-      label: "프리미엄 1년 총비용",
-      value: "900만~1,500만원+",
-      sub: "지원금 반영 전 기준",
-    },
-  ],
+  kpis: TIERS.map((tier) => ({
+    tier,
+    label: `${TIER_LABEL[tier]} 1년 총비용`,
+    value: totalText(tier),
+    sub: "지원금을 빼지 않은 금액",
+  })),
 
   overviewRows: [
+    ...COST_PARTS.map((part) => ({ category: part.category, ...overview(part.ranges) })),
     {
-      category: "초기 준비비",
-      frugal: "70만~150만원",
-      average: "150만~300만원",
-      premium: "300만~600만원+",
-    },
-    {
-      category: "월 소모품 (×12)",
-      frugal: "120만~240만원",
-      average: "240만~420만원",
-      premium: "420만~720만원",
-    },
-    {
-      category: "병원·예방접종",
-      frugal: "15만~30만원",
-      average: "30만~60만원",
-      premium: "60만~100만원+",
-    },
-    {
-      category: "이유식·식기·놀이",
-      frugal: "10만~25만원",
-      average: "25만~60만원",
-      premium: "60만~120만원+",
-    },
-    {
-      category: "1년 총비용 예시",
-      frugal: "250만~500만원",
-      average: "500만~900만원",
-      premium: "900만~1,500만원+",
+      category: "1년 총비용",
+      frugal: totalText("frugal"),
+      average: totalText("average"),
+      premium: totalText("premium"),
       isTotal: true,
     },
   ],
@@ -204,16 +214,16 @@ export const babyCostGuideFirstYear: BabyCostGuideReport = {
       premium: "자동화·고급형 (20만원+)",
     },
     {
-      item: "기저귀 (월)",
-      frugal: "행사·가성비 브랜드 (3~5만원)",
-      average: "대중 브랜드 (5~8만원)",
-      premium: "프리미엄 라인 (8만원+)",
+      item: "기저귀 (월평균)",
+      frugal: diaperMonthly("bosomi"),
+      average: diaperMonthly("huggiesBand"),
+      premium: diaperMonthly("huggiesPants"),
     },
     {
-      item: "분유 (월, 혼합·완분)",
-      frugal: "표준 제품 (3~6만원)",
-      average: "인기 제품 (6~12만원)",
-      premium: "프리미엄·특수 라인 (12만원+)",
+      item: "분유 (월평균)",
+      frugal: formulaMonthly("imperial"),
+      average: formulaMonthly("iammother"),
+      premium: formulaMonthly("aptamil"),
     },
     {
       item: "의류",
@@ -257,29 +267,12 @@ export const babyCostGuideFirstYear: BabyCostGuideReport = {
     },
   ],
 
-  subsidyRows: [
-    {
-      tier: "frugal",
-      label: "가성비",
-      totalCost: "약 350만원",
-      subsidy: "−300만원",
-      actual: "약 50만원",
-    },
-    {
-      tier: "average",
-      label: "평균",
-      totalCost: "약 700만원",
-      subsidy: "−300만원",
-      actual: "약 400만원",
-    },
-    {
-      tier: "premium",
-      label: "프리미엄",
-      totalCost: "약 1,200만원",
-      subsidy: "−300만원",
-      actual: "약 900만원",
-    },
-  ],
+  subsidyRows: TIERS.map((tier) => ({
+    tier,
+    label: TIER_LABEL[tier],
+    totalCost: `약 ${middleCost(tier).toLocaleString("ko-KR")}만원`,
+    left: `약 ${(SUPPORT_MAN - middleCost(tier)).toLocaleString("ko-KR")}만원`,
+  })),
 
   savingTips: [
     { tip: "초반에 모든 용품을 한 번에 사지 않기 — 실제로 쓰는 시점에 맞춰 구매" },
@@ -293,11 +286,11 @@ export const babyCostGuideFirstYear: BabyCostGuideReport = {
   faq: [
     {
       q: "신생아부터 돌까지 평균적으로 얼마나 드나요?",
-      a: "준비 방식에 따라 크게 다르지만, 가장 일반적인 평균 기준으로 1년 총 500만~900만원 수준입니다. 2026년 기준 부모급여·출산지원금 등을 반영하면 실부담은 200만~600만원 수준으로 낮아질 수 있습니다.",
+      a: `평균 기준으로 1년에 ${totalText("average")} 정도로 봅니다. 가성비로 준비하면 ${totalText("frugal")}, 프리미엄으로 준비하면 ${totalText("premium").replace("+", "")} 이상입니다. 산후조리원, 집을 넓히는 비용, 휴직으로 줄어든 월급은 넣지 않은 금액입니다.`,
     },
     {
       q: "완전모유수유면 비용이 많이 줄어드나요?",
-      a: "분유값이 월 6만~12만원 절감됩니다. 단, 유축기·수유패드·보관팩 같은 모유수유 용품 비용이 초기에 추가됩니다. 1년 기준 분유 절감 효과는 60만~150만원 수준이지만, 다른 항목 선택에 따라 총비용 차이는 여전히 클 수 있습니다.",
+      a: `분유만 먹이면 돌까지 분유값이 제품에 따라 약 ${cheapFormula}에서 ${highFormula}까지 듭니다. 모유만 먹이면 이 돈이 들지 않지만 유축기, 수유패드, 저장팩을 사는 돈은 따로 듭니다. 실제로 얼마나 줄어드는지는 모유수유 vs 분유 비용 계산기에서 비교할 수 있습니다.`,
     },
     {
       q: "유모차와 카시트는 꼭 비싼 걸 사야 하나요?",
@@ -305,11 +298,11 @@ export const babyCostGuideFirstYear: BabyCostGuideReport = {
     },
     {
       q: "아기 병원비는 어느 정도 잡아야 하나요?",
-      a: "일반 소아과 진료는 1회 5,000~2만원 수준입니다. 예방접종은 국가 무료 접종이 많아 큰 비용은 아니지만, 선택 접종(로타바이러스·폐렴구균·수두 등)을 포함하면 1년에 20만~60만원이 추가될 수 있습니다.",
+      a: "로타바이러스, 폐렴구균, 수두, 독감은 어린이 국가예방접종에 들어 있어 무료로 맞습니다. 수막구균 백신이나 RSV 항체주사처럼 목록에 없는 것은 직접 내야 하고 병원마다 값이 다릅니다. 특히 RSV 항체주사는 50만~70만원대로 알려져 있어, 맞힐 계획이라면 예산을 따로 잡고 병원에 먼저 물어보세요.",
     },
     {
       q: "지원금까지 반영하면 실제 부담은 얼마나 되나요?",
-      a: "2026년 기준 부모급여(0세 100만원/월)와 출산지원금(바우처 포함)을 더하면 1년 총 지원 규모가 300만원 이상입니다. 가성비 준비라면 지원금 이후 실부담이 거의 없을 수 있고, 프리미엄 준비면 900만원 이상이 실부담으로 남는 구조입니다.",
+      a: `2026년 수도권에서 첫째를 낳아 집에서 돌보면 첫해에 부모급여 ${parentPayYear}, 아동수당 ${allowanceYear}, 첫만남이용권 ${man(SUPPORT_2026.firstMeeting)}을 합쳐 ${supportText}을 받습니다. 이 리포트에서 잡은 평균 비용 약 ${middleCost("average")}만원보다 많습니다. 다만 부모급여는 일을 쉬어 줄어든 소득을 메우는 돈이기도 해서 생활비까지 넉넉하다는 뜻은 아닙니다.`,
     },
     {
       q: "첫째와 둘째 육아비는 차이가 크나요?",
@@ -354,5 +347,6 @@ export const babyCostGuideFirstYear: BabyCostGuideReport = {
     { label: "육아휴직 급여 계산기",       href: "/tools/parental-leave-pay/" },
     { label: "아기 기저귀 값 계산기",      href: "/tools/diaper-cost/" },
     { label: "아기 분유 값 계산기",        href: "/tools/formula-cost/" },
+    { label: "모유수유 vs 분유 비용 계산기", href: "/tools/breastfeeding-vs-formula-cost/" },
   ],
 };
