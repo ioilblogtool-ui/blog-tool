@@ -443,7 +443,7 @@ export const tools: ToolMeta[] = [
   {
     slug: "diaper-cost",
     title: "아기 기저귀 값 계산기",
-    description: "신생아부터 돌까지 월령별 사용량을 자동 계산하고, 하기스·팸퍼스·보솜이 등 브랜드별 총비용을 비교하는 페이지",
+    description: "하기스·팸퍼스·보솜이·마미포코 10종의 한 달 기저귀값과 돌까지 총비용을 2026년 12월 판매가로 비교",
     order: 3,
     eyebrow: "육아 양육",
     category: "육아 비용",
@@ -451,7 +451,7 @@ export const tools: ToolMeta[] = [
     badges: ["신규"],
     previewStats: [
       { label: "돌까지 총 사용량", value: "약 2,700개" },
-      { label: "브랜드 절약액", value: "최대 50만원" },
+      { label: "돌까지 총비용", value: "약 69만~137만원" },
     ],
   },
   {

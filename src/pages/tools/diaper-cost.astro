@@ -8,7 +8,9 @@ import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
 import {
   PAGE_META,
+  PAGE_INTRO,
   BRANDS,
+  DEFAULT_BRAND_IDS,
   MONTHLY_USAGE_RANGES,
   AFFILIATE_PRODUCTS,
   PAGE_FAQ,
@@ -24,7 +26,7 @@ const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   : `${import.meta.env.BASE_URL}/`;
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
 
-const config = { BRANDS, MONTHLY_USAGE_RANGES };
+const config = { BRANDS, MONTHLY_USAGE_RANGES, DEFAULT_BRAND_IDS };
 ---
 
 <BaseLayout
@@ -89,7 +91,7 @@ const config = { BRANDS, MONTHLY_USAGE_RANGES };
             <p class="panel-heading__eyebrow">브랜드 선택</p>
             <h2 class="panel__title">비교할 기저귀</h2>
           </div>
-          <p class="panel-heading__summary">최대 10개까지 동시에 비교할 수 있고, 장당 가격도 직접 수정할 수 있습니다.</p>
+          <p class="panel-heading__summary">10개 제품을 모두 골라 비교할 수 있고, 장당 가격도 직접 바꿀 수 있습니다.</p>
         </div>
 
         <div class="dc-brand-list">
@@ -101,7 +103,7 @@ const config = { BRANDS, MONTHLY_USAGE_RANGES };
                   class="dc-brand-checkbox"
                   data-brand-id={brand.id}
                   data-default-price={brand.defaultPricePerUnit}
-                  checked={["hagisMagic", "bosomiAction", "bosomiMega"].includes(brand.id)}
+                  checked={DEFAULT_BRAND_IDS.includes(brand.id)}
                 />
                 <div>
                   <span class="dc-brand-name">{brand.name}</span>
@@ -117,7 +119,7 @@ const config = { BRANDS, MONTHLY_USAGE_RANGES };
                   value={brand.defaultPricePerUnit}
                   min="100"
                   max="3000"
-                  step="10"
+                  step="1"
                 />
                 <span class="dc-brand-price-unit">원</span>
               </div>
@@ -170,7 +172,7 @@ const config = { BRANDS, MONTHLY_USAGE_RANGES };
             <tr>
               <th>브랜드</th>
               <th>장당 가격</th>
-              <th>팩 평균</th>
+              <th>월평균</th>
               <th>총비용</th>
               <th>구매 링크</th>
             </tr>
@@ -218,7 +220,7 @@ const config = { BRANDS, MONTHLY_USAGE_RANGES };
       title="안내"
       lines={[
         "월령별 사용량은 평균 추정치라서 실제 사용량과는 차이가 있을 수 있습니다.",
-        "브랜드 장당 가격은 판매처, 시점, 옵션 구성에 따라 달라질 수 있으니 직접 수정해서 확인하세요.",
+        "4단계 가격을 전체 기간에 똑같이 적용합니다. 파는 곳과 단계에 따라 가격이 다르니 내가 산 가격으로 바꿔 보세요.",
         `데이터 기준: ${PAGE_META.updatedAt}`,
       ]}
     />
@@ -283,16 +285,10 @@ const config = { BRANDS, MONTHLY_USAGE_RANGES };
       <SeoContent
         faqMicrodata
         introTitle="돌까지 기저귀값 계산기를 보는 방법"
-        intro={[
-          "기저귀 비용은 출생 후 첫 1년 동안 매달 고정으로 나가는 주요 소모품 지출입니다. 신생아 시기에는 하루 10~12장을 쓰다가 돌 무렵에는 5~7장으로 줄어드는 월령별 사용량 변화를 반영해야 실제에 가까운 총비용이 나옵니다. 이 계산기는 월령별 평균 사용량 패턴을 기반으로 여러 브랜드의 총비용을 한 화면에서 비교합니다.",
-          "브랜드를 고를 때 '장당 가격'이 가장 공정한 비교 기준입니다. 팩 구성이나 묶음 단위가 달라도 장당 가격으로 맞추면 총 사용량 기준 비용 차이가 명확하게 나타납니다. 장당 500원 브랜드와 350원 브랜드를 돌까지 사용하면 총비용 차이가 20만~40만 원 이상 발생할 수 있어, 브랜드 선택이 실제 가계 지출에 의미 있는 영향을 줍니다.",
-          "밤기저귀를 낮기저귀와 분리해 사용하거나 대용량 묶음을 멤버십 할인으로 구매하는 경우 장당 실구매가가 달라집니다. 온라인 최저가와 정가 사이, 플랫폼 구독 할인까지 감안하면 실제 구매 방식에 따라 결과가 달라지므로, 자주 구매하는 채널의 단가를 기준으로 직접 입력해서 보는 것이 가장 정확합니다.",
-          "이 계산기는 완전 기저귀 사용 기준으로 하루 사용량을 단순화해 적용합니다. 기저귀 훈련이 빠른 아이, 천기저귀와 병용, 계절이나 외출 빈도에 따른 사용량 차이는 반영되지 않습니다. 계산 기간을 실제 예상 사용 기간에 맞게 조정하고, 브랜드별 장당 가격을 직접 수정해 참고하세요.",
-          "월령별 하루 평균 사용량은 0~1개월 11장, 2~3개월 9장, 4~6개월 7장, 7~9개월 6장, 10~12개월 5.5장으로 점점 줄어드는 구간을 기준으로 삼았습니다. 브랜드 목록에는 하기스 스킨에센스처럼 장당 540원대인 초프리미엄 라인부터 상대적으로 저렴한 라인까지 포함되어 있고, 기본으로는 하기스 매직·보솜이 액션·보솜이 메가 세 브랜드가 체크되어 있어 바로 비교를 시작할 수 있습니다. 하루 사용 장수가 신생아 시기 11장에서 돌 무렵 5.5장으로 절반 가까이 줄어드는 만큼, 같은 브랜드를 계속 쓰더라도 월별 지출은 자연히 낮아지는 흐름을 확인할 수 있습니다.",
-        ]}
+        intro={PAGE_INTRO}
         inputPoints={[
           "계산 기간은 1~24개월까지 조절할 수 있고, 6개월·돌까지·18개월·24개월 단축 버튼도 함께 제공합니다.",
-          "브랜드는 최대 10개까지 비교할 수 있고, 각 브랜드의 장당 가격을 직접 수정할 수 있습니다.",
+          "10개 제품을 모두 비교할 수 있고, 제품마다 장당 가격을 직접 바꿀 수 있습니다.",
           "월별 비용 차트와 브랜드별 총비용 표를 같이 보면서 어느 구간에서 비용 차이가 커지는지 확인할 수 있습니다.",
         ]}
         criteria={[
