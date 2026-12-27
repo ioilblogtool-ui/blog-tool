@@ -5,6 +5,12 @@ export const MW27_CURRENT = {
   prevMonthly: 2_156_880, // 10,320원 × 209시간
 };
 
+/** 계산기에서 고르는 해. 요율 표시는 socialInsuranceRules.ts 와 같아야 한다. */
+export const MW27_YEARS = {
+  "2027": { hourly: MW27_CURRENT.hourly, pension: "5%", care: "13.90%" },
+  "2026": { hourly: MW27_CURRENT.prevHourly, pension: "4.75%", care: "13.14%" },
+};
+
 export const MW27_HISTORY = [
   { year: 2020, hourly: 8590, changeRate: 2.9 },
   { year: 2021, hourly: 8720, changeRate: 1.5 },
@@ -33,15 +39,17 @@ export const MW27_DEFAULTS = { hoursPerDay: 8, daysPerWeek: 5, includeWeeklyHoli
 export const MW27_EXAMPLES = [
   { label: "전일제", hoursPerDay: 8, daysPerWeek: 5 },
   { label: "하루 6시간", hoursPerDay: 6, daysPerWeek: 5 },
+  { label: "하루 5시간", hoursPerDay: 5, daysPerWeek: 5 },
   { label: "하루 4시간", hoursPerDay: 4, daysPerWeek: 5 },
   { label: "주 3일", hoursPerDay: 8, daysPerWeek: 3 },
+  { label: "주말 이틀", hoursPerDay: 8, daysPerWeek: 2 },
 ];
 
 export const MW27_META = {
   slug: "minimum-wage-2027",
   title: "2027 최저임금 계산기 | 시급 10,700원 세후 월급 바로 계산",
-  description: "하루 근무시간과 주 근무일을 입력하면 2027년 최저임금 시급 10,700원 기준 세전 월급과 세후 실수령액을 바로 계산. 주휴수당과 2027년 4대보험 요율 반영.",
-  updatedAt: "2026-12-20",
+  description: "하루 근무시간과 주 근무일을 입력하면 2027년 최저임금 시급 10,700원 기준 세전 월급과 세후 실수령액을 바로 계산. 주휴수당과 4대보험 반영, 2026년 월급과 비교 제공.",
+  updatedAt: "2026-12-27",
 };
 
 export const MW27_SOURCES = [
@@ -64,6 +72,10 @@ export const MW27_FAQ = [
     answer: "시간당 10,700원입니다. 2026년 10,320원보다 380원(3.7%) 올랐고 2027년 1월 1일 근무분부터 적용됩니다. 주 40시간에 유급주휴를 더한 월 209시간으로 환산하면 세전 2,236,300원입니다.",
   },
   {
+    question: "2026년 최저임금은 얼마인가요?",
+    answer: "시간당 10,320원이고, 주 40시간 기준 세전 월급은 2,156,880원입니다. 2026년 12월 31일까지 일한 시간에 적용됩니다. 계산기에서 2026년을 고르면 그해 보험료율로 세후 금액을 계산합니다.",
+  },
+  {
     question: "2027년 최저임금 월급의 세후 실수령액은 얼마인가요?",
     answer: "주 40시간 근무, 부양가족 없음, 비과세 식대 없음으로 보면 약 197만 9,710원으로 추정됩니다. 국민연금 5%, 건강보험 3.595%, 장기요양보험, 고용보험 0.9%와 소득세를 뺀 값입니다. 회사의 간이세액표 적용 방식과 부양가족 수에 따라 달라집니다.",
   },
@@ -81,7 +93,19 @@ export const MW27_FAQ = [
   },
   {
     question: "2027년 고용보험료는 오르지 않나요?",
-    answer: "근로자 부담을 0.9%에서 1.0%로 올리는 정부안이 나왔지만, 확정된 시행 법령을 확인하지 못해 현행 0.9%로 계산했습니다. 1.0%로 오르면 월 209시간 기준 공제액이 약 2,240원 늘어납니다.",
+    answer: "근로자 부담을 0.9%에서 1.0%로 올리는 정부안이 나왔지만, 2026년 12월 27일까지 공포되지 않아 현행 0.9%로 계산했습니다. 1.0%로 오르면 월 209시간 기준 공제액이 약 2,240원 늘어납니다.",
+  },
+  {
+    question: "수습 기간에는 최저임금보다 적게 줘도 되나요?",
+    answer: "1년 이상 일하기로 계약했다면 수습을 시작한 날부터 3개월까지 최저임금의 90%를 줄 수 있습니다. 1년 미만 계약이거나 편의점 계산, 청소, 배달 같은 단순노무 일이라면 수습이라도 전액을 받아야 합니다.",
+  },
+  {
+    question: "두 곳에서 일하면 근무시간을 합쳐 주휴수당을 받나요?",
+    answer: "아닙니다. 사업장마다 따로 봅니다. 두 곳에서 각각 주 10시간씩 일하면 합이 20시간이어도 주휴수당은 나오지 않습니다.",
+  },
+  {
+    question: "식대나 상여금도 최저임금에 들어가나요?",
+    answer: "매달 현금으로 받는 식대, 교통비, 상여금은 최저임금을 지켰는지 따질 때 모두 들어갑니다. 밥을 직접 제공하는 것처럼 현금이 아닌 것과 몇 달에 한 번 나오는 상여금은 들어가지 않습니다.",
   },
   {
     question: "최저임금보다 적게 받으면 어떻게 하나요?",

@@ -1,16 +1,29 @@
-import { calculateMinimumWagePay, compareCountries } from "./minimum-wage-2027-core.js?v=20261220";
+import { calculateMinimumWagePay, compareCountries } from "./minimum-wage-2027-core.js?v=20261227";
 
-const { current, wageHistory, countries, defaults, insuranceRules } = JSON.parse(document.getElementById("mw27Config").textContent);
+const { current, years, wageHistory, countries, defaults, insuranceRules } = JSON.parse(document.getElementById("mw27Config").textContent);
 const LIMITS = { hourly: [1000, 100000], hoursPerDay: [0.5, 12], daysPerWeek: [1, 7] };
 const URL_KEYS = { hourly: "hourly", hoursPerDay: "hpd", daysPerWeek: "dpw" };
 const KOREA_COLOR = "#1a56db";
 const OTHER_COLOR = "#d1d5db";
 
-const initialState = () => ({ hourly: current.hourly, ...defaults });
+const DEFAULT_YEAR = String(current.year);
+const initialState = () => ({ year: DEFAULT_YEAR, hourly: current.hourly, ...defaults });
 const inRange = (key, value) => Number.isFinite(value) && value >= LIMITS[key][0] && value <= LIMITS[key][1];
 
 let state = initialState();
 const params = new URLSearchParams(pageAddress.search);
+// 합치기 전 2026 계산기에서 공유한 주소(daily·days·wage·holiday)도 같은 조건으로 연다
+if (params.has("daily") && params.has("days")) {
+  params.set("year", "2026");
+  params.set("hpd", params.get("daily"));
+  params.set("dpw", params.get("days"));
+  params.set("wh", params.get("holiday") ?? "1");
+  if (params.get("mode") === "manual" && params.has("wage")) params.set("hourly", params.get("wage"));
+}
+if (Object.hasOwn(years, params.get("year"))) {
+  state.year = params.get("year");
+  state.hourly = years[state.year].hourly;
+}
 for (const [key, param] of Object.entries(URL_KEYS)) {
   const value = Number(params.get(param));
   if (params.has(param) && inRange(key, value)) state[key] = value;
@@ -35,6 +48,10 @@ function render() {
   setText("mw27HoursVal", pay ? `월 ${pay.hours}시간 기준` : "입력값을 확인하세요");
   setText("mw27NetVal", won(pay?.net));
   setText("mw27AnnualVal", won(pay?.annualNet));
+  setText("mw27YearSub", `${state.year}년 4대보험 + 소득세 공제`);
+  setText("mw27PensionLabel", `국민연금 ${years[state.year].pension}`);
+  setText("mw27CareLabel", `장기요양 (건강보험료의 ${years[state.year].care})`);
+  document.querySelectorAll("[data-mw27-year]").forEach((el) => el.setAttribute("aria-pressed", String(el.dataset.mw27Year === state.year)));
   setText("mw27GrossRow", won(pay?.gross));
   setText("mw27PensionRow", minus(pay?.pension));
   setText("mw27HealthRow", minus(pay?.health));
@@ -45,7 +62,7 @@ function render() {
 
   let notice = "";
   if (!valid) notice = "시급은 1,000원~100,000원, 하루 근무시간은 0.5~12시간, 주 근무일은 1~7일 안에서 입력하세요.";
-  else if (state.hourly < current.hourly) notice = `입력한 시급이 2027년 최저임금 ${fmt(current.hourly)}보다 낮습니다.`;
+  else if (state.hourly < years[state.year].hourly) notice = `입력한 시급이 ${state.year}년 최저임금 ${fmt(years[state.year].hourly)}보다 낮습니다. 한 달이면 ${fmt((years[state.year].hourly - state.hourly) * pay.hours)}을 덜 받는 셈입니다.`;
   else if (pay.net == null) notice = "주 15시간 미만은 4대보험 가입 대상이 아닐 수 있어 세후 금액을 계산하지 않았습니다. 가입 여부를 회사에 확인하세요.";
   else if (pay.weeklyHours > 40) notice = "주 40시간을 넘는 시간에 붙을 수 있는 연장근로 가산수당은 넣지 않았습니다.";
   const noticeEl = document.getElementById("mw27Notice");
@@ -60,7 +77,7 @@ function syncInputs() {
 
 function syncUrl() {
   if (!isValid()) return;
-  const next = new URLSearchParams({ hourly: state.hourly, hpd: state.hoursPerDay, dpw: state.daysPerWeek, wh: state.includeWeeklyHoliday ? "1" : "0" });
+  const next = new URLSearchParams({ year: state.year, hourly: state.hourly, hpd: state.hoursPerDay, dpw: state.daysPerWeek, wh: state.includeWeeklyHoliday ? "1" : "0" });
   pageAddress.replace(`?${next}`);
 }
 
@@ -75,6 +92,13 @@ document.querySelectorAll("[data-mw27]").forEach((el) => el.addEventListener("in
 }));
 document.querySelectorAll("[data-mw27-bool]").forEach((el) => el.addEventListener("change", () => {
   state[el.dataset.mw27Bool] = el.checked;
+  update();
+}));
+document.querySelectorAll("[data-mw27-year]").forEach((el) => el.addEventListener("click", () => {
+  // 직접 고친 시급은 그대로 두고, 최저시급이면 고른 해의 금액으로 바꾼다
+  if (state.hourly === years[state.year].hourly) state.hourly = years[el.dataset.mw27Year].hourly;
+  state.year = el.dataset.mw27Year;
+  syncInputs();
   update();
 }));
 document.getElementById("mw27ResetBtn")?.addEventListener("click", () => {

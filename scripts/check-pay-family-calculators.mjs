@@ -1,7 +1,6 @@
 // 연봉 티어·최저임금·6+6·영유아 지원 계산식 검사.   npm run build && node scripts/check-pay-family-calculators.mjs
 import { readFileSync } from "node:fs";
 import { tierOf, topPercent } from "../public/scripts/salary-tier-core.js";
-import { calculateMinimumWage2026 } from "../public/scripts/minimum-wage-2026-core.js";
 import { calcSixPlusSix } from "../public/scripts/six-plus-six-core.js";
 import { monthlySupportTotal } from "../public/scripts/baby-support-core.js";
 
@@ -20,20 +19,6 @@ const salaries = data.map((c) => c.sal);
 eq("3,000만원", topPercent(3000, salaries), 100, 0);
 eq("9,000만원", topPercent(9000, salaries), 12, 0);
 data.filter((c) => tierOf(c.sal).toLowerCase() !== c.tier).forEach((c) => errors.push(`${c.name} 티어가 목록과 다름`));
-
-// 최저임금
-const wage = (o) => calculateMinimumWage2026({ hourlyWage: 10_320, weeklyHours: 40, dailyHours: 8, includeHoliday: true, deductionMode: "estimated", customRate: 0, isTrainee: false, ...o });
-eq("주 40시간 월급", wage({}).monthlyGross, 2_156_880, 0);
-if (!(wage({ hourlyWage: 25_000 }).incomeTax > 300_000)) errors.push("시급 25,000원에 소득세가 거의 없음");
-eq("국민연금 상한", wage({ hourlyWage: 40_000 }).nationalPension, 313_020, 5);
-eq("주 10시간 국민연금", wage({ weeklyHours: 10, includeHoliday: false }).nationalPension, 0);
-let previous = 0;
-for (let hourly = 10_320; hourly <= 40_000; hourly += 100) {
-  const net = wage({ hourlyWage: hourly }).monthlyNet;
-  if (net < previous) errors.push(`시급 ${hourly}원에서 실수령이 줄어듦`);
-  previous = net;
-}
-if (!wage({ hourlyWage: 10_320 * 0.9, isTrainee: true }).isCompliant) errors.push("수습 90%를 미달로 판정");
 
 // 6+6: 특례는 함께 채운 개월 수까지, 하한 70만원
 const six = (o) => calcSixPlusSix({ motherWage: 5e6, fatherWage: 5e6, motherMonths: 6, fatherMonths: 6, childAgeMonths: 0, ...o });
