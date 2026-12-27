@@ -1,6 +1,6 @@
 // 주소 끝이 #thailand 같은 나라 이름이면 그 항목을 펼쳐서 보여 준다. 합치기 전 나라별 페이지의 주소도 여기로 온다.
 function openTarget(id) {
-  const target = id && document.getElementById(id);
+  const target = document.getElementById(id);
   const group = target?.closest(".kvsa-detail");
   if (!group) return;
   document.querySelectorAll(".kvsa-detail").forEach((el) => { el.open = el === group; });

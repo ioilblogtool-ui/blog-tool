@@ -19,9 +19,10 @@ npm run preview      # preview production build locally
 npm run og:generate  # 옛 OG 초안용. 공유 이미지는 빌드 때 자동 생성됨 — docs/CODE_SKILL.md
 npm run check:all    # astro check(타입) + 카테고리 매핑
 node scripts/check-seo.mjs   # dist SEO 검사 (빌드 후, --all 로 경고 전체)
+node scripts/check-browser.mjs salary  # 실제 브라우저(Chrome·Edge)로 확인 (빌드 후, 이름을 빼면 전체)
 ```
 
-No unit test suite. Quality gates: PR CI (`check:all` + build + every `scripts/check-*.mjs`) and manual verification per `DEPLOY_CHECKLIST.md`.
+No unit test suite. Quality gates: PR CI (`check:all` + build + every `scripts/check-*.mjs`, including a real-browser run in `check-browser.mjs`; add high-traffic calculators to its `MAIN` table) and manual verification per `DEPLOY_CHECKLIST.md`.
 
 ## Architecture
 
