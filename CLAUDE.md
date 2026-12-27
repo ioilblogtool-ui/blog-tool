@@ -19,6 +19,7 @@ npm run preview      # preview production build locally
 npm run og:generate  # 옛 OG 초안용. 공유 이미지는 빌드 때 자동 생성됨 — docs/CODE_SKILL.md
 npm run check:all    # astro check(타입) + 카테고리 매핑
 node scripts/check-seo.mjs   # dist SEO 검사 (빌드 후, --all 로 경고 전체)
+node scripts/sitemap-dates.mjs tools/salary  # 본문을 고친 페이지의 사이트맵 날짜를 오늘로 (안 하면 CI 실패)
 node scripts/check-browser.mjs salary  # 실제 브라우저(Chrome·Edge)로 확인 (빌드 후, 이름을 빼면 전체)
 ```
 

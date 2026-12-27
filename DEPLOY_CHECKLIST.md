@@ -127,6 +127,7 @@
   - page `.astro` file imports `scss/pages/_<slug>.scss`
   - `public/sitemap.xml`
 - When a new report is added, review `src/data/reports.ts`, the page's `scss/pages/_<slug>.scss` import, `public/sitemap.xml`
+- When page content or results change, update its sitemap date: `node scripts/sitemap-dates.mjs tools/<slug>` (otherwise Naver/Bing are not notified; PR CI checks this)
 - `npm run check:mapping` fails if a page is not registered or its `category` is not in `src/data/categories.ts`
 - Confirm page-specific files exist and are connected:
   - `src/pages/tools/...`
