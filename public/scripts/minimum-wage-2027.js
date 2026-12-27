@@ -135,7 +135,7 @@ render();
 
 // 차트 라이브러리를 못 받아도 계산과 표는 그대로 쓸 수 있다
 const chartScript = document.createElement("script");
-chartScript.src = "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js";
+chartScript.src = "/scripts/chart.umd.js";
 chartScript.onload = () => {
   const { byUsd, byBigmac } = compareCountries(countries);
   countryChart("mw27GlobalChart", byUsd, (row) => row.usd, "시간당 달러", (v) => `$${v}/시간`);

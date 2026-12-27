@@ -178,6 +178,6 @@ function renderAll() {
 }
 renderAll();
 const script = document.createElement("script");
-script.src = "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js";
+script.src = "/scripts/chart.umd.js";
 script.onload = renderAll;
 document.head.appendChild(script);

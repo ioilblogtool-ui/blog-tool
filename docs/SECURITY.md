@@ -43,11 +43,10 @@
 
 | 리소스 | URL 패턴 | 비고 |
 |---|---|---|
-| Chart.js | `cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/`, `cdn.jsdelivr.net/npm/chart.js@4.4.x/` | 정확한 버전 고정 필수 (`@4`·버전 생략 금지) |
 | Google AdSense | `pagead2.googlesyndication.com` | BaseLayout에서만 |
 | Microsoft Clarity | `www.clarity.ms` | BaseLayout에서만. `recordSessions={false}` 로 페이지별로 끌 수 있음 |
 
-> **남은 과제 (2026-12-26 확인)**: SRI(`integrity`)를 붙인 페이지가 아직 없고, 버전을 고정하지 않은 Chart.js 주소도 5곳 있다. 새 페이지부터 지키고 기존 페이지는 따로 정리한다.
+> **라이브러리는 CDN 에서 부르지 않는다.** Chart.js 는 `/scripts/chart.umd.js` 하나만 쓴다(npm `chart.js` 의 `dist/chart.umd.js` 와 같은 파일). 버전을 올릴 때는 `package.json` 버전을 바꾸고 `npm install` 뒤 그 파일을 복사한다. `scripts/check-external-scripts.mjs` 가 확인한다.
 
 ### 외부 링크 처리
 

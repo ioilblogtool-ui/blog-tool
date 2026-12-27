@@ -44,7 +44,7 @@ Chart.js는 UMD CDN으로 먼저 동기 로드하고, 그 다음에 `type="modul
 
 ```html
 <!-- .astro 파일 맨 아래 -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script is:inline defer src="/scripts/chart.umd.js"></script>
 <script type="module" src={withBase("/scripts/your-tool.js")}></script>
 ```
 
