@@ -7,8 +7,8 @@ import DesignTrustPanel from "../../components/DesignTrustPanel.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
 import SeoContent from "../../components/SeoContent.astro";
-import { jeonseVsWolseDefaults, jeonseVsWolseFaq } from "../../data/jeonseVsWolseCalculator";
-import { compareJeonseWolse } from "../../../public/scripts/jeonse-vs-wolse-core.js";
+import { jeonseVsWolseDefaults, jeonseVsWolseFaq, jeonseVsWolseSources } from "../../data/jeonseVsWolseCalculator";
+import { RENT_CREDITS, compareJeonseWolse, yearlyRentCredit } from "../../../public/scripts/jeonse-vs-wolse-core.js";
 import "../../styles/scss/pages/_opportunities-202605.scss";
 
 const d = jeonseVsWolseDefaults;
@@ -18,16 +18,26 @@ const exampleRows = [3, 4, 5].map((loanRate) => ({
   rents: exampleDeposits.map((wolseDeposit) =>
     compareJeonseWolse({ jeonseDeposit: d.jeonseDeposit, jeonseLoan: d.jeonseLoan, loanRate, wolseDeposit, rent: d.monthlyRent, returnRate: d.returnRate, months: d.months }).breakevenRent),
 }));
+// 월세별로 돌려받는 세금(17%)과 공제 뒤 실제 월 부담
+const creditRows = [500_000, 800_000, 1_000_000, 1_200_000].map((rent) => {
+  const credit2027 = yearlyRentCredit(rent, RENT_CREDITS.y27r17);
+  return { rent, credit2026: yearlyRentCredit(rent, RENT_CREDITS.y26r17), credit2027, netRent: rent - credit2027 / 12 };
+});
+const breakevenRows = [3, 4, 5].map((loanRate) => ({
+  loanRate,
+  rents: [RENT_CREDITS.none, RENT_CREDITS.y27r15, RENT_CREDITS.y27r17].map((credit) =>
+    compareJeonseWolse({ jeonseDeposit: d.jeonseDeposit, jeonseLoan: d.jeonseLoan, loanRate, wolseDeposit: d.wolseDeposit, rent: d.monthlyRent, returnRate: d.returnRate, months: d.months, credit }).breakevenRent),
+}));
 const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`;
 ---
 
-<BaseLayout title="전세 월세 비교 계산기 2026 | 손익분기 월세 바로 계산" description="전세대출 금리와 보증금, 월세를 입력하면 전세와 월세의 총비용과 손익분기 월세를 바로 계산. 대출 금리 3~5%별 비교표와 관리비 포함 계산 제공.">
+<BaseLayout title="전세 월세 비교 계산기 2026 | 손익분기 월세 바로 계산" description="전세대출 금리와 보증금, 월세를 입력하면 전세와 월세의 총비용과 손익분기 월세를 바로 계산. 2027년 월세 세액공제와 대출 금리 3~5%별 비교표 포함.">
   <SiteHeader />
   <SimpleToolShell calculatorId="jeonse-vs-wolse-calculator" pageClass="op-page jvw-page" resultFirst={true}>
     <Fragment slot="hero">
       <CalculatorHero eyebrow="부동산 비용 계산기" title="전세 vs 월세 손익 계산기" description="전세대출 이자와 보증금에 묶인 돈의 비용, 월세를 합쳐 어느 쪽이 싼지, 월세가 얼마 이하면 월세가 나은지 계산합니다." />
-      <InfoNotice title="계산 기준" lines={["이 도구는 법정 전월세전환율 검증이 아니라 거주 총비용 비교 도구입니다.", "보증금 운용수익률은 예금 또는 투자 기대수익률을 단순 적용한 추정값입니다.", "전세 보증 리스크, 중개수수료, 이사비, 세금은 별도로 확인해야 합니다.", "2026-12-22 수정: 보증금 운용수익을 두 번 반영하던 계산을 고쳤습니다. 이전 결과는 월세가 실제보다 유리하게 나왔습니다."]} />
-      <DesignTrustPanel title="전세·월세 비교 기준" updatedAt="2026-12-22" notes={["처음 보이는 대출 금리 4%와 운용수익률 3%는 예시입니다. 본인 조건으로 바꿔 주세요.", "전세보증 리스크, 중개보수, 이사비, 세금은 별도 확인이 필요합니다."]} />
+      <InfoNotice title="계산 기준" lines={["이 도구는 법정 전월세전환율 검증이 아니라 거주 총비용 비교 도구입니다.", "보증금 운용수익률은 예금 또는 투자 기대수익률을 단순 적용한 추정값입니다.", "중개보수, 이사비, 전세대출 소득공제는 계산에 넣지 않았습니다.", "2026-12-27 추가: 월세 세액공제와 전세보증 보증료를 넣어 비교할 수 있습니다.", "2026-12-22 수정: 보증금 운용수익을 두 번 반영하던 계산을 고쳤습니다. 이전 결과는 월세가 실제보다 유리하게 나왔습니다."]} />
+      <DesignTrustPanel title="전세·월세 비교 기준" updatedAt="2026-12-27" notes={["처음 보이는 대출 금리 4%와 운용수익률 3%는 예시입니다. 본인 조건으로 바꿔 주세요.", "월세 세액공제는 국세청 안내와 2027년 개정 내용을 확인해 반영했습니다. 기본값에서는 빠져 있습니다."]} />
     </Fragment>
     <Fragment slot="actions"><ToolActionBar resetId="resetJvwBtn" copyId="copyJvwLinkBtn" /></Fragment>
     <Fragment slot="aside">
@@ -36,8 +46,15 @@ const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`
         <label class="op-field"><span>전세보증금</span><input data-jvw-input="jeonseDeposit" inputmode="numeric" value={jeonseVsWolseDefaults.jeonseDeposit} /></label>
         <label class="op-field"><span>전세대출금</span><input data-jvw-input="jeonseLoan" inputmode="numeric" value={jeonseVsWolseDefaults.jeonseLoan} /></label>
         <label class="op-field"><span>전세대출 금리(%)</span><input data-jvw-input="loanRate" type="number" step="0.1" value={jeonseVsWolseDefaults.jeonseLoanRate} /></label>
+        <label class="op-field"><span>전세보증 보증료(전체 기간)</span><input data-jvw-input="guaranteeFee" inputmode="numeric" value="0" /></label>
         <label class="op-field"><span>월세 보증금</span><input data-jvw-input="wolseDeposit" inputmode="numeric" value={jeonseVsWolseDefaults.wolseDeposit} /></label>
         <label class="op-field"><span>월세</span><input data-jvw-input="rent" inputmode="numeric" value={jeonseVsWolseDefaults.monthlyRent} /></label>
+        <label class="op-field">
+          <span>월세 세액공제</span>
+          <select data-jvw-input="rentCredit">
+            {Object.entries(RENT_CREDITS).map(([value, item]) => <option value={value}>{item.label}</option>)}
+          </select>
+        </label>
         <label class="op-field"><span>월세 쪽 추가 관리비(월)</span><input data-jvw-input="maintenance" inputmode="numeric" value={jeonseVsWolseDefaults.maintenanceFee} /></label>
         <label class="op-check"><input data-jvw-input="includeMaintenance" type="checkbox" /> 추가 관리비를 월세 비용에 포함</label>
         <label class="op-field"><span>보증금 운용 수익률(%)</span><input data-jvw-input="returnRate" type="number" step="0.1" value={jeonseVsWolseDefaults.returnRate} /></label>
@@ -48,8 +65,9 @@ const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`
       <div class="op-result-grid">
         <article class="op-result-card op-result-card--main"><p>최종 판정</p><strong data-jvw-output="better">-</strong><span>실제 총비용 기준</span></article>
         <article class="op-result-card"><p>총비용 차이</p><strong data-jvw-output="difference">-</strong><span>거주 기간 전체</span></article>
-        <article class="op-result-card"><p>전세 총비용</p><strong data-jvw-output="jeonseTotal">-</strong><span>이자 + 기회비용</span></article>
-        <article class="op-result-card"><p>월세 총비용</p><strong data-jvw-output="wolseTotal">-</strong><span>월세 + 보증금 기회비용</span></article>
+        <article class="op-result-card"><p>전세 총비용</p><strong data-jvw-output="jeonseTotal">-</strong><span>이자 + 기회비용 + 보증료</span></article>
+        <article class="op-result-card"><p>월세 총비용</p><strong data-jvw-output="wolseTotal">-</strong><span>월세 + 보증금 기회비용 − 세액공제</span></article>
+        <article class="op-result-card"><p>월세 세액공제</p><strong data-jvw-output="credit">-</strong><span>거주 기간 전체, 추정</span></article>
         <article class="op-result-card op-result-card--accent"><p>손익분기 월세</p><strong data-jvw-output="breakeven">-</strong><span>관리비 뺀 월세. 이보다 낮으면 월세 유리</span></article>
       </div>
       <p class="op-message" data-jvw-output="message">입력값을 조정하면 결과가 바로 표시됩니다.</p>
@@ -62,6 +80,30 @@ const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`
           <thead><tr><th>대출 금리</th><th>월세 보증금 3천만</th><th>5천만</th><th>1억</th></tr></thead>
           <tbody>
             {exampleRows.map((row) => <tr><td>연 {row.loanRate}%</td>{row.rents.map((rent) => <td>{won(rent)}</td>)}</tr>)}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="op-section">
+      <h2>월세 세액공제를 받으면 손익분기도 달라집니다</h2>
+      <p>위와 같은 조건(전세 3억원, 월세 보증금 5천만원)에서 2027년에 내는 월세로 계산했습니다. 공제를 받으면 월세가 더 비싸도 전세와 비용이 같아집니다.</p>
+      <div class="op-table-wrap">
+        <table style="min-width: 420px" id="jvwCreditBreakeven">
+          <thead><tr><th>대출 금리</th><th>공제 없음</th><th>15% 공제</th><th>17% 공제</th></tr></thead>
+          <tbody>
+            {breakevenRows.map((row) => <tr><td>연 {row.loanRate}%</td>{row.rents.map((rent) => <td>{won(rent)}</td>)}</tr>)}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="op-section">
+      <h2>월세별로 돌려받는 세금 (17% 공제)</h2>
+      <p>1년 동안 같은 월세를 낸 경우입니다. 2027년에 내는 월세부터 공제 한도가 연 1,000만원에서 1,400만원으로 늘어납니다. 낸 세금보다 많이 돌려받을 수는 없습니다.</p>
+      <div class="op-table-wrap">
+        <table style="min-width: 420px" id="jvwCreditTable">
+          <thead><tr><th>월세</th><th>2026년에 낸 월세</th><th>2027년에 낸 월세</th><th>2027년 실제 월 부담</th></tr></thead>
+          <tbody>
+            {creditRows.map((row) => <tr><td>{won(row.rent)}</td><td>{won(row.credit2026)}</td><td>{won(row.credit2027)}</td><td>{won(row.netRent)}</td></tr>)}
           </tbody>
         </table>
       </div>
@@ -107,14 +149,18 @@ const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`
           "손익분기 월세는 '전세와 총비용이 같아지는 월세 금액'입니다. 보고 있는 월세 매물의 월세가 이 금액보다 낮으면 월세가 유리하고, 높으면 전세가 유리합니다. 매물 탐색 단계에서 협상 기준점으로 활용할 수 있습니다.",
           "전세 보증 리스크(집주인 파산, 역전세 위험)는 이 계산기에 반영되지 않습니다. 전세를 선택하는 경우 HUG 전세보증보험 가입 여부, 주택 공시가격 대비 보증금 비율, 등기부등본 확인은 반드시 별도로 검토해야 합니다. 비용 비교와 리스크 관리를 함께 고려해 최종 결정을 내리세요.",
           "기본값(전세 3억원, 대출 2억원, 금리 4%, 월세 보증금 5,000만원, 월세 80만원, 운용수익률 3%, 24개월)에서는 전세 총비용이 2,200만원, 월세 총비용이 2,220만원으로 전세가 20만원 쌉니다. 손익분기 월세는 791,667원입니다. 대출 금리만 5%로 올리면 전세 총비용이 2,600만원이 되어 월세가 380만원 유리해집니다.",
+          "월세 세액공제를 받을 수 있다면 꼭 넣어 보세요. 기본값에서는 전세가 20만원 싸지만, 2027년 월세에 17% 공제를 넣으면 2년 동안 약 326만원을 돌려받아 월세가 약 306만원 유리해집니다. 총급여 5,500만원 이하이거나 15~34세이면서 총급여 8,000만원 이하인 무주택 근로자가 17%, 그 밖의 총급여 8,000만원 이하 근로자는 15%입니다.",
           "금리를 정하기 어렵다면 은행 평균을 참고하세요. 2026년 10월 예금은행 신규취급액 평균은 전세자금대출 연 4.63%, 저축성수신 연 3.62%입니다(한국은행 2026년 11월 25일 발표, 언론 보도 기준).",
         ]}
         criteria={[
-          "전세 총비용 = 전세대출 이자 + 자기 돈의 기회비용.",
-          "월세 총비용 = 월세(추가 관리비 포함) + 월세 보증금 기회비용.",
+          "전세 총비용 = 전세대출 이자 + 자기 돈의 기회비용 + 전세보증 보증료.",
+          "월세 총비용 = 월세(추가 관리비 포함) + 월세 보증금 기회비용 − 월세 세액공제.",
+          "월세 세액공제 = 1년 월세(2026년 1,000만원, 2027년부터 1,400만원까지) × 15% 또는 17%. 기간 전체에 같은 해의 기준을 적용합니다.",
           "손익분기 월세는 추가 관리비를 뺀 순수 월세 기준입니다.",
-          "전세 보증 리스크, 중개수수료, 이사비, 세금은 계산에 포함되지 않으며 별도 확인이 필요합니다.",
+          "전세대출 소득공제, 중개보수, 이사비, 보증금을 돌려받지 못할 위험은 계산에 넣지 않았습니다.",
         ]}
+        sources={jeonseVsWolseSources}
+        sourcesCheckedAt="2026-12-27"
         faq={jeonseVsWolseFaq}
         related={[
           { href: "/tools/jeonwolse-conversion/", label: "전월세 전환율 계산기" },
@@ -126,7 +172,7 @@ const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`
       />
     </Fragment>
   </SimpleToolShell>
-  <script type="module" src="/scripts/jeonse-vs-wolse-calculator.js?v=20261222"></script>
+  <script type="module" src="/scripts/jeonse-vs-wolse-calculator.js?v=20261227"></script>
 </BaseLayout>
 
 

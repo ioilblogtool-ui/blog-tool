@@ -1,13 +1,15 @@
-import { estimateBonusNet } from "./payroll-estimate-2026-core.js?v=20261225";
+import { calcOvertimePay } from "./overtime-pay-core.js?v=20261227";
 import { initPayrollYear } from "./payroll-year.js";
 
 (() => {
   const DATA = JSON.parse(document.getElementById('opcData').textContent);
-  // DATA: { JOB_TYPE_LABELS, OVERTIME_RATE, NET_RATE, PRESETS }
+  // DATA: { PRESETS }
 
   let state = {
     jobType: 'office',
     basePay: 3000000,
+    fixedAllowance: 0,
+    annualBonus: 0,
     scheduledHours: 209,
     overtimeHours: 0,
     nightHours: 0,
@@ -51,10 +53,12 @@ import { initPayrollYear } from "./payroll-year.js";
   function readInputs() {
     state.jobType        = q('[data-opc-input="jobType"]')?.value ?? 'office';
     state.basePay        = sanitize(q('[data-opc-input="basePay"]')?.value, 3000000, 100000);
+    state.fixedAllowance = sanitize(q('[data-opc-input="fixedAllowance"]')?.value, 0, 0);
+    state.annualBonus    = sanitize(q('[data-opc-input="annualBonus"]')?.value, 0, 0);
     state.scheduledHours = sanitize(q('[data-opc-input="scheduledHours"]')?.value, 209, 1, 300);
     state.overtimeHours  = sanitize(q('[data-opc-input="overtimeHours"]')?.value, 0, 0, 200);
     state.nightHours     = sanitize(q('[data-opc-input="nightHours"]')?.value, 0, 0, 200);
-    state.holidayUnder8  = sanitize(q('[data-opc-input="holidayUnder8"]')?.value, 0, 0, 8);
+    state.holidayUnder8  = sanitize(q('[data-opc-input="holidayUnder8"]')?.value, 0, 0, 100);
     state.holidayOver8   = sanitize(q('[data-opc-input="holidayOver8"]')?.value, 0, 0, 100);
     state.companySize    = q('[data-opc-input="companySize"]:checked')?.value ?? 'over30';
     state.isPopal        = q('[data-opc-input="isPopal"]')?.checked ?? false;
@@ -62,37 +66,12 @@ import { initPayrollYear } from "./payroll-year.js";
   }
 
   function calculate(s) {
-    const hourlyWage = s.scheduledHours > 0 ? s.basePay / s.scheduledHours : 0;
-    const addRate = DATA.OVERTIME_RATE[s.companySize]; // 0 or 0.5
-
-    const overtimePay      = hourlyWage * (1 + addRate) * s.overtimeHours;
-    // 야간 가산(50%)도 근로기준법 §56 이라 5인 미만 사업장에는 적용되지 않는다
-    const nightPay         = addRate > 0 ? hourlyWage * 0.5 * s.nightHours : 0;
-    const holidayPayUnder8 = hourlyWage * (1 + addRate) * s.holidayUnder8;
-    // 휴일 8h 초과: 5인 미만 ×1.0, 이상 ×2.0
-    const holiday2Rate     = addRate > 0 ? 2.0 : 1.0;
-    const holidayPayOver8  = hourlyWage * holiday2Rate * s.holidayOver8;
-
-    const totalGross = overtimePay + nightPay + holidayPayUnder8 + holidayPayOver8;
-    // 세후: 기본급만 받을 때 대비 수당이 더해질 때 늘어나는 소득세·4대보험을 뺀 금액 (매달 같은 수당 가정)
-    const totalNet   = totalGross > 0
-      ? estimateBonusNet({ annualSalary: s.basePay * 12, bonus: totalGross * 12, year: payrollYear.value }).net / 12
-      : 0;
-
+    const result = calcOvertimePay({ ...s, isUnder5: s.companySize === 'under5', year: payrollYear.value });
+    const { totalGross } = result;
     const popalExcess    = s.isPopal ? totalGross - s.popalAmount : 0;
     const isPopalWarning = s.isPopal && popalExcess > 0;
 
-    // 주 52시간 경고: 월 연장시간 ÷ 4.345 > 12h
-    const weeklyOvertimeWarning = (s.overtimeHours / 4.345) > 12;
-
-    return {
-      hourlyWage, overtimePay, nightPay,
-      holidayPayUnder8, holidayPayOver8,
-      totalGross, totalNet,
-      popalExcess, isPopalWarning,
-      weeklyOvertimeWarning,
-      addRate, holiday2Rate,
-    };
+    return { ...result, popalExcess, isPopalWarning };
   }
 
   function renderKpi(r) {
@@ -222,12 +201,13 @@ import { initPayrollYear } from "./payroll-year.js";
   function renderMessage(r, s) {
     const el = document.getElementById('opcResultMessage');
     if (!el) return;
-    const payMan = Math.round(s.basePay / 10000);
+    const payMan = Math.round(r.ordinaryWage / 10000);
+    const payLabel = s.fixedAllowance || s.annualBonus ? '월 통상임금' : '기본급';
     const hourly = Math.round(r.hourlyWage).toLocaleString('ko-KR');
     const grossMan = Math.round(r.totalGross / 10000);
     const netMan   = Math.round(r.totalNet / 10000);
     el.textContent =
-      `기본급 ${payMan}만 원 기준 통상임금(시간급)은 ${hourly}원입니다. ` +
+      `${payLabel} ${payMan}만 원 기준 시간당 통상임금은 ${hourly}원입니다. ` +
       `이번 달 연장 ${s.overtimeHours}h · 야간 ${s.nightHours}h · 휴일 ${s.holidayUnder8 + s.holidayOver8}h 근무 기준 ` +
       `법정 수당 합계는 ${grossMan}만 원(세전), 세후 추정 약 ${netMan}만 원입니다.`;
   }
@@ -237,7 +217,7 @@ import { initPayrollYear } from "./payroll-year.js";
     if (!el) return;
     let tip = JOB_TIPS[s.jobType] || '';
     if (s.companySize === 'under5') {
-      tip += (tip ? ' ' : '') + '5인 미만 사업장은 연장·휴일 가산율(+50%)이 적용되지 않습니다. 기본 임금만 청구 가능합니다.';
+      tip += (tip ? ' ' : '') + '5인 미만 사업장은 연장·야간·휴일 가산(+50%)이 적용되지 않습니다. 계약서에 가산 지급을 정했다면 그 기준을 따릅니다.';
     }
     el.textContent = tip;
     el.style.display = tip ? 'block' : 'none';
@@ -269,6 +249,8 @@ import { initPayrollYear } from "./payroll-year.js";
     const basePayEl = q('[data-opc-input="basePay"]');
     if (basePayEl) basePayEl.value = preset.basePay.toLocaleString('ko-KR');
 
+    q('[data-opc-input="fixedAllowance"]').value = '0';
+    q('[data-opc-input="annualBonus"]').value = '0';
     q('[data-opc-input="scheduledHours"]').value = preset.scheduledHours;
     q('[data-opc-input="overtimeHours"]').value  = preset.overtimeHours;
     q('[data-opc-input="nightHours"]').value      = preset.nightHours;
@@ -300,6 +282,8 @@ import { initPayrollYear } from "./payroll-year.js";
     const params = new URLSearchParams({
       job:      s.jobType,
       pay:      s.basePay,
+      fixed:    s.fixedAllowance,
+      bonus:    s.annualBonus,
       hours:    s.scheduledHours,
       ot:       s.overtimeHours,
       night:    s.nightHours,
@@ -331,6 +315,10 @@ import { initPayrollYear } from "./payroll-year.js";
       basePayEl.value = isNaN(n) ? p.get('pay') : n.toLocaleString('ko-KR');
     }
 
+    ['fixed', 'bonus'].forEach(key => {
+      const n = parseInt(p.get(key));
+      setInput(`[data-opc-input="${key === 'fixed' ? 'fixedAllowance' : 'annualBonus'}"]`, isNaN(n) ? 0 : n.toLocaleString('ko-KR'));
+    });
     setInput('[data-opc-input="scheduledHours"]', p.get('hours') ?? 209);
     setInput('[data-opc-input="overtimeHours"]',  p.get('ot')    ?? 0);
     setInput('[data-opc-input="nightHours"]',      p.get('night') ?? 0);
@@ -383,7 +371,7 @@ import { initPayrollYear } from "./payroll-year.js";
     });
 
     // 쉼표 포맷 (숫자 필드)
-    ['basePay', 'popalAmount'].forEach(key => {
+    ['basePay', 'fixedAllowance', 'annualBonus', 'popalAmount'].forEach(key => {
       const el = q(`[data-opc-input="${key}"]`);
       if (el) el.addEventListener('blur', () => formatNumberInput(el));
     });
