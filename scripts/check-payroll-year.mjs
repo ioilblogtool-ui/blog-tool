@@ -70,7 +70,7 @@ for (const slug of withField) {
   const script = readFileSync(`public/scripts/${slug}.js`, "utf8");
   assert.match(script, /initPayrollYear\(/, slug);
   // 주소에만 넣고 계산에 넘기지 않는 실수를 막는다
-  const calls = [...script.matchAll(/(?:estimateBonusNet|estimateSalaryNet|estimateCoupleTakeHome(?:Shared)?)\((?!myAnnual, spouseAnnual\) \{)[\s\S]*?\)[;.]/g)].map(([call]) => call);
+  const calls = [...script.matchAll(/(?:calcOvertimePay|estimateBonusNet|estimateSalaryNet|estimateCoupleTakeHome(?:Shared)?)\((?!myAnnual, spouseAnnual\) \{)[\s\S]*?\)[;.]/g)].map(([call]) => call);
   const passed = calls.filter((call) => /year: payrollYear\.value/.test(call));
   assert.ok(passed.length > 0 && calls.every((call) => passed.includes(call) || /^estimateCoupleTakeHome\(mySalary/.test(call)), `${slug}: 연도를 넘기지 않는 계산이 있음\n${calls.join("\n")}`);
 }
