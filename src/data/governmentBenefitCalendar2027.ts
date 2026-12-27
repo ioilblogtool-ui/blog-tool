@@ -87,7 +87,7 @@ export const BENEFITS: Benefit[] = [
       { kind: 'pending', label: '근로·자녀장려금 정기 · 2026년 귀속', channel: '국세청 정기 신청 안내 확인' },
     ],
     sources: ['nts'],
-    related: [{ label: '근로장려금 예상액 계산 · 2026년 기준', href: '/tools/work-incentive-calculator/' }],
+    related: [{ label: '근로장려금 예상액 계산 · 2026년·2027년 소득', href: '/tools/work-incentive-calculator/' }],
   },
   {
     id: 'welcome-grant', title: '아이맞이지원금', audiences: ['family'],

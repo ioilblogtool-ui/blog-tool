@@ -151,8 +151,8 @@ import { INCOME_LIMIT, perChildAmount as amountFor } from "./child-incentive-cor
 
     const timingText =
       result.timingReductionRate > 0
-        ? "기한 후 신청(6/2~12/1)은 산정액의 95%만 지급되어 5% 감액이 적용됩니다."
-        : "정기 신청(5/1~6/1)은 산정액 전액이 지급됩니다.";
+        ? "기한 후 신청(정기 신청 마감 뒤 6개월 안)은 산정액의 95%만 지급되어 5% 감액이 적용됩니다."
+        : "정기 신청은 산정액 전액이 지급됩니다.";
     $('[data-cic-reduction-text="timing"]').textContent = timingText;
 
     renderComparisonTable(result);
