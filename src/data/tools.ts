@@ -2372,15 +2372,15 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "national-scholarship-calculator-2026",
-    title: "국가장학금 계산기 2026",
-    description: "가구 소득 입력하면 예상 학자금 지원구간과 국가장학금 지원금 바로 계산.",
+    title: "국가장학금 계산기 2027",
+    description: "가구 소득 입력하면 2027년 학자금 지원구간(가~마)과 예상 국가장학금 바로 계산.",
     order: 72.1,
     eyebrow: "국가장학금",
     category: "support",
     badges: ["신규"],
     previewStats: [
-      { label: "1~3구간 지원", value: "연 600만" },
-      { label: "2026 수혜 인원", value: "150만명" },
+      { label: "가 구간 지원", value: "연 600만" },
+      { label: "2027 지원구간", value: "가~마 5개" },
     ],
   },
   {
@@ -2594,14 +2594,14 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "national-pension-back-payment-calculator-2026",
-    title: "국민연금 추납 손익 계산기",
+    title: "국민연금 추납 손익 계산기 2027",
     description: "납부예외·적용제외 기간을 추후납부할 때 총 납부액, 인정 가입기간, 예상 연금 증가액 기준 회수기간을 계산합니다.",
     order: 78.82,
     eyebrow: "국민연금 추납",
     category: "투자·은퇴",
-    badges: ["신규", "연금", "추납", "2026"],
+    badges: ["신규", "연금", "추납", "2027"],
     previewStats: [
-      { label: "보험료율", value: "9.5%" },
+      { label: "2027 보험료율", value: "10%" },
       { label: "결과", value: "회수기간" },
     ],
   },

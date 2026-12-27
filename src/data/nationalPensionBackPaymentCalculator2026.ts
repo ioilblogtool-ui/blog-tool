@@ -1,4 +1,12 @@
+import {
+  calcNationalPensionBackPayment as calc,
+  LIMITS,
+  MAX_BACKPAY_MONTHS,
+  MIN_ENROLLMENT_MONTHS,
+} from "../../public/scripts/national-pension-back-payment-core.js";
+
 export interface PensionBackPaymentInput {
+  payYear: number; // 적용할 보험료율의 연도
   monthlyIncome: number;
   missingMonths: number;
   birthYear: number;
@@ -35,21 +43,20 @@ export interface PensionBackPaymentResult {
 
 export const PENSION_BACKPAY_META = {
   slug: "national-pension-back-payment-calculator-2026",
-  title: "국민연금 추납 손익 계산기",
-  seoTitle: "국민연금 추납 손익 계산기 2026 | 추후납부 회수기간 계산",
+  title: "국민연금 추납 손익 계산기 2027",
+  seoTitle: "국민연금 추납 손익 계산기 2027 | 추후납부 회수기간 계산",
   seoDescription:
-    "월 기준소득·추납 개월수 입력하면 추납 보험료 총액과 회수기간, 기대수명 기준 순이익 바로 계산. 분할납부 이자·현재가치 시뮬레이션 포함.",
-  updatedAt: "2026-07-23",
+    "월 기준소득·추납 개월수 입력하면 2027년 보험료율 10% 기준 추납 총액과 회수기간, 기대수명 기준 순이익 바로 계산. 분할납부 이자 시뮬레이션 포함.",
+  updatedAt: "2026-12-27",
   dataNote:
-    "2026년 7월~2027년 6월 기준소득월액 하한 41만원·상한 659만원, 2026년 국민연금 보험료율 9.5%(2033년까지 매년 0.5%p씩 13%까지 단계 인상)를 기준으로 추납 보험료를 참고 계산합니다. 실제 추납 가능 기간과 연금 증가액은 국민연금공단 상담 결과가 우선입니다.",
+    "2026년 7월~2027년 6월 기준소득월액 하한 41만원·상한 659만원, 2027년 국민연금 보험료율 10%(2033년 13%까지 매년 0.5%p씩 인상)를 기준으로 추납 보험료를 참고 계산합니다. 실제 추납 가능 기간과 연금 증가액은 국민연금공단 상담 결과가 우선입니다.",
 };
 
-const CURRENT_YEAR = 2026;
-export const MIN_ENROLLMENT_MONTHS = 120;
-export const MAX_BACKPAY_MONTHS = 119;
+export { MAX_BACKPAY_MONTHS, MIN_ENROLLMENT_MONTHS };
 export const MAX_INSTALLMENT_MONTHS = 60;
 
 export const PENSION_BACKPAY_DEFAULT_INPUT: PensionBackPaymentInput = {
+  payYear: 2027,
   monthlyIncome: 2_700_000,
   missingMonths: 36,
   birthYear: 1981,
@@ -61,11 +68,7 @@ export const PENSION_BACKPAY_DEFAULT_INPUT: PensionBackPaymentInput = {
   discountRate: 2.5,
 };
 
-export const PENSION_BACKPAY_LIMITS = {
-  minMonthlyIncome: 410_000,
-  maxMonthlyIncome: 6_590_000,
-  premiumRate: 0.095,
-};
+export const PENSION_BACKPAY_LIMITS = LIMITS;
 
 export const PENSION_BACKPAY_PRESETS = [
   {
@@ -118,87 +121,7 @@ export const PENSION_BACKPAY_PRESETS = [
   },
 ];
 
-export function getPensionStartAge(birthYear: number): number {
-  if (birthYear <= 1952) return 60;
-  if (birthYear <= 1956) return 61;
-  if (birthYear <= 1960) return 62;
-  if (birthYear <= 1964) return 63;
-  if (birthYear <= 1968) return 64;
-  return 65;
-}
-
-export function calcNationalPensionBackPayment(input: PensionBackPaymentInput): PensionBackPaymentResult {
-  const baseIncome = Math.min(Math.max(input.monthlyIncome, PENSION_BACKPAY_LIMITS.minMonthlyIncome), PENSION_BACKPAY_LIMITS.maxMonthlyIncome);
-  const monthlyPremium = Math.round(baseIncome * PENSION_BACKPAY_LIMITS.premiumRate);
-  const totalBackPayment = monthlyPremium * input.missingMonths;
-  const recognizedYears = input.missingMonths / 12;
-
-  const currentAge = CURRENT_YEAR - input.birthYear;
-  const pensionStartAge = getPensionStartAge(input.birthYear);
-
-  const breakEvenMonths = input.expectedMonthlyPensionIncrease > 0
-    ? Math.ceil(totalBackPayment / input.expectedMonthlyPensionIncrease)
-    : 0;
-  const breakEvenYears = breakEvenMonths / 12;
-  const ageAtBreakEven = pensionStartAge + breakEvenYears;
-
-  const principalPerMonth = input.installmentMonths > 0 ? totalBackPayment / input.installmentMonths : 0;
-  const installmentMonthlyRate = input.installmentAnnualRate / 100 / 12;
-  const installmentTotalInterest = input.installmentMonths > 0
-    ? Math.round(principalPerMonth * installmentMonthlyRate * (input.installmentMonths * (input.installmentMonths + 1)) / 2)
-    : 0;
-  const installmentTotalWithInterest = totalBackPayment + installmentTotalInterest;
-  const installmentMonthlyPayment = input.installmentMonths > 0
-    ? Math.ceil(installmentTotalWithInterest / input.installmentMonths)
-    : totalBackPayment;
-
-  const totalEnrolledMonthsAfter = input.existingEnrolledMonths + input.missingMonths;
-  const minEnrollmentMet = totalEnrolledMonthsAfter >= MIN_ENROLLMENT_MONTHS;
-  const overLimitWarning = input.missingMonths > MAX_BACKPAY_MONTHS;
-
-  const yearsReceivingAtLifeExpectancy = Math.max(input.lifeExpectancy - pensionStartAge, 0);
-  const totalPensionAtLifeExpectancy = Math.round(input.expectedMonthlyPensionIncrease * 12 * yearsReceivingAtLifeExpectancy);
-  const netProfitAtLifeExpectancy = totalPensionAtLifeExpectancy - totalBackPayment;
-  const simpleReturnRatePercent = totalBackPayment > 0 ? (netProfitAtLifeExpectancy / totalBackPayment) * 100 : 0;
-
-  const deferralYears = Math.max(pensionStartAge - currentAge, 0);
-  const discountRateDecimal = input.discountRate / 100;
-  const annualPayment = input.expectedMonthlyPensionIncrease * 12;
-  let presentValueOfPension = 0;
-  if (yearsReceivingAtLifeExpectancy > 0) {
-    if (discountRateDecimal > 0) {
-      const annuityFactor = (1 - Math.pow(1 + discountRateDecimal, -yearsReceivingAtLifeExpectancy)) / discountRateDecimal;
-      presentValueOfPension = (annualPayment * annuityFactor) / Math.pow(1 + discountRateDecimal, deferralYears);
-    } else {
-      presentValueOfPension = annualPayment * yearsReceivingAtLifeExpectancy;
-    }
-  }
-  presentValueOfPension = Math.round(presentValueOfPension);
-  const netProfitPresentValue = presentValueOfPension - totalBackPayment;
-
-  return {
-    monthlyPremium,
-    totalBackPayment,
-    recognizedYears,
-    currentAge,
-    pensionStartAge,
-    breakEvenMonths,
-    breakEvenYears,
-    ageAtBreakEven,
-    installmentMonthlyPayment,
-    installmentTotalInterest,
-    installmentTotalWithInterest,
-    totalEnrolledMonthsAfter,
-    minEnrollmentMet,
-    overLimitWarning,
-    yearsReceivingAtLifeExpectancy,
-    totalPensionAtLifeExpectancy,
-    netProfitAtLifeExpectancy,
-    simpleReturnRatePercent,
-    presentValueOfPension,
-    netProfitPresentValue,
-  };
-}
+export const calcNationalPensionBackPayment: (input: PensionBackPaymentInput) => PensionBackPaymentResult = calc;
 
 export const PENSION_BACKPAY_RATE_SCHEDULE = [
   { year: 2025, rate: 9.0 },
@@ -223,7 +146,7 @@ export const PENSION_START_AGE_TABLE = [
 
 export const PENSION_BACKPAY_RULES = [
   { label: "추납 대상", value: "납부예외·적용제외 등 보험료를 내지 못한 기간", note: "개별 가능 여부는 공단 확인" },
-  { label: "보험료율", value: "2026년 9.5%", note: "2033년까지 매년 0.5%p씩 단계 인상되어 13%에 도달" },
+  { label: "보험료율", value: "2027년 10%", note: "2026년 12월에 신청하고 12월 안에 내면 9.5%" },
   { label: "기준소득월액", value: "41만~659만원", note: "2026년 7월~2027년 6월 적용" },
   { label: "추납 가능 기간", value: "최대 119개월", note: "군복무기간 포함, 개인별 한도는 공단 조회 결과 우선" },
   { label: "분할납부", value: "최대 60회", note: "분할납부 시 정기예금 이자율 수준의 이자가 가산될 수 있음" },
@@ -271,7 +194,12 @@ export const PENSION_BACKPAY_FAQ = [
   {
     question: "추납보험료는 어떻게 계산하나요?",
     answer:
-      "기본적으로 신청월 기준소득월액 × 납부기한이 속하는 달의 보험료율 × 추납 개월 수로 계산됩니다. 이 계산기는 2026년 보험료율 9.5%와 기준소득월액 상·하한을 적용해 단순 추정하며, 실제 고지액과는 차이가 있을 수 있습니다.",
+      "기본적으로 신청월 기준소득월액 × 납부기한이 속하는 달의 보험료율 × 추납 개월 수로 계산됩니다. 이 계산기는 2027년 보험료율 10%와 기준소득월액 상·하한을 적용해 단순 추정하며, 실제 고지액과는 차이가 있을 수 있습니다.",
+  },
+  {
+    question: "2026년 12월에 신청하면 9.5%로 낼 수 있나요?",
+    answer:
+      "12월에 신청하고 보험료도 12월 안에 내면 2026년 요율 9.5%가 적용됩니다(국민연금법 부칙 제3조). 12월에 신청만 하고 2027년 1월에 내면 10%입니다. 같은 달에 고지서를 받아 낼 수 있는지는 신청 방법에 따라 다를 수 있으니 국민연금공단(1355)에 먼저 확인하세요.",
   },
   {
     question: "추납 가능한 기간에 제한이 있나요?",
@@ -281,7 +209,7 @@ export const PENSION_BACKPAY_FAQ = [
   {
     question: "분할 납부도 가능한가요?",
     answer:
-      "추납 가능 기간을 월 단위로 나누어 최대 60회 범위에서 분할납부할 수 있습니다. 분할납부 시에는 정기예금 이자율 수준의 이자가 가산되므로 총 납부액이 일시납보다 늘어날 수 있습니다.",
+      "추납 가능 기간을 월 단위로 나누어 최대 60회 범위에서 분할납부할 수 있습니다. 분할납부 시에는 정기예금 이자율 수준의 이자가 가산되므로 총 납부액이 일시납보다 늘어날 수 있습니다. 해를 넘겨 나눠 내면 뒤 회차에 그해의 오른 보험료율이 적용될 수 있는데, 이 계산에는 반영하지 않았으니 공단에서 회차별 금액을 확인하세요.",
   },
   {
     question: "예상 월 연금 증가액은 어디서 확인하나요?",
@@ -305,13 +233,14 @@ export const PENSION_BACKPAY_SEO_CONTENT = {
   intro: [
     "국민연금 추후납부는 실직, 경력공백, 무소득 기간 등으로 보험료를 내지 못했던 기간을 나중에 채워 가입기간으로 인정받는 제도입니다. 가입기간이 늘면 노령연금 수급액이 증가할 수 있지만, 지금 내야 하는 보험료 총액도 커지기 때문에 단순히 '가능하면 무조건 한다'고 보기 어렵습니다.",
     "이 계산기는 월 기준소득, 추납 개월 수, 출생연도, 기존 가입기간, 예상 월 연금 증가액을 입력해 추납 총액과 회수기간, 기대수명 기준 총수령액과 순이익을 계산합니다. 예를 들어 3년치를 추납해 월 연금이 9만 원 늘어난다면, 총 납부액을 몇 년 만에 회수하고 기대수명까지 얼마나 더 받는지 확인할 수 있습니다.",
-    "2026년 7월부터 2027년 6월까지 적용되는 기준소득월액은 41만 원부터 659만 원까지이고, 2026년 보험료율은 9.5%입니다. 국민연금 보험료율은 2025년 9%에서 시작해 매년 0.5%p씩 단계적으로 인상되어 2033년 13%에 도달할 예정이며, 추납보험료는 신청과 납부 시점의 보험료율을 적용받습니다.",
+    "2026년 7월부터 2027년 6월까지 적용되는 기준소득월액은 41만 원부터 659만 원까지이고, 2027년 보험료율은 10%입니다. 국민연금 보험료율은 2025년 9%에서 시작해 매년 0.5%p씩 단계적으로 인상되어 2033년 13%에 도달할 예정이며, 추납보험료는 납부기한이 속하는 달의 보험료율을 적용받습니다. 기준소득 270만 원으로 36개월을 추납하면 2026년 요율로는 923만 4,000원, 2027년 요율로는 972만 원입니다.",
     "국민연금 추납 판단은 최소가입기간 충족 여부, 건강상태, 예상 수명, 현금흐름, 다른 연금 준비 상황까지 함께 봐야 합니다. 결과는 공단 상담 전 대략적인 예산과 회수기간을 가늠하는 참고 자료로 활용하세요.",
     "추납 신청은 국민연금공단 지사 방문이나 홈페이지, 전화 신청을 포함해 총 6단계 절차를 거치며, 신청 전에는 실직·경력단절 등으로 공백이 생긴 기간과 현재 가입기간을 함께 확인해야 합니다. 이 페이지는 적극적으로 검토할 수 있는 경우와 신중해야 하는 경우를 나눠 자가 진단 체크리스트로 제공하므로, 계산 결과와 함께 본인 상황에 해당하는 항목이 몇 개인지 대조해보는 것도 도움이 됩니다.",
   ],
   criteria: [
-    "월 기준소득은 2026년 7월 기준 하한 41만원, 상한 659만원으로 제한합니다.",
-    "월 보험료는 기준소득월액 × 9.5%(2026년 보험료율)로 계산합니다.",
+    "월 기준소득은 2026년 7월~2027년 6월 적용되는 하한 41만원, 상한 659만원으로 제한합니다.",
+    "월 보험료는 기준소득월액 × 10%(2027년 보험료율)로 계산하며, 2026년 12월 신청·납부를 고르면 9.5%를 적용합니다.",
+    "임의가입자는 추납 보험료를 계산할 때 별도 소득 상한이 있어 실제 금액이 더 낮을 수 있습니다.",
     "연금 개시연령은 출생연도별 지급개시연령 기준(1969년 이후 출생 65세)을 적용합니다.",
     "회수기간은 추납 총액 ÷ 예상 월 연금 증가액이며, 분할납부 총액에는 정기예금 이자율 수준의 이자를 가산합니다.",
     "기대수명 기준 총수령액과 현재가치는 입력한 기대수명·할인율을 적용한 단순 추정치입니다.",

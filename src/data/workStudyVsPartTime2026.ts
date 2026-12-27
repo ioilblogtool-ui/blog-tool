@@ -169,6 +169,6 @@ export const WSC_SEO_CRITERIA = [
 
 export const WSC_RELATED_LINKS: RelatedLink[] = [
   { href: "/tools/university-cost-calculator-2026/", label: "대학 등록금 계산기 2026", description: "등록금·주거비·생활비를 반영한 4년 실부담금을 계산합니다." },
-  { href: "/tools/national-scholarship-calculator-2026/", label: "국가장학금 계산기 2026", description: "소득분위별 예상 국가장학금 지원금을 계산합니다." },
+  { href: "/tools/national-scholarship-calculator-2026/", label: "국가장학금 계산기 2027", description: "소득분위별 예상 국가장학금 지원금을 계산합니다." },
   { href: "/tools/minimum-wage-2026/", label: "2026 최저임금 계산기", description: "이 리포트의 기준이 되는 최저임금을 상세 확인합니다." },
 ];

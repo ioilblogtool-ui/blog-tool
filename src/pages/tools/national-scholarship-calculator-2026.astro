@@ -13,7 +13,7 @@ import {
   NS_RELATED_LINKS,
   NS_CONFIG,
   NS_DEFAULT_INPUT,
-  NS_SCHOLARSHIP_AMOUNTS,
+  NS_BRACKETS,
 } from "../../data/nationalScholarship2026";
 import { TUITION_NATIONAL_2026, TUITION_PRIVATE_2026 } from "../../data/universityTuition2026";
 import "../../styles/scss/pages/_nurse-salary-2026.scss";
@@ -62,8 +62,8 @@ const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`
       <CalculatorHero
         eyebrow="국가장학금 계산"
         title={NS_META.title}
-        description="가구 월 소득과 다자녀 여부를 입력하면 2026년 학자금 지원구간과 예상 국가장학금 지원금을 바로 계산합니다."
-        badges={["국가장학금", "소득분위", "2026", "다자녀 혜택"]}
+        description="가구 월 소득과 다자녀 여부를 입력하면 2027년 학자금 지원구간(가~마)과 예상 국가장학금 지원금을 바로 계산합니다."
+        badges={["국가장학금", "소득분위", "2027", "다자녀 혜택"]}
       />
       <InfoNotice
         title="계산 전 확인"
@@ -174,17 +174,18 @@ const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`
     <section class="ns-section">
       <div class="section-header">
         <p class="section-header__eyebrow">기준표</p>
-        <h2>2026년 학자금 지원구간 경곗값</h2>
+        <h2>2027년 학자금 지원구간 경곗값</h2>
       </div>
       <div class="ns-table-wrap">
         <table class="ns-table" data-ns-bracket-table>
-          <thead><tr><th>구간</th><th>월 소득인정액 상한</th><th>기준중위소득</th></tr></thead>
+          <thead><tr><th>구간</th><th>월 소득인정액</th><th>기준중위소득</th><th>2026년 구간</th></tr></thead>
           <tbody>
-            {NS_CONFIG.incomeBrackets.map((row) => (
-              <tr data-ns-bracket-row={row.bracket}>
-                <td>{row.bracket}구간</td>
-                <td>{row.monthlyIncomeCap !== null ? won(row.monthlyIncomeCap) : "상한 없음"}</td>
-                <td>{row.medianIncomeRatio}</td>
+            {NS_BRACKETS.map((row, i) => (
+              <tr data-ns-bracket-row={row.name}>
+                <td>{row.name} 구간</td>
+                <td>{row.cap === Infinity ? `${won(NS_BRACKETS[i - 1].cap)} 초과` : `${won(row.cap)} 이하`}</td>
+                <td>{row.ratio}</td>
+                <td>{row.before}</td>
               </tr>
             ))}
           </tbody>
@@ -201,8 +202,8 @@ const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`
         <table class="ns-table">
           <thead><tr><th>구간</th><th>일반</th><th>첫째·둘째</th><th>셋째 이상</th></tr></thead>
           <tbody>
-            {NS_SCHOLARSHIP_AMOUNTS.map((row) => (
-              <tr><td>{row.label}</td><td>{amount(row.NONE)}</td><td>{amount(row.SECOND)}</td><td>{amount(row.THIRD_OR_MORE)}</td></tr>
+            {NS_BRACKETS.map((row) => (
+              <tr><td>{row.name} 구간</td><td>{amount(row.NONE)}</td><td>{amount(row.SECOND)}</td><td>{amount(row.THIRD_OR_MORE)}</td></tr>
             ))}
           </tbody>
         </table>
@@ -237,5 +238,5 @@ const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`
   </SimpleToolShell>
 
   <script id="ns-data" type="application/json" set:html={JSON.stringify(NS_CONFIG)} />
-  <script type="module" src={withBase("/scripts/national-scholarship-calculator-2026.js?v=20261225")}></script>
+  <script type="module" src={withBase("/scripts/national-scholarship-calculator-2026.js?v=20261227")}></script>
 </BaseLayout>

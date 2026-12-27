@@ -239,7 +239,7 @@ export const NATIONAL_WORK_SCHOLARSHIP_SEO_CONTENT = {
 };
 
 export const NATIONAL_WORK_SCHOLARSHIP_RELATED_LINKS = [
-  { href: "/tools/national-scholarship-calculator-2026/", label: "국가장학금 계산기 2026", description: "국가장학금과 국가근로를 함께 신청하는 흐름에 맞춰 확인합니다." },
+  { href: "/tools/national-scholarship-calculator-2026/", label: "국가장학금 계산기 2027", description: "국가장학금과 국가근로를 함께 신청하는 흐름에 맞춰 확인합니다." },
   { href: "/tools/student-loan-repayment-calculator-2026/", label: "학자금대출 상환 계산기", description: "부족한 등록금·생활비를 대출 상환액과 비교합니다." },
   { href: "/tools/university-cost-calculator-2026/", label: "대학 등록금·생활비 계산기", description: "2학기 전체 예산에서 국가근로 비중을 봅니다." },
 ];
