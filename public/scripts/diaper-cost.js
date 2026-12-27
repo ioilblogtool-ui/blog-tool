@@ -2,7 +2,7 @@
 
 // ── 설정 로드 ─────────────────────────────────────────────────────────────────
 const configEl = document.getElementById("diaperCostConfig");
-const { BRANDS, MONTHLY_USAGE_RANGES } = JSON.parse(configEl?.textContent || "{}");
+const { BRANDS, MONTHLY_USAGE_RANGES, DEFAULT_BRAND_IDS } = JSON.parse(configEl?.textContent || "{}");
 
 // ── DOM 참조 ──────────────────────────────────────────────────────────────────
 const durationSlider = document.getElementById("durationSlider");
@@ -33,7 +33,7 @@ const fmtWon = (n) => `${fmt(n)}원`;
 const fmtMan = (n) => {
   const man = n / 10000;
   return man >= 10
-    ? `약 ${Math.round(man / 10) * 10}만원`
+    ? `약 ${Math.round(man).toLocaleString("ko-KR")}만원`
     : `약 ${man.toFixed(1)}만원`;
 };
 
@@ -134,7 +134,7 @@ function calculate() {
           ${isMin ? '<span class="dc-best-badge">최저</span>' : ""}
         </td>
         <td>${fmtWon(b.pricePerUnit)}</td>
-        <td>${fmtWon(b.monthlyAvg)}</td>
+        <td>${fmtMan(b.monthlyAvg)}</td>
         <td><strong>${fmtMan(b.totalCost)}</strong></td>
         <td>
           <a class="dc-coupang-btn" href="${searchUrl}"
@@ -153,7 +153,7 @@ function renderChart(months, monthlyArr, results) {
   const ctx = document.getElementById("dc-monthly-chart");
   if (!ctx) return;
 
-  const labels = Array.from({ length: months }, (_, i) => `${i + 1}개월`);
+  const labels = Array.from({ length: months }, (_, i) => `${i}개월`);
 
   const datasets = results.map((b) => ({
     label: b.name,
@@ -274,7 +274,7 @@ function resetAll() {
   updateDurationUI(12);
 
   brandCheckboxes.forEach((cb) => {
-    cb.checked = ["hagisMagic", "bosomiAction", "bosomiMega"].includes(cb.dataset.brandId);
+    cb.checked = DEFAULT_BRAND_IDS.includes(cb.dataset.brandId);
   });
 
   BRANDS.forEach((b) => {

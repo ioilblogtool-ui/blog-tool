@@ -15,8 +15,8 @@ const PRICE_2016 = { absolute: 15_807, imperial: 19_667, diaperPack: 32_900, dia
 const DIAPER_2016 = Math.round(PRICE_2016.diaperPack / PRICE_2016.diaperCount);
 const ABSOLUTE_2026 = formulaCan("absolute");
 const IMPERIAL_2026 = formulaCan("imperial");
-const DIAPER_2026 = diaperUnit("huggiesBand");
-const BUDGET_DIAPER_2026 = diaperUnit("bosomi");
+const DIAPER_2026 = diaperUnit("hagisMagic");
+const BUDGET_DIAPER_2026 = diaperUnit("bosomiAction");
 
 const won = (value: number) => `${value.toLocaleString("ko-KR")}원`;
 const manwon = (value: number) => `${(value / 10_000).toFixed(2)}만`;
@@ -213,13 +213,13 @@ export const babyCost2016Vs2026 = {
   feelDefaults: {
     newborn: {
       formula: Math.round(formulaYear("absolute") / 12),
-      diaper: Math.round(diaperYear("huggiesBand") / 12),
+      diaper: Math.round(diaperYear("hagisMagic") / 12),
       daycare: SUPPORT_2026.daycareAge0,
       parentPay: SUPPORT_2026.parentPayAge0,
     },
     infant: {
       formula: formulaMonthAfterFirst("absolute"),
-      diaper: diaperMonthAfterFirst("huggiesBand"),
+      diaper: diaperMonthAfterFirst("hagisMagic"),
       daycare: SUPPORT_2026.daycareAge1,
       parentPay: SUPPORT_2026.parentPayAge1,
     },

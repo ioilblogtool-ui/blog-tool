@@ -1,135 +1,29 @@
-﻿export const PAGE_META = {
-  title: "돌까지 기저귀값 계산기 | 브랜드별 1년 총비용 비교",
-  subtitle: "신생아부터 돌까지 기저귀 총비용을 브랜드별로 계산해보세요. 하기스, 보솜이, 팸퍼스, 마미포코까지 장당 가격과 월령별 사용량을 한 번에 비교합니다.",
-  methodology: "월령별 평균 사용량과 브랜드 장당 가격을 바탕으로 추정한 참고값입니다.",
-  caution: "기저귀 사용량은 아이마다 다르고, 가격은 구매 시점과 옵션에 따라 달라질 수 있습니다.",
-  updatedAt: "2026년 3월 기준",
+﻿import { DIAPER_PRICE_DATE, DIAPER_PRODUCTS, STAGE2_EXAMPLE_UNIT, diaperUnit } from "./diaperPrices2026.ts";
+
+export const PAGE_META = {
+  title: "기저귀값 계산기 2026 | 브랜드별 한 달·돌까지 비용 비교",
+  subtitle: "기저귀를 고르면 한 달 기저귀값과 돌까지 드는 총비용을 바로 계산. 2026년 12월 판매가로 하기스·팸퍼스·보솜이·마미포코 10종을 비교하고, 내가 산 가격으로 바꿔 볼 수 있습니다.",
+  updatedAt: `${DIAPER_PRICE_DATE} 다나와 4단계(대형) 묶음 가격`,
 };
 
 export type Brand = {
   id: string;
   name: string;
-  position: string;
-  defaultPricePerUnit: number;
-  packPrice: number;
-  packCount: number;
-  color: string;
   tag: string;
-  desc: string;
+  defaultPricePerUnit: number;
+  color: string;
 };
 
-export const BRANDS: Brand[] = [
-  {
-    id: "hagisSkin",
-    name: "하기스 스킨에센스",
-    position: "초프리미엄",
-    defaultPricePerUnit: 540,
-    packPrice: 62640,
-    packCount: 116,
-    color: "#1565C0",
-    tag: "초프리미엄",
-    desc: "민감 피부 라인으로 자주 비교되는 상단 제품군",
-  },
-  {
-    id: "hagisNature",
-    name: "하기스 네이처메이드",
-    position: "중상",
-    defaultPricePerUnit: 364,
-    packPrice: 46592,
-    packCount: 128,
-    color: "#0097A7",
-    tag: "식물성 소재",
-    desc: "네이처 계열을 찾는 보호자가 자주 보는 라인",
-  },
-  {
-    id: "hagisMagic",
-    name: "하기스 매직컴포트",
-    position: "대중형",
-    defaultPricePerUnit: 476,
-    packPrice: 60928,
-    packCount: 128,
-    color: "#2196F3",
-    tag: "대중형",
-    desc: "대형마트와 온라인에서 가장 많이 비교되는 기본군",
-  },
-  {
-    id: "pampersTouch",
-    name: "팸퍼스 터치 오브 네이처",
-    position: "프리미엄",
-    defaultPricePerUnit: 430,
-    packPrice: 55040,
-    packCount: 128,
-    color: "#6A1B9A",
-    tag: "프리미엄",
-    desc: "프리미엄 계열에서 자주 비교되는 팸퍼스 라인",
-  },
-  {
-    id: "pampers",
-    name: "팸퍼스 베이비드라이",
-    position: "중간",
-    defaultPricePerUnit: 411,
-    packPrice: 69048,
-    packCount: 168,
-    color: "#9C27B0",
-    tag: "글로벌",
-    desc: "대용량 구성으로 자주 비교되는 대표 제품",
-  },
-  {
-    id: "bosomiSofty",
-    name: "보솜이 액션핏 소프트",
-    position: "중상",
-    defaultPricePerUnit: 380,
-    packPrice: 45600,
-    packCount: 120,
-    color: "#2E7D32",
-    tag: "부드러움",
-    desc: "착용감 중심으로 비교되는 보솜이 상위 라인",
-  },
-  {
-    id: "bosomiAction",
-    name: "보솜이 액션핏",
-    position: "가성비",
-    defaultPricePerUnit: 323,
-    packPrice: 38760,
-    packCount: 120,
-    color: "#4CAF50",
-    tag: "가성비",
-    desc: "장당 가격이 낮아 가장 많이 비교되는 제품군",
-  },
-  {
-    id: "bosomiMega",
-    name: "보솜이 메가 슬림핏",
-    position: "대용량",
-    defaultPricePerUnit: 276,
-    packPrice: 39744,
-    packCount: 144,
-    color: "#8BC34A",
-    tag: "최저가",
-    desc: "대용량 기준 최저가 비교군으로 자주 올라오는 라인",
-  },
-  {
-    id: "mamypokoHyper",
-    name: "마미포코 에어핏",
-    position: "대용량",
-    defaultPricePerUnit: 340,
-    packPrice: 44880,
-    packCount: 132,
-    color: "#E65100",
-    tag: "대용량",
-    desc: "가격과 수량 균형이 무난한 대용량 제품",
-  },
-  {
-    id: "mamypokoSuper",
-    name: "마미포코 슈퍼컴포트",
-    position: "가성비",
-    defaultPricePerUnit: 329,
-    packPrice: 43428,
-    packCount: 132,
-    color: "#FF9800",
-    tag: "가성비",
-    desc: "착용감과 가격을 같이 보는 비교군",
-  },
-];
+export const BRANDS: Brand[] = DIAPER_PRODUCTS.map(({ id, name, tag, color }) => ({
+  id,
+  name,
+  tag,
+  color,
+  defaultPricePerUnit: diaperUnit(id),
+}));
+
+/** 처음에 골라 두는 제품. 초기화 버튼도 이 값을 쓴다 */
+export const DEFAULT_BRAND_IDS = ["bosomiAction", "hagisMagic", "pampers"];
 
 export type MonthlyUsageRange = {
   label: string;
@@ -147,31 +41,43 @@ export const MONTHLY_USAGE_RANGES: MonthlyUsageRange[] = [
   { label: "10~12개월", monthStart: 10, monthEnd: 12, dailyCount: 5.5, size: "L" },
 ];
 
-export const AFFILIATE_PRODUCTS = [
-  {
-    tag: "최저가",
-    title: "보솜이 메가 슬림핏",
-    desc: "장당 276원 수준의 대용량 최저가 비교군",
-    url: "https://www.coupang.com/np/search?q=%EB%B3%B4%EC%86%9C%EC%9D%B4+%EB%A9%94%EA%B0%80+%EC%8A%AC%EB%A6%BC%ED%95%8F",
-  },
-  {
-    tag: "가성비",
-    title: "보솜이 액션핏",
-    desc: "장당 323원 수준의 대표 가성비 기저귀",
-    url: "https://www.coupang.com/vp/products/8675584745",
-  },
-  {
-    tag: "대중형",
-    title: "하기스 매직컴포트",
-    desc: "장당 476원 수준의 대중형 비교군",
-    url: "https://www.coupang.com/vp/products/9364912515",
-  },
-  {
-    tag: "글로벌",
-    title: "팸퍼스 베이비드라이",
-    desc: "장당 411원 수준의 글로벌 대표 제품",
-    url: "https://www.coupang.com/np/search?q=%ED%8C%B8%ED%8D%BC%EC%8A%A4+%EB%B2%A0%EC%9D%B4%EB%B9%84%EB%93%9C%EB%9D%BC%EC%9D%B4+4%EB%8B%A8%EA%B3%84",
-  },
+const won = (value: number) => `${value.toLocaleString("ko-KR")}원`;
+const manWon = (value: number) => `${Math.round(value / 10_000)}만원`;
+
+/** 태어나서 돌까지(0~11개월) 쓰는 장수. 한 달은 30일 */
+export const YEAR_COUNT = Array.from({ length: 12 }, (_, age) =>
+  MONTHLY_USAGE_RANGES.find((row) => age >= row.monthStart && age <= row.monthEnd)!.dailyCount * 30,
+).reduce((sum, count) => sum + count, 0);
+const FIRST_MONTH_COUNT = MONTHLY_USAGE_RANGES[0].dailyCount * 30;
+
+const brandOf = (id: string) => BRANDS.find((brand) => brand.id === id)!;
+const unit = (id: string) => won(brandOf(id).defaultPricePerUnit);
+const yearCost = (id: string) => manWon(brandOf(id).defaultPricePerUnit * YEAR_COUNT);
+const firstMonthCost = (id: string) => `약 ${((brandOf(id).defaultPricePerUnit * FIRST_MONTH_COUNT) / 10_000).toFixed(1)}만원`;
+const byPrice = [...BRANDS].sort((a, b) => a.defaultPricePerUnit - b.defaultPricePerUnit);
+const cheapest = byPrice[0];
+const priciest = byPrice[byPrice.length - 1];
+const yearGap = manWon((priciest.defaultPricePerUnit - cheapest.defaultPricePerUnit) * YEAR_COUNT);
+
+const COUPANG_LINKS: [string, string][] = [
+  ["bosomiDry", `https://www.coupang.com/np/search?q=${encodeURIComponent("보솜이 메가드라이 팬티형")}`],
+  ["bosomiAction", "https://www.coupang.com/vp/products/8675584745"],
+  ["hagisMagic", "https://www.coupang.com/vp/products/9364912515"],
+  ["pampers", `https://www.coupang.com/np/search?q=${encodeURIComponent("팸퍼스 베이비드라이 4단계")}`],
+];
+export const AFFILIATE_PRODUCTS = COUPANG_LINKS.map(([id, url]) => ({
+  tag: brandOf(id).tag,
+  title: brandOf(id).name,
+  desc: `장당 ${unit(id)}, 돌까지 약 ${yearCost(id)}`,
+  url,
+}));
+
+export const PAGE_INTRO = [
+  `신생아부터 돌까지 기저귀를 약 ${YEAR_COUNT.toLocaleString("ko-KR")}장 쓴다고 봅니다. ${DIAPER_PRICE_DATE} 다나와 가격으로 계산하면 ${cheapest.name}은 돌까지 약 ${yearCost(cheapest.id)}, 하기스 매직컴포트 밴드형은 약 ${yearCost("hagisMagic")}, ${priciest.name}은 약 ${yearCost(priciest.id)}입니다. 같은 장수를 써도 제품에 따라 ${yearGap} 정도 차이가 납니다.`,
+  `한 달 기저귀값은 신생아 때 가장 많이 듭니다. 하루 사용량을 0~1개월 11장, 2~3개월 9장, 4~6개월 7장, 7~9개월 6장, 10개월부터 5.5장으로 잡았기 때문입니다. 첫 달에는 보솜이 액션핏이 ${firstMonthCost("bosomiAction")}, 하기스 매직컴포트 밴드형이 ${firstMonthCost("hagisMagic")} 들고, 돌 무렵에는 그 절반으로 줄어듭니다.`,
+  "제품을 비교할 때는 묶음 가격보다 한 장 가격을 보는 편이 정확합니다. 한 묶음에 92장부터 168장까지 담긴 수가 모두 다르기 때문입니다. 낸 돈을 전체 장수로 나누면 한 장 가격이 나옵니다. 이 숫자를 제품 옆 칸에 넣으면 내가 산 가격으로 다시 계산하고, 결과를 링크로 복사해 나눌 수도 있습니다.",
+  `처음에 들어 있는 가격은 모두 4단계(대형) 제품입니다. 단계가 낮은 작은 기저귀는 한 장 가격이 더 쌀 때가 많습니다. 예를 들어 하기스 네이처메이드 밴드형은 4단계가 장당 ${unit("hagisNature")}, 2단계가 ${STAGE2_EXAMPLE_UNIT}원이었습니다. 그래서 돌까지 실제로 드는 돈은 이 계산보다 적을 수 있습니다.`,
+  "배송비와 카드 할인은 넣지 않았습니다. 낮에는 얇은 제품, 밤에는 흡수량이 많은 제품을 따로 쓰거나 행사 때 여러 묶음을 사면 한 달 비용이 달라집니다. 다만 단계를 바꿀 때가 가까우면 많이 사 둔 기저귀가 남을 수 있으니, 몸무게를 보고 남은 장수를 먼저 확인한 뒤 사는 편이 좋습니다.",
 ];
 
 export const EXTERNAL_REFERENCE_LINKS = [
@@ -195,27 +101,27 @@ export const EXTERNAL_REFERENCE_LINKS = [
 export const PAGE_FAQ = [
   {
     question: "기저귀는 언제까지 쓰나요?",
-    answer: "개인차가 있지만 보통 만 2~3세 전후에 배변 훈련이 마무리되면 졸업하는 경우가 많습니다. 이 계산기는 돌까지를 기본 구간으로 두고, 최대 24개월까지도 비교할 수 있게 구성했습니다.",
+    answer: "보통 두 돌에서 세 돌 사이에 기저귀를 떼지만 아이마다 다릅니다. 처음에는 돌까지로 맞춰 두었고, 최대 24개월까지 늘려서 계산할 수 있습니다.",
   },
   {
     question: "신생아는 기저귀를 하루에 몇 장 쓰나요?",
-    answer: "신생아 초기에는 하루 10장 안팎까지 사용하는 경우가 흔하고, 월령이 올라갈수록 장수가 점차 줄어듭니다. 이 계산기는 월령별 평균 장수를 기준으로 단순화해 계산합니다.",
+    answer: "이 계산기는 0~1개월을 하루 11장으로 잡았습니다. 자라면서 장수가 줄어 돌 무렵에는 하루 5~6장으로 봅니다. 아기마다 다르니 우리 아기가 쓰는 장수와 비교해 보세요.",
   },
   {
     question: "사이즈는 언제 바꾸면 되나요?",
     answer: "허벅지나 배 부분이 자주 새거나, 착용했을 때 압박이 느껴지면 다음 사이즈를 고려하는 경우가 많습니다. 실제 사이즈 교체는 체형 차이가 커서 참고용으로만 봐야 합니다.",
   },
   {
-    question: "브랜드는 어떻게 비교하면 좋나요?",
-    answer: "장당 가격 기준의 가성비를 먼저 보려면 보솜이 액션핏, 메가 슬림핏 같은 제품이 유리하고, 착용감이나 프리미엄 계열을 함께 보려면 하기스, 팸퍼스까지 같이 두고 총액을 비교하는 방식이 현실적입니다.",
+    question: "어떤 기저귀가 가장 싼가요?",
+    answer: `이 페이지에 있는 ${BRANDS.length}개 제품 가운데 한 장 가격은 ${cheapest.name}이 ${won(cheapest.defaultPricePerUnit)}으로 가장 싸고, ${priciest.name}이 ${won(priciest.defaultPricePerUnit)}으로 가장 비쌉니다. ${DIAPER_PRICE_DATE} 다나와에서 본 4단계 묶음의 대표 가격이며 시장 전체의 최저가는 아닙니다.`,
   },
   {
-    question: "기저귀값이 생각보다 많이 드는 이유는 뭔가요?",
-    answer: "생후 초기 몇 개월은 하루 사용량이 가장 많고, 행사 여부에 따라 장당 가격 차이도 크게 벌어지기 때문입니다. 브랜드를 바꾸거나 대용량 묶음을 활용하면 연간 비용 차이가 꽤 커질 수 있습니다.",
+    question: "돌까지 기저귀값은 모두 얼마인가요?",
+    answer: `이 페이지에 있는 제품으로 계산하면 약 ${yearCost(cheapest.id)}에서 ${yearCost(priciest.id)}입니다. 12개월 동안 ${YEAR_COUNT.toLocaleString("ko-KR")}장을 쓴다고 본 추정 금액입니다.`,
   },
   {
     question: "계산 결과와 실제 비용이 왜 다를 수 있나요?",
-    answer: "이 값은 월령별 평균 장수와 현재 입력한 장당 가격을 기준으로 계산한 추정치입니다. 실제 사용량, 밤기저귀 분리 사용, 할인 행사 여부에 따라 지출은 달라질 수 있습니다.",
+    answer: "아기마다 쓰는 장수가 다르고, 단계마다 한 장 가격도 다르기 때문입니다. 이 계산기는 4단계 가격을 전체 기간에 똑같이 적용합니다. 제품 옆 칸의 가격을 내가 산 가격으로 바꾸면 더 가깝게 계산할 수 있습니다.",
   },
 ];
 
@@ -230,6 +136,7 @@ export const NEXT_CALCULATOR = {
 export const relatedLinks = [
   { href: "/play/raise-child-to-20/", label: "아이 스무 살까지 키우기 (육아비 시뮬레이션)" },
   { href: "/tools/formula-cost/", label: "아기 분유값 계산기" },
+  { href: "/reports/baby-cost-guide-first-year/", label: "신생아~돌까지 육아 비용 총정리" },
   { href: "/tools/birth-support-total/", label: "출산~2세 총지원금 계산기" },
   { href: "/tools/single-parental-leave-total/", label: "엄마만 육아휴직 총수령액 계산기" },
   { href: "/tools/parental-leave-pay/", label: "육아휴직 급여 계산기" },
