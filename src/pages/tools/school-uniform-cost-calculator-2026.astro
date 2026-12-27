@@ -7,6 +7,7 @@ import SeoContent from "../../components/SeoContent.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
 import {
+  SUC_CASUAL_CAPS,
   SUC_DEFAULT_INPUT,
   SUC_DEFAULT_ITEMS,
   SUC_FAQ,
@@ -14,6 +15,7 @@ import {
   SUC_META,
   SUC_OFFICIAL_AVERAGES,
   SUC_PRESETS,
+  SUC_PRICE_CAPS,
   SUC_RELATED_LINKS,
   SUC_SCENARIOS,
   SUC_SEO_CONTENT,
@@ -30,6 +32,7 @@ const siteBase = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/
 const pageUrl = `${siteBase}/tools/${SUC_META.slug}/`;
 const defaultResult = calcSchoolUniformCost(SUC_DEFAULT_INPUT);
 const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`;
+const defaultPreset = SUC_PRESETS.find((preset) => preset.id === SUC_DEFAULT_INPUT.uniformType)!;
 const groupEntries = Object.entries(SUC_GROUP_LABELS);
 const pageData = {
   defaultInput: SUC_DEFAULT_INPUT,
@@ -73,17 +76,18 @@ const pageData = {
   <SimpleToolShell calculatorId={SUC_META.slug} pageClass="suc-page" resultFirst={false}>
     <Fragment slot="hero">
       <CalculatorHero
-        eyebrow="2026 교육비"
+        eyebrow="2027학년도 교복비"
         title={SUC_META.title}
         description="동복·하복·생활복·체육복 단가와 수량을 입력하면 첫 교복 구매 총액과 지원금 차감 후 본인부담액을 계산합니다."
-        badges={["교복비", "중·고등학교", "2026"]}
+        badges={["교복비", "중·고등학교", "2027학년도"]}
       />
       <InfoNotice
         title="계산 기준 안내"
         lines={[
           SUC_META.dataNote,
-          `교육부 조사 기준 정장형 평균 낙찰가는 ${won(SUC_OFFICIAL_AVERAGES.formalAverageBidPrice)}, 생활형 평균 낙찰가는 ${won(SUC_OFFICIAL_AVERAGES.casualAverageBidPrice)}입니다.`,
-          "지원금은 지역과 학교별 차이가 커서 자동 판정하지 않고 직접 입력합니다.",
+          `평균 낙찰가는 ${SUC_OFFICIAL_AVERAGES.surveyPeriod} 중·고교 조사 결과입니다. 정장형 ${won(SUC_OFFICIAL_AVERAGES.formalAverageBidPrice)}, 생활형 ${won(SUC_OFFICIAL_AVERAGES.casualAverageBidPrice)}입니다.`,
+          "2027학년도 자료는 상한가입니다. 동복과 하복 1세트 34만 4,530원이고 시도마다 조금 다를 수 있습니다.",
+          "지원금은 지역마다 달라 직접 입력합니다.",
         ]}
       />
     </Fragment>
@@ -120,7 +124,7 @@ const pageData = {
               >
                 <strong>{preset.label}</strong>
                 <span>{preset.description}</span>
-                <em>{won(preset.averageBidPrice)} 평균</em>
+                <em>{preset.baseLabel}</em>
               </button>
             ))}
           </div>
@@ -158,7 +162,7 @@ const pageData = {
         <label class="field">
           <span>지원금 금액</span>
           <input type="text" inputmode="numeric" data-suc-support-amount value={SUC_DEFAULT_INPUT.supportAmount.toLocaleString("ko-KR")} />
-          <small>실제 지급 방식은 학교 안내문과 교육청 공지를 확인하세요.</small>
+          <small>처음 값 30만 원은 서울 2026년 입학준비금 예시입니다. 2027년 금액은 학교 안내문과 교육청 공지에서 확인하세요.</small>
         </label>
         <label class="field">
           <span>추가 구매 예비비</span>
@@ -240,14 +244,37 @@ const pageData = {
       <div class="panel-heading">
         <div>
           <p class="panel-heading__eyebrow">구성 분석</p>
-          <h2 class="panel__title">그룹별 합계와 평균 대비</h2>
+          <h2 class="panel__title">그룹별 합계와 기준 금액 비교</h2>
         </div>
       </div>
       <div class="suc-breakdown-grid" data-suc-group-breakdown></div>
       <div class="suc-average-card">
-        <strong data-suc-result="averageLabel">평균권</strong>
-        <p data-suc-result="averageDescription">선택한 교복 유형 평균 낙찰가와 비교한 참고 판정입니다.</p>
+        <strong data-suc-result="averageLabel">{defaultResult.averageLabel}</strong>
+        <p data-suc-result="averageDescription">총액이 {defaultPreset.baseLabel}의 {Math.round(defaultResult.ratioToAverage * 100)}%입니다.</p>
+        <p>처음 표시되는 단가는 참고용 예시입니다. 셔츠·상의 2벌, 체육복, 추가 구매까지 더한 총액이라 평균 낙찰가보다 높게 나오기 쉽습니다. 안내문 단가로 바꿔 보세요.</p>
       </div>
+    </article>
+
+    <article class="panel suc-caps">
+      <div class="panel-heading">
+        <div>
+          <p class="panel-heading__eyebrow">상한가와 평균</p>
+          <h2 class="panel__title">2027학년도 교복 상한가</h2>
+        </div>
+      </div>
+      <div class="suc-caps__scroll">
+        <table>
+          <thead><tr><th scope="col">구분</th><th scope="col">금액</th><th scope="col">참고</th></tr></thead>
+          <tbody>
+            {SUC_PRICE_CAPS.map((row) => (
+              <tr><th scope="row">{row.label}</th><td>{won(row.amount)}</td><td>{row.note}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>상한가에는 생활복, 체육복, 추가 셔츠가 들어 있지 않습니다. 안내문에서 동복과 하복 금액만 더해 비교하세요. 위 계산기의 총액과 바로 비교하면 안 됩니다. 평균 낙찰가는 조사 시기와 품목 구성이 상한가와 다릅니다.</p>
+      <h3>생활복 품목별 상한 (참고)</h3>
+      <p>2027학년도 구매부터 생활복 5개 품목에도 상한이 생깁니다. 대구는 2026년 6월부터 도입한 것으로 보도됐고, 금액은 {SUC_CASUAL_CAPS.map((row) => `${row.label} ${won(row.amount)}`).join(", ")}입니다. 다른 지역 금액과 부가세 포함 여부는 확인하지 못했습니다.</p>
     </article>
 
     <article class="panel suc-checklist">
@@ -266,7 +293,7 @@ const pageData = {
     </article>
 
     <article class="panel suc-source-list">
-      <h2>공식 자료</h2>
+      <h2>출처</h2>
       <ul>
         {SUC_SOURCES.map((source) => (
           <li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>

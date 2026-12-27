@@ -59,9 +59,9 @@
     const ratioToAverage = preset?.averageBidPrice ? uniformSubtotal / preset.averageBidPrice : 0;
     const averageLabel =
       ratioToAverage < 0.85
-        ? "평균보다 낮음"
+        ? "기준보다 낮음"
         : ratioToAverage <= 1.15
-          ? "평균권"
+          ? "기준과 비슷"
           : ratioToAverage <= 1.5
             ? "높은 편"
             : "매우 높은 편";
@@ -154,7 +154,7 @@
     setText('[data-suc-result="averageLabel"]', result.averageLabel);
     setText(
       '[data-suc-result="averageDescription"]',
-      `${preset.label} 평균 ${won(preset.averageBidPrice)} 대비 ${Math.round(result.ratioToAverage * 100)}% 수준입니다. 품목 구성이 다르므로 참고용으로만 보세요.`
+      `총액이 ${preset.baseLabel}의 ${Math.round(result.ratioToAverage * 100)}%입니다.`
     );
   }
 

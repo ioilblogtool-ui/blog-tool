@@ -201,7 +201,7 @@ export const EBE_RELATED_LINKS = [
   },
   {
     href: "/tools/school-uniform-cost-calculator-2026/",
-    label: "중학교 교복비 계산기 2026",
+    label: "중학교 교복비 계산기 2027",
     description: "교복·체육복 첫 구매 비용과 지원금 차감 후 부담액을 계산합니다.",
   },
   {

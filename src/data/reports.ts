@@ -981,7 +981,7 @@ export const reports: ReportMeta[] = [
   {
     slug: "baby-formula-brand-cost-comparison-2026",
     title: "분유 가격 비교표 2026",
-    description: "아이엠마더·앱솔루트·압타밀·히프·시밀락 등 9개 브랜드를 100g 단가, 월령별 캔 수, 12개월 누적 비용 기준으로 비교합니다.",
+    description: "앱솔루트 명작·임페리얼·아이엠마더·압타밀 등 10종을 2026년 12월 100g 단가, 가격대, 돌까지 드는 비용으로 비교합니다.",
     order: 45,
     badges: ["분유 가격표", "브랜드 비교", "육아비용", "2026"],
   },
