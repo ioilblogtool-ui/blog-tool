@@ -249,9 +249,9 @@ export const BS_NEXT_REPORTS = {
     {
       href: "/reports/construction-salary-bonus-comparison-2026/",
       title: "국내 TOP 대형 건설사 평균 연봉·성과급 비교",
-      desc: "현대건설, GS건설, 대우건설, 롯데건설 등 주요 대형 건설사의 총보상과 성과급 구조를 비교합니다.",
-      badges: ["건설", "총보상"],
-      cta: "대형 건설사 총보상 비교 보기",
+      desc: "현대건설, GS건설, 대우건설 등 대형 건설사의 평균 연봉과 성과급을 비교합니다.",
+      badges: ["건설", "성과급"],
+      cta: "건설사 연봉 비교 보기",
     },
   ],
 };
