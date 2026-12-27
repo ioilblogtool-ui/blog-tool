@@ -31,7 +31,7 @@
 375px와 PC에서 네 페이지, 코인 계산기 프리셋과 초기화. 2027년 자료를 가정한 빌드에서 문구 확인.
 
 ## 매달 할 일 (예약 작업이 실행)
-1. `origin/main` 에서 새 작업 브랜치를 만들고 `node scripts/update-monthly-prices.mjs` 와 `node scripts/update-fuel-prices.mjs` 를 차례로 실행한다. 유가가 멈추면 유가만 빼고 진행하고 PR에 적는다.
+1. `origin/main` 에서 새 작업 브랜치를 만들고 `node scripts/update-monthly-prices.mjs` 와 `node scripts/update-fuel-prices.mjs` 를 차례로 실행한다. 유가가 멈추면 유가만 빼고 진행하고 PR에 적는다. 이어서 `node scripts/update-base-rate.mjs` 도 실행하고, 멈추면 같은 방법으로 빼고 진행한다.
 2. 금은방·한국거래소 매매가는 기사에서 직접 확인한 값만 `goldPrice2016Vs2026.ts`, `silverPrice2016Vs2026.ts` 의 `current` 에 날짜, 기사 주소와 함께 넣는다. 확인하지 못하면 그대로 둔다.
 3. 해가 끝났으면 `YEAR_NOTES`(금·은)와 `KEY_EVENTS`(비트코인)에 그 해 설명을 한 줄씩 더한다.
 4. `npm run check:all`, `npm run build`, 모든 `scripts/check-*.mjs` 를 통과한 뒤 PR을 만든다. 병합은 사용자가 한다.
@@ -42,3 +42,10 @@
 - 오피넷은 콘텐츠로 수익을 얻으려면 미리 협의하라고 안내한다. 공공데이터포털에 '이용허락범위 제한 없음'으로 등록된 두 자료(15044628, 15101741)만 쓰고, 다른 화면은 가져오지 않는다.
 - 충전 단가는 자동으로 바뀌지 않는다.
 - 유가를 받지 못해도 금·코인 시세 갱신은 그대로 올린다.
+
+## 기준금리 (2026-12-27 추가)
+- `node scripts/update-base-rate.mjs` 가 한국은행 홈페이지의 기준금리 변경 표를 받아 `src/data/baseRate.ts` 를 쓴다. 금리가 그대로면 확인일만 바뀐다.
+- 쓰는 곳: 전월세 전환율 계산기(법정 상한 = 기준금리 + 연 2%, 제목·예시표·FAQ 포함), 대출이자 변동 계산기, 서울 아파트 전세 리포트.
+- 법정 상한이 바로 바뀌므로 금융통화위원회 결정회의 다음 날 실행한다. 2027년: 1/14, 2/25, 4/9, 5/27, 7/15, 8/26, 10/15, 11/25.
+- 회의 일정은 `loanInterestRateChangeCalculator.ts` 의 `MEETINGS` 에 손으로 넣는다. 다음 해 일정이 나오면 바꾼다.
+- 전세대출 평균 금리(은행 신규취급액)는 자동으로 바뀌지 않는다.

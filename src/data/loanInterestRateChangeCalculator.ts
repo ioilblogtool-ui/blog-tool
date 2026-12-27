@@ -1,3 +1,5 @@
+import { BASE_RATE, BASE_RATE_CHANGES, BASE_RATE_CHANGE_TEXT, BASE_RATE_CHECKED_AT, BASE_RATE_DATE, BASE_RATE_DATE_LABEL, BASE_RATE_LABEL } from "./baseRate.ts";
+
 export type RepaymentType = "annuity" | "equalPrincipal" | "bullet";
 export type RateInputMode = "delta" | "target";
 
@@ -69,28 +71,30 @@ export const LIRC_REPAY_OPTIONS: { id: RepaymentType; label: string; note: strin
   { id: "bullet", label: "만기일시", note: "매달 이자만 내고 만기에 원금을 한 번에 갚습니다." },
 ];
 
-// 한국은행 공식 자료 기준 (2026-12-25 확인). 결정회의 후 이 상수와 LIRC_INTRO·LIRC_FAQ의 기준금리 문장을 갱신한다.
+// 통화정책방향 결정회의 일정(한국은행 공시, 2026-12-25 확인). 해마다 다음 해 일정이 나오면 손으로 바꾼다.
+const MEETINGS = ["2027-01-14", "2027-02-25", "2027-04-09", "2027-05-27", "2027-07-15", "2027-08-26", "2027-10-15", "2027-11-25"];
+const meetingLabel = (date: string) => `${Number(date.slice(5, 7))}월 ${Number(date.slice(8))}일`;
+
+/** 결과까지 확인한 마지막 회의. 회의 날에는 결과가 아직 없을 수 있어 다음 날부터 확인한 것으로 본다. */
+export const lastReviewedMeeting = (checkedAt: string, lastChange: string, meetings: string[]) =>
+  [lastChange, ...meetings.filter((date) => date < checkedAt)].sort().at(-1) as string;
+
+// 기준금리는 scripts/update-base-rate.mjs 가 한국은행에서 받는다
+const RATE_HISTORY = BASE_RATE_CHANGES.slice(1)
+  .map(([date, to], i): LircRateDecision => {
+    const from = BASE_RATE_CHANGES[i][1];
+    return { date, from, to, action: to > from ? "인상" : "인하" };
+  })
+  .slice(-4)
+  .reverse();
+
 export const LIRC_BASE_RATE = {
-  current: 3.25,
-  lastChange: { date: "2026-11-26", from: 3.0, to: 3.25, action: "인상" } as LircRateDecision,
-  history: [
-    { date: "2026-11-26", from: 3.0, to: 3.25, action: "인상" },
-    { date: "2026-08-27", from: 2.75, to: 3.0, action: "인상" },
-    { date: "2026-07-16", from: 2.5, to: 2.75, action: "인상" },
-    { date: "2025-05-29", from: 2.75, to: 2.5, action: "인하" },
-  ] as LircRateDecision[],
-  meetings: [
-    "2027-01-14",
-    "2027-02-25",
-    "2027-04-09",
-    "2027-05-27",
-    "2027-07-15",
-    "2027-08-26",
-    "2027-10-15",
-    "2027-11-25",
-  ],
-  lastReviewedMeeting: "2026-11-26",
-  checkedAt: "2026-12-25",
+  current: BASE_RATE,
+  lastChange: RATE_HISTORY[0],
+  history: RATE_HISTORY,
+  meetings: MEETINGS,
+  lastReviewedMeeting: lastReviewedMeeting(BASE_RATE_CHECKED_AT, BASE_RATE_DATE, MEETINGS),
+  checkedAt: BASE_RATE_CHECKED_AT,
   sourceLabel: "한국은행 기준금리 추이·통화정책방향",
   sourceUrl: "https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSeCd=01&menuNo=200643",
 };
@@ -142,7 +146,7 @@ export const LIRC_INTRO = [
   "계산은 상환방식별 표준 공식을 사용합니다. 원리금균등은 매달 같은 금액을 내는 연금 공식으로, 원금균등은 원금을 남은 개월 수로 나누고 남은 원금에 이자를 붙이는 방식으로, 만기일시상환은 매달 이자만 내고 만기에 원금을 한 번에 갚는 방식으로 계산합니다. 월 이율은 연이율을 12로 나눈 값이며, 바뀐 금리가 남은 기간 동안 그대로 유지된다고 가정해 현재 금리와 나란히 비교합니다.",
   "같은 0.25%p라도 상환방식에 따라 체감이 다릅니다. 대출잔액 3억원·남은 30년·현재 금리 4.00% 기준으로 0.25%p가 내려가면 원리금균등은 월 약 4만 2,899원, 원금균등 첫 달과 만기일시는 월 6만 2,500원이 줄고, 30년 총이자는 원리금균등 기준 약 1,544만원 줄어듭니다. 반대로 0.5%p가 오르면 원리금균등 월 상환액은 약 8만 7,810원 늘어 같은 폭 인하 때 줄어드는 금액(약 8만 5,112원)보다 조금 큽니다.",
   "빠른 비교표에서 ±0.25%p, ±0.5%p, ±1.0%p 결과를 한 번에 보면 금리 변화에 내 대출이 얼마나 민감한지 알 수 있습니다. 1%p만 올라도 3억원·30년 원리금균등 대출은 월 약 17만 8천원, 30년 총이자는 약 6,416만원 늘어납니다. 2026년에 오른 0.75%p가 대출금리에 그대로 반영됐다고 가정하면, 3억원·30년 원리금균등은 4.00%에서 4.75%가 되어 월 약 13만 2,696원 늘어납니다. 월 부담 증가가 가계 예산을 압박하는 수준이라면 더 낮은 금리 상품으로 갈아타는 대환대출이나 여유자금으로 원금 일부를 갚는 중도상환을 함께 비교해 보는 것이 좋습니다.",
-  "한국은행 기준금리는 2026년 7월, 8월, 11월에 0.25%p씩 올라 연 3.25%가 됐지만, 기준금리가 바뀐다고 내 대출금리가 같은 폭·같은 날 바뀌지는 않습니다. 변동금리는 COFIX·금융채 같은 기준지표에 가산금리를 더하고 우대금리를 뺀 구조이며, 약정된 변동주기가 돌아와야 재산정되고 고정금리 기간에는 변하지 않습니다. 이 계산기는 기준금리를 대출금리에 자동 반영하지 않으며, 일할 계산·거치기간·중도 일부상환을 반영하지 않는 참고용 시뮬레이션이므로 정확한 금액은 대출 은행에서 확인하세요.",
+  `한국은행 기준금리는 ${BASE_RATE_CHANGE_TEXT}지만, 기준금리가 바뀐다고 내 대출금리가 같은 폭·같은 날 바뀌지는 않습니다. 변동금리는 COFIX·금융채 같은 기준지표에 가산금리를 더하고 우대금리를 뺀 구조이며, 약정된 변동주기가 돌아와야 재산정되고 고정금리 기간에는 변하지 않습니다. 이 계산기는 기준금리를 대출금리에 자동 반영하지 않으며, 일할 계산·거치기간·중도 일부상환을 반영하지 않는 참고용 시뮬레이션이므로 정확한 금액은 대출 은행에서 확인하세요.`,
 ];
 
 export const LIRC_INPUT_POINTS = [
@@ -154,7 +158,7 @@ export const LIRC_INPUT_POINTS = [
 export const LIRC_CRITERIA = [
   "월 이율 = 연이율 ÷ 12, 변경 금리는 즉시 적용·남은 기간 유지 가정(시뮬레이션)",
   "기준금리는 계산에 자동 반영하지 않음(사용자 입력 금리 기준)",
-  "기준금리·결정회의 일정: 한국은행 공시(2026-12-25 확인)",
+  `기준금리: 한국은행 공시(${BASE_RATE_CHECKED_AT} 확인), 결정회의 일정: 한국은행 공시(2026-12-25 확인)`,
   "거치기간·중도 일부상환·일할 이자 계산 미반영",
 ];
 
@@ -182,7 +186,7 @@ export const LIRC_FAQ: FaqItem[] = [
   {
     question: "다음 기준금리 결정은 언제인가요?",
     answer:
-      "2027년 첫 통화정책방향 결정회의는 1월 14일(목)입니다. 이후 2월 25일, 4월 9일, 5월 27일, 7월 15일, 8월 26일, 10월 15일, 11월 25일에 열립니다. 현재 기준금리는 2026년 11월 26일에 정한 연 3.25%이며, 결정 결과는 회의 당일 한국은행 홈페이지에 공개됩니다.",
+      `${MEETINGS[0].slice(0, 4)}년 통화정책방향 결정회의는 ${MEETINGS.map(meetingLabel).join(", ")}에 열립니다. 현재 기준금리는 ${BASE_RATE_DATE_LABEL}에 정한 연 ${BASE_RATE_LABEL}이며, 결정 결과는 회의 당일 한국은행 홈페이지에 공개됩니다.`,
   },
   {
     question: "계산 결과가 은행 안내 금액과 조금 다른 이유는 무엇인가요?",

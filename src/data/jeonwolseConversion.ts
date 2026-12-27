@@ -1,3 +1,5 @@
+import { BASE_RATE, BASE_RATE_CHANGES, BASE_RATE_DATE, BASE_RATE_DATE_LABEL, BASE_RATE_LABEL } from "./baseRate.ts";
+
 export type JWCMode = "jeonseToWolse" | "wolseToJeonse" | "compare";
 
 export interface JWCRules {
@@ -41,38 +43,50 @@ export interface JWCRelatedLink {
   label: string;
 }
 
+// 법정 상한: 연 10%와 (기준금리 + 연 2%) 중 낮은 값. 기준금리는 baseRate.ts 에서 오므로 아래 숫자와 문장은 함께 바뀐다.
+const LEGAL_CAP = Math.min(10, BASE_RATE + 2);
+/** 예: 5.25% */
+export const JWC_CAP_LABEL = `${LEGAL_CAP.toFixed(2)}%`;
+/** 상한으로 바꿀 때 최대 월세(원 미만 버림). 예: 437500 → 43만 7,500원 */
+export const jwcMaxRentLabel = (converted: number) => {
+  const rent = Math.floor((converted * LEGAL_CAP) / 1200 + 1e-6);
+  const man = Math.floor(rent / 10_000);
+  const rest = rent % 10_000;
+  return `${man.toLocaleString("ko-KR")}만${rest ? ` ${rest.toLocaleString("ko-KR")}` : ""}원`;
+};
+/** 전세 4억 원을 보증금 1억 원으로 낮출 때 월세별 전환율이 상한 안인지 */
+export const jwcRentExample = (rentManwon: number) => {
+  const rate = (rentManwon * 1200) / 30_000;
+  return `월세가 ${rentManwon}만원이면 전환율은 ${rate.toFixed(2)}%로 상한${rate > LEGAL_CAP ? "을 넘습니다" : " 안입니다"}`;
+};
+
 export const JWC_PAGE_META = {
-  title: "전월세 전환율 계산기 2026 | 법정 상한 5.25% 넘는지 바로 계산",
+  title: `전월세 전환율 계산기 2026 | 법정 상한 ${JWC_CAP_LABEL} 넘는지 바로 계산`,
   description:
-    "재계약하며 보증금을 월세로 돌릴 때 얼마까지 가능한지 바로 계산하세요. 기준금리 3.25%를 반영한 법정 상한 5.25%와 실제 전환율 비교, 보증금별 월세 환산표를 제공합니다.",
+    `재계약하며 보증금을 월세로 돌릴 때 얼마까지 가능한지 바로 계산하세요. 기준금리 ${BASE_RATE_LABEL}를 반영한 법정 상한 ${JWC_CAP_LABEL}와 실제 전환율 비교, 보증금별 월세 환산표를 제공합니다.`,
   eyebrow: "부동산 비교 계산",
   heroTitle: "전월세 전환율 계산기",
   heroDescription:
-    "보증금 일부를 월세로 돌리자는 제안이 법정 상한 연 5.25%를 넘는지, 월세가 최대 얼마인지 확인하세요. 비교 기간 총비용도 함께 계산합니다.",
+    `보증금 일부를 월세로 돌리자는 제안이 법정 상한 연 ${JWC_CAP_LABEL}를 넘는지, 월세가 최대 얼마인지 확인하세요. 비교 기간 총비용도 함께 계산합니다.`,
 };
 
 export const JWC_RULES: JWCRules = {
   annualCapRate: 0.1,
-  baseRate: 0.0325,
+  baseRate: Number((BASE_RATE / 100).toFixed(4)),
   plusSpreadRate: 0.02,
-  legalCapRate: 0.0525,
-  baseRateDateLabel: "2026-11-26 기준 3.25%",
+  legalCapRate: Number((LEGAL_CAP / 100).toFixed(4)),
+  baseRateDateLabel: `${BASE_RATE_DATE} 기준 ${BASE_RATE_LABEL}`,
 };
 
-/** 한국은행 기준금리 변경 기록(최근 4회, 2026-12-25 한국은행 공시 확인) */
-export const JWC_BASE_RATE_HISTORY = [
-  { date: "2025-05-29", baseRate: 0.025 },
-  { date: "2026-07-16", baseRate: 0.0275 },
-  { date: "2026-08-27", baseRate: 0.03 },
-  { date: "2026-11-26", baseRate: 0.0325 },
-];
+/** 한국은행 기준금리 변경 기록(최근 4회) */
+export const JWC_BASE_RATE_HISTORY = BASE_RATE_CHANGES.slice(-4).map(([date, rate]) => ({ date, baseRate: Number((rate / 100).toFixed(4)) }));
 
 export const JWC_DEFAULT_INPUT: JWCDefaultInput = {
   mode: "compare",
   jeonseDeposit: 300_000_000,
   wolseDeposit: 50_000_000,
   monthlyRent: 900_000,
-  customRate: 0.0525,
+  customRate: JWC_RULES.legalCapRate,
   useLegalCap: true,
   loanRate: 0.04,
   loanRatio: 0.7,
@@ -128,7 +142,7 @@ export const JWC_FAQ: JWCFaqItem[] = [
   {
     question: "전월세 전환율은 몇 %가 기준인가요?",
     answer:
-      "연 10%와 한국은행 기준금리 + 연 2% 중 낮은 값이 법정 상한입니다(주택임대차보호법 제7조의2, 시행령 제9조). 기준금리가 2026년 11월 26일부터 3.25%이므로 지금 상한은 연 5.25%입니다. 보증금 1억 원을 월세로 돌리면 월 43만 7,500원이 최대입니다.",
+      `연 10%와 한국은행 기준금리 + 연 2% 중 낮은 값이 법정 상한입니다(주택임대차보호법 제7조의2, 시행령 제9조). 기준금리가 ${BASE_RATE_DATE_LABEL}부터 ${BASE_RATE_LABEL}이므로 지금 상한은 연 ${JWC_CAP_LABEL}입니다. 보증금 1억 원을 월세로 돌리면 월 ${jwcMaxRentLabel(100_000_000)}이 최대입니다.`,
   },
   {
     question: "법정 상한은 어떤 계약에 적용되나요?",

@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
-import ts from 'typescript';
-const data=await fs.readFile('src/data/loanInterestRateChangeCalculator.ts','utf8');
-const compiled=ts.transpileModule(data,{compilerOptions:{module:ts.ModuleKind.ES2022,target:ts.ScriptTarget.ES2022},reportDiagnostics:true});
-assert.equal(compiled.diagnostics?.length??0,0);
-const d=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputText).toString('base64'));
+import * as d from '../src/data/loanInterestRateChangeCalculator.ts';
 const config={defaultInput:d.LIRC_DEFAULT_INPUT,limits:d.LIRC_LIMITS,quickDeltas:d.LIRC_QUICK_DELTAS,presets:d.LIRC_PRESETS,repayOptions:d.LIRC_REPAY_OPTIONS,baseRate:d.LIRC_BASE_RATE};
 const script=await fs.readFile('public/scripts/loan-interest-rate-change-calculator.js','utf8');
 const marker=script.indexOf('// ---------- bind ----------');assert.ok(marker>0);
