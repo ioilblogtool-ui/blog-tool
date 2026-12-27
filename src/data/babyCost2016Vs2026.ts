@@ -1,4 +1,30 @@
-﻿export type BabyCostKpi = {
+import {
+  BREAST_SUPPLIES_MONTHLY,
+  PRICE_DATE,
+  SUPPORT_2026,
+  diaperMonthAfterFirst,
+  diaperUnit,
+  diaperYear,
+  formulaCan,
+  formulaMonthAfterFirst,
+  formulaYear,
+} from "./babyFirstYearCost2026.ts";
+
+// 2016년 5월 한국소비자단체협의회 조사에서 가장 싼 판매처의 가격
+const PRICE_2016 = { absolute: 15_807, imperial: 19_667, diaperPack: 32_900, diaperCount: 54 * 3 };
+const DIAPER_2016 = Math.round(PRICE_2016.diaperPack / PRICE_2016.diaperCount);
+const ABSOLUTE_2026 = formulaCan("absolute");
+const IMPERIAL_2026 = formulaCan("imperial");
+const DIAPER_2026 = diaperUnit("huggiesBand");
+const BUDGET_DIAPER_2026 = diaperUnit("bosomi");
+
+const won = (value: number) => `${value.toLocaleString("ko-KR")}원`;
+const manwon = (value: number) => `${(value / 10_000).toFixed(2)}만`;
+const rise = (before: number, after: number) => Math.round((after / before - 1) * 100);
+const FORMULA_RISE = `+${rise(PRICE_2016.imperial, IMPERIAL_2026)}~${rise(PRICE_2016.absolute, ABSOLUTE_2026)}%`;
+const DIAPER_RISE = `+${rise(DIAPER_2016, DIAPER_2026)}%`;
+
+export type BabyCostKpi = {
   label: string;
   value: string;
   sub: string;
@@ -40,11 +66,9 @@ export type BabyCostStructureNote = {
 
 export type BabyCostSupportScenario = {
   label: string;
-  formula: string;
-  diaper: string;
-  daycare: string;
+  cost: string;
   support: string;
-  feelBand: string;
+  result: string;
 };
 
 export type BabyCostReferenceLink = {
@@ -52,50 +76,33 @@ export type BabyCostReferenceLink = {
   href: string;
 };
 
-export type BabyCostFeelDefaults = {
-  newborn: {
-    formula: number;
-    mixed: number;
-    breast: number;
-    diaper: number;
-    daycareHome: number;
-    daycareUse: number;
-    supportHome: number;
-    supportDaycare: number;
-  };
-  infant: {
-    formula: number;
-    mixed: number;
-    breast: number;
-    diaper: number;
-    daycareHome: number;
-    daycareUse: number;
-    supportHome: number;
-    supportDaycare: number;
-  };
-};
+export type BabyCostFeelDefaults = Record<
+  StageMode,
+  { formula: number; diaper: number; daycare: number; parentPay: number }
+>;
 
 export const babyCost2016Vs2026 = {
   meta: {
     slug: "baby-cost-2016-vs-2026",
     title: "아이 키우는 비용 2016 vs 2026 비교 | 분유·기저귀·어린이집 얼마나 올랐나",
     subtitle:
-      "분유, 기저귀, 어린이집을 기준으로 2016년과 2026년의 육아 체감 비용을 비교하고, 최신 출산 통계와 부모급여·보육료 구조까지 함께 읽는 인터랙티브 리포트입니다.",
+      "아이 키우는 비용을 2016년과 2026년으로 비교. 같은 브랜드의 분유와 기저귀가 얼마나 올랐는지, 부모급여와 보육료를 빼면 한 달에 얼마가 남는지 바로 확인할 수 있습니다.",
     methodology:
-      "출생아 수·합계출산율은 통계청 공식 통계, 평균 초혼 연령은 2024년 혼인이혼 통계, 부모급여는 보건복지부 정책 페이지, 2026년 보육료는 아이사랑 공지 기준을 사용했습니다. 분유와 기저귀는 국가 단일 평균통계가 없어 2016년 소비자단체 가격조사와 2026년 비교계산소 계산기 기준 대표 상품 가격을 같은 단위로 재구성한 참고값입니다.",
+      "출생아 수·합계출산율은 통계청 공식 통계, 평균 초혼 연령은 2024년 혼인이혼 통계, 부모급여는 보건복지부 정책 페이지, 2026년 보육료는 아이사랑 공지 기준을 사용했습니다. 분유와 기저귀는 나라에서 내는 평균 가격 통계가 없어, 2016년 5월 한국소비자단체협의회 조사의 최저가와 " +
+      `${PRICE_DATE} 다나와 대표 가격을 같은 브랜드끼리 비교했습니다.`,
     caution:
-      "2026년 4월 8일 현재 연간 출생아 수·합계출산율 최신 연간 값은 2025년 잠정 통계까지입니다. 분유·기저귀는 브랜드, 구매처, 행사 여부에 따라 실제 체감이 크게 달라질 수 있습니다.",
-    updatedAt: "2026년 4월 8일 출처 반영 업데이트",
+      "2026년 4월 8일 현재 연간 출생아 수·합계출산율 최신 연간 값은 2025년 잠정 통계까지입니다. 분유는 2016년 조사가 2·3단계, 2026년이 1단계 3캔 묶음이고, 기저귀는 같은 하기스 4단계지만 제품 이름이 다릅니다. 파는 곳과 행사에 따라 실제 가격은 달라집니다.",
+    updatedAt: `분유·기저귀 가격과 지원금은 ${PRICE_DATE}, 출생 통계는 2026년 4월 8일에 확인했습니다.`,
   },
   reportLead:
-    "공식 통계로 보면 출생아 수는 2016년 40만 6,243명에서 2025년 잠정 25만 4,457명으로 줄었고, 합계출산율도 1.17명에서 0.80명으로 낮아졌습니다. 같은 기간 육아 현장에서는 분유·기저귀 같은 반복지출의 체감이 커졌고, 어린이집은 보육료 자체보다 부모급여 차액 구조를 함께 봐야 실제 부담을 읽을 수 있게 됐습니다.",
+    "공식 통계로 보면 출생아 수는 2016년 40만 6,243명에서 2025년 잠정 25만 4,457명으로 줄었고, 합계출산율도 1.17명에서 0.80명으로 낮아졌습니다. 같은 기간 육아 현장에서는 분유·기저귀 같은 반복지출의 체감이 커졌고, 어린이집 보육료는 나라가 바우처로 내 주기 때문에 부모가 직접 부담하는 돈과 나눠서 봐야 합니다.",
   kpis: [
     { label: "출생아 수 변화", value: "-37.4%", sub: "2016 40.6만 → 2025 25.4만(잠정)", accent: "warning" },
     { label: "합계출산율 변화", value: "1.17 → 0.80", sub: "2016 대비 2025 잠정치", accent: "warning" },
     { label: "0세반 보육료 지원단가", value: "+39.7%", sub: "41.8만 → 58.4만", accent: "up" },
     { label: "부모급여", value: "0세 월 100만원", sub: "1세 월 50만원, 2026 기준", accent: "up" },
-    { label: "분유 대표 800g 1통", value: "+39%", sub: "2016 최저 15,807원 → 2026 22,000원", accent: "up" },
-    { label: "기저귀 대표 장당가", value: "+59~134%", sub: "2016 최저 203원 → 2026 323~476원", accent: "up" },
+    { label: "분유 800g 1통", value: FORMULA_RISE, sub: `앱솔루트 명작 ${won(PRICE_2016.absolute)} → ${won(ABSOLUTE_2026)}`, accent: "up" },
+    { label: "기저귀 1장", value: DIAPER_RISE, sub: `하기스 4단계 ${DIAPER_2016}원 → ${DIAPER_2026}원`, accent: "up" },
   ] satisfies BabyCostKpi[],
   contextRows: [
     { label: "2016 출생아 수", value: "406,243명", sub: "합계출산율 1.172명" },
@@ -116,32 +123,32 @@ export const babyCost2016Vs2026 = {
     { year: 2025, births: 254457, fertilityRate: 0.8 },
   ] satisfies BabyCostAnnualRow[],
   compareRows: [
-    { label: "분유 대표 800g 1통", value2016: "1.58만~1.97만원", value2026: "2.20만~2.96만원", changeLabel: "+12~39%", note: "2016 가격조사 vs 2026 대표 상품 기준" },
-    { label: "기저귀 대표 장당가", value2016: "최저 203원", value2026: "323원~476원", changeLabel: "+59~134%", note: "반복구매 체감이 큰 항목" },
+    { label: "분유 800g 1통", value2016: `${manwon(PRICE_2016.absolute)}~${manwon(PRICE_2016.imperial)}원`, value2026: `${manwon(IMPERIAL_2026)}~${manwon(ABSOLUTE_2026)}원`, changeLabel: FORMULA_RISE, note: "앱솔루트 명작과 임페리얼 비교" },
+    { label: "기저귀 1장", value2016: `${DIAPER_2016}원`, value2026: `${DIAPER_2026}원`, changeLabel: DIAPER_RISE, note: "하기스 4단계(대형) 비교" },
     { label: "어린이집 0세반 지원단가", value2016: "41.8만원", value2026: "58.4만원", changeLabel: "+39.7%", note: "공식 보육료 지원단가 기준" },
-    { label: "부모 현금지원", value2016: "부모급여 없음", value2026: "0세 월 100만원 / 1세 월 50만원", changeLabel: "지원 확대", note: "어린이집 이용 시 차액 구조로 전환" },
+    { label: "부모 현금지원", value2016: "부모급여 없음", value2026: "0세 월 100만원 / 1세 월 50만원", changeLabel: "지원 확대", note: "어린이집에 다니면 보육료를 뺀 나머지를 현금으로 받음" },
   ] satisfies BabyCostCompareRow[],
   itemRows: [
     {
       item: "분유",
-      cost2016: "앱솔루트 명작 800g 최저 15,807원, 임페리얼XO 800g 최저 19,667원",
-      cost2026: "앱솔루트 명작 800g 22,000원, 아이엠마더 800g 29,550원",
-      changePoint: "대표 캔 기준 +12~39%",
-      interpretation: "단가 상승 자체도 있지만 프리미엄 선택지 확장으로 체감 차이가 더 크게 벌어졌습니다.",
+      cost2016: `앱솔루트 명작 최저 ${won(PRICE_2016.absolute)}, 임페리얼XO 최저 ${won(PRICE_2016.imperial)}`,
+      cost2026: `앱솔루트 명작 2FL ${won(ABSOLUTE_2026)}, 임페리얼드림 XO 골드 ${won(IMPERIAL_2026)}`,
+      changePoint: `800g 한 통에 ${FORMULA_RISE}`,
+      interpretation: "같은 브랜드라도 오른 폭이 크게 다릅니다. 지금은 한 통에 5만~6만원대인 수입 분유까지 고를 수 있어 제품 선택에 따른 차이가 더 큽니다.",
     },
     {
       item: "기저귀",
-      cost2016: "하기스 보송보송 162매 최저 32,900원(장당 203원)",
-      cost2026: "보솜이 액션핏 323원/매, 하기스 매직컴포트 476원/매",
-      changePoint: "대표 장당가 +59~134%",
-      interpretation: "한 번의 구매액보다 월 반복구매 총량이 체감 부담을 빠르게 키웁니다.",
+      cost2016: `하기스 보송보송 4단계 ${PRICE_2016.diaperCount}매 최저 ${won(PRICE_2016.diaperPack)}(장당 ${DIAPER_2016}원)`,
+      cost2026: `하기스 매직컴포트 밴드형 4단계 116매(장당 ${DIAPER_2026}원)`,
+      changePoint: `장당 ${DIAPER_RISE}`,
+      interpretation: `보솜이 액션핏처럼 장당 ${BUDGET_DIAPER_2026}원인 제품도 있어, 브랜드를 바꾸면 오른 폭을 줄일 수 있습니다.`,
     },
     {
       item: "어린이집",
       cost2016: "0세반 41.8만 / 1세반 36.8만 / 2세반 30.4만",
       cost2026: "0세반 58.4만 / 1세반 51.5만 / 2세반 42.6만",
       changePoint: "정부지원 단가 +40% 안팎",
-      interpretation: "보육료만 보면 단순 인상처럼 보이지만, 2026년은 부모급여 차액 구조를 함께 봐야 실제 체감이 읽힙니다.",
+      interpretation: "이 금액은 나라가 어린이집에 내 주는 돈입니다. 부모는 기본 보육료를 내지 않고, 특별활동비 같은 추가 비용만 어린이집에 따라 냅니다.",
     },
   ] satisfies BabyCostItemRow[],
   structureNotes: [
@@ -150,8 +157,8 @@ export const babyCost2016Vs2026 = {
       body: "이 페이지는 2026년 4월 8일 현재 공표된 최신 연간 출생 통계인 2025년 잠정치를 기준으로 연도별 흐름을 보여줍니다.",
     },
     {
-      title: "어린이집은 공식 단가보다 차액 구조가 중요합니다",
-      body: "2026년에는 부모급여와 보육료 차액 정산 구조가 있어, 단순 보육료 인상률만 보면 실제 체감을 오해할 수 있습니다.",
+      title: "어린이집 보육료는 부모가 내는 돈이 아닙니다",
+      body: "2026년 0세는 부모급여 100만원에서 보육료 58만 4천원을 뺀 41만 6천원을 현금으로 받습니다. 1세는 보육료 51만 5천원이 부모급여 50만원보다 커서 현금은 없지만, 보육료는 그대로 전액 지원됩니다.",
     },
     {
       title: "분유와 기저귀는 반복구매 체감이 핵심입니다",
@@ -162,11 +169,6 @@ export const babyCost2016Vs2026 = {
       body: "평균 초혼 연령이 남 33.9세, 여 31.6세까지 올라온 환경에서 육아가 시작되기 때문에 같은 금액도 더 무겁게 느껴질 수 있습니다.",
     },
   ] satisfies BabyCostStructureNote[],
-  supportScenarios: [
-    { label: "0세 가정보육", formula: "월 11만", diaper: "월 9만", daycare: "가정보육 중심", support: "부모급여 100만원", feelBand: "지원금 범위 안에서 방어 가능" },
-    { label: "0세 어린이집", formula: "월 8만", diaper: "월 8만", daycare: "0세반 58.4만", support: "부모급여 차액 41.6만원", feelBand: "보육료 외 추가 준비비 확인 필요" },
-    { label: "12~23개월 어린이집", formula: "월 7만", diaper: "월 7.5만", daycare: "1세반 51.5만 / 2세반 42.6만", support: "부모급여 차액 없음", feelBand: "월 40만원 이상 체감 가능" },
-  ] satisfies BabyCostSupportScenario[],
   references: {
     official: [
       { label: "2025년 출생통계(잠정) 통계청", href: "https://www.kostat.go.kr/boardDownload.es?bid=204&list_no=443686&seq=1" },
@@ -196,91 +198,108 @@ export const babyCost2016Vs2026 = {
     },
     {
       q: "어린이집 비용은 왜 단순 가격비교로 끝내지 않나요?",
-      a: "2026년에는 0~23개월 아동의 부모급여와 보육료 차액 구조가 있어서, 공식 보육료 단가만 보면 실제 체감이 왜곡될 수 있기 때문입니다.",
+      a: "보육료는 부모가 아니라 나라가 어린이집에 내기 때문입니다. 단가가 올랐다고 부모 부담이 그만큼 늘지는 않습니다. 0세는 부모급여에서 보육료를 뺀 41만 6천원을 현금으로 받고, 1세는 현금 없이 보육료만 지원받습니다.",
     },
     {
       q: "분유·기저귀 값은 공식 통계가 아닌가요?",
-      a: "국가가 공표하는 단일 평균 가격통계가 바로 제공되지 않아, 2016년 소비자단체 가격조사와 2026년 현재 비교계산소 계산기 기준 대표 상품 가격을 같은 단위로 맞춘 참고값입니다.",
+      a: `나라에서 내는 평균 가격 통계가 없어 두 시점의 판매 가격을 비교했습니다. 2016년은 한국소비자단체협의회 조사의 최저가이고, 2026년은 ${PRICE_DATE} 다나와 대표 가격입니다. 조사 방법과 분유 단계가 달라 오른 폭은 대략적인 참고값입니다.`,
     },
     {
       q: "부모급여가 있으면 육아비 부담이 거의 없어지나요?",
-      a: "가정보육 초기 부담을 줄이는 데는 도움이 되지만 분유, 기저귀, 주거비, 시간 비용을 모두 대체하지는 못합니다. 특히 어린이집 이용 시에는 차액 구조와 추가 준비비를 함께 봐야 합니다.",
+      a: "분유와 기저귀값만 보면 0세는 부모급여로 모두 낼 수 있습니다. 하지만 1세가 되어 어린이집에 다니면 현금이 나오지 않아 분유, 기저귀, 간식값을 직접 내야 합니다. 집세나 휴직으로 줄어든 월급은 이 비교에 들어 있지 않습니다.",
     },
   ],
+  /** 한 달 금액. 분유는 앱솔루트 명작 2FL, 기저귀는 하기스 매직컴포트 밴드형 */
   feelDefaults: {
     newborn: {
-      formula: 110000,
-      mixed: 70000,
-      breast: 30000,
-      diaper: 90000,
-      daycareHome: 0,
-      daycareUse: 584000,
-      supportHome: 1000000,
-      supportDaycare: 416000,
+      formula: Math.round(formulaYear("absolute") / 12),
+      diaper: Math.round(diaperYear("huggiesBand") / 12),
+      daycare: SUPPORT_2026.daycareAge0,
+      parentPay: SUPPORT_2026.parentPayAge0,
     },
     infant: {
-      formula: 70000,
-      mixed: 45000,
-      breast: 20000,
-      diaper: 75000,
-      daycareHome: 0,
-      daycareUse: 515000,
-      supportHome: 500000,
-      supportDaycare: 0,
+      formula: formulaMonthAfterFirst("absolute"),
+      diaper: diaperMonthAfterFirst("huggiesBand"),
+      daycare: SUPPORT_2026.daycareAge1,
+      parentPay: SUPPORT_2026.parentPayAge1,
     },
   } satisfies BabyCostFeelDefaults,
 };
 
-type StageMode = "newborn" | "infant";
-type FeedingMode = "formula" | "mixed" | "breast";
-type ChildcareMode = "home" | "daycare";
+export type StageMode = "newborn" | "infant";
+export type FeedingMode = "formula" | "mixed" | "breast";
+export type ChildcareMode = "home" | "daycare";
 
 export function formatCostManwon(value: number) {
-  return `${(value / 10000).toFixed(1)}만원`;
+  return `${Number((value / 10000).toFixed(1))}만원`;
 }
 
-export function calcBabyCostFeelings(
-  stageMode: StageMode,
-  feedingMode: FeedingMode,
-  childcareMode: ChildcareMode,
-  defaults = babyCost2016Vs2026.feelDefaults,
-) {
-  const stage = defaults[stageMode];
-  const feedingCost = stage[feedingMode];
+/** 보육료는 바우처로 전액 지원되므로 부모가 내는 돈에 넣지 않고, 현금으로 받는 돈에서만 뺀다 */
+export function calcBabyCostFeelings(stageMode: StageMode, feedingMode: FeedingMode, childcareMode: ChildcareMode) {
+  const stage = babyCost2016Vs2026.feelDefaults[stageMode];
+  const feedingCost = {
+    formula: stage.formula,
+    mixed: Math.round(stage.formula / 2) + BREAST_SUPPLIES_MONTHLY,
+    breast: BREAST_SUPPLIES_MONTHLY,
+  }[feedingMode];
   const diaperCost = stage.diaper;
-  const childcareCost = childcareMode === "daycare" ? stage.daycareUse : stage.daycareHome;
-  const support = childcareMode === "daycare" ? stage.supportDaycare : stage.supportHome;
-  const baseMonthlyCost = feedingCost + diaperCost + childcareCost;
-  const netBurden = Math.max(baseMonthlyCost - support, 0);
-
-  let largestLabel = "분유";
-  let largestCost = feedingCost;
-  if (diaperCost > largestCost) {
-    largestCost = diaperCost;
-    largestLabel = "기저귀";
-  }
-  if (childcareCost > largestCost) {
-    largestLabel = "어린이집";
-  }
-
-  let feelBand = "월 10만원 미만";
-  if (netBurden >= 400000) feelBand = "월 40만원 이상";
-  else if (netBurden >= 200000) feelBand = "월 20만~40만원";
-  else if (netBurden >= 100000) feelBand = "월 10만~20만원";
-
-  let summaryLabel = "지원금 반영 시 버틸 만한 구간";
-  if (childcareMode === "daycare") summaryLabel = "공식 지원과 실제 준비비를 함께 봐야 하는 구간";
-  else if (feedingMode === "formula") summaryLabel = "반복구매 체감이 크게 남는 구간";
+  const monthlyCost = feedingCost + diaperCost;
+  const cashSupport =
+    childcareMode === "daycare" ? Math.max(stage.parentPay - stage.daycare, 0) : stage.parentPay;
+  const netBurden = Math.max(monthlyCost - cashSupport, 0);
+  const left = Math.max(cashSupport - monthlyCost, 0);
 
   return {
     feedingCost,
     diaperCost,
-    childcareCost,
-    support,
-    baseMonthlyCost,
+    monthlyCost,
+    cashSupport,
     netBurden,
-    feelBand,
-    largestLabel,
-    summaryLabel,
+    left,
+    largestLabel: feedingCost > diaperCost ? (feedingMode === "breast" ? "수유용품" : "분유") : "기저귀",
+    daycareNote: childcareMode === "daycare" ? `보육료 ${formatCostManwon(stage.daycare)}은 전액 지원` : "어린이집을 이용하지 않음",
+    resultNote: netBurden > 0 ? "부모가 직접 내야 하는 돈" : `지원금이 ${formatCostManwon(left)} 남음`,
   };
 }
+
+const STAGES: StageMode[] = ["newborn", "infant"];
+const FEEDINGS: FeedingMode[] = ["formula", "mixed", "breast"];
+const CARES: ChildcareMode[] = ["home", "daycare"];
+
+/** 화면 스크립트는 다시 계산하지 않고 이 표에서 골라 보여 준다 */
+export const BABY_COST_RESULTS = Object.fromEntries(
+  STAGES.flatMap((stage) =>
+    FEEDINGS.flatMap((feeding) =>
+      CARES.map((care) => {
+        const result = calcBabyCostFeelings(stage, feeding, care);
+        return [
+          `${stage}-${feeding}-${care}`,
+          {
+            cost: formatCostManwon(result.monthlyCost),
+            net: formatCostManwon(result.netBurden),
+            netNote: result.resultNote,
+            largest: result.largestLabel,
+            support: formatCostManwon(result.cashSupport),
+            supportNote: result.daycareNote,
+          },
+        ];
+      }),
+    ),
+  ),
+);
+
+const scenario = (label: string, stage: StageMode, care: ChildcareMode): BabyCostSupportScenario => {
+  const result = calcBabyCostFeelings(stage, "formula", care);
+  return {
+    label,
+    cost: formatCostManwon(result.monthlyCost),
+    support: formatCostManwon(result.cashSupport),
+    result: result.netBurden > 0 ? `${formatCostManwon(result.netBurden)} 부담` : `${formatCostManwon(result.left)} 남음`,
+  };
+};
+export const supportScenarios = [
+  scenario("0세, 집에서 돌봄", "newborn", "home"),
+  scenario("0세, 어린이집", "newborn", "daycare"),
+  scenario("1세, 집에서 돌봄", "infant", "home"),
+  scenario("1세, 어린이집", "infant", "daycare"),
+];
