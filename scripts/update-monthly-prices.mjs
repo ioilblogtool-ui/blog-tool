@@ -150,8 +150,8 @@ export const COIN_PRICES: {
 `;
 }
 
-export function touchSitemap(xml, date) {
-  for (const page of PAGES) {
+export function touchSitemap(xml, date, pages = PAGES) {
+  for (const page of pages) {
     const entry = new RegExp(`(<loc>https://bigyocalc\\.com${page}</loc>\\s*)(?:<lastmod>[^<]*</lastmod>(\\s*))?`);
     if (!entry.test(xml)) throw new Error(`sitemap 에 ${page} 없음`);
     xml = xml.replace(entry, (_, loc, gap) => `${loc}<lastmod>${date}</lastmod>${gap ?? loc.match(/\s*$/)[0]}`);

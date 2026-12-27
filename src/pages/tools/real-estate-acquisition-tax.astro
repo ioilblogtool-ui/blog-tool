@@ -8,6 +8,7 @@ import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import {
+  REAT_ADJUSTED_AREAS,
   REAT_DEFAULTS,
   REAT_FAQ,
   REAT_META,
@@ -17,6 +18,7 @@ import {
   REAT_SOURCE_LINKS,
   REAT_TIPS,
 } from "../../data/realEstateAcquisitionTax";
+import { calcAcquisitionTax } from "../../../public/scripts/acquisition-tax-core.js";
 import "../../styles/scss/pages/_real-estate-acquisition-tax.scss";
 import "../../styles/scss/pages/_opportunities-202605.scss";
 
@@ -24,6 +26,20 @@ const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
+
+const taxOf = (input: object) =>
+  calcAcquisitionTax({ acquisitionType: "buy", propertyType: "housing", price: 500_000_000, houseCountAfter: 1, isAdjusted: false, giftAppraisalPrice: 0, area: 84, ...input });
+const manWon = (value: number) => value === 0 ? "0원" : `${Math.round(value / 10_000).toLocaleString("ko-KR")}만원`;
+// 몇 번째 집인지와 지역에 따른 세율, 6억원 집을 살 때의 세금
+const countRows = [1, 2, 3, 4].map((houseCountAfter) => ({
+  label: ["1주택", "2주택", "3주택", "4주택 이상"][houseCountAfter - 1],
+  cells: [false, true].map((isAdjusted) => taxOf({ price: 600_000_000, houseCountAfter, isAdjusted })),
+}));
+// 감면은 취득세 본세에만 적용해 비교한다
+const reliefRows = [200_000_000, 300_000_000, 500_000_000, 750_000_000, 1_000_000_000, 1_200_000_000].map((price) => {
+  const { acquisitionTax } = taxOf({ price });
+  return { price, tax: acquisitionTax, firstHome: Math.max(0, acquisitionTax - 2_000_000), newborn: Math.max(0, acquisitionTax - 5_000_000) };
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -239,6 +255,49 @@ const jsonLd = {
 
     <section class="op-section">
       <div class="section-header section-header--compact">
+        <p class="section-header__eyebrow">첫 집·출산 가구</p>
+        <h2>생애최초와 출산 감면을 받으면 얼마나 줄까</h2>
+        <p>전용 85㎡ 이하 1주택 매매의 취득세만 비교했습니다. 지방교육세는 뺐고, 감면은 계산기 결과에 자동으로 들어가지 않습니다.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="reat-simulation-table" id="reatReliefTable" style="min-width: 480px">
+          <thead><tr><th>집값</th><th>감면 전 취득세</th><th>생애최초 (최대 200만원)</th><th>출산·양육 (최대 500만원)</th></tr></thead>
+          <tbody>
+            {reliefRows.map((row) => (
+              <tr><td>{row.price / 100_000_000}억원</td><td>{manWon(row.tax)}</td><td>{manWon(row.firstHome)}</td><td>{manWon(row.newborn)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul class="reat-note-list">
+        <li>두 감면 모두 12억원 이하 주택이 대상이고 2028년 12월 31일까지입니다.</li>
+        <li>생애최초는 본인과 배우자가 집을 산 적이 없어야 하며 소득 제한은 없습니다. 아파트가 아닌 전용 60㎡ 이하 소형 주택과 인구감소지역 주택은 한도가 300만원입니다.</li>
+        <li>출산·양육은 아이를 낳은 날부터 5년 안에 함께 살 집을 살 때입니다.</li>
+        <li>감면받고 3년 안에 팔거나 증여하거나 세를 주면 감면받은 세금을 다시 낼 수 있습니다. 신청 전에 관할 시·군·구 세무과에서 요건을 확인하세요.</li>
+      </ul>
+    </section>
+
+    <section class="op-section">
+      <div class="section-header section-header--compact">
+        <p class="section-header__eyebrow">주택 수와 지역</p>
+        <h2>6억원 집, 몇 번째 집인지에 따라 달라지는 세금</h2>
+        <p>전용 85㎡ 이하 매매 기준이며 지방교육세를 더한 금액입니다. 주택 수는 새로 사는 집까지 포함합니다.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="reat-simulation-table" id="reatCountTable" style="min-width: 440px">
+          <thead><tr><th>산 뒤 주택 수</th><th>그 밖의 지역</th><th>조정대상지역</th></tr></thead>
+          <tbody>
+            {countRows.map((row) => (
+              <tr><td>{row.label}</td>{row.cells.map((cell) => <td>세율 {Math.round(cell.rate * 100)}%, {manWon(cell.totalTax)}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p><strong>조정대상지역(2026년 12월):</strong> {REAT_ADJUSTED_AREAS}</p>
+    </section>
+
+    <section class="op-section">
+      <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">유형별 주의사항</p>
         <h2>매매·증여·상속은 신고 기준이 다릅니다</h2>
       </div>
@@ -254,14 +313,6 @@ const jsonLd = {
       </div>
     </section>
 
-    <section class="op-section">
-      <div class="reat-source-links">
-        {REAT_SOURCE_LINKS.map((item) => (
-          <a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a>
-        ))}
-      </div>
-    </section>
-
     <Fragment slot="seo">
       <SeoContent
         introTitle="부동산 취득세 계산기 — 매매·증여·상속 세금을 파악하는 법"
@@ -270,6 +321,7 @@ const jsonLd = {
           "1주택 매매 취득세율은 취득가액에 따라 1~3%입니다. 6억 원 이하는 1%, 9억 원 초과는 3%, 6억~9억 원 구간은 비례 세율이 적용됩니다. 예를 들어 7.5억 원 주택은 취득세율 2%가 됩니다.",
           "다주택자는 조정대상지역 여부가 중요합니다. 조정대상지역 주택은 두 번째 집이 8%, 세 번째부터 12%이고, 비조정대상지역은 세 번째 집이 8%, 네 번째부터 12%입니다. 법인은 지역과 관계없이 12%입니다.",
           "증여는 기본 세율 3.5%이지만, 조정대상지역 내 공시가격 3억 원 이상 주택 증여는 12%가 적용될 수 있습니다. 상속은 주택과 상가, 토지가 2.8%, 농지가 2.3%이며 상속세와는 별도입니다.",
+          "처음 집을 산다면 감면부터 확인하세요. 12억 원 이하 집을 생애 처음 사면 취득세를 200만 원까지 깎아 줍니다. 3억 원 집이라면 취득세 300만 원이 100만 원으로 줄어듭니다. 출산 후 5년 안에 아이와 살 집을 산다면 500만 원까지 감면받을 수 있어 5억 원 집의 취득세가 0원이 됩니다.",
           "이 계산기는 2026년 공개 법령 기준의 일반적인 경우를 계산합니다. 감면 특례, 일시적 2주택, 오피스텔 주거용 판단, 세대별 주택 수 산정은 실제 신고 전 위택스나 관할 지자체에 확인해야 합니다.",
           "취득세 신고·납부 기한은 매매의 경우 취득일로부터 60일 이내, 증여는 증여받은 날이 속한 달의 말일부터 3개월 이내, 상속은 상속 개시일이 속한 달의 말일부터 6개월 이내로 서로 다릅니다. 취득가액은 실거래가 기준으로 신고하며 허위 신고 시 추징 대상이 될 수 있고, 증여 취득세와 증여세는 별도로 계산되므로 증여받은 부동산이라면 취득세 신고와 별개로 증여세 신고도 함께 챙겨야 합니다. 상속 취득세와 상속세 역시 서로 다른 세목이라 함께 검토해야 하며, 농지를 직접 농사짓던 사람이 상속받는 경우처럼 감면이 있는 때도 있습니다.",
         ]}
@@ -279,6 +331,8 @@ const jsonLd = {
           "생애최초·출산가구·일시적 2주택·지방 미분양 감면은 자동 반영하지 않는 보수적 추정입니다.",
           "최종 신고 전에는 취득일 기준 법령, 조정대상지역, 주택 수 산정, 감면 요건을 확인해야 합니다.",
         ]}
+        sources={REAT_SOURCE_LINKS}
+        sourcesCheckedAt="2026-12-27"
         faq={REAT_FAQ}
         related={REAT_RELATED_LINKS}
       />

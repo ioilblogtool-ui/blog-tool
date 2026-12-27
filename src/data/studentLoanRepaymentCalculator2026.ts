@@ -113,7 +113,7 @@ export const SLR_RELATED_LINKS: RelatedLink[] = [
   },
   {
     href: "/tools/national-scholarship-calculator-2026/",
-    label: "국가장학금 계산기 2026",
+    label: "국가장학금 계산기 2027",
     description: "소득분위별 예상 국가장학금 지원금을 계산합니다.",
   },
   {

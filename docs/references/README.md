@@ -18,7 +18,7 @@
 
 | 이름 | 버전 | CDN URL | 용도 |
 |---|---|---|---|
-| Chart.js | 4.4.x | `https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js` | 차트 렌더링 |
+| Chart.js | 4.4.7 | `/scripts/chart.umd.js` (사이트에 직접 둠) | 차트 렌더링 |
 
 ### Chart.js 자주 쓰는 패턴
 

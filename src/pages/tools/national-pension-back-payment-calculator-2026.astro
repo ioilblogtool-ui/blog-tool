@@ -76,7 +76,7 @@ const pageData = {
         eyebrow="국민연금 추후납부"
         title={PENSION_BACKPAY_META.title}
         description="추납 보험료 총액과 예상 연금 증가액 기준 회수기간, 기대수명까지의 순이익을 계산합니다."
-        badges={["국민연금", "추납", "회수기간", "2026"]}
+        badges={["국민연금", "추납", "회수기간", "2027"]}
       />
       <InfoNotice title="계산 기준 안내" lines={[PENSION_BACKPAY_META.dataNote, "실제 추납 가능 기간과 예상 연금 증가액은 국민연금공단 조회 결과가 우선입니다."]} />
     </Fragment>
@@ -101,7 +101,14 @@ const pageData = {
       <article class="panel">
         <div class="panel-heading"><div><p class="panel-heading__eyebrow">입력</p><h2 class="panel__title">추납 조건</h2></div></div>
         <div class="form-grid">
-          <label class="field"><span>월 기준소득</span><input type="text" inputmode="numeric" data-npb-input="monthlyIncome" value={PENSION_BACKPAY_DEFAULT_INPUT.monthlyIncome.toLocaleString("ko-KR")} /><small>2026년 기준 {won(PENSION_BACKPAY_LIMITS.minMonthlyIncome)}~{won(PENSION_BACKPAY_LIMITS.maxMonthlyIncome)} 범위로 제한됩니다.</small></label>
+          <label class="field"><span>납부 시기</span>
+            <select data-npb-input="payYear">
+              <option value="2027" selected>2027년 납부 (보험료율 10%)</option>
+              <option value="2026">2026년 12월 신청·납부 (9.5%)</option>
+            </select>
+            <small>12월에 신청해도 2027년 1월에 내면 10%가 적용됩니다.</small>
+          </label>
+          <label class="field"><span>월 기준소득</span><input type="text" inputmode="numeric" data-npb-input="monthlyIncome" value={PENSION_BACKPAY_DEFAULT_INPUT.monthlyIncome.toLocaleString("ko-KR")} /><small>2027년 6월까지 {won(PENSION_BACKPAY_LIMITS.minMonthlyIncome)}~{won(PENSION_BACKPAY_LIMITS.maxMonthlyIncome)} 범위로 제한됩니다.</small></label>
           <label class="field"><span>추납 개월 수</span><input type="number" min="1" max={MAX_BACKPAY_MONTHS} step="1" data-npb-input="missingMonths" value={PENSION_BACKPAY_DEFAULT_INPUT.missingMonths} /><small>최대 {MAX_BACKPAY_MONTHS}개월까지 가능(군복무기간 포함, 개인별 상이).</small></label>
           <label class="field"><span>출생연도</span><input type="number" min="1950" max="2008" step="1" data-npb-input="birthYear" value={PENSION_BACKPAY_DEFAULT_INPUT.birthYear} /><small>출생연도에 따라 연금 개시연령이 자동 적용됩니다.</small></label>
           <label class="field"><span>기존 가입기간(개월)</span><input type="number" min="0" max="600" step="1" data-npb-input="existingEnrolledMonths" value={PENSION_BACKPAY_DEFAULT_INPUT.existingEnrolledMonths} /><small>추납 전 이미 인정된 국민연금 가입개월 수입니다.</small></label>
@@ -137,7 +144,7 @@ const pageData = {
     <section class="augcalc-section">
       <div class="section-header"><p class="section-header__eyebrow">연금 수급 정보</p><h2>출생연도 기준 개시연령과 가입기간 충족 여부</h2></div>
       <div class="augcalc-breakdown">
-        <div><span>현재 나이</span><strong data-npb-result="currentAge">{defaultResult.currentAge}세</strong></div>
+        <div><span>나이(2027년 기준)</span><strong data-npb-result="currentAge">{defaultResult.currentAge}세</strong></div>
         <div><span>연금 개시연령</span><strong data-npb-result="pensionStartAge">{defaultResult.pensionStartAge}세</strong></div>
         <div>
           <span>추납 후 총 가입기간</span>
@@ -182,14 +189,14 @@ const pageData = {
     </section>
 
     <section class="augcalc-section">
-      <div class="section-header"><p class="section-header__eyebrow">보험료율 인상 일정</p><h2>2026년 9.5%에서 2033년 13%까지 단계 인상</h2></div>
+      <div class="section-header"><p class="section-header__eyebrow">보험료율 인상 일정</p><h2>2027년 10%에서 2033년 13%까지 단계 인상</h2></div>
       <div class="augcalc-table-wrap">
         <table class="augcalc-table">
           <thead><tr><th>연도</th><th>보험료율</th></tr></thead>
           <tbody>{PENSION_BACKPAY_RATE_SCHEDULE.map((row) => <tr><td>{row.year}년</td><td>{row.rate.toFixed(1)}%</td></tr>)}</tbody>
         </table>
       </div>
-      <p class="augcalc-note">추납보험료는 원칙적으로 신청 당시가 아니라 납부기한이 속하는 달의 보험료율을 적용받습니다.</p>
+      <p class="augcalc-note">추납보험료는 원칙적으로 신청 당시가 아니라 납부기한이 속하는 달의 보험료율을 적용받습니다. 12월에 신청하고 같은 달에 내면 그해 보험료율을 적용합니다. 출처: <a href="https://www.law.go.kr/법령/국민연금법" target="_blank" rel="noopener noreferrer">국민연금법 제92조, 부칙 제3조·제4조</a></p>
     </section>
 
     <section class="augcalc-section">
@@ -232,5 +239,5 @@ const pageData = {
     </Fragment>
   </SimpleToolShell>
   <script id="npb-data" type="application/json" set:html={JSON.stringify(pageData)}></script>
-  <script type="module" src={withBase("/scripts/national-pension-back-payment-calculator-2026.js")}></script>
+  <script type="module" src={withBase("/scripts/national-pension-back-payment-calculator-2026.js?v=20261227")}></script>
 </BaseLayout>

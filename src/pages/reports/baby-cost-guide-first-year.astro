@@ -4,7 +4,7 @@ import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
-import { babyCostGuideFirstYear } from "../../data/babyCostGuideFirstYear";
+import { babyCostGuideFirstYear, totalRange, SUPPORT_MAN } from "../../data/babyCostGuideFirstYear";
 import "../../styles/scss/pages/_affiliate-box.scss";
 import "../../styles/scss/pages/_baby-cost-guide-first-year.scss";
 
@@ -14,6 +14,9 @@ const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
 
 const report = babyCostGuideFirstYear;
+const wonMan = (value: number) => `${value.toLocaleString("ko-KR")}만원`;
+const support = wonMan(SUPPORT_MAN);
+const times = Math.floor(totalRange("premium")[0] / totalRange("frugal")[0]);
 const faqItems = report.faq.map((item) => ({ question: item.q, answer: item.a }));
 ---
 
@@ -27,14 +30,14 @@ const faqItems = report.faq.map((item) => ({ question: item.q, answer: item.a })
     <CalculatorHero
       eyebrow="육아 비용 리포트"
       title="신생아~돌까지 육아 비용 총정리"
-      description="기저귀, 분유, 병원비, 이유식, 육아용품까지. 아기 1년 육아비를 가성비·평균·프리미엄 3가지 기준으로 나눠 비교하고 지원금 반영 후 실부담까지 확인합니다."
+      description="기저귀, 분유, 병원비, 이유식, 육아용품까지. 아기 1년 육아비를 가성비·평균·프리미엄 3가지 기준으로 나눠 비교하고, 첫해에 받는 지원금과 견줘 봅니다."
     />
 
     <InfoNotice
       title="비교 기준 안내"
       lines={[
         report.meta.caution,
-        "지원금 반영 금액은 2026년 부모급여·출산지원금 기준으로 단순화한 예시입니다. 실제 수령액은 출생 시점·거주지·가구 상황에 따라 달라집니다.",
+        "지원금은 2026년 수도권에서 첫째를 낳아 집에서 돌보는 경우입니다. 어린이집을 이용하거나 사는 곳, 출생 순서가 다르면 금액이 달라집니다.",
         report.meta.updatedAt,
       ]}
     />
@@ -44,7 +47,7 @@ const faqItems = report.faq.map((item) => ({ question: item.q, answer: item.a })
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">한눈에 보는 총비용</p>
         <h2>아기 1년, 얼마나 드나요?</h2>
-        <p>준비 방식에 따라 총비용 차이가 3배 이상 벌어집니다.</p>
+        <p>준비 방식에 따라 총비용이 {times}배 이상 벌어집니다.</p>
       </div>
       <div class="bcg-kpi-grid">
         {report.kpis.map((kpi) => (
@@ -85,7 +88,7 @@ const faqItems = report.faq.map((item) => ({ question: item.q, answer: item.a })
           </tbody>
         </table>
       </div>
-      <p class="bcg-table-note">실제 금액은 수유 방식, 선물 비중, 중고 활용 여부, 외출 빈도, 병원 이용 빈도에 따라 달라질 수 있습니다.</p>
+      <p class="bcg-table-note">소모품은 모유를 먹이면 적은 쪽, 분유만 먹이면 많은 쪽에 가깝습니다. 실제 금액은 수유 방식, 선물 비중, 중고 활용 여부, 외출 빈도, 병원 이용 빈도에 따라 달라질 수 있습니다.</p>
     </section>
 
     <!-- ③ 가성비/평균/프리미엄 기준 설명 카드 -->
@@ -134,7 +137,7 @@ const faqItems = report.faq.map((item) => ({ question: item.q, answer: item.a })
           </tbody>
         </table>
       </div>
-      <p class="bcg-table-note">총비용 차이는 주로 초기 대형 용품(유모차·카시트) + 반복 구매 소모품(기저귀·분유) + 후반부 이유식·놀이용품에서 크게 벌어집니다.</p>
+      <p class="bcg-table-note">기저귀와 분유는 다나와 가격에 돌까지 평균 사용량을 곱해 12로 나눴습니다. 기저귀는 4단계 가격을 1년 내내 쓴다고 보았습니다. 총비용 차이는 주로 초기 대형 용품(유모차·카시트) + 반복 구매 소모품(기저귀·분유) + 후반부 이유식·놀이용품에서 크게 벌어집니다.</p>
     </section>
 
     <!-- ⑤ 월령별 비용 흐름 -->
@@ -159,17 +162,16 @@ const faqItems = report.faq.map((item) => ({ question: item.q, answer: item.a })
     <section class="content-section">
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">지원금 반영</p>
-        <h2>지원금까지 반영하면 실부담은 얼마나 줄까</h2>
-        <p>정부 지원금(부모급여·출산지원금 등)을 반영하면 가성비 준비의 경우 실부담이 거의 없는 수준이 될 수도 있습니다.</p>
+        <h2>첫해 지원금으로 육아비를 낼 수 있을까</h2>
+        <p>첫해에 받는 부모급여 1,200만원, 아동수당 120만원, 첫만남이용권 200만원을 합치면 {support}입니다. 아기에게 직접 드는 돈만 보면 세 가지 기준 모두 가운데 금액보다 지원금이 많습니다.</p>
       </div>
       <div class="table-wrap">
         <table class="bcg-table">
           <thead>
             <tr>
               <th>준비 유형</th>
-              <th>1년 총 육아비</th>
-              <th>주요 지원금 반영</th>
-              <th>실부담 예시</th>
+              <th>1년 비용</th>
+              <th>지원금에서 남는 돈</th>
             </tr>
           </thead>
           <tbody>
@@ -179,14 +181,13 @@ const faqItems = report.faq.map((item) => ({ question: item.q, answer: item.a })
                   <strong class={`bcg-td--${row.tier}`}>{row.label}</strong>
                 </td>
                 <td>{row.totalCost}</td>
-                <td class="bcg-td--minus">{row.subsidy}</td>
-                <td class="bcg-td--actual"><strong>{row.actual}</strong></td>
+                <td class="bcg-td--actual"><strong>{row.left}</strong></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p class="bcg-table-note">지원금 규모는 거주지·출생 시점·가구 상황에 따라 달라질 수 있습니다. 아래 계산기에서 개인 기준으로 정확히 확인하세요.</p>
+      <p class="bcg-table-note">총비용은 위 범위의 가운데 값입니다. 산후조리원, 주거비, 휴직으로 줄어든 월급은 들어 있지 않습니다. 부모급여는 줄어든 소득을 메우는 돈이기도 하므로 남는 돈을 그대로 여윳돈으로 보기는 어렵습니다. 내 조건은 아래 계산기에서 확인하세요.</p>
     </section>
 
     <!-- ⑦ 절약 팁 -->
@@ -255,8 +256,8 @@ const faqItems = report.faq.map((item) => ({ question: item.q, answer: item.a })
       intro={[
         "출산을 앞두고 신생아 용품을 알아보다 보면 같은 카시트나 유모차도 가격대가 천차만별이라 어느 수준으로 준비해야 할지 막막해지기 마련입니다. 이 리포트는 신생아부터 돌까지 드는 육아 비용을 가성비·평균·프리미엄 3단계 기준으로 나눠 비교하는 페이지입니다.",
         "기저귀, 분유, 유모차, 카시트, 병원비, 이유식까지 주요 항목별 비용 차이와 월령별 지출 흐름을 한 번에 확인할 수 있습니다. 같은 항목이라도 등급에 따라 가격 차이가 크게 나기 때문에, 어느 항목에 예산을 더 쓰고 어느 항목은 아낄 수 있는지 가늠하는 데 참고할 수 있습니다.",
-        "지원금(부모급여·출산지원금)을 반영한 실부담 예시도 함께 제공해, 명목 가격만이 아니라 실제 가정에서 부담하는 금액을 기준으로 예산을 계획할 수 있게 했습니다. 더 정확한 계산은 출산~2세 총지원금 계산기와 육아휴직 급여 계산기에서 확인할 수 있습니다.",
-        "이 리포트의 비용 기준은 일반적인 시세를 참고한 추정치이며, 실제 비용은 브랜드 선택, 거주 지역, 중고 용품 활용 여부에 따라 달라질 수 있습니다. 출산 준비 예산을 세울 때는 이 리포트를 출발점으로 삼고 본인 상황에 맞게 조정하는 것을 권장합니다.",
+        `첫해에 받는 지원금도 함께 비교했습니다. 2026년 수도권에서 첫째를 낳아 집에서 돌보면 부모급여, 아동수당, 첫만남이용권을 합쳐 ${support}을 받습니다. 어린이집에 보내면 부모급여에서 보육료를 뺀 나머지만 현금으로 받기 때문에 손에 쥐는 돈은 줄어듭니다. 지자체 출산장려금까지 넣은 금액은 출산~2세 총지원금 계산기에서 확인할 수 있습니다.`,
+        "분유와 기저귀는 2026년 12월 다나와 가격과 월령별 평균 사용량으로 계산했습니다. 유모차, 카시트, 병원비, 이유식 같은 나머지 항목은 예산을 잡기 위한 추정 범위입니다. 브랜드, 사는 곳, 물려받거나 중고로 사는 정도에 따라 실제 금액은 달라지므로 이 표를 출발점으로 삼고 우리 집 상황에 맞게 조정하세요.",
       ]}
       faq={faqItems}
       related={[

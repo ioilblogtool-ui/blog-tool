@@ -147,6 +147,11 @@ export const CYG_FAQ: CyGFaqItem[] = [
   },
 ];
 
+export const CYG_SOURCES = [
+  { href: "https://www.law.go.kr/법령/주택공급에관한규칙", label: "주택공급에 관한 규칙 별표 1 가점제 점수 (국가법령정보센터)" },
+  { href: "https://www.applyhome.co.kr/", label: "본인 인증 후 가점 확인과 청약 신청 (한국부동산원 청약홈)" },
+];
+
 export const CYG_RELATED_LINKS: CyGRelatedLink[] = [
   { href: "/tools/jeonwolse-conversion/", label: "전월세 전환율 계산기" },
   { href: "/tools/home-purchase-fund/", label: "내집마련 자금 계산기" },

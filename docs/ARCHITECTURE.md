@@ -10,7 +10,7 @@
 |---|---|---|
 | 프레임워크 | Astro 5.x (SSG) | `npm run build` → 정적 파일 |
 | 스타일 | SCSS (sass) | `src/styles/` |
-| 차트 | Chart.js 4.x | CDN 로드(cdnjs·jsdelivr), 각 페이지 JS에서 초기화 |
+| 차트 | Chart.js 4.x | `/scripts/chart.umd.js` (사이트에 직접 둠), 각 페이지 JS에서 초기화 |
 | 서버 함수 | Cloudflare Pages Functions | `functions/api/stock-prices.js`(공공데이터 주가), `functions/api/exchange-rates.js`(최근 환율) |
 | 클라이언트 JS | Vanilla JS (IIFE/module) | React/Vue 없음 |
 | 배포 | Cloudflare Pages | PR 병합(`main`) → 자동 배포, PR 마다 미리보기 URL |
@@ -48,6 +48,7 @@ blog-tool/
 │   ├── data/                   ← 모든 페이지의 데이터 단일 출처 (TypeScript)
 │   │   ├── tools.ts            ← 계산기 메타 등록 (slug, title, order, badges)
 │   │   ├── reports.ts          ← 리포트 메타 등록
+│   │   ├── categories.ts       ← 계산기·리포트 분류 이름
 │   │   ├── noindexPaths.ts     ← 검색 색인 제외 목록 (sitemap 에서도 뺀다)
 │   │   └── <feature>.ts        ← 페이지별 데이터 파일
 │   │
@@ -165,15 +166,11 @@ public/scripts/<slug>.js
 ## 7. 등록 체크포인트 (신규 페이지)
 
 계산기:
-- [ ] `src/data/tools.ts` — slug, title, order, badges
-- [ ] `src/pages/tools/index.astro` — `topicBySlug` 카테고리 (누락 시 "기타")
-- [ ] `src/pages/index.astro` — `topicBySlug` 카테고리 (누락 시 "기타")
+- [ ] `src/data/tools.ts` — slug, title, order, category, badges
 - [ ] 페이지 `.astro` 파일 — `scss/pages/_<slug>.scss` import 추가
 - [ ] `public/sitemap.xml` — URL 추가
 
 리포트:
-- [ ] `src/data/reports.ts` — slug, title, order
-- [ ] `src/pages/reports/index.astro` — eyebrow, tags, category
-- [ ] `src/pages/index.astro` — category, isNew
+- [ ] `src/data/reports.ts` — slug, title, order, category, eyebrow, tags, isNew
 - [ ] 페이지 `.astro` 파일 — `scss/pages/_<slug>.scss` import 추가
 - [ ] `public/sitemap.xml` — URL 추가

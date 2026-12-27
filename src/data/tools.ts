@@ -1,3 +1,5 @@
+import type { ToolCategory } from "./categories";
+
 export type PreviewStat = {
   label: string;    // '월 실수령', '총보상' 등
   value: string;    // '341만', '1.2억' 등
@@ -10,7 +12,7 @@ export type ToolMeta = {
   description: string;
   order: number;
   eyebrow?: string;
-  category?: string;
+  category: ToolCategory;
   iframeReady?: boolean;
   badges?: string[];
   previewStats?: PreviewStat[];
@@ -23,7 +25,7 @@ export const tools: ToolMeta[] = [
     description: "원화 실현손익 합산, 기본공제와 국세·지방세, 추가 이익·손실 실현 시나리오를 비교합니다.",
     order: 0,
     eyebrow: "해외주식 세금",
-    category: "투자·재테크",
+    category: "투자·은퇴",
     badges: ["신규"],
     previewStats: [
       { label: "기본공제", value: "연 250만원", context: "일반 모드·전체 계좌 합산에 한 번" },
@@ -49,7 +51,7 @@ export const tools: ToolMeta[] = [
     description: "KBO 선수 연봉 입력 → 세후 월 실수령·리그 내 상위 몇%·구단별 평균 대비·류현진 등 대표 선수 비교.",
     order: 0,
     eyebrow: "KBO 연봉",
-    category: "스포츠",
+    category: "스포츠·레저",
     badges: ["신규", "추천"],
     previewStats: [
       { label: "리그 평균", value: "1.75억" },
@@ -62,7 +64,7 @@ export const tools: ToolMeta[] = [
     description: "집·토지·상가를 팔 때 낼 세금을 계산하고, 2027년 다주택 중과 완화 등 파는 해별 차이를 비교하세요.",
     order: 0,
     eyebrow: "양도소득세",
-    category: "부동산·세금",
+    category: "세금·연말정산",
     badges: ["신규", "추천"],
     previewStats: [
       { label: "1주택 비과세", value: "12억 이하" },
@@ -75,7 +77,7 @@ export const tools: ToolMeta[] = [
     description: "배우자·자녀·부모 등 관계별 공제 한도, 누진세율, 신고세액공제까지 한 번에 계산. 10년 분할 증여 전략 포함.",
     order: 0,
     eyebrow: "증여세",
-    category: "부동산·세금",
+    category: "세금·연말정산",
     badges: ["추천"],
     previewStats: [
       { label: "성인 자녀 공제", value: "5,000만원" },
@@ -88,7 +90,7 @@ export const tools: ToolMeta[] = [
     description: "배우자 10년 합산 6억원 공제와 해외주식 양도세 절세 효과, 2025년 이후 증여분 1년 이내 매도 경고를 함께 계산합니다.",
     order: 0,
     eyebrow: "배우자 주식 증여",
-    category: "투자·재테크",
+    category: "세금·연말정산",
     badges: ["신규", "추천"],
     previewStats: [
       { label: "배우자 공제", value: "6억원" },
@@ -101,7 +103,7 @@ export const tools: ToolMeta[] = [
     description: "급락 후 반등, 등락 반복 등 시장 흐름을 직접 설정해 코스피200과 2배 레버리지 ETF 손익, 원금 회복 필요 상승률을 비교합니다.",
     order: 0,
     eyebrow: "레버리지 ETF 계산기",
-    category: "투자·재테크",
+    category: "투자·은퇴",
     badges: ["신규", "투자", "레버리지 ETF"],
     previewStats: [
       { label: "박스권 프리셋 디케이", value: "약 -5.36%p" },
@@ -114,7 +116,7 @@ export const tools: ToolMeta[] = [
     description: "기존 발행주식수, 신주 수, 투자금액, 현재 주가를 넣어 신주 발행가·투자자 지분율·기존 주주 희석률·희석 상쇄 필요 상승률을 계산합니다.",
     order: 0,
     eyebrow: "유상증자 희석",
-    category: "투자·재테크",
+    category: "투자·은퇴",
     badges: ["신규", "투자", "지분희석"],
     previewStats: [
       { label: "네이버 예시 희석률", value: "약 4.5%" },
@@ -127,7 +129,7 @@ export const tools: ToolMeta[] = [
     description: "에어컨 소비전력·사용 시간으로 월 전기요금 추가분과 누진 구간을 계산합니다. 인버터 보정, 여름 완화 구간 자동 적용.",
     order: 0,
     eyebrow: "에어컨 전기요금",
-    category: "생활·유틸리티",
+    category: "여행·생활비",
     badges: ["신규", "여름"],
     previewStats: [
       { label: "벽걸이 중형·8h", value: "월 +3~6만원" },
@@ -140,7 +142,7 @@ export const tools: ToolMeta[] = [
     description: "약정기간, 사용개월, 월요금, 할인액, 사은품으로 예상 위약금과 통신사 갈아타기 손익분기점을 계산합니다.",
     order: 52.1,
     eyebrow: "통신비 위약금",
-    category: "생활·유틸리티",
+    category: "여행·생활비",
     badges: ["신규", "통신비", "위약금"],
     previewStats: [
       { label: "결과", value: "예상 위약금" },
@@ -153,7 +155,7 @@ export const tools: ToolMeta[] = [
     description: "월 배당금 목표 입력 → CONY·YMAX·SCHD 등 ETF별 필요 투자금 자동 계산. 세전·세후 구분, 위험도 비교.",
     order: 0,
     eyebrow: "배당 목표 역산",
-    category: "투자·재테크",
+    category: "투자·은퇴",
     badges: ["신규", "추천"],
     previewStats: [
       { label: "월 100만원", value: "CONY 기준 1,500만" },
@@ -166,7 +168,7 @@ export const tools: ToolMeta[] = [
     description: "미국주식 배당금 세후 실수령 계산. 원천징수 15% + 금융소득종합과세 기준 반영.",
     order: 0,
     eyebrow: "미국 배당세",
-    category: "투자·재테크",
+    category: "투자·은퇴",
     badges: ["신규"],
     previewStats: [
       { label: "원천징수", value: "15%" },
@@ -179,7 +181,7 @@ export const tools: ToolMeta[] = [
     description: "국내 ETF(15.4%) vs 미국 ETF(15%) vs ISA 계좌(비과세) 분배금 세후 실수령 비교.",
     order: 0,
     eyebrow: "ETF 분배금 세후",
-    category: "투자·재테크",
+    category: "투자·은퇴",
     badges: ["신규"],
     previewStats: [
       { label: "국내 ETF", value: "15.4%" },
@@ -192,7 +194,7 @@ export const tools: ToolMeta[] = [
     description: "일반형·서민형·농어민형 선택 후 납입액·수익률·기간 입력 → 비과세 혜택·절세액·만기 수령액을 일반 계좌와 자동 비교.",
     order: 0,
     eyebrow: "ISA 절세",
-    category: "투자·재테크",
+    category: "투자·은퇴",
     iframeReady: false,
     badges: ["신규", "추천"],
     previewStats: [
@@ -206,7 +208,7 @@ export const tools: ToolMeta[] = [
     description: "1회 거래금액·월 거래 횟수 입력 → 키움·토스·삼성 등 주요 증권사 연간 수수료 자동 비교. 국내·미국주식 선택 가능.",
     order: 0,
     eyebrow: "증권사 수수료",
-    category: "compare",
+    category: "투자·은퇴",
     iframeReady: false,
     badges: ["신규", "추천"],
     previewStats: [
@@ -220,7 +222,7 @@ export const tools: ToolMeta[] = [
     description: "내 연봉을 입력하면 S·A·B·C 티어와 전체 상위 %를 즉시 확인. 70개+ 기업 영끌 연봉 비교.",
     order: 0,
     eyebrow: "연봉 티어",
-    category: "compare",
+    category: "연봉·이직",
     iframeReady: false,
     badges: ["신규", "추천"],
     previewStats: [
@@ -234,7 +236,7 @@ export const tools: ToolMeta[] = [
     description: "삼성전자, SK하이닉스, 현대자동차의 직급별 성과급과 2026~2028 총보상 시나리오를 비교하는 페이지",
     order: 1,
     eyebrow: "Bonus Tool",
-    category: "simulator",
+    category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -248,7 +250,7 @@ export const tools: ToolMeta[] = [
     description: "호봉과 담임·보직·기간제 여부를 입력하면 2026년 봉급표로 교사 월급과 세후 실수령액, 연봉을 바로 계산합니다.",
     order: 1.6,
     eyebrow: "교사 연봉",
-    category: "calculator",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["신규", "교사", "호봉"],
     previewStats: [
@@ -262,7 +264,7 @@ export const tools: ToolMeta[] = [
     description: "9급·8급·7급 호봉과 가족 수를 입력하면 2026년 공식 봉급표로 월급과 세후 실수령액, 연봉을 계산합니다.",
     order: 1.65,
     eyebrow: "공무원 연봉",
-    category: "calculator",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["신규", "공무원", "호봉"],
     previewStats: [
@@ -276,7 +278,7 @@ export const tools: ToolMeta[] = [
     description: "경찰·소방 계급과 호봉을 입력하면 2026년 공식 봉급표로 월급과 세후 실수령액, 연봉을 바로 계산합니다.",
     order: 1.66,
     eyebrow: "경찰·소방 연봉",
-    category: "calculator",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["신규", "경찰", "소방", "호봉"],
     previewStats: [
@@ -290,7 +292,7 @@ export const tools: ToolMeta[] = [
     description: "병사, 부사관, 장교 계급과 호봉을 선택하면 2026년 공식 봉급과 세후 실수령액을 바로 계산합니다.",
     order: 1.661,
     eyebrow: "군인 월급 계산기",
-    category: "calculator",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["신규", "병사", "부사관", "장교"],
     previewStats: [
@@ -304,7 +306,7 @@ export const tools: ToolMeta[] = [
     description: "월 납입액과 복무 기간, 정부 매칭지원금 비율을 입력하면 전역 시 받을 수 있는 총수령액을 바로 계산합니다.",
     order: 1.662,
     eyebrow: "장병내일준비적금",
-    category: "calculator",
+    category: "투자·은퇴",
     iframeReady: true,
     badges: ["신규", "전역 목돈", "매칭지원금"],
     previewStats: [
@@ -318,7 +320,7 @@ export const tools: ToolMeta[] = [
     description: "병원 유형(빅5·대학병원·종합병원·중소병원·보건소·요양병원)과 연차, 나이트 근무 횟수를 입력하면 2026년 기준 연봉과 월 실수령액 범위를 추정하는 페이지",
     order: 1.67,
     eyebrow: "간호사 연봉",
-    category: "calculator",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["신규", "간호사", "연봉"],
     previewStats: [
@@ -332,7 +334,7 @@ export const tools: ToolMeta[] = [
     description: "세전 연봉을 넣으면 월 실수령액을, 세후 월급(네트)을 넣으면 세전 연봉을 계산합니다. 병원별·전공과별 평균 연봉도 볼 수 있습니다.",
     order: 1.68,
     eyebrow: "의사 연봉",
-    category: "calculator",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["의사", "연봉"],
     previewStats: [
@@ -346,7 +348,7 @@ export const tools: ToolMeta[] = [
     description: "대학병원 채용 공고나 내 연봉을 고르면 약사 월 실수령액을 바로 계산합니다. 경력별 월급과 약국 운영 소득 비교 포함.",
     order: 1.69,
     eyebrow: "약사 연봉",
-    category: "calculator",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["약사", "병원약사", "연봉"],
     previewStats: [
@@ -360,7 +362,7 @@ export const tools: ToolMeta[] = [
     description: "대학 구분과 직급, 내 연봉을 입력하면 교수 평균보다 얼마나 많고 적은지 계산합니다.",
     order: 1.71,
     eyebrow: "교수 연봉",
-    category: "calculator",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["신규", "교수", "연봉"],
     previewStats: [
@@ -374,7 +376,7 @@ export const tools: ToolMeta[] = [
     description: "성과급과 연봉을 넣으면 연말정산 기준으로 늘어나는 소득세·4대보험을 빼고 세후 실수령액을 계산합니다.",
     order: 1.5,
     eyebrow: "Bonus Tax Tool",
-    category: "simulator",
+    category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "성과급", "세후"],
     previewStats: [
@@ -388,7 +390,7 @@ export const tools: ToolMeta[] = [
     description: "삼성전자, SK하이닉스, DB하이텍 등 반도체 기업 성과급을 연봉·월급·성과급률 기준으로 세전·세후 비교하는 시뮬레이션 계산기",
     order: 1.7,
     eyebrow: "반도체 성과급 비교",
-    category: "simulator",
+    category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "성과급", "시뮬레이션"],
     previewStats: [
@@ -402,7 +404,7 @@ export const tools: ToolMeta[] = [
     description: "연봉, 성과급, 배우자 소득을 합쳐 평균 가구소득과 기준 중위소득의 몇 %인지 바로 보여줍니다.",
     order: 2,
     eyebrow: "Household Income Tool",
-    category: "calculator",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -416,7 +418,7 @@ export const tools: ToolMeta[] = [
     description: "본인과 배우자가 다니는 대기업을 고르면 합산 연봉, 가구소득 전국 순위, 생활비 차감 후 잉여자금을 계산하는 페이지",
     order: 2.5,
     eyebrow: "맞벌이 가구소득",
-    category: "compare",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -430,7 +432,7 @@ export const tools: ToolMeta[] = [
     description: "남편 연봉, 아내 연봉, 대출, 육아비, 생활비, 투자금을 입력하면 월 잉여현금, 저축률, 10억 도달 예상 기간을 계산합니다.",
     order: 2.55,
     eyebrow: "부부 현금흐름",
-    category: "calculator",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["신규", "맞벌이", "생활비", "저축률"],
     previewStats: [
@@ -444,7 +446,7 @@ export const tools: ToolMeta[] = [
     description: "신생아부터 돌까지 월령별 사용량을 자동 계산하고, 하기스·팸퍼스·보솜이 등 브랜드별 총비용을 비교하는 페이지",
     order: 3,
     eyebrow: "육아 양육",
-    category: "parenting",
+    category: "육아 비용",
     iframeReady: true,
     badges: ["신규"],
     previewStats: [
@@ -458,7 +460,7 @@ export const tools: ToolMeta[] = [
     description: "2026년 4대보험·소득세 반영 연봉별 월 실수령액과 인상 시나리오별 월급 변화를 비교",
     order: 4,
     eyebrow: "Salary Tool",
-    category: "calculator",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["추천"],
     previewStats: [
@@ -472,7 +474,7 @@ export const tools: ToolMeta[] = [
     description: "같은 월급에서 2026·2027 국민연금, 건강보험·장기요양, 고용보험 근로자 공제액이 얼마나 달라지는지 항목별로 비교합니다.",
     order: 4.1,
     eyebrow: "4대보험",
-    category: "calculator",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["업데이트", "2027", "급여명세서"],
     previewStats: [
@@ -486,7 +488,7 @@ export const tools: ToolMeta[] = [
     description: "2027년 최저임금 시급 10,700원으로 주휴수당 포함 월급과 세후 실수령액을 계산합니다. 2026년 금액과 비교 포함.",
     order: 4.1,
     eyebrow: "최저임금",
-    category: "calculator",
+    category: "연봉·이직",
     iframeReady: false,
     badges: ["NEW", "2027", "주휴수당"],
     previewStats: [
@@ -500,7 +502,7 @@ export const tools: ToolMeta[] = [
     description: "2026년 건강보험료율 인상 기준으로 월급·연봉별 2025년 대비 월 증가액과 연간 부담 변화를 비교합니다.",
     order: 4.35,
     eyebrow: "건보료 인상",
-    category: "calculator",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["신규", "2026", "4대보험"],
     previewStats: [
@@ -514,7 +516,7 @@ export const tools: ToolMeta[] = [
     description: "월급이나 연봉으로 2027 건강보험료와 장기요양보험료 본인 부담 합계를 계산하고 2026년과 비교합니다.",
     order: 4.4,
     eyebrow: "건강보험료 계산",
-    category: "calculator",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["2027", "시뮬레이션", "4대보험"],
     previewStats: [
@@ -528,7 +530,7 @@ export const tools: ToolMeta[] = [
     description: "평균임금, 고용보험 가입기간, 나이, 퇴사 사유를 입력해 2027년 하한액을 반영한 예상 구직급여액과 수급기간을 계산합니다.",
     order: 4.6,
     eyebrow: "구직급여",
-    category: "calculator",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["2027", "퇴사"],
     previewStats: [
@@ -542,7 +544,7 @@ export const tools: ToolMeta[] = [
     description: "연봉·근속연수·ETF 수익률 입력 → DB형 vs DC형 퇴직금 자동 비교. 임금 피크제·이직 계획별 시뮬레이션. DC형 전환 시 얼마나 유리한지 즉시 확인.",
     order: 4.8,
     eyebrow: "퇴직연금 전환 계산기",
-    category: "투자·재테크",
+    category: "투자·은퇴",
     iframeReady: false,
     badges: ["신규", "추천"],
     previewStats: [
@@ -556,7 +558,7 @@ export const tools: ToolMeta[] = [
     description: "임금피크제 전후 연봉, 근속연수, DC 운용수익률을 입력해 퇴직연금 DB형 유지와 DC형 전환 예상 금액을 비교하는 간이 계산기입니다.",
     order: 4.85,
     eyebrow: "임금피크제 퇴직금",
-    category: "투자·재테크",
+    category: "투자·은퇴",
     iframeReady: false,
     badges: ["신규", "임금피크제", "DB·DC"],
     previewStats: [
@@ -570,7 +572,7 @@ export const tools: ToolMeta[] = [
     description: "근속연수·정산금액을 입력하면 근속연수공제·환산급여공제를 적용한 퇴직소득세를 계산합니다. 중간정산 없이 계속근무했을 때와 세금 차이까지 비교하고, 법정 중간정산 사유도 확인하세요.",
     order: 4.86,
     eyebrow: "퇴직소득세 계산기",
-    category: "투자·재테크",
+    category: "투자·은퇴",
     iframeReady: false,
     badges: ["신규", "퇴직소득세", "중간정산"],
     previewStats: [
@@ -584,7 +586,7 @@ export const tools: ToolMeta[] = [
     description: "평균임금 기준 퇴직금과 세후 추정액을 계산하는 페이지",
     order: 5,
     eyebrow: "Retirement Tool",
-    category: "calculator",
+    category: "연봉·이직",
     iframeReady: true,
     previewStats: [
       { label: "퇴직금 세전", value: "4,166만", context: "5천만·10년" },
@@ -597,7 +599,7 @@ export const tools: ToolMeta[] = [
     description: "현재 연봉과 목표 연봉의 세전 실수령 차이를 비교하는 페이지",
     order: 6,
     eyebrow: "Negotiation Tool",
-    category: "calculator",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["추천"],
     previewStats: [
@@ -611,7 +613,7 @@ export const tools: ToolMeta[] = [
     description: "육아휴직 급여와 복직 후 수입을 비교해 버퍼를 계산하는 페이지",
     order: 7,
     eyebrow: "Parental Leave Tool",
-    category: "calculator",
+    category: "출산·육아 제도",
     iframeReady: true,
     previewStats: [
       { label: "가구 수령액", value: "월 200만+" },
@@ -624,7 +626,7 @@ export const tools: ToolMeta[] = [
     description: "연봉과 사업부를 입력하면 삼성전자 OPI·TAI와 2027년 초 지급될 DS 특별경영성과급 추정액을 바로 계산합니다. 월 실수령 추정과 부부 합산, 직급별 비교표 포함.",
     order: 8,
     eyebrow: "Samsung Tool",
-    category: "simulator",
+    category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -638,7 +640,7 @@ export const tools: ToolMeta[] = [
     description: "영업이익 10% 안 적용 시 직급별 예상 수령액 계산. SK하이닉스·삼성전자 DS 재원 비율 비교 포함.",
     order: 8.1,
     eyebrow: "삼성전기 성과급",
-    category: "simulator",
+    category: "성과급 비교",
     badges: ["NEW", "삼성전기"],
     previewStats: [
       { label: "1.5조 기준 1인 평균", value: "1,250만원" },
@@ -651,7 +653,7 @@ export const tools: ToolMeta[] = [
     description: "5억 원·연 1.5% 대표 시나리오를 기준으로 사내 주택대출 복지의 연간 이자 절감액, 월 절감액, 세전 연봉 환산액을 계산합니다.",
     order: 8.2,
     eyebrow: "삼성전자 복지",
-    category: "calculator",
+    category: "부동산·집 마련",
     iframeReady: true,
     badges: ["신규", "복지", "주택대출", "시뮬레이션"],
     previewStats: [
@@ -665,7 +667,7 @@ export const tools: ToolMeta[] = [
     description: "SK하이닉스 PS·PI 성과급을 직급·연봉 기준으로 계산하고 세후 실수령, 부부 합산 총보상, 월 체감액을 확인하는 페이지",
     order: 9,
     eyebrow: "SK Hynix Tool",
-    category: "simulator",
+    category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -679,7 +681,7 @@ export const tools: ToolMeta[] = [
     description: "H&A·HE·VS·BS 사업부별 PI 지급률과 기본급을 입력해 세전·세후 성과급을 계산하고 삼성전자·SK하이닉스와 비교하는 페이지",
     order: 9.5,
     eyebrow: "LG Electronics Tool",
-    category: "simulator",
+    category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "추정"],
     previewStats: [
@@ -693,7 +695,7 @@ export const tools: ToolMeta[] = [
     description: "현대자동차 임단협 성과급 패키지를 직급·연봉·월 기본급 기준으로 계산하고 자사주 포함 세후 실수령과 부부 합산을 확인하는 페이지",
     order: 10,
     eyebrow: "Hyundai Tool",
-    category: "simulator",
+    category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -707,7 +709,7 @@ export const tools: ToolMeta[] = [
     description: "카카오, 네이버, 쿠팡, 크래프톤, 라인플러스, 토스 6개사 성과급 구조와 RSU·스톡옵션 포함 총보상을 비교합니다. 내 연봉 기준 예상 현금 PI를 즉시 계산해보세요.",
     order: 10.4,
     eyebrow: "IT 플랫폼 성과급",
-    category: "simulator",
+    category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "추정"],
     previewStats: [
@@ -721,7 +723,7 @@ export const tools: ToolMeta[] = [
     description: "KB국민은행·신한은행·하나은행·우리은행·미래에셋증권 등 금융권 성과급 구조를 업권별로 비교합니다. 내 연봉 기준 예상 성과급을 즉시 계산하세요.",
     order: 10.5,
     eyebrow: "금융권 성과급",
-    category: "simulator",
+    category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "추정"],
     previewStats: [
@@ -735,7 +737,7 @@ export const tools: ToolMeta[] = [
     description: "HD현대중공업, 한화오션, 삼성중공업 성과급을 월급 n개월, 고정 격려금, 성과급률 기준으로 비교하는 계산기",
     order: 10.6,
     eyebrow: "Shipbuilding Bonus Tool",
-    category: "simulator",
+    category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "추정", "성과급"],
     previewStats: [
@@ -749,7 +751,7 @@ export const tools: ToolMeta[] = [
     description: "현대차, 기아, 현대모비스, 한국GM, 르노코리아 성과급을 같은 연봉·월급 기준으로 비교하는 계산기. 자사주 참고 포함.",
     order: 10.7,
     eyebrow: "자동차 성과급 비교",
-    category: "simulator",
+    category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "추정", "성과급"],
     previewStats: [
@@ -763,7 +765,7 @@ export const tools: ToolMeta[] = [
     description: "SK이노베이션, GS칼텍스, S-OIL(에쓰오일), HD현대오일뱅크, 롯데케미칼 성과급을 같은 연봉 기준으로 비교하는 계산기.",
     order: 10.8,
     eyebrow: "정유 성과급 비교",
-    category: "simulator",
+    category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "추정", "성과급"],
     previewStats: [
@@ -777,7 +779,7 @@ export const tools: ToolMeta[] = [
     description: "첫만남이용권, 부모급여, 아동수당을 합쳐 아이 두 돌 전까지 받을 수 있는 총액을 계산하는 페이지",
     order: 11,
     eyebrow: "Birth Support Tool",
-    category: "support",
+    category: "출산·육아 제도",
     iframeReady: true,
     badges: ["추천"],
     previewStats: [
@@ -791,7 +793,7 @@ export const tools: ToolMeta[] = [
     description: "출생일·출생순위·거주지역을 입력하면 2027 출산지원금과 부모급여·아동수당 예상 총액을 바로 계산. 첫 1년·두 돌까지 합계와 7월 출생아부터 적용 예정인 개편안 비교 포함.",
     order: 11.5,
     eyebrow: "출산지원금 계산",
-    category: "support",
+    category: "출산·육아 제도",
     iframeReady: true,
     badges: ["출산지원금", "육아", "2027"],
     previewStats: [
@@ -805,7 +807,7 @@ export const tools: ToolMeta[] = [
     description: "가구원 수와 월 소득인정액으로 2027 기준 중위소득 비율과 생계·의료·주거·교육급여 기준을 비교합니다. 2026년 비교와 월 소득 단순 비교를 제공합니다.",
     order: 11.7,
     eyebrow: "복지급여 계산",
-    category: "support",
+    category: "복지·지원금",
     iframeReady: true,
     badges: ["공식", "시뮬레이션"],
     previewStats: [
@@ -819,7 +821,7 @@ export const tools: ToolMeta[] = [
     description: "가구원 수, 월소득, 재산을 입력해 2027년 생계급여 선정기준 대비 소득인정액과 예상 생계급여액을 간이 계산합니다.",
     order: 11.71,
     eyebrow: "생계급여 소득인정액",
-    category: "support",
+    category: "복지·지원금",
     iframeReady: true,
     badges: ["신규", "생계급여", "2027"],
     previewStats: [
@@ -833,7 +835,7 @@ export const tools: ToolMeta[] = [
     description: "가구 형태, 소득, 재산을 입력해 2026년 기초연금 선정기준 대비 소득인정액과 예상 기초연금액을 자가 점검용으로 계산합니다.",
     order: 11.72,
     eyebrow: "기초연금 수급 가능성",
-    category: "support",
+    category: "복지·지원금",
     iframeReady: true,
     badges: ["신규", "기초연금", "2026"],
     previewStats: [
@@ -847,7 +849,7 @@ export const tools: ToolMeta[] = [
     description: "아이 생년월, 소득, 돌봄시간을 입력해 가족돌봄수당(조부모 돌봄수당) 신청 가능성과 예상 지원금을 자가 점검용으로 계산합니다.",
     order: 11.73,
     eyebrow: "가족돌봄수당 자가점검",
-    category: "support",
+    category: "복지·지원금",
     iframeReady: true,
     badges: ["신규", "가족돌봄수당", "2026"],
     previewStats: [
@@ -861,7 +863,7 @@ export const tools: ToolMeta[] = [
     description: "본인·부모님 소득과 재산, 월세를 입력해 청년월세지원 신청 가능 여부와 예상 지원금을 자가 점검용으로 계산합니다.",
     order: 11.74,
     eyebrow: "청년월세지원 자가점검",
-    category: "support",
+    category: "복지·지원금",
     iframeReady: true,
     badges: ["신규", "청년월세지원", "2026"],
     previewStats: [
@@ -875,7 +877,7 @@ export const tools: ToolMeta[] = [
     description: "나이·재직 기업 형태·근무시간·월급여 입력하면 경기 청년 복지포인트와 중소기업 청년노동자 지원사업 예상 지원금을 동시에 계산합니다.",
     order: 11.75,
     eyebrow: "경기 청년 지원금",
-    category: "support",
+    category: "복지·지원금",
     iframeReady: true,
     badges: ["신규", "경기도", "청년", "복지포인트"],
     previewStats: [
@@ -889,7 +891,7 @@ export const tools: ToolMeta[] = [
     description: "나이·주택보유·소득수준·거주기간·수급자여부 입력하면 영구임대·매입임대·국민임대 당첨 가능성 점수와 추천 유형을 동시에 계산합니다.",
     order: 11.76,
     eyebrow: "고령자 임대주택",
-    category: "support",
+    category: "복지·지원금",
     iframeReady: true,
     badges: ["신규", "고령자", "임대주택", "당첨확률"],
     previewStats: [
@@ -903,7 +905,7 @@ export const tools: ToolMeta[] = [
     description: "가구원 수, 월소득, 재산, 거주 형태를 입력하면 주거급여 선정기준 통과 여부와 예상 기준임대료·수선비용을 바로 계산합니다.",
     order: 11.72,
     eyebrow: "주거급여 계산",
-    category: "support",
+    category: "복지·지원금",
     iframeReady: true,
     badges: ["주거급여", "기준임대료", "2026·2027"],
     previewStats: [
@@ -917,7 +919,7 @@ export const tools: ToolMeta[] = [
     description: "매출, 영업이익, 직원 수, 전년 성과급률을 입력하면 올해 성과급 체력 점수와 예상 성과급 세전·세후 금액을 계산합니다.",
     order: 3.57,
     eyebrow: "성과급 체력 진단",
-    category: "salary",
+    category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "성과급", "기업비교", "2026"],
     previewStats: [
@@ -927,13 +929,13 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "work-incentive-calculator",
-    title: "근로장려금 계산기 2026",
-    description: "가구유형, 총소득, 재산을 입력하면 2026년 기준 근로장려금 예상 지급액과 기한 후 신청 시 감액 여부를 바로 계산합니다.",
+    title: "근로장려금 계산기 2027",
+    description: "가구유형, 총소득, 재산을 입력하면 2027년에 신청할 근로장려금 예상 지급액과 감액 여부를 바로 계산합니다.",
     order: 11.73,
     eyebrow: "근로장려금 계산",
-    category: "support",
+    category: "복지·지원금",
     iframeReady: true,
-    badges: ["신규", "근로장려금", "기한후신청", "2026"],
+    badges: ["신규", "근로장려금", "기한후신청", "2027"],
     previewStats: [
       { label: "핵심 결과", value: "예상 지급액" },
       { label: "기한후신청", value: "95% 지급" }
@@ -941,13 +943,13 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "child-incentive-calculator",
-    title: "자녀장려금 계산기 2026",
-    description: "부부합산 소득, 자녀 수, 재산을 입력하면 2026년 기준 자녀별 예상 지급액과 자녀 1명·2명·3명 비교를 바로 계산합니다.",
+    title: "자녀장려금 계산기 2027",
+    description: "부부합산 소득, 자녀 수, 재산을 입력하면 2027년 5월에 신청할 자녀별 예상 지급액과 자녀 1명·2명·3명 비교를 바로 계산합니다.",
     order: 11.74,
     eyebrow: "자녀장려금 계산",
-    category: "support",
+    category: "복지·지원금",
     iframeReady: true,
-    badges: ["신규", "자녀장려금", "다자녀", "2026"],
+    badges: ["신규", "자녀장려금", "다자녀", "2027"],
     previewStats: [
       { label: "핵심 결과", value: "자녀별 지급액" },
       { label: "1인당 최대", value: "100만 원" }
@@ -959,7 +961,7 @@ export const tools: ToolMeta[] = [
     description: "전세보증금, 예금, 부채, 자동차를 입력해 기초생활수급자 재산 기준과 월 소득환산액 영향을 자가 점검합니다.",
     order: 11.72,
     eyebrow: "기초생활 재산 기준",
-    category: "support",
+    category: "복지·지원금",
     iframeReady: true,
     badges: ["신규", "재산 기준", "자가 점검"],
     previewStats: [
@@ -973,7 +975,7 @@ export const tools: ToolMeta[] = [
     description: "2026년 고유가 피해지원금 대상 유형과 거주 지역을 입력하면 얼마를 받을 수 있었는지 확인합니다. 신청은 2026년 7월 3일에 끝났습니다.",
     order: 11.75,
     eyebrow: "신청 종료",
-    category: "support",
+    category: "복지·지원금",
     iframeReady: true,
     badges: ["신청 종료", "2026"],
     previewStats: [
@@ -987,7 +989,7 @@ export const tools: ToolMeta[] = [
     description: "육아휴직 급여, 부모급여, 아동수당, 첫만남이용권을 합쳐 아이 두 돌까지 가구 총수령액을 계산하는 페이지",
     order: 12,
     eyebrow: "Household Cashflow Tool",
-    category: "support",
+    category: "출산·육아 제도",
     iframeReady: true,
     badges: ["대표", "추천"],
     previewStats: [
@@ -1001,7 +1003,7 @@ export const tools: ToolMeta[] = [
     description: "월 통상임금과 사용 개월 수로 2026년 육아휴직 급여 월별 수령액과 총액을 계산합니다. 상한·하한 70만 원 반영.",
     order: 13,
     eyebrow: "Parental Leave Pay Tool",
-    category: "support",
+    category: "출산·육아 제도",
     iframeReady: true,
     previewStats: [
       { label: "첫 3개월", value: "월 250만", context: "상한 기준" },
@@ -1014,7 +1016,7 @@ export const tools: ToolMeta[] = [
     description: "월 통상임금과 단축 전후 주 근로시간을 입력하면 회사 지급 임금, 고용보험 급여, 예상 월수령액을 계산합니다.",
     order: 13.2,
     eyebrow: "육아 단축근무 급여",
-    category: "support",
+    category: "출산·육아 제도",
     iframeReady: true,
     badges: ["신규", "육아", "고용보험"],
     previewStats: [
@@ -1028,7 +1030,7 @@ export const tools: ToolMeta[] = [
     description: "매매가·지역 유형·주택 보유 수를 입력하면 LTV 기반 최대 대출 가능액, 취득세·중개보수 포함 총 필요 현금, 월 상환액을 계산하는 페이지",
     order: 14,
     eyebrow: "부동산 계산기",
-    category: "realestate",
+    category: "부동산·집 마련",
     iframeReady: true,
     badges: ["신규"],
     previewStats: [
@@ -1042,7 +1044,7 @@ export const tools: ToolMeta[] = [
     description: "연봉과 보유 현금을 입력하면 DSR·LTV 기준 최대 대출 가능액과 적정 매매가, 연봉 대비 집값 배수(PIR), 월 상환 부담률을 계산하는 페이지",
     order: 14.45,
     eyebrow: "부동산 계산기",
-    category: "realestate",
+    category: "부동산·집 마련",
     iframeReady: true,
     badges: ["신규"],
     previewStats: [
@@ -1056,7 +1058,7 @@ export const tools: ToolMeta[] = [
     description: "갚을 금액과 수수료율, 대출받은 지 지난 기간 입력하면 중도상환수수료와 줄어드는 이자를 바로 계산. 대출 시기별 은행 수수료율표와 기다릴 때 내는 이자 비교 포함.",
     order: 14.5,
     eyebrow: "대출 계산기",
-    category: "realestate",
+    category: "부동산·집 마련",
     iframeReady: true,
     badges: ["신규", "부동산"],
     previewStats: [
@@ -1070,7 +1072,7 @@ export const tools: ToolMeta[] = [
     description: "대출 잔액과 현재·신규 금리 입력하면 월 납입금과 총이자 절감액, 중도상환수수료를 몇 달 만에 회수하는지 바로 계산. 2026년 은행 수수료율과 금리 차이별 예시표 포함.",
     order: 14.52,
     eyebrow: "대환대출 계산",
-    category: "realestate",
+    category: "대출·금융",
     iframeReady: true,
     badges: ["신규", "대출", "손익분기"],
     previewStats: [
@@ -1084,7 +1086,7 @@ export const tools: ToolMeta[] = [
     description: "대출잔액·현재 금리·변경 후 금리를 입력하면 월 상환액과 총이자 변화를 계산합니다. 0.25%p·0.5%p·1%p 빠른 비교표 제공.",
     order: 14.53,
     eyebrow: "대출이자 계산",
-    category: "realestate",
+    category: "대출·금융",
     iframeReady: true,
     badges: ["신규", "대출", "금리"],
     previewStats: [
@@ -1098,7 +1100,7 @@ export const tools: ToolMeta[] = [
     description: "병원비 영수증의 급여 본인부담금과 비급여 항목을 입력하면 실손보험 세대별 자기부담률, 통원 공제, 연간 한도를 반영해 예상 환급액을 계산합니다.",
     order: 14.54,
     eyebrow: "보험 계산기",
-    category: "support",
+    category: "보험·의료비",
     iframeReady: true,
     badges: ["신규", "보험", "비급여"],
     previewStats: [
@@ -1112,7 +1114,7 @@ export const tools: ToolMeta[] = [
     description: "매매·증여·상속 시 취득세, 지방교육세, 농어촌특별세, 총 납부세액을 주택 수·조정지역 여부에 따라 자동 계산합니다.",
     order: 14.6,
     eyebrow: "부동산 세금 계산",
-    category: "realestate",
+    category: "부동산·집 마련",
     iframeReady: true,
     badges: ["신규", "세금", "2026"],
     previewStats: [
@@ -1126,7 +1128,7 @@ export const tools: ToolMeta[] = [
     description: "평수와 시공 항목(샷시·도배·마루·욕실·주방)을 선택하면 최소·보통·고급 3구간 인테리어 견적을 즉시 계산합니다. 2026년 시세 기준.",
     order: 14.61,
     eyebrow: "인테리어 견적 계산",
-    category: "realestate",
+    category: "부동산·집 마련",
     iframeReady: false,
     badges: ["신규", "인테리어", "올수리", "2026"],
     previewStats: [
@@ -1140,7 +1142,7 @@ export const tools: ToolMeta[] = [
     description: "공시가격과 주택 수, 1세대 1주택 여부를 입력해 재산세·지방교육세·종합부동산세·농어촌특별세를 합산 추정합니다.",
     order: 14.62,
     eyebrow: "부동산 보유세 계산",
-    category: "realestate",
+    category: "부동산·집 마련",
     iframeReady: true,
     badges: ["신규", "보유세", "2026"],
     previewStats: [
@@ -1151,15 +1153,15 @@ export const tools: ToolMeta[] = [
   {
     slug: "formula-cost",
     title: "아기 분유 값 계산기",
-    description: "신생아부터 돌까지 월령별 사용량을 자동 계산하고, 매일 앱솔루트·남양 임페리얼·일동후디스 등 브랜드별 총비용을 비교하는 페이지",
+    description: "앱솔루트 명작·임페리얼·압타밀 등 분유 10종의 한 달 비용과 돌까지 총비용을 2026년 12월 판매가로 비교합니다.",
     order: 15,
     eyebrow: "육아 양육",
-    category: "parenting",
+    category: "육아 비용",
     iframeReady: true,
     badges: ["신규"],
     previewStats: [
-      { label: "돌까지 총 사용량", value: "약 40,000g" },
-      { label: "브랜드 절약액", value: "최대 60만원" },
+      { label: "돌까지 총 사용량", value: "약 37,800g" },
+      { label: "돌까지 비용", value: "약 99만~305만원" },
     ],
   },
   {
@@ -1168,7 +1170,7 @@ export const tools: ToolMeta[] = [
     description: "완모·혼합·완분 수유 방식별 12개월 누적 비용과 유축기 구매·렌탈 손익분기점, 분유 등급별 예상 지출을 비교합니다.",
     order: 15.2,
     eyebrow: "육아 비용 비교",
-    category: "parenting",
+    category: "육아 비용",
     iframeReady: true,
     badges: ["신규", "추정"],
     previewStats: [
@@ -1182,7 +1184,7 @@ export const tools: ToolMeta[] = [
     description: "하객 수, 보증 인원, 1인 식대, 스튜디오 촬영, 한복 대여, 돌상, 답례품을 입력해 돌잔치 총비용과 순부담액을 계산합니다.",
     order: 15.3,
     eyebrow: "돌잔치 예산",
-    category: "parenting",
+    category: "육아 비용",
     iframeReady: true,
     badges: ["신규", "추정", "돌잔치"],
     previewStats: [
@@ -1197,7 +1199,7 @@ export const tools: ToolMeta[] = [
     description: "부모 모두 육아휴직을 쓸 때 특례 적용 여부와 일반 육아휴직 대비 차액을 비교하는 페이지",
     order: 16,
     eyebrow: "6+6 Tool",
-    category: "support",
+    category: "출산·육아 제도",
     iframeReady: true,
     badges: ["신규"],
     previewStats: [
@@ -1211,7 +1213,7 @@ export const tools: ToolMeta[] = [
     description: "지역·티어·하객 수·식대·분담 비율을 기준으로 웨딩홀, 스드메, 예물, 신혼여행까지 한 번에 계산하는 예산 도구",
     order: 17,
     eyebrow: "Wedding Budget Tool",
-    category: "lifestyle",
+    category: "결혼·웨딩",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -1225,7 +1227,7 @@ export const tools: ToolMeta[] = [
     description: "성과급 세후 실수령을 계산하고, ETF에 투자하면 월 배당금이 얼마인지 바로 확인합니다. 삼성·하이닉스·현대차 성과급 시뮬레이션.",
     order: 1.6,
     eyebrow: "성과급 ETF 투자",
-    category: "투자·재테크",
+    category: "투자·은퇴",
     iframeReady: false,
     badges: ["신규", "추천"],
     previewStats: [
@@ -1239,7 +1241,7 @@ export const tools: ToolMeta[] = [
     description: "투자금과 ETF를 선택하면 월 예상 배당금·세후 실수령액을 즉시 계산합니다. CONY·JEPI·JEPQ·SCHD·나스닥100커버드콜 등 14개 ETF 프리셋, 목표 월배당 역산, ETF 비교표 제공.",
     order: 17.4,
     eyebrow: "월배당 ETF 계산기",
-    category: "투자·재테크",
+    category: "투자·은퇴",
     iframeReady: false,
     badges: ["신규", "추천"],
     previewStats: [
@@ -1253,7 +1255,7 @@ export const tools: ToolMeta[] = [
     description: "투자 원금과 배당수익률을 입력해 세후 월 배당금을 계산하거나, 목표 월 배당에 필요한 원금을 역산하는 계산기. 배당 재투자 10년·20년 시뮬레이션 포함.",
     order: 17.5,
     eyebrow: "배당 계산기",
-    category: "투자·재테크",
+    category: "투자·은퇴",
     iframeReady: true,
     badges: ["신규"],
     previewStats: [
@@ -1267,7 +1269,7 @@ export const tools: ToolMeta[] = [
     description: "매달 같은 금액을 넣었다면 얼마가 됐을지 S&P500·코스피·삼성전자·ETF 등 85개를 실제 시세로 비교",
     order: 18,
     eyebrow: "적립식 투자",
-    category: "투자·재테크",
+    category: "투자·은퇴",
     iframeReady: true,
     badges: ["업데이트", "추천"],
     previewStats: [
@@ -1281,7 +1283,7 @@ export const tools: ToolMeta[] = [
     description: "모은 돈과 월 투자금, 생활비를 넣으면 은퇴 자금과 은퇴 가능한 나이, 자산이 버티는 기간을 계산",
     order: 19,
     eyebrow: "조기 은퇴",
-    category: "투자·재테크",
+    category: "투자·은퇴",
     iframeReady: true,
     badges: ["업데이트", "추천"],
     previewStats: [
@@ -1295,7 +1297,7 @@ export const tools: ToolMeta[] = [
     description: "몸무게, 키, 머리둘레를 기준으로 성장 백분위를 참고용으로 계산하고 월령별 수유량, 발달 체크, 예방접종 흐름을 함께 보는 도구",
     order: 20,
     eyebrow: "육아 성장 계산기",
-    category: "parenting",
+    category: "육아 비용",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -1309,7 +1311,7 @@ export const tools: ToolMeta[] = [
     description: "육아휴직 18개월 여부, 남은 휴직·단축근무 기간, 2026년 기준 단축근무 예상 월급을 한 번에 계산하는 정책형 도구",
     order: 21,
     eyebrow: "육아 정책 계산기",
-    category: "support",
+    category: "출산·육아 제도",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -1323,7 +1325,7 @@ export const tools: ToolMeta[] = [
     description: "예식홀 식대, 보증인원, 하객 수, 평균 축의금을 넣어 결혼식 손익을 계산합니다.",
     order: 22,
     eyebrow: "결혼 예산 계산",
-    category: "lifestyle",
+    category: "결혼·웨딩",
     iframeReady: true,
     badges: ["신규"],
     previewStats: [
@@ -1337,7 +1339,7 @@ export const tools: ToolMeta[] = [
     description: "산전검사비, 분만비, 입원비, 산후조리 비용을 나눠 계산하고 지원금 차감 후 예상 본인부담액까지 보여주는 계산기",
     order: 23,
     eyebrow: "임신 출산 계산기",
-    category: "support",
+    category: "출산·육아 제도",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -1351,7 +1353,7 @@ export const tools: ToolMeta[] = [
     description: "현재 나이, 가입 시작 연도, 월소득 또는 보험료를 입력하면 조기·정상·연기 수령 기준 예상 월연금과 손익분기점을 비교하는 계산기",
     order: 24,
     eyebrow: "연금 계산기",
-    category: "투자·재테크",
+    category: "투자·은퇴",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -1365,7 +1367,7 @@ export const tools: ToolMeta[] = [
     description: "전세 보증금과 월세 조건을 같은 기준으로 환산해 실제 전환율, 법정 상한 초과 여부, 전세 vs 월세 총비용 차이를 비교합니다.",
     order: 24.5,
     eyebrow: "부동산 비교 계산",
-    category: "realestate",
+    category: "부동산·집 마련",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -1379,7 +1381,7 @@ export const tools: ToolMeta[] = [
     description: "IRP·DC 적립금과 월 추가 납입액을 기준으로 은퇴 시점 예상 적립금과 연금 수령·일시금 차이를 비교하는 계산기",
     order: 24.6,
     eyebrow: "투자 도구",
-    category: "investment",
+    category: "투자·은퇴",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -1393,7 +1395,7 @@ export const tools: ToolMeta[] = [
     description: "현재 자산, 생활비, 국민연금, 물가상승률, 운용수익률을 기준으로 은퇴 시점 필요 자산과 자산 고갈 예상 나이를 추정하는 계산기",
     order: 24.65,
     eyebrow: "은퇴·노후 계산",
-    category: "투자·재테크",
+    category: "투자·은퇴",
     iframeReady: true,
     badges: ["신규", "추정"],
     previewStats: [
@@ -1407,7 +1409,7 @@ export const tools: ToolMeta[] = [
     description: "월 납입액과 금리를 입력해 청년미래적금, 청년도약계좌, 일반 적금의 원금·이자·정부기여금·세후 만기 수령액을 비교합니다.",
     order: 24.67,
     eyebrow: "청년 정책적금",
-    category: "support",
+    category: "복지·지원금",
     iframeReady: true,
     badges: ["신규", "청년", "정책적금"],
     previewStats: [
@@ -1421,7 +1423,7 @@ export const tools: ToolMeta[] = [
     description: "현재 나이, 은퇴 목표 나이, 월 투자금, 적금 금리, ETF 기대수익률, 물가상승률을 입력하면 은퇴 시점 자산과 실질 구매력, 생활비 커버 기간을 비교합니다.",
     order: 24.68,
     eyebrow: "노후 준비 계산",
-    category: "투자·재테크",
+    category: "투자·은퇴",
     iframeReady: true,
     badges: ["신규", "시뮬레이션"],
     previewStats: [
@@ -1435,7 +1437,7 @@ export const tools: ToolMeta[] = [
     description: "비트코인·이더리움 등 가상자산을 매달 정액으로 적립했을 때 평균 매수가, 보유 수량, 현재 평가액, 수익률을 계산합니다.",
     order: 24.9,
     eyebrow: "가상자산 적립식 투자",
-    category: "투자·재테크",
+    category: "암호화폐",
     iframeReady: true,
     badges: ["신규", "시뮬레이션"],
     previewStats: [
@@ -1449,7 +1451,7 @@ export const tools: ToolMeta[] = [
     description: "전기차와 휘발유·디젤·LPG차의 보조금·취득세·충전비·유지비·보험료를 전부 합산해 5년·10년 총보유비용을 비교합니다. 손익분기점 연도를 즉시 확인하세요.",
     order: 25.55,
     eyebrow: "자동차 비용 비교",
-    category: "compare",
+    category: "여행·생활비",
     iframeReady: true,
     badges: ["신규", "시뮬레이션"],
     previewStats: [
@@ -1463,7 +1465,7 @@ export const tools: ToolMeta[] = [
     description: "비트코인·이더리움 등 가상자산 매도 시 양도차익, 250만원 공제, 예상 세금, 세후 순이익을 바로 계산하는 페이지",
     order: 25,
     eyebrow: "가상자산 세금",
-    category: "투자·재테크",
+    category: "암호화폐",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -1477,7 +1479,7 @@ export const tools: ToolMeta[] = [
     description: "국내 상장주식 대주주, 장외거래, 비상장주식 양도 시 예상 세액을 계산하고 손익통산과 기본공제까지 반영하는 계산기입니다.",
     order: 25.5,
     eyebrow: "주식 세금",
-    category: "investment",
+    category: "투자·은퇴",
     iframeReady: true,
     badges: ["세금", "국내주식", "2026"],
     previewStats: [
@@ -1491,7 +1493,7 @@ export const tools: ToolMeta[] = [
     description: "ChatGPT, Claude, Cursor, Perplexity 등 AI 도구 조합을 선택하면 월 구독료, 연간 비용, 중복 지출과 추천 스택을 한 번에 비교하는 계산기",
     order: 26,
     eyebrow: "AI Productivity Tool",
-    category: "ai",
+    category: "AI·생산성",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -1505,7 +1507,7 @@ export const tools: ToolMeta[] = [
     description: "월급, 반복 업무 시간, 절감 시간, AI 도구 비용을 기준으로 도입 후 체감 시급 상승과 투자 회수 기간을 계산하는 도구",
     order: 26.1,
     eyebrow: "AI Productivity Tool",
-    category: "ai",
+    category: "AI·생산성",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -1519,7 +1521,7 @@ export const tools: ToolMeta[] = [
     description: "ChatGPT, Claude, Copilot, Perplexity, Notion AI 등 AI 구독료를 합산하고 월 절감 시간 대비 ROI와 중복 구독 가능성을 점검하는 계산기",
     order: 26.2,
     eyebrow: "AI 구독비 계산",
-    category: "ai",
+    category: "AI·생산성",
     iframeReady: true,
     badges: ["신규", "추정"],
     previewStats: [
@@ -1533,7 +1535,7 @@ export const tools: ToolMeta[] = [
     description: "월급, 반복업무 시간, AI 도구 비용을 입력해 시간절감액과 연간 ROI를 계산합니다.",
     order: 26.25,
     eyebrow: "AI ROI 계산",
-    category: "ai",
+    category: "AI·생산성",
     iframeReady: true,
     badges: ["신규", "ROI"],
     previewStats: [
@@ -1547,7 +1549,7 @@ export const tools: ToolMeta[] = [
     description: "부업 시간, 예상 시급, AI 생산성 향상률, 도구 구독료를 입력하면 AI 사용 전후 수입과 도구비 차감 후 순수입을 계산합니다.",
     order: 26.26,
     eyebrow: "AI 부업 계산",
-    category: "ai",
+    category: "AI·생산성",
     iframeReady: true,
     badges: ["신규", "추정"],
     previewStats: [
@@ -1562,7 +1564,7 @@ export const tools: ToolMeta[] = [
       "자녀 학년, 과목 수, 학원비와 AI 학습 도구 구독료를 입력하면 월 절감액, 연간 절약액, 과목별 AI 대체 가능성을 계산합니다.",
     order: 26.27,
     eyebrow: "AI 교육비 비교",
-    category: "ai",
+    category: "AI·생산성",
     iframeReady: true,
     badges: ["신규", "시뮬레이션"],
     previewStats: [
@@ -1576,7 +1578,7 @@ export const tools: ToolMeta[] = [
     description: "자녀 수, 학교급, 과목, 지역을 입력하면 월·연간·누적 교육비와 또래 평균 대비 수준을 한 번에 계산. 기회비용 시뮬레이션 포함.",
     order: 26,
     eyebrow: "사교육비 계산기",
-    category: "parenting",
+    category: "육아 비용",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -1590,7 +1592,7 @@ export const tools: ToolMeta[] = [
     description: "지역·학교·학년·자녀 수 입력하면 국제학교 연간 학비와 월 부담액, 재학 기간 총비용까지 바로 계산. 제주·서울·송도 7개교 데이터 포함.",
     order: 26.1,
     eyebrow: "국제학교 학비",
-    category: "parenting",
+    category: "육아 비용",
     badges: ["신규"],
     previewStats: [
       { label: "제주 4개교", value: "학비 비교" },
@@ -1603,7 +1605,7 @@ export const tools: ToolMeta[] = [
     description: "아이 나이, 거주 지역, 맞벌이 여부, 기관 유형을 입력하면 보육료·유아학비 지원금 차감 후 어린이집과 유치원 월 실부담금을 비교합니다.",
     order: 26.05,
     eyebrow: "육아 비용 비교",
-    category: "parenting",
+    category: "육아 비용",
     iframeReady: true,
     badges: ["신규", "추정"],
     previewStats: [
@@ -1613,13 +1615,13 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "school-uniform-cost-calculator-2026",
-    title: "중학교 교복비 계산기 2026",
-    description: "동복·하복·생활복·체육복 품목과 수량을 입력하면 첫 교복 구매 총액과 지원금 차감 후 본인부담액을 계산합니다.",
+    title: "중학교 교복비 계산기 2027",
+    description: "동복·하복·생활복·체육복 단가와 수량을 입력하면 교복비 총액과 지원금을 뺀 본인부담액을 계산합니다. 2027학년도 상한가 포함.",
     order: 26.2,
     eyebrow: "교복비",
-    category: "parenting",
+    category: "육아 비용",
     iframeReady: true,
-    badges: ["신규", "교육비", "2026"],
+    badges: ["교육비", "2027"],
     previewStats: [
       { label: "정장형 평균", value: "26.6만", context: "교육부 전수조사" },
       { label: "생활형 평균", value: "15.3만", context: "교육부 전수조사" }
@@ -1631,7 +1633,7 @@ export const tools: ToolMeta[] = [
     description: "자녀 나이와 보육 형태를 입력하면 어린이집 순부담액과 베이비시터·단축근무 가정보육 비용을 정부지원금까지 반영해 바로 비교합니다.",
     order: 26.06,
     eyebrow: "육아 비용 비교",
-    category: "parenting",
+    category: "육아 비용",
     iframeReady: true,
     badges: ["신규", "추정"],
     previewStats: [
@@ -1645,7 +1647,7 @@ export const tools: ToolMeta[] = [
     description: "카시트·유모차·아기침대·젖병 세척기 등 출산 준비물을 가성비·중급·프리미엄 등급별로 선택하면 풀세트 총비용을 바로 계산합니다.",
     order: 26.07,
     eyebrow: "출산 준비 비용",
-    category: "parenting",
+    category: "육아 비용",
     iframeReady: true,
     badges: ["신규", "추정"],
     previewStats: [
@@ -1659,7 +1661,7 @@ export const tools: ToolMeta[] = [
     description: "주당 배달 횟수, 배달비, 쿠폰, 식재료비, 조리 시간까지 입력해 월간·연간 절약액과 손익분기 주문금액을 계산합니다.",
     order: 26.08,
     eyebrow: "생활비 절약",
-    category: "lifestyle",
+    category: "여행·생활비",
     iframeReady: true,
     badges: ["신규", "추정"],
     previewStats: [
@@ -1673,7 +1675,7 @@ export const tools: ToolMeta[] = [
     description: "임신 주수와 산모 나이, 보장 유형, 특약 선택 기준으로 예상 월 보험료 범위와 총 납입액을 계산합니다.",
     order: 27,
     eyebrow: "임신·출산 보험",
-    category: "support",
+    category: "출산·육아 제도",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -1687,7 +1689,7 @@ export const tools: ToolMeta[] = [
     description: "무주택기간, 부양가족 수, 청약통장 가입기간을 입력하면 총 84점 기준 청약 가점과 서울·수도권·지방 참고 당첨선을 바로 확인합니다.",
     order: 24.7,
     eyebrow: "청약 가점 계산",
-    category: "realestate",
+    category: "부동산·집 마련",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -1701,7 +1703,7 @@ export const tools: ToolMeta[] = [
     description: "항공권, 숙박, 식비, 교통비, 관광비, 쇼핑, 비상금까지 합쳐 일본·동남아·유럽·미주 여행 예산을 계산하는 도구",
     order: 27,
     eyebrow: "여행 예산 계산기",
-    category: "lifestyle",
+    category: "여행·생활비",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -1715,7 +1717,7 @@ export const tools: ToolMeta[] = [
     description: "친구·커플·가족 여행 후 선결제자, 불참 항목, 더치페이와 비율 분담을 반영해 누가 누구에게 얼마 보내면 되는지 계산합니다.",
     order: 27.1,
     eyebrow: "여행 정산 계산기",
-    category: "lifestyle",
+    category: "여행·생활비",
     iframeReady: true,
     badges: ["신규", "여행"],
     previewStats: [
@@ -1729,7 +1731,7 @@ export const tools: ToolMeta[] = [
     description: "출발지, 목적지 권역, 출발 월, 인원수를 기준으로 지금 예매와 기다렸다 예매하는 경우의 예상 항공권 차이를 계산합니다.",
     order: 27.2,
     eyebrow: "항공권 예매 타이밍",
-    category: "lifestyle",
+    category: "여행·생활비",
     iframeReady: true,
     badges: ["신규", "추정"],
     previewStats: [
@@ -1743,7 +1745,7 @@ export const tools: ToolMeta[] = [
     description: "거주 지역, 출산 유형, 소득 구간, 이용 기간을 입력하면 2026년 산모·신생아 건강관리 지원사업 기준 정부지원금과 예상 본인부담금을 계산합니다.",
     order: 27.35,
     eyebrow: "출산·산후관리",
-    category: "parenting",
+    category: "출산·육아 제도",
     iframeReady: true,
     badges: ["신규", "출산", "정부지원"],
     previewStats: [
@@ -1757,7 +1759,7 @@ export const tools: ToolMeta[] = [
     description: "가구원 수와 건강보험료를 입력해 2026년 산모·신생아 건강관리 지원사업의 기준중위소득 150% 해당 여부와 예외지원 확인 포인트를 계산합니다.",
     order: 27.36,
     eyebrow: "산후도우미 소득기준",
-    category: "parenting",
+    category: "출산·육아 제도",
     iframeReady: true,
     badges: ["신규", "출산", "소득기준"],
     previewStats: [
@@ -1771,7 +1773,7 @@ export const tools: ToolMeta[] = [
     description: "포스코·포스코퓨처엠·포스코인터내셔널·포스코이앤씨 계열사를 선택해 PI·PS 지급률과 월 기본급으로 세전·세후 성과급을 계산하고 삼성전자·LG전자 등과 비교하는 페이지",
     order: 27.4,
     eyebrow: "POSCO Group Tool",
-    category: "simulator",
+    category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "추정"],
     previewStats: [
@@ -1785,7 +1787,7 @@ export const tools: ToolMeta[] = [
     description: "두산에너빌리티 연봉과 성과급(PS) 지급률·월급 배수·직접 입력 금액으로 세전·세후 성과급을 계산하고 10~30% 시나리오별 예상 금액을 비교하는 페이지",
     order: 27.5,
     eyebrow: "Doosan Enerbility Tool",
-    category: "simulator",
+    category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "추정"],
     previewStats: [
@@ -1799,7 +1801,7 @@ export const tools: ToolMeta[] = [
     description: "한화오션·한화에어로스페이스 중 선택해 연봉과 성과급 지급률·월급 배수·직접 입력 금액으로 세전·세후 성과급을 계산하고 10~30% 시나리오별 예상 금액을 비교하는 페이지",
     order: 27.6,
     eyebrow: "Hanwha Group Tool",
-    category: "simulator",
+    category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "추정"],
     previewStats: [
@@ -1813,7 +1815,7 @@ export const tools: ToolMeta[] = [
     description: "카카오·네이버·토스·라인플러스·쿠팡의 성과급을 같은 연봉 기준으로 비교합니다. 회사별 지급률을 직접 조정해 세전·세후 예상액과 차이를 확인하세요.",
     order: 27.8,
     eyebrow: "빅테크 5사 Tool",
-    category: "simulator",
+    category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "추정"],
     previewStats: [
@@ -1827,7 +1829,7 @@ export const tools: ToolMeta[] = [
     description: "넥슨·넷마블·엔씨소프트·크래프톤의 성과급을 같은 연봉 기준으로 비교합니다. 회사별 지급률을 직접 조정해 세전·세후 예상액을 확인하고 신작 흥행 의존도 특성도 함께 안내합니다.",
     order: 27.85,
     eyebrow: "게임업계 4사 Tool",
-    category: "simulator",
+    category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "추정"],
     previewStats: [
@@ -1841,7 +1843,7 @@ export const tools: ToolMeta[] = [
     description: "대한항공·아시아나·제주항공·티웨이·진에어의 성과급을 같은 연봉 기준으로 비교합니다. 직군(조종사·승무원·일반직) 선택 후 회사별 지급률을 조정해 세전·세후 예상액을 확인하세요.",
     order: 27.9,
     eyebrow: "항공사 5사 Tool",
-    category: "simulator",
+    category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "추정"],
     previewStats: [
@@ -1855,7 +1857,7 @@ export const tools: ToolMeta[] = [
     description: "KT·SK텔레콤·LG유플러스 통신 3사의 성과급(PS)을 같은 연봉 기준으로 비교하고, 회사별 지급률을 직접 조정해 세전·세후 예상액과 차이를 계산하는 페이지",
     order: 27.7,
     eyebrow: "Telecom 3사 Tool",
-    category: "simulator",
+    category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "추정"],
     previewStats: [
@@ -1869,7 +1871,7 @@ export const tools: ToolMeta[] = [
     description: "매수가, 수량, 수수료, 증권거래세를 반영해 실제 본전 매도가와 목표 수익률 매도가를 즉시 계산합니다. 현재 주가 입력 시 지금 내 손익도 확인할 수 있습니다.",
     order: 27.3,
     eyebrow: "주식 계산기",
-    category: "investment",
+    category: "투자·은퇴",
     iframeReady: true,
     badges: ["신규", "주식"],
     previewStats: [
@@ -1883,7 +1885,7 @@ export const tools: ToolMeta[] = [
     description: "매수가와 현재가로 손실률과 본전까지 필요한 상승률을 계산하고, 추가매수 후 평균단가와 반등률별 손익을 비교합니다.",
     order: 27.31,
     eyebrow: "주식 계산기",
-    category: "investment",
+    category: "투자·은퇴",
     iframeReady: true,
     badges: ["신규", "주식"],
     previewStats: [
@@ -1897,7 +1899,7 @@ export const tools: ToolMeta[] = [
     description: "매수·매도 환율과 주가를 반영해 달러 수익률과 실제 원화 수익률 차이를 계산합니다.",
     order: 27.32,
     eyebrow: "미국주식 환율 계산",
-    category: "investment",
+    category: "투자·은퇴",
     iframeReady: true,
     badges: ["미국주식", "환율"],
     previewStats: [
@@ -1911,7 +1913,7 @@ export const tools: ToolMeta[] = [
     description: "목표 여행 예산과 출발 예정월을 입력하면 매달 필요한 여행 적금 금액과 하루 절약액을 계산합니다.",
     order: 27.25,
     eyebrow: "여행 예산",
-    category: "lifestyle",
+    category: "여행·생활비",
     iframeReady: true,
     badges: ["여행", "적금"],
     previewStats: [
@@ -1925,7 +1927,7 @@ export const tools: ToolMeta[] = [
     description: "전세대출 이자, 보증금 기회비용, 월세 납부액을 비교해 전세와 월세 중 유리한 선택을 계산합니다.",
     order: 24.55,
     eyebrow: "부동산 비용",
-    category: "realestate",
+    category: "부동산·집 마련",
     iframeReady: true,
     badges: ["전세", "월세"],
     previewStats: [
@@ -1939,7 +1941,7 @@ export const tools: ToolMeta[] = [
     description: "현재 임신 주수를 기준으로 남은 산부인과 검사 항목, 예상 검사비, 바우처 차감 후 본인부담액을 계산합니다.",
     order: 23.5,
     eyebrow: "임신 검사비",
-    category: "support",
+    category: "출산·육아 제도",
     iframeReady: true,
     badges: ["임신", "검사비", "추정"],
     previewStats: [
@@ -1953,7 +1955,7 @@ export const tools: ToolMeta[] = [
     description: "국민연금, 개인연금, 퇴직연금을 언제부터 받는 게 유리한지 계산합니다. 수령 나이별 누적액과 손익분기 나이를 비교합니다.",
     order: 24,
     eyebrow: "연금 수령 최적 나이",
-    category: "retire",
+    category: "투자·은퇴",
     iframeReady: true,
     badges: ["연금", "노후", "국민연금"],
     previewStats: [
@@ -1967,7 +1969,7 @@ export const tools: ToolMeta[] = [
     description: "총급여와 기납부 소득세로 예상 정산 결과를 확인하고, 카드 25% 문턱과 연금저축·IRP 추가 납입의 절세효과를 비교하세요.",
     order: 5.2,
     eyebrow: "연말정산 절세",
-    category: "calculator",
+    category: "세금·연말정산",
     iframeReady: true,
     badges: ["연말정산", "세금", "절세"],
     previewStats: [
@@ -1981,7 +1983,7 @@ export const tools: ToolMeta[] = [
     description: "기본급과 연장·야간·휴일 근로 시간을 입력하면 통상임금 기반 법정 수당을 자동 계산합니다. 포괄임금 초과 여부 확인 및 세후 실수령 증가액까지 한눈에 확인하세요.",
     order: 5.5,
     eyebrow: "야근수당 계산",
-    category: "calculator",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -1995,7 +1997,7 @@ export const tools: ToolMeta[] = [
     description: "전세 보증금·매매가·대출 금리·거주 기간을 입력하면 누적 순비용과 손익분기 전환 시점을 자동 계산합니다. 신혼부부 특례대출 조건 포함.",
     order: 14.55,
     eyebrow: "전세 vs 매매",
-    category: "realestate",
+    category: "부동산·집 마련",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
@@ -2009,7 +2011,7 @@ export const tools: ToolMeta[] = [
     description: "트래블카드, 은행 앱, 은행 창구, 공항, 현지 ATM 5가지 환전 방법의 실수령 외화와 수수료를 한 번에 비교합니다.",
     order: 25,
     eyebrow: "여행 환전 비교",
-    category: "travel",
+    category: "여행·생활비",
     iframeReady: true,
     badges: ["환전", "트래블카드", "여행"],
     previewStats: [
@@ -2023,7 +2025,7 @@ export const tools: ToolMeta[] = [
     description: "여행 국가와 결제 금액으로 최대 택스프리 환급액과 최소금액 충족 여부를 원화로 계산합니다.",
     order: 25.05,
     eyebrow: "여행 쇼핑",
-    category: "travel",
+    category: "여행·생활비",
     iframeReady: true,
     badges: ["신규", "여행", "택스프리"],
     previewStats: [
@@ -2037,7 +2039,7 @@ export const tools: ToolMeta[] = [
     description: "엔비디아, 애플, 아마존, 마이크로소프트, 테슬라, 오라클의 직급(레벨)별 연봉을 levels.fyi 기준으로 원화로 환산합니다.",
     order: 25.7,
     eyebrow: "미국 빅테크 연봉",
-    category: "compare",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["신규", "빅테크 연봉"],
     previewStats: [
@@ -2051,7 +2053,7 @@ export const tools: ToolMeta[] = [
     description: "진료비·비급여·약제비를 입력하면 실손보험 예상 환급액, 자기부담금, 무청구 할인 손실을 비교해 청구 권장 여부를 알려줍니다.",
     order: 70.2,
     eyebrow: "실손 청구 실익",
-    category: "생활·유틸리티",
+    category: "보험·의료비",
     iframeReady: true,
     badges: ["신규"],
     previewStats: [
@@ -2065,7 +2067,7 @@ export const tools: ToolMeta[] = [
     description: "현재 통신 요금과 알뜰폰 요금을 입력하면 2년 누적 절약액, 월 절감액, 위약금 회수 기간을 바로 계산합니다.",
     order: 70.1,
     eyebrow: "통신비 절약",
-    category: "생활·유틸리티",
+    category: "여행·생활비",
     iframeReady: true,
     badges: ["신규"],
     previewStats: [
@@ -2079,7 +2081,7 @@ export const tools: ToolMeta[] = [
     description: "대표팀 진출 단계와 조별리그 전적을 고르면 FIFA 협회 상금, 선수단 1인당·총액 포상금, 세후 추정액을 계산합니다.",
     order: 25.6,
     eyebrow: "월드컵 포상금",
-    category: "스포츠",
+    category: "스포츠·레저",
     iframeReady: true,
     badges: ["신규", "월드컵"],
     previewStats: [
@@ -2155,7 +2157,7 @@ export const tools: ToolMeta[] = [
     description: "임플란트·크라운·충치 견적을 입력하면 전국 평균 대비 낮음·보통·높음을 즉시 판단. 건강보험 적용 조건 안내 포함.",
     order: 62.5,
     eyebrow: "의료비 판단",
-    category: "생활",
+    category: "보험·의료비",
     badges: ["NEW"],
     previewStats: [
       { label: "치료 항목", value: "8종" },
@@ -2168,7 +2170,7 @@ export const tools: ToolMeta[] = [
     description: "부모급여·아동수당·보육료·출산장려금 월 합계 계산. 자녀 수·나이·지역 입력하면 받을 수 있는 지원금 전부 계산.",
     order: 55.5,
     eyebrow: "육아 지원금",
-    category: "육아·출산",
+    category: "육아 비용",
     badges: ["NEW", "2026", "통합계산"],
     previewStats: [
       { label: "0세 부모급여", value: "월 100만원" },
@@ -2182,7 +2184,7 @@ export const tools: ToolMeta[] = [
     description: "대기순번·월령·맞벌이·형제 여부 입력하면 입소 가능성 바로 판정. 전화 문의 멘트 자동 생성 포함.",
     order: 55.6,
     eyebrow: "어린이집 대기",
-    category: "육아·출산",
+    category: "육아 비용",
     badges: ["NEW", "2026"],
     previewStats: [
       { label: "대기 1번 맞벌이", value: "가능성 높음" },
@@ -2195,7 +2197,7 @@ export const tools: ToolMeta[] = [
     description: "해열제, 체온계, ORS, 생리식염수, 복약 기록표까지 아기 상비약 준비 상태를 점검하고 병원 상담이 필요한 신호를 확인합니다.",
     order: 55.65,
     eyebrow: "아기 상비약",
-    category: "육아·양육",
+    category: "육아 비용",
     badges: ["NEW", "상비약", "의료 판단 아님"],
     previewStats: [
       { label: "준비율", value: "100점 체크" },
@@ -2227,7 +2229,7 @@ export const tools: ToolMeta[] = [
     description: "평수·거리·사다리차·손없는날 조건으로 24평·34평 포장이사 예상 견적 범위와 추가비 체크리스트를 계산합니다.",
     order: 60.6,
     eyebrow: "이사 견적",
-    category: "생활·유틸리티",
+    category: "여행·생활비",
     badges: ["NEW", "추정", "견적체크"],
     previewStats: [
       { label: "대표 조건", value: "24평·34평" },
@@ -2240,7 +2242,7 @@ export const tools: ToolMeta[] = [
     description: "자녀 나이, 증여금액, 최근 10년 증여 이력, 혼인·출산 여부를 입력하면 미성년 2,000만원·성년 5,000만원·혼인·출산 추가공제 1억원까지 반영한 예상 증여세를 계산합니다.",
     order: 60.7,
     eyebrow: "세금 계산기",
-    category: "투자·재테크",
+    category: "세금·연말정산",
     iframeReady: true,
     badges: ["신규", "세금", "2026"],
     previewStats: [
@@ -2267,7 +2269,7 @@ export const tools: ToolMeta[] = [
     description: "나이·체력·희망 월수입 입력하면 맞는 일자리와 예상 월급 바로 계산. 경비·미화·요양보호사·주차관리 비교 포함.",
     order: 71,
     eyebrow: "60대 일자리 추천",
-    category: "support",
+    category: "복지·지원금",
     iframeReady: true,
     badges: ["신규", "60대 일자리", "2027"],
     previewStats: [
@@ -2281,7 +2283,7 @@ export const tools: ToolMeta[] = [
     description: "교육비·취득기간 입력하면 자격증 취득 후 몇 개월 만에 투자비를 회수하는지 바로 계산. 320시간 표준교육과정 기준 안내 포함.",
     order: 71.1,
     eyebrow: "자격증 투자비 회수",
-    category: "support",
+    category: "복지·지원금",
     iframeReady: true,
     badges: ["신규", "요양보호사", "2026"],
     previewStats: [
@@ -2295,7 +2297,7 @@ export const tools: ToolMeta[] = [
     description: "격일제 휴게시간과 나이를 넣으면 야간수당을 더한 아파트 경비 월급과 실수령액을 계산합니다. 2027 최저임금·4대보험 반영.",
     order: 71.2,
     eyebrow: "경비 월급 계산",
-    category: "salary",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["신규", "경비", "2027"],
     previewStats: [
@@ -2309,7 +2311,7 @@ export const tools: ToolMeta[] = [
     description: "하루 근무시간·주 근무일수 입력하면 건물 미화 파트타임 예상 월급 바로 계산. 주휴수당 적용 여부 포함.",
     order: 71.3,
     eyebrow: "미화 월급 계산",
-    category: "salary",
+    category: "연봉·이직",
     iframeReady: true,
     badges: ["신규", "건물 미화", "2027"],
     previewStats: [
@@ -2323,7 +2325,7 @@ export const tools: ToolMeta[] = [
     description: "국가·도시·학년·자녀 수 입력하면 동남아 국제학교 연간 학비와 가족 생활비를 합산해 바로 계산. 한국 국제학교 대비 절감액 비교 포함.",
     order: 71.4,
     eyebrow: "동남아 국제학교",
-    category: "parenting",
+    category: "육아 비용",
     badges: ["신규"],
     previewStats: [
       { label: "3개국 6개 도시", value: "쿠알라룸푸르·조호바루·방콕·치앙마이·호치민·하노이" },
@@ -2336,7 +2338,7 @@ export const tools: ToolMeta[] = [
       "국내 주가와 나스닥 SKHY 주가·환율을 입력하면 SK하이닉스 ADR 프리미엄(할증·할인) % 바로 계산. 국내 주식과 SKHY의 양도세·환전 비용 비교표 포함.",
     order: 71.5,
     eyebrow: "ADR 프리미엄 계산",
-    category: "투자·재테크",
+    category: "투자·은퇴",
     badges: ["신규", "SK하이닉스", "ADR"],
     previewStats: [
       { label: "핵심 결과", value: "SKHY 프리미엄 %" },
@@ -2349,7 +2351,7 @@ export const tools: ToolMeta[] = [
     description: "등록금·주거비·생활비·통학비 입력하고 장학금 빼면 대학 4년 실제 부담금 바로 계산.",
     order: 72,
     eyebrow: "대학 등록금",
-    category: "support",
+    category: "복지·지원금",
     badges: ["신규"],
     previewStats: [
       { label: "4년제 평균 등록금", value: "727만" },
@@ -2358,15 +2360,15 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "national-scholarship-calculator-2026",
-    title: "국가장학금 계산기 2026",
-    description: "가구 소득 입력하면 예상 학자금 지원구간과 국가장학금 지원금 바로 계산.",
+    title: "국가장학금 계산기 2027",
+    description: "가구 소득 입력하면 2027년 학자금 지원구간(가~마)과 예상 국가장학금 바로 계산.",
     order: 72.1,
     eyebrow: "국가장학금",
-    category: "support",
+    category: "복지·지원금",
     badges: ["신규"],
     previewStats: [
-      { label: "1~3구간 지원", value: "연 600만" },
-      { label: "2026 수혜 인원", value: "150만명" },
+      { label: "가 구간 지원", value: "연 600만" },
+      { label: "2027 지원구간", value: "가~마 5개" },
     ],
   },
   {
@@ -2375,7 +2377,7 @@ export const tools: ToolMeta[] = [
     description: "가구원 수와 월 소득인정액, 초중고 학생 수를 입력하면 교육급여 기준 통과 여부와 예상 교육활동지원비를 계산합니다.",
     order: 72.15,
     eyebrow: "교육급여",
-    category: "support",
+    category: "복지·지원금",
     iframeReady: true,
     badges: ["신규", "교육비", "2027"],
     previewStats: [
@@ -2389,7 +2391,7 @@ export const tools: ToolMeta[] = [
     description: "거주 형태별 월 주거비·생활비 입력하면 대학 4년 총비용과 통학 시간까지 한 번에 비교.",
     order: 72.2,
     eyebrow: "거주 형태 비교",
-    category: "support",
+    category: "복지·지원금",
     badges: ["신규"],
     previewStats: [
       { label: "기숙사 평균", value: "월 32만" },
@@ -2402,7 +2404,7 @@ export const tools: ToolMeta[] = [
     description: "대출 원금·거치기간·졸업 후 예상 연봉 입력하면 학자금대출 의무상환액 바로 계산.",
     order: 72.3,
     eyebrow: "학자금대출",
-    category: "support",
+    category: "복지·지원금",
     badges: ["신규"],
     previewStats: [
       { label: "2026 대출금리", value: "연 1.7%" },
@@ -2415,7 +2417,7 @@ export const tools: ToolMeta[] = [
     description: "재수 유형·기간 입력하면 학원비·부대비용 합산한 1년 총비용 바로 계산.",
     order: 72.4,
     eyebrow: "재수 비용",
-    category: "support",
+    category: "복지·지원금",
     badges: ["신규"],
     previewStats: [
       { label: "기숙학원 평균", value: "월 350만" },
@@ -2428,7 +2430,7 @@ export const tools: ToolMeta[] = [
     description: "수시·정시 지원 개수와 전형료 구간 입력하면 원서비 총액 바로 계산.",
     order: 72.5,
     eyebrow: "대입 원서비",
-    category: "support",
+    category: "복지·지원금",
     badges: ["신규"],
     previewStats: [
       { label: "수시 최대", value: "6개" },
@@ -2441,7 +2443,7 @@ export const tools: ToolMeta[] = [
     description: "직접 지분, 단일·다중 간접 경로, 순환출자 연결값을 구분해 계산. 삼성·SK·LG 등 9개 그룹 지분구조 예시 포함.",
     order: 77.9,
     eyebrow: "지분구조",
-    category: "calculator",
+    category: "투자·은퇴",
     badges: ["신규", "지분구조", "2026"],
     previewStats: [
       { label: "계산 방식", value: "단계 곱셈" },
@@ -2454,7 +2456,7 @@ export const tools: ToolMeta[] = [
     description: "차량가액과 예상 인정 손해액을 입력해 전손·분손 가능성, 자기부담금과 예상 보험금을 계산합니다.",
     order: 78,
     eyebrow: "침수차 보험처리",
-    category: "자동차·보험",
+    category: "자동차",
     badges: ["신규", "장마·태풍", "2026"],
     previewStats: [
       { label: "자기부담금", value: "20%(20만~50만)" },
@@ -2467,7 +2469,7 @@ export const tools: ToolMeta[] = [
     description: "설·추석 상여금과 연봉을 입력하면 세금과 고용보험을 뺀 실수령액을 바로 계산합니다. 연봉별 실수령표 포함.",
     order: 78.1,
     eyebrow: "명절 상여금 실수령",
-    category: "성과급·세금",
+    category: "성과급 비교",
     badges: ["설", "추석", "2027"],
     previewStats: [
       { label: "연봉별 표", value: "20만~300만 원" },
@@ -2480,7 +2482,7 @@ export const tools: ToolMeta[] = [
     description: "봉분 수, 묘역 면적, 경사도와 접근성을 입력하면 벌초 대행 예상 비용 범위를 계산합니다.",
     order: 78.2,
     eyebrow: "벌초 대행",
-    category: "생활비",
+    category: "여행·생활비",
     badges: ["신규", "추석", "2026"],
     previewStats: [
       { label: "1기 기본", value: "8만~12만원" },
@@ -2493,7 +2495,7 @@ export const tools: ToolMeta[] = [
     description: "KTX·고속버스·자가용의 왕복 총비용과 문전 이동시간을 인원수 기준으로 비교합니다.",
     order: 78.3,
     eyebrow: "명절 귀성길",
-    category: "여행·교통",
+    category: "여행·생활비",
     badges: ["설", "추석", "2027"],
     previewStats: [
       { label: "KTX 서울~부산", value: "54,400원" },
@@ -2506,7 +2508,7 @@ export const tools: ToolMeta[] = [
     description: "2026년 8월 20일 시행되는 1주·2주 단기 육아휴직 급여를 월 통상임금 기준으로 계산하고 정상 근무 대비 감소액을 비교합니다.",
     order: 78.4,
     eyebrow: "단기 육아휴직",
-    category: "육아·출산",
+    category: "출산·육아 제도",
     badges: ["신규", "2026-08-20 시행"],
     previewStats: [
       { label: "1주 사용", value: "실수령 추정" },
@@ -2519,7 +2521,7 @@ export const tools: ToolMeta[] = [
     description: "부동산·예금·주식과 대출을 입력하면 2026년 조사 기준으로 전국 상위 몇 %인지, 또래 평균의 몇 배인지 보여줍니다.",
     order: 78.5,
     eyebrow: "순자산 진단",
-    category: "자산·재테크",
+    category: "투자·은퇴",
     badges: ["신규", "2026"],
     previewStats: [
       { label: "가운데 가구", value: "2.4억" },
@@ -2545,7 +2547,7 @@ export const tools: ToolMeta[] = [
     description: "청약예금·부금·저축을 주택청약종합저축으로 전환할 때 금리 차이, 실적 인정 범위, 소득공제 효과를 함께 비교합니다. 전환 기한 2027년 9월 30일.",
     order: 78.7,
     eyebrow: "청약통장 전환",
-    category: "부동산",
+    category: "부동산·집 마련",
     badges: ["2027년 9월까지"],
     previewStats: [
       { label: "전환 후 금리", value: "최대 3.1%" },
@@ -2571,7 +2573,7 @@ export const tools: ToolMeta[] = [
     description: "방과후학교, 초등돌봄, 간식비, 교재비, 학원비를 합산해 월 비용과 2학기 순부담을 계산합니다.",
     order: 78.81,
     eyebrow: "초등 2학기 비용",
-    category: "육아·양육",
+    category: "육아 비용",
     badges: ["신규", "방과후", "돌봄", "2026"],
     previewStats: [
       { label: "초3 이용권", value: "연 50만원" },
@@ -2580,14 +2582,14 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "national-pension-back-payment-calculator-2026",
-    title: "국민연금 추납 손익 계산기",
+    title: "국민연금 추납 손익 계산기 2027",
     description: "납부예외·적용제외 기간을 추후납부할 때 총 납부액, 인정 가입기간, 예상 연금 증가액 기준 회수기간을 계산합니다.",
     order: 78.82,
     eyebrow: "국민연금 추납",
     category: "투자·은퇴",
-    badges: ["신규", "연금", "추납", "2026"],
+    badges: ["신규", "연금", "추납", "2027"],
     previewStats: [
-      { label: "보험료율", value: "9.5%" },
+      { label: "2027 보험료율", value: "10%" },
       { label: "결과", value: "회수기간" },
     ],
   },

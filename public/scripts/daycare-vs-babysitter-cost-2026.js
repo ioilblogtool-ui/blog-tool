@@ -297,7 +297,7 @@
       return;
     }
     const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+    s.src = '/scripts/chart.umd.js';
     s.onload = cb;
     document.head.appendChild(s);
   }

@@ -1,3 +1,5 @@
+import { bandFor, calculateBaseAmount } from "./work-incentive-core.js?v=20261227";
+
 (() => {
   const root = document.querySelector(".wic-page");
   const dataEl = document.getElementById("wic-data");
@@ -8,6 +10,7 @@
   const $$ = (selector) => Array.from(root.querySelectorAll(selector));
 
   const initialState = {
+    incomeYear: "2026",
     householdType: "single-earner",
     applicationTiming: "regular",
     applicantIncome: 18000000,
@@ -42,10 +45,6 @@
     return `${Math.round(value / 10000).toLocaleString("ko-KR")}만 원`;
   }
 
-  function getBand(householdType) {
-    return cfg.bands.find((band) => band.householdType === householdType) || cfg.bands[0];
-  }
-
   function sumAssets(s) {
     return s.housing + s.deposit + s.savings + s.securities + s.vehicle + s.other;
   }
@@ -60,22 +59,8 @@
     return { tier: "under-170m", tierLabel: "감액 없음(1.7억 미만)", reductionRate: 0 };
   }
 
-  function calculateBaseAmount(totalIncome, band) {
-    if (totalIncome >= band.incomeLimit) {
-      return { baseAmount: 0, bandLabel: "소득 기준 초과" };
-    }
-    if (band.increasingEnd > 0 && totalIncome <= band.increasingEnd) {
-      return { baseAmount: band.maxAmount * (totalIncome / band.increasingEnd), bandLabel: "점증구간" };
-    }
-    if (totalIncome <= band.flatEnd) {
-      return { baseAmount: band.maxAmount, bandLabel: "평탄구간(최대 지급)" };
-    }
-    const ratio = (band.incomeLimit - totalIncome) / (band.incomeLimit - band.flatEnd);
-    return { baseAmount: Math.max(band.maxAmount * ratio, 0), bandLabel: "점감구간" };
-  }
-
   function calculate(s) {
-    const band = getBand(s.householdType);
+    const band = bandFor(s.incomeYear, s.householdType);
     const totalIncome = s.applicantIncome + s.spouseIncome;
     const incomeEligible = totalIncome < band.incomeLimit;
     const { baseAmount, bandLabel } = calculateBaseAmount(totalIncome, band);
@@ -131,6 +116,7 @@
       const el = $(`[data-wic="${key}"]`);
       if (el) state[key] = num(el.value, initialState[key] || 0);
     });
+    state.incomeYear = $('[data-wic="incomeYear"]')?.value || "2026";
     state.householdType = $('[data-wic="householdType"]')?.value || "single-earner";
     state.applicationTiming = $('[data-wic="applicationTiming"]')?.value || "regular";
   }
@@ -147,7 +133,7 @@
     $('[data-wic-result="baseAmount"]').textContent = manwon(result.baseAmount);
     $('[data-wic-result="bandLabel"]').textContent = result.incomeEligible ? result.bandLabel : "소득 기준 초과";
     $('[data-wic-result="reductionSummary"]').textContent = result.reductionSummary;
-    $("[data-wic-summary]").textContent = `${result.summary} 이 결과는 모의계산입니다.`;
+    $("[data-wic-summary]").textContent = `${result.summary} ${state.incomeYear === "2027" ? "2027년 소득은 개편안 기준의 예정 금액이며, 법령과 국세청 안내로 확인이 필요합니다." : "2026년 소득을 2027년에 신청하는 경우의 모의계산입니다."}`;
 
     const assetText =
       result.assetResult.reductionRate > 0
@@ -159,12 +145,13 @@
 
     const timingText =
       result.timingReductionRate > 0
-        ? "기한 후 신청(6/2~12/1)은 산정액의 95%만 지급되어 5% 감액이 적용됩니다."
-        : "정기 신청(5/1~6/1)은 산정액 전액이 지급됩니다.";
+        ? "기한 후 신청(정기 신청 마감 뒤 6개월 안)은 산정액의 95%만 지급되어 5% 감액이 적용됩니다."
+        : "정기 신청은 산정액 전액이 지급됩니다.";
     $('[data-wic-reduction-text="timing"]').textContent = timingText;
 
     $$("[data-wic-band-row]").forEach((row) => {
-      row.classList.toggle("is-active", row.getAttribute("data-wic-band-row") === state.householdType);
+      const table = row.closest("[data-wic-band-table]");
+      row.classList.toggle("is-active", table?.dataset.wicBandTable === state.incomeYear && row.getAttribute("data-wic-band-row") === state.householdType);
     });
 
     const descEl = $("[data-wic-household-desc]");
@@ -176,6 +163,7 @@
 
   function updateUrl() {
     const params = new URLSearchParams();
+    params.set("yr", state.incomeYear);
     params.set("ht", state.householdType);
     params.set("at", state.applicationTiming);
     params.set("inc", String(Math.round(state.applicantIncome)));
@@ -186,6 +174,7 @@
 
   function restoreFromUrl() {
     const params = new URLSearchParams(pageAddress.search);
+    if (params.get("yr") === "2027") state.incomeYear = "2027";
     if (params.has("ht")) state.householdType = params.get("ht");
     if (params.has("at")) state.applicationTiming = params.get("at");
     if (params.has("inc")) state.applicantIncome = num(params.get("inc"));

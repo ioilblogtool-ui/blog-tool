@@ -7,19 +7,19 @@ import {
   INCENTIVE_HOUSEHOLD_TYPE_LABELS,
   type IncentiveHouseholdType,
 } from "./incentiveCalculatorShared";
+import { WORK_INCENTIVE_BANDS } from "../../public/scripts/work-incentive-core.js";
 
 export const WIC_META = {
   slug: "work-incentive-calculator",
-  title: "근로장려금 계산기 2026",
-  seoTitle: "근로장려금 계산기 2026 - 기한 후 신청 가능 여부·예상 지급액",
+  title: "근로장려금 계산기 2027",
+  seoTitle: "근로장려금 계산기 2027 | 소득·재산별 예상 지급액 바로 계산",
   seoDescription:
-    "2026년 기준 근로장려금 계산기로 가구유형, 총소득, 재산을 입력해 예상 지급액과 기한 후 신청 시 감액 여부를 확인하세요.",
+    "가구유형과 소득, 재산을 입력하면 2027년에 신청할 근로장려금 예상액 바로 계산. 9월 신청분부터 오르는 맞벌이 최대 360만 원 예정 기준 비교 포함.",
   dataNote:
     "이 계산기는 국세청 근로장려금 산정표를 단순화한 모의계산입니다. 산정 구간과 금액은 매년 조정되며, 실제 지급액은 국세청 홈택스 심사 결과에 따라 달라질 수 있습니다.",
-  updatedAt: "2026-12-25",
+  updatedAt: "2026-12-27",
 };
 
-// 조세특례제한법 §100의5 구간. 실제 지급액은 시행령 산정표(구간별 금액)와 몇천 원 차이 날 수 있다.
 export interface WorkIncentiveBand {
   householdType: IncentiveHouseholdType;
   incomeLimit: number;
@@ -28,10 +28,17 @@ export interface WorkIncentiveBand {
   maxAmount: number;
 }
 
-export const WORK_INCENTIVE_BANDS_2026: WorkIncentiveBand[] = [
-  { householdType: "single", incomeLimit: 22_000_000, increasingEnd: 4_000_000, flatEnd: 9_000_000, maxAmount: 1_650_000 },
-  { householdType: "single-earner", incomeLimit: 32_000_000, increasingEnd: 7_000_000, flatEnd: 14_000_000, maxAmount: 2_850_000 },
-  { householdType: "dual-earner", incomeLimit: 44_000_000, increasingEnd: 8_000_000, flatEnd: 17_000_000, maxAmount: 3_300_000 },
+// 실제 지급액은 시행령 산정표(구간별 금액)와 몇천 원 차이 날 수 있다.
+export const WIC_BANDS = WORK_INCENTIVE_BANDS as Record<2026 | 2027, WorkIncentiveBand[]>;
+
+export const WIC_INCOME_YEARS = [
+  { value: "2026", label: "2026년 소득 (2027년 3월·5월 신청)" },
+  { value: "2027", label: "2027년 소득 (2027년 9월 신청부터, 예정)" },
+];
+
+export const WIC_SOURCES = [
+  { label: "정책브리핑 2027년 9월 신청분부터 달라지는 근로장려금(2026-08-07)", href: "https://www.korea.kr/multi/visualNewsView.do?newsId=148969661" },
+  { label: "정책브리핑 5년 만에 확대된 근로장려금(2026-09-14)", href: "https://www.korea.kr/multi/visualNewsView.do?newsId=148971808" },
 ];
 
 export const WIC_PRESETS = [
@@ -56,6 +63,16 @@ export const WIC_PRESETS = [
 ];
 
 export const WIC_FAQ = [
+  {
+    question: "2027년 근로장려금은 얼마나 오르나요?",
+    answer:
+      "정부 개편안은 최대 지급액을 단독 165만 원에서 180만 원, 홑벌이 285만 원에서 310만 원, 맞벌이 330만 원에서 360만 원으로 올립니다. 소득 기준도 단독 2,600만 원, 홑벌이 3,700만 원, 맞벌이 5,200만 원 미만으로 넓어집니다. 2027년에 번 소득부터 적용할 예정이며, 공포된 법령은 2026년 12월 27일 현재 확인하지 못했습니다.",
+  },
+  {
+    question: "2027년 5월에 신청하면 새 기준으로 받나요?",
+    answer:
+      "아니요. 2027년 3월 반기 신청과 5월 정기 신청은 2026년 소득을 심사하므로 종전 기준(맞벌이 최대 330만 원)을 씁니다. 새 기준은 2027년 상반기 소득을 신청하는 2027년 9월 반기 신청부터이고, 정기 신청은 2028년 5월부터입니다.",
+  },
   {
     question: "근로장려금 신청 기한을 놓쳤어요, 지금도 신청 가능한가요?",
     answer:
@@ -97,10 +114,10 @@ export const WIC_SEO_CONTENT = {
   introTitle: "근로장려금은 가구유형·소득·재산을 함께 봐야 정확합니다",
   intro: [
     "근로장려금은 일은 하지만 소득이 낮은 가구의 생활을 지원하기 위해 국세청이 지급하는 장려금입니다. 가구유형(단독·홑벌이·맞벌이)에 따라 소득 기준과 최대 지급액이 다르고, 지급액은 소득 구간에 따라 점증→평탄→점감 구조로 계산되기 때문에 단순히 \"내 연봉이 얼마니까 얼마 받는다\"라고 한 줄로 말하기 어렵습니다.",
-    "2026년 정기 신청은 5월 1일부터 6월 1일까지였습니다. 이 기간을 놓쳤더라도 6월 2일부터 12월 1일까지 기한 후 신청이 가능하지만, 이 경우 산정액의 95%만 지급되어 5%가 줄어듭니다. 이 감액은 재산 기준에 따른 감액과는 완전히 별개로 적용된다는 점을 헷갈리지 않아야 합니다.",
+    "2026년 소득은 2027년 3월(반기, 근로소득만 있는 경우)과 5월(정기)에 신청합니다. 정기 신청을 놓쳐도 마감 뒤 6개월 안에 기한 후 신청을 할 수 있지만, 이 경우 산정액의 95%만 지급되어 5%가 줄어듭니다. 이 감액은 재산 기준에 따른 감액과는 완전히 별개로 적용된다는 점을 헷갈리지 않아야 합니다.",
     "재산 기준도 함께 확인해야 합니다. 가구원 재산 합계가 2.4억 원 이상이면 신청 자체가 어렵고, 1.7억 원 이상 2.4억 원 미만이면 산정액의 50%만 지급됩니다. 즉 기한 후 신청과 재산 감액 구간이 동시에 적용되면 산정액의 47.5%(0.95 × 0.5)만 받게 되는 경우도 생길 수 있습니다.",
     "이 계산기는 가구유형, 소득, 재산, 신청유형을 입력해 두 가지 감액을 모두 반영한 예상 지급액을 계산합니다. 다만 산정표의 구간 경계값과 최대 지급액은 매년 조정될 수 있어, 정확한 최종 지급액은 국세청 홈택스 모의계산 또는 실제 심사 결과로 다시 확인하는 절차를 거치는 것이 안전합니다.",
-    "가구유형별 소득 상한과 최대 지급액도 크게 다릅니다. 단독가구는 총소득 2,200만 원까지 최대 165만 원, 홑벌이가구는 3,200만 원까지 최대 285만 원, 맞벌이가구는 4,400만 원까지 최대 330만 원을 받을 수 있습니다. 점증구간은 단독가구 400만 원, 홑벌이가구 700만 원, 맞벌이가구 800만 원까지이며, 이 구간을 넘어서면 평탄구간을 거쳐 점감구간으로 들어가는 구조입니다.",
+    "가구유형별 소득 상한과 최대 지급액도 크게 다릅니다. 2026년 소득 기준으로 단독가구는 총소득 2,200만 원까지 최대 165만 원, 홑벌이가구는 3,200만 원까지 최대 285만 원, 맞벌이가구는 4,400만 원까지 최대 330만 원을 받을 수 있습니다. 점증구간은 단독가구 400만 원, 홑벌이가구 700만 원, 맞벌이가구 800만 원까지이며, 이 구간을 넘어서면 평탄구간을 거쳐 점감구간으로 들어가는 구조입니다. 2027년 소득부터는 최대 지급액이 180만·310만·360만 원으로 오를 예정이라, 소득 연도를 바꿔 두 기준을 비교할 수 있습니다.",
   ],
   inputPoints: [
     "가구유형별 소득 기준과 점증·평탄·점감 구간에 따른 예상 산정액을 확인할 수 있습니다.",
@@ -108,9 +125,9 @@ export const WIC_SEO_CONTENT = {
     "자녀장려금 계산기로 바로 이동해 같은 조건으로 함께 확인할 수 있습니다.",
   ],
   criteria: [
-    "산정 구간(점증·평탄·점감)과 최대 지급액은 2026년 보도자료 기준 추정치이며 매년 조정될 수 있습니다.",
+    "2026년 소득은 현행 기준, 2027년 소득은 정부 개편안 기준입니다. 개편안은 법령 공포를 확인하기 전의 예정 금액입니다.",
     "재산 합계 2.4억 원 이상은 신청 불가, 1.7억 원 이상 2.4억 원 미만은 산정액 50% 감액입니다.",
-    "기한 후 신청(6/2~12/1)은 산정액의 95%만 지급되며 재산 감액과 별도로 적용됩니다.",
+    "기한 후 신청(정기 신청 마감 뒤 6개월 안)은 산정액의 95%만 지급되며 재산 감액과 별도로 적용됩니다.",
     "정확한 최종 지급액은 국세청 홈택스 모의계산 또는 실제 심사 결과로 확인해야 합니다.",
   ],
 };
@@ -120,7 +137,7 @@ export const WIC_HOUSEHOLD_TYPE_DESCRIPTIONS = INCENTIVE_HOUSEHOLD_TYPE_DESCRIPT
 export const WIC_APPLICATION_TIMING_LABELS = APPLICATION_TIMING_LABELS;
 
 export const WIC_CONFIG = {
-  bands: WORK_INCENTIVE_BANDS_2026,
+  bands: WIC_BANDS,
   assetThresholds: INCENTIVE_ASSET_THRESHOLDS,
   timingReduction: APPLICATION_TIMING_REDUCTION,
   timingSchedule: APPLICATION_TIMING_SCHEDULE,

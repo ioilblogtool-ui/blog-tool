@@ -1,4 +1,5 @@
 ﻿---
+import { getCoreCalculatorSentences } from "../data/coreCalculatorLinks";
 import { withBase } from "../utils/base";
 
 interface RelatedLink {
@@ -33,6 +34,10 @@ interface Props {
   formula?: readonly string[];
   /** FAQ 에 schema.org 마이크로데이터를 붙인다. FAQPage JSON-LD 가 없는 페이지에서만 켠다. (scripts/check-seo-content.mjs 가 검사) */
   faqMicrodata?: boolean;
+  /** 기준을 확인한 공식 자료. 새 창으로 연다. */
+  sources?: readonly { href: string; label: string }[];
+  /** 공식 자료를 확인한 날 (YYYY-MM-DD) */
+  sourcesCheckedAt?: string;
 }
 
 const {
@@ -47,6 +52,8 @@ const {
   formulaTitle = "계산식",
   formula = [],
   faqMicrodata = false,
+  sources = [],
+  sourcesCheckedAt,
   introSummary,
   criteriaTitle = "계산 기준과 해석 포인트",
   criteriaLinkLabel = "계산 기준",
@@ -71,6 +78,7 @@ const splitParagraph = (text: string): string[] => {
   return chunks;
 };
 const introBlocks = intro.map(splitParagraph);
+const calculatorSentences = getCoreCalculatorSentences(Astro.url.pathname);
 
 const micro = (type: string, prop?: string) =>
   faqMicrodata ? { itemscope: true, itemtype: `https://schema.org/${type}`, itemprop: prop } : {};
@@ -83,6 +91,7 @@ const jumpLinks = [
   { id: "overview", label: "핵심 안내", visible: true },
   { id: "highlights", label: "활용 방법", visible: inputPoints.length > 0 },
   { id: "criteria", label: criteriaLinkLabel, visible: criteria.length > 0 },
+  { id: "sources", label: "공식 자료", visible: sources.length > 0 },
   { id: "faq", label: "FAQ", visible: faq.length > 0 },
   { id: "related", label: relatedLinkLabel, visible: relatedLinks.length > 0 }
 ].filter((item) => item.visible);
@@ -109,6 +118,9 @@ const jumpLinks = [
     <div class="seo-copy">
       {introBlocks.map((chunks) => (
         <p>{chunks.map((chunk, i) => <>{i > 0 && " "}<span class="seo-copy__chunk">{chunk}</span></>)}</p>
+      ))}
+      {calculatorSentences.map((item) => (
+        <p class="seo-copy__calculator">{item.before}<a href={withBase(item.href)}>{item.label}</a>{item.after}</p>
       ))}
     </div>
   </article>
@@ -139,6 +151,20 @@ const jumpLinks = [
     <h2 class="panel__title">{formulaTitle}</h2>
     <ul class="seo-list seo-list--formula">{formula.map((item) => <li>{item}</li>)}</ul>
   </article>}
+
+  {
+    sources.length > 0 && (
+      <article class="panel seo-panel" id="sources">
+        <h2 class="panel__title">기준을 확인한 공식 자료</h2>
+        <ul class="seo-list seo-list--sources">
+          {sources.map((item) => (
+            <li><a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a></li>
+          ))}
+          {sourcesCheckedAt && <li>확인한 날: {sourcesCheckedAt}</li>}
+        </ul>
+      </article>
+    )
+  }
 
   {
     faq.length > 0 && (

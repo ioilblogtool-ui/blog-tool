@@ -19,9 +19,10 @@ npm run preview      # preview production build locally
 npm run og:generate  # 옛 OG 초안용. 공유 이미지는 빌드 때 자동 생성됨 — docs/CODE_SKILL.md
 npm run check:all    # astro check(타입) + 카테고리 매핑
 node scripts/check-seo.mjs   # dist SEO 검사 (빌드 후, --all 로 경고 전체)
+node scripts/check-browser.mjs salary  # 실제 브라우저(Chrome·Edge)로 확인 (빌드 후, 이름을 빼면 전체)
 ```
 
-No unit test suite. Quality gates: PR CI (`check:all` + build + every `scripts/check-*.mjs`) and manual verification per `DEPLOY_CHECKLIST.md`.
+No unit test suite. Quality gates: PR CI (`check:all` + build + every `scripts/check-*.mjs`, including a real-browser run in `check-browser.mjs`; add high-traffic calculators to its `MAIN` table) and manual verification per `DEPLOY_CHECKLIST.md`.
 
 ## Architecture
 
@@ -93,13 +94,12 @@ Each tool is composed of four files:
 
 ## Adding a New Calculator
 
-1. Add entry to `src/data/tools.ts`
+1. Add entry to `src/data/tools.ts` with a `category` from `src/data/categories.ts` (home, `/tools/` and search read this file)
 2. Create `src/pages/tools/<slug>.astro`
 3. Create `public/scripts/<slug>.js`
 4. Create `src/styles/scss/pages/_<slug>.scss` and import it in the page's `.astro` file (`import "../../styles/scss/pages/_<slug>.scss";`), not in `app.scss`
-5. Add the slug to `topicBySlug` in **both** `src/pages/index.astro` and `src/pages/tools/index.astro` (missing → shown as "기타")
-6. Add route to `public/sitemap.xml`
-7. Run `npm run build` and verify the route appears in `dist/`
+5. Add route to `public/sitemap.xml`
+6. Run `npm run build` and verify the route appears in `dist/`
 
 ## 메타 타이틀·디스크립션 작성 규칙
 

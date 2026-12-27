@@ -31,7 +31,14 @@
 375px와 PC에서 네 페이지, 코인 계산기 프리셋과 초기화. 2027년 자료를 가정한 빌드에서 문구 확인.
 
 ## 매달 할 일 (예약 작업이 실행)
-1. `origin/main` 에서 새 작업 브랜치를 만들고 `node scripts/update-monthly-prices.mjs` 를 실행한다.
+1. `origin/main` 에서 새 작업 브랜치를 만들고 `node scripts/update-monthly-prices.mjs` 와 `node scripts/update-fuel-prices.mjs` 를 차례로 실행한다. 유가가 멈추면 유가만 빼고 진행하고 PR에 적는다.
 2. 금은방·한국거래소 매매가는 기사에서 직접 확인한 값만 `goldPrice2016Vs2026.ts`, `silverPrice2016Vs2026.ts` 의 `current` 에 날짜, 기사 주소와 함께 넣는다. 확인하지 못하면 그대로 둔다.
 3. 해가 끝났으면 `YEAR_NOTES`(금·은)와 `KEY_EVENTS`(비트코인)에 그 해 설명을 한 줄씩 더한다.
 4. `npm run check:all`, `npm run build`, 모든 `scripts/check-*.mjs` 를 통과한 뒤 PR을 만든다. 병합은 사용자가 한다.
+
+## 유가 (2026-12-27 추가)
+- `node scripts/update-fuel-prices.mjs` 가 오피넷의 전국 월평균 판매가(휘발유, 경유, LPG)를 받아 `src/data/fuelPrices.ts` 를 쓴다. 매달 할 일 1번에서 금·코인 시세와 함께 실행한다.
+- 쓰는 곳: 전기차 vs 내연기관 총비용, 10년 유지비, 명절 귀성길 계산기의 기본 유가. 10원 단위로 반올림하고 기준 달을 화면에 적는다.
+- 오피넷은 콘텐츠로 수익을 얻으려면 미리 협의하라고 안내한다. 공공데이터포털에 '이용허락범위 제한 없음'으로 등록된 두 자료(15044628, 15101741)만 쓰고, 다른 화면은 가져오지 않는다.
+- 충전 단가는 자동으로 바뀌지 않는다.
+- 유가를 받지 못해도 금·코인 시세 갱신은 그대로 올린다.

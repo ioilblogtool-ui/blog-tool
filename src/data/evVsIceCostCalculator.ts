@@ -1,3 +1,7 @@
+import { FUEL_MONTH_LABEL, FUEL_PRICE, FUEL_SOURCE } from "./fuelPrices";
+
+const won = (price: number) => `${price.toLocaleString("ko-KR")}원/L`;
+
 // ─────────────────────────────────────────────────────────────────────────────
 // 전기차 vs 내연기관 총비용 비교 계산기
 // URL: /tools/ev-vs-ice-cost-calculator/
@@ -151,15 +155,15 @@ export const EVC_DEFAULT_COMMON: CommonInput = {
   comparisonYears: 5,
   slowChargingRatePerKwh: 324,
   fastChargingRatePerKwh: 430,
-  fuelPricePerLiter: 1_750,
+  fuelPricePerLiter: FUEL_PRICE.gasoline,
 };
 
 // ─── 연료 단가 ───────────────────────────────────────────────────────────────
 
 export const EVC_FUEL_PRICES: FuelPrice[] = [
-  { type: "gasoline", label: "휘발유", pricePerLiter: 1_750, badge: "참고" },
-  { type: "diesel",   label: "경유",   pricePerLiter: 1_630, badge: "참고" },
-  { type: "lpg",      label: "LPG",   pricePerLiter: 1_010, badge: "참고" },
+  { type: "gasoline", label: "휘발유", pricePerLiter: FUEL_PRICE.gasoline, badge: "참고" },
+  { type: "diesel",   label: "경유",   pricePerLiter: FUEL_PRICE.diesel, badge: "참고" },
+  { type: "lpg",      label: "LPG",   pricePerLiter: FUEL_PRICE.lpg, badge: "참고" },
 ];
 
 // ─── 프리셋 ──────────────────────────────────────────────────────────────────
@@ -273,7 +277,7 @@ export const EVC_FAQ: FaqItem[] = [
   {
     question: "디젤·LPG차도 비교 가능한가요?",
     answer:
-      "가능합니다. ICE 측 연료 종류를 경유 또는 LPG로 선택하면 해당 유가가 자동 적용됩니다. LPG는 1,010원/L, 경유는 1,630원/L를 기본값으로 사용합니다.",
+      `가능합니다. ICE 측 연료 종류를 경유 또는 LPG로 선택하면 해당 유가가 자동 적용됩니다. 기본값은 ${FUEL_MONTH_LABEL} 전국 평균인 휘발유 ${won(FUEL_PRICE.gasoline)}, 경유 ${won(FUEL_PRICE.diesel)}, LPG ${won(FUEL_PRICE.lpg)}입니다(10원 단위 반올림).`,
   },
 ];
 
@@ -320,6 +324,7 @@ export const EVC_INPUT_POINTS: string[] = [
 export const EVC_CRITERIA: string[] = [
   "취득세: 차 가격의 7%, 전기차는 지방세특례제한법에 따라 최대 140만원 감면 (2026년 12월 31일 등록분까지, 이후 한도는 개정 결과에 따라 달라짐)",
   "자동차세: 비영업용 승용차 기준 1,000cc 이하 80원, 1,600cc 이하 140원, 초과 200원/cc에 지방교육세 30%, 3년째부터 해마다 5% 경감. 전기차는 연 13만원",
-  "충전 단가·유가: 2026년 5월 평균 기준 참고값 (변동 가능)",
+  `유가: ${FUEL_SOURCE}, 10원 단위 반올림`,
+  "충전 단가: 공용 충전기 참고값 (사업자마다 다르므로 직접 수정 가능)",
   "정비비·보험료: 업계 평균 범위 추정값 (직접 수정 가능)",
 ];

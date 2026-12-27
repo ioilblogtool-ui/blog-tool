@@ -105,6 +105,6 @@ export const UTR_SEO_CRITERIA = [
 
 export const UTR_RELATED_LINKS: RelatedLink[] = [
   { href: "/tools/university-cost-calculator-2026/", label: "대학 등록금 계산기 2026", description: "등록금·주거비·생활비를 반영한 4년 실부담금을 계산합니다." },
-  { href: "/tools/national-scholarship-calculator-2026/", label: "국가장학금 계산기 2026", description: "소득분위별 예상 국가장학금 지원금을 계산합니다." },
+  { href: "/tools/national-scholarship-calculator-2026/", label: "국가장학금 계산기 2027", description: "소득분위별 예상 국가장학금 지원금을 계산합니다." },
   { href: "/tools/dorm-vs-commute-cost-comparison-2026/", label: "기숙사 vs 자취 vs 통학 비교", description: "거주 형태별 주거·생활비와 통학 시간을 비교합니다." },
 ];

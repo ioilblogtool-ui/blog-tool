@@ -1,4 +1,5 @@
 import { readParam, writeParams } from "./url-state.js";
+import { calcNationalPensionBackPayment, MIN_ENROLLMENT_MONTHS } from "./national-pension-back-payment-core.js?v=20261227";
 
 (() => {
   const root = document.querySelector(".pension-backpay-page");
@@ -7,7 +8,6 @@ import { readParam, writeParams } from "./url-state.js";
 
   const cfg = JSON.parse(dataEl.textContent || "{}");
   const $ = (selector) => root.querySelector(selector);
-  const CURRENT_YEAR = 2026;
 
   function num(value, fallback = 0) {
     const parsed = Number(String(value ?? "").replace(/[^\d.-]/g, ""));
@@ -18,89 +18,9 @@ import { readParam, writeParams } from "./url-state.js";
     return `${Math.round(value).toLocaleString("ko-KR")}원`;
   }
 
-  function getPensionStartAge(birthYear) {
-    if (birthYear <= 1952) return 60;
-    if (birthYear <= 1956) return 61;
-    if (birthYear <= 1960) return 62;
-    if (birthYear <= 1964) return 63;
-    if (birthYear <= 1968) return 64;
-    return 65;
-  }
-
-  function calc(input) {
-    const baseIncome = Math.min(Math.max(input.monthlyIncome, cfg.limits.minMonthlyIncome), cfg.limits.maxMonthlyIncome);
-    const monthlyPremium = Math.round(baseIncome * cfg.limits.premiumRate);
-    const totalBackPayment = monthlyPremium * input.missingMonths;
-    const recognizedYears = input.missingMonths / 12;
-
-    const currentAge = CURRENT_YEAR - input.birthYear;
-    const pensionStartAge = getPensionStartAge(input.birthYear);
-
-    const breakEvenMonths = input.expectedMonthlyPensionIncrease > 0
-      ? Math.ceil(totalBackPayment / input.expectedMonthlyPensionIncrease)
-      : 0;
-    const breakEvenYears = breakEvenMonths / 12;
-    const ageAtBreakEven = pensionStartAge + breakEvenYears;
-
-    const principalPerMonth = input.installmentMonths > 0 ? totalBackPayment / input.installmentMonths : 0;
-    const installmentMonthlyRate = input.installmentAnnualRate / 100 / 12;
-    const installmentTotalInterest = input.installmentMonths > 0
-      ? Math.round(principalPerMonth * installmentMonthlyRate * (input.installmentMonths * (input.installmentMonths + 1)) / 2)
-      : 0;
-    const installmentTotalWithInterest = totalBackPayment + installmentTotalInterest;
-    const installmentMonthlyPayment = input.installmentMonths > 0
-      ? Math.ceil(installmentTotalWithInterest / input.installmentMonths)
-      : totalBackPayment;
-
-    const totalEnrolledMonthsAfter = input.existingEnrolledMonths + input.missingMonths;
-    const minEnrollmentMet = totalEnrolledMonthsAfter >= cfg.minEnrollmentMonths;
-    const overLimitWarning = input.missingMonths > cfg.maxBackpayMonths;
-
-    const yearsReceivingAtLifeExpectancy = Math.max(input.lifeExpectancy - pensionStartAge, 0);
-    const totalPensionAtLifeExpectancy = Math.round(input.expectedMonthlyPensionIncrease * 12 * yearsReceivingAtLifeExpectancy);
-    const netProfitAtLifeExpectancy = totalPensionAtLifeExpectancy - totalBackPayment;
-    const simpleReturnRatePercent = totalBackPayment > 0 ? (netProfitAtLifeExpectancy / totalBackPayment) * 100 : 0;
-
-    const deferralYears = Math.max(pensionStartAge - currentAge, 0);
-    const discountRateDecimal = input.discountRate / 100;
-    const annualPayment = input.expectedMonthlyPensionIncrease * 12;
-    let presentValueOfPension = 0;
-    if (yearsReceivingAtLifeExpectancy > 0) {
-      if (discountRateDecimal > 0) {
-        const annuityFactor = (1 - Math.pow(1 + discountRateDecimal, -yearsReceivingAtLifeExpectancy)) / discountRateDecimal;
-        presentValueOfPension = (annualPayment * annuityFactor) / Math.pow(1 + discountRateDecimal, deferralYears);
-      } else {
-        presentValueOfPension = annualPayment * yearsReceivingAtLifeExpectancy;
-      }
-    }
-    presentValueOfPension = Math.round(presentValueOfPension);
-    const netProfitPresentValue = presentValueOfPension - totalBackPayment;
-
-    return {
-      monthlyPremium,
-      totalBackPayment,
-      recognizedYears,
-      currentAge,
-      pensionStartAge,
-      breakEvenYears,
-      ageAtBreakEven,
-      installmentMonthlyPayment,
-      installmentTotalInterest,
-      installmentTotalWithInterest,
-      totalEnrolledMonthsAfter,
-      minEnrollmentMet,
-      overLimitWarning,
-      yearsReceivingAtLifeExpectancy,
-      totalPensionAtLifeExpectancy,
-      netProfitAtLifeExpectancy,
-      simpleReturnRatePercent,
-      presentValueOfPension,
-      netProfitPresentValue,
-    };
-  }
-
   function readState() {
     return {
+      payYear: num($('[data-npb-input="payYear"]')?.value, cfg.defaultInput.payYear),
       monthlyIncome: num($('[data-npb-input="monthlyIncome"]')?.value, cfg.defaultInput.monthlyIncome),
       missingMonths: num($('[data-npb-input="missingMonths"]')?.value, cfg.defaultInput.missingMonths),
       birthYear: num($('[data-npb-input="birthYear"]')?.value, cfg.defaultInput.birthYear),
@@ -125,7 +45,7 @@ import { readParam, writeParams } from "./url-state.js";
 
   function render() {
     const state = readState();
-    const result = calc(state);
+    const result = calcNationalPensionBackPayment(state);
     $('[data-npb-result="monthlyPremium"]').textContent = won(result.monthlyPremium);
     $('[data-npb-result="totalBackPayment"]').textContent = won(result.totalBackPayment);
     $('[data-npb-result="totalBackPaymentAlt"]').textContent = won(result.totalBackPayment);
@@ -139,8 +59,8 @@ import { readParam, writeParams } from "./url-state.js";
     const badge = $('[data-npb-result="minEnrollmentBadge"]');
     if (badge) {
       badge.textContent = result.minEnrollmentMet
-        ? `최소가입기간(${cfg.minEnrollmentMonths}개월) 충족`
-        : `최소가입기간(${cfg.minEnrollmentMonths}개월) 미충족`;
+        ? `최소가입기간(${MIN_ENROLLMENT_MONTHS}개월) 충족`
+        : `최소가입기간(${MIN_ENROLLMENT_MONTHS}개월) 미충족`;
       badge.classList.toggle("is-good", result.minEnrollmentMet);
       badge.classList.toggle("is-warn", !result.minEnrollmentMet);
     }
@@ -167,6 +87,7 @@ import { readParam, writeParams } from "./url-state.js";
     }
 
     writeParams({
+      yr: state.payYear,
       mi: state.monthlyIncome,
       mm: state.missingMonths,
       by: state.birthYear,
@@ -199,6 +120,7 @@ import { readParam, writeParams } from "./url-state.js";
     const monthlyIncome = readParam("mi", "");
     if (!monthlyIncome) return;
     setInput({
+      payYear: readParam("yr", "") === "2026" ? 2026 : cfg.defaultInput.payYear,
       monthlyIncome: num(monthlyIncome, cfg.defaultInput.monthlyIncome),
       missingMonths: num(readParam("mm", ""), cfg.defaultInput.missingMonths),
       birthYear: num(readParam("by", ""), cfg.defaultInput.birthYear),

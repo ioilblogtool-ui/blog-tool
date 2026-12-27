@@ -1,272 +1,71 @@
-export type DataBadge = "확인됨" | "추정" | "참고";
+// 가격과 셔틀 보도는 shuttleApartments2026.ts 에서 온다. 여기에는 SK하이닉스 페이지의 구성과 문구만 둔다.
+import { SH_PERIOD, areaRange, formatPrice, formatRange, shApartments as apt } from "./shuttleApartments2026";
+import type { ShArea, ShCampus, ShSource } from "./shuttleApartments2026";
+import trades from "./seoulApartmentTrades.json";
 
-export interface HynixShuttleZone {
-  id: string;
-  name: string;
-  areas: string[];
-  targetCampus: string[];
-  commuteMin: number | null;
-  commuteNote: string;
-  badge: DataBadge;
-}
+const campuses: ShCampus[] = ["icheon"];
+const price = (id: string) => `${formatPrice(apt[id].median)}원`;
 
-export interface ApartmentArea {
-  zoneId: string;
-  district: string;
-  priceJeonseManwon: number | null;
-  priceMeomaeManwon: number | null;
-  pricePerPyeong: number | null;
-  note: string;
-  sourceDate: string;
-  badge: DataBadge;
-}
+const areas: ShArea[] = [
+  { name: "이천", campuses, ids: ["bubalOsta", "icheonCentral", "icheonHanyang"], text: "이천캠퍼스와 가장 가깝습니다. 부발읍은 회사 바로 옆이고, 증포동은 이천 시내 쪽입니다. 거래가 적으니 최근 계약을 하나씩 확인하세요." },
+  { name: "경기 광주 곤지암", campuses, ids: ["gonjiam"], text: "이천과 성남 사이에 있고 가격이 낮습니다. 셔틀이 선다는 보도는 찾지 못했으니 경강선이나 자가용 출근도 함께 따져 보세요." },
+  { name: "화성 동탄", campuses, ids: ["dongtanCentral84", "dongtanCentral59", "dongtanBando59"], text: "두 단지 모두 이천으로 가는 셔틀이 다닌다고 보도됐습니다. 삼성전자 캠퍼스와도 가까워 두 회사에 다니는 부부가 함께 살기 좋습니다." },
+  { name: "용인 수지", campuses, ids: ["seongbok", "sujiEpyeon"], text: "SK하이닉스와 삼성전자 셔틀이 모두 지난다고 보도됐습니다. 신분당선으로 판교와 강남에도 갈 수 있습니다." },
+  { name: "성남 분당", campuses, ids: ["baekhyeon7", "parkview", "yangji"], text: "SK하이닉스가 예전에 직접 소개한 통근버스 지역입니다. 서울과 가깝지만 이 표에서 가장 비쌉니다." },
+  { name: "하남 미사", campuses, ids: ["misaXi", "misaPrugio"], text: "이천캠퍼스 직원이 많이 찾는 곳으로 보도됐습니다. 서울 강동구 바로 옆이라 서울 생활권을 지키고 싶은 사람이 봅니다." },
+  { name: "청주", campuses: [], ids: ["gagyeong", "ochang"], text: "청주캠퍼스로 출근할 때 볼 지역입니다. 이천캠퍼스로 날마다 오가기에는 멉니다. 가경동과 오창읍은 생활권이 다르니 근무할 공장의 위치부터 확인하세요." },
+];
+const area = (name: string) => formatRange(areaRange(areas.find((item) => item.name === name)!));
 
-export interface HynixShuttleFaq {
-  question: string;
-  answer: string;
-}
-
-export interface HynixHotComplex {
-  rank: number;
-  name: string;
-  area: string;
-  unitType: string;
-  priceLabel: string;
-  feature: string;
-  badge: DataBadge;
-}
-
-export const SK_HYNIX_SHUTTLE_META = {
-  title: "SK하이닉스 셔틀버스 노선별 아파트 시세 정리 2026",
-  description: "이천 본사·청주·판교 캠퍼스별 주요 셔틀 권역 아파트 전세·매매 시세를 정리했습니다.",
-  updatedAt: "2026년 1분기",
-  caution:
-    "셔틀 정류장 지역은 재직자 커뮤니티 기반 추정이며, 노선은 HAPPYROAD 앱 또는 사내 포털에서 확인 필요합니다. 아파트 시세는 국토부 실거래가 참고값입니다.",
+const seoulOf = (name: string) => trades.districts.find((item) => item.name === name)!.m84;
+export const HYNIX_SEOUL = {
+  asOf: trades.asOf,
+  label: `${trades.year}년 1~${trades.lastMonth}월`,
+  rows: ["강동구", "송파구", "강남구"].map((name) => ({ name, price: formatPrice(seoulOf(name).median!), count: seoulOf(name).count })),
 };
 
-export const SK_HYNIX_SHUTTLE_ZONES: HynixShuttleZone[] = [
-  {
-    id: "gangnam",
-    name: "강남·양재권",
-    areas: ["강남역 1번출구", "역삼역 2번출구", "양재역", "서초 우성아파트 앞"],
-    targetCampus: ["이천 본사"],
-    commuteMin: 80,
-    commuteNote: "이천 본사 기준 약 80~100분 추정. 경부선 버스전용차선 경유.",
-    badge: "확인됨",
-  },
-  {
-    id: "pangyo_bundang",
-    name: "판교·분당권",
-    areas: ["판교역", "현대백화점 판교점", "정자역", "미금역", "수내역"],
-    targetCampus: ["이천 본사", "판교 사무소"],
-    commuteMin: 40,
-    commuteNote: "판교 현백 기준 약 40분, 정자역 약 50분. 판교 사무소는 현지 출퇴근.",
-    badge: "확인됨",
-  },
-  {
-    id: "gwangju_gonjiam",
-    name: "광주·곤지암권",
-    areas: ["경기 광주시", "곤지암읍"],
-    targetCampus: ["이천 본사"],
-    commuteMin: 25,
-    commuteNote: "이천 본사 기준 약 20~30분. 수도권 최근거리 외곽 거점.",
-    badge: "추정",
-  },
-  {
-    id: "icheon_local",
-    name: "이천 현지",
-    areas: ["이천시 부발읍", "이천시내", "증포동"],
-    targetCampus: ["이천 본사 (M10·M14·M16·M17)"],
-    commuteMin: 10,
-    commuteNote: "본사 직근 5~15분. 생활 인프라와 자녀 교육 여건은 별도 확인 필요.",
-    badge: "확인됨",
-  },
-  {
-    id: "cheongju",
-    name: "청주 M15권",
-    areas: ["청주시 흥덕구", "오창읍", "청주시내"],
-    targetCampus: ["청주 M15"],
-    commuteMin: 15,
-    commuteNote: "청주 M15 기준 10~20분. 수도권 발령자는 청주 왕복 통근이 현실적으로 어려움.",
-    badge: "추정",
-  },
-  {
-    id: "dongtan",
-    name: "화성 동탄권",
-    areas: ["동탄역", "능동", "반송동"],
-    targetCampus: ["이천 본사"],
-    commuteMin: 50,
-    commuteNote: "동탄역 일대는 SK·삼성 셔틀 노선이 교차하는 정류장으로 언론에 보도됨. 정확한 소요 시간은 비공개라 거리 기준 약 50분 내외로 추정.",
-    badge: "확인됨",
-  },
-  {
-    id: "yongin_suji",
-    name: "용인 수지권",
-    areas: ["성복역"],
-    targetCampus: ["이천 본사"],
-    commuteMin: 45,
-    commuteNote: "성복역 일대는 삼성·SK하이닉스 셔틀이 모두 정차하는 것으로 보도됨. 소요 시간은 거리 기준 약 45분 내외로 추정.",
-    badge: "확인됨",
-  },
-  {
-    id: "hanam",
-    name: "하남권",
-    areas: ["미사강변"],
-    targetCampus: ["이천 본사"],
-    commuteMin: 60,
-    commuteNote: "미사강변 일대는 SK하이닉스 셔틀 운행이 보도된 정류장. 소요 시간은 거리 기준 약 60분 내외로 추정.",
-    badge: "확인됨",
-  },
-];
-
-export const APARTMENT_AREAS: ApartmentArea[] = [
-  {
-    zoneId: "gangnam",
-    district: "서초구 반포·방배동, 강남구 역삼동",
-    priceJeonseManwon: 75000,
-    priceMeomaeManwon: 230000,
-    pricePerPyeong: 7200,
-    note: "이천 셔틀 강남권. 탑승 시간 80~100분으로 가장 길다.",
-    sourceDate: "2026년 1분기",
-    badge: "추정",
-  },
-  {
-    zoneId: "pangyo_bundang",
-    district: "성남시 분당구 판교동·백현동",
-    priceJeonseManwon: 62000,
-    priceMeomaeManwon: 155000,
-    pricePerPyeong: 4800,
-    note: "이천 셔틀 약 40분. 판교 사무소 발령 시 현지 통근 가능.",
-    sourceDate: "2026년 1분기",
-    badge: "추정",
-  },
-  {
-    zoneId: "pangyo_bundang",
-    district: "성남시 분당구 정자·수내·이매동",
-    priceJeonseManwon: 45000,
-    priceMeomaeManwon: 100000,
-    pricePerPyeong: 3100,
-    note: "판교보다 저렴한 분당 구축. 이천·판교 모두 접근 가능한 중간 거점.",
-    sourceDate: "2026년 1분기",
-    badge: "추정",
-  },
-  {
-    zoneId: "gwangju_gonjiam",
-    district: "경기 광주시 곤지암읍·초월읍",
-    priceJeonseManwon: 20000,
-    priceMeomaeManwon: 35000,
-    pricePerPyeong: 1100,
-    note: "이천 30분 권역. 신혼·초기 거주 선택지. 생활 인프라 수원·판교 대비 부족.",
-    sourceDate: "2026년 1분기",
-    badge: "추정",
-  },
-  {
-    zoneId: "icheon_local",
-    district: "경기 이천시 부발읍·증포동",
-    priceJeonseManwon: 15000,
-    priceMeomaeManwon: 28000,
-    pricePerPyeong: 880,
-    note: "본사 직근 최저가. 생활·교육 인프라 수도권 대비 제한적.",
-    sourceDate: "2026년 1분기",
-    badge: "추정",
-  },
-  {
-    zoneId: "cheongju",
-    district: "충북 청주시 흥덕구 오창읍",
-    priceJeonseManwon: 18000,
-    priceMeomaeManwon: 32000,
-    pricePerPyeong: 1000,
-    note: "청주 M15 발령 기준. 오창지구 신축 단지 증가 중.",
-    sourceDate: "2026년 1분기",
-    badge: "추정",
-  },
-];
-
-export const SK_HYNIX_HOT_COMPLEXES: HynixHotComplex[] = [
-  {
-    rank: 1,
-    name: "동탄역반도유보라아이비파크5.0",
-    area: "화성시 동탄",
-    unitType: "역세권",
-    priceLabel: "신고가 행진 중",
-    feature: "SK·삼성 셔틀 3개 노선이 교차하는 정류장 인근 단지",
-    badge: "확인됨",
-  },
-  {
-    rank: 2,
-    name: "동탄 센트럴푸르지오",
-    area: "화성시 동탄",
-    unitType: "전용 59㎡",
-    priceLabel: "8.2억원",
-    feature: "이천 캠퍼스 셔틀 직통, 전년 대비 24.68% 상승",
-    badge: "확인됨",
-  },
-  {
-    rank: 3,
-    name: "성복역롯데캐슬골드타운",
-    area: "용인시 수지구",
-    unitType: "전용 84㎡",
-    priceLabel: "17.4억원",
-    feature: "삼성·SK하이닉스 셔틀 모두 정차하는 역세권 단지",
-    badge: "확인됨",
-  },
-  {
-    rank: 4,
-    name: "미사강변센트럴자이",
-    area: "하남시 미사강변",
-    unitType: "전용 96㎡",
-    priceLabel: "16.3억원",
-    feature: "서울 생활권 접근성과 셔틀 운행을 함께 누리는 단지",
-    badge: "확인됨",
-  },
-];
-
-export const SK_HYNIX_HOT_COMPLEXES_SOURCE = {
-  label: "한국신용신문 · 하이닉스 성과급 25조의 종착지…'셔세권' 아파트 Top4",
-  url: "https://www.creditnews.kr/news/articleView.html?idxno=2745",
+export const HYNIX_SHUTTLE = {
+  title: "SK하이닉스 셔틀버스 아파트 2026 | 이천·동탄·분당 실거래가",
+  description: "SK하이닉스 셔틀이 선다고 보도된 아파트와 이천·동탄·분당·청주 대표 단지의 2026년 실거래가를 비교합니다. 매매와 전세, 이천캠퍼스까지 거리를 확인하세요.",
+  eyebrow: "SK하이닉스 출퇴근 아파트",
+  heading: "SK하이닉스 셔틀버스 아파트 실거래가 2026",
+  lead: "이천이나 청주로 출근할 때 어디에 살면 좋을지, 셔틀 보도와 올해 실거래가로 비교합니다.",
+  cards: [
+    { label: "이천 부발읍 84㎡", value: `${formatPrice(apt.bubalOsta.median)}원`, text: "현대성우오스타2단지" },
+    { label: "동탄 84㎡", value: `${formatPrice(apt.dongtanCentral84.median)}원`, text: "센트럴푸르지오, 이천행 셔틀 보도" },
+    { label: "용인 수지 84㎡", value: `${formatPrice(apt.seongbok.median)}원`, text: "성복역롯데캐슬골드타운, 셔틀 보도" },
+    { label: "청주 가경동 84㎡", value: `${formatPrice(apt.gagyeong.median)}원`, text: "청주가경아이파크3단지" },
+  ],
+  message: `이천에 살면 집값이 가장 낮고, 동탄·수지·하남에서 셔틀을 타면 서울과 가까워지는 대신 집값이 크게 오릅니다. 동탄역센트럴푸르지오 59㎡ 중간값은 ${SH_PERIOD.early} ${formatPrice(apt.dongtanCentral59.change!.from)}원에서 ${SH_PERIOD.late} ${formatPrice(apt.dongtanCentral59.change!.to)}원이 됐습니다.`,
+  areas,
+  shuttleFacts: [
+    { title: "통근버스 500여 대", text: "이천과 청주 사업장 직원 2만여 명의 출퇴근을 맡는다고 보도됐습니다.", source: "womennews" as ShSource },
+    { title: "서울·성남·수원·분당·안양", text: "이천까지 40분~1시간, 서울에만 22개 노선이 있다고 소개됐습니다. 2015년 글이라 지금은 다를 수 있습니다.", source: "skcareers" as ShSource },
+    { title: "하남과 서울 강동", text: "이천캠퍼스 직원이 많이 옮겨 오는 지역으로 꼽혔습니다.", source: "hankook" as ShSource },
+  ],
+  sources: ["molit", "sedaily", "sedailyApril", "womennews", "hankook", "skcareers"] as ShSource[],
+  actions: [
+    { href: "/tools/home-purchase-fund/", label: "집 살 때 필요한 돈 계산" },
+    { href: "/tools/sk-hynix-bonus/", label: "SK하이닉스 성과급 계산" },
+  ],
+  introTitle: "SK하이닉스 셔틀 아파트, 이렇게 고르세요",
+  intro: [
+    `이천캠퍼스로 출근한다면 가까운 집과 셔틀을 타는 집 중에서 고르게 됩니다. 대표 단지의 84㎡ 매매 중간값은 이천 ${area("이천")}원, 용인 수지 ${area("용인 수지")}원, 분당 ${area("성남 분당")}원입니다. 이천과 분당의 차이는 20억 원 안팎이라, 출퇴근 시간을 줄이는 값과 서울 가까이 사는 값을 함께 따져야 합니다.`,
+    `이천행 셔틀이 다닌다고 보도된 곳은 동탄역센트럴푸르지오, 동탄역 반도유보라 아이비파크5.0, 성복역롯데캐슬골드타운, e편한세상수지, 미사강변센트럴자이입니다. 기사에는 정류장 위치와 시간표가 나오지 않습니다. 노선은 회사 사정에 따라 바뀌므로 계약하기 전에 직원용 안내에서 다시 확인하세요.`,
+    `걸리는 시간은 넉넉하게 잡는 편이 좋습니다. SK 채용 공식 블로그는 2015년에 서울과 성남, 수원, 분당, 안양에서 이천까지 40분에서 1시간이 걸린다고 소개했습니다. 오래된 글이고 도로 사정도 달라졌으니, 실제 출근 시간에 한 번 다녀 본 뒤 매일 할 수 있을지 판단하세요.`,
+    `이천은 집값이 낮은 대신 거래가 적습니다. 올해 이천증포새도시 한양수자인3블럭 84㎡는 ${apt.icheonHanyang.count}건, 이천센트럴푸르지오 84㎡는 ${apt.icheonCentral.count}건 거래됐습니다. 나중에 팔 때 시간이 걸릴 수 있으니, 근무 기간이 확실하지 않다면 전세부터 알아보는 방법도 있습니다. 현대성우오스타2단지 84㎡의 새 전세 계약 중간값은 ${formatPrice(apt.bubalOsta.jeonse.median)}원입니다.`,
+  ],
+  faq: [
+    { question: "SK하이닉스 셔틀버스 노선은 어디서 확인하나요?", answer: "회사가 외부에 노선표를 공개하지 않습니다. 직원은 사내 안내에서 확인할 수 있고, 입사 예정자는 채용 담당자에게 물어보는 것이 정확합니다. 인터넷에 떠도는 노선도와 시간표는 언제 만든 것인지 알기 어렵습니다." },
+    { question: "이천캠퍼스 셔틀이 다니는 아파트는 어디인가요?", answer: "2026년 기사에는 동탄역센트럴푸르지오, 동탄역 반도유보라 아이비파크5.0, 용인 성복역롯데캐슬골드타운과 e편한세상수지, 하남 미사강변센트럴자이가 나옵니다. 이 밖에도 노선이 있을 수 있지만 확인된 자료가 없어 적지 않았습니다." },
+    { question: "이천으로 발령 나면 꼭 이천에 살아야 하나요?", answer: `아닙니다. 동탄이나 수지, 분당, 하남에서 셔틀로 다니는 직원도 있습니다. 다만 집값 차이가 큽니다. 84㎡ 중간값이 이천 현대성우오스타2단지는 ${price("bubalOsta")}, 용인 성복역롯데캐슬골드타운은 ${price("seongbok")}입니다. 교대 근무를 한다면 회사와 가까운 쪽이 편합니다.` },
+    { question: "청주캠퍼스로 출근하면 어느 지역을 보나요?", answer: `흥덕구 가경동과 청원구 오창읍을 비교해 보세요. 84㎡ 중간값은 청주가경아이파크3단지 ${price("gagyeong")}, 오창 한신더휴센트럴파크 ${price("ochang")}입니다. 청주 안에서 셔틀이 서는 단지는 확인된 보도를 찾지 못했습니다.` },
+    { question: "여기 나온 가격은 지금 시세인가요?", answer: `${SH_PERIOD.label}에 계약한 매매의 중간값입니다. 하반기에 오른 단지가 많아 지금 매물은 더 비쌀 수 있습니다. 단지마다 적어 둔 ${SH_PERIOD.late} 중간값을 함께 보고, 계약 전에는 최근 실거래를 다시 확인하세요.` },
+  ],
+  related: [
+    { href: "/reports/samsung-shuttle-real-estate-2026/", label: "삼성전자 셔틀버스 아파트" },
+    { href: "/reports/seoul-apartment-price-2026/", label: "서울 25개 구 아파트 실거래가" },
+    { href: "/tools/sk-hynix-bonus/", label: "SK하이닉스 성과급 계산기" },
+    { href: "/tools/home-purchase-fund/", label: "부동산 매매 자금 계산기" },
+  ],
 };
-
-export const SK_HYNIX_SHUTTLE_FAQ: HynixShuttleFaq[] = [
-  {
-    question: "이천 발령을 받으면 꼭 이천에 살아야 하나요?",
-    answer:
-      "이천 거주가 필수는 아닙니다. 강남권과 판교·분당권에서 셔틀버스를 이용하는 선택지도 있습니다. 다만 강남권은 편도 80~100분으로 피로도가 높고, 판교·분당은 40~50분 수준이라 중간 거점으로 많이 검토됩니다. 이천 현지는 출퇴근 시간이 짧지만 생활 인프라와 교육 여건을 별도로 확인해야 합니다.",
-  },
-  {
-    question: "SK하이닉스 셔틀버스 노선은 어디서 확인하나요?",
-    answer:
-      "실제 운행 노선은 HAPPYROAD 앱 또는 사내 포털에서 확인하는 것이 가장 정확합니다. 공개 커뮤니티에서는 강남역, 역삼역, 양재역, 판교역 등 주요 정류장이 언급되지만, 정류장과 운행 시간은 회사 정책과 수요에 따라 바뀔 수 있습니다.",
-  },
-  {
-    question: "판교 발령과 이천 발령은 주거 선택이 어떻게 다른가요?",
-    answer:
-      "판교 사무소 발령은 판교·분당 현지 거주가 가능하고 이천 셔틀 의존도가 낮습니다. 이천 본사 발령은 셔틀 이용을 전제로 판교·분당을 중간 거점으로 보거나, 통근 시간을 줄이기 위해 이천·광주·곤지암권을 검토하는 식으로 나뉩니다.",
-  },
-  {
-    question: "강남에서 이천까지 셔틀로 얼마나 걸리나요?",
-    answer:
-      "교통 상황에 따라 달라지지만 강남권에서 이천 본사까지는 약 80~100분으로 보는 것이 보수적입니다. 판교 현백 기준은 약 40분, 정자역은 약 50분 수준으로 알려져 있어 강남권과 체감 피로도 차이가 큽니다.",
-  },
-  {
-    question: "SK하이닉스 PS 성과급으로 이천 아파트를 살 수 있나요?",
-    answer:
-      "성과급은 업황과 개인 조건에 따라 크게 달라집니다. 이천 시내 30평대 매매가를 약 2억 8천만원, LTV 70%를 단순 적용하면 자기자본은 약 8천만원대부터 계산할 수 있습니다. 다만 세금, 대출금리, 생활비, 성과급 변동성을 함께 봐야 합니다.",
-  },
-  {
-    question: "용인 반도체 클러스터 착공 이후 어느 지역이 주목받나요?",
-    answer:
-      "용인 처인구 일대는 장기적으로 반도체 클러스터 영향권으로 거론됩니다. 다만 현재 단계에서 거주지를 투자 목적으로 고르는 것은 위험할 수 있으므로, 실제 근무지와 셔틀 노선이 확정된 뒤 주거 편의성 중심으로 판단하는 것이 안전합니다.",
-  },
-  {
-    question: "셔틀버스가 지나가는 동네 집값도 실제로 오르나요?",
-    answer:
-      "언론 보도 기준으로는 그렇습니다. 한국신용신문이 정리한 '셔세권' 아파트 사례를 보면 화성 동탄 센트럴푸르지오 전용 59㎡가 8.2억원으로 전년 대비 24.68% 올랐고, 용인 수지 성복역롯데캐슬골드타운 전용 84㎡는 17.4억원, 하남 미사강변센트럴자이 전용 96㎡는 16.3억원에 거래됐습니다. 다만 이런 신고가는 특정 거래 사례일 수 있어 같은 단지라도 호수와 시점에 따라 차이가 큽니다.",
-  },
-];
-
-export const SK_HYNIX_SHUTTLE_RELATED = [
-  { href: "/tools/sk-hynix-bonus/", label: "SK하이닉스 성과급 계산기" },
-  { href: "/tools/home-purchase-fund/", label: "내집마련 자금 계산기" },
-  { href: "/reports/samsung-shuttle-real-estate-2026/", label: "삼성전자 셔틀권 부동산 정리" },
-  { href: "/tools/salary/", label: "연봉 실수령액 계산기" },
-];

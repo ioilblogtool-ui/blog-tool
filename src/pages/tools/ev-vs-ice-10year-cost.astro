@@ -1,4 +1,5 @@
 ---
+import { FUEL_SOURCE } from "../../data/fuelPrices";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
@@ -119,7 +120,7 @@ const jsonLd = {
         </div>
         <div class="evi-field">
           <label for="evi-iceFuelPrice">연료 단가</label>
-          <div class="evi-input-row"><input id="evi-iceFuelPrice" aria-label="내연기관 연료 단가" data-evi="iceFuelPrice" type="number" min="1000" max="3000" step="50" /><span>원/L</span></div>
+          <div class="evi-input-row"><input id="evi-iceFuelPrice" aria-label="내연기관 연료 단가" data-evi="iceFuelPrice" type="number" min="1000" max="3000" step="10" /><span>원/L</span></div>
         </div>
         <div class="evi-field">
           <label for="evi-iceMaintenanceAnnual">연간 소모품비</label>
@@ -225,7 +226,7 @@ const jsonLd = {
         "취득세: 차량가의 7%, 전기차는 최대 140만원 감면(2026년 12월 31일 등록분까지)",
         "자동차세: 전기차 연 13만원, 내연기관은 배기량별 세율에 교육세 30%와 차령 경감 반영",
         "연간 충전비: (연간주행거리 ÷ 전비 6km/kWh) × 가중평균 충전단가",
-        "내연기관 연료비: 연간주행거리 ÷ 연비 × 연료단가",
+        `내연기관 연료비: 연간주행거리 ÷ 연비 × 연료단가. 기본값은 휘발유 ${FUEL_SOURCE}`,
         "손익분기점: 전기차 누적비용이 내연기관 누적비용 보다 낮아져 보유 기간 끝까지 유지되는 첫 해",
       ]}
       faq={EVI_FAQ}

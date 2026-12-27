@@ -7,51 +7,13 @@ if (seedElement) {
   const feedingSelect = document.getElementById("babyCostFeedingSelect");
   const careSelect = document.getElementById("babyCostCareSelect");
 
-  const baseMonthlyOutput = document.getElementById("babyCostBaseMonthly");
-  const netBurdenOutput = document.getElementById("babyCostNetBurden");
-  const largestItemOutput = document.getElementById("babyCostLargestItem");
-  const feelBandOutput = document.getElementById("babyCostFeelBand");
-  const summaryOutput = document.getElementById("babyCostSummary");
-
-  const formatCostManwon = (value) => `${(value / 10000).toFixed(1)}만원`;
-
-  const calcFeelings = (stageMode, feedingMode, childcareMode) => {
-    const stage = seed.feelDefaults?.[stageMode];
-    if (!stage) return null;
-
-    const feedingCost = Number(stage[feedingMode] || 0);
-    const diaperCost = Number(stage.diaper || 0);
-    const childcareCost = childcareMode === "daycare" ? Number(stage.daycareUse || 0) : Number(stage.daycareHome || 0);
-    const support = childcareMode === "daycare" ? Number(stage.supportDaycare || 0) : Number(stage.supportHome || 0);
-    const baseMonthlyCost = feedingCost + diaperCost + childcareCost;
-    const netBurden = Math.max(baseMonthlyCost - support, 0);
-
-    let largestLabel = "분유";
-    let largestCost = feedingCost;
-    if (diaperCost > largestCost) {
-      largestLabel = "기저귀";
-      largestCost = diaperCost;
-    }
-    if (childcareCost > largestCost) {
-      largestLabel = "어린이집";
-    }
-
-    let feelBand = "월 10만원 미만";
-    if (netBurden >= 400000) feelBand = "월 40만원 이상";
-    else if (netBurden >= 200000) feelBand = "월 20만~40만원";
-    else if (netBurden >= 100000) feelBand = "월 10만~20만원";
-
-    let summaryLabel = "지원금 반영 시 버틸 만한 구간";
-    if (childcareMode === "daycare") summaryLabel = "공식 지원과 실제 준비비를 함께 봐야 하는 구간";
-    else if (feedingMode === "formula") summaryLabel = "반복구매 체감이 크게 남는 구간";
-
-    return {
-      baseMonthlyCost,
-      netBurden,
-      largestLabel,
-      feelBand,
-      summaryLabel,
-    };
+  const outputs = {
+    cost: document.getElementById("babyCostMonthly"),
+    support: document.getElementById("babyCostSupport"),
+    supportNote: document.getElementById("babyCostSupportNote"),
+    net: document.getElementById("babyCostNetBurden"),
+    netNote: document.getElementById("babyCostNetNote"),
+    largest: document.getElementById("babyCostLargestItem"),
   };
 
   const syncQuery = (stageMode, feedingMode, childcareMode) => {
@@ -66,14 +28,12 @@ if (seedElement) {
     const stageMode = stageSelect?.value || "newborn";
     const feedingMode = feedingSelect?.value || "formula";
     const childcareMode = careSelect?.value || "home";
-    const result = calcFeelings(stageMode, feedingMode, childcareMode);
+    const result = seed.results?.[`${stageMode}-${feedingMode}-${childcareMode}`];
     if (!result) return;
 
-    if (baseMonthlyOutput) baseMonthlyOutput.textContent = formatCostManwon(result.baseMonthlyCost);
-    if (netBurdenOutput) netBurdenOutput.textContent = formatCostManwon(result.netBurden);
-    if (largestItemOutput) largestItemOutput.textContent = result.largestLabel;
-    if (feelBandOutput) feelBandOutput.textContent = result.feelBand;
-    if (summaryOutput) summaryOutput.textContent = result.summaryLabel;
+    Object.entries(outputs).forEach(([key, element]) => {
+      if (element) element.textContent = result[key];
+    });
 
     syncQuery(stageMode, feedingMode, childcareMode);
   };

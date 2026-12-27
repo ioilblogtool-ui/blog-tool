@@ -9,6 +9,7 @@ import SimpleToolShell from "../../components/SimpleToolShell.astro";
 import {
   CYG_DEFAULT_INPUT,
   CYG_FAQ,
+  CYG_SOURCES,
   CYG_NEXT_CONTENT,
   CYG_PAGE_META,
   CYG_REGION_REF_LINES,
@@ -406,6 +407,8 @@ const faqSchema = CYG_FAQ.map((item) => ({
           "청약통장 점수는 6개월 미만 1점, 1년 미만 2점이고 그 뒤 1년마다 1점씩 올라 15년 이상이면 17점입니다. 배우자 통장은 최대 3점을 더하되 합계는 17점까지입니다.",
           "점수 기준은 주택공급에 관한 규칙 별표 1(2026년 11월 24일 시행)입니다. 지역 참고선은 추정값이며, 실제 당첨선은 단지·공급유형·경쟁률에 따라 크게 달라질 수 있습니다.",
         ]}
+        sources={CYG_SOURCES}
+        sourcesCheckedAt="2026-12-27"
         faq={CYG_FAQ}
         related={CYG_RELATED_LINKS}
       />
@@ -413,6 +416,6 @@ const faqSchema = CYG_FAQ.map((item) => ({
   </SimpleToolShell>
 
   <script id="cygConfig" type="application/json" set:html={JSON.stringify(config)}></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script is:inline defer src="/scripts/chart.umd.js"></script>
   <script type="module" src={withBase("/scripts/apt-cheonyak-gajum-calculator.js?v=20261225")}></script>
 </BaseLayout>

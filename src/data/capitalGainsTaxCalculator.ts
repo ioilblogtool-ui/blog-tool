@@ -206,6 +206,12 @@ export const CGT_SOURCES = [
   "지방소득세: 양도소득세의 10%",
 ];
 
+export const CGT_SOURCE_LINKS = [
+  { href: "https://www.law.go.kr/법령/소득세법/제104조", label: "소득세법 제104조 양도소득세 세율 (국가법령정보센터)" },
+  { href: "https://www.law.go.kr/법령/소득세법/제95조", label: "소득세법 제95조 장기보유특별공제 (국가법령정보센터)" },
+  { href: "https://www.hometax.go.kr/", label: "양도소득세 신고와 모의계산 (국세청 홈택스)" },
+];
+
 export const CGT_RELATED_LINKS = [
   { href: "/reports/real-estate-tax-reform-2026/", label: "2027년 부동산 세금 바뀌는 점" },
   { href: "/reports/multi-house-tax-2026/", label: "다주택자 세금 분석 2026" },
