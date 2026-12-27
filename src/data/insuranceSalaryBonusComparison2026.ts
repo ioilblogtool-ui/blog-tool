@@ -25,7 +25,7 @@ export const ISB_SOURCES = {
   bonus2026: { label: "머니투데이 2026.2.13", url: "https://www.mt.co.kr/finance/2026/02/13/2026021316131692634", note: "2026년 초 회사별 성과급" },
   bonus2025: { label: "데일리한국 2025.2.19", url: "https://daily.hankooki.com/news/articleView.html?idxno=1181184", note: "2025년 초 현대해상 성과급" },
   bonusKb: { label: "청년일보 2026.4.14", url: "https://www.youthdaily.co.kr/news/article.html?no=217369", note: "KB손해보험 2025년분 성과급 노사 합의" },
-  bonusKbBefore: { label: "중앙이코노미뉴스 2025년", url: "https://www.joongangenews.com/news/articleView.html?idxno=436253", note: "KB손해보험 2024년분 성과급 노사 합의안" },
+  bonusKbBefore: { label: "중앙이코노미뉴스 2025.7.21", url: "https://www.joongangenews.com/news/articleView.html?idxno=436253", note: "KB손해보험 2024년분 성과급 노사 합의안" },
   tenure: { label: "CEO스코어데일리 2025.4", url: "https://www.ceoscoredaily.com/page/view/2025041813173051691", note: "2024년 평균 근속연수" },
 };
 

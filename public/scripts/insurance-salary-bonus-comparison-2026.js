@@ -1,7 +1,7 @@
 import { estimateBonusNet } from "./payroll-estimate-2026-core.js";
 
 const input = document.getElementById("isbSalary");
-const man = (won) => `${Math.round(won / 10_000).toLocaleString("ko-KR")}만 원`;
+const man = (won) => (won ? `${Math.round(won / 10_000).toLocaleString("ko-KR")}만 원` : "0원");
 
 function render() {
   const annualSalary = Math.min(100_000, Math.max(0, Number(input.value) || 0)) * 10_000;
