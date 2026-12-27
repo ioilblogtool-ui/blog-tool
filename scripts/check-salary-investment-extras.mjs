@@ -29,7 +29,7 @@ if (breakEvenGuests({ fixedCost: 1e7, mealCost: 1.1e5, guaranteedGuests: 300, av
 
 // 약사: 고정 비율이 아니라 세금·4대보험을 뺀 금액
 eq("연봉 4,500만 월 실수령", estimateSalaryNet(45_000_000).monthlyNet, 3_233_190);
-has("약사", readFileSync(new URL("../public/scripts/pharmacist-salary-calculator.js", import.meta.url), "utf8"), "estimateSalaryNet(annual)");
+has("약사", readFileSync(new URL("../public/scripts/pharmacist-salary-calculator.js", import.meta.url), "utf8"), "estimateSalaryNet(annual, { year: payrollYear.value })");
 
 // 거래세와 표시 단위
 const stock = page("tools/stock-breakeven-calculator");

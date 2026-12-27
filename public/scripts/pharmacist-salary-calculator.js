@@ -1,4 +1,5 @@
 import { estimateSalaryNet } from "./payroll-estimate-2026-core.js";
+import { initPayrollYear } from "./payroll-year.js";
 
 const { options, averages, defaults } = JSON.parse(document.getElementById("pscConfig").textContent);
 const $ = (id) => document.getElementById(id);
@@ -23,6 +24,8 @@ if (state.type !== "custom" && options[state.type].some((o) => o.id === params.g
 const clampMan = (value) => Math.min(MAX_MAN, Math.max(0, Math.round(Number(value) || 0)));
 if (params.has("annual")) state.annual = clampMan(params.get("annual"));
 
+const payrollYear = initPayrollYear(() => render(), ["type", "workTypeId", "option", "annual"]);
+
 function current() {
   if (state.type === "custom") return { label: "직접 입력한 연봉", annual: state.annual * 10_000, note: "세전 연봉을 전부 월급으로 받는다고 보고 계산합니다." };
   return options[state.type].find((o) => o.id === state.option[state.type]);
@@ -31,7 +34,7 @@ function current() {
 function render() {
   const { label, annual, note } = current();
   const isOwner = state.type === "owner";
-  const monthly = isOwner ? annual / 12 : annual > 0 ? estimateSalaryNet(annual).monthlyNet : 0;
+  const monthly = isOwner ? annual / 12 : annual > 0 ? estimateSalaryNet(annual, { year: payrollYear.value }).monthlyNet : 0;
   const average = isOwner ? averages.owner : averages.employee;
   const diff = annual - average;
 
@@ -40,6 +43,7 @@ function render() {
     el.setAttribute("aria-pressed", String(el.dataset.pscType === state.type));
   });
   document.querySelectorAll("[data-psc-field]").forEach((el) => { el.hidden = el.dataset.pscField !== state.type; });
+  $("payrollYear").closest("label").hidden = isOwner; // 약국 소득은 보험료를 빼지 않는다
 
   $("pscTarget").textContent = label;
   $("pscMonthlyLabel").textContent = isOwner ? "월평균 소득 (세금 내기 전)" : "월 실수령 (추정)";
@@ -50,7 +54,7 @@ function render() {
   $("pscDiffValue").textContent = annual <= 0 ? "-" : diff === 0 ? "평균과 같음" : `${man(diff)} ${diff > 0 ? "많음" : "적음"}`;
   $("pscNote").textContent = isOwner ? `${note} 종합소득세와 건강보험료는 빼지 않았습니다.` : note;
 
-  const query = new URLSearchParams({ type: state.type });
+  const query = new URLSearchParams({ type: state.type, year: payrollYear.value });
   if (state.type === "custom") query.set("annual", state.annual);
   else query.set("option", state.option[state.type]);
   pageAddress.replace(`${location.pathname}?${query}${location.hash}`);
@@ -65,7 +69,7 @@ document.querySelectorAll("[data-psc-type]").forEach((el) => el.addEventListener
 document.querySelectorAll("[data-psc-option]").forEach((el) => el.addEventListener("change", () => { state.option[el.dataset.pscOption] = el.value; render(); }));
 $("pscAnnual").addEventListener("input", (event) => { state.annual = clampMan(event.target.value); render(); });
 $("pscAnnual").addEventListener("change", syncInputs);
-$("pscResetBtn").addEventListener("click", () => { state = initialState(); syncInputs(); render(); });
+$("pscResetBtn").addEventListener("click", () => { state = initialState(); payrollYear.reset(); syncInputs(); render(); });
 $("pscCopyBtn").addEventListener("click", async (event) => {
   const button = event.currentTarget;
   const original = button.innerHTML;
