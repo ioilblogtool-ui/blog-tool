@@ -14,7 +14,9 @@ import {
   WIC_META,
   WIC_RELATED_LINKS,
   WIC_SEO_CONTENT,
-  WORK_INCENTIVE_BANDS_2026,
+  WIC_BANDS,
+  WIC_INCOME_YEARS,
+  WIC_SOURCES,
 } from "../../data/workIncentiveCalculator";
 import "../../styles/scss/pages/_work-incentive-calculator.scss";
 
@@ -58,15 +60,16 @@ const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-K
     <Fragment slot="hero">
       <CalculatorHero
         eyebrow="복지·지원금"
-        title="근로장려금 계산기 2026"
-        description="가구유형, 총소득, 재산을 입력하면 2026년 기준 예상 지급액과 기한 후 신청 시 감액 여부를 계산합니다."
-        badges={["신규", "근로장려금", "기한후신청", "2026"]}
+        title="근로장려금 계산기 2027"
+        description="가구유형, 총소득, 재산을 입력하면 2027년에 신청할 예상 지급액과 감액 여부를 계산합니다."
+        badges={["신규", "근로장려금", "기한후신청", "2027"]}
       />
       <InfoNotice
         title="계산 전 확인"
         lines={[
           WIC_META.dataNote,
-          "기한 후 신청(6/2~12/1)은 산정액의 95%만 지급됩니다. 재산 1.7억~2.4억 구간 50% 감액과는 별도로 적용됩니다.",
+          "2027년 3월·5월 신청은 2026년 소득에 종전 기준을 적용합니다. 인상되는 기준은 2027년 9월 신청분부터이며, 법령 공포를 확인하기 전의 예정 금액입니다.",
+          "기한 후 신청(정기 신청 마감 뒤 6개월 안)은 산정액의 95%만 지급됩니다. 재산 1.7억~2.4억 구간 50% 감액과는 별도로 적용됩니다.",
           "입력값은 브라우저에서만 계산되며 서버로 전송하지 않습니다.",
         ]}
       />
@@ -80,10 +83,10 @@ const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-K
       <article class="panel wic-quick-panel">
         <div class="panel-heading">
           <div>
-            <p class="panel-heading__eyebrow">2026 기준</p>
+            <p class="panel-heading__eyebrow">2026년 소득 · 2027년 5월 신청</p>
             <h2 class="panel__title">맞벌이가구 최대 {man(3_300_000)}</h2>
           </div>
-          <p class="panel-heading__summary">가구유형에 따라 소득 기준과 최대 지급액이 달라집니다. 산정 구간은 점증→평탄→점감 구조입니다.</p>
+          <p class="panel-heading__summary">가구유형에 따라 소득 기준과 최대 지급액이 달라집니다. 2027년 소득부터는 맞벌이 최대 360만 원으로 오를 예정입니다.</p>
         </div>
       </article>
 
@@ -115,6 +118,12 @@ const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-K
         <section class="wic-input-section" aria-labelledby="wic-basic-title">
           <h3 id="wic-basic-title">기본 정보</h3>
           <div class="form-grid">
+            <label class="field">
+              <span>소득이 생긴 해</span>
+              <select data-wic="incomeYear">
+                {WIC_INCOME_YEARS.map((year) => <option value={year.value}>{year.label}</option>)}
+              </select>
+            </label>
             <label class="field">
               <span>가구유형</span>
               <select data-wic="householdType">
@@ -217,8 +226,9 @@ const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-K
         <p class="section-header__eyebrow">기준표</p>
         <h2>가구유형별 소득·재산 기준</h2>
       </div>
-      <div class="wic-table-wrap">
-        <table class="wic-band-table">
+      {([2026, 2027] as const).map((year) => <div class="wic-table-wrap">
+        <table class="wic-band-table" data-wic-band-table={year}>
+          <caption>{year === 2026 ? "2026년 소득 · 2027년 3월·5월 신청" : "2027년 소득 · 2027년 9월 신청부터 (예정)"}</caption>
           <thead>
             <tr>
               <th>가구유형</th>
@@ -229,7 +239,7 @@ const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-K
             </tr>
           </thead>
           <tbody>
-            {WORK_INCENTIVE_BANDS_2026.map((band) => (
+            {WIC_BANDS[year].map((band) => (
               <tr data-wic-band-row={band.householdType}>
                 <td>{WIC_HOUSEHOLD_TYPE_LABELS[band.householdType]}</td>
                 <td>0~{man(band.increasingEnd)}</td>
@@ -240,14 +250,14 @@ const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-K
             ))}
           </tbody>
         </table>
-      </div>
-      <p class="wic-table-note">산정 구간 경계값은 보도자료 기준 추정치입니다. 정확한 금액은 국세청 홈택스 모의계산으로 확인하세요.</p>
+      </div>)}
+      <p class="wic-table-note">2027년 소득 기준은 정부 개편안 금액입니다. 정확한 금액은 국세청 홈택스 모의계산으로 확인하세요. 출처: {WIC_SOURCES.map((source, index) => <>{index > 0 && ", "}<a href={source.href} target="_blank" rel="noopener noreferrer">{source.label}</a></>)}</p>
     </section>
 
     <section class="wic-section">
       <div class="section-header">
         <p class="section-header__eyebrow">신청 일정</p>
-        <h2>2026년 근로장려금 신청 타임라인</h2>
+        <h2>2027년 근로장려금 신청 일정</h2>
       </div>
       <div class="wic-timeline">
         {WIC_CONFIG.timingSchedule.map((item) => (
@@ -283,5 +293,5 @@ const man = (value: number) => `${Math.round(value / 10000).toLocaleString("ko-K
   </SimpleToolShell>
 
   <script id="wic-data" type="application/json" set:html={JSON.stringify(WIC_CONFIG)} />
-  <script type="module" src={withBase("/scripts/work-incentive-calculator.js?v=20261225e")}></script>
+  <script type="module" src={withBase("/scripts/work-incentive-calculator.js?v=20261227")}></script>
 </BaseLayout>

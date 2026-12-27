@@ -941,13 +941,13 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "work-incentive-calculator",
-    title: "근로장려금 계산기 2026",
-    description: "가구유형, 총소득, 재산을 입력하면 2026년 기준 근로장려금 예상 지급액과 기한 후 신청 시 감액 여부를 바로 계산합니다.",
+    title: "근로장려금 계산기 2027",
+    description: "가구유형, 총소득, 재산을 입력하면 2027년에 신청할 근로장려금 예상 지급액과 감액 여부를 바로 계산합니다.",
     order: 11.73,
     eyebrow: "근로장려금 계산",
     category: "support",
     iframeReady: true,
-    badges: ["신규", "근로장려금", "기한후신청", "2026"],
+    badges: ["신규", "근로장려금", "기한후신청", "2027"],
     previewStats: [
       { label: "핵심 결과", value: "예상 지급액" },
       { label: "기한후신청", value: "95% 지급" }
@@ -955,13 +955,13 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "child-incentive-calculator",
-    title: "자녀장려금 계산기 2026",
-    description: "부부합산 소득, 자녀 수, 재산을 입력하면 2026년 기준 자녀별 예상 지급액과 자녀 1명·2명·3명 비교를 바로 계산합니다.",
+    title: "자녀장려금 계산기 2027",
+    description: "부부합산 소득, 자녀 수, 재산을 입력하면 2027년 5월에 신청할 자녀별 예상 지급액과 자녀 1명·2명·3명 비교를 바로 계산합니다.",
     order: 11.74,
     eyebrow: "자녀장려금 계산",
     category: "support",
     iframeReady: true,
-    badges: ["신규", "자녀장려금", "다자녀", "2026"],
+    badges: ["신규", "자녀장려금", "다자녀", "2027"],
     previewStats: [
       { label: "핵심 결과", value: "자녀별 지급액" },
       { label: "1인당 최대", value: "100만 원" }

@@ -23,7 +23,7 @@ export const INCENTIVE_ASSET_THRESHOLDS = {
   eligibilityLimit: 240_000_000,
 };
 
-// 기한 후 신청(6/2~12/1)은 산정액의 95%만 지급 → 5% 감액
+// 기한 후 신청(정기 신청 마감 뒤 6개월 안)은 산정액의 95%만 지급 → 5% 감액
 // ※ 재산 1.7억~2.4억 구간의 50% 감액과는 별도로 적용된다 (혼동 주의)
 export const APPLICATION_TIMING_LABELS: Record<ApplicationTimingId, string> = {
   regular: "정기 신청",
@@ -36,7 +36,8 @@ export const APPLICATION_TIMING_REDUCTION: Record<ApplicationTimingId, number> =
 };
 
 export const APPLICATION_TIMING_SCHEDULE = [
-  { label: "반기 신청 (2025년 하반기분)", period: "2026.03.01 ~ 03.16" },
-  { label: "정기 신청 (전액 지급)", period: "2026.05.01 ~ 06.01" },
-  { label: "기한 후 신청 (95% 지급)", period: "2026.06.02 ~ 12.01" },
+  { label: "반기 신청 (2026년 하반기 근로소득)", period: "2027.03.01 ~ 03.15" },
+  { label: "정기 신청 (2026년 소득, 전액 지급)", period: "2027년 5월 (세부 일정 공고 전)" },
+  { label: "기한 후 신청 (95% 지급)", period: "정기 신청 마감 뒤 6개월 안" },
+  { label: "반기 신청 (2027년 상반기 근로소득)", period: "2027년 9월 (새 기준 첫 적용 예정)" },
 ];
