@@ -70,7 +70,7 @@ export const ACC_SEO_CRITERIA = [
 ];
 
 export const ACC_RELATED = [
-  { href: "/tools/minimum-wage-2026/", label: "최저임금 계산기", description: "2026 최저시급 세후 실수령 계산" },
+  { href: "/tools/minimum-wage-2027/", label: "최저임금 계산기", description: "최저시급 세후 실수령 계산" },
   { href: "/tools/overtime-pay-calculator/", label: "야근수당 계산기", description: "연장·야간·휴일근로수당 계산" },
   { href: "/reports/multi-house-tax-2026/", label: "다주택 세금 비교", description: "보유세·양도세 시나리오 비교" },
 ];

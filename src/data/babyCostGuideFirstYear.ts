@@ -1,8 +1,8 @@
 import {
-  DIAPERS,
   PRICE_DATE,
   SUPPORT_2026,
   SUPPORT_FIRST_YEAR,
+  diaperProduct,
   diaperYear,
   formula,
   formulaYear,
@@ -132,7 +132,7 @@ const parentPayYear = man(SUPPORT_2026.parentPayAge0 * 12);
 const allowanceYear = man(SUPPORT_2026.childAllowance * 12);
 
 const formulaMonthly = (id: string) => `${formula(id).name} (약 ${man1(formulaYear(id) / 12)})`;
-const diaperMonthly = (id: keyof typeof DIAPERS) => `${DIAPERS[id].name} (약 ${man1(diaperYear(id) / 12)})`;
+const diaperMonthly = (id: string) => `${diaperProduct(id).name} (약 ${man1(diaperYear(id) / 12)})`;
 const cheapFormula = man(formulaYear("imperial"));
 const highFormula = man(formulaYear("illuma"));
 
@@ -215,9 +215,9 @@ export const babyCostGuideFirstYear: BabyCostGuideReport = {
     },
     {
       item: "기저귀 (월평균)",
-      frugal: diaperMonthly("bosomi"),
-      average: diaperMonthly("huggiesBand"),
-      premium: diaperMonthly("huggiesPants"),
+      frugal: diaperMonthly("bosomiAction"),
+      average: diaperMonthly("hagisMagic"),
+      premium: diaperMonthly("hagisPants"),
     },
     {
       item: "분유 (월평균)",

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { SOCIAL_INSURANCE_RULES as rules } from "../src/data/socialInsuranceRules.ts";
-import { MW27_COUNTRIES, MW27_CURRENT } from "../src/data/minimumWage2027.ts";
+import { MW27_COUNTRIES, MW27_CURRENT, MW27_YEARS } from "../src/data/minimumWage2027.ts";
 import { calculateMinimumWagePay, compareCountries, monthlyPaidHours, weeklyHolidayHours } from "../public/scripts/minimum-wage-2027-core.js";
 
 const pay = (hoursPerDay, daysPerWeek, includeWeeklyHoliday = true) =>
@@ -29,6 +30,32 @@ assert.equal(pay(4, 3).net, null);
 assert.equal(pay(3, 5).net, 746_260);
 assert.equal(pay(2, 2).gross, 181_900);
 assert.equal(pay(2, 2).net, null);
+
+// 2026년: 합치기 전 2026 계산기와 같은 값
+const pay2026 = (hourly, hoursPerDay = 8, daysPerWeek = 5) => calculateMinimumWagePay({ hourly, hoursPerDay, daysPerWeek, includeWeeklyHoliday: true, year: "2026" }, rules);
+const old = pay2026(MW27_YEARS["2026"].hourly);
+assert.equal(old.gross, 2_156_880);
+assert.deepEqual([old.pension, old.health, old.longTermCare, old.employment, old.tax], [102_450, 77_540, 10_180, 19_410, 31_510]);
+assert.equal(old.net, 1_915_790);
+assert.equal(pay2026(10_320, 5).net, 1_197_970);
+assert.equal(pay2026(10_320, 8, 2).net, 767_990);
+assert.ok(Math.abs(pay2026(40_000).pension - 313_020) <= 5, "국민연금 상한");
+assert.ok(pay2026(25_000).tax > 300_000, "시급 25,000원에 소득세가 거의 없음");
+let previous = 0;
+for (let hourly = 10_320; hourly <= 40_000; hourly += 100) {
+  const { net } = pay2026(hourly);
+  assert.ok(net >= previous, `시급 ${hourly}원에서 실수령이 줄어듦`);
+  previous = net;
+}
+
+// 화면에 적은 요율과 계산에 쓰는 요율이 같다
+for (const [year, label] of Object.entries(MW27_YEARS)) {
+  const { num, den } = rules.pensionRates.find((rule) => rule.id === `np-rate-${year}`).employee;
+  assert.equal(label.pension, `${Number(((num / den) * 100).toFixed(3))}%`);
+  assert.equal(label.care, rules.longTermCare.find((rule) => rule.id === `ltc-${year}`).displayedLinkedRatio);
+}
+const html = readFileSync("dist/tools/minimum-wage-2027/index.html", "utf8");
+for (const text of ['id="y2026"', 'data-mw27-year="2026"', "1,915,790원", "1,979,710원", "+63,920원"]) assert.ok(html.includes(text), `화면에 ${text} 없음`);
 
 const { byUsd, byBigmac } = compareCountries(MW27_COUNTRIES);
 assert.deepEqual(byUsd.map((c) => c.country), ["영국", "독일", "프랑스", "일본", "미국", "한국"]);

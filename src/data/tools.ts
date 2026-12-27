@@ -443,7 +443,7 @@ export const tools: ToolMeta[] = [
   {
     slug: "diaper-cost",
     title: "아기 기저귀 값 계산기",
-    description: "신생아부터 돌까지 월령별 사용량을 자동 계산하고, 하기스·팸퍼스·보솜이 등 브랜드별 총비용을 비교하는 페이지",
+    description: "하기스·팸퍼스·보솜이·마미포코 10종의 한 달 기저귀값과 돌까지 총비용을 2026년 12월 판매가로 비교",
     order: 3,
     eyebrow: "육아 양육",
     category: "육아 비용",
@@ -451,7 +451,7 @@ export const tools: ToolMeta[] = [
     badges: ["신규"],
     previewStats: [
       { label: "돌까지 총 사용량", value: "약 2,700개" },
-      { label: "브랜드 절약액", value: "최대 50만원" },
+      { label: "돌까지 총비용", value: "약 69만~137만원" },
     ],
   },
   {
@@ -485,7 +485,7 @@ export const tools: ToolMeta[] = [
   {
     slug: "minimum-wage-2027",
     title: "2027 최저임금 계산기",
-    description: "2027년 최저임금 시급 10,700원으로 주휴수당 포함 월급과 세후 실수령액을 계산합니다. 주요 6개국 비교 포함.",
+    description: "2027년 최저임금 시급 10,700원으로 주휴수당 포함 월급과 세후 실수령액을 계산합니다. 2026년 금액과 비교 포함.",
     order: 4.1,
     eyebrow: "최저임금",
     category: "연봉·이직",
@@ -494,20 +494,6 @@ export const tools: ToolMeta[] = [
     previewStats: [
       { label: "2027 시급", value: "10,700원" },
       { label: "세전 월급", value: "223만 6,300원" }
-    ]
-  },
-  {
-    slug: "minimum-wage-2026",
-    title: "2026 최저임금 계산기",
-    description: "2026년 최저임금 기준으로 시급·주급·월급·연봉을 환산하고 주휴수당, 4대보험 공제 후 세후 실수령, 최저임금 미달 여부를 확인하는 계산기",
-    order: 4.2,
-    eyebrow: "최저임금",
-    category: "연봉·이직",
-    iframeReady: true,
-    badges: ["신규", "2026", "주휴수당"],
-    previewStats: [
-      { label: "2026 시급", value: "10,320원" },
-      { label: "월 환산", value: "215.7만", context: "209시간" }
     ]
   },
   {
