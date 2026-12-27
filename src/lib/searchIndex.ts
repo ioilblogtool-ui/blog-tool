@@ -6,8 +6,6 @@ import { isNoindexPath } from "../data/noindexPaths";
 import { PLAY_GAMES, playHref } from "../data/playGames";
 import type { SearchDoc } from "./siteSearch";
 
-// tools.ts 의 category 에는 내부 분류용 영문 코드가 섞여 있어 한글 라벨만 쓴다.
-const displayCategory = (value?: string) => (value && /[가-힣]/.test(value) ? value : "");
 // "신규"·"추천" 같은 상태 배지는 검색 키워드가 아니다.
 const STATUS_BADGES = new Set(["신규", "추천", "인기", "NEW"]);
 const keywordsOf = (badges: string[] = [], extra = "") =>
@@ -31,7 +29,7 @@ const searchIndex: SearchDoc[] = [
     type: "tool",
     title: tool.title,
     description: tool.description,
-    category: displayCategory(tool.category),
+    category: tool.category,
     keywords: keywordsOf(tool.badges, tool.eyebrow),
     href: `/tools/${tool.slug}/`,
   })),

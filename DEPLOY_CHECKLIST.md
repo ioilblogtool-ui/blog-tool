@@ -124,12 +124,10 @@
 ## 11. Registration file check
 - Review these files when a new calculator is added:
   - `src/data/tools.ts`
-  - `src/pages/tools/index.astro`
-  - `src/pages/index.astro`
   - page `.astro` file imports `scss/pages/_<slug>.scss`
   - `public/sitemap.xml`
-- When a new report is added, review `src/data/reports.ts`, `src/pages/reports/index.astro`, `src/pages/index.astro`, the page's `scss/pages/_<slug>.scss` import, `public/sitemap.xml`
-- Confirm the slug is in `topicBySlug` (home and `/tools/`) or `reportMetaBySlug` (home and `/reports/`); a missing slug is shown as `기타`
+- When a new report is added, review `src/data/reports.ts`, the page's `scss/pages/_<slug>.scss` import, `public/sitemap.xml`
+- `npm run check:mapping` fails if a page is not registered or its `category` is not in `src/data/categories.ts`
 - Confirm page-specific files exist and are connected:
   - `src/pages/tools/...`
   - `src/data/...`

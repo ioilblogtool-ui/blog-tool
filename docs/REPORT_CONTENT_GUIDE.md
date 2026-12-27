@@ -251,20 +251,18 @@ export type ProfileRecord = {
 
 ## 홈 / 허브 반영 체크
 리포트를 새로 추가할 때 아래를 함께 확인합니다.
-- `src/data/reports.ts` 업데이트
-- `src/pages/reports/index.astro`의 `reportMetaBySlug`에 `eyebrow`, `tags`, `category`, `isNew` 추가
+- `src/data/reports.ts` 에 등록 (`category`, `eyebrow`, `tags`, `isNew` 포함). 홈·목록·검색에 자동으로 나온다
 - 홈 추천 리포트 영역 필요 시 추가/교체
 - `public/sitemap.xml` 반영
 - 관련 계산기/리포트 내부 링크 연결
 
-### ⚠️ 메인 홈 카테고리 등록 필수 (미등록 시 "기타"로 표시됨)
+### 분류
 
-`src/pages/index.astro`의 `reportMetaBySlug` 객체에 반드시 슬러그를 추가해야 한다.
-누락하면 메인 홈 리포트 섹션에서 "기타"로 표시되므로 새 리포트 등록 시 **항상** 이 단계를 포함한다.
+`category` 는 `src/data/categories.ts` 에 있는 값만 쓴다. `tags` 는 글자만 적으면 분류와 같은 색이 된다.
 
 ```ts
-// src/pages/index.astro > reportMetaBySlug
-"<새-슬러그>": { category: "<카테고리>", isNew: true },
+// src/data/reports.ts
+{ slug: "<새-슬러그>", title: "…", description: "…", order: 108, category: "asset", eyebrow: "주가와 뉴스", tags: ["삼성전자"], isNew: true },
 ```
 
 사용 가능한 카테고리:

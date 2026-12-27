@@ -62,8 +62,7 @@ npm run og:generate # OG 초안 SVG 생성 — 스크립트에 적힌 13개만. 
 
 ## 새 페이지 추가 시 최소 등록 체크
 
-- [ ] `src/data/tools.ts` 또는 `src/data/reports.ts` 에 slug 등록
-- [ ] 카테고리 등록 — 계산기는 홈·`/tools/` 의 `topicBySlug`, 리포트는 홈·`/reports/` 의 `reportMetaBySlug` (`AGENT.md` §5-1)
+- [ ] `src/data/tools.ts` 또는 `src/data/reports.ts` 에 `category` 와 함께 등록 (홈·목록·검색에 자동 반영, `AGENT.md` §5-1)
 - [ ] 해당 `.astro` 파일에서 `import "../../styles/scss/pages/_<slug>.scss";` (`app.scss` 에 넣지 않음)
 - [ ] `public/sitemap.xml` 에 URL 추가
 - [ ] `npm run build` 성공 확인
