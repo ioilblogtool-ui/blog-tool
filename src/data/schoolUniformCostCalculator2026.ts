@@ -21,6 +21,8 @@ export interface SucPreset {
   label: string;
   description: string;
   averageBidPrice: number;
+  /** 판정에 쓰는 기준 금액의 이름 */
+  baseLabel: string;
   badge: SucEvidenceBadge;
   quantityOverrides?: Partial<Record<string, number>>;
 }
@@ -43,17 +45,17 @@ export interface SucInput {
 
 export const SUC_META = {
   slug: "school-uniform-cost-calculator-2026",
-  title: "중학교 교복비 계산기 2026",
-  seoTitle: "중학교 교복비 계산기 2026 | 동복·하복·체육복 총액 바로 계산",
+  title: "중학교 교복비 계산기 2027",
+  seoTitle: "중학교 교복 가격 2027 | 평균·상한가와 본인부담액 바로 계산",
   seoDescription:
-    "동복·하복·생활복·체육복 품목과 수량을 입력하면 중학교·고등학교 첫 교복 구매 총액과 지원금 차감 후 본인부담액을 계산합니다.",
-  updatedAt: "2026-07-21",
+    "동복·하복·생활복·체육복 단가와 수량을 입력하면 교복비 총액과 지원금을 뺀 본인부담액 바로 계산. 2027학년도 교복 상한가 표와 2026년 조사 평균 낙찰가 포함.",
+  updatedAt: "2026-12-27",
   dataNote:
-    "정장형·생활형 평균 낙찰가는 교육부 2025학년도 교복비 전수조사 공개자료 기준입니다. 품목별 기본 단가는 학교별 차이가 커서 참고값이며, 실제 계산은 학교 안내문 단가를 직접 입력하는 방식으로 설계했습니다.",
+    "품목별 기본 단가는 참고용 예시입니다. 학교마다 차이가 크니 안내문에 적힌 단가를 직접 넣어 계산하세요.",
 };
 
 export const SUC_OFFICIAL_AVERAGES = {
-  surveyYear: "2025학년도",
+  surveyPeriod: "2026년 2~4월",
   publishedYear: 2026,
   surveyedSchools: 5_687,
   uniformSchools: 5_437,
@@ -74,12 +76,31 @@ export const SUC_OFFICIAL_AVERAGES = {
   formalWinterBottomMax: 99_000,
 };
 
+// 2027학년도 상한가. 서울 금액은 반포고 2027학년도 교복 입찰 공고(2026-07-29)에서 확인. 부가세 포함.
+export const SUC_PRICE_CAPS = [
+  { label: "동복+하복 1세트 상한가 (2027학년도)", amount: 344_530, note: "2년 연속 동결. 시도마다 조금 다를 수 있음" },
+  { label: "서울 동복 4종 상한가 (재킷·셔츠·조끼·바지나 치마)", amount: 245_380, note: "부가세 포함" },
+  { label: "서울 하복 2종 상한가 (셔츠·바지나 치마)", amount: 99_150, note: "부가세 포함" },
+  { label: "정장형 평균 낙찰가", amount: 265_753, note: "2026년 2~4월 중·고교 조사" },
+  { label: "생활형 평균 낙찰가", amount: 152_877, note: "2026년 2~4월 중·고교 조사" },
+];
+
+// 생활복 품목별 상한. 대구 보도(2026-06-28) 금액이라 참고로만 보여 준다.
+export const SUC_CASUAL_CAPS = [
+  { label: "후드점퍼", amount: 68_000 },
+  { label: "집업티", amount: 54_000 },
+  { label: "맨투맨", amount: 40_000 },
+  { label: "긴바지", amount: 29_000 },
+  { label: "반팔티", amount: 28_000 },
+];
+
 export const SUC_PRESETS: SucPreset[] = [
   {
     id: "formal",
     label: "정장형 교복",
     description: "동복 재킷·셔츠·하의 중심의 전통적인 교복 구성입니다.",
     averageBidPrice: 265_753,
+    baseLabel: "정장형 평균 낙찰가 265,753원",
     badge: "공식",
     quantityOverrides: {
       "casual-top": 0,
@@ -91,6 +112,7 @@ export const SUC_PRESETS: SucPreset[] = [
     label: "생활형 교복",
     description: "생활복 상의와 편한 하의를 중심으로 맞추는 구성입니다.",
     averageBidPrice: 152_877,
+    baseLabel: "생활형 평균 낙찰가 152,877원",
     badge: "공식",
     quantityOverrides: {
       "winter-jacket": 0,
@@ -108,6 +130,7 @@ export const SUC_PRESETS: SucPreset[] = [
     label: "정장+생활복 혼합",
     description: "동복 정장형에 생활복과 체육복을 함께 사는 일반적인 첫 구매 구성입니다.",
     averageBidPrice: 418_630,
+    baseLabel: "정장형·생활형 평균을 더한 418,630원(추정)",
     badge: "추정",
   },
 ];
@@ -281,6 +304,26 @@ export const SUC_GROUP_LABELS: Record<SucItemGroup, string> = {
 
 export const SUC_SOURCES = [
   {
+    label: "중부일보, 2027학년도 교복 상한가 동결 보도 (2026-12-16)",
+    url: "https://www.joongboo.com/news/articleView.html?idxno=363745528",
+    badge: "확인 필요" as SucEvidenceBadge,
+  },
+  {
+    label: "나라장터, 반포고 2027학년도 교복 입찰 공고 (서울 상한가격)",
+    url: "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01656799&bidPbancOrd=000&fileType=&fileSeq=3&prcmBsneSeCd=01",
+    badge: "공식" as SucEvidenceBadge,
+  },
+  {
+    label: "영남일보, 생활형 교복 품목별 상한가 보도 (2026-06-28)",
+    url: "https://www.yeongnam.com/web/view.php?key=20260628026502547",
+    badge: "확인 필요" as SucEvidenceBadge,
+  },
+  {
+    label: "서울시, 2026년 입학준비금 안내",
+    url: "https://news.seoul.go.kr/welfare/archives/528075",
+    badge: "공식" as SucEvidenceBadge,
+  },
+  {
     label: "대한민국 정책브리핑 교복비 전수조사 보도",
     url: "https://www.korea.kr/news/policyNewsView.do?newsId=148964847",
     badge: "공식" as SucEvidenceBadge,
@@ -299,9 +342,19 @@ export const SUC_SOURCES = [
 
 export const SUC_FAQ = [
   {
+    question: "2027학년도 교복 상한가는 얼마인가요?",
+    answer:
+      "동복과 하복 1세트가 34만 4,530원으로 2년 연속 동결됐습니다. 시도마다 조금 다를 수 있고, 서울은 동복 4종 24만 5,380원과 하복 2종 9만 9,150원입니다. 생활복과 체육복은 이 금액에 들어 있지 않습니다.",
+  },
+  {
+    question: "생활복에도 상한가가 있나요?",
+    answer:
+      "교육부는 2027학년도 구매부터 생활복 5개 품목에 상한가를 두기로 했습니다. 대구에서는 후드점퍼 6만 8천원, 집업티 5만 4천원, 맨투맨 4만원, 긴바지 2만 9천원, 반팔티 2만 8천원으로 보도됐습니다. 다른 지역 금액과 부가세 포함 여부는 확인하지 못했으니 학교 안내문을 보세요.",
+  },
+  {
     question: "중학교 교복비는 평균 얼마인가요?",
     answer:
-      "교육부 전수조사 기준 정장형 교복 평균 낙찰가는 26만 5,753원, 생활형 교복 평균 낙찰가는 15만 2,877원입니다. 다만 학교별 품목 수와 단가 차이가 커서 실제 구매 총액은 달라질 수 있습니다.",
+      "교육부가 2026년 2~4월 중·고등학교를 조사한 평균 낙찰가는 정장형 26만 5,753원, 생활형 15만 2,877원입니다. 2027학년도 평균은 아직 없고, 2027학년도 자료로 확인된 것은 상한가입니다. 학교마다 품목 수가 달라 실제 총액은 차이가 납니다.",
   },
   {
     question: "정장형 교복과 생활형 교복은 가격 차이가 큰가요?",
@@ -316,7 +369,7 @@ export const SUC_FAQ = [
   {
     question: "교복 지원금은 자동으로 반영되나요?",
     answer:
-      "아니요. 지역, 학교, 지급 방식에 따라 금액과 조건이 달라 사용자가 직접 입력합니다. 실제 지원 여부는 학교 안내문이나 교육청 공지를 확인해야 합니다.",
+      "아니요. 지역마다 금액과 주는 방식이 달라 직접 입력해야 합니다. 처음 들어 있는 30만원은 서울시가 2026년 중·고 신입생에게 준 입학준비금을 예로 든 것입니다. 2027년 금액은 학교 안내문이나 교육청 공지에서 확인하세요.",
   },
   {
     question: "학교 안내문을 아직 못 받았는데 계산해도 되나요?",
@@ -334,9 +387,9 @@ export const SUC_FAQ = [
       "네. 중학교와 고등학교 모두 동복, 하복, 생활복, 체육복 구조가 비슷하므로 학교급을 고등학교로 선택해 계산할 수 있습니다. 다만 정확한 금액은 학교 안내문 단가 입력이 가장 중요합니다.",
   },
   {
-    question: "평균보다 높게 나오면 비싼 교복인가요?",
+    question: "기준보다 높게 나오면 비싼 교복인가요?",
     answer:
-      "반드시 그렇지는 않습니다. 품목 수가 많거나 체육복·생활복·추가 셔츠를 함께 사면 평균보다 높게 나올 수 있습니다. 평균 대비 판정은 참고용으로만 보세요.",
+      "반드시 그렇지는 않습니다. 평균 낙찰가에는 없는 체육복이나 추가 셔츠를 함께 넣으면 기준보다 높게 나옵니다. 학교 가격이 비싼지 보려면 안내문의 동복과 하복 금액만 더해 상한가와 비교하세요.",
   },
 ];
 
@@ -357,7 +410,7 @@ export const SUC_SEO_CONTENT = {
     "세탁 주기까지 고려하려면 표준 구매 또는 여유 구매 시나리오를 선택하세요.",
   ],
   criteria: [
-    "정장형 평균 낙찰가 265,753원과 생활형 평균 낙찰가 152,877원은 교육부 전수조사 공개자료 기준입니다.",
+    "정장형 평균 낙찰가 265,753원과 생활형 평균 낙찰가 152,877원은 교육부의 2026년 2~4월 중·고교 조사 결과입니다. 혼합형 기준 418,630원은 두 금액을 더한 추정값입니다.",
     "품목별 기본 단가는 학교별 차이가 커서 참고값이며, 실제 결제 금액은 학교 안내문 단가를 우선해야 합니다.",
     "지원금은 지역별로 달라 자동 판정하지 않고 사용자가 직접 입력합니다.",
     "계산 결과는 구매 예산 계획을 위한 추정값이며 실제 결제 금액과 다를 수 있습니다.",
@@ -417,9 +470,9 @@ export function calcSchoolUniformCost(input: SucInput) {
     ratioToAverage,
     averageLabel:
       ratioToAverage < 0.85
-        ? "평균보다 낮음"
+        ? "기준보다 낮음"
         : ratioToAverage <= 1.15
-          ? "평균권"
+          ? "기준과 비슷"
           : ratioToAverage <= 1.5
             ? "높은 편"
             : "매우 높은 편",

@@ -1627,13 +1627,13 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "school-uniform-cost-calculator-2026",
-    title: "중학교 교복비 계산기 2026",
-    description: "동복·하복·생활복·체육복 품목과 수량을 입력하면 첫 교복 구매 총액과 지원금 차감 후 본인부담액을 계산합니다.",
+    title: "중학교 교복비 계산기 2027",
+    description: "동복·하복·생활복·체육복 단가와 수량을 입력하면 교복비 총액과 지원금을 뺀 본인부담액을 계산합니다. 2027학년도 상한가 포함.",
     order: 26.2,
     eyebrow: "교복비",
     category: "parenting",
     iframeReady: true,
-    badges: ["신규", "교육비", "2026"],
+    badges: ["교육비", "2027"],
     previewStats: [
       { label: "정장형 평균", value: "26.6만", context: "교육부 전수조사" },
       { label: "생활형 평균", value: "15.3만", context: "교육부 전수조사" }
