@@ -1,5 +1,5 @@
 import { readParam, writeParams } from "./url-state.js";
-import { calcNationalScholarship } from "./national-scholarship-core.js?v=20261225";
+import { calcNationalScholarship } from "./national-scholarship-core.js?v=20261227";
 
 (() => {
   const root = document.querySelector(".ns-page");
@@ -39,7 +39,7 @@ import { calcNationalScholarship } from "./national-scholarship-core.js?v=202612
 
   function highlightBracket(bracket) {
     $$("[data-ns-bracket-row]").forEach((row) => {
-      row.classList.toggle("is-active", Number(row.dataset.nsBracketRow) === bracket);
+      row.classList.toggle("is-active", row.dataset.nsBracketRow === bracket);
     });
   }
 
@@ -47,7 +47,7 @@ import { calcNationalScholarship } from "./national-scholarship-core.js?v=202612
     const state = readState();
     const result = calcNationalScholarship(state);
 
-    $('[data-ns-result="bracket"]').textContent = `${result.bracket}구간`;
+    $('[data-ns-result="bracket"]').textContent = `${result.bracket} 구간`;
     $('[data-ns-result="annualAmount"]').textContent = result.annualAmount > 0 ? won(result.annualAmount) : "미지원";
     $('[data-ns-result="tuitionCoverageRatio"]').textContent = `${result.tuitionCoverageRatio}%`;
 

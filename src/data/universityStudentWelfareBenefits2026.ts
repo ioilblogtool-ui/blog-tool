@@ -13,7 +13,7 @@ export const WSB_BENEFITS: WelfareBenefit[] = [
   {
     category: "TUITION",
     name: "국가장학금 I유형",
-    target: "학자금 지원 1~9구간, 성적 기준 충족자",
+    target: "학자금 지원 가~라 구간(기존 1~9구간), 성적 기준 충족자",
     amount: "연 100만~600만원(구간별), 다자녀·기초수급자는 등록금 전액까지",
     note: "이 클러스터의 국가장학금 계산기에서 예상 구간·금액을 바로 계산할 수 있습니다.",
     relatedHref: "/tools/national-scholarship-calculator-2026/",
@@ -140,7 +140,7 @@ export const WSB_SEO_INTRO = [
 ];
 
 export const WSB_SEO_CRITERIA = [
-  "국가장학금·학자금대출 수치는 이 클러스터의 계산기와 동일한 2026년 확정 기준을 사용합니다.",
+  "국가장학금은 2027년, 학자금대출은 2026년 기준이며 각 계산기와 같은 수치를 사용합니다.",
   "청년월세지원·행복주택·청년전세임대는 2026년 확인된 최신 조건이며, 자산기준처럼 갱신 전인 항목은 별도 표기했습니다.",
   "국민취업지원제도 지원금액은 2026년 인상분을 반영했습니다.",
   "모든 제도는 매년 조건이 바뀌므로 신청 전 공식 사이트에서 최신 공고를 확인해야 합니다.",
@@ -154,7 +154,7 @@ export const WSB_RELATED_LINKS: RelatedLink[] = [
   },
   {
     href: "/tools/national-scholarship-calculator-2026/",
-    label: "국가장학금 계산기 2026",
+    label: "국가장학금 계산기 2027",
     description: "소득분위별 예상 국가장학금 지원금을 계산합니다.",
   },
   {
