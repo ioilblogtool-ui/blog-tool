@@ -1,6 +1,5 @@
-// 연봉 티어·최저임금·6+6·영유아 지원 계산식 검사.   npm run build && node scripts/check-pay-family-calculators.mjs
+// 최저임금·6+6·영유아 지원 계산식 검사.   npm run build && node scripts/check-pay-family-calculators.mjs
 import { readFileSync } from "node:fs";
-import { tierOf, topPercent } from "../public/scripts/salary-tier-core.js";
 import { calcSixPlusSix } from "../public/scripts/six-plus-six-core.js";
 import { monthlySupportTotal } from "../public/scripts/baby-support-core.js";
 
@@ -12,13 +11,6 @@ const page = (path) => readFileSync(new URL(`../dist/${path}/index.html`, import
 const config = (html, id) => JSON.parse(html.match(new RegExp(`<script id="${id}"[^>]*>([\\s\\S]*?)</script>`))[1]);
 const has = (name, html, text) => html.includes(text) || errors.push(`${name}: "${text}" 문구가 없음`);
 const hasNot = (name, html, text) => html.includes(text) && errors.push(`${name}: 옛 문구 "${text}"가 남음`);
-
-// 연봉 티어: 높을수록 상위 %가 작고, 티어가 기업 목록 분류와 같다
-const { data } = config(page("tools/salary-tier"), "salaryTierData");
-const salaries = data.map((c) => c.sal);
-eq("3,000만원", topPercent(3000, salaries), 100, 0);
-eq("9,000만원", topPercent(9000, salaries), 12, 0);
-data.filter((c) => tierOf(c.sal).toLowerCase() !== c.tier).forEach((c) => errors.push(`${c.name} 티어가 목록과 다름`));
 
 // 6+6: 특례는 함께 채운 개월 수까지, 하한 70만원
 const six = (o) => calcSixPlusSix({ motherWage: 5e6, fatherWage: 5e6, motherMonths: 6, fatherMonths: 6, childAgeMonths: 0, ...o });

@@ -1,219 +1,62 @@
-// salary-tier.js
-// 연봉 티어 계산기 — 클라이언트 스크립트
+import { estimateSalaryNet } from "./payroll-estimate-2026-core.js";
+import { TIERS, cutMan, percentText, tierOf, topPercent } from "./salary-tier-core.js?v=20261228";
 
-import { tierOf, topPercent, topPercentLabel } from "./salary-tier-core.js?v=20261225f";
+const $ = (id) => document.getElementById(id);
+const { bins, people, median, initial, companies } = JSON.parse($("salaryTierData").textContent);
+const MAX = 1_000_000;
+const input = $("stSalary");
+const num = (n) => Math.round(n).toLocaleString("ko-KR");
 
-(function () {
-  const raw = document.getElementById('salaryTierData');
-  if (!raw) return;
-  const seed   = JSON.parse(raw.textContent || '{}');
-  const DATA   = seed.data  || [];
-  const AVG    = seed.avg   || 0;
-  const MAX_SAL = Math.max(...DATA.map(d => d.sal));
+const formatMan = (man) => {
+  const eok = Math.floor(man / 10_000);
+  const rest = man % 10_000;
+  return [eok && `${eok}억`, (rest || !eok) && `${num(rest)}만`].filter(Boolean).join(" ") + " 원";
+};
 
-  const TIER_COLOR = { s: '#9FE1CB', a: '#C0DD97', b: '#D3D1C7', c: '#FAC775' };
-  const TIER_TEXT  = { s: '#085041', a: '#27500A', b: '#444441', c: '#633806' };
-  const TIER_META  = {
-    s: 'S티어 · 9,000만원 이상',
-    a: 'A티어 · 7,000 — 9,000만원',
-    b: 'B티어 · 6,000 — 7,000만원',
-    c: 'C티어 · 6,000만원 미만',
-  };
+function summaryText(man, tier) {
+  const gap = man - median;
+  const parts = [gap ? `중간 연봉보다 ${formatMan(Math.abs(gap))} ${gap > 0 ? "많습니다" : "적습니다"}.` : "중간 연봉과 같습니다."];
+  const next = TIERS[TIERS.findIndex((t) => t.key === tier) - 1];
+  if (next) parts.push(`${next.key}티어(상위 ${next.top}%)까지 ${formatMan(cutMan(next.top, bins) - man)} 남았습니다.`);
+  return parts.join(" ");
+}
 
-  let curFilter = 'all';
-  let curSort   = 'desc';
-  let mySal     = null;
+function render() {
+  const man = Math.min(MAX, Math.max(0, Math.floor(Number(input.value) || 0)));
+  const top = topPercent(man * 10_000, bins);
+  const tier = man ? tierOf(man, bins) : "";
+  const above = (people * top) / 100;
 
-  // ── URL 파라미터 복원 ──────────────────────────────────────────────────────
-  const params = new URLSearchParams(pageAddress.search);
-  const paramSal = parseInt(params.get('sal') || '', 10);
-  if (paramSal > 0) {
-    mySal = paramSal;
-    const inp = document.getElementById('stMySalInput');
-    if (inp) inp.value = String(paramSal);
+  $("stTop").textContent = man ? percentText(top) : "-";
+  $("stTier").textContent = man ? `${tier}티어` : "연봉을 입력하세요";
+  $("stAbove").textContent = !man ? "-" : top < 0.1 ? "2만 명 이내" : `약 ${num(above / 10_000)}만 명`;
+  $("stNet").textContent = man ? `${num(Math.max(0, estimateSalaryNet(man * 10_000).monthlyNet) / 10_000)}만 원` : "-";
+  $("stLower").textContent = `${companies.filter((sal) => sal < man).length}곳`;
+  $("stSummary").textContent = man ? summaryText(man, tier) : "세전 연봉을 입력하면 바로 계산합니다.";
+
+  document.querySelectorAll("[data-tier]").forEach((row) => row.classList.toggle("ph-row--highlight", row.dataset.tier === tier));
+  document.querySelectorAll("[data-salary]").forEach((button) => button.setAttribute("aria-pressed", String(Number(button.dataset.salary) === man)));
+}
+
+const setSalary = (man) => { input.value = man; render(); };
+
+input.addEventListener("input", render);
+document.querySelectorAll("[data-salary]").forEach((button) => button.addEventListener("click", () => setSalary(button.dataset.salary)));
+$("stReset").addEventListener("click", () => setSalary(initial));
+$("stCopy").addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  const label = button.textContent;
+  const url = new URL(window.location.pathname, window.location.origin);
+  if (Number(input.value) > 0) url.searchParams.set("sal", input.value);
+  try {
+    await navigator.clipboard.writeText(url.toString());
+    button.textContent = "링크 복사됨";
+  } catch {
+    button.textContent = "복사하지 못했습니다";
   }
+  setTimeout(() => { button.textContent = label; }, 1600);
+});
 
-  // ── 필터/정렬 ─────────────────────────────────────────────────────────────
-  function getFiltered() {
-    let d = curFilter === 'all'
-      ? [...DATA]
-      : DATA.filter(x => x.cat === curFilter);
-    if (curSort === 'desc') d.sort((a, b) => b.sal - a.sal);
-    else if (curSort === 'asc') d.sort((a, b) => a.sal - b.sal);
-    else d.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-    return d;
-  }
-
-  // ── 요약 바 렌더링 ─────────────────────────────────────────────────────────
-  function renderSummaryBar(filtered) {
-    const el = document.getElementById('stSummaryBar');
-    if (!el) return;
-    const sals = filtered.map(x => x.sal);
-    const avg  = sals.length ? Math.round(sals.reduce((a, b) => a + b, 0) / sals.length) : 0;
-    const max  = sals.length ? Math.max(...sals) : 0;
-    const min  = sals.length ? Math.min(...sals) : 0;
-    el.innerHTML = `
-      <div class="st-sum-cell">
-        <div class="st-sum-num">${filtered.length}<span>개</span></div>
-        <div class="st-sum-label">표시 기업</div>
-      </div>
-      <div class="st-sum-cell">
-        <div class="st-sum-num st-sum-num--high">${max.toLocaleString('ko-KR')}<span>만</span></div>
-        <div class="st-sum-label">최고 연봉</div>
-      </div>
-      <div class="st-sum-cell">
-        <div class="st-sum-num">${avg.toLocaleString('ko-KR')}<span>만</span></div>
-        <div class="st-sum-label">필터 평균</div>
-      </div>
-      <div class="st-sum-cell">
-        <div class="st-sum-num st-sum-num--low">${min.toLocaleString('ko-KR')}<span>만</span></div>
-        <div class="st-sum-label">최저 연봉</div>
-      </div>
-    `;
-  }
-
-  // ── 바 차트 렌더링 ─────────────────────────────────────────────────────────
-  function renderChart() {
-    const area = document.getElementById('stChartArea');
-    if (!area) return;
-    const filtered = getFiltered();
-    renderSummaryBar(filtered);
-
-    const myPct = mySal ? Math.round((mySal / MAX_SAL) * 100) : null;
-    let html = '';
-
-    for (const tier of ['s', 'a', 'b', 'c']) {
-      const rows = filtered.filter(x => x.tier === tier);
-      if (!rows.length) continue;
-      html += `<div class="st-tier-label">
-        <span style="width:8px;height:8px;border-radius:50%;background:${TIER_COLOR[tier]};display:inline-block;flex-shrink:0;"></span>
-        ${TIER_META[tier]}
-      </div>`;
-      for (const co of rows) {
-        const pct = Math.round((co.sal / MAX_SAL) * 100);
-        html += `<div class="st-bar-row">
-          <div class="st-bar-company" title="${co.name}">${co.name}</div>
-          <div class="st-bar-track">
-            <div class="st-bar-fill" style="width:${pct}%;background:${TIER_COLOR[tier]};">
-              <span class="st-bar-val" style="color:${TIER_TEXT[tier]};">${co.sal.toLocaleString('ko-KR')}만</span>
-              ${co.note ? `<span class="st-bar-note">${co.note}</span>` : ''}
-            </div>
-            ${myPct != null ? `<div class="st-my-line" style="left:${myPct}%;"></div>` : ''}
-          </div>
-        </div>`;
-      }
-    }
-    area.innerHTML = html;
-  }
-
-  // ── 내 연봉 계산 ───────────────────────────────────────────────────────────
-  function updateMyPos() {
-    const inp = document.getElementById('stMySalInput');
-    const val = inp ? parseInt(inp.value, 10) : NaN;
-    const card = document.getElementById('stResultCard');
-    const hint = document.getElementById('stMySalHint');
-
-    if (!val || val < 500) {
-      mySal = null;
-      if (card) card.hidden = true;
-      if (hint) hint.textContent = '입력하면 위치를 바로 보여드려요';
-      renderChart();
-      return;
-    }
-
-    mySal = val;
-    renderChart();
-
-    const pct = topPercentLabel(topPercent(val, DATA.map((x) => x.sal)));
-    const diff = val - AVG;
-    const diffStr = diff >= 0
-      ? `+${diff.toLocaleString('ko-KR')}만`
-      : `${diff.toLocaleString('ko-KR')}만`;
-
-    const tier = tierOf(val);
-    const similar = DATA.filter(x => Math.abs(x.sal - val) <= 500).slice(0, 4).map(x => x.name);
-    const above   = DATA
-      .filter(x => x.sal > val)
-      .sort((a, b) => a.sal - b.sal)
-      .slice(0, 2)
-      .map(x => `${x.name}(${x.sal.toLocaleString('ko-KR')}만)`);
-
-    const titleEl   = document.getElementById('stResultTitle');
-    const pctEl     = document.getElementById('stRPct');
-    const diffEl    = document.getElementById('stRDiff');
-    const tierEl    = document.getElementById('stRTier');
-    const similarEl = document.getElementById('stSimilarText');
-
-    if (titleEl)   titleEl.textContent = `내 연봉 ${val.toLocaleString('ko-KR')}만원 기준`;
-    if (pctEl)     pctEl.textContent   = pct;
-    if (diffEl)    diffEl.textContent  = diffStr;
-    if (tierEl)    tierEl.textContent  = tier + '티어';
-
-    // tier highlight
-    if (tierEl) {
-      const tierColors = { S: '#9FE1CB', A: '#C0DD97', B: '#D3D1C7', C: '#FAC775' };
-      const tierText   = { S: '#085041', A: '#27500A', B: '#444441', C: '#633806' };
-      tierEl.style.background = tierColors[tier] || '';
-      tierEl.style.color      = tierText[tier]   || '';
-    }
-
-    let simHTML = '';
-    if (similar.length) simHTML += `비슷한 수준의 기업: <strong>${similar.join(', ')}</strong><br>`;
-    if (above.length)   simHTML += `<span class="st-above-note">바로 위 기업: ${above.join(' · ')}</span>`;
-    if (similarEl) similarEl.innerHTML = simHTML || '비교 구간 내 데이터가 없습니다.';
-
-    if (card) card.hidden = false;
-    if (hint) hint.innerHTML = `비교 기업 ${DATA.length}곳 중 <strong>상위 ${pct}</strong> · 평균 대비 ${diffStr} · ${tier}티어`;
-
-    // URL 파라미터 업데이트 (히스토리 교체)
-    const url = new URL(pageAddress.href);
-    url.searchParams.set('sal', String(val));
-    pageAddress.replace(url.toString());
-  }
-
-  // ── 이벤트 바인딩 ─────────────────────────────────────────────────────────
-  const salInput = document.getElementById('stMySalInput');
-  if (salInput) salInput.addEventListener('input', updateMyPos);
-
-  document.querySelectorAll('[data-salary-preset]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const value = parseInt(btn.getAttribute('data-salary-preset') || '', 10);
-      if (!value || !salInput) return;
-      salInput.value = String(value);
-      updateMyPos();
-      salInput.focus();
-    });
-  });
-
-  document.querySelectorAll('.st-ftab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.st-ftab').forEach(b => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
-      curFilter = btn.dataset.filter || 'all';
-      renderChart();
-    });
-  });
-
-  const sortSel = document.getElementById('stSortSel');
-  if (sortSel) {
-    sortSel.addEventListener('change', () => {
-      curSort = sortSel.value;
-      renderChart();
-    });
-  }
-
-  // 링크 복사
-  const copyBtn = document.getElementById('stCopyBtn');
-  if (copyBtn) {
-    copyBtn.addEventListener('click', () => {
-      navigator.clipboard?.writeText(pageAddress.href).then(() => {
-        copyBtn.textContent = '복사 완료!';
-        setTimeout(() => { copyBtn.textContent = '링크 복사'; }, 2000);
-      });
-    });
-  }
-
-  // ── 초기 렌더링 ───────────────────────────────────────────────────────────
-  renderChart();
-  if (mySal) updateMyPos();
-})();
+const shared = Number(new URLSearchParams(pageAddress.search).get("sal"));
+if (shared > 0) input.value = Math.min(MAX, Math.floor(shared));
+render();

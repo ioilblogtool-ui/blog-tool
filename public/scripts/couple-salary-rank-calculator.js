@@ -441,10 +441,12 @@ $("copyCsrLinkBtn")?.addEventListener("click", async () => {
 
 // ── URL 파라미터 복원 후 초기 실행 ────────────────────────────────────────────
 (function applyUrlParams() {
-  const me = readParam("me", "");
+  // 예전 공유 주소의 "삼성전자 DS", "삼성전자 DX(MX)" 는 삼성전자로 읽는다
+  const companyParam = (key) => readParam(key, "").replace(/^삼성전자 .*/, "삼성전자");
+  const me = companyParam("me");
   const ms = readParam("ms", "");
   const sm = readParam("sm", "");
-  const sp = readParam("sp", "");
+  const sp = companyParam("sp");
   const ss = readParam("ss", "");
   const lc = readParam("lc", "");
   const hasParams = [me, ms, sm, sp, ss, lc].some((v) => v !== "");

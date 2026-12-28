@@ -4,254 +4,161 @@ import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
+import ToolActionBar from "../../components/ToolActionBar.astro";
+import { dartUrl } from "../../data/itSiSmSalaryComparison2026";
 import {
-  SALARY_TIER_META,
-  SALARY_TIER_DATA,
-  SALARY_TIER_FAQ,
-  SALARY_TIER_AFFILIATE,
-  TIER_META,
-  CAT_LABEL,
-  OVERALL_AVG,
+  AVERAGE, COMPANY_PAY, CUT_ROWS, DEFAULT_SALARY, MEDIAN, PRESETS, SALARY_TIER_BOOKS, SALARY_TIER_FAQ, SALARY_TIER_INTRO, SALARY_TIER_META,
+  TIER_ROWS, TIER_SOURCES, WAGE_BINS, WAGE_PEOPLE, WAGE_YEAR, formatMan, monthlyNetMan, percentText, tierOf, topOf,
 } from "../../data/salaryTierData";
+import "../../styles/scss/pages/_pharmacist-salary-2026.scss";
 import "../../styles/scss/pages/_salary-tier.scss";
 import "../../styles/scss/pages/_affiliate-box.scss";
 
-const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
-  ? import.meta.env.BASE_URL
-  : `${import.meta.env.BASE_URL}/`;
-const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
-
-// KPI 요약 수치
-const totalCount = SALARY_TIER_DATA.length;
-const sCount = SALARY_TIER_DATA.filter((c) => c.tier === "s").length;
-const aCount = SALARY_TIER_DATA.filter((c) => c.tier === "a").length;
-const maxSal  = Math.max(...SALARY_TIER_DATA.map((c) => c.sal));
-const minSal  = Math.min(...SALARY_TIER_DATA.map((c) => c.sal));
-
-const faqItems = SALARY_TIER_FAQ.map((f) => ({ question: f.q, answer: f.a }));
+const num = (n: number) => n.toLocaleString("ko-KR");
+const won = (man: number) => `${num(man)}만`;
+const SHOWN = 15;
+const companyGroups = [COMPANY_PAY.slice(0, SHOWN), COMPANY_PAY.slice(SHOWN)];
+const startTop = topOf(DEFAULT_SALARY);
+const above = Math.round((WAGE_PEOPLE * startTop) / 100 / 10_000);
 ---
 
-<BaseLayout title={SALARY_TIER_META.title} description={SALARY_TIER_META.subtitle}>
+<BaseLayout title={SALARY_TIER_META.title} description={SALARY_TIER_META.description}>
   <SiteHeader />
 
-  <main class="container page-shell report-page salary-tier-page">
-
+  <main class="container page-shell report-page ph-page">
     <CalculatorHero
       eyebrow="연봉 티어 계산기"
-      title="내 연봉은 몇 티어? — S·A·B·C 기업 비교"
-      description="현직자 커뮤니티 기반 70개+ 기업의 영끌 연봉을 S/A/B/C 티어로 분류. 내 연봉을 입력하면 전체 상위 %와 비슷한 연봉의 기업을 바로 확인합니다."
+      title="내 연봉은 상위 몇 %일까"
+      description="국세청이 공개한 직장인 2,107만 명의 연봉 순위에서 내 자리를 찾아줍니다."
     />
 
     <InfoNotice
-      title="기준 안내"
-      lines={[SALARY_TIER_META.methodology, SALARY_TIER_META.caution, SALARY_TIER_META.updatedAt]}
+      title="계산 전에 확인하세요"
+      lines={[
+        `${WAGE_YEAR}년 1년 동안 받은 세전 연봉 순위입니다. 2025년 자료는 2027년 2월에 공개됩니다.`,
+        "중간에 입사하거나 퇴사한 사람과 짧게 일한 사람도 들어 있어 순위가 높게 나올 수 있습니다.",
+      ]}
     />
 
-    <!-- ① KPI 요약 -->
-    <section class="content-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">핵심 수치</p>
-        <h2>2026 전 업종 영끌 연봉 요약</h2>
+    <section class="content-section" aria-labelledby="st-calc-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">연봉 순위 계산</p>
+        <h2 id="st-calc-title">세전 연봉을 입력하세요</h2>
+        <p>상여금과 성과급까지 더한 1년 금액입니다.</p>
       </div>
-      <div class="report-kpi-grid st-kpi-grid">
-        <article class="report-stat-card report-stat-card--primary">
-          <p>비교 기업 수</p>
-          <strong>{totalCount}개</strong>
-          <span>6개 업종 · S/A/B/C 4티어</span>
-        </article>
-        <article class="report-stat-card">
-          <p>전체 평균 영끌</p>
-          <strong>{OVERALL_AVG.toLocaleString("ko-KR")}만원</strong>
-          <span>{totalCount}개 기업 단순 평균 추정</span>
-        </article>
-        <article class="report-stat-card">
-          <p>최고 영끌 (S티어)</p>
-          <strong>{maxSal.toLocaleString("ko-KR")}만원</strong>
-          <span>SK하이닉스 OPI 포함 추정</span>
-        </article>
-        <article class="report-stat-card">
-          <p>S·A티어 기업 수</p>
-          <strong>{sCount + aCount}개</strong>
-          <span>S: {sCount}개 · A: {aCount}개</span>
-        </article>
+      <label class="field">
+        <span>세전 연봉 (만 원)</span>
+        <input id="stSalary" type="number" inputmode="numeric" min="0" max="1000000" step="100" value={DEFAULT_SALARY} />
+      </label>
+      <div class="st-presets" role="group" aria-label="연봉 빠른 선택">
+        {PRESETS.map((man) => <button type="button" data-salary={man} aria-pressed={man === DEFAULT_SALARY ? "true" : "false"}>{man === 10_000 ? "1억" : num(man)}</button>)}
+      </div>
+      <div class="ph-kpi-grid" aria-live="polite">
+        <div class="ph-kpi-card">
+          <p class="ph-kpi-card__label">전체 직장인 중</p>
+          <p class="ph-kpi-card__value" id="stTop">{percentText(startTop)}</p>
+          <p class="ph-kpi-card__sub" id="stTier">{tierOf(DEFAULT_SALARY, WAGE_BINS)}티어</p>
+        </div>
+        <div class="ph-kpi-card">
+          <p class="ph-kpi-card__label">나보다 많이 받는 사람</p>
+          <p class="ph-kpi-card__value" id="stAbove">약 {num(above)}만 명</p>
+          <p class="ph-kpi-card__sub">직장인 2,107만 명 중</p>
+        </div>
+        <div class="ph-kpi-card">
+          <p class="ph-kpi-card__label">월 실수령 <span class="ts-badge">추정</span></p>
+          <p class="ph-kpi-card__value" id="stNet">{num(monthlyNetMan(DEFAULT_SALARY))}만 원</p>
+          <p class="ph-kpi-card__sub">1인 가구, 2026년 보험료율</p>
+        </div>
+        <div class="ph-kpi-card">
+          <p class="ph-kpi-card__label">평균이 나보다 낮은 대기업</p>
+          <p class="ph-kpi-card__value" id="stLower">{COMPANY_PAY.filter((c) => c.sal < DEFAULT_SALARY).length}곳</p>
+          <p class="ph-kpi-card__sub">비교한 {COMPANY_PAY.length}곳 중</p>
+        </div>
+      </div>
+      <p class="st-summary" id="stSummary">중간보다 {formatMan(DEFAULT_SALARY - MEDIAN)} 많습니다.</p>
+      <ToolActionBar resetId="stReset" copyId="stCopy" />
+    </section>
+
+    <section class="content-section" aria-labelledby="st-cut-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">연봉 순위표</p>
+        <h2 id="st-cut-title">연봉 상위 10%는 약 {formatMan(CUT_ROWS.find((row) => row.top === 10)!.man)}부터입니다</h2>
+        <p>평균 연봉은 {formatMan(AVERAGE)}, 줄을 세웠을 때 한가운데 연봉은 {formatMan(MEDIAN)}입니다.</p>
+      </div>
+      <div class="ph-table-wrap">
+        <table class="ph-table">
+          <thead><tr><th>순위</th><th>세전 연봉</th><th>월 실수령</th></tr></thead>
+          <tbody>
+            {CUT_ROWS.map((row) => <tr><th scope="row">상위 {row.top}%</th><td>{won(row.man)}</td><td>{won(monthlyNetMan(row.man))}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p class="ph-footnote">국세청이 공개한 구간 평균을 이어 구한 금액이라 실제 경계와 조금 다를 수 있습니다. 월 실수령은 1인 가구 추정액입니다.</p>
+    </section>
+
+    <section class="content-section" aria-labelledby="st-tier-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">티어 기준</p>
+        <h2 id="st-tier-title">S·A·B·C 티어는 이렇게 나눕니다</h2>
+        <p>전체 직장인 중 순위로 비교계산소가 나눈 구분입니다. 공식 등급이 아닙니다.</p>
+      </div>
+      <div class="ph-table-wrap">
+        <table class="ph-table">
+          <thead><tr><th>티어</th><th>순위</th><th>세전 연봉</th></tr></thead>
+          <tbody>
+            {TIER_ROWS.map((row) => <tr data-tier={row.key} class:list={[row.key === tierOf(DEFAULT_SALARY, WAGE_BINS) && "ph-row--highlight"]}><th scope="row">{row.key}티어</th><td>{row.range}</td><td>{row.pay}</td></tr>)}
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <!-- ② 내 연봉 입력 → 결과 카드 -->
-    <section class="content-section st-input-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">내 연봉 계산기</p>
-        <h2>내 연봉은 몇 티어? 상위 몇 %?</h2>
-        <p>영끌 연봉(야근수당 제외, 성과급 포함 현금성 기준)을 입력하세요.</p>
+    <section class="content-section" aria-labelledby="st-company-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">대기업 평균 연봉</p>
+        <h2 id="st-company-title">대기업 {COMPANY_PAY.length}곳의 평균 연봉은 상위 몇 %일까</h2>
+        <p>2025년 사업보고서의 1인 평균 급여입니다. 회사 이름을 누르면 원문이 열립니다.</p>
       </div>
-
-      <div class="st-input-shell">
-        <div class="st-input-copy">
-          <p class="st-input-kicker">빠르게 확인</p>
-          <h3>입력하면 바로 내 위치를 보여드려요</h3>
-          <p class="st-input-desc">상위 퍼센트, 평균 대비 차이, 연봉 티어를 한 번에 확인하고 비슷한 기업까지 바로 비교할 수 있습니다.</p>
-          <div class="st-input-points">
-            <span>상위 % 즉시 계산</span>
-            <span>평균 대비 차이 확인</span>
-            <span>비슷한 기업 바로 비교</span>
-          </div>
-        </div>
-
-        <div class="st-input-panel">
-          <label for="stMySalInput" class="st-input-label">내 연봉</label>
-          <div class="st-input-field">
-            <span class="st-input-prefix">연봉</span>
-            <input
-              type="number"
-              id="stMySalInput"
-              placeholder="예: 7500"
-              min="0"
-              max="20000"
-              step="100"
-              autocomplete="off"
-            />
-            <span class="st-input-suffix">만원</span>
-          </div>
-          <p id="stMySalHint" class="st-my-hint">입력하면 위치를 바로 보여드려요</p>
-
-          <div class="st-quick-row" aria-label="빠른 금액 선택">
-            <button type="button" class="st-quick-chip" data-salary-preset="6000">6,000</button>
-            <button type="button" class="st-quick-chip" data-salary-preset="7500">7,500</button>
-            <button type="button" class="st-quick-chip" data-salary-preset="9000">9,000</button>
-            <button type="button" class="st-quick-chip" data-salary-preset="12000">1.2억</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="st-result-card" id="stResultCard" hidden>
-        <p id="stResultTitle" class="st-result-title"></p>
-        <div class="st-result-grid">
-          <div class="st-result-cell">
-            <strong id="stRPct">—</strong>
-            <span>비교 기업 중 상위</span>
-          </div>
-          <div class="st-result-cell">
-            <strong id="stRDiff">—</strong>
-            <span>평균 대비</span>
-          </div>
-          <div class="st-result-cell st-result-cell--tier">
-            <strong id="stRTier">—</strong>
-            <span>연봉 티어</span>
-          </div>
-        </div>
-        <p id="stSimilarText" class="st-similar-text"></p>
-        <div class="st-share-row">
-          <button class="st-share-btn" id="stCopyBtn">링크 복사</button>
-        </div>
-      </div>
+      {companyGroups.map((rows, group) => {
+        const Wrap = group ? "details" : "div";
+        return (
+          <Wrap class:list={[group && "st-more"]}>
+            {group ? <summary>나머지 {rows.length}곳 보기</summary> : null}
+            <div class="ph-table-wrap">
+              <table class="ph-table">
+                <thead><tr><th>회사</th><th>평균 연봉</th><th>직장인 순위</th></tr></thead>
+                <tbody>
+                  {rows.map((row, i) => (
+                    <tr>
+                      <th scope="row">{group * SHOWN + i + 1}. <a href={dartUrl(row.rcpNo)} target="_blank" rel="noopener noreferrer">{row.name}</a>{row.tenure ? <span class="ph-table__note">평균 근속 {row.tenure}년</span> : null}</th>
+                      <td>{won(row.sal)}</td>
+                      <td>{percentText(topOf(row.sal))}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Wrap>
+        );
+      })}
+      <ul class="ph-points">
+        <li>전체 직원의 평균이고 성과급이 들어 있습니다. 근속이 긴 회사일수록 높게 나옵니다.</li>
+        <li>은행, LG화학, LG에너지솔루션처럼 2025년 금액을 확인하지 못한 회사는 넣지 않았습니다. 모든 대기업의 순위가 아닙니다.</li>
+        <li>신입 연봉은 <a href="/reports/new-employee-salary-2026/">신입 초봉 순위</a>에서 볼 수 있습니다.</li>
+      </ul>
     </section>
 
-    <!-- ③ 전체 기업 영끌 연봉 비교 차트 -->
-    <section class="content-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">영끌 연봉 비교</p>
-        <h2>기업별 영끌 연봉 — S/A/B/C 티어 바 차트</h2>
-        <p>계약연봉 + 현금성 성과급(OPI) 기준 · 야근수당·현장수당 제외 · 커뮤니티 기반 추정</p>
-      </div>
-
-      <div class="st-summary-bar" id="stSummaryBar"></div>
-
-      <div class="st-filter-row">
-        <button class="st-ftab is-active" data-filter="all">전체</button>
-        <button class="st-ftab" data-filter="semi">반도체</button>
-        <button class="st-ftab" data-filter="car">완성차·조선·방산</button>
-        <button class="st-ftab" data-filter="it">IT·플랫폼</button>
-        <button class="st-ftab" data-filter="chem">화학·에너지</button>
-        <button class="st-ftab" data-filter="fin">금융·유통</button>
-        <button class="st-ftab" data-filter="for">외국계</button>
-        <select aria-label="정렬 순서" id="stSortSel" class="st-sort-sel">
-          <option value="desc">높은순</option>
-          <option value="asc">낮은순</option>
-          <option value="name">가나다순</option>
-        </select>
-      </div>
-
-      <div id="stChartArea"></div>
-
-      <p class="st-chart-hint">커뮤니티 기반 추정치 · 야근·특수수당 제외 · 영끌 기준</p>
-    </section>
-
-    <!-- ④ 업종별 인사이트 -->
-    <section class="content-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">업종별 인사이트</p>
-        <h2>업종별 영끌 연봉 범위와 특징</h2>
-      </div>
-      <div class="st-insight-grid">
-        <article class="st-insight-card">
-          <div class="st-insight-industry">
-            <span class="st-insight-dot" style="background:#9FE1CB;"></span>반도체
-          </div>
-          <div class="st-insight-range">8,000 — 15,000만</div>
-          <p class="st-insight-note">SK하이닉스가 1.5억으로 전 업종 압도적 1위. 삼성전자는 사업부마다 성과급 비율이 달라 지원 전 사업부 확인이 중요합니다.</p>
-          <span class="st-insight-avg">업종 평균 9,500만 추정</span>
-        </article>
-        <article class="st-insight-card">
-          <div class="st-insight-industry">
-            <span class="st-insight-dot" style="background:#C0DD97;"></span>완성차·조선·방산
-          </div>
-          <div class="st-insight-range">6,000 — 9,500만</div>
-          <p class="st-insight-note">현대차·기아·모비스가 9,500만으로 묶임. 조선·방산도 수주 호황으로 빠르게 올라가는 중. 고정OT 제외 기준이라 체감은 더 높을 수 있습니다.</p>
-          <span class="st-insight-avg">업종 평균 7,800만 추정</span>
-        </article>
-        <article class="st-insight-card">
-          <div class="st-insight-industry">
-            <span class="st-insight-dot" style="background:#B5D4F4;"></span>IT·플랫폼
-          </div>
-          <div class="st-insight-range">6,000 — 8,000만</div>
-          <p class="st-insight-note">네이버·넥슨·KT가 7,000만대. 스톡옵션·RSU·유연근무 등 비현금 복지 고려 시 체감 총보상은 더 높습니다. 대기업 제조업 대비 낮아 보일 수 있어요.</p>
-          <span class="st-insight-avg">업종 평균 6,800만 추정</span>
-        </article>
-        <article class="st-insight-card">
-          <div class="st-insight-industry">
-            <span class="st-insight-dot" style="background:#FAC775;"></span>화학·에너지
-          </div>
-          <div class="st-insight-range">5,000 — 8,000만</div>
-          <p class="st-insight-note">S-OIL·GS칼텍스 등 정유사가 8,000만 수준. LG화학·롯데케미칼은 6,000만대. 동일 그룹사 내에서도 계열사별 격차가 큰 업종입니다.</p>
-          <span class="st-insight-avg">업종 평균 6,500만 추정</span>
-        </article>
-        <article class="st-insight-card">
-          <div class="st-insight-industry">
-            <span class="st-insight-dot" style="background:#ED93B1;"></span>금융·유통
-          </div>
-          <div class="st-insight-range">5,500 — 7,500만</div>
-          <p class="st-insight-note">KB은행·현대해상이 7,500만. 성과급 구조가 연차 비중이 높아 초봉보다 5년차 이후 격차가 크게 벌어지는 특징. 초봉만으로 비교하기 불리한 업종입니다.</p>
-          <span class="st-insight-avg">업종 평균 6,500만 추정</span>
-        </article>
-        <article class="st-insight-card">
-          <div class="st-insight-industry">
-            <span class="st-insight-dot" style="background:#AFA9EC;"></span>외국계
-          </div>
-          <div class="st-insight-range">9,500 — 13,000만</div>
-          <p class="st-insight-note">ASML이 1.3억으로 외국계 최고. 채용 규모가 작아 진입장벽이 높지만 초봉 자체는 국내 대기업 대비 30~50% 높은 수준입니다.</p>
-          <span class="st-insight-avg">업종 평균 11,000만 추정</span>
-        </article>
-      </div>
-    </section>
-
-    <!-- ⑤ 쿠팡파트너스 — 이직·연봉 협상 도서 -->
     <section class="content-section affiliate-section">
-      <div class="affiliate-box">
+      <div class="affiliate-box affiliate-box--alt">
         <div class="affiliate-box__header">
           <span class="affiliate-box__icon">📖</span>
           <div>
-            <h3 class="affiliate-box__title">{SALARY_TIER_AFFILIATE.career.title}</h3>
-            <p class="affiliate-box__context">{SALARY_TIER_AFFILIATE.career.context}</p>
+            <h3 class="affiliate-box__title">이직과 돈 관리에 관한 책</h3>
+            <p class="affiliate-box__context">연봉을 확인한 뒤 다음 계획을 세울 때 참고할 수 있는 책입니다.</p>
           </div>
         </div>
         <div class="affiliate-product-grid">
-          {SALARY_TIER_AFFILIATE.career.products.map((prod) => (
-            <a
-              href={prod.url}
-              class="affiliate-product-card"
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-            >
+          {SALARY_TIER_BOOKS.map((prod) => (
+            <a href={prod.url} class="affiliate-product-card" target="_blank" rel="noopener noreferrer nofollow sponsored">
               <span class="affiliate-product-tag">{prod.tag}</span>
               <p class="affiliate-product-title">{prod.title}</p>
               <p class="affiliate-product-desc">{prod.desc}</p>
@@ -263,68 +170,42 @@ const faqItems = SALARY_TIER_FAQ.map((f) => ({ question: f.q, answer: f.a }));
       </div>
     </section>
 
-    <!-- ⑥ 티어별 전체 기업 목록 -->
-    <section class="content-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">티어 전체 목록</p>
-        <h2>S·A·B·C 티어별 기업 한눈에 보기</h2>
-        <p>영끌 연봉(야근 제외, 성과급 포함) 기준으로 분류한 전체 기업 목록입니다.</p>
+    <section class="content-section" aria-labelledby="st-source-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">출처</p>
+        <h2 id="st-source-title">금액을 가져온 자료</h2>
+        <p>{SALARY_TIER_META.updatedAt}에 확인했습니다.</p>
       </div>
-      <div class="st-tier-list">
-        {(["s","a","b","c"] as const).map((t) => {
-          const companies = SALARY_TIER_DATA.filter((c) => c.tier === t);
-          const meta = TIER_META[t];
-          return (
-            <div class="st-tier-row">
-              <div class="st-tier-row__level" style={`border-left: 3px solid ${meta.color}`}>
-                <strong>{meta.label}</strong>
-                <span class="st-tier-row__range">{meta.range}</span>
-              </div>
-              <div class="st-tier-row__companies">
-                {companies.map((c) => (
-                  <span class="st-company-tag">
-                    {c.name}
-                    {c.note ? <em class="st-company-note">{c.note}</em> : null}
-                  </span>
-                ))}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      <ul class="ph-points">
+        {Object.values(TIER_SOURCES).map((s) => <li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>: {s.note}</li>)}
+      </ul>
     </section>
 
     <SeoContent
       faqMicrodata
-      introTitle="연봉 티어 계산기 읽는 법 — S·A·B·C 티어 기준 안내"
-      intro={[
-        "내 연봉이 시장에서 어느 정도 위치인지 감이 안 잡힐 때, 단순히 평균 연봉과 비교하는 것보다 실제 기업별 분포 안에서 내 위치를 보는 것이 더 직관적입니다. 이 페이지는 2026년 현직자 커뮤니티·블라인드·잡플래닛 집계를 바탕으로 국내 주요 기업 70개+ 의 영끌 연봉(야근수당 제외, 현금성 성과급 포함)을 S·A·B·C 4개 티어로 분류하는 인터랙티브 계산기입니다.",
-        "내 연봉을 입력하면 전체 기업 대비 상위 %, 평균 대비 차이, 해당 티어, 비슷한 연봉의 기업을 바로 확인할 수 있습니다. 업종별 필터로 특정 산업의 연봉 분포도 따로 볼 수 있어, 같은 업종 안에서의 위치도 함께 가늠할 수 있습니다.",
-        "결과를 볼 때는 단순 티어 등급보다 비슷한 연봉대의 기업 목록을 함께 보는 것이 유용합니다. 이직을 고려하고 있다면 현재 연봉과 비슷하거나 한 단계 높은 티어의 기업들을 참고해 목표를 구체화하는 데 활용할 수 있습니다.",
-        "다만 이 데이터는 커뮤니티 집계를 기반으로 한 추정치이며, 실제 개인의 연봉은 직급, 연차, 성과 평가에 따라 같은 회사 안에서도 편차가 큽니다. 또한 집계 시점 이후 연봉 인상이나 성과급 변동이 반영되지 않을 수 있다는 점도 참고하시기 바랍니다.",
-      ]}
+      introTitle="연봉 순위를 읽는 법"
+      intro={SALARY_TIER_INTRO}
       inputPoints={[
-        "내 연봉 입력 → 상위 %, 평균 대비, 해당 티어 즉시 확인",
-        "반도체·완성차·IT·화학·금융·외국계 업종별 필터링 가능",
-        "S/A/B/C 티어별 전체 기업 목록을 한눈에 비교",
+        "세전 연봉을 만 원 단위로 넣습니다. 6,000만 원이면 6000입니다.",
+        "성과급과 수당은 더하고 퇴직금은 뺍니다.",
+        "링크를 복사하면 입력한 연봉이 담긴 주소를 보낼 수 있습니다.",
       ]}
       criteria={[
-        "현직자 커뮤니티·블라인드·잡플래닛 기반 추정치이며, 공식 자료가 아닙니다.",
-        "야근·고정 OT·특수수당·현장수당을 제외한 계약연봉+현금성 성과급(OPI) 기준입니다.",
-        "삼성전자처럼 사업부별로 성과급이 다른 경우 대표값 또는 주요 부문 기준으로 표기했습니다.",
-        "모든 수치는 참고용이며 채용·처우 협상의 공식 근거로 사용하지 마세요.",
+        `순위는 국세청 ${WAGE_YEAR}년 귀속 근로소득 백분위 자료의 109개 구간으로 계산합니다.`,
+        "구간 평균을 그 구간 한가운데 순위의 연봉으로 보고 사이를 비례해서 나눕니다.",
+        "월 실수령은 2026년 4대보험료율과 소득세로 계산한 1인 가구 추정액입니다.",
       ]}
-      faq={faqItems}
+      faq={SALARY_TIER_FAQ.map((f) => ({ question: f.q, answer: f.a }))}
       related={[
-        { href: "/reports/new-employee-salary-2026/", label: "2026 신입 초봉 비교 리포트 (전 업종)" },
-        { href: "/reports/it-salary-top10/", label: "IT 기업 연봉 순위" },
+        { href: "/tools/couple-salary-rank-calculator/", label: "맞벌이 부부 가구소득 순위" },
         { href: "/tools/salary/", label: "연봉 실수령액 계산기" },
+        { href: "/tools/net-worth-percentile-calculator/", label: "순자산 상위 % 계산기" },
+        { href: "/reports/new-employee-salary-2026/", label: "신입 초봉 순위" },
         { href: "/tools/negotiation/", label: "이직 계산기" },
-        { href: "/tools/bonus-simulator/", label: "대기업 성과급 시뮬레이터" },
       ]}
     />
   </main>
 
-  <script id="salaryTierData" type="application/json" set:html={JSON.stringify({ data: SALARY_TIER_DATA, avg: OVERALL_AVG })}></script>
-  <script type="module" src={withBase("/scripts/salary-tier.js?v=20261225f")}></script>
+  <script id="salaryTierData" type="application/json" set:html={JSON.stringify({ bins: WAGE_BINS, people: WAGE_PEOPLE, median: MEDIAN, initial: DEFAULT_SALARY, companies: COMPANY_PAY.map((c) => c.sal) })}></script>
+  <script type="module" src="/scripts/salary-tier.js?v=20261228"></script>
 </BaseLayout>

@@ -1,7 +1,7 @@
 // coupleSalaryRankCalculator.ts
 // 맞벌이 부부 가구소득 계산기 — 데이터
 
-import { SALARY_TIER_DATA, OVERALL_AVG, CAT_LABEL, TIER_META, type TierCompany, type TierKey, type CatKey } from "./salaryTierData";
+import { COMPANY_PAY, PAY_CAT_LABEL } from "./companyPay2025.ts";
 import { householdSizeOptions } from "./householdIncome";
 
 export type LivingCostScenarioCode = "SAVING" | "AVERAGE" | "COMFORTABLE";
@@ -33,43 +33,12 @@ export const CSR_META = {
   subtitle:
     "본인과 배우자가 다니는 대기업을 고르면 합산 연봉, 가구소득 전국 순위, 생활비 차감 후 잉여자금을 바로 보여줍니다.",
   methodology:
-    "인기 조합에 자주 등장하는 주요 대기업은 각 사 사업보고서(2024년 기준, DART 공시) 1인당 평균급여액을 사용하며, 그 외 기업은 연봉 티어 계산기(salary-tier)의 현직자 커뮤니티 기반 추정치를 재사용합니다. 가구소득 상위 %는 2026년 가계금융복지조사(2025년 세전 가구소득)의 경계값으로 계산하며, 상위 5%보다 위는 추정입니다.",
+    `회사별 연봉은 대기업 ${COMPANY_PAY.length}곳의 2025년 사업보고서(DART 공시) 1인 평균 급여입니다.`,
   caution:
     "실제 가구소득, 세금, 생활비는 개인 상황에 따라 달라질 수 있는 참고용 추정입니다.",
   updatedAt: "2026년 12월 기준",
 };
 
-// 인기 조합에 등장하는 주요 기업의 DART 공시 평균연봉(2024년 기준 1인당 평균급여액, 만원)
-// 출처: 각 사 2024년 사업보고서. salary-tier의 "영끌 연봉" 추정치 대신 적용.
-const CSR_DART_AVG_SALARY: Record<string, number> = {
-  "SK텔레콤": 16100,
-  "현대자동차": 12400,
-  "SK하이닉스": 11700,
-  "삼성전자 DS": 12800,
-  "삼성전자 DX(MX)": 12800,
-  "네이버": 12900,
-  "카카오": 10200,
-  "KB국민은행": 11900,
-  "LG에너지솔루션": 11800,
-  "LG화학": 10600,
-  "삼성SDS": 13400,
-  "포스코": 14700,
-  "포스코인터내셔널": 13700,
-  "현대모비스": 12300,
-  "기아": 12700,
-  "LG유플러스": 10900,
-  "KT": 11000,
-  "삼성바이오로직스": 10700,
-  "셀트리온": 10300,
-  "현대건설": 10900,
-  "GS건설": 9300,
-};
-
-const CSR_COMPANY_OPTIONS_RAW = SALARY_TIER_DATA.map((c) =>
-  CSR_DART_AVG_SALARY[c.name] !== undefined
-    ? { ...c, sal: CSR_DART_AVG_SALARY[c.name] }
-    : c
-);
 
 // 2인 가구 생활비 시나리오 (참고: single-household-living-cost-2026의 1인 가구 시나리오를 2인 가구 비율로 환산한 추정값)
 export const COUPLE_LIVING_COST_SCENARIOS: CoupleLivingCostScenario[] = [
@@ -129,25 +98,25 @@ export const averageHouseholdIncome = CSR_INCOME_SURVEY.meanM * 10_000;
 
 export const POPULAR_COMBOS: PopularCombo[] = [
   { id: "sktelecom-hyundai", label: "SK텔레콤 + 현대자동차", meName: "SK텔레콤", spouseName: "현대자동차", tagline: "통신·완성차 대표 조합" },
-  { id: "skhynix-skhynix", label: "SK하이닉스 + SK하이닉스", meName: "SK하이닉스", spouseName: "SK하이닉스", tagline: "반도체 사내 커플 S티어" },
-  { id: "samsungds-naver", label: "삼성전자 DS + 네이버", meName: "삼성전자 DS", spouseName: "네이버", tagline: "반도체 + IT 플랫폼" },
-  { id: "hyundai-kbbank", label: "현대자동차 + KB국민은행", meName: "현대자동차", spouseName: "KB국민은행", tagline: "완성차 + 금융 안정형" },
-  { id: "lges-lgchem", label: "LG에너지솔루션 + LG화학", meName: "LG에너지솔루션", spouseName: "LG화학", tagline: "배터리·화학 계열사 커플" },
+  { id: "skhynix-skhynix", label: "SK하이닉스 + SK하이닉스", meName: "SK하이닉스", spouseName: "SK하이닉스", tagline: "반도체 사내 커플" },
+  { id: "samsungds-naver", label: "삼성전자 + 네이버", meName: "삼성전자", spouseName: "네이버", tagline: "반도체 + IT 플랫폼" },
+  { id: "hyundai-koreanair", label: "현대자동차 + 대한항공", meName: "현대자동차", spouseName: "대한항공", tagline: "완성차 + 항공" },
+  { id: "lge-lgdisplay", label: "LG전자 + LG디스플레이", meName: "LG전자", spouseName: "LG디스플레이", tagline: "LG 계열사 커플" },
   { id: "kakao-naver", label: "카카오 + 네이버", meName: "카카오", spouseName: "네이버", tagline: "IT 플랫폼 맞벌이" },
-  { id: "samsungdxmx-samsungsds", label: "삼성전자 DX(MX) + 삼성SDS", meName: "삼성전자 DX(MX)", spouseName: "삼성SDS", tagline: "삼성 계열사 맞벌이" },
+  { id: "samsungdxmx-samsungsds", label: "삼성전자 + 삼성SDS", meName: "삼성전자", spouseName: "삼성SDS", tagline: "삼성 계열사 맞벌이" },
   { id: "posco-poscointl", label: "포스코 + 포스코인터내셔널", meName: "포스코", spouseName: "포스코인터내셔널", tagline: "포스코 그룹 커플" },
   { id: "hyundaimobis-kia", label: "현대모비스 + 기아", meName: "현대모비스", spouseName: "기아", tagline: "완성차·부품 계열 커플" },
   { id: "lguplus-ktt", label: "LG유플러스 + KT", meName: "LG유플러스", spouseName: "KT", tagline: "통신사 맞벌이" },
   { id: "samsungbio-celltrion", label: "삼성바이오로직스 + 셀트리온", meName: "삼성바이오로직스", spouseName: "셀트리온", tagline: "바이오 업계 커플" },
   { id: "hyundaiconst-gsconst", label: "현대건설 + GS건설", meName: "현대건설", spouseName: "GS건설", tagline: "건설업계 맞벌이" },
-  { id: "samsungdxmx-single", label: "삼성전자 DX(MX) 외벌이", meName: "삼성전자 DX(MX)", spouseName: null, tagline: "외벌이 비교 기준" },
+  { id: "samsungdxmx-single", label: "삼성전자 외벌이", meName: "삼성전자", spouseName: null, tagline: "외벌이 비교 기준" },
   { id: "sktelecom-single", label: "SK텔레콤 외벌이", meName: "SK텔레콤", spouseName: null, tagline: "외벌이 비교 기준" },
 ];
 
 export const CSR_FAQ = [
   {
     question: "이 계산기에서 사용하는 기업 평균 연봉은 어디서 가져온 데이터인가요?",
-    answer: "인기 조합에 자주 등장하는 주요 대기업(SK텔레콤, 삼성전자, 현대자동차, 네이버 등)은 각 사 2024년 사업보고서에 공시된 1인당 평균급여액(DART 전자공시)을 사용합니다. 그 외 기업은 연봉 티어 계산기(salary-tier)의 현직자 커뮤니티·블라인드·잡플래닛 기반 추정치를 그대로 사용합니다.",
+    answer: `각 회사가 전자공시시스템(DART)에 올린 2025년 사업보고서의 1인 평균 급여입니다. 대기업 ${COMPANY_PAY.length}곳을 고를 수 있습니다. 은행, LG화학, LG에너지솔루션처럼 2025년 금액을 확인하지 못한 회사는 목록에 없으니 연봉을 직접 입력하세요.`,
   },
   {
     question: "가구소득 상위 %는 어떻게 계산하나요?",
@@ -178,13 +147,7 @@ export const CSR_RELATED_LINKS = [
   { href: "/tools/fire-calculator/", label: "FIRE 은퇴 계산기" },
 ];
 
-export const CSR_COMPANY_OPTIONS = CSR_COMPANY_OPTIONS_RAW;
+export const CSR_COMPANY_OPTIONS = COMPANY_PAY;
+export const CAT_LABEL = PAY_CAT_LABEL;
 
-export {
-  OVERALL_AVG,
-  CAT_LABEL,
-  TIER_META,
-  householdSizeOptions,
-};
-
-export type { TierCompany, TierKey, CatKey };
+export { householdSizeOptions };
