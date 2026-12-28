@@ -162,12 +162,12 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "new-employee-salary-2026",
-    title: "2026 신입 초봉 순위 | 대기업·IT·공기업 연봉 비교",
-    description: "삼성전자, SK하이닉스, 네이버, 현대차 등 주요 기업의 2026년 신입 초봉과 월 실수령액, 성과급 포함 보상 구간을 비교합니다.",
+    title: "신입 초봉 순위 2026 | 공기업·대기업 대졸 초임 비교",
+    description: "금액이 확인된 대기업의 대졸 초봉과 공공기관 353곳의 신입 초임을 비교하고, 연봉별 월 실수령을 확인합니다.",
     order: 2,
     category: "salary",
     eyebrow: "연봉 비교",
-    tags: ["70개 기업", "연봉"],
+    tags: ["공공기관 353곳", "초봉"],
     badges: ["2026"],
   },
   {
