@@ -78,7 +78,7 @@ blog-tool/
 │   │   └── <slug>.js
 │   ├── og/                     ← OG 이미지 PNG
 │   ├── _redirects              ← 통합·이전된 주소의 301
-│   ├── _headers                ← 글꼴 캐시
+│   ├── _headers                ← 글꼴·스크립트 캐시
 │   └── sitemap.xml
 │
 ├── functions/api/              ← Cloudflare Pages Functions

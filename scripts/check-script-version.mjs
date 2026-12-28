@@ -56,6 +56,11 @@ for (const file of readdirSync("src/pages", { recursive: true }).map((name) => n
   }
 }
 if (sourceRefs === 0 || refs < sourceRefs) errors.push(`소스는 스크립트를 ${sourceRefs}번 부르는데 빌드 결과에서는 ${refs}개만 찾음`);
+// 배포 중에 나간 옛 스크립트가 브라우저에 오래 남지 않아야 한다. 차트 규칙은 값이 합쳐지지 않게 뒤에서 지우고 다시 적는다
+const rules = readFileSync("dist/_headers", "utf8").split(/\r?\n/).filter((line) => line.trim() && !line.startsWith("#")).join("\n");
+const scriptRule = rules.indexOf("/scripts/*\n  Cache-Control: private, no-cache");
+const chartRule = rules.indexOf("/scripts/chart.umd.js\n  ! Cache-Control\n  Cache-Control: public, max-age=604800");
+if (scriptRule < 0 || chartRule < scriptRule) errors.push("public/_headers 의 스크립트 캐시 규칙이 없거나 순서가 다름");
 if (errors.length) {
   console.error(`스크립트 버전 검사 실패 ${errors.length}건\n- ${errors.slice(0, 20).join("\n- ")}`);
   process.exit(1);
