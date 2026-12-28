@@ -82,15 +82,15 @@ const chartSeed = {
     <CalculatorHero
       eyebrow="복지/지원금 리포트"
       title={GWB_META.title}
-      description="2026년 기준 중위소득부터 생계·주거·청년·한부모·장애인·바우처 지원까지 한 번에 비교합니다."
-      badges={["2026", "복지지원금", "기준 중위소득", "신청 서류"]}
+      description="2027년 기준 중위소득부터 생계·주거·청년·한부모·장애인·바우처 지원까지 한 번에 비교합니다."
+      badges={["2027", "복지지원금", "기준 중위소득", "신청 서류"]}
     />
 
     <InfoNotice
       title="읽기 전 확인"
       lines={[
         GWB_META.dataNote,
-        "609만 원은 2025년 4인 가구 기준 중위소득에 가까운 값입니다. 이 리포트는 2026년 4인 가구 6,494,738원을 기준으로 작성했습니다.",
+        "새 선정기준은 2027년 1월 1일부터 적용됩니다. 그 전에 신청했다면 어느 해 기준으로 조사하는지 주민센터에서 확인하세요.",
         "지원금은 신청 시점, 지자체 예산, 가구 특성, 공적자료 조사 결과에 따라 달라질 수 있습니다.",
       ]}
     />
@@ -99,8 +99,8 @@ const chartSeed = {
       title="복지지원금 비교 기준"
       updatedAt={GWB_META.updatedAt}
       items={[
-        { label: "공식", title: "기준 중위소득·급여 기준", description: "보건복지부 2026년 기준값을 표와 차트에 반영했습니다." },
-        { label: "확인 필요", title: "청년·바우처·지역 사업", description: "예산과 공고가 바뀌는 제도는 확인 필요 배지로 분리했습니다." },
+        { label: "공식", title: "기준 중위소득·급여 기준", description: "보건복지부 2027년 기준값을 표와 차트에 반영했습니다." },
+        { label: "확인 필요", title: "청년·바우처·지역 사업", description: "2027년 금액이 발표되지 않은 제도는 2026년 금액이라고 적고 확인 필요 배지를 붙였습니다." },
         { label: "참고", title: "우선순위 가이드", description: "어떤 제도를 먼저 확인할지 돕는 탐색용 안내입니다." },
       ]}
       notes={[
@@ -113,9 +113,9 @@ const chartSeed = {
       <div class="gwb-summary-grid">
         <article class="gwb-summary-card gwb-summary-card--primary">
           <span>공식</span>
-          <p>2026년 4인 기준 중위소득</p>
-          <strong>{won(fourPerson.median2026)}</strong>
-          <small>2025년 대비 +{(fourPerson.increaseRate * 100).toFixed(2)}%</small>
+          <p>2027년 4인 기준 중위소득</p>
+          <strong>{won(fourPerson.median2027)}</strong>
+          <small>2026년 대비 +{(fourPerson.increaseRate * 100).toFixed(2)}%</small>
         </article>
         <article class="gwb-summary-card">
           <span>공식</span>
@@ -140,20 +140,20 @@ const chartSeed = {
 
     <section class="content-section gwb-section" id="median-income">
       <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">2026 기준</p>
+        <p class="section-header__eyebrow">2027 기준</p>
         <h2>기준 중위소득은 얼마까지 올랐나</h2>
-        <p>2026년 4인 가구 기준 중위소득은 {won(fourPerson.median2026)}입니다. 전년도 {won(fourPerson.median2025)}보다 {(fourPerson.increaseRate * 100).toFixed(2)}% 인상되었습니다.</p>
+        <p>2027년 4인 가구 기준 중위소득은 {won(fourPerson.median2027)}입니다. 2026년 {won(fourPerson.median2026)}보다 {(fourPerson.increaseRate * 100).toFixed(2)}% 인상되었습니다.</p>
       </div>
       <div class="gwb-chart-wrap">
-        <canvas id="gwbMedianChart" aria-label="2025년과 2026년 가구원 수별 기준 중위소득 비교 차트"></canvas>
+        <canvas id="gwbMedianChart" aria-label="2026년과 2027년 가구원 수별 기준 중위소득 비교 차트"></canvas>
       </div>
       <div class="gwb-table-wrap">
         <table class="gwb-table">
           <thead>
             <tr>
               <th>가구원 수</th>
-              <th>2025 기준</th>
               <th>2026 기준</th>
+              <th>2027 기준</th>
               <th>인상률</th>
             </tr>
           </thead>
@@ -161,8 +161,8 @@ const chartSeed = {
             {GWB_MEDIAN_INCOME_ROWS.map((row) => (
               <tr>
                 <td>{row.householdSize}인</td>
-                <td>{won(row.median2025)}</td>
-                <td class="is-highlight">{won(row.median2026)}</td>
+                <td>{won(row.median2026)}</td>
+                <td class="is-highlight">{won(row.median2027)}</td>
                 <td>{(row.increaseRate * 100).toFixed(2)}%</td>
               </tr>
             ))}
@@ -221,7 +221,7 @@ const chartSeed = {
 
     <section class="content-section gwb-section" id="benefit-list">
       <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">20개 제도</p>
+        <p class="section-header__eyebrow">{GWB_BENEFIT_ITEMS.length}개 제도</p>
         <h2>정부 복지지원금 한눈에 보기</h2>
         <p>분류 버튼을 누르면 관심 있는 제도만 좁혀 볼 수 있습니다. 확인 필요 배지는 금액·신청 기간·세부 기준을 공식 공고에서 다시 봐야 한다는 뜻입니다.</p>
       </div>
@@ -248,6 +248,7 @@ const chartSeed = {
               <div><dt>신청처</dt><dd>{item.applicationChannel}</dd></div>
             </dl>
             <small>{item.updatedAt}</small>
+            {item.sourceUrl && <a class="gwb-benefit-card__source" href={item.sourceUrl} target="_blank" rel="noopener noreferrer">안내 원문 보기</a>}
           </article>
         ))}
       </div>
@@ -352,8 +353,8 @@ const chartSeed = {
 
     <section class="content-section gwb-section" id="changes">
       <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">2026 변경 포인트</p>
-        <h2>올해 특히 다시 확인해야 할 것</h2>
+        <p class="section-header__eyebrow">2027 변경 포인트</p>
+        <h2>2027년에 특히 다시 확인해야 할 것</h2>
       </div>
       <div class="gwb-change-grid">
         {GWB_CHANGE_ITEMS.map((item) => (

@@ -334,6 +334,6 @@ export const SGYA_RELATED_LINKS = [
   },
   {
     href: "/reports/2026-government-welfare-benefits/",
-    label: "2026 정부 복지지원금 총정리",
+    label: "2027 정부 복지지원금 총정리",
   },
 ];

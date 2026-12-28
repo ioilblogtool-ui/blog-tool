@@ -435,7 +435,7 @@ export const SLC_RELATED_LINKS: SlcRelatedLink[] = [
   { href: "/tools/mortgage-prepayment-penalty/", label: "중도상환 수수료 계산기", desc: "갈아타기 전 수수료와 순절감액 확인" },
   { href: "/tools/newlywed-rent-vs-buy/", label: "신혼집 전세 vs 매매 계산기", desc: "주거 대출 부담과 전세·매매 선택 비교" },
   { href: "/reports/newlywed-cost-2026/", label: "2026 신혼부부 생활비 리포트", desc: "신혼집 자금·대출 맥락 연결" },
-  { href: "/reports/2026-government-welfare-benefits/", label: "2026 정부 복지지원금 완전 정복", desc: "정책금융·복지지원금 탐색 흐름 연결" },
+  { href: "/reports/2026-government-welfare-benefits/", label: "2027 정부 복지지원금 완전 정복", desc: "정책금융·복지지원금 탐색 흐름 연결" },
 ];
 
 export const SLC_SOURCE_LINKS: ExternalSourceLink[] = [

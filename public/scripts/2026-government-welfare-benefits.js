@@ -18,14 +18,14 @@
         labels: rows.map((row) => `${row.householdSize}인`),
         datasets: [
           {
-            label: "2025년",
-            data: rows.map((row) => row.median2025),
+            label: "2026년",
+            data: rows.map((row) => row.median2026),
             backgroundColor: "#cbd5e1",
             borderRadius: 5,
           },
           {
-            label: "2026년",
-            data: rows.map((row) => row.median2026),
+            label: "2027년",
+            data: rows.map((row) => row.median2027),
             backgroundColor: "#0f6e56",
             borderRadius: 5,
           },

@@ -265,7 +265,7 @@ export const WELFARE_COMPARE_BENEFIT_ITEMS: WelfareCompareItem[] = [
   },
   {
     id: "government-welfare-benefits",
-    title: "2026 정부 복지지원금 완전 정복",
+    title: "2027 정부 복지지원금 완전 정복",
     description: "청년, 저소득, 가족, 노인, 장애, 바우처 지원제도를 한 번에 훑어봅니다.",
     href: "/reports/2026-government-welfare-benefits/",
     type: "report",

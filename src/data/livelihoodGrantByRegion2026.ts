@@ -317,7 +317,7 @@ export interface RelatedLink {
 
 export const LGR_RELATED_LINKS: RelatedLink[] = [
   { href: "/tools/welfare-benefit-eligibility/", label: "정부 지원금 대상 조회" },
-  { href: "/reports/2026-government-welfare-benefits/", label: "2026 정부 복지 지원금 총정리" },
+  { href: "/reports/2026-government-welfare-benefits/", label: "2027 정부 복지 지원금 총정리" },
   { href: "/reports/birth-support-by-region-2026/", label: "2026 지역별 출산지원금 완전 비교" },
   { href: "/reports/seoul-gyeonggi-youth-allowance-comparison-2026/", label: "서울 vs 경기 청년수당 비교 2026" },
 ];
