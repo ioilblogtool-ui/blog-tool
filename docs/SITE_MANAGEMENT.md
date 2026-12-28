@@ -15,7 +15,7 @@
 | 서버 함수 | `functions/api/stock-prices.js` → `/api/stock-prices`, `functions/api/exchange-rates.js` → `/api/exchange-rates` (유럽중앙은행·Frankfurter, 인증키 없음) |
 | 환경변수 | `DATA_GO_KR_KEY` — Cloudflare Pages 대시보드에서만 설정 ([`SECURITY.md`](./SECURITY.md)) |
 | 주소 이동 | `public/_redirects` |
-| 캐시 | `public/_headers` (글꼴) |
+| 캐시 | `public/_headers` (글꼴 1년, 차트 라이브러리 1주, 나머지 스크립트는 쓸 때마다 새 파일인지 확인) |
 | 외부 서비스 | Google AdSense, Microsoft Clarity (`src/layouts/BaseLayout.astro`) |
 | 새 주소 알림 | sitemap `lastmod` 가 바뀌면 GitHub Actions `indexnow.yml` 이 자동 전송 (Naver·Bing 등), 구글은 Search Console |
 | 제도 변경 확정 알림 | 매일 09:10 GitHub Actions `watch-official-values.yml` 이 봉급표·보험료율·실업급여 상한·기초연금을 확인하고, 바뀌면 이슈 생성. 사이트 값은 바꾸지 않음 |

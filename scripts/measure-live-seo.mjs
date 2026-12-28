@@ -69,6 +69,10 @@ for (const [url, status, to] of [
 const mirror = await get('https://blog-tool-ciw.pages.dev/tools/salary/');
 if (mirror.status === 200 && !/noindex/i.test(mirror.robots)) problems.push('blog-tool-ciw.pages.dev 가 검색에서 빠지지 않음');
 
+// 스크립트를 오래 저장하면 배포 직후 방문자의 계산기가 멈출 수 있다 (public/_headers)
+const scriptCache = (await fetch('https://bigyocalc.com/scripts/url-state.js', { method: 'HEAD' })).headers.get('cache-control') ?? '';
+if (!scriptCache.includes('no-cache')) problems.push(`스크립트 캐시 설정이 ${scriptCache || '없음'}`);
+
 // 색인에서 뺀 페이지가 절반 넘는 페이지에 걸려 있으면 메뉴나 바닥글에 남은 것이다
 for (const path of NOINDEX_PATHS) {
   const count = linkedFrom.get(path) ?? 0;
