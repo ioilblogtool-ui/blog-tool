@@ -1,472 +1,235 @@
-﻿---
+---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
-import { NES_NET_ROWS, newEmployeeSalary2026, formatKrwM } from "../../data/newEmployeeSalary2026";
-import { estimateSalaryNet } from "../../../public/scripts/payroll-estimate-2026-core.js";
-import "../../styles/scss/pages/_new-employee-salary-2026.scss";
+import {
+  BIG_PAY, COMPANY_ROWS, GRADE9_NET, GRADE9_YEAR, NES_DEFAULT_SALARY, NES_FAQ, NES_INTRO, NES_META, NES_NET_ROWS, NES_SOURCES,
+  PUBLIC_AVG, PUBLIC_COUNT, PUBLIC_OVER_4000, PUBLIC_OVER_5000, PUBLIC_SHOWN, PUBLIC_STARTING_PAY, SIZE_ROWS, STATE_AVG, STATE_ROWS,
+  companyOf, formatMan, monthlyNetMan,
+} from "../../data/newEmployeeSalary2026";
+import "../../styles/scss/pages/_pharmacist-salary-2026.scss";
 
-const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
-  ? import.meta.env.BASE_URL
-  : `${import.meta.env.BASE_URL}/`;
-const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
-
-const seed = newEmployeeSalary2026;
-const entries = seed.entries;
-const tiers = seed.tiers;
-const selected = entries[0];
-
-const topEntry = entries[0];
-const secondEntry = entries[1];
-const thirdEntry = entries[2];
-const podiumEntries = entries.slice(0, 3);
-const itEntries = entries.filter((e) => e.sectorType === "it");
-const itAvg = Math.round(itEntries.reduce((s, e) => s + e.annualKrwM, 0) / itEntries.length);
-const publicEntries = entries.filter((e) => e.sectorType === "public");
-const publicAvg = Math.round(publicEntries.reduce((s, e) => s + e.annualKrwM, 0) / publicEntries.length);
-const totalCompanyCount = tiers.reduce((s, t) => s + t.companies.length, 0);
-const topGap = topEntry && secondEntry ? topEntry.annualKrwM - secondEntry.annualKrwM : 0;
-const salaryBand = entries.length
-  ? `${formatKrwM(entries[entries.length - 1].annualKrwM)} ~ ${formatKrwM(entries[0].annualKrwM)}`
-  : "-";
-
-const faqItems = seed.faq.map((item) => ({ question: item.q, answer: item.a }));
-
-const won = (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원`;
-const tierNetMan = (tier: (typeof tiers)[number]) =>
-  tier.monthlyNetKrwM ?? Math.round(estimateSalaryNet(tier.salaryKrwM * 10_000).monthlyNet / 10_000);
-
-const NOTE_LABEL: Record<string, string> = {
-  it: "IT",
-  public: "공공",
-  sub: "하단",
-};
-
-const reportHighlights = [
-  {
-    title: "가장 높은 초봉",
-    value: topEntry ? formatKrwM(topEntry.annualKrwM) : "-",
-    body: topEntry ? `${topEntry.name}가 2026년 기준 가장 높은 초봉 구간을 형성합니다.` : "",
-  },
-  {
-    title: "1위와 2위 격차",
-    value: formatKrwM(topGap),
-    body: secondEntry ? `${topEntry.name}와 ${secondEntry.name}의 초봉 차이입니다.` : "상위권 기업 간 격차를 보여줍니다.",
-  },
-  {
-    title: "리포트 범위",
-    value: `${totalCompanyCount}개`,
-    body: `${tiers.length}개 티어로 나눠 업종별 초봉 판도를 비교합니다.`,
-  },
-];
+const num = (n: number) => n.toLocaleString("ko-KR");
+/** 좁은 표에서 금액이 두 줄로 갈라지지 않게 한다 */
+const won = (man: number) => `${num(man)}만`;
+const top = PUBLIC_STARTING_PAY[0];
+const hynix = companyOf("SK하이닉스");
+const lower = PUBLIC_STARTING_PAY.filter((row) => row[2] < NES_DEFAULT_SALARY).length;
 ---
 
-<BaseLayout title={seed.meta.title} description={seed.meta.subtitle}>
+<BaseLayout title={NES_META.title} description={NES_META.description}>
   <SiteHeader />
 
-  <main class="container page-shell report-page salary-report-page salary-report-page--editorial">
+  <main class="container page-shell report-page ph-page">
     <CalculatorHero
-      eyebrow="Interactive Report"
-      title={seed.meta.title}
-      description={seed.meta.subtitle}
+      eyebrow="직업·연봉 리포트"
+      title="신입 초봉 순위 2026"
+      description={`금액이 확인된 민간기업 ${COMPANY_ROWS.length}곳과 공공기관 ${PUBLIC_COUNT}곳의 대졸 신입 초봉을 비교했습니다.`}
     />
 
     <InfoNotice
-      title="기준 안내"
-      lines={[seed.meta.methodology, seed.meta.caution, seed.meta.updatedAt]}
+      title="금액을 볼 때 확인하세요"
+      lines={[
+        "모두 세전 금액입니다. 민간기업 초봉에는 성과급이 없고, 공공기관 초임에는 수당과 성과급이 들어 있습니다.",
+        "민간기업은 금액이 확인된 시점이 서로 다릅니다. 표에 적은 시점을 함께 보세요.",
+      ]}
     />
 
-    <section class="content-section salary-report-hero-board">
-      <div class="salary-report-lead">
-        <p class="salary-report-lead__eyebrow">Editor&apos;s Brief</p>
-        <h2>2026 신입 초봉 시장, 어디가 강하고 어디서 격차가 벌어질까</h2>
-        <p class="salary-report-lead__body">
-          이 페이지는 단순히 "내 연봉이 몇 티어인지" 계산하는 도구가 아니라,
-          업종별 초봉 시장을 한 번에 읽고 대표 기업을 비교하는 리포트입니다.
-          상단에서는 올해 판도를 요약하고, 중간에서는 차트로 비교하고,
-          하단에서는 기업별 세부 보상 구조를 탐색할 수 있게 구성했습니다.
-        </p>
-        <div class="salary-report-lead__chips">
-          <span>초봉 범위 {salaryBand}</span>
-          <span>상위권 중심 반도체·IT 강세</span>
-          <span>공공·금융은 안정형 구간</span>
+    <section class="content-section" aria-label="핵심 금액">
+      <div class="ph-kpi-grid">
+        <div class="ph-kpi-card">
+          <p class="ph-kpi-card__label">300인 이상 회사 평균</p>
+          <p class="ph-kpi-card__value">{formatMan(BIG_PAY)}</p>
+          <p class="ph-kpi-card__sub">2023년 대졸 정규직</p>
+        </div>
+        <div class="ph-kpi-card">
+          <p class="ph-kpi-card__label">SK하이닉스</p>
+          <p class="ph-kpi-card__value">{formatMan(hynix.pay)}</p>
+          <p class="ph-kpi-card__sub">2025년, 성과급 제외</p>
+        </div>
+        <div class="ph-kpi-card">
+          <p class="ph-kpi-card__label">공기업 {STATE_ROWS.length}곳 평균</p>
+          <p class="ph-kpi-card__value">{formatMan(STATE_AVG)}</p>
+          <p class="ph-kpi-card__sub">2025년, 성과급 포함</p>
+        </div>
+        <div class="ph-kpi-card">
+          <p class="ph-kpi-card__label">공공기관 1위</p>
+          <p class="ph-kpi-card__value">{top[0]}</p>
+          <p class="ph-kpi-card__sub">2025년 {formatMan(top[2])}</p>
         </div>
       </div>
+    </section>
 
-      <div class="salary-report-highlight-grid">
-        {reportHighlights.map((item) => (
-          <article class="salary-highlight-card">
-            <p>{item.title}</p>
-            <strong>{item.value}</strong>
-            <span>{item.body}</span>
-          </article>
-        ))}
+    <section class="content-section" aria-labelledby="nes-company-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">대기업·민간기업</p>
+        <h2 id="nes-company-title">초봉이 확인된 회사는 대부분 5,000만 원대입니다</h2>
+        <p>회사 발표, 채용공고, 노사 합의, 언론 보도로 확인한 대졸 초봉입니다. 성과급은 뺀 금액입니다.</p>
+      </div>
+      <div class="ph-table-wrap">
+        <table class="ph-table">
+          <thead><tr><th>회사</th><th>초봉</th><th>월 실수령 <span class="ts-badge">추정</span></th><th>확인 시점</th></tr></thead>
+          <tbody>
+            {COMPANY_ROWS.map((row) => (
+              <tr>
+                <th scope="row">{row.name}<span class="ph-table__note">{row.note}</span></th>
+                <td>{won(row.pay)}</td>
+                <td>{won(monthlyNetMan(row.pay))}</td>
+                <td>{row.when}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul class="ph-points">
+        <li>오래전에 확인된 금액은 그 뒤로 올랐을 수 있습니다. 삼성전자는 2022년, LG 계열 네 곳은 2023년 금액입니다.</li>
+        <li>시중은행 신입은 성과급과 복지성 급여를 더해 6,500만~7,000만 원 안팎으로 알려졌습니다. 은행별 금액은 공개되지 않아 표에서 뺐습니다.</li>
+        <li>네이버, 카카오, 현대자동차 등은 신입 초봉을 공개하지 않아 순위에 넣지 않았습니다.</li>
+      </ul>
+    </section>
+
+    <section class="content-section" aria-labelledby="nes-find-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">내 연봉과 비교</p>
+        <h2 id="nes-find-title">내 초봉은 공공기관 {PUBLIC_COUNT}곳 중 몇 번째일까</h2>
+        <p>받을 연봉을 넣으면 월 실수령과 순위를 보여 드립니다. 공공기관은 성과급이 든 금액이니 성과급까지 더해 넣으세요.</p>
+      </div>
+      <label class="field">
+        <span>세전 연봉 (만 원)</span>
+        <input id="nesSalary" type="number" inputmode="numeric" min="0" max="100000" step="100" value={NES_DEFAULT_SALARY} />
+      </label>
+      <div class="ph-kpi-grid ph-table-wrap--gap" aria-live="polite">
+        <div class="ph-kpi-card">
+          <p class="ph-kpi-card__label">월 실수령 <span class="ts-badge">추정</span></p>
+          <p class="ph-kpi-card__value" id="nesNet">{num(monthlyNetMan(NES_DEFAULT_SALARY))}만 원</p>
+          <p class="ph-kpi-card__sub">1인 가구, 2026년 보험료율</p>
+        </div>
+        <div class="ph-kpi-card">
+          <p class="ph-kpi-card__label">나보다 초임이 낮은 기관</p>
+          <p class="ph-kpi-card__value" id="nesLower">{num(lower)}곳</p>
+          <p class="ph-kpi-card__sub">공공기관 {PUBLIC_COUNT}곳 중</p>
+        </div>
       </div>
     </section>
 
-    <section class="content-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">핵심 수치</p>
-        <h2>숫자로 먼저 보는 2026 신입 초봉 요약</h2>
+    <section class="content-section" aria-labelledby="nes-public-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">공공기관 {PUBLIC_COUNT}곳</p>
+        <h2 id="nes-public-title">공공기관 신입 초임 순위, {PUBLIC_OVER_5000}곳이 5,000만 원을 넘었습니다</h2>
+        <p>평균은 {formatMan(PUBLIC_AVG)}이고 4,000만 원 이상은 {PUBLIC_OVER_4000}곳입니다. 기관 이름으로 찾아보세요.</p>
       </div>
-      <div class="report-kpi-grid salary-kpi-grid">
-        <article class="report-stat-card report-stat-card--primary">
-          <p>최고 초봉 기업</p>
-          <strong>{topEntry.name}</strong>
-          <span>{formatKrwM(topEntry.annualKrwM)} · 기본급 기준 추정</span>
-        </article>
-        <article class="report-stat-card">
-          <p>IT 평균</p>
-          <strong>{formatKrwM(itAvg)}</strong>
-          <span>IT·게임 계열 평균</span>
-        </article>
-        <article class="report-stat-card">
-          <p>공공 평균</p>
-          <strong>{formatKrwM(publicAvg)}</strong>
-          <span>공공기관·공무원 평균</span>
-        </article>
-        <article class="report-stat-card">
-          <p>비교 기업 수</p>
-          <strong>{totalCompanyCount}개</strong>
-          <span>{tiers.length}개 티어로 구분</span>
-        </article>
+      <label class="field">
+        <span>기관 이름</span>
+        <input id="nesQuery" type="search" placeholder="예: 국민연금, 도로공사" autocomplete="off" />
+      </label>
+      <label class="field">
+        <span>기관 종류</span>
+        <select id="nesType">
+          <option value="">전체</option>
+          <option value="공기업">공기업</option>
+          <option value="준정부기관">준정부기관</option>
+          <option value="기타공공기관">기타공공기관</option>
+        </select>
+      </label>
+      <div class="ph-table-wrap ph-table-wrap--gap">
+        <table class="ph-table">
+          <thead><tr><th>기관</th><th>2025년</th><th>2026년 예산</th></tr></thead>
+          <tbody id="nesPublicRows">
+            {PUBLIC_STARTING_PAY.slice(0, PUBLIC_SHOWN).map((row, index) => (
+              <tr><th scope="row">{index + 1}. {row[0]}<span class="ph-table__note">{row[1]}</span></th><td>{won(row[2])}</td><td>{won(row[3])}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="ph-footnote" id="nesCount" aria-live="polite">{PUBLIC_COUNT}곳 중 {PUBLIC_SHOWN}곳을 보여 드립니다. 이름을 입력하면 다른 기관도 나옵니다.</p>
+      <p class="ph-footnote">대졸 사무직에 군 경력과 근무 경력이 없는 신입 기준이고, 수당과 성과급이 들어 있습니다. 2026년 예산에는 경영평가 성과급이 빠져 있어 2025년보다 낮은 곳도 있습니다.</p>
+    </section>
+
+    <section class="content-section" aria-labelledby="nes-state-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">공기업</p>
+        <h2 id="nes-state-title">공기업 {STATE_ROWS.length}곳은 {STATE_ROWS[0][0]}이 가장 높습니다</h2>
+        <p>2025년 평균은 {formatMan(STATE_AVG)}입니다. 월 실수령은 추정입니다.</p>
+      </div>
+      <div class="ph-table-wrap">
+        <table class="ph-table">
+          <thead><tr><th>공기업</th><th>2025년</th><th>월 실수령</th></tr></thead>
+          <tbody>
+            {STATE_ROWS.map((row, index) => (
+              <tr><th scope="row">{index + 1}. {row[0]}</th><td>{won(row[2])}</td><td>{won(monthlyNetMan(row[2]))}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="ph-footnote">대한석탄공사는 신입 초임 금액이 공시되지 않아 뺐습니다. 9급 공무원 1호봉은 수당을 더해 1년에 약 {formatMan(GRADE9_YEAR)}, 월평균 실수령은 약 {GRADE9_NET}만 원입니다. 초과근무수당과 성과상여금은 넣지 않았습니다.</p>
+    </section>
+
+    <section class="content-section" aria-labelledby="nes-size-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">회사 크기별 평균</p>
+        <h2 id="nes-size-title">대졸 초봉 전체 평균은 {formatMan(SIZE_ROWS.at(-1)!.base)}입니다</h2>
+        <p>만 34세 이하 대졸 정규직 신입의 2023년 1년 임금입니다. 상여금이 들어 있습니다.</p>
+      </div>
+      <div class="ph-table-wrap">
+        <table class="ph-table">
+          <thead><tr><th>직원 수</th><th>초과근무수당 빼고</th><th>넣으면</th></tr></thead>
+          <tbody>
+            {SIZE_ROWS.map((row) => <tr><th scope="row">{row.name}</th><td>{won(row.base)}</td><td>{won(row.all)}</td></tr>)}
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <section class="content-section salary-podium-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">상위권 판도</p>
-        <h2>올해 초봉 시장을 끌어올리는 대표 기업</h2>
-        <p>상위 3개 기업을 먼저 보면, 어떤 업종이 시장 상단을 형성하는지 빠르게 읽을 수 있습니다.</p>
+    <section class="content-section" aria-labelledby="nes-net-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">연봉별 월 실수령</p>
+        <h2 id="nes-net-title">초봉 5,000만 원이면 한 달에 약 {monthlyNetMan(5_000)}만 원</h2>
+        <p>1인 가구, 식대 비과세 월 20만 원, 2026년 보험료율로 계산한 추정액입니다. 부양가족이 있으면 <a href="/tools/salary/">연봉 실수령액 계산기</a>에서 확인하세요.</p>
       </div>
-
-      <div class="salary-podium-grid">
-        {podiumEntries.map((entry, index) => (
-          <article class={`salary-podium-card salary-podium-card--${index + 1}`}>
-            <span class="salary-podium-card__rank">TOP {index + 1}</span>
-            <h3>{entry.name}</h3>
-            <p class="salary-podium-card__value">{formatKrwM(entry.annualKrwM)}</p>
-            <p class="salary-podium-card__meta">{entry.sector}</p>
-            <p class="salary-podium-card__body">{entry.summary}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section class="content-section salary-overview-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">리포트 차트</p>
-        <h2>전체 초봉과 월 실수령을 나눠서 읽기</h2>
-        <p>왼쪽은 연봉 수준, 오른쪽은 실제 체감에 가까운 월 실수령 추정입니다.</p>
-      </div>
-
-      <div class="salary-chart-board">
-        <article class="salary-chart-panel">
-          <div class="salary-chart-panel__head">
-            <h3>기업별 초봉 비교</h3>
-            <p>바를 클릭하면 아래 기업 상세 카드가 바뀝니다.</p>
-          </div>
-          <div class="salary-chart-wrap" id="salaryChartWrap">
-            <canvas id="salaryOverviewCanvas"></canvas>
-          </div>
-          <div class="salary-chart-legend">
-            <span class="is-it">IT·플랫폼·게임</span>
-            <span class="is-semiconductor">반도체</span>
-            <span class="is-auto">자동차</span>
-            <span class="is-battery">배터리·소재</span>
-            <span class="is-logistics">물류·유통</span>
-            <span class="is-food">식품</span>
-            <span class="is-public">공공</span>
-          </div>
-        </article>
-
-        <article class="salary-chart-panel salary-chart-panel--soft">
-          <div class="salary-chart-panel__head">
-            <h3>월 실수령 추정 비교</h3>
-            <p>초봉 격차가 실수령으로는 어떻게 줄어드는지 같이 확인합니다.</p>
-          </div>
-          <div class="salary-net-chart-wrap" id="salaryNetChartWrap">
-            <canvas id="salaryNetCanvas"></canvas>
-          </div>
-          <p class="salary-chart-hint">4대보험(공무원은 공무원연금·건강보험)과 소득세를 반영한 추정치이며 실제 수령액과는 차이가 있을 수 있습니다.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="content-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">추정 · 2026년 요율</p>
-        <h2>연봉별 월 실수령액</h2>
-        <p>본인 1인, 식대 비과세 월 20만 원 기준입니다. 성과급은 넣지 않았습니다. 내 조건으로는 <a href={withBase("/tools/salary/")}>연봉 실수령액 계산기</a>에서 확인하세요.</p>
-      </div>
-      <div class="table-wrap">
-        <table class="result-table nes-net-table" id="nesNetTable">
-          <thead>
-            <tr><th>연봉</th><th>월 실수령</th><th>월 세전</th><th>4대보험</th><th>소득세(지방세 포함)</th></tr>
-          </thead>
+      <div class="ph-table-wrap">
+        <table class="ph-table" id="nesNetTable">
+          <thead><tr><th>연봉</th><th>월 실수령</th><th>4대보험</th><th>세금</th></tr></thead>
           <tbody>
             {NES_NET_ROWS.map((row) => (
-              <tr>
-                <td>{formatKrwM(row.annualMan)}</td>
-                <td><strong>{won(row.monthlyNet)}</strong></td>
-                <td>{won(row.monthlyGross)}</td>
-                <td>{won(row.insuranceTotal)}</td>
-                <td>{won(row.tax)}</td>
-              </tr>
+              <tr><th scope="row">{won(row.annualMan)}</th><td>{num(Math.round(row.monthlyNet))}원</td><td>{num(Math.round(row.insuranceTotal))}원</td><td>{num(Math.round(row.tax))}원</td></tr>
             ))}
           </tbody>
         </table>
       </div>
     </section>
 
-    <section class="content-section salary-explorer-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">리포트 탐색</p>
-        <h2>내 기준으로 보고, 기업별로 더 깊게 보기</h2>
-        <p>여기부터는 리포트 하단의 탐색 영역입니다. 내 연봉을 가볍게 대입해 보고, 원하는 기업의 상세 구조를 확인할 수 있습니다.</p>
+    <section class="content-section" aria-labelledby="nes-source-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">출처</p>
+        <h2 id="nes-source-title">금액을 가져온 자료</h2>
+        <p>{NES_META.updatedAt}에 확인했습니다.</p>
       </div>
-
-      <div class="salary-explorer-grid">
-        <div class="salary-lab-column">
-          <article class="salary-benchmark-panel">
-            <div class="salary-benchmark-panel__head">
-              <p class="salary-benchmark-panel__eyebrow">Benchmark</p>
-              <h3>내 연봉을 기준선으로 올려보기</h3>
-              <p>리포트 안에서 참고선처럼 활용하는 비교 기능입니다. 계산기 메인 기능보다는 판독 보조용으로 배치했습니다.</p>
-            </div>
-
-            <div class="salary-my-input-row">
-              <label for="mySalInput">내 연봉 (만원)</label>
-              <input type="number" id="mySalInput" placeholder="예: 7500" min="0" max="20000" step="100" />
-              <span id="mySalHint" class="salary-my-hint">입력하면 차트에 내 위치를 함께 보여드립니다.</span>
-            </div>
-
-            <div class="salary-result-card" id="salaryResultCard">
-              <p id="salaryResultTitle" class="salary-result-title"></p>
-              <div class="salary-result-grid">
-                <div class="salary-result-cell"><strong id="r-pct">—</strong><span>전체 상위 %</span></div>
-                <div class="salary-result-cell"><strong id="r-diff">—</strong><span>평균 대비</span></div>
-                <div class="salary-result-cell"><strong id="r-tier">—</strong><span>연봉 티어</span></div>
-              </div>
-              <p id="similarText" class="salary-similar-text"></p>
-            </div>
-          </article>
-
-          <article class="salary-market-panel">
-            <div class="salary-market-panel__head">
-              <h3>업종별 시장 맵</h3>
-              <p>업종 필터를 바꿔가며 초봉 분포를 탐색할 수 있습니다.</p>
-            </div>
-
-            <div class="salary-summary-bar" id="salarySummaryBar"></div>
-
-            <div class="salary-filter-row">
-              <button class="salary-ftab is-active" data-filter="all">전체</button>
-              <button class="salary-ftab" data-filter="semi">반도체</button>
-              <button class="salary-ftab" data-filter="car">완성차·조선·방산</button>
-              <button class="salary-ftab" data-filter="it">IT·플랫폼</button>
-              <button class="salary-ftab" data-filter="chem">화학·에너지·철강</button>
-              <button class="salary-ftab" data-filter="fin">금융·유통</button>
-              <button class="salary-ftab" data-filter="for">외국계</button>
-              <select aria-label="정렬 순서" id="salarySort" class="salary-sort-sel">
-                <option value="desc">높은순</option>
-                <option value="asc">낮은순</option>
-                <option value="name">가나다순</option>
-              </select>
-            </div>
-
-            <div id="salaryInteractiveChart"></div>
-            <p class="salary-chart-hint">커뮤니티 기반 추정치 · 성과급 포함 영끌 기준 · 야근·특수수당 제외</p>
-          </article>
-        </div>
-
-        <div class="salary-profile-column">
-          <article class="panel salary-control-panel">
-            <label class="field">
-              <span>기업 선택</span>
-              <select id="salaryCompanySelect">
-                {
-                  entries.map((e) => (
-                    <option value={e.slug} selected={e.slug === selected.slug}>
-                      {e.rank}위 · {e.name} ({formatKrwM(e.annualKrwM)})
-                    </option>
-                  ))
-                }
-              </select>
-            </label>
-          </article>
-
-          <article class="panel salary-profile-card" id="salaryProfileCard">
-            <div class="salary-profile-card__header">
-              <div>
-                <p class="panel-heading__eyebrow">선택 기업</p>
-                <h2 id="profileName">{selected.name}</h2>
-                <p class="salary-profile-card__sub" id="profileNameEn">{selected.nameEn}</p>
-              </div>
-              <div class="report-rank-chip" id="profileRank">{selected.rank}위</div>
-            </div>
-
-            <div class="salary-profile-card__summary">
-              <article class="report-stat-card report-stat-card--primary">
-                <p>연봉 (기본급 기준 추정)</p>
-                <strong id="profileAnnual">{formatKrwM(selected.annualKrwM)}</strong>
-                <span id="profileSector">{selected.sector}</span>
-              </article>
-              <article class="report-stat-card">
-                <p>월 실수령 추정</p>
-                <strong id="profileMonthlyNet">약 {selected.monthlyNetKrwM}만원</strong>
-                <span>보험료·연금과 소득세를 뺀 추정</span>
-              </article>
-              <article class="report-stat-card">
-                <p>성과급 포함 총보상 추정</p>
-                <strong id="profileTotal">{selected.totalCompM ? `약 ${formatKrwM(selected.totalCompM)}` : "—"}</strong>
-                <span>연도별 실적에 따라 변동</span>
-              </article>
-            </div>
-
-            <div class="salary-profile-card__detail">
-              <div class="report-detail-list">
-                <div class="report-detail-row">
-                  <span>업종</span>
-                  <strong id="profileSectorDetail">{selected.sector}</strong>
-                </div>
-                <div class="report-detail-row">
-                  <span>월 환산 연봉</span>
-                  <strong id="profileMonthlyGross">{Math.round(selected.annualKrwM / 12)}만원</strong>
-                </div>
-              </div>
-              <div class="report-profile-card__aside">
-                <div class="report-tag-block">
-                  <span class="report-tag-block__label">태그</span>
-                  <div class="report-tag-list" id="profileTags">
-                    {selected.tags.map((tag) => <span>{tag}</span>)}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="salary-benefits-block">
-              <p class="salary-benefits-block__label">주요 복리후생</p>
-              <ul class="salary-benefits-list" id="profileBenefits">
-                {selected.benefits.map((b) => <li>{b}</li>)}
-              </ul>
-            </div>
-
-            <div class="report-profile-card__footer">
-              <p id="profileSummary">{selected.summary}</p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="content-section salary-tier-board-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">티어 보드</p>
-        <h2>초봉 티어별 기업 분포를 표처럼 읽기</h2>
-        <p>
-          기본급 기준 연봉 티어로 나눈 목록입니다.
-          <span class="salary-legend-inline">
-            <span class="salary-note-tag is-it">IT</span> IT 계열 ·
-            <span class="salary-note-tag is-public">공공</span> 공공 부문 ·
-            <span class="salary-note-tag is-sub">하단</span> 티어 하단 추정
-          </span>
-        </p>
-      </div>
-
-      <div class="salary-tier-list">
-        {
-          tiers.map((tier) => (
-            <div class="salary-tier-row">
-              <div class="salary-tier-row__level">
-                <strong>{tier.label}</strong>
-                <span class="salary-tier-row__net">
-                  월 실수령 약 {tierNetMan(tier)}만원 추정
-                </span>
-              </div>
-              <div class="salary-tier-row__companies">
-                {tier.companies.map((c) => (
-                  <span class={`salary-note-tag${c.note ? " is-" + c.note : ""}`}>
-                    {c.note && NOTE_LABEL[c.note] ? <em>{NOTE_LABEL[c.note]}</em> : null}
-                    {c.name}
-                  </span>
-                ))}
-              </div>
-            </div>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="content-section salary-pattern-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">패턴 요약</p>
-        <h2>초봉 데이터로 읽는 2026 채용 시장 흐름</h2>
-        <p>핵심 흐름을 먼저 카드로 읽고, 아래 업종 스냅샷으로 각 시장의 결을 비교할 수 있게 구성했습니다.</p>
-      </div>
-
-      <div class="salary-pattern-grid">
-        {
-          seed.patternPoints.map((item, index) => (
-            <article class="panel salary-pattern-card">
-              <div class="salary-pattern-card__head">
-                <span class="salary-pattern-card__index">0{index + 1}</span>
-                <strong>{item.title}</strong>
-              </div>
-              <p>{item.body}</p>
-              <span class="salary-pattern-card__foot">Market Note</span>
-            </article>
-          ))
-        }
-      </div>
-
-      <div class="salary-sector-grid salary-sector-grid--report">
-        {
-          seed.sectorSummaries.map((item) => (
-            <article class="panel salary-sector-card">
-              <span class="salary-sector-card__eyebrow">Sector Snapshot</span>
-              <h3>{item.label}</h3>
-              <p>{item.description}</p>
-            </article>
-          ))
-        }
-      </div>
+      <ul class="ph-points">
+        {Object.values(NES_SOURCES).map((s) => <li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>: {s.note}</li>)}
+      </ul>
     </section>
 
     <SeoContent
       faqMicrodata
-      introTitle="2026 신입사원 초봉 비교 리포트 읽는 법"
-      intro={[
-        "취업을 준비하면서 업종별 신입 초봉이 얼마나 다른지 한눈에 비교해보고 싶을 때가 있습니다. 이 페이지는 2026년 현재 잡플래닛·블라인드 집계, 공개 채용 공고, 언론 보도를 바탕으로 국내 주요 기업의 신입사원 초봉(기본급 기준 연봉)을 업종별로 비교하는 인터랙티브 리포트입니다.",
-        "상단은 올해 초봉 시장의 판도를 읽는 영역이고, 중단은 차트로 흐름을 비교하는 영역이며, 하단은 기업별 보상 구조를 더 깊게 보는 탐색 영역으로 구성했습니다. 계산기처럼 즉시 결과만 보여주기보다, 리포트처럼 읽고 해석할 수 있게 설계했습니다.",
-        "같은 업종 안에서도 기업별로 초봉 차이가 크게 날 수 있고, 업종 간 비교에서는 그 격차가 더 크게 벌어지는 경향이 있습니다. 초봉만 보지 말고 복리후생과 성장 가능성까지 함께 고려하는 것이 취업 결정에 더 도움이 됩니다.",
-        "이 리포트의 초봉 수치는 공개된 자료와 채용 공고를 기준으로 정리한 참고치이며, 실제 처우는 채용 시점과 직무에 따라 달라질 수 있습니다. 정확한 조건은 채용 과정에서 회사 측에 직접 확인하는 것을 권장합니다.",
-      ]}
-      inputPoints={[
-        "상위권 기업과 업종별 초봉 판도를 먼저 요약해서 읽을 수 있습니다.",
-        "전체 초봉 차트와 월 실수령 추정 차트를 나눠서 비교할 수 있습니다.",
-        "기업 선택과 내 연봉 기준선 기능으로 세부 탐색까지 이어갈 수 있습니다.",
-      ]}
+      introTitle="신입 초봉을 비교하는 법"
+      intro={NES_INTRO}
       criteria={[
-        "잡플래닛·블라인드 집계, 공개 채용 공고, 언론 보도 기반의 추정치입니다.",
-        "기본급 중심 연봉 기준이며, 성과급은 별도 표기했습니다.",
-        "월 실수령은 2026년 4대보험 요율과 소득세를 반영한 추정치입니다. 9급 공무원은 공무원연금 9%로 계산했습니다.",
-        "모든 수치는 참고용이며 채용·처우 협상의 공식 근거로 사용하지 마세요.",
+        "대기업 초봉은 회사 발표, 채용공고, 노사 합의, 언론 보도로 확인한 금액만 적었습니다.",
+        "공공기관 초임은 알리오에 공시된 2025년 결산과 2026년 예산의 합계 금액입니다.",
+        "월 실수령은 2026년 4대보험료율과 소득세로 계산한 1인 가구 추정액입니다.",
       ]}
-      faq={faqItems}
+      faq={NES_FAQ.map((f) => ({ question: f.q, answer: f.a }))}
       related={[
-        { href: "/tools/salary-tier/", label: "연봉 티어 계산기" },
-        { href: "/tools/salary/", label: "연봉 실수령액 계산기" },
-        { href: "/tools/negotiation/", label: "이직 계산기" },
-        { href: "/reports/", label: "비교 리포트 모아보기" },
+        { href: "/reports/it-salary-top10/", label: "IT 업계 초봉 비교" },
+        { href: "/reports/large-company-salary-growth-by-years-2026/", label: "대기업 연차별 연봉 비교" },
+        { href: "/reports/public-servant-salary-2026/", label: "공무원 봉급표" },
+        { href: "/tools/salary/", label: "연봉 실수령 계산기" },
       ]}
     />
   </main>
 
-  <script id="salaryReportData" type="application/json" set:html={JSON.stringify(newEmployeeSalary2026)}></script>
-  <script is:inline defer src="/scripts/chart.umd.js"></script>
-  <script type="module" src={withBase("/scripts/new-employee-salary-2026.js?v=20261225")}></script>
+  <script id="nesData" type="application/json" set:html={JSON.stringify({ rows: PUBLIC_STARTING_PAY, shown: PUBLIC_SHOWN })}></script>
+  <script type="module" src="/scripts/new-employee-salary-2026.js"></script>
 </BaseLayout>
-

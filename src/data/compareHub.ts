@@ -523,11 +523,11 @@ export const COMPARE_ITEMS: CompareItem[] = [
   {
     id: "new-employee-salary",
     title: "2026 신입사원 초봉 비교",
-    description: "국내 주요 기업 신입 초봉과 총보상 구조를 비교합니다.",
+    description: "확인된 대기업 초봉과 공공기관 353곳의 신입 초임을 비교합니다.",
     href: "/reports/new-employee-salary-2026/",
     type: "report",
     categoryId: "salary",
-    criteria: ["초봉", "성과급", "복지"],
+    criteria: ["초봉", "공기업", "월 실수령"],
     badges: [{ label: "연봉", tone: "default" }],
     stats: [{ label: "비교", value: "기업" }, { label: "기준", value: "2026" }],
     ctaLabel: "리포트 보기",

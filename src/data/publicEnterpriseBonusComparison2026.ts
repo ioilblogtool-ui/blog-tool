@@ -372,8 +372,8 @@ export const PEBC_RELATED_LINKS: PublicEnterpriseRelatedLink[] = [
   },
   {
     href: "/reports/new-employee-salary-2026/",
-    label: "신입사원 연봉 비교",
-    description: "직군별·업종별 신입 연봉을 함께 비교합니다.",
+    label: "신입 초봉 순위",
+    description: "공기업 30곳과 공공기관 353곳의 신입 초임을 비교합니다.",
   },
   {
     href: "/reports/public-servant-salary-2026/",
