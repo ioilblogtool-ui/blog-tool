@@ -1,7 +1,17 @@
 export interface SamsungStockYearPoint {
   year: number;
+  /** 그해 마지막 거래일 종가. 2026년은 기준일 종가 */
   priceKrw: number;
-  note: string;
+  lowKrw: number;
+  highKrw: number;
+}
+
+export interface SamsungStockEntry {
+  label: string;
+  date: string;
+  priceKrw: number;
+  /** 산 날 다음부터 2026년 3분기까지 받은 주당 배당 합계(세전) */
+  dividendKrw: number;
 }
 
 export interface SamsungStockFaqItem {
@@ -9,55 +19,82 @@ export interface SamsungStockFaqItem {
   answer: string;
 }
 
+/**
+ * 모든 가격은 50:1 액면분할을 반영한 종가. 출처와 확인 내용: docs/plan/202612/samsung-electronics-stock-2016-vs-2026-loop.md
+ * 갱신할 때는 current, entries 의 배당, yearPoints 의 마지막 해와 아래 문구를 함께 고친다.
+ */
+const current = { date: "2026-12-24", label: "2026년 12월 24일", priceKrw: 183700 };
+const peak = { date: "2026-06-18", label: "2026년 6월 18일", priceKrw: 362500 };
+const latestDividend = { label: "2026년 3분기", perShareKrw: 4601 };
+
+const entries: SamsungStockEntry[] = [
+  { label: "2016년 첫 거래일(1월 4일)", date: "2016-01-04", priceKrw: 24100, dividendKrw: 20039 },
+  { label: "2016년 6월 30일", date: "2016-06-30", priceKrw: 28500, dividendKrw: 20019 },
+  { label: "2016년 마지막 거래일(12월 29일)", date: "2016-12-29", priceKrw: 36040, dividendKrw: 19469 },
+];
+const start = entries[1];
+
 export const samsungStock2016Vs2026 = {
   meta: {
     slug: "samsung-electronics-stock-2016-vs-2026",
-    title: "삼성전자 2016년에 샀다면? 2026년까지 10년 수익률 비교",
+    title: "삼성전자 2016년에 샀다면 2026 | 10년 수익률 한눈에 비교",
     description:
-      "삼성전자 주식을 2016년 6월에 샀다면 2026년 6월 현재 얼마가 됐는지 액면분할 보정 주가, 투자금, 배당, 연도별 수익률 기준으로 비교합니다.",
-    updatedAt: "2026-06-20",
+      "2016년 6월 말 28,500원이던 삼성전자는 2026년 12월 24일 183,700원으로 약 6.45배입니다. 투자금별 평가액과 받은 배당, 연말 주가, 6월 고점 대비 하락폭까지 비교했습니다.",
+    updatedAt: "2026-12-28",
     methodology:
-      "삼성전자 보통주 005930의 2016년 6월 가격은 2018년 50:1 액면분할을 반영해 현재 주식 수 기준으로 환산했습니다. 2026년 6월 가격은 2026년 6월 중순 공개 보도 기준 종가를 대표값으로 사용했습니다.",
+      "삼성전자 보통주(005930)의 각 날짜 종가를 비교했습니다. 2018년 5월 50:1 액면분할 전 가격은 50으로 나눈 값입니다.",
+    dividendNote:
+      "배당은 2026년 3분기까지 받은 금액을 더한 세전 값이고 재투자는 넣지 않았습니다. 아직 정해지지 않은 4분기 배당은 빠져 있습니다.",
     caution:
-      "이 리포트는 투자 권유가 아니라 과거 수익률 비교 콘텐츠입니다. 배당, 세금, 거래 수수료, 매수·매도 시점, 재투자 여부에 따라 실제 수익률은 달라집니다.",
+      "과거 수익률 비교이며 투자 권유가 아닙니다. 산 날과 판 날, 세금, 수수료에 따라 실제 수익률은 달라집니다.",
   },
   sourceLinks: [
     {
-      label: "Samsung Electronics Investor Relations",
-      href: "https://www.samsung.com/global/ir/",
-      description: "삼성전자 공식 IR 사이트입니다. 실적, 배당, 공시, 주주환원 관련 자료를 확인할 수 있습니다.",
+      label: "삼성전자 IR 주주환원",
+      href: "https://www.samsung.com/global/ir/stock-information/shareholder-return/",
+      description: "2021~2025년 주당 배당금과 2026년 3분기 배당 4,601원을 확인한 회사 공식 자료입니다.",
     },
     {
-      label: "MarketWatch / Dow Jones Market Data",
-      href: "https://www.marketwatch.com/story/samsung-one-of-the-worlds-hottest-stocks-is-hit-by-insider-trading-probe-026a6227",
-      description: "2026년 6월 중순 삼성전자 보통주 종가와 2026년 주가 상승 흐름을 확인한 보도 자료입니다.",
+      label: "금융위원회 주식시세정보",
+      href: "https://www.data.go.kr/data/15094808/openapi.do",
+      description: "2026년 12월 24일 종가와 6월 18일 최고 종가를 확인한 공공데이터입니다.",
     },
     {
-      label: "Samsung Electronics profile",
-      href: "https://en.wikipedia.org/wiki/Samsung_Electronics",
-      description: "2016~2025년 매출과 순이익 흐름, 반도체 사업 배경을 교차 확인한 공개 프로필입니다.",
+      label: "Yahoo Finance 과거 시세",
+      href: "https://finance.yahoo.com/quote/005930.KS/history/",
+      description: "2016년부터의 일별 종가와 배당락, 액면분할 이력을 확인한 자료입니다. 2020년 이전과 2026년 1·2분기 배당은 이 이력을 썼습니다.",
+    },
+    {
+      label: "재경일보 2026년 11월 27일 보도",
+      href: "https://news.jkn.co.kr/post/1126459",
+      description: "2026년 3분기 배당 4,601원이 분기배당과 특별배당을 합친 금액이라는 점을 확인한 기사입니다.",
     },
   ],
+  current,
+  peak,
+  latestDividend,
+  entries,
   baseCompare: {
-    startLabel: "2016년 6월",
-    endLabel: "2026년 6월",
-    startPriceKrw: 28600,
-    endPriceKrw: 299000,
-    stockSplit: "2018년 50:1 액면분할 보정",
-    estimatedDividendPerShare: 12900,
+    startLabel: start.label,
+    endLabel: current.label,
+    startPriceKrw: start.priceKrw,
+    endPriceKrw: current.priceKrw,
+    years: yearsBetween(start.date, current.date),
+    stockSplit: "50:1 액면분할 반영 종가",
+    dividendPerShare: start.dividendKrw,
   },
   yearPoints: [
-    { year: 2016, priceKrw: 28600, note: "갤럭시 노트7 리스크 전후, 액면분할 보정 기준" },
-    { year: 2017, priceKrw: 47800, note: "메모리 반도체 슈퍼사이클과 실적 급증" },
-    { year: 2018, priceKrw: 46650, note: "50:1 액면분할 이후 거래 단위가 낮아짐" },
-    { year: 2019, priceKrw: 47000, note: "반도체 다운사이클로 박스권 흐름" },
-    { year: 2020, priceKrw: 52900, note: "팬데믹 이후 유동성과 비대면 수요 기대" },
-    { year: 2021, priceKrw: 81000, note: "동학개미 대표 종목, 개인 매수세 집중" },
-    { year: 2022, priceKrw: 57000, note: "금리 인상, 메모리 업황 둔화, 성장주 조정" },
-    { year: 2023, priceKrw: 71200, note: "감산 기대와 반도체 회복 사이클 선반영" },
-    { year: 2024, priceKrw: 81600, note: "AI 반도체 기대와 메모리 업황 개선" },
-    { year: 2025, priceKrw: 120000, note: "HBM·AI 메모리 기대가 주가 재평가로 연결" },
-    { year: 2026, priceKrw: 299000, note: "AI 메모리 랠리 이후 6월 중순 보도 기준 종가" },
+    { year: 2016, priceKrw: 36040, lowKrw: 22520, highKrw: 36240 },
+    { year: 2017, priceKrw: 50960, lowKrw: 35560, highKrw: 57220 },
+    { year: 2018, priceKrw: 38700, lowKrw: 38250, highKrw: 53000 },
+    { year: 2019, priceKrw: 55800, lowKrw: 37450, highKrw: 56700 },
+    { year: 2020, priceKrw: 81000, lowKrw: 42500, highKrw: 81000 },
+    { year: 2021, priceKrw: 78300, lowKrw: 68800, highKrw: 91000 },
+    { year: 2022, priceKrw: 55300, lowKrw: 52600, highKrw: 78900 },
+    { year: 2023, priceKrw: 78500, lowKrw: 55400, highKrw: 78500 },
+    { year: 2024, priceKrw: 53200, lowKrw: 49900, highKrw: 87800 },
+    { year: 2025, priceKrw: 119900, lowKrw: 51000, highKrw: 119900 },
+    { year: 2026, priceKrw: 183700, lowKrw: 128500, highKrw: 362500 },
   ] satisfies SamsungStockYearPoint[],
   investmentCases: [
     { label: "100만원", amount: 1_000_000 },
@@ -66,6 +103,11 @@ export const samsungStock2016Vs2026 = {
     { label: "1억원", amount: 100_000_000 },
   ],
   ctaLinks: [
+    {
+      href: "/reports/stock-news-chart/",
+      label: "삼성전자 최근 주가와 뉴스",
+      description: "이 리포트는 12월 24일 종가 기준입니다. 그 뒤의 주가와 크게 움직인 날의 뉴스는 여기서 봅니다.",
+    },
     {
       href: "/reports/etf-vs-direct-stock-10year-2026/",
       label: "ETF vs 직접투자 10년 비교",
@@ -96,35 +138,40 @@ export const samsungStock2016Vs2026 = {
     {
       question: "2016년에 삼성전자 주식을 샀다면 2026년에는 몇 배가 됐나요?",
       answer:
-        "액면분할 보정 주가 기준으로 2016년 6월 약 2만 8,600원에서 2026년 6월 약 29만 9,000원으로 올라 주가만 약 10.5배가 됐습니다. 배당까지 단순 합산하면 체감 수익률은 더 높아집니다.",
+        "산 날에 따라 다릅니다. 2026년 12월 24일 종가 183,700원 기준으로 2016년 첫 거래일(24,100원)에 샀다면 7.62배, 6월 30일(28,500원)은 6.45배, 마지막 거래일(36,040원)은 5.10배입니다. 받은 배당까지 더하면 각각 8.45배, 7.15배, 5.64배입니다.",
     },
     {
-      question: "2016년 삼성전자 주가를 왜 액면분할 보정으로 봐야 하나요?",
+      question: "2016년 삼성전자 주가가 140만 원대 아니었나요?",
       answer:
-        "삼성전자는 2018년에 50:1 액면분할을 했습니다. 과거 주가를 현재 주식 수 기준으로 나누어 보정해야 2016년 1주와 2026년 1주를 같은 단위로 비교할 수 있습니다.",
+        "맞습니다. 2016년 6월 30일 종가는 142만 5,000원이었습니다. 2018년 5월 1주를 50주로 나누는 액면분할을 했기 때문에 지금 주가와 비교하려면 50으로 나눈 28,500원을 써야 합니다. 그때 1주를 샀다면 지금은 50주입니다.",
     },
     {
-      question: "이 계산은 배당을 포함한 수익률인가요?",
+      question: "2016년에 산 삼성전자로 배당은 얼마나 받았나요?",
       answer:
-        "핵심 수익률은 주가 상승률 기준입니다. 별도로 2016년 매수 후 보유한 경우의 현금 배당 추정치를 더한 표를 제공하지만, 배당 재투자와 세금은 반영하지 않았습니다.",
+        "2016년 6월 30일에 샀다면 2026년 3분기까지 지금 1주 기준으로 세전 20,019원입니다. 산 가격 28,500원의 약 70%입니다. 이 가운데 4,601원(23%)은 2026년 3분기 한 번에 나온 배당입니다.",
     },
     {
       question: "삼성전자는 매년 꾸준히 올랐나요?",
       answer:
-        "아닙니다. 2017년 급등, 2021년 개인 매수세, 2022년 조정, 2025~2026년 AI 메모리 랠리처럼 상승과 하락 구간이 뚜렷했습니다. 장기 수익률은 크지만 중간 변동성도 컸습니다.",
+        "아닙니다. 연말 종가로 보면 2018년, 2021년, 2022년, 2024년은 내렸습니다. 2024년 말 53,200원은 2017년 말 50,960원과 큰 차이가 없었고, 그 뒤 2년 동안 크게 올랐습니다.",
+    },
+    {
+      question: "삼성전자는 고점에서 얼마나 내렸나요?",
+      answer:
+        "종가 기준 최고가는 2026년 6월 18일 362,500원입니다. 12월 24일 183,700원은 고점보다 49.3% 낮습니다. 6월 고점에 산 사람은 원금이 절반 가까이 줄어든 상태입니다.",
     },
     {
       question: "삼성전자와 ETF 중 무엇이 더 나은가요?",
       answer:
-        "삼성전자는 특정 기업의 실적과 반도체 사이클에 크게 노출됩니다. ETF는 수익률이 낮을 수 있지만 종목 분산 효과가 있습니다. 장기 투자라면 개별주 집중 위험과 ETF 분산 효과를 함께 비교해야 합니다.",
-    },
-    {
-      question: "지금 삼성전자를 사도 될까요?",
-      answer:
-        "이 리포트만으로 매수 여부를 결정하면 안 됩니다. 2026년 주가가 크게 오른 뒤에는 실적 기대, 밸류에이션, 반도체 사이클, 환율, 금리, 개인의 투자 기간을 함께 봐야 합니다.",
+        "삼성전자는 한 회사의 실적과 반도체 경기에 수익이 크게 좌우됩니다. ETF는 여러 종목에 나눠 담아 한 회사의 영향이 작습니다. 지난 수익률만으로 앞으로의 결과를 알 수는 없으니, 큰 하락을 견딜 수 있는 금액과 기간인지 먼저 따져 보세요.",
     },
   ] satisfies SamsungStockFaqItem[],
 };
+
+/** 날짜 두 개 사이의 연수 */
+export function yearsBetween(from: string, to: string): number {
+  return (Date.parse(to) - Date.parse(from)) / 86_400_000 / 365.25;
+}
 
 export function formatWon(value: number): string {
   return `${Math.round(value).toLocaleString("ko-KR")}원`;

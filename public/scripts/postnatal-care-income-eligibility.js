@@ -3,6 +3,7 @@ const {
   PNCEI_DEFAULT_INPUT: DEFAULTS,
   PNCEI_THRESHOLDS_2026: THRESHOLDS,
   PNCEI_EXCEPTION_REASONS: EXCEPTIONS,
+  PNCEI_REGION_NOTES: REGION_NOTES,
 } = JSON.parse(configEl?.textContent || "{}");
 
 const fields = {
@@ -98,13 +99,16 @@ function getPremiumLimit(threshold, insuranceType) {
   return threshold.employeePremiumLimit;
 }
 
+// 맞벌이 50% 규칙은 직장-직장, 지역-지역에만 쓴다 (송파구 보건소 안내)
+function usesHalfRule(state) {
+  return state.dualIncome && state.insuranceType !== "mixed" && state.motherPremium > 0 && state.spousePremium > 0;
+}
+
 function getEffectivePremiumTotal(state) {
   const mother = state.motherPremium;
   const spouse = state.spousePremium;
 
-  if (!state.dualIncome || mother === 0 || spouse === 0) {
-    return mother + spouse;
-  }
+  if (!usesHalfRule(state)) return mother + spouse;
 
   const higher = Math.max(mother, spouse);
   const lower = Math.min(mother, spouse);
@@ -121,13 +125,16 @@ function hasExceptionSignal(state) {
 
 function getStatus(ratio, state) {
   const hasException = hasExceptionSignal(state);
+  // 경기는 예외 사유가 있어도, 인천은 예외 사유가 없으면 초과 지원 여부부터 확인해야 한다
+  if (ratio > 1.05 && (state.region === "gyeonggi" || (state.region === "incheon" && !hasException))) return "region_check";
   if (ratio > 1.05 && hasException) return "exception_check";
   if (ratio > 1.05) return "over";
   if (ratio >= 0.95) return "borderline";
   return "likely";
 }
 
-function getStatusLabel(status) {
+function getStatusLabel(status, state) {
+  if (status === "region_check") return `${state.region === "gyeonggi" ? "경기" : "인천"} 지원 여부 확인 필요`;
   return {
     likely: "150% 이하 가능성 높음",
     borderline: "경계 구간",
@@ -138,15 +145,22 @@ function getStatusLabel(status) {
 
 function getIncomeTypeSuggestion(status) {
   if (status === "likely") return "tonghap";
-  if (status === "over" || status === "exception_check") return "ra";
+  if (status === "over" || status === "exception_check" || status === "region_check") return "ra";
   return "unknown";
 }
 
-function buildWarnings(state, threshold, compareBase) {
+function buildWarnings(state, threshold, compareBase, ratio) {
   const warnings = [];
+  if (ratio >= 0.95 && REGION_NOTES[state.region]) warnings.push(REGION_NOTES[state.region]);
   if (!threshold) warnings.push("선택한 가구원 수의 기준표를 찾지 못했습니다.");
-  if (state.insuranceType === "mixed" && state.dualIncome) {
-    warnings.push("맞벌이 50% 합산 안내는 직장-직장 또는 지역-지역 기준으로 안내되므로 혼합 세대는 보건소 확인이 필요합니다.");
+  if (state.judgeMode === "premium" && state.insuranceType === "mixed" && state.motherPremium > 0 && state.spousePremium > 0) {
+    warnings.push("맞벌이 50% 합산은 직장-직장, 지역-지역에만 쓰는 규칙이라 혼합은 두 보험료를 전액 더했습니다. 지역마다 안내가 다를 수 있으니 보건소에 확인하세요.");
+  }
+  if (state.judgeMode === "premium" && threshold && state.insuranceType === "mixed" && !threshold.mixedPremiumLimit) {
+    warnings.push("1인 가구는 혼합 기준이 없어 직장가입자 기준과 비교했습니다.");
+  }
+  if (state.householdSize === 1) {
+    warnings.push("가구원 수에는 태아도 포함합니다. 태아와 산모를 함께 셌는지 확인하세요.");
   }
   if (state.judgeMode === "income") {
     warnings.push("월소득 판정은 보조 계산입니다. 실제 신청은 건강보험료 기준표와 자격확인 기준을 함께 봅니다.");
@@ -159,7 +173,7 @@ function buildWarnings(state, threshold, compareBase) {
 function getExceptionMessages(state) {
   const messages = [];
   if (state.childOrder !== "first") {
-    messages.push("둘째 이상 출산가정은 지역에 따라 확대지원이나 서비스 기간 선택 기준을 확인할 필요가 있습니다.");
+    messages.push("둘째 이상 출산가정은 지역에 따라 150% 초과여도 지원하거나 서비스 기간을 고를 수 있습니다. 보건소에 확인하세요.");
   }
   if (state.birthType !== "single") {
     messages.push("쌍태아·삼태아 이상은 서비스 가격, 지원금, 제공 인력 기준이 단태아와 달라질 수 있습니다.");
@@ -184,7 +198,7 @@ function calculate(state) {
 
   return {
     status,
-    statusLabel: getStatusLabel(status),
+    statusLabel: getStatusLabel(status, state),
     sourceBadge: threshold?.sourceBadge || "확인 필요",
     sourceText: threshold?.sourceLabel || "기준표 확인 필요",
     householdSize: state.householdSize,
@@ -198,8 +212,21 @@ function calculate(state) {
     differenceRate: ratio,
     incomeTypeSuggestion: getIncomeTypeSuggestion(status),
     exceptionMessages,
-    warnings: buildWarnings(state, threshold, compareBase),
+    warnings: buildWarnings(state, threshold, compareBase, ratio),
   };
+}
+
+function statusNote(result, state) {
+  if (result.status === "region_check") return "보건소에 먼저 확인";
+  if (result.incomeTypeSuggestion === "tonghap") return "통합형 가능성";
+  if (result.incomeTypeSuggestion === "ra" && state.region === "seoul") return "라형 확인";
+  return "보건소 확인";
+}
+
+function premiumTotalNote(state) {
+  if (state.judgeMode === "income") return "입력 월소득";
+  if (usesHalfRule(state)) return "낮은 보험료 50% 반영";
+  return state.insuranceType === "mixed" ? "혼합은 전액 합산" : "단순 합산";
 }
 
 function statusClass(status) {
@@ -208,6 +235,7 @@ function statusClass(status) {
     borderline: "pncei-result-card--borderline",
     over: "pncei-result-card--over",
     exception_check: "pncei-result-card--exception",
+    region_check: "pncei-result-card--exception",
   }[status] || "";
 }
 
@@ -221,18 +249,24 @@ function judgeModeLabel(mode) {
 
 function buildInterpretation(result, state) {
   const compareLabel = state.judgeMode === "income" ? "월소득" : "건강보험료";
+  const compareTopic = state.judgeMode === "income" ? "월소득은" : "건강보험료는";
   const baseLabel = state.judgeMode === "income" ? "기준중위소득 150% 월 기준액" : "150% 건강보험료 기준";
 
   if (result.status === "likely") {
-    return `입력한 ${compareLabel}은 ${baseLabel}보다 낮아 통합형 구간에 가까운 것으로 추정됩니다. 실제 신청 전에는 거주지 보건소와 복지로에서 자격확인 여부를 다시 확인하세요.`;
+    return `입력한 ${compareTopic} ${baseLabel}보다 낮아 통합형 구간에 가까운 것으로 추정됩니다. 실제 신청 전에는 거주지 보건소와 복지로에서 자격확인 여부를 다시 확인하세요.`;
   }
   if (result.status === "borderline") {
-    return `입력한 ${compareLabel}이 기준과 가까운 경계 구간입니다. 보험료 산정월, 장기요양보험료 포함 여부, 맞벌이 합산 방식에 따라 판정이 달라질 수 있습니다.`;
+    return `입력한 ${compareLabel} 금액이 기준과 가까운 경계 구간입니다. 보험료 산정월, 장기요양보험료 포함 여부, 맞벌이 합산 방식에 따라 판정이 달라질 수 있습니다.`;
+  }
+  if (result.status === "region_check") {
+    return state.region === "gyeonggi"
+      ? `입력한 ${compareTopic} 150% 기준을 초과할 가능성이 있습니다. 경기도 일부 보건소는 2026년 10월 1일 이후 신청분부터 150% 초과 가정을 지원하지 않습니다. 비용을 계산하기 전에 거주지 보건소에 지원 여부부터 확인하세요.`
+      : `입력한 ${compareTopic} 150% 기준을 초과할 가능성이 있습니다. 인천은 둘째 이상, 다태아 같은 예외지원 사유가 없으면 대상이 아닐 수 있습니다. 거주지 보건소에 먼저 확인하세요.`;
   }
   if (result.status === "exception_check") {
-    return `입력값은 150% 기준을 초과할 가능성이 있지만, 출산 순위·다태아·예외지원 사유 때문에 라형 또는 지자체 지원을 확인할 필요가 있습니다.`;
+    return `입력값은 150% 기준을 초과할 가능성이 있지만, 출산 순위·다태아·예외지원 사유가 있어 지원받을 수도 있습니다. 거주지 보건소에 확인하세요.`;
   }
-  return `입력한 ${compareLabel}은 150% 기준을 초과할 가능성이 있습니다. 라형 기준 본인부담금과 거주지 예외지원 여부를 함께 확인하세요.`;
+  return `입력한 ${compareTopic} 150% 기준을 초과할 가능성이 있습니다. 초과 가정을 지원하는지는 지역마다 다르니 거주지 보건소에 먼저 확인하세요.`;
 }
 
 function renderWarnings(warnings) {
@@ -248,7 +282,7 @@ function renderExceptions(messages) {
     resultEls.exceptionMessages.innerHTML = `
       <article class="pncei-exception-card">
         <strong>체크한 예외지원 사유가 없습니다</strong>
-        <p>150% 기준을 초과한다면 거주지 보건소의 라형 또는 지자체 확대지원 기준을 확인하세요.</p>
+        <p>150% 기준을 초과한다면 지원 여부를 거주지 보건소에서 먼저 확인하세요.</p>
       </article>
     `;
     return;
@@ -281,11 +315,11 @@ function render(result, state) {
 
   setText(resultEls.subcopy, `${state.householdSize}인 가구 · ${insuranceLabel(state.insuranceType)} · ${modeLabel}`);
   setText(resultEls.statusLabel, result.statusLabel);
-  setText(resultEls.statusNote, result.incomeTypeSuggestion === "tonghap" ? "통합형 가능성" : result.incomeTypeSuggestion === "ra" ? "라형 확인" : "보건소 확인");
+  setText(resultEls.statusNote, statusNote(result, state));
   setText(resultEls.premiumLimit, fmtWon(baseAmount));
   setText(resultEls.premiumLimitNote, state.judgeMode === "income" ? "월소득 기준" : `${insuranceLabel(state.insuranceType)} 기준`);
   setText(resultEls.premiumTotal, fmtWon(inputAmount));
-  setText(resultEls.premiumTotalNote, state.judgeMode === "income" ? "입력 월소득" : state.dualIncome ? "낮은 보험료 50% 반영" : "단순 합산");
+  setText(resultEls.premiumTotalNote, premiumTotalNote(state));
   setText(resultEls.difference, fmtGap(diff));
   setText(resultEls.differenceNote, `${absRate}% 수준 · ${diff >= 0 ? "기준 이하" : "기준 초과"}`);
   setText(resultEls.sourceText, result.sourceText);
