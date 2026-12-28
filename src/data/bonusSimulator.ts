@@ -227,10 +227,10 @@ export const BS_NEXT_REPORTS = {
   sub: [
     {
       href: "/reports/it-si-sm-salary-comparison-2026/",
-      title: "IT SI·SM 대기업 평균 연봉·성과급 비교",
-      desc: "삼성SDS, LG CNS, 현대오토에버, 한화시스템 ICT 등 주요 IT서비스 기업의 평균 연봉과 성과급을 비교합니다.",
+      title: "SI 기업 연봉 순위",
+      desc: "삼성SDS, LG CNS, 현대오토에버 등 IT서비스 회사 10곳의 평균 연봉을 사업보고서로 비교합니다.",
       badges: ["IT서비스", "평균 연봉"],
-      cta: "IT서비스 연봉·성과급 비교 보기",
+      cta: "SI 기업 연봉 순위 보기",
     },
     {
       href: "/reports/it-salary-top10/",

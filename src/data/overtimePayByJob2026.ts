@@ -268,7 +268,7 @@ export const OPJ_REFERENCE_LINKS = [
   { href: "https://www.moel.go.kr/", label: "고용노동부" },
   { href: "https://minwon.moel.go.kr/", label: "고용노동부 민원마당" },
   { href: "/tools/overtime-pay-calculator/", label: "야근수당 계산기" },
-  { href: "/reports/it-si-sm-salary-comparison-2026/", label: "IT SI·SM 연봉 비교" },
+  { href: "/reports/it-si-sm-salary-comparison-2026/", label: "SI 기업 연봉 순위" },
   { href: "/reports/large-company-salary-growth-by-years-2026/", label: "대기업 연차별 연봉 성장 비교" },
 ];
 

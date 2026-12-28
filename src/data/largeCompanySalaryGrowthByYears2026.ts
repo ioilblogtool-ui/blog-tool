@@ -575,6 +575,6 @@ export const largeCompanySalaryGrowthByYears2026: LargeCompanySalaryGrowthByYear
     { label: "연봉 인상 계산기", href: "/tools/negotiation/", kind: "tool" },
     { label: "이직 계산기", href: "/tools/salary/", kind: "tool" },
     { label: "2026 신입사원 초봉 비교 리포트", href: "/reports/new-employee-salary-2026/", kind: "report" },
-    { label: "IT SI·SM 대기업 평균 연봉 비교", href: "/reports/it-si-sm-salary-comparison-2026/", kind: "report" },
+    { label: "SI 기업 연봉 순위", href: "/reports/it-si-sm-salary-comparison-2026/", kind: "report" },
   ],
 };

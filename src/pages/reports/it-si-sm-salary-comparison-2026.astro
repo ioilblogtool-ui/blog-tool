@@ -1,509 +1,203 @@
-﻿---
+---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import {
-  formatKrwM,
-  getStarterMidM,
-  getTierLabel,
-  itSiSmSalaryComparison2026,
+  DIVISION_ROWS, LG_CNS_STARTER, LOTTE_SI, LOTTE_SM, OVER_100M, SI_AFFILIATES, SI_COMPANIES, SI_DEFAULT_SALARY, SI_FAQ, SI_INTRO,
+  SI_META, SI_SOURCES, dartUrl, formatMan, monthlyNetMan,
 } from "../../data/itSiSmSalaryComparison2026";
+import "../../styles/scss/pages/_pharmacist-salary-2026.scss";
 import "../../styles/scss/pages/_affiliate-box.scss";
-import "../../styles/scss/pages/_it-si-sm-salary-comparison-2026.scss";
 
-const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
-  ? import.meta.env.BASE_URL
-  : `${import.meta.env.BASE_URL}/`;
-const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
-
-const seed = itSiSmSalaryComparison2026;
-const companies = [...seed.companies].sort((a, b) => b.avgSalaryM - a.avgSalaryM);
-const selected = companies[0];
-const top3 = companies.slice(0, 3);
-const topEntry = companies[0];
-const secondEntry = companies[1];
-const avgSalary = Math.round(companies.reduce((sum, company) => sum + company.avgSalaryM, 0) / companies.length);
-const avgStarter = Math.round(
-  companies.reduce((sum, company) => sum + getStarterMidM(company), 0) / companies.length,
-);
-const salaryRange = `${formatKrwM(companies[companies.length - 1].avgSalaryM)} ~ ${formatKrwM(companies[0].avgSalaryM)}`;
-const topGap = topEntry.avgSalaryM - secondEntry.avgSalaryM;
-const faqItems = seed.faq.map((item) => ({ question: item.q, answer: item.a }));
-const groupLabelMap: Record<string, string> = {
-  top: "상단권",
-  stable: "안정형",
-  ops: "운영형",
-  growth: "성장형",
-};
-const tierRows = seed.tierBuckets.map((bucket) => {
-  const list = companies.filter((company) => {
-    if (typeof bucket.maxM === "number") {
-      return company.avgSalaryM >= bucket.minM && company.avgSalaryM <= bucket.maxM;
-    }
-    return company.avgSalaryM >= bucket.minM;
-  });
-
-  return {
-    ...bucket,
-    companies: list,
-  };
-});
+const num = (n: number) => n.toLocaleString("ko-KR");
+/** 좁은 표에서 금액이 두 줄로 갈라지지 않게 한다 */
+const won = (man: number) => `${num(man)}만`;
+const lower = SI_COMPANIES.filter((row) => row.pay[0] < SI_DEFAULT_SALARY).length;
+const kpis = ["삼성SDS", "LG CNS", "현대오토에버", "포스코DX"].map((name) => SI_COMPANIES.find((row) => row.name === name)!);
 ---
 
-<BaseLayout title={seed.meta.title} description={seed.meta.subtitle}>
+<BaseLayout title={SI_META.title} description={SI_META.description}>
   <SiteHeader />
 
-  <main class="container page-shell report-page si-report-page">
+  <main class="container page-shell report-page ph-page">
     <CalculatorHero
-      eyebrow="Interactive Report"
-      title={seed.meta.title}
-      description={seed.meta.subtitle}
+      eyebrow="직업·연봉 리포트"
+      title="SI 기업 연봉 순위 2026"
+      description={`삼성SDS, LG CNS 등 IT서비스 회사 ${SI_COMPANIES.length}곳의 평균 연봉을 사업보고서로 비교했습니다.`}
     />
 
     <InfoNotice
-      title="기준 안내"
-      lines={[seed.meta.methodology, seed.meta.caution, seed.meta.updatedAt]}
+      title="금액을 볼 때 확인하세요"
+      lines={[
+        "신입이 아니라 전체 직원의 평균 연봉입니다. 세전 금액이고 성과급이 들어 있습니다.",
+        "평균 근속이 긴 회사일수록 평균 연봉이 높게 나옵니다. 근속 연수를 함께 보세요.",
+      ]}
     />
 
-    <section class="content-section si-report-hero-board">
-      <div class="si-report-lead">
-        <p class="si-report-lead__eyebrow">Editor&apos;s Brief</p>
-        <h2>대형 SI와 그룹 IT는 절대 연봉보다 보상 구조와 사업 축을 함께 봐야 합니다</h2>
-        <p class="si-report-lead__body">
-          이 리포트는 평균 연봉만 나열하는 페이지가 아니라, 초봉과 성과급 체감,
-          회사 규모, 업무 축을 함께 읽게 만드는 비교 리포트입니다.
-          상단에서 시장을 요약하고, 중단에서는 차트와 필터로 분포를 읽고,
-          하단에서는 내 연봉 기준선과 기업 상세 카드로 탐색을 이어갑니다.
-        </p>
-        <div class="si-report-lead__chips">
-          <span>평균 연봉 범위 {salaryRange}</span>
-          <span>상단권은 대형 SI·제조 DX 중심</span>
-          <span>하단은 운영형 그룹 IT 성격</span>
+    <section class="content-section" aria-label="핵심 금액">
+      <div class="ph-kpi-grid">
+        {kpis.map((row) => (
+          <div class="ph-kpi-card">
+            <p class="ph-kpi-card__label">{row.name}</p>
+            <p class="ph-kpi-card__value">{formatMan(row.pay[0])}</p>
+            <p class="ph-kpi-card__sub">2025년, 평균 근속 {row.tenure}년</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="sis-rank-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">평균 연봉 순위</p>
+        <h2 id="sis-rank-title">{SI_COMPANIES.length}곳 중 {OVER_100M}곳이 평균 1억 원 이상입니다</h2>
+        <p>회사 이름을 누르면 사업보고서 원문이 열립니다.</p>
+      </div>
+      <div class="ph-table-wrap">
+        <table class="ph-table">
+          <thead><tr><th>회사</th><th>2025년</th><th>2024년</th><th>2023년</th></tr></thead>
+          <tbody>
+            {SI_COMPANIES.map((row, index) => (
+              <tr>
+                <th scope="row">{index + 1}. <a href={dartUrl(row.rcpNo)} target="_blank" rel="noopener noreferrer">{row.name}</a><span class="ph-table__note">근속 {row.tenure}년, {num(row.people)}명</span></th>
+                {row.pay.map((pay) => <td>{won(pay)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul class="ph-points">
+        <li>한화시스템 금액에는 방산 부문 직원이 함께 들어 있습니다. IT 부문 금액은 아래 업무별 표에 있습니다.</li>
+        <li>CJ올리브네트웍스, KT ds, SK AX는 상장사가 아니고 평균 급여를 공시하지 않아 뺐습니다.</li>
+        <li>네이버, 카카오, 통신사, 게임사까지 함께 보려면 <a href="/reports/it-salary-top10/">IT 기업 연봉 순위</a>를 확인하세요.</li>
+      </ul>
+    </section>
+
+    <section class="content-section" aria-labelledby="sis-division-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">SI와 SM 차이</p>
+        <h2 id="sis-division-title">같은 회사에서 SI가 SM보다 {formatMan(LOTTE_SI.women - LOTTE_SM.women)}~{formatMan(LOTTE_SI.men - LOTTE_SM.men)} 높습니다</h2>
+        <p>SI와 SM을 나눠 공시하는 롯데이노베이트의 2025년 금액입니다. 다른 회사는 업무 구분이 달라 그대로 옮겼습니다.</p>
+      </div>
+      <div class="ph-table-wrap">
+        <table class="ph-table">
+          <thead><tr><th>회사와 업무</th><th>남자 평균</th><th>여자 평균</th></tr></thead>
+          <tbody>
+            {DIVISION_ROWS.map((row) => (
+              <tr><th scope="row">{row.division}<span class="ph-table__note">{row.company}</span></th><td>{won(row.men)}</td><td>{won(row.women)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="ph-footnote">사업보고서가 업무별 금액을 남녀로 나눠 적어 그대로 표시했습니다. 근속 연수와 직급이 달라 생기는 차이도 들어 있습니다. 롯데이노베이트 남자 직원의 평균 근속은 SI 11.4년, SM 8.4년입니다.</p>
+    </section>
+
+    <section class="content-section" aria-labelledby="sis-mine-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">내 연봉과 비교</p>
+        <h2 id="sis-mine-title">내 연봉은 SI 기업 평균과 비교해 어디쯤일까</h2>
+        <p>성과급까지 더한 세전 연봉을 넣으세요. 저연차라면 평균보다 낮게 나오는 것이 자연스럽습니다.</p>
+      </div>
+      <label class="field">
+        <span>세전 연봉 (만 원)</span>
+        <input id="sisSalary" type="number" inputmode="numeric" min="0" max="100000" step="100" value={SI_DEFAULT_SALARY} />
+      </label>
+      <div class="ph-kpi-grid ph-table-wrap--gap" aria-live="polite">
+        <div class="ph-kpi-card">
+          <p class="ph-kpi-card__label">월 실수령 <span class="ts-badge">추정</span></p>
+          <p class="ph-kpi-card__value" id="sisNet">{num(monthlyNetMan(SI_DEFAULT_SALARY))}만 원</p>
+          <p class="ph-kpi-card__sub">1인 가구, 2026년 보험료율</p>
         </div>
-      </div>
-
-      <div class="si-highlight-grid">
-        <article class="si-highlight-card">
-          <p>가장 높은 평균 연봉</p>
-          <strong>{topEntry.name}</strong>
-          <span>{formatKrwM(topEntry.avgSalaryM)} · 대형 SI 상단권</span>
-        </article>
-        <article class="si-highlight-card">
-          <p>1위와 2위 격차</p>
-          <strong>{formatKrwM(topGap)}</strong>
-          <span>{topEntry.name}와 {secondEntry.name}의 평균 연봉 차이</span>
-        </article>
-        <article class="si-highlight-card">
-          <p>리포트 범위</p>
-          <strong>{companies.length}개 기업</strong>
-          <span>평균 연봉, 초봉, 성과급 체감, 회사 규모를 함께 비교</span>
-        </article>
-      </div>
-    </section>
-
-    <section class="content-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">핵심 수치</p>
-        <h2>2026 IT서비스 대기업 보상 구조를 숫자로 먼저 보기</h2>
-      </div>
-      <div class="report-kpi-grid si-kpi-grid">
-        <article class="report-stat-card report-stat-card--primary">
-          <p>최고 평균 연봉 기업</p>
-          <strong>{topEntry.name}</strong>
-          <span>{formatKrwM(topEntry.avgSalaryM)}</span>
-        </article>
-        <article class="report-stat-card">
-          <p>시장 평균 연봉</p>
-          <strong>{formatKrwM(avgSalary)}</strong>
-          <span>비교 대상 9개 기업 평균</span>
-        </article>
-        <article class="report-stat-card">
-          <p>초봉 중앙값 평균</p>
-          <strong>{formatKrwM(avgStarter)}</strong>
-          <span>신입 개발 직군 추정 중앙값 평균</span>
-        </article>
-        <article class="report-stat-card">
-          <p>1억 이상 기업 수</p>
-          <strong>{companies.filter((company) => company.avgSalaryM >= 10000).length}개</strong>
-          <span>평균 연봉 기준 상단권</span>
-        </article>
-      </div>
-    </section>
-
-    <section class="content-section si-podium-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">상위권 포디움</p>
-        <h2>평균 연봉 상단을 형성하는 대표 기업 3곳</h2>
-        <p>절대 수치만이 아니라 상단 형성 배경까지 함께 읽을 수 있도록 카드형으로 정리했습니다.</p>
-      </div>
-
-      <div class="si-podium-grid">
-        {
-          top3.map((entry, index) => (
-            <article class={`si-podium-card si-podium-card--${index + 1}`}>
-              <span class="si-podium-card__rank">TOP {index + 1}</span>
-              <h3>{entry.name}</h3>
-              <p class="si-podium-card__value">{formatKrwM(entry.avgSalaryM)}</p>
-              <p class="si-podium-card__meta">{entry.businessFocus.join(" · ")}</p>
-              <p class="si-podium-card__body">{entry.summary}</p>
-            </article>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="content-section si-chart-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">리포트 차트</p>
-        <h2>평균 연봉과 회사 규모를 분리해서 읽기</h2>
-        <p>왼쪽은 평균 연봉 수준, 오른쪽은 매출 기준 회사 규모입니다. 막대를 선택하면 아래 상세 카드가 함께 바뀝니다.</p>
-      </div>
-
-      <div class="si-chart-board">
-        <article class="si-chart-panel">
-          <div class="si-chart-panel__head">
-            <h3>기업별 평균 연봉 비교</h3>
-            <p>연봉 상단을 형성하는 기업을 빠르게 확인합니다.</p>
-          </div>
-          <div class="si-chart-wrap">
-            <canvas id="siSalaryChart"></canvas>
-          </div>
-        </article>
-
-        <article class="si-chart-panel si-chart-panel--soft">
-          <div class="si-chart-panel__head">
-            <h3>회사 규모 비교</h3>
-            <p>매출 규모와 평균 연봉이 반드시 비례하는지 같이 읽습니다.</p>
-          </div>
-          <div class="si-chart-wrap">
-            <canvas id="siRevenueChart"></canvas>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="content-section si-explorer-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">리포트 탐색</p>
-        <h2>내 연봉 기준선과 시장 맵으로 더 깊게 보기</h2>
-        <p>이 영역은 메인 계산기보다 해석 보조 도구에 가깝습니다. 내 위치를 확인한 뒤 기업별 상세 카드로 탐색을 이어갈 수 있습니다.</p>
-      </div>
-
-      <div class="si-explorer-grid">
-        <div class="si-lab-column">
-          <article class="si-benchmark-panel">
-            <div class="si-benchmark-panel__head">
-              <p class="si-benchmark-panel__eyebrow">Benchmark</p>
-              <h3>내 연봉을 비교선으로 올려보기</h3>
-              <p>9개 기업 평균 연봉 배열 안에서 상대 위치를 보여주는 보조 기능입니다.</p>
-            </div>
-
-            <div class="si-my-input-row">
-              <label for="siMySalaryInput">내 연봉 (만원)</label>
-              <input type="number" id="siMySalaryInput" placeholder="예: 8200" min="0" max="30000" step="100" />
-              <span id="siMySalaryHint" class="si-my-hint">입력하면 시장 맵에 내 연봉 기준선이 표시됩니다.</span>
-            </div>
-
-            <div class="si-result-card" id="siResultCard">
-              <p id="siResultTitle" class="si-result-title"></p>
-              <div class="si-result-grid">
-                <div class="si-result-cell"><strong id="siPct">-</strong><span>상위 %</span></div>
-                <div class="si-result-cell"><strong id="siDiff">-</strong><span>평균 대비</span></div>
-                <div class="si-result-cell"><strong id="siTier">-</strong><span>연봉 티어</span></div>
-              </div>
-              <p id="siSimilarText" class="si-similar-text"></p>
-            </div>
-          </article>
-
-          <article class="si-market-panel">
-            <div class="si-market-panel__head">
-              <h3>시장 맵</h3>
-              <p>비교 기준, 기업군, 정렬을 바꿔가며 분포를 읽을 수 있습니다.</p>
-            </div>
-
-            <div class="si-summary-bar" id="siSummaryBar"></div>
-
-            <div class="si-filter-stack">
-              <div class="si-filter-tabs" id="siModeTabs">
-                <button class="si-tab is-active" data-mode="salary">평균 연봉</button>
-                <button class="si-tab" data-mode="starter">초봉</button>
-                <button class="si-tab" data-mode="companySize">회사 규모</button>
-              </div>
-
-              <div class="si-chip-row" id="siGroupTabs">
-                <button class="si-chip is-active" data-group="all">전체</button>
-                <button class="si-chip" data-group="top">상단권</button>
-                <button class="si-chip" data-group="stable">안정형</button>
-                <button class="si-chip" data-group="ops">운영형</button>
-              </div>
-
-              <label class="field">
-                <span>정렬</span>
-                <select id="siSortSelect">
-                  <option value="desc">높은순</option>
-                  <option value="asc">낮은순</option>
-                  <option value="name">가나다순</option>
-                </select>
-              </label>
-            </div>
-
-            <div id="siInteractiveChart" class="si-market-chart"></div>
-            <p class="si-chart-hint">평균 연봉·초봉은 만원 기준, 회사 규모는 매출(억원) 기준입니다.</p>
-          </article>
-        </div>
-
-        <div class="si-profile-column">
-          <article class="panel si-control-panel">
-            <label class="field">
-              <span>기업 선택</span>
-              <select id="siCompanySelect">
-                {
-                  companies.map((entry, index) => (
-                    <option value={entry.slug} selected={index === 0}>
-                      {index + 1}위 · {entry.name} ({formatKrwM(entry.avgSalaryM)})
-                    </option>
-                  ))
-                }
-              </select>
-            </label>
-          </article>
-
-          <article class="panel si-profile-card" id="siProfileCard">
-            <div class="si-profile-card__header">
-              <div>
-                <p class="panel-heading__eyebrow">선택 기업</p>
-                <h2 id="siProfileName">{selected.name}</h2>
-                <p class="si-profile-card__sub" id="siProfileNameEn">{selected.nameEn}</p>
-              </div>
-              <div class="report-rank-chip" id="siProfileRank">1위</div>
-            </div>
-
-            <div class="si-profile-card__summary">
-              <article class="report-stat-card report-stat-card--primary">
-                <p>평균 연봉</p>
-                <strong id="siProfileSalary">{formatKrwM(selected.avgSalaryM)}</strong>
-                <span id="siProfileTier">{getTierLabel(selected.avgSalaryM)}</span>
-              </article>
-              <article class="report-stat-card">
-                <p>초봉 구간</p>
-                <strong id="siProfileStarter">
-                  {formatKrwM(selected.starterSalaryMinM)} ~ {formatKrwM(selected.starterSalaryMaxM)}
-                </strong>
-                <span id="siProfileStarterNote">{selected.starterSalaryNote}</span>
-              </article>
-              <article class="report-stat-card">
-                <p>성과급 체감</p>
-                <strong id="siProfileBonusLabel">{selected.bonusLabel}</strong>
-                <span id="siProfileBonusSummary">{selected.bonusSummary}</span>
-              </article>
-            </div>
-
-            <div class="si-profile-card__detail">
-              <div class="si-mini-fact-grid">
-                <article class="si-mini-fact-card">
-                  <span>매출 규모</span>
-                  <strong id="siProfileRevenue">{selected.revenueEok.toLocaleString("ko-KR")}억원</strong>
-                </article>
-                <article class="si-mini-fact-card">
-                  <span>직원 수</span>
-                  <strong id="siProfileHeadcount">{selected.headcount.toLocaleString("ko-KR")}명</strong>
-                </article>
-                <article class="si-mini-fact-card">
-                  <span>회사 성격</span>
-                  <strong id="siProfileGroup">{groupLabelMap[selected.groupType]}</strong>
-                </article>
-              </div>
-
-              <div class="report-tag-block">
-                <span class="report-tag-block__label">태그</span>
-                <div class="report-tag-list" id="siProfileTags">
-                  {selected.tags.map((tag) => <span>{tag}</span>)}
-                </div>
-              </div>
-            </div>
-
-            <div class="si-profile-list-block">
-              <div>
-                <p class="si-profile-list-block__label">핵심 사업</p>
-                <ul id="siBusinessFocus">
-                  {selected.businessFocus.map((item) => <li>{item}</li>)}
-                </ul>
-              </div>
-              <div>
-                <p class="si-profile-list-block__label">추천 대상</p>
-                <ul id="siRecommendedFor">
-                  {selected.recommendedFor.map((item) => <li>{item}</li>)}
-                </ul>
-              </div>
-            </div>
-
-            <div class="report-profile-card__footer">
-              <p id="siProfileSummary">{selected.summary}</p>
-            </div>
-          </article>
+        <div class="ph-kpi-card">
+          <p class="ph-kpi-card__label">평균이 나보다 낮은 회사</p>
+          <p class="ph-kpi-card__value" id="sisLower">{lower}곳</p>
+          <p class="ph-kpi-card__sub">SI 기업 {SI_COMPANIES.length}곳 중</p>
         </div>
       </div>
     </section>
 
-    <section class="content-section si-tier-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">티어 보드</p>
-        <h2>평균 연봉 기준으로 보면 어느 구간에 몰려 있는가</h2>
+    <section class="content-section" aria-labelledby="sis-profit-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">회사 실적</p>
+        <h2 id="sis-profit-title">성과급에 영향을 주는 영업이익</h2>
+        <p>자회사를 포함한 1년 영업이익입니다. 실적이 크게 나빠진 회사는 다음 성과급이 줄어들 수 있습니다.</p>
       </div>
-
-      <div class="si-tier-board">
-        {
-          tierRows.map((bucket) => (
-            <div class="si-tier-row">
-              <div class="si-tier-row__level">
-                <strong>{bucket.label}</strong>
-                <span>{bucket.companies.length}개 기업</span>
-              </div>
-              <div class="si-tier-row__companies">
-                {bucket.companies.map((company) => <span class={`si-tag is-${company.groupType}`}>{company.name}</span>)}
-              </div>
-            </div>
-          ))
-        }
+      <div class="ph-table-wrap">
+        <table class="ph-table">
+          <thead><tr><th>회사</th><th>2025년</th><th>2024년</th></tr></thead>
+          <tbody>
+            {SI_COMPANIES.map((row) => <tr><th scope="row">{row.name}</th><td>{num(row.profit[0])}억</td><td>{num(row.profit[1])}억</td></tr>)}
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <section class="content-section si-pattern-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">패턴 요약</p>
-        <h2>이 리포트에서 먼저 읽히는 4가지 구조</h2>
-        <p>숫자 자체보다 어떤 기업군이 어떤 보상 구조를 갖는지 빠르게 해석할 수 있도록 정리했습니다.</p>
+    <section class="content-section" aria-labelledby="sis-start-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">신입 초봉</p>
+        <h2 id="sis-start-title">확인된 신입 초봉은 LG CNS {formatMan(LG_CNS_STARTER)}뿐입니다</h2>
+        <p>2023년 3월에 보도된 대졸 사무직 금액이고 성과급은 뺀 금액입니다. 월 실수령은 약 {monthlyNetMan(LG_CNS_STARTER)}만 원으로 추정됩니다.</p>
       </div>
-
-      <div class="si-pattern-grid">
-        {
-          seed.patternPoints.map((item, index) => (
-            <article class="si-pattern-card">
-              <div class="si-pattern-card__head">
-                <span class="si-pattern-card__index">0{index + 1}</span>
-                <strong>{item.title}</strong>
-              </div>
-              <p>{item.body}</p>
-              <span class="si-pattern-card__foot">Research Note</span>
-            </article>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="content-section si-reference-section">
-      <div class="panel si-reference-panel">
-        <div class="panel-heading">
-          <div>
-            <p class="panel-heading__eyebrow">외부 참고 링크</p>
-            <h2 class="panel__title">공식 정보와 연봉 참고 자료 다시 확인하기</h2>
-          </div>
-          <p class="panel-heading__summary">실제 지원이나 처우 협상 전에는 공식 채용 페이지와 대표 연봉 서비스를 한 번 더 교차 확인하는 편이 안전합니다.</p>
-        </div>
-
-        <div class="si-reference-grid">
-          <div class="si-reference-card">
-            <div class="si-reference-card__head">
-              <h3>공식 정보</h3>
-              <span>기업 기본 정보 · 채용</span>
-            </div>
-            <div class="si-reference-list">
-              {
-                seed.referenceLinks.official.map((link) => (
-                  <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>
-                ))
-              }
-            </div>
-          </div>
-          <div class="si-reference-card">
-            <div class="si-reference-card__head">
-              <h3>연봉 참고</h3>
-              <span>공시 외 비교용 자료</span>
-            </div>
-            <div class="si-reference-list">
-              {
-                seed.referenceLinks.salary.map((link) => (
-                  <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>
-                ))
-              }
-            </div>
-          </div>
-        </div>
-      </div>
+      <ul class="ph-points">
+        <li>나머지 회사는 신입 초봉을 공개하지 않아 믿을 만한 금액을 찾지 못했습니다.</li>
+        <li>다른 대기업과 공공기관 초봉은 <a href="/reports/new-employee-salary-2026/">신입 초봉 순위</a>에서 비교할 수 있습니다.</li>
+      </ul>
     </section>
 
     <section class="content-section affiliate-section">
       <div class="affiliate-box affiliate-box--alt">
         <div class="affiliate-box__header">
-          <span class="affiliate-box__icon">추천</span>
+          <span class="affiliate-box__icon">⌨️</span>
           <div>
-            <h3 class="affiliate-box__title">이직·업무 환경에 같이 보면 좋은 아이템</h3>
-            <p class="affiliate-box__context">리포트 흐름을 방해하지 않도록 3개만 가볍게 정리했습니다.</p>
+            <h3 class="affiliate-box__title">이직 준비와 업무에 쓰는 물건</h3>
+            <p class="affiliate-box__context">컴퓨터 앞에서 오래 일하거나 면접을 준비할 때 필요한 물건입니다.</p>
           </div>
         </div>
         <div class="affiliate-product-grid">
-          {
-            seed.affiliateProducts.map((product) => (
-              <a
-                href={product.url}
-                class="affiliate-product-card"
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-              >
-                <span class="affiliate-product-tag">{product.tag}</span>
-                <p class="affiliate-product-title">{product.title}</p>
-                <p class="affiliate-product-desc">{product.desc}</p>
-                <span class="affiliate-product-cta">자세히 보기</span>
-              </a>
-            ))
-          }
+          {SI_AFFILIATES.map((prod) => (
+            <a href={prod.url} class="affiliate-product-card" target="_blank" rel="noopener noreferrer nofollow sponsored">
+              <span class="affiliate-product-tag">{prod.tag}</span>
+              <p class="affiliate-product-title">{prod.title}</p>
+              <p class="affiliate-product-desc">{prod.desc}</p>
+              <span class="affiliate-product-cta">쿠팡에서 보기 →</span>
+            </a>
+          ))}
         </div>
-        <p class="affiliate-disclosure">
-          이 섹션에는 제휴 링크가 포함될 수 있으며, 구매 시 소정의 수수료를 받을 수 있습니다.
-        </p>
+        <p class="affiliate-disclosure">이 링크는 쿠팡파트너스 활동의 일환으로, 구매 시 소정의 수수료를 받을 수 있습니다.</p>
       </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="sis-source-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">출처</p>
+        <h2 id="sis-source-title">금액을 가져온 자료</h2>
+        <p>{SI_META.updatedAt}에 확인했습니다.</p>
+      </div>
+      <ul class="ph-points">
+        {Object.values(SI_SOURCES).map((s) => <li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>: {s.note}</li>)}
+      </ul>
     </section>
 
     <SeoContent
       faqMicrodata
-      introTitle="IT SI·SM 대기업 연봉 비교 리포트 읽는 법"
-      intro={[
-        "IT 서비스(SI·SM) 대기업 계열사 취업이나 이직을 고민할 때 단순 연봉 순위만으로는 처우 차이를 파악하기 어렵습니다. 이 페이지는 삼성SDS, LG CNS, 현대오토에버, 한화시스템 ICT, KT ds 등 국내 주요 IT서비스 기업의 평균 연봉과 초봉, 성과급 체감, 회사 규모를 하나의 맥락 안에서 비교하도록 설계한 인터랙티브 리포트입니다.",
-        "단순한 연봉 순위표에 머물지 않고, 상단에서는 시장 판도를 요약하고, 중단에서는 차트로 분포를 읽고, 하단에서는 내 연봉 기준선과 기업 상세 카드로 해석을 이어갈 수 있게 설계했습니다.",
-        "그룹 계열사 IT 서비스 기업은 모기업의 IT 프로젝트를 안정적으로 수행하는 구조라 수익성은 안정적인 편이지만, 성과급 체감은 일반 IT 플랫폼 기업보다 낮게 느껴질 수 있습니다. 회사 규모와 평균 연봉을 함께 비교해야 실제 처우를 더 정확히 가늠할 수 있습니다.",
-        "이 리포트의 연봉과 성과급 수치는 공개된 자료와 업계 추정을 기반으로 한 참고치이며, 실제 개인의 연봉은 직급, 연차, 프로젝트 배치에 따라 평균과 다를 수 있습니다. 정확한 처우는 채용 공고나 실제 협상 과정에서 확인하는 것이 안전합니다.",
-      ]}
-      inputPoints={[
-        "상위권 기업과 평균 연봉 격차를 먼저 요약해서 읽을 수 있습니다.",
-        "평균 연봉, 초봉, 회사 규모를 필터와 정렬로 비교할 수 있습니다.",
-        "내 연봉 기준선을 넣어 유사 구간 기업과 평균 대비 차이를 확인할 수 있습니다."
-      ]}
+      introTitle="SI·SM 회사 연봉을 비교하는 법"
+      intro={SI_INTRO}
       criteria={[
-        "사업보고서, 채용 페이지, 보도자료, 커뮤니티 추정치를 교차 참고해 구성한 비교용 지표입니다.",
-        "평균 연봉과 초봉은 일부 추정치가 포함됩니다.",
-        "성과급은 정량 확정값보다 체감 지표 중심으로 해석하는 것이 적절합니다.",
-        "실제 처우 협상이나 입사 조건은 공식 채용 정보로 다시 확인해야 합니다."
+        "평균 연봉은 사업보고서 직원 현황의 1인 평균 급여액입니다. 등기임원은 들어 있지 않습니다.",
+        "영업이익은 사업보고서 요약재무정보의 연결 기준 금액이고, 자회사가 없는 회사는 그 회사만의 금액입니다.",
+        "월 실수령은 2026년 4대보험료율과 소득세로 계산한 1인 가구 추정액입니다.",
       ]}
-      faq={faqItems}
+      faq={SI_FAQ.map((f) => ({ question: f.q, answer: f.a }))}
       related={[
-        { href: "/reports/new-employee-salary-2026/", label: "2026 신입사원 초봉 비교 리포트" },
-        { href: "/tools/salary-tier/", label: "연봉 티어 계산기" },
-        { href: "/tools/salary/", label: "연봉 실수령액 계산기" },
-        { href: "/reports/", label: "비교 리포트 모아보기" }
+        { href: "/reports/it-salary-top10/", label: "IT 기업 연봉 순위" },
+        { href: "/reports/new-employee-salary-2026/", label: "신입 초봉 순위" },
+        { href: "/reports/overtime-pay-by-job-2026/", label: "직업별 야근수당 비교" },
+        { href: "/tools/salary/", label: "연봉 실수령 계산기" },
       ]}
     />
   </main>
 
-  <script
-    id="itSiSmSalaryComparisonData"
-    type="application/json"
-    set:html={JSON.stringify(seed)}
-  ></script>
-  <script is:inline defer src="/scripts/chart.umd.js"></script>
-  <script type="module" src={withBase("/scripts/it-si-sm-salary-comparison-2026.js")}></script>
+  <script id="sisData" type="application/json" set:html={JSON.stringify(SI_COMPANIES.map((row) => row.pay[0]))}></script>
+  <script type="module" src="/scripts/it-si-sm-salary-comparison-2026.js"></script>
 </BaseLayout>
-
-
-
