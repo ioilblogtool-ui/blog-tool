@@ -82,10 +82,10 @@ export interface FaqItem {
 
 export const ITCP_META = {
   slug: "internet-tv-cancellation-penalty",
-  title: "인터넷 TV 약정 해지 위약금 계산기",
+  title: "인터넷 TV 위약금 계산기 2026 | 해지 비용·갈아타기 손익 바로 계산",
   description:
-    "인터넷·TV 약정기간, 사용개월, 월요금, 할인액, 사은품을 입력해 예상 해지 위약금과 통신사 갈아타기 손익분기점을 계산합니다.",
-  updatedAt: "2026.06.19",
+    "약정기간, 사용개월, 월 할인액을 입력하면 인터넷·TV 해지 위약금을 바로 계산합니다. KT·SK·LG유플러스 반환 기준, 사은품 반환, 갈아타기 손익분기점 포함.",
+  updatedAt: "2026.12.26",
   caution:
     "통신사별 할인반환금 산식, 사은품 반환 조건, 장비 반납 비용은 다를 수 있어 실제 청구액은 고객센터 안내와 약관으로 최종 확인해야 합니다.",
 };
