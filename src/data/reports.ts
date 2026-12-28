@@ -152,13 +152,13 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "it-salary-top10",
-    title: "IT 업계 신입 초봉 TOP 10 연봉·복지 환경 비교 [2026]",
-    description: "네이버, 카카오, SK텔레콤, 현대오토에버 등 주요 IT 기업의 2026년 신입 연봉과 복지를 카드형으로 비교하는 리포트입니다.",
+    title: "IT 기업 연봉 순위 2026 | 네이버·카카오·SKT 평균 연봉",
+    description: "상장 IT 기업 28곳의 평균 연봉을 사업보고서로 비교하고, 확인된 신입 초봉과 월 실수령을 정리했습니다.",
     order: 1,
     category: "salary",
-    eyebrow: "IT 초봉",
-    tags: ["IT", "TOP10"],
-    badges: ["IT", "TOP10"],
+    eyebrow: "IT 연봉",
+    tags: ["IT 28곳", "평균 연봉"],
+    badges: ["IT", "2026"],
   },
   {
     slug: "new-employee-salary-2026",

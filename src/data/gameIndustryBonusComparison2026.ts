@@ -136,7 +136,7 @@ export interface RelatedLink {
 export const GAME_RELATED_LINKS: RelatedLink[] = [
   { href: "/tools/it-bigtech-bonus-comparison/",  label: "국내 빅테크 성과급 비교",     description: "카카오·네이버·토스·라인·쿠팡" },
   { href: "/tools/it-platform-bonus-comparison/", label: "IT 플랫폼 성과급 비교",       description: "배달·이커머스 포함 IT 업계 비교" },
-  { href: "/reports/it-salary-top10/",            label: "국내 IT 연봉 TOP10",          description: "IT 업계 직군별 연봉 순위" },
+  { href: "/reports/it-salary-top10/",            label: "IT 기업 연봉 순위",          description: "상장 IT 기업 28곳의 평균 연봉" },
   { href: "/tools/bonus-after-tax-calculator/",   label: "성과급 세후 실수령액 계산기", description: "성과급 세금을 정확히 계산" },
   { href: "/tools/bonus-simulator/",              label: "대기업 성과급 시뮬레이터",    description: "여러 대기업 성과급 한 번에 비교" },
 ];

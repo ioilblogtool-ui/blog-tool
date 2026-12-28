@@ -4,362 +4,237 @@ import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
-import { IT_TOP10, IT_TOP10_META, IT_TOP10_FAQ, AFFILIATE_BOXES } from "../../data/itSalaryTop10";
-import "../../styles/scss/pages/_it-salary-top10.scss";
+import {
+  AFFILIATE_BOXES, CATEGORIES, ISR_DEFAULT_SALARY, ISR_FAQ, ISR_INTRO, ISR_META, ISR_SOURCES, IT_PAY, LGU_WITHOUT_SHOP,
+  NAVER_WITHOUT_OPTION, OVER_100M, STARTER_ROWS, categoryTop, dartUrl, formatMan, monthlyNetMan, payOf, rankOf,
+} from "../../data/itSalaryTop10";
+import "../../styles/scss/pages/_pharmacist-salary-2026.scss";
 import "../../styles/scss/pages/_affiliate-box.scss";
 
-const itAvg   = Math.round(IT_TOP10.reduce((s, e) => s + e.baseKrwM, 0) / IT_TOP10.length);
-const itMax   = Math.max(...IT_TOP10.map((e) => e.totalCompM));
-const avgNet  = Math.round(IT_TOP10.reduce((s, e) => s + e.monthlyNetKrwM, 0) / IT_TOP10.length);
-const avgBenefit = (IT_TOP10.reduce((s, e) => s + e.benefitScore, 0) / IT_TOP10.length).toFixed(1);
-
-const top5    = IT_TOP10.slice(0, 5);
-const bottom5 = IT_TOP10.slice(5);
-
-const faqItems = IT_TOP10_FAQ.map((f) => ({ question: f.q, answer: f.a }));
+const num = (n: number) => n.toLocaleString("ko-KR");
+/** 좁은 표에서 금액이 두 줄로 갈라지지 않게 한다 */
+const won = (man: number) => `${num(man)}만`;
+const change = (diff: number) => (diff === 0 ? "변화 없음" : `${diff > 0 ? "+" : "-"}${won(Math.abs(diff))}`);
+const tenure = (years: number | null) => (years === null ? "-" : `${years}년`);
+const [top] = IT_PAY;
+const lower = IT_PAY.filter((row) => row[2] < ISR_DEFAULT_SALARY).length;
+const kpis = [top, payOf("네이버"), payOf("카카오"), payOf("크래프톤")];
 ---
 
-<BaseLayout title={IT_TOP10_META.title} description={IT_TOP10_META.subtitle}>
+<BaseLayout title={ISR_META.title} description={ISR_META.description}>
   <SiteHeader />
 
-  <main class="container page-shell report-page it-salary-page">
+  <main class="container page-shell report-page ph-page">
     <CalculatorHero
-      eyebrow="2026 IT 취업 가이드"
-      title="IT 업계 신입 초봉 TOP 10"
-      description="네이버·SK텔레콤·카카오·현대오토에버 등 주요 IT 기업의 2026년 신입 연봉과 복지를 한눈에 비교합니다."
+      eyebrow="직업·연봉 리포트"
+      title="IT 기업 연봉 순위 2026"
+      description={`상장 IT 기업 ${IT_PAY.length}곳의 평균 연봉을 사업보고서로 비교하고, 확인된 신입 초봉을 모았습니다.`}
     />
 
     <InfoNotice
-      title="기준 안내"
-      lines={[IT_TOP10_META.methodology, IT_TOP10_META.caution, IT_TOP10_META.updatedAt]}
+      title="금액을 볼 때 확인하세요"
+      lines={[
+        "순위는 신입 초봉이 아니라 전체 직원의 2025년 평균 연봉입니다. 세전 금액이고 성과급이 들어 있습니다.",
+        "신입 초봉은 회사가 공개하거나 언론에 보도된 곳만 따로 적었습니다.",
+      ]}
     />
 
-    <!-- ① KPI 요약 -->
-    <section class="content-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">핵심 수치</p>
-        <h2>2026 IT 업계 신입 초봉 요약</h2>
-      </div>
-      <div class="report-kpi-grid it-kpi-grid">
-        <article class="report-stat-card report-stat-card--primary">
-          <p>TOP 10 평균 기본급</p>
-          <strong>{itAvg.toLocaleString("ko-KR")}만원</strong>
-          <span>IT 업계 평균 기본급 추정</span>
-        </article>
-        <article class="report-stat-card">
-          <p>최고 영끌 연봉 (성과급 포함)</p>
-          <strong>{itMax.toLocaleString("ko-KR")}만원</strong>
-          <span>네이버 RSU·성과급 포함 추정</span>
-        </article>
-        <article class="report-stat-card">
-          <p>평균 월 실수령 추정</p>
-          <strong>약 {avgNet}만원</strong>
-          <span>4대보험+소득세 공제 후</span>
-        </article>
-        <article class="report-stat-card">
-          <p>평균 복지 점수</p>
-          <strong>{avgBenefit} / 10</strong>
-          <span>복리후생 종합 평가</span>
-        </article>
-      </div>
-    </section>
-
-    <!-- ② TOP 5 랭킹 -->
-    <section class="content-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">1위 — 5위</p>
-        <h2>IT 신입 초봉 TOP 5 — 연봉·복지 상세 비교</h2>
-        <p>기본급 기준 상위 5개 기업의 연봉과 복리후생을 자세히 살펴봅니다.</p>
-      </div>
-
-      <div class="it-rank-list">
-        {top5.map((co) => (
-          <article class="it-rank-card">
-            <div class="it-rank-card__header">
-              <div class="it-rank-badge">{co.rank}위</div>
-              <div>
-                <h3>{co.name}</h3>
-                <p class="it-rank-card__en">{co.nameEn} · {co.category}</p>
-              </div>
-              <div class="it-rank-card__score">
-                복지 {co.benefitScore}<span>/10</span>
-              </div>
-            </div>
-
-            <div class="it-salary-row">
-              <div class="it-salary-cell">
-                <span>기본급 기준</span>
-                <strong>{co.baseKrwM.toLocaleString("ko-KR")}만원</strong>
-              </div>
-              <div class="it-salary-cell">
-                <span>성과급 포함 영끌</span>
-                <strong>약 {co.totalCompM.toLocaleString("ko-KR")}만원</strong>
-              </div>
-              <div class="it-salary-cell">
-                <span>월 실수령 추정</span>
-                <strong>약 {co.monthlyNetKrwM}만원</strong>
-              </div>
-            </div>
-
-            <div class="it-highlights-row">
-              {co.highlights.map((h) => (
-                <span class="it-highlight-tag">{h}</span>
-              ))}
-            </div>
-
-            <div class="it-rank-card__detail">
-              <div class="it-benefits-block">
-                <p class="it-block-label">주요 복리후생</p>
-                <ul class="it-benefits-list">
-                  {co.benefits.map((b) => <li>{b}</li>)}
-                </ul>
-              </div>
-              <div class="it-pros-cons">
-                <div>
-                  <p class="it-block-label">장점</p>
-                  <ul class="it-pros-list">
-                    {co.pros.map((p) => <li>{p}</li>)}
-                  </ul>
-                </div>
-                <div>
-                  <p class="it-block-label">단점</p>
-                  <ul class="it-cons-list">
-                    {co.cons.map((c) => <li>{c}</li>)}
-                  </ul>
-                </div>
-              </div>
-            </div>
-
-            <p class="it-rank-card__summary">{co.summary}</p>
-          </article>
+    <section class="content-section" aria-label="핵심 금액">
+      <div class="ph-kpi-grid">
+        {kpis.map((row) => (
+          <div class="ph-kpi-card">
+            <p class="ph-kpi-card__label">{row[0]}</p>
+            <p class="ph-kpi-card__value">{formatMan(row[2])}</p>
+            <p class="ph-kpi-card__sub">{rankOf(row[2])}위, 평균 근속 {tenure(row[4])}</p>
+          </div>
         ))}
       </div>
     </section>
 
-    <!-- ③ 쿠팡파트너스 — IT 취업 도서 -->
-    <section class="content-section affiliate-section">
-      <div class="affiliate-box">
-        <div class="affiliate-box__header">
-          <span class="affiliate-box__icon">📚</span>
-          <div>
-            <h3 class="affiliate-box__title">{AFFILIATE_BOXES.itBooks.title}</h3>
-            <p class="affiliate-box__context">{AFFILIATE_BOXES.itBooks.context}</p>
-          </div>
-        </div>
-        <div class="affiliate-product-grid">
-          {AFFILIATE_BOXES.itBooks.products.map((prod) => (
-            <a
-              href={prod.url}
-              class="affiliate-product-card"
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-            >
-              <span class="affiliate-product-tag">{prod.tag}</span>
-              <p class="affiliate-product-title">{prod.title}</p>
-              <p class="affiliate-product-desc">{prod.desc}</p>
-              <span class="affiliate-product-cta">쿠팡에서 보기 →</span>
-            </a>
-          ))}
-        </div>
-        <p class="affiliate-disclosure">이 링크는 쿠팡파트너스 활동의 일환으로, 구매 시 소정의 수수료를 받을 수 있습니다.</p>
+    <section class="content-section" aria-labelledby="isr-rank-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">평균 연봉 순위</p>
+        <h2 id="isr-rank-title">{OVER_100M}곳이 평균 1억 원 이상입니다</h2>
+        <p>회사 이름을 누르면 사업보고서 원문이 열립니다. 분야를 고르면 게임사나 통신사만 볼 수 있습니다.</p>
       </div>
-    </section>
-
-    <!-- ④ 6위 — 10위 랭킹 -->
-    <section class="content-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">6위 — 10위</p>
-        <h2>IT 신입 초봉 6~10위 — 연봉·복지 상세 비교</h2>
-      </div>
-
-      <div class="it-rank-list">
-        {bottom5.map((co) => (
-          <article class="it-rank-card">
-            <div class="it-rank-card__header">
-              <div class="it-rank-badge">{co.rank}위</div>
-              <div>
-                <h3>{co.name}</h3>
-                <p class="it-rank-card__en">{co.nameEn} · {co.category}</p>
-              </div>
-              <div class="it-rank-card__score">
-                복지 {co.benefitScore}<span>/10</span>
-              </div>
-            </div>
-
-            <div class="it-salary-row">
-              <div class="it-salary-cell">
-                <span>기본급 기준</span>
-                <strong>{co.baseKrwM.toLocaleString("ko-KR")}만원</strong>
-              </div>
-              <div class="it-salary-cell">
-                <span>성과급 포함 영끌</span>
-                <strong>약 {co.totalCompM.toLocaleString("ko-KR")}만원</strong>
-              </div>
-              <div class="it-salary-cell">
-                <span>월 실수령 추정</span>
-                <strong>약 {co.monthlyNetKrwM}만원</strong>
-              </div>
-            </div>
-
-            <div class="it-highlights-row">
-              {co.highlights.map((h) => (
-                <span class="it-highlight-tag">{h}</span>
-              ))}
-            </div>
-
-            <div class="it-rank-card__detail">
-              <div class="it-benefits-block">
-                <p class="it-block-label">주요 복리후생</p>
-                <ul class="it-benefits-list">
-                  {co.benefits.map((b) => <li>{b}</li>)}
-                </ul>
-              </div>
-              <div class="it-pros-cons">
-                <div>
-                  <p class="it-block-label">장점</p>
-                  <ul class="it-pros-list">
-                    {co.pros.map((p) => <li>{p}</li>)}
-                  </ul>
-                </div>
-                <div>
-                  <p class="it-block-label">단점</p>
-                  <ul class="it-cons-list">
-                    {co.cons.map((c) => <li>{c}</li>)}
-                  </ul>
-                </div>
-              </div>
-            </div>
-
-            <p class="it-rank-card__summary">{co.summary}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <!-- ⑤ 복지 비교 인사이트 -->
-    <section class="content-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">복지 인사이트</p>
-        <h2>연봉 외에 꼭 비교해야 할 IT 기업 복지 3가지</h2>
-      </div>
-      <div class="it-insight-grid">
-        <article class="it-insight-card">
-          <div class="it-insight-icon">💰</div>
-          <h3>RSU·스톡옵션</h3>
-          <p>네이버·카카오·넥슨 등은 기본급 외 RSU(양도제한조건부주식) 또는 스톡옵션을 제공합니다. 3~4년 베스팅 후 수천만 원의 추가 수익으로 이어질 수 있어, 초봉만큼 중요한 요소입니다. 입사 시 RSU 규모를 반드시 확인하세요.</p>
-        </article>
-        <article class="it-insight-card">
-          <div class="it-insight-icon">🏠</div>
-          <h3>재택근무·유연근무</h3>
-          <p>카카오·네이버는 사실상 상시 재택 또는 완전 자율 근무를 운영합니다. 서울 출퇴근 기준 교통비·시간 절약 효과는 연간 200~400만 원 수준. 통신 3사는 하이브리드 근무가 일반화됐고, 삼성SDS·LG CNS는 프로젝트에 따라 상이합니다.</p>
-        </article>
-        <article class="it-insight-card">
-          <div class="it-insight-icon">📈</div>
-          <h3>자기계발비·교육 지원</h3>
-          <p>네이버·카카오는 연간 수백만 원의 교육비·도서비를 지원합니다. LG CNS·삼성SDS는 그룹사 교육 과정이 체계적으로 운영됩니다. 개발자로서 성장 속도를 높이려면 교육 지원 규모를 초봉 못지않게 중요하게 봐야 합니다.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- ⑥ 쿠팡파트너스 — 개발자 업무 효율 아이템 -->
-    <section class="content-section affiliate-section">
-      <div class="affiliate-box affiliate-box--alt">
-        <div class="affiliate-box__header">
-          <span class="affiliate-box__icon">⌨️</span>
-          <div>
-            <h3 class="affiliate-box__title">{AFFILIATE_BOXES.devTools.title}</h3>
-            <p class="affiliate-box__context">{AFFILIATE_BOXES.devTools.context}</p>
-          </div>
-        </div>
-        <div class="affiliate-product-grid">
-          {AFFILIATE_BOXES.devTools.products.map((prod) => (
-            <a
-              href={prod.url}
-              class="affiliate-product-card"
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-            >
-              <span class="affiliate-product-tag">{prod.tag}</span>
-              <p class="affiliate-product-title">{prod.title}</p>
-              <p class="affiliate-product-desc">{prod.desc}</p>
-              <span class="affiliate-product-cta">쿠팡에서 보기 →</span>
-            </a>
-          ))}
-        </div>
-        <p class="affiliate-disclosure">이 링크는 쿠팡파트너스 활동의 일환으로, 구매 시 소정의 수수료를 받을 수 있습니다.</p>
-      </div>
-    </section>
-
-    <!-- ⑦ 연봉 비교 요약 테이블 -->
-    <section class="content-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">한눈에 비교</p>
-        <h2>IT 신입 초봉 TOP 10 빠른 비교표</h2>
-      </div>
-      <div class="it-compare-table-wrap">
-        <table class="it-compare-table">
-          <thead>
-            <tr>
-              <th>순위</th>
-              <th>기업명</th>
-              <th>카테고리</th>
-              <th>기본급</th>
-              <th>영끌 (성과급 포함)</th>
-              <th>월 실수령</th>
-              <th>복지 점수</th>
-            </tr>
-          </thead>
-          <tbody>
-            {IT_TOP10.map((co) => (
-              <tr>
-                <td class="it-table-rank">{co.rank}위</td>
-                <td class="it-table-name">{co.name}</td>
-                <td><span class="it-category-tag">{co.category}</span></td>
-                <td class="it-table-num">{co.baseKrwM.toLocaleString("ko-KR")}만</td>
-                <td class="it-table-num it-table-num--total">약 {co.totalCompM.toLocaleString("ko-KR")}만</td>
-                <td class="it-table-num">약 {co.monthlyNetKrwM}만</td>
-                <td>
-                  <div class="it-score-bar">
-                    <div class="it-score-bar__fill" style={`width:${co.benefitScore * 10}%`}></div>
-                    <span>{co.benefitScore}</span>
-                  </div>
-                </td>
+      <label class="field">
+        <span>분야</span>
+        <select id="isrCategory">
+          <option value="">전체 {IT_PAY.length}곳</option>
+          {CATEGORIES.map((category) => <option value={category}>{category}</option>)}
+        </select>
+      </label>
+      <div class="ph-table-wrap ph-table-wrap--gap">
+        <table class="ph-table">
+          <thead><tr><th>회사</th><th>2025년 평균</th><th>전년보다</th><th>근속</th></tr></thead>
+          <tbody id="isrRows">
+            {IT_PAY.map((row) => (
+              <tr data-category={row[1]}>
+                <th scope="row">{rankOf(row[2])}. <a href={dartUrl(row[6])} target="_blank" rel="noopener noreferrer">{row[0]}</a><span class="ph-table__note">{row[1]}, 직원 {num(row[5])}명</span></th>
+                <td>{won(row[2])}</td>
+                <td>{change(row[2] - row[3])}</td>
+                <td>{tenure(row[4])}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <ul class="ph-points">
+        <li>네이버는 스톡옵션으로 번 돈을 빼면 평균 {formatMan(NAVER_WITHOUT_OPTION)}입니다.</li>
+        <li>LG유플러스는 매장 판매와 장비 유지보수 직원을 빼면 평균 {formatMan(LGU_WITHOUT_SHOP)}입니다.</li>
+        <li>금액이 같은 회사는 같은 순위로 적었습니다. 더존비즈온은 평균 근속이 공시되지 않았습니다.</li>
+        <li>국내 증시에 상장한 회사만 비교했습니다. 토스, 쿠팡, 우아한형제들, 넥슨 본사는 들어 있지 않습니다.</li>
+      </ul>
     </section>
 
-  
+    <section class="content-section" aria-labelledby="isr-mine-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">내 연봉과 비교</p>
+        <h2 id="isr-mine-title">내 연봉은 IT 기업 평균과 비교해 어디쯤일까</h2>
+        <p>성과급까지 더한 세전 연봉을 넣으세요. 평균에는 오래 다닌 직원도 들어 있어 신입이나 저연차는 낮게 나오는 것이 자연스럽습니다.</p>
+      </div>
+      <label class="field">
+        <span>세전 연봉 (만 원)</span>
+        <input id="isrSalary" type="number" inputmode="numeric" min="0" max="100000" step="100" value={ISR_DEFAULT_SALARY} />
+      </label>
+      <div class="ph-kpi-grid ph-table-wrap--gap" aria-live="polite">
+        <div class="ph-kpi-card">
+          <p class="ph-kpi-card__label">월 실수령 <span class="ts-badge">추정</span></p>
+          <p class="ph-kpi-card__value" id="isrNet">{num(monthlyNetMan(ISR_DEFAULT_SALARY))}만 원</p>
+          <p class="ph-kpi-card__sub">1인 가구, 2026년 보험료율</p>
+        </div>
+        <div class="ph-kpi-card">
+          <p class="ph-kpi-card__label">평균이 나보다 낮은 회사</p>
+          <p class="ph-kpi-card__value" id="isrLower">{lower}곳</p>
+          <p class="ph-kpi-card__sub">IT 기업 {IT_PAY.length}곳 중</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="isr-start-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">신입 초봉</p>
+        <h2 id="isr-start-title">확인된 IT 신입 초봉은 5,000만~6,000만 원입니다</h2>
+        <p>회사 발표와 언론 보도로 확인한 금액입니다. 성과급은 뺀 금액이고, 확인된 시점이 서로 다릅니다.</p>
+      </div>
+      <div class="ph-table-wrap">
+        <table class="ph-table">
+          <thead><tr><th>회사</th><th>초봉</th><th>월 실수령 <span class="ts-badge">추정</span></th><th>확인 시점</th></tr></thead>
+          <tbody>
+            {STARTER_ROWS.map((row) => (
+              <tr>
+                <th scope="row">{row.name}<span class="ph-table__note">{row.note}</span></th>
+                <td>{won(row.pay)}</td>
+                <td>{won(monthlyNetMan(row.pay))}</td>
+                <td>{row.when}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul class="ph-points">
+        <li>LG유플러스는 2023년 3월에 4,000만 원대 후반으로 보도됐습니다. 정확한 금액이 없어 표에서 뺐습니다.</li>
+        <li>네이버, 카카오, SK텔레콤, KT, 삼성SDS, 현대오토에버는 공개된 신입 초봉을 찾지 못했습니다.</li>
+        <li>다른 업종과 공공기관 초봉은 <a href="/reports/new-employee-salary-2026/">신입 초봉 순위</a>에서 볼 수 있습니다.</li>
+      </ul>
+    </section>
+
+    {AFFILIATE_BOXES.slice(0, 1).map((box) => (
+      <section class="content-section affiliate-section">
+        <div class="affiliate-box">
+          <div class="affiliate-box__header">
+            <span class="affiliate-box__icon">{box.icon}</span>
+            <div>
+              <h3 class="affiliate-box__title">{box.title}</h3>
+              <p class="affiliate-box__context">{box.context}</p>
+            </div>
+          </div>
+          <div class="affiliate-product-grid">
+            {box.products.map((prod) => (
+              <a href={prod.url} class="affiliate-product-card" target="_blank" rel="noopener noreferrer nofollow sponsored">
+                <span class="affiliate-product-tag">{prod.tag}</span>
+                <p class="affiliate-product-title">{prod.title}</p>
+                <p class="affiliate-product-desc">{prod.desc}</p>
+                <span class="affiliate-product-cta">쿠팡에서 보기 →</span>
+              </a>
+            ))}
+          </div>
+          <p class="affiliate-disclosure">이 링크는 쿠팡파트너스 활동의 일환으로, 구매 시 소정의 수수료를 받을 수 있습니다.</p>
+        </div>
+      </section>
+    ))}
+
+    <section class="content-section" aria-labelledby="isr-category-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">분야별 1위</p>
+        <h2 id="isr-category-title">통신은 {categoryTop("통신")[0]}, 게임은 {categoryTop("게임")[0]}이 가장 높습니다</h2>
+        <p>분야마다 평균 연봉이 가장 높은 회사입니다.</p>
+      </div>
+      <div class="ph-table-wrap">
+        <table class="ph-table">
+          <thead><tr><th>분야</th><th>1위 회사</th><th>평균 연봉</th></tr></thead>
+          <tbody>
+            {CATEGORIES.map(categoryTop).map((row) => <tr><th scope="row">{row[1]}</th><td>{row[0]}</td><td>{won(row[2])}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {AFFILIATE_BOXES.slice(1).map((box) => (
+      <section class="content-section affiliate-section">
+        <div class="affiliate-box affiliate-box--alt">
+          <div class="affiliate-box__header">
+            <span class="affiliate-box__icon">{box.icon}</span>
+            <div>
+              <h3 class="affiliate-box__title">{box.title}</h3>
+              <p class="affiliate-box__context">{box.context}</p>
+            </div>
+          </div>
+          <div class="affiliate-product-grid">
+            {box.products.map((prod) => (
+              <a href={prod.url} class="affiliate-product-card" target="_blank" rel="noopener noreferrer nofollow sponsored">
+                <span class="affiliate-product-tag">{prod.tag}</span>
+                <p class="affiliate-product-title">{prod.title}</p>
+                <p class="affiliate-product-desc">{prod.desc}</p>
+                <span class="affiliate-product-cta">쿠팡에서 보기 →</span>
+              </a>
+            ))}
+          </div>
+          <p class="affiliate-disclosure">이 링크는 쿠팡파트너스 활동의 일환으로, 구매 시 소정의 수수료를 받을 수 있습니다.</p>
+        </div>
+      </section>
+    ))}
+
+    <section class="content-section" aria-labelledby="isr-source-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">출처</p>
+        <h2 id="isr-source-title">금액을 가져온 자료</h2>
+        <p>{ISR_META.updatedAt}에 확인했습니다.</p>
+      </div>
+      <ul class="ph-points">
+        {Object.values(ISR_SOURCES).map((s) => <li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>: {s.note}</li>)}
+      </ul>
+    </section>
 
     <SeoContent
       faqMicrodata
-      introTitle="IT 업계 신입 초봉 TOP 10 리포트 읽는 법"
-      intro={[
-        "IT 업계 취업을 준비할 때 신입 초봉만 보고 회사를 비교하면 실제 처우 차이를 놓치기 쉽습니다. 이 페이지는 2026년 현재 잡플래닛·블라인드 집계, 공개 채용 공고, 언론 보도를 바탕으로 네이버·SK텔레콤·카카오·현대오토에버·넥슨·KT·LG유플러스·LG CNS·삼성SDS·엔씨소프트 등 국내 주요 IT 기업 신입 초봉과 복리후생을 비교하는 인터랙티브 리포트입니다.",
-        "IT 취업 준비생이 기업을 선택할 때 연봉 외에도 RSU·재택근무·교육 지원 등 비현금 복지를 함께 고려할 수 있도록 항목별 상세 정보를 제공합니다. 같은 초봉이라도 복지 구성에 따라 실제 체감 처우는 다르게 느껴질 수 있습니다.",
-        "특히 RSU(주식 보상)는 회사마다 지급 방식과 베스팅 기간이 달라, 단순 연봉 비교보다 장기적인 총보상 관점에서 비교하는 것이 중요합니다. 재택근무와 교육 지원 같은 비금전적 복지도 입사 결정에 영향을 줄 수 있는 요소입니다.",
-        "이 리포트의 초봉과 복지 정보는 공개된 자료와 채용 공고를 기준으로 정리한 참고치이며, 실제 처우는 채용 시점과 직무에 따라 달라질 수 있습니다. 정확한 조건은 채용 과정에서 회사 측에 직접 확인하는 것을 권장합니다.",
-      ]}
-      inputPoints={[
-        "TOP 10 기업별 기본급·영끌 연봉·월 실수령을 한눈에 비교할 수 있습니다.",
-        "RSU·스톡옵션·재택근무·교육 지원 등 복리후생 항목을 기업별로 확인할 수 있습니다.",
-        "장단점·한줄 요약으로 각 기업의 특징을 빠르게 파악할 수 있습니다.",
-      ]}
+      introTitle="IT 기업 연봉을 비교하는 법"
+      intro={ISR_INTRO}
       criteria={[
-        "잡플래닛·블라인드 집계, 공개 채용 공고, 언론 보도 기반의 추정치입니다.",
-        "기본급 기준 연봉과 성과급 포함 영끌 연봉을 구분해 표기합니다.",
-        "월 실수령은 4대보험 및 근로소득세 공제 적용 추정치입니다.",
-        "모든 수치는 참고용이며 채용·처우 협상의 공식 근거로 사용하지 마세요.",
+        "평균 연봉은 2025년 사업보고서 직원 현황의 1인 평균 급여액입니다. 임원으로 등기된 사람은 들어 있지 않습니다.",
+        "신입 초봉은 회사 발표와 언론 보도로 금액과 시점을 확인한 곳만 적었습니다.",
+        "월 실수령은 2026년 4대보험료율과 소득세로 계산한 1인 가구 추정액입니다.",
       ]}
-      faq={faqItems}
+      faq={ISR_FAQ.map((f) => ({ question: f.q, answer: f.a }))}
       related={[
-        { href: "/reports/new-employee-salary-2026/", label: "2026 신입 초봉 비교 리포트 (전 업종)" },
-        { href: "/tools/salary/", label: "연봉 실수령액 계산기" },
-        { href: "/tools/negotiation/", label: "이직 계산기" },
-        { href: "/tools/bonus-simulator/", label: "대기업 성과급 시뮬레이터" },
+        { href: "/reports/new-employee-salary-2026/", label: "신입 초봉 순위" },
+        { href: "/tools/telecom-bonus-comparison/", label: "통신 3사 성과급 비교" },
+        { href: "/reports/large-company-salary-growth-by-years-2026/", label: "대기업 연차별 연봉 비교" },
+        { href: "/tools/salary/", label: "연봉 실수령 계산기" },
       ]}
     />
   </main>
+
+  <script id="isrData" type="application/json" set:html={JSON.stringify(IT_PAY.map((row) => row[2]))}></script>
+  <script type="module" src="/scripts/it-salary-top10.js"></script>
 </BaseLayout>
