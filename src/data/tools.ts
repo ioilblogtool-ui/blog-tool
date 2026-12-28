@@ -220,15 +220,15 @@ export const tools: ToolMeta[] = [
   {
     slug: "salary-tier",
     title: "연봉 티어 계산기",
-    description: "내 연봉을 입력하면 S·A·B·C 티어와 전체 상위 %를 즉시 확인. 70개+ 기업 영끌 연봉 비교.",
+    description: "세전 연봉을 입력하면 직장인 2,107만 명 중 상위 몇 %인지 국세청 자료로 바로 계산합니다.",
     order: 0,
     eyebrow: "연봉 티어",
     category: "연봉·이직",
     iframeReady: false,
     badges: ["신규", "추천"],
     previewStats: [
-      { label: "비교 기업", value: "70개+" },
-      { label: "티어 분류", value: "S·A·B·C" }
+      { label: "상위 10%", value: "8,943만부터" },
+      { label: "중간 연봉", value: "3,387만" }
     ]
   },
   {
@@ -423,8 +423,8 @@ export const tools: ToolMeta[] = [
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
-      { label: "예시 합산 연봉", value: "2억 8,500만" },
-      { label: "가구소득 위치", value: "상위 약 2%" }
+      { label: "예시 합산 연봉", value: "2억 9,400만" },
+      { label: "가구소득 위치", value: "상위 약 1%" }
     ]
   },
   {

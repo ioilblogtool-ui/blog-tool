@@ -1,174 +1,61 @@
-// salaryTierData.ts
-// 2026 전 업종 영끌 연봉 티어 계산기 — 데이터
+import { COMPANY_PAY } from "./companyPay2025.ts";
+import { formatMan, monthlyNetMan } from "./insuranceSalaryBonusComparison2026.ts";
+import { WAGE_BINS, WAGE_PEOPLE, WAGE_YEAR } from "./wageDistribution2024.ts";
+import { TIERS, cutMan, percentText, tierOf, topPercent } from "../../public/scripts/salary-tier-core.js";
 
-export type TierKey = 's' | 'a' | 'b' | 'c';
-export type CatKey  = 'semi' | 'car' | 'it' | 'chem' | 'fin' | 'for';
+export { COMPANY_PAY, WAGE_BINS, WAGE_PEOPLE, WAGE_YEAR, formatMan, monthlyNetMan, percentText, tierOf, topPercent };
 
-export type TierCompany = {
-  name: string;
-  sal: number;    // 만원, 영끌 연봉 추정
-  cat: CatKey;
-  tier: TierKey;
-  note?: string;  // 예: 'OPI 포함', '사업부별 상이'
+const cut = (top: number) => cutMan(top, WAGE_BINS) as number;
+export const topOf = (man: number) => topPercent(man * 10_000, WAGE_BINS) as number;
+
+const CUTS = { S: cut(10), A: cut(30), B: cut(50) };
+export const MEDIAN = CUTS.B;
+/** 총급여 합계 9,432,577억 원 ÷ 근로자 수 */
+export const AVERAGE = Math.round((9_432_577 * 10_000) / WAGE_PEOPLE);
+export const DEFAULT_SALARY = 6000;
+export const PRESETS = [3000, 4000, 5000, 6000, 8000, 10_000];
+
+/** 금액이 큰 순서. 상위 % 경계는 구간 평균을 이어 구한 값이다. */
+export const CUT_ROWS = [0.1, 1, 5, 10, 20, 30, 40, 50, 60, 70, 80].map((top) => ({ top, man: cut(top) }));
+
+export const TIER_ROWS = [
+  { key: "S", range: `상위 ${TIERS[0].top}%`, pay: `${formatMan(CUTS.S)} 이상` },
+  { key: "A", range: `상위 ${TIERS[0].top}~${TIERS[1].top}%`, pay: `${formatMan(CUTS.A)} 이상` },
+  { key: "B", range: `상위 ${TIERS[1].top}~${TIERS[2].top}%`, pay: `${formatMan(CUTS.B)} 이상` },
+  { key: "C", range: "그 아래 50%", pay: `${formatMan(CUTS.B)} 미만` },
+];
+
+export const TIER_SOURCES = {
+  nts: { label: "국세청 근로소득 백분위 자료", url: "https://www.data.go.kr/data/15082063/fileData.do", note: `${WAGE_YEAR}년 귀속, 공공데이터포털` },
+  dart: { label: "전자공시시스템(DART)", url: "https://dart.fss.or.kr/", note: `대기업 ${COMPANY_PAY.length}곳의 2025년 사업보고서 직원 현황` },
 };
 
 export const SALARY_TIER_META = {
-  title: '연봉 티어 계산기 | 내 연봉 상위 몇 %·대기업 영끌 비교 2026',
-  subtitle:
-    '반도체·완성차·IT·화학·금융·외국계 70개+ 기업 영끌 연봉을 S/A/B/C 티어로 분류. 내 연봉을 입력하면 전체 상위 %와 비슷한 기업을 바로 확인합니다.',
-  methodology:
-    '현직자 커뮤니티·블라인드·잡플래닛 기반 추정치입니다. 공식 자료가 아닙니다.',
-  caution:
-    '야근·특수수당 제외, 계약연봉+현금성 성과급(OPI) 기준. 실제 연봉과 다를 수 있습니다.',
-  updatedAt: '2026년 3월 기준',
+  title: "연봉 티어 계산기 2026 | 내 연봉 상위 몇 % 바로 계산",
+  description: `세전 연봉을 입력하면 직장인 2,107만 명 중 상위 몇 %인지 바로 계산. 상위 10%는 ${formatMan(CUTS.S)}, 중간은 ${formatMan(CUTS.B)}. 연봉 순위표와 월 실수령 포함.`,
+  updatedAt: "2026년 12월 28일",
 };
 
-export const TIER_META: Record<TierKey, { label: string; range: string; color: string }> = {
-  s: { label: 'S티어 · 9,000만원 이상',    range: '9,000만 ~',       color: '#9FE1CB' },
-  a: { label: 'A티어 · 7,000 — 9,000만원', range: '7,000 — 9,000만', color: '#C0DD97' },
-  b: { label: 'B티어 · 6,000 — 7,000만원', range: '6,000 — 7,000만', color: '#D3D1C7' },
-  c: { label: 'C티어 · 6,000만원 미만',     range: '— 6,000만',       color: '#FAC775' },
-};
+const pct = (man: number) => percentText(topOf(man)) as string;
 
-export const CAT_LABEL: Record<CatKey, string> = {
-  semi: '반도체',
-  car:  '완성차·조선·방산',
-  it:   'IT·플랫폼',
-  chem: '화학·에너지',
-  fin:  '금융·유통',
-  for:  '외국계',
-};
-
-export const SALARY_TIER_DATA: TierCompany[] = [
-  { name: 'SK하이닉스',          sal: 15000, cat: 'semi', tier: 's', note: 'OPI 포함' },
-  { name: 'ASML',                 sal: 13000, cat: 'for',  tier: 's', note: '외국계' },
-  { name: '현대자동차',           sal: 9500,  cat: 'car',  tier: 's' },
-  { name: '기아',                 sal: 9500,  cat: 'car',  tier: 's' },
-  { name: '현대모비스',           sal: 9500,  cat: 'car',  tier: 's' },
-  { name: '한화에어로(LS·PGM)',   sal: 9500,  cat: 'semi', tier: 's' },
-  { name: '삼성바이오로직스',     sal: 9000,  cat: 'chem', tier: 's' },
-  { name: 'HD현대일렉트릭',       sal: 9000,  cat: 'car',  tier: 's' },
-  { name: 'HD한국조선해양',       sal: 9000,  cat: 'car',  tier: 's' },
-  { name: '삼성전자 DX(MX)',      sal: 8500,  cat: 'semi', tier: 'a', note: '50% 기준' },
-  { name: '현대글로비스',         sal: 8500,  cat: 'car',  tier: 'a' },
-  { name: '현대로템',             sal: 8500,  cat: 'car',  tier: 'a' },
-  { name: '한화비전',             sal: 8500,  cat: 'semi', tier: 'a' },
-  { name: 'HD현대삼호',           sal: 8500,  cat: 'car',  tier: 'a' },
-  { name: '삼성전자 DS',          sal: 8000,  cat: 'semi', tier: 'a', note: '47% 기준' },
-  { name: 'SK텔레콤',             sal: 8000,  cat: 'it',   tier: 'a' },
-  { name: '현대위아',             sal: 8000,  cat: 'car',  tier: 'a' },
-  { name: '현대건설',             sal: 8000,  cat: 'car',  tier: 'a' },
-  { name: '포스코인터내셔널',     sal: 8000,  cat: 'chem', tier: 'a' },
-  { name: 'HD현대중공업',         sal: 8000,  cat: 'car',  tier: 'a' },
-  { name: 'S-OIL',               sal: 8000,  cat: 'chem', tier: 'a' },
-  { name: '셀트리온',             sal: 8000,  cat: 'chem', tier: 'a' },
-  { name: '한국항공우주(KAI)',    sal: 8000,  cat: 'car',  tier: 'a' },
-  { name: '삼성전자 DX(생기연)',  sal: 7500,  cat: 'semi', tier: 'a', note: '36~39%' },
-  { name: '삼성물산',             sal: 7500,  cat: 'chem', tier: 'a' },
-  { name: '삼성디스플레이',       sal: 7500,  cat: 'semi', tier: 'a' },
-  { name: '현대트랜시스',         sal: 7500,  cat: 'car',  tier: 'a' },
-  { name: '한화엔진',             sal: 7500,  cat: 'car',  tier: 'a' },
-  { name: 'HD현대건설기계',       sal: 7500,  cat: 'car',  tier: 'a' },
-  { name: 'LIG넥스원',            sal: 7500,  cat: 'car',  tier: 'a' },
-  { name: 'KB국민은행',           sal: 7500,  cat: 'fin',  tier: 'a' },
-  { name: '현대해상',             sal: 7500,  cat: 'fin',  tier: 'a' },
-  { name: 'SK실트론',             sal: 7000,  cat: 'semi', tier: 'a' },
-  { name: 'SK온',                 sal: 7000,  cat: 'chem', tier: 'a' },
-  { name: '현대오토에버',         sal: 7000,  cat: 'it',   tier: 'a' },
-  { name: '현대제철',             sal: 7000,  cat: 'chem', tier: 'a' },
-  { name: 'LG전자(HS)',           sal: 7000,  cat: 'car',  tier: 'a' },
-  { name: 'LG이노텍(광학)',       sal: 7000,  cat: 'semi', tier: 'a' },
-  { name: 'LG유플러스',           sal: 7000,  cat: 'it',   tier: 'a' },
-  { name: '포스코',               sal: 7000,  cat: 'chem', tier: 'a' },
-  { name: 'GS칼텍스',             sal: 7000,  cat: 'chem', tier: 'a' },
-  { name: 'GS건설',               sal: 7000,  cat: 'chem', tier: 'a' },
-  { name: '두산에너빌리티',       sal: 7000,  cat: 'car',  tier: 'a' },
-  { name: 'HMM',                  sal: 7000,  cat: 'chem', tier: 'a' },
-  { name: '네이버',               sal: 7000,  cat: 'it',   tier: 'a' },
-  { name: '넥슨',                 sal: 7000,  cat: 'it',   tier: 'a' },
-  { name: 'KT',                   sal: 7000,  cat: 'it',   tier: 'a' },
-  { name: 'LG전자',               sal: 6500,  cat: 'car',  tier: 'b' },
-  { name: 'LG CNS',               sal: 6500,  cat: 'it',   tier: 'b' },
-  { name: 'LG이노텍',             sal: 6500,  cat: 'semi', tier: 'b', note: '광학 외' },
-  { name: '한화오션',             sal: 6500,  cat: 'car',  tier: 'b' },
-  { name: 'LS전선',               sal: 6500,  cat: 'chem', tier: 'b' },
-  { name: '두산밥캣',             sal: 6500,  cat: 'car',  tier: 'b' },
-  { name: '카카오',               sal: 6500,  cat: 'it',   tier: 'b' },
-  { name: '고려아연',             sal: 6500,  cat: 'chem', tier: 'b' },
-  { name: 'CJ올리브영',           sal: 6500,  cat: 'fin',  tier: 'b' },
-  { name: '대한항공',             sal: 6500,  cat: 'car',  tier: 'b' },
-  { name: '삼성전자 DX(VD·DA)',   sal: 6000,  cat: 'semi', tier: 'b', note: '12% 기준' },
-  { name: '삼성SDS',              sal: 6000,  cat: 'it',   tier: 'b' },
-  { name: '삼성전기',             sal: 6000,  cat: 'semi', tier: 'b' },
-  { name: '삼성중공업',           sal: 6000,  cat: 'car',  tier: 'b' },
-  { name: 'LG에너지솔루션',       sal: 6000,  cat: 'chem', tier: 'b' },
-  { name: 'LG화학',               sal: 6000,  cat: 'chem', tier: 'b' },
-  { name: 'LG디스플레이',         sal: 6000,  cat: 'semi', tier: 'b' },
-  { name: '롯데케미칼',           sal: 6000,  cat: 'chem', tier: 'b' },
-  { name: 'CJ제일제당',           sal: 6000,  cat: 'chem', tier: 'b' },
-  { name: '엔씨소프트',           sal: 6000,  cat: 'it',   tier: 'b' },
-  { name: '현대엘리베이터',       sal: 6000,  cat: 'car',  tier: 'b' },
-  { name: '삼성SDI',              sal: 5500,  cat: 'semi', tier: 'c' },
-  { name: '한국타이어',           sal: 5500,  cat: 'car',  tier: 'c' },
-  { name: '금호타이어',           sal: 5500,  cat: 'car',  tier: 'c' },
-  { name: '효성중공업',           sal: 5500,  cat: 'chem', tier: 'c' },
-  { name: '하이트진로',           sal: 5500,  cat: 'chem', tier: 'c' },
-  { name: 'CJ대한통운',           sal: 5000,  cat: 'car',  tier: 'c' },
-  { name: 'GS리테일',             sal: 5000,  cat: 'fin',  tier: 'c' },
-  { name: '롯데칠성',             sal: 5000,  cat: 'chem', tier: 'c' },
-  { name: '코오롱인더스트리',     sal: 5000,  cat: 'chem', tier: 'c' },
+export const SALARY_TIER_INTRO = [
+  `내 연봉이 어느 정도인지 알고 싶을 때 평균 연봉과 비교하면 실제보다 낮게 느껴지기 쉽습니다. 연봉이 아주 높은 일부가 평균을 끌어올리기 때문입니다. ${WAGE_YEAR}년 직장인의 평균 연봉은 ${formatMan(AVERAGE)}이지만, 줄을 세웠을 때 한가운데 있는 사람의 연봉은 ${formatMan(MEDIAN)}입니다. 평균만큼 받으면 이미 ${pct(AVERAGE)}에 듭니다.`,
+  `이 계산기는 국세청이 연말정산을 한 직장인 2,107만 8,535명을 연봉 순서로 줄 세워 공개한 자료를 씁니다. 국세청은 상위 1%를 0.1%씩, 나머지를 1%씩 나눠 구간마다 평균 연봉을 알려줍니다. 구간이 바뀌는 정확한 금액은 공개하지 않아 이웃한 구간의 평균을 이어 계산합니다. 상위 0.1% 안쪽은 더 자세히 나누지 못합니다.`,
+  `결과가 생각보다 높게 나올 수 있습니다. 자료에는 그해 중간에 입사하거나 퇴사한 사람, 짧은 시간만 일한 사람도 들어 있습니다. 이런 사람은 1년 동안 받은 금액이 적어 아래쪽 순위를 채웁니다. 1년 내내 전일제로 일한 사람끼리만 비교하면 순위는 이보다 낮아집니다.`,
+  `S·A·B·C 티어는 순위를 알아보기 쉽게 비교계산소가 나눈 구분입니다. 정부나 회사가 정한 등급이 아닙니다. 대기업 평균 연봉도 근속이 긴 직원까지 더한 금액이라 신입이나 저연차와 바로 비교하기 어렵습니다. 이직할 때는 같은 직무와 연차의 제안 금액을 함께 확인하세요.`,
 ];
-
-export const OVERALL_AVG = Math.round(
-  SALARY_TIER_DATA.reduce((s, c) => s + c.sal, 0) / SALARY_TIER_DATA.length
-);
 
 export const SALARY_TIER_FAQ = [
-  {
-    q: '야근수당은 왜 포함하지 않나요?',
-    a: '고정 OT·교대수당·현장수당은 회사마다 지급 방식이 달라 단순 비교가 불가능합니다. 계약연봉+현금성 성과급(OPI) 기준으로만 포함해야 같은 조건에서 비교할 수 있습니다.',
-  },
-  {
-    q: '삼성전자가 사업부마다 다른 이유는?',
-    a: 'DS(반도체)·DX(MX, VD/DA 등) 부문별로 성과급 비율이 다릅니다. DS 47%, DX MX 50%, VD·DA 12% 등 사업부 실적 연동 비율 차이로 영끌 연봉이 크게 달라집니다.',
-  },
-  {
-    q: '상위 %는 어떻게 계산하나요?',
-    a: `비교 기업 ${SALARY_TIER_DATA.length}곳 가운데 추정 연봉이 내 연봉 이상인 기업의 비율입니다. 숫자가 작을수록 위쪽입니다. 예를 들어 9,000만원이면 9,000만원 이상인 기업이 ${SALARY_TIER_DATA.filter((c) => c.sal >= 9000).length}곳이라 상위 약 ${Math.round((SALARY_TIER_DATA.filter((c) => c.sal >= 9000).length / SALARY_TIER_DATA.length) * 100)}%입니다. 전체 직장인 가운데 순위가 아니라 이 표의 기업들과 비교한 위치입니다.`,
-  },
-  {
-    q: '이 데이터를 이직 협상에 써도 되나요?',
-    a: '현직자 커뮤니티 기반 추정치라 공식 자료가 아닙니다. 참고 수준으로 활용하되, 실제 협상에는 공채 공고·잡플래닛·링커리어 등 공식 채널 자료를 함께 확인하세요.',
-  },
-  {
-    q: 'S티어 기업은 모두 들어가기 쉬운가요?',
-    a: 'SK하이닉스·ASML·현대차 등 S티어는 경쟁률이 매우 높습니다. 특히 ASML은 채용 인원 자체가 적어 진입장벽이 높습니다. 연봉 외에도 성장 가능성, 워라밸, 업무 환경을 함께 고려하는 것이 중요합니다.',
-  },
+  { q: "연봉 상위 10%는 얼마부터인가요?", a: `${WAGE_YEAR}년 기준 약 ${formatMan(CUTS.S)}부터입니다. 상위 1%는 약 ${formatMan(cut(1))}, 상위 20%는 약 ${formatMan(cut(20))}, 상위 30%는 약 ${formatMan(CUTS.A)}부터입니다. 국세청 구간 평균을 이어 구한 금액입니다.` },
+  { q: "연봉 1억 원이면 상위 몇 %인가요?", a: `${pct(10_000)}입니다. 직장인 100명 가운데 7~8번째에 해당합니다. 연봉 5,000만 원은 ${pct(5000)}, 7,000만 원은 ${pct(7000)}입니다.` },
+  { q: "직장인 중위 연봉은 얼마인가요?", a: `${WAGE_YEAR}년 기준 약 ${formatMan(MEDIAN)}입니다. 평균 ${formatMan(AVERAGE)}보다 ${formatMan(AVERAGE - MEDIAN)} 낮습니다. 뉴스에 나온 3,417만 원은 상위 49~50% 구간의 평균이라 조금 다릅니다.` },
+  { q: "성과급도 넣어야 하나요?", a: "네. 1년 동안 받은 기본급, 수당, 상여금, 성과급을 모두 더한 세전 금액을 넣으세요. 근로소득 원천징수영수증의 총급여가 가장 정확합니다. 월 20만 원까지의 식대처럼 세금을 내지 않는 돈과 퇴직금은 빼세요." },
+  { q: "왜 2024년 자료를 쓰나요?", a: "국세청이 공개한 가장 최근 자료입니다. 2025년 소득 자료는 2027년 2월 26일에 올라올 예정입니다. 그 뒤 임금이 올랐다면 지금 연봉의 순위는 결과보다 조금 낮을 수 있습니다." },
+  { q: "예전에 있던 기업별 티어는 왜 바뀌었나요?", a: `이전 목록은 온라인 커뮤니티 글을 바탕으로 한 추정 금액이었습니다. 지금은 사업보고서에서 확인한 대기업 ${COMPANY_PAY.length}곳의 2025년 평균 연봉만 보여줍니다. 확인하지 못한 회사는 뺐습니다.` },
 ];
 
-export const SALARY_TIER_AFFILIATE = {
-  career: {
-    title: '이직·연봉 협상 준비, 이 책들로 시작하세요',
-    context: '연봉 비교 후 이직이나 협상을 준비하는 분들을 위한 현직자 추천 도서입니다.',
-    products: [
-      {
-        title: '이직 바이블',
-        desc: '후회 없는 성공적인 이직 플랜, 퇴직사유 경력기술서',
-        tag: '이직 필독',
-        url: 'https://link.coupang.com/a/efCyLT',
-      },
-      {
-        title: '연봉 3억 주부가 알려주는 영업의 비밀',
-        desc: '연봉 협상 실전 가이드. 언제, 어떻게, 얼마나 올릴 수 있는지 단계별 전략 수록',
-        tag: '연봉 협상',
-        url: 'https://link.coupang.com/a/efCCbQ',
-      },
-      {
-        title: '코스피 1만 넥스트 레벨 ',
-        desc: '전 국민 주주 시대 박시동의 실전 투자 비법',
-        tag: '재테크',
-        url: 'https://link.coupang.com/a/efCEW3',
-      },
-    ],
-  },
-};
+export const SALARY_TIER_BOOKS = [
+  { tag: "이직", title: "이직 바이블", desc: "퇴직 사유와 경력기술서 준비를 다룬 책", url: "https://link.coupang.com/a/efCyLT" },
+  { tag: "영업", title: "연봉 3억 주부가 알려주는 영업의 비밀", desc: "영업 직무 경험을 담은 책", url: "https://link.coupang.com/a/efCCbQ" },
+  { tag: "재테크", title: "코스피 1만 넥스트 레벨", desc: "주식 투자를 다룬 책", url: "https://link.coupang.com/a/efCEW3" },
+];
