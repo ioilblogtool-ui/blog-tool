@@ -350,6 +350,6 @@ export const UBC_FAQ: PageFaqItem[] = [
 
 export const UBC_RELATED_LINKS: RelatedLinkItem[] = [
   { href: UBG_TOOL_HREF, label: "미국 빅테크 연봉 계산기" },
-  { href: "/reports/it-salary-top10/", label: "IT 업계 신입 초봉 TOP 10" },
+  { href: "/reports/it-salary-top10/", label: "국내 IT 기업 연봉 순위" },
   { href: "/tools/us-stock-exchange-profit-calculator/", label: "미국주식 환차익 계산기" },
 ];

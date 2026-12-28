@@ -234,10 +234,10 @@ export const BS_NEXT_REPORTS = {
     },
     {
       href: "/reports/it-salary-top10/",
-      title: "IT 업계 신입 초봉 TOP 10 연봉·복지 비교",
-      desc: "네이버, 카카오, SK텔레콤, 현대오토에버 등 주요 IT 기업의 초봉과 복지 포인트를 비교합니다.",
-      badges: ["IT", "TOP 10"],
-      cta: "IT 업계 초봉 리포트 보기",
+      title: "IT 기업 연봉 순위",
+      desc: "네이버, 카카오, SK텔레콤 등 상장 IT 기업 28곳의 평균 연봉을 사업보고서로 비교합니다.",
+      badges: ["IT", "28곳"],
+      cta: "IT 기업 연봉 순위 보기",
     },
     {
       href: "/reports/insurance-salary-bonus-comparison-2026/",
