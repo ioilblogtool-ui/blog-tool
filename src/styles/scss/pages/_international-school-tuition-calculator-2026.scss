@@ -1,207 +1,276 @@
 .ist-page {
+  --ist-line: #dbe7e2;
+  --ist-accent: #0f6e56;
+
   .ist-input-panel,
   .ist-section {
-    border: 1px solid #dbe7e2;
+    border: 1px solid var(--ist-line);
     border-radius: 8px;
     background: #fff;
-    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
   }
 
   .ist-section {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
     padding: 20px;
     margin-bottom: 16px;
+    scroll-margin-top: 6rem;
+
+    @media (max-width: 480px) {
+      padding: 16px;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
   }
 
-  .ist-input-section {
-    margin-bottom: 14px;
-  }
-
-  // ── 모드 칩 (기숙 선택 토글, CODE_SKILL.md 패턴) ──────────
-  .mode-chip {
+  .ist-check {
     display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-size: 0.9rem;
+    font-weight: 600;
 
-    input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    span {
-      width: 100%;
-      padding: 10px 14px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      text-align: left;
-      cursor: pointer;
-      border: 1px solid #dbe7e2;
-      border-radius: 8px;
-      background: #f7fbfa;
-      color: #475569;
-    }
-
-    input:checked + span {
-      border-color: #1a56db;
-      background: #eaf0fd;
-      color: #1a56db;
-    }
-
-    &.is-hidden {
+    &[hidden] {
       display: none;
     }
-  }
 
-  .ist-total-years-line {
-    color: #475569;
-    font-size: 0.85rem;
-    margin: 0;
+    input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--ist-accent);
+    }
   }
 
   .ist-insight {
-    background: #f7fbfa;
-    border: 1px solid #dbe7e2;
-    border-radius: 8px;
-    padding: 0.75rem 0.9rem;
-    font-size: 0.85rem;
-    color: #334155;
     margin: 0;
-    line-height: 1.5;
+    line-height: 1.65;
   }
 
-  .ist-chart-panel {
-    border: 1px solid #dbe7e2;
-    border-radius: 8px;
-    padding: 1rem;
-
-    .ist-chart-wrap {
-      position: relative;
-      height: 320px;
-    }
-  }
-
-  .ist-first-year-total {
-    font-size: 1.3rem;
-    font-weight: 700;
-    margin: 0;
-  }
-
-  .ist-note {
-    color: var(--color-text-muted);
-    font-size: 0.82rem;
-    margin: 0;
-  }
-
-  .ist-source-row {
-    margin-bottom: 0.4rem;
-  }
-
-  .ist-source-badge {
-    display: inline-flex;
-    gap: 0.3rem;
-    font-size: 0.78rem;
-    color: var(--color-text-muted);
-
-    a {
-      color: #1a56db;
-    }
-  }
-
-  .ist-data-warning {
-    margin-top: 0.5rem;
-    padding: 0.6rem 0.8rem;
-    background: #fff7ed;
-    border: 1px solid #fb923c;
-    border-radius: 8px;
-    font-size: 0.82rem;
-
-    &.is-hidden {
-      display: none;
-    }
-  }
-
-  .ist-region-tab-row {
-    display: flex;
-    gap: 0.5rem;
-    margin-bottom: 0.75rem;
-  }
-
-  .ist-tab-btn {
-    border: 1px solid #dbe7e2;
-    border-radius: 999px;
-    padding: 0.4rem 0.9rem;
-    background: transparent;
-    font-size: 0.85rem;
-    cursor: pointer;
-
-    &.is-active {
-      background: #1a56db;
-      border-color: #1a56db;
-      color: #fff;
-    }
-  }
-
-  .ist-mini-compare-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.88rem;
-
-    th,
-    td {
-      border-bottom: 1px solid #dbe7e2;
-      padding: 0.55rem 0.7rem;
-      text-align: left;
-    }
-
-    th {
-      color: var(--color-text-muted);
-      font-size: 0.75rem;
-      font-weight: 700;
-    }
-  }
-
-  [data-region-row].is-hidden {
-    display: none;
-  }
-
-  .ist-cta-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .ist-cta-card {
+  .ist-notes {
     display: grid;
     gap: 6px;
-    padding: 14px;
-    border: 1px solid #dbe7e2;
-    border-radius: 8px;
-    background: #fff;
-    color: inherit;
-    text-decoration: none;
+    margin: 0;
+    padding-left: 1.1rem;
+    color: #475569;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
 
-    strong {
-      color: #111827;
+  .ist-source {
+    margin: 0;
+    color: #475569;
+    font-size: 0.82rem;
+  }
+
+  .ist-source a,
+  .ist-school-list a {
+    color: var(--ist-accent);
+    text-decoration: underline;
+  }
+
+  .ist-rank {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px 12px;
+      font-weight: 600;
       font-size: 0.92rem;
     }
 
-    span {
-      color: var(--color-text-muted);
-      font-size: 0.78rem;
+    i {
+      grid-column: 1 / -1;
+      height: 8px;
+      width: var(--w);
+      border-radius: 4px;
+      background: var(--ist-accent);
     }
+  }
 
-    &:hover {
-      border-color: #1a56db;
-    }
+  small {
+    color: #64748b;
+    font-size: 0.78rem;
+    font-weight: 400;
   }
 
   .table-wrap {
     overflow-x: auto;
   }
 
-  @media (max-width: 720px) {
-    .ist-cta-grid {
-      grid-template-columns: 1fr;
+  .ist-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    word-break: keep-all;
+
+    th,
+    td {
+      border-bottom: 1px solid var(--ist-line);
+      padding: 0.6rem 0.7rem;
+      text-align: left;
+      vertical-align: top;
     }
+
+    thead th {
+      color: #475569;
+      font-size: 0.78rem;
+    }
+
+    th small,
+    td small {
+      display: block;
+      margin-top: 2px;
+    }
+  }
+
+  .table-wrap .ist-table {
+    min-width: 34rem;
+  }
+
+  tbody th[scope="rowgroup"] {
+    background: #f3f8f6;
+  }
+
+  .ist-school-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (max-width: 720px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    p {
+      margin: 4px 0 0;
+      font-size: 0.86rem;
+      line-height: 1.6;
+    }
+  }
+
+  .ist-timeline {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+
+    dt {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    dd {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  }
+
+  // 나라별 펼침 항목 (SeaSchoolCountryDetail)
+  .kvsa-detail-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .kvsa-detail {
+    min-width: 0;
+    scroll-margin-top: 6rem;
+    border: 1px solid var(--ist-line);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-wrap: anywhere;
+
+    summary {
+      cursor: pointer;
+    }
+
+    > summary {
+      font-weight: 700;
+      color: var(--ist-accent);
+    }
+
+    > section {
+      margin-top: 1.5rem;
+    }
+
+    section > details {
+      margin-block: 0.6rem;
+    }
+  }
+
+  .kvsa-compare-table {
+    width: 100%;
+    min-width: 34rem;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+
+    th,
+    td {
+      border-bottom: 1px solid var(--ist-line);
+      padding: 0.55rem 0.7rem;
+      text-align: left;
+      vertical-align: top;
+    }
+  }
+
+  .kvsa-school-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+
+    @media (max-width: 720px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .kvsa-kr-card {
+    h4 {
+      margin: 0 0 0.3rem;
+    }
+
+    p {
+      margin: 0 0 0.3rem;
+      font-size: 0.86rem;
+    }
+  }
+
+  .kvsa-kr-card__value {
+    font-weight: 700;
+    color: var(--ist-accent);
+  }
+
+  .kvsa-confidence {
+    color: #92400e;
+    font-weight: 600;
+    white-space: nowrap;
+
+    &[data-official="true"] {
+      color: var(--ist-accent);
+    }
+  }
+
+  .kvsa-kr-card .kvsa-data-note {
+    color: #92400e;
+    font-size: 0.8rem;
+  }
+
+  .op-message {
+    color: #475569;
+    font-size: 0.86rem;
   }
 }

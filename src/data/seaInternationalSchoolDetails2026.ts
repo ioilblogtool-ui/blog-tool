@@ -1,8 +1,8 @@
 import {
   SAC_SCHOOLS, SAC_LIVING_COSTS, SAC_FX_RATES, type SeaSchoolProfile,
-} from "./southeastAsiaInternationalSchoolCostCalculator2026";
+} from "./southeastAsiaInternationalSchoolCostCalculator2026.ts";
 
-// 한국 vs 동남아 국제학교 리포트의 나라별 펼침 항목. 학비·생활비·환율은 비용 계산기 데이터를 그대로 쓴다.
+// 국제학교 학비 계산기의 나라별 펼침 항목. 학비·생활비·환율은 비용 계산기 데이터를 그대로 쓴다.
 type CityDef = { key: SeaSchoolProfile["city"]; label: string };
 type CountryDef = {
   id: "malaysia" | "thailand" | "vietnam";
@@ -85,7 +85,7 @@ const COUNTRIES: CountryDef[] = [
       {
         question: "말레이시아 국제학교는 한국 국제학교보다 저렴한가요?",
         answer:
-          "학비만 비교하면 대체로 낮은 편입니다. 하지만 부모가 동반 거주할 경우 생활비가 추가되므로, 정확한 비교는 학비와 생활비를 함께 계산하는 것이 중요합니다. 한국과의 총비용 비교는 관련 리포트와 계산기를 참고하세요.",
+          "학비만 비교하면 대체로 낮은 편입니다. 하지만 부모가 동반 거주할 경우 생활비가 추가되므로, 정확한 비교는 학비와 생활비를 함께 계산하는 것이 중요합니다. 이 페이지의 계산기에서 학교를 바꿔 가며 비교할 수 있습니다.",
       },
     ],
   },
@@ -146,7 +146,7 @@ const COUNTRIES: CountryDef[] = [
       {
         question: "베트남 국제학교 학비는 어떤 통화로 확인해야 하나요?",
         answer:
-          "베트남 국제학교는 보통 베트남 동(VND)으로 학비를 고지하지만, 계약서나 안내 자료에 미국 달러(USD) 환산액을 함께 표기하는 경우도 많습니다. 이 페이지는 VND 기준으로 정리했으며, 원화 환산은 계산기에서 확인할 수 있습니다.",
+          "베트남 국제학교는 보통 베트남 동(VND)으로 학비를 고지하지만, 계약서나 안내 자료에 미국 달러(USD) 환산액을 함께 표기하는 경우도 많습니다. 이 페이지는 VND 기준으로 정리했으며, 원화 환산액은 학비 표에 함께 적었습니다.",
       },
       {
         question: "AISVN(American International School Vietnam)은 왜 이 페이지에 없나요?",
