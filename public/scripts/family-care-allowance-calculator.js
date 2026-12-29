@@ -1,4 +1,4 @@
-import { careAllowanceMonths, careIncomeLimit } from "./care-support-core.js?v=20261229a";
+import { careAllowanceMonths, careHouseholdSize, careIncomeLimit } from "./care-support-core.js?v=20261229a";
 import { shareFormUrl } from "./form-share-url.js?v=20261226a";
 
 (() => {
@@ -103,7 +103,7 @@ import { shareFormUrl } from "./form-share-url.js?v=20261226a";
     $('[data-fcac-result="judgement"]').textContent = judgementLabel(result.judgement);
     $('[data-fcac-result="ageCheck"]').textContent = result.isAgeEligible ? "충족" : "미충족";
     $('[data-fcac-result="incomeCheck"]').textContent = !result.isIncomeKnown ? "보험료 입력 필요" : result.isIncomeEligible ? "충족" : "미충족";
-    $('[data-fcac-result="incomeBadge"]').textContent = `${state.applyYear}년 ${Math.min(Math.max(state.householdSize, 1), 10)}인 ${cfg.labels.insurance[state.insuranceType].slice(0, 2)} 기준 ${won(result.incomeLimit)} (참고)`;
+    $('[data-fcac-result="incomeBadge"]').textContent = `${state.applyYear}년 ${careHouseholdSize(state.householdSize)}인 ${cfg.labels.insurance[state.insuranceType].slice(0, 2)} 기준 ${won(result.incomeLimit)} (참고)`;
     $('[data-fcac-result="careHoursCheck"]').textContent = result.isCareHoursEligible ? "충족" : "미충족";
     $('[data-fcac-result="regionCheck"]').textContent = "확인 필요";
     $('[data-fcac-result="monthlyAmount"]').textContent = result.judgement === "likely" ? won(result.monthlyAmount) : "조건 충족 시 " + won(result.monthlyAmount);
