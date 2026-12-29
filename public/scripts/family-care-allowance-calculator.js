@@ -1,4 +1,4 @@
-import { careAllowanceMonths } from "./care-support-core.js?v=20261226a";
+import { careAllowanceMonths, careIncomeLimit } from "./care-support-core.js?v=20261229a";
 import { shareFormUrl } from "./form-share-url.js?v=20261226a";
 
 (() => {
@@ -19,6 +19,7 @@ import { shareFormUrl } from "./form-share-url.js?v=20261226a";
     childCount: 1,
     householdSize: 3,
     healthInsuranceFee: 270000,
+    insuranceType: "employee",
     careGapReason: "dual_income",
     monthlyCareHours: 40,
   };
@@ -43,10 +44,9 @@ import { shareFormUrl } from "./form-share-url.js?v=20261226a";
     const isCareGapEligible = s.careGapReason !== "none";
     const isCareHoursEligible = s.monthlyCareHours >= cfg.minCareHours;
 
-    const householdKey = Math.min(Math.max(s.householdSize, 1), 6);
-    const incomeEntry = cfg.incomeThreshold[householdKey] || cfg.incomeThreshold[6];
+    const incomeLimit = careIncomeLimit(cfg.incomeThreshold, { year: s.applyYear, householdSize: s.householdSize, insuranceType: s.insuranceType });
     const isIncomeKnown = s.healthInsuranceFee > 0;
-    const isIncomeEligible = isIncomeKnown && s.healthInsuranceFee <= incomeEntry.value;
+    const isIncomeEligible = isIncomeKnown && s.healthInsuranceFee <= incomeLimit;
 
     const childCountKey = Math.min(Math.max(s.childCount, 1), 3);
     const monthlyAmount = cfg.monthlyAmountByChild[childCountKey] || 0;
@@ -64,7 +64,7 @@ import { shareFormUrl } from "./form-share-url.js?v=20261226a";
       isCareHoursEligible,
       isIncomeKnown,
       isIncomeEligible,
-      incomeEntry,
+      incomeLimit,
       monthlyAmount,
       maxMonths,
       payableMonths,
@@ -87,6 +87,7 @@ import { shareFormUrl } from "./form-share-url.js?v=20261226a";
     state.childCount = num($('[data-fcac="childCount"]')?.value, 1);
     state.householdSize = num($('[data-fcac="householdSize"]')?.value, 3);
     state.healthInsuranceFee = num($('[data-fcac="healthInsuranceFee"]')?.value);
+    state.insuranceType = $('[data-fcac="insuranceType"]')?.value || "employee";
     state.careGapReason = $('[data-fcac="careGapReason"]')?.value || "none";
     state.monthlyCareHours = num($('[data-fcac="monthlyCareHours"]')?.value);
   }
@@ -102,7 +103,7 @@ import { shareFormUrl } from "./form-share-url.js?v=20261226a";
     $('[data-fcac-result="judgement"]').textContent = judgementLabel(result.judgement);
     $('[data-fcac-result="ageCheck"]').textContent = result.isAgeEligible ? "충족" : "미충족";
     $('[data-fcac-result="incomeCheck"]').textContent = !result.isIncomeKnown ? "보험료 입력 필요" : result.isIncomeEligible ? "충족" : "미충족";
-    $('[data-fcac-result="incomeBadge"]').textContent = `(${result.incomeEntry.badge})`;
+    $('[data-fcac-result="incomeBadge"]').textContent = `${state.applyYear}년 ${Math.min(Math.max(state.householdSize, 1), 10)}인 ${cfg.labels.insurance[state.insuranceType].slice(0, 2)} 기준 ${won(result.incomeLimit)} (참고)`;
     $('[data-fcac-result="careHoursCheck"]').textContent = result.isCareHoursEligible ? "충족" : "미충족";
     $('[data-fcac-result="regionCheck"]').textContent = "확인 필요";
     $('[data-fcac-result="monthlyAmount"]').textContent = result.judgement === "likely" ? won(result.monthlyAmount) : "조건 충족 시 " + won(result.monthlyAmount);
