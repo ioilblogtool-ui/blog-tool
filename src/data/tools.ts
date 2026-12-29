@@ -1743,14 +1743,14 @@ export const tools: ToolMeta[] = [
   {
     slug: "postnatal-care-cost",
     title: "산후도우미 비용 계산기",
-    description: "거주 지역, 출산 유형, 소득 구간, 이용 기간을 입력하면 2026년 산모·신생아 건강관리 지원사업 기준 정부지원금과 예상 본인부담금을 계산합니다.",
+    description: "거주 지역, 출산 유형, 소득 구간, 이용 기간을 입력하면 2027년 산모·신생아 건강관리 지원사업 기준 정부지원금과 예상 본인부담금을 계산합니다.",
     order: 27.35,
     eyebrow: "출산·산후관리",
     category: "출산·육아 제도",
     iframeReady: true,
     badges: ["신규", "출산", "정부지원"],
     previewStats: [
-      { label: "기준", value: "2026년 공개표", context: "공식 산모·신생아 지원사업" },
+      { label: "기준", value: "2027년 공개표", context: "공식 산모·신생아 지원사업" },
       { label: "지원 유형", value: "단축·표준·연장형" },
     ],
   },
