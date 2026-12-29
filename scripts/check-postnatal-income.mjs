@@ -9,14 +9,14 @@ const configText = html.match(/id="pnceiConfig"[^>]*>([\s\S]*?)<\/script>/)[1];
 // 화면 요소는 모두 없는 것으로 두고, 이벤트 연결 앞까지만 실행한다
 const source = read("../public/scripts/postnatal-care-income-eligibility.js").split("\n[fields.region")[0];
 const document = { getElementById: (id) => (id === "pnceiConfig" ? { textContent: configText } : null), querySelectorAll: () => [] };
-const { calculate, premiumTotalNote, statusNote } =
-  new Function("document", `${source}\nreturn { calculate, premiumTotalNote, statusNote };`)(document);
+const { calculate, premiumTotalNote, statusNote, buildCostUrl } =
+  new Function("document", `${source}\nreturn { calculate, premiumTotalNote, statusNote, buildCostUrl };`)(document);
 
 const run = (input) => {
   const state = { judgeMode: "premium", region: "seoul", householdSize: 3, insuranceType: "employee", motherPremium: 180000, spousePremium: 90000,
     monthlyIncome: 0, dualIncome: true, birthType: "single", childOrder: "first", exceptionReasonKeys: [], ...input };
   const result = calculate(state);
-  return { ...result, sumNote: premiumTotalNote(state), note: statusNote(result, state), warningText: result.warnings.join(" ") };
+  return { ...result, sumNote: premiumTotalNote(state), note: statusNote(result, state), costUrl: buildCostUrl(result, state), warningText: result.warnings.join(" ") };
 };
 const four = { householdSize: 4, motherPremium: 300000, spousePremium: 200000 };
 
@@ -29,14 +29,19 @@ assert.deepEqual([r.premiumTotal, r.premiumLimit, r.differenceAmount, r.status, 
 
 r = run({ ...four, region: "gyeonggi" });
 assert.deepEqual([r.premiumTotal, r.differenceAmount, r.statusLabel, r.note, r.incomeTypeSuggestion], [400000, -39590, "경기 지원 여부 확인 필요", "보건소에 먼저 확인", "ra"]);
-assert.match(r.warningText, /하남·남양주·구리시/);
+assert.match(r.warningText, /경기도는 2026년 10월 1일 신청분부터/);
 assert.equal(run({ ...four, region: "gyeonggi", childOrder: "second" }).status, "region_check");
 assert.equal(run({ ...four, region: "incheon" }).statusLabel, "인천 지원 여부 확인 필요");
 assert.equal(run({ ...four, region: "incheon", childOrder: "second" }).status, "exception_check");
 assert.equal(run({ ...four, childOrder: "second" }).status, "exception_check");
 r = run({ ...four, region: "busan" });
 assert.deepEqual([r.status, r.note], ["over", "보건소 확인"]);
-assert.doesNotMatch(run({ region: "gyeonggi" }).warningText, /하남/);
+assert.doesNotMatch(run({ region: "gyeonggi" }).warningText, /경기도는/);
+
+// 비용 계산기로 넘길 때 지역도 함께 간다. 인천은 예외지원 사유를 체크했을 때만 ok=yes
+assert.equal(run({ ...four, region: "gyeonggi" }).costUrl, "/tools/postnatal-care-cost/?region=gyeonggi&inc=ra&bt=single&co=first");
+assert.match(run({ ...four, region: "incheon", exceptionReasonKeys: ["disabled"] }).costUrl, /region=incheon&.*ok=yes/);
+assert.doesNotMatch(run({ ...four, region: "gyeonggi", exceptionReasonKeys: ["disabled"] }).costUrl, /ok=/);
 
 r = run({ householdSize: 1, insuranceType: "mixed", motherPremium: 100000, spousePremium: 0 });
 assert.equal(r.premiumLimit, 138780);

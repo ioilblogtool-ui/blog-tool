@@ -272,7 +272,7 @@ function buildInterpretation(result, state) {
   }
   if (result.status === "region_check") {
     return state.region === "gyeonggi"
-      ? `입력한 ${compareTopic} 150% 기준을 초과할 가능성이 있습니다. 경기도 일부 보건소는 2026년 10월 1일 이후 신청분부터 150% 초과 가정을 지원하지 않습니다. 비용을 계산하기 전에 거주지 보건소에 지원 여부부터 확인하세요.`
+      ? `입력한 ${compareTopic} 150% 기준을 초과할 가능성이 있습니다. 경기도는 2026년 10월 1일 신청분부터 150% 초과 가정을 지원하지 않습니다. 기준을 정말 넘는지 거주지 보건소에 먼저 확인하세요.`
       : `입력한 ${compareTopic} 150% 기준을 초과할 가능성이 있습니다. 인천은 둘째 이상, 다태아 같은 예외지원 사유가 없으면 대상이 아닐 수 있습니다. 거주지 보건소에 먼저 확인하세요.`;
   }
   if (result.status === "exception_check") {
@@ -312,10 +312,12 @@ function renderExceptions(messages) {
 
 function buildCostUrl(result, state) {
   const params = new URLSearchParams();
-  params.set("inc", result.incomeTypeSuggestion);
   params.set("region", state.region);
+  params.set("inc", result.incomeTypeSuggestion);
   params.set("bt", state.birthType);
   params.set("co", state.childOrder);
+  // 서울·경기 밖은 예외지원 사유를 체크했으면 비용 계산기에서도 지원받는 것으로 계산한다
+  if (!["seoul", "gyeonggi"].includes(state.region) && state.exceptionReasonKeys.length > 0) params.set("ok", "yes");
   return `/tools/postnatal-care-cost/?${params.toString()}`;
 }
 

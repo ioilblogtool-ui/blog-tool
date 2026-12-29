@@ -24,27 +24,29 @@ for (const rate of config.POSTNATAL_CARE_RATES_2027) {
 }
 
 // 화면 요소는 모두 없는 것으로 두고, 이벤트 연결 앞까지만 실행한다
-const source = read("../public/scripts/postnatal-care-cost.js").split("\nObject.values(fields).forEach")[0];
+const source = read("../public/scripts/postnatal-care-cost.js").replaceAll("\r\n", "\n").split("\n// 지역마다 묻는 내용이")[0];
 const document = { getElementById: (id) => (id === "postnatalCareConfig" ? { textContent: configText } : null) };
 const { calculate } = new Function("document", `${source}\nreturn { calculate };`)(document);
 const run = (input) => {
-  const r = calculate({ startYear: 2027, region: "seoul", birthType: "single", childOrder: "first", staff: "base", incomeType: "tonghap", useVoucher: true,
+  const r = calculate({ startYear: 2027, region: "seoul", birthType: "single", childOrder: "first", staff: "base", incomeType: "tonghap", overIncomeOk: false, useVoucher: true,
     servicePeriod: "standard", careTimeType: "day", localSubsidy: 0, privateExtraCost: 0, ...input });
   return [r.totalPrice, r.governmentSubsidy, r.finalUserPayment, r.sourceBadge];
 };
 const over = { incomeType: "ra" };
 assert.deepEqual(run({}), [1512000, 1035000, 477000, "공식"]);
 assert.deepEqual(run({ startYear: 2026 }), [1464000, 1002000, 462000, "공식"]);
-assert.deepEqual(run({ ...over, region: "gyeonggi" }), [1512000, 0, 1512000, "확인 필요"]);
-assert.deepEqual(run({ ...over, region: "gyeonggi", childOrder: "second" }), [2268000, 0, 2268000, "확인 필요"]);
 assert.deepEqual(run(over), [1512000, 789000, 723000, "공식"]);
-assert.deepEqual(run({ ...over, region: "incheon" }), [1512000, 0, 1512000, "확인 필요"]);
+assert.deepEqual(run({ ...over, region: "gyeonggi" }), [1512000, 0, 1512000, "공식"]);
+assert.deepEqual(run({ ...over, region: "gyeonggi", childOrder: "second" }), [2268000, 0, 2268000, "공식"]);
+assert.deepEqual(run({ ...over, region: "incheon" }), [1512000, 0, 1512000, "공식"]);
 assert.deepEqual(run({ ...over, region: "incheon", childOrder: "second" }), [2268000, 1232000, 1036000, "공식"]);
 assert.deepEqual(run({ ...over, startYear: 2026, birthType: "triplet_plus", staff: "plus", servicePeriod: "short" }), [6408000, 4914000, 1494000, "공식"]);
-assert.deepEqual(run({ ...over, region: "gyeonggi", useVoucher: false }), [1512000, 0, 1512000, "공식"]);
 
-// 지원될 때의 금액에는 지자체 지원과 추가 비용도 들어간다
-const supported = calculate({ startYear: 2027, region: "gyeonggi", birthType: "single", childOrder: "first", staff: "base", incomeType: "ra", useVoucher: true,
-  servicePeriod: "standard", careTimeType: "day", localSubsidy: 100000, privateExtraCost: 50000 });
-assert.equal(supported.finalIfSupported, 673000);
+// 지원 여부를 확인하지 못한 지역의 첫째 단태아는 지원금 없이 계산하고 "확인 필요"로 표시한다
+for (const region of ["busan", "daegu", "daejeon", "gwangju", "local"]) {
+  assert.deepEqual(run({ ...over, region }), [1512000, 0, 1512000, "확인 필요"]);
+  assert.deepEqual(run({ ...over, region, overIncomeOk: true }), [1512000, 789000, 723000, "공식"]);
+  assert.deepEqual(run({ ...over, region, childOrder: "second" }), [2268000, 1232000, 1036000, "공식"]);
+  assert.deepEqual(run({ ...over, region, useVoucher: false }), [1512000, 0, 1512000, "공식"]);
+}
 console.log("OK");
