@@ -8,33 +8,29 @@ const resultCtaEl = document.getElementById("pncResultCta");
 
 const answers = {};
 
+// 병행은 예산과 일정이 되고, 조리원과 도우미 점수가 비슷할 때(3점 차 이내) 추천한다
 function calculateResult(qs, ans) {
-  const scores = { center: 0, helper: 0, hybrid: 0 };
+  const scores = { center: 0, helper: 0 };
+  let hybridPossible = false;
   qs.forEach((q) => {
-    const answer = ans[q.id];
-    if (!answer) return;
-    const target = answer === "yes" ? q.yesCareType : q.noCareType;
-    scores[target] += q.weight;
+    const target = ans[q.id] === "yes" ? q.yesCareType : q.noCareType;
+    if (target === "hybrid") hybridPossible = true;
+    else if (target) scores[target] += q.weight;
   });
-  const maxScore = Math.max(scores.center, scores.helper, scores.hybrid);
-  if (scores.hybrid === maxScore && scores.hybrid > 0) return "hybrid";
-  if (scores.center >= scores.helper) return "center";
-  return "helper";
+  if (hybridPossible && Math.abs(scores.center - scores.helper) <= 3) return "hybrid";
+  return scores.center >= scores.helper ? "center" : "helper";
 }
 
 function renderResult() {
-  const answeredCount = Object.keys(answers).length;
-  if (answeredCount === 0) {
-    if (resultTitleEl) resultTitleEl.textContent = "질문에 답하면 추천이 표시됩니다";
+  const left = questions.length - Object.keys(answers).length;
+  if (left > 0) {
+    if (resultTitleEl) resultTitleEl.textContent = left === questions.length ? "질문에 답하면 추천이 표시됩니다" : `질문 ${left}개가 남았습니다`;
     if (resultCopyEl) resultCopyEl.textContent = "";
     if (resultCtaEl) resultCtaEl.style.display = "none";
     return;
   }
 
-  const resultType = calculateResult(questions, answers);
-  const copy = resultCopy[resultType];
-  if (!copy) return;
-
+  const copy = resultCopy[calculateResult(questions, answers)];
   if (resultTitleEl) resultTitleEl.textContent = copy.title;
   if (resultCopyEl) resultCopyEl.textContent = copy.copy;
   if (resultCtaEl) {
@@ -86,25 +82,5 @@ function renderQuestions() {
   });
 }
 
-function initFaq() {
-  document.querySelectorAll(".pnc-faq-q").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const item = btn.closest(".pnc-faq-item");
-      if (!item) return;
-      const isOpen = item.classList.contains("is-open");
-      document.querySelectorAll(".pnc-faq-item.is-open").forEach((el) => el.classList.remove("is-open"));
-      if (!isOpen) item.classList.add("is-open");
-    });
-
-    btn.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        btn.click();
-      }
-    });
-  });
-}
-
 renderQuestions();
 renderResult();
-initFaq();

@@ -1105,13 +1105,12 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "postnatal-care-comparison-2026",
-    title: "2026 산후도우미 vs 산후조리원 완전 비교",
-    description: "산후조리원 2주 비용과 산후도우미 정부지원, 첫째·둘째·쌍태아 상황별 추천 기준을 비교합니다.",
+    title: "산후도우미 vs 산후조리원 비용 비교",
+    description: "산후조리원 2주 평균 436만원과 2027년 산후도우미 비용을 첫째·둘째·쌍둥이별로 비교합니다.",
     order: 34,
     category: "life",
     eyebrow: "산후조리 비교",
     tags: [{ label: "산후도우미", mod: "salary" }, { label: "산후조리원", mod: "salary" }, { label: "정부지원", mod: "salary" }],
-    isNew: true,
     badges: ["출산", "산후조리", "정부지원", "2026"],
   },
   {

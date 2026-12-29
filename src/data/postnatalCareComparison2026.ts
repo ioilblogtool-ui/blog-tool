@@ -1,3 +1,6 @@
+import { POSTNATAL_CARE_RATES_2027, type PostnatalCareRate } from "./postnatalCareCost.ts";
+import { PNCEI_THRESHOLDS_2027 } from "./postnatalCareIncomeEligibility.ts";
+
 export type DataBadge = "공식" | "참고" | "추정";
 
 export type CareType = "center" | "helper" | "hybrid";
@@ -24,7 +27,8 @@ export type DecisionQuestion = {
   id: string;
   question: string;
   yesCareType: CareType;
-  noCareType: CareType;
+  /** null 이면 "아니오"가 어느 쪽에도 점수를 주지 않는다 */
+  noCareType: CareType | null;
   weight: number;
 };
 
@@ -41,6 +45,7 @@ export type HybridScenario = {
   id: string;
   title: string;
   composition: string;
+  cost: string;
   budgetDirection: string;
   suitableFor: string[];
 };
@@ -62,47 +67,92 @@ export type FaqItem = {
   a: string;
 };
 
+/** 산후조리원 2주 기본요금 평균 (원).
+ *  한국소비자원 2026-12-22 발표, 2026년 9~10월 홈페이지 게시 요금 (전국 473곳 중 426곳). 확인일 2026-12-29 */
+export const PNC_CENTER_COST = { private: 4_360_000, metro: 4_710_000, nonMetro: 3_540_000, public: 1_790_000 };
+
+/** 47만 7천원처럼 읽기 쉬운 금액 */
+export const pncWon = (won: number) => {
+  const man = Math.floor(won / 10000);
+  const cheon = Math.round((won % 10000) / 1000);
+  return cheon ? `${man.toLocaleString("ko-KR")}만 ${cheon}천원` : `${man.toLocaleString("ko-KR")}만원`;
+};
+
+const helperRate = (match: Partial<PostnatalCareRate>, servicePeriod: PostnatalCareRate["servicePeriod"] = "standard") =>
+  POSTNATAL_CARE_RATES_2027.find((rate) =>
+    rate.incomeType === "tonghap" && rate.servicePeriod === servicePeriod &&
+    Object.entries(match).every(([key, value]) => rate[key as keyof PostnatalCareRate] === value))!;
+
+const FIRST = helperRate({ birthType: "single", childOrder: "first" });
+const FIRST_LONG = helperRate({ birthType: "single", childOrder: "first" }, "extended");
+const SECOND = helperRate({ birthType: "single", childOrder: "second" });
+const THIRD = helperRate({ birthType: "single", childOrder: "third_plus" });
+const TWIN = helperRate({ birthType: "twin", staff: "base" });
+const TWIN_PLUS = helperRate({ birthType: "twin", staff: "plus" });
+
+/** 산후도우미 2027년 비용 (기준중위소득 150% 이하) */
+export const PNC_HELPER_COSTS = [
+  { label: "첫째", staff: "", rate: FIRST },
+  { label: "첫째 (길게)", staff: "", rate: FIRST_LONG },
+  { label: "둘째", staff: "", rate: SECOND },
+  { label: "셋째 이상", staff: "", rate: THIRD },
+  { label: "쌍둥이", staff: "관리사 1명", rate: TWIN },
+  { label: "쌍둥이", staff: "관리사 2명", rate: TWIN_PLUS },
+].map(({ label, staff, rate }) => ({
+  label,
+  detail: [`${rate.serviceDays}일`, staff].filter(Boolean).join(" · "),
+  price: rate.totalPrice,
+  subsidy: rate.governmentSubsidy,
+  payment: rate.userPayment,
+}));
+
+// 1주 요금은 공개된 평균이 없어 2주 평균의 절반으로 본다
+const HYBRID_COST = PNC_CENTER_COST.private / 2 + FIRST.userPayment;
+const COST_GAP = PNC_CENTER_COST.private - FIRST.userPayment;
+const PREMIUM_LIMIT_3 = PNCEI_THRESHOLDS_2027.find((row) => row.householdSize === 3)!.employeePremiumLimit.toLocaleString("ko-KR");
+
 export const PNC_META = {
   slug: "postnatal-care-comparison-2026",
-  title: "2026 산후도우미 vs 산후조리원 완전 비교",
-  seoTitle: "산후도우미 vs 산후조리원 2026 | 비용 차이 얼마? 상황별 추천",
+  title: "산후도우미 vs 산후조리원 비용 비교",
+  seoTitle: "산후도우미 vs 산후조리원 비용 2026·2027 | 얼마 차이 날까",
   seoDescription:
-    "산후조리원 2주 평균 300만 원 vs 산후도우미 본인부담 30~80만 원. 첫째·둘째·쌍태아별로 뭐가 유리한지 2026 기준으로 바로 비교.",
-  updatedAt: "2026-04",
+    `산후조리원 2주는 평균 ${pncWon(PNC_CENTER_COST.private)}, 산후도우미 10일은 지원금을 빼고 ${pncWon(FIRST.userPayment)}입니다. 2027년 가격으로 둘째·쌍둥이 비용과 조리원 1주 병행 비용까지 비교합니다.`,
+  updatedAt: "2026-12-29",
   dataNote:
-    "이 리포트는 공개 자료와 지자체 안내를 바탕으로 작성한 비교 목적 자료입니다. 실제 지원금과 요금은 거주지, 소득 구간, 출산 순위, 제공기관에 따라 달라집니다.",
+    "산후조리원 요금은 한국소비자원이 2026년 9~10월 홈페이지 게시 요금을 조사한 평균입니다. 산후도우미 비용은 2027년 1월 1일 이후 시작하는 서비스의 공식 가격표입니다.",
 };
 
 export const PNC_HERO_STATS = [
   {
-    label: "산후조리원",
-    value: "2주 수백만 원대",
-    note: "지역·등급별 편차 큼",
-    badge: "참고" as DataBadge,
-  },
-  {
-    label: "산후도우미",
-    value: "5~20일 이상",
-    note: "정부 바우처 적용 가능",
+    label: "민간 산후조리원 2주",
+    value: `평균 ${pncWon(PNC_CENTER_COST.private)}`,
+    note: `일반실. 수도권 ${pncWon(PNC_CENTER_COST.metro)}, 그 밖 ${pncWon(PNC_CENTER_COST.nonMetro)}`,
     badge: "공식" as DataBadge,
   },
   {
-    label: "첫째 출산",
-    value: "조리원 선호",
-    note: "신생아 케어 학습 수요 높음",
-    badge: "추정" as DataBadge,
+    label: "공공 산후조리원 2주",
+    value: `평균 ${pncWon(PNC_CENTER_COST.public)}`,
+    note: "전국에 25곳뿐 (2025년 하반기)",
+    badge: "공식" as DataBadge,
   },
   {
-    label: "둘째 이상",
-    value: "도우미 선호",
-    note: "가정 동선 유지가 중요",
-    badge: "추정" as DataBadge,
+    label: "산후도우미 10일",
+    value: pncWon(FIRST.userPayment),
+    note: "첫째, 소득 150% 이하, 2027년 가격",
+    badge: "공식" as DataBadge,
+  },
+  {
+    label: "민간 조리원과의 차이",
+    value: `약 ${pncWon(COST_GAP)}`,
+    note: "첫째, 소득 150% 이하일 때",
+    badge: "참고" as DataBadge,
   },
 ];
 
 export const PNC_COMPARISON_ROWS: ComparisonRow[] = [
   { label: "이용 장소", center: "전문 시설 입소", helper: "자택 방문" },
-  { label: "대표 기간", center: "보통 2주", helper: "5일~20일 이상" },
+  { label: "대표 기간", center: "보통 2주", helper: "평일 5~20일 (삼태아 이상은 최대 40일)" },
+  { label: "평균 비용", center: `민간 ${pncWon(PNC_CENTER_COST.private)}, 공공 ${pncWon(PNC_CENTER_COST.public)}`, helper: `첫째 10일 ${pncWon(FIRST.userPayment)} (지원금을 뺀 금액)` },
   { label: "비용 구조", center: "대부분 본인부담, 일부 지자체 지원", helper: "정부 바우처 + 본인부담금" },
   { label: "식사", center: "조리원 식사 제공", helper: "가정식 또는 일부 지원" },
   { label: "신생아 케어", center: "24시간 관리 체계", helper: "정해진 방문 시간 내 관리" },
@@ -113,34 +163,34 @@ export const PNC_COMPARISON_ROWS: ComparisonRow[] = [
 
 export const PNC_COST_SUMMARY: CostSummary[] = [
   {
-    id: "center-national",
-    label: "산후조리원 전국 평균",
-    period: "2주 기준",
-    costRange: "약 370만 원대",
-    support: "일부 지자체 지원 가능",
-    outOfPocket: "대부분 본인부담",
-    badge: "참고",
-    note: "일반실 기준 공개 자료 기반 요약입니다.",
+    id: "center-private",
+    label: "민간 산후조리원 일반실",
+    period: "2주 평균",
+    costRange: pncWon(PNC_CENTER_COST.private),
+    support: "이용료를 깎아 주는 전국 공통 지원은 없음",
+    outOfPocket: "전액. 마사지 등은 따로",
+    badge: "공식",
+    note: "가장 싼 곳은 168만원, 가장 비싼 곳은 2,900만원으로 차이가 큽니다.",
   },
   {
-    id: "center-seoul",
-    label: "서울 산후조리원",
-    period: "2주 기준",
-    costRange: "약 490만 원대 이상 가능",
-    support: "공공·지자체 지원 여부 확인 필요",
-    outOfPocket: "지역과 시설 등급별 차이 큼",
-    badge: "참고",
-    note: "민간 조리원은 강남권·특실에서 고가 사례가 많습니다.",
+    id: "center-public",
+    label: "공공 산후조리원",
+    period: "2주 평균",
+    costRange: pncWon(PNC_CENTER_COST.public),
+    support: "지자체가 운영해 요금이 낮음",
+    outOfPocket: "전액. 지역 주민 감면은 시설마다 다름",
+    badge: "공식",
+    note: "전국 472곳 가운데 25곳뿐이라 예약 방법과 거주 조건부터 확인하세요.",
   },
   {
     id: "helper-standard",
-    label: "산후도우미 표준형",
-    period: "10일 예시",
-    costRange: "서비스 가격은 정부 고시·지역별 기준 확인",
-    support: "소득 구간·출산 순위별 차등",
-    outOfPocket: "지원금 차감 후 부담",
+    label: "산후도우미 (첫째)",
+    period: `${FIRST.serviceDays}일`,
+    costRange: pncWon(FIRST.userPayment),
+    support: `${pncWon(FIRST.totalPrice)} 중 ${pncWon(FIRST.governmentSubsidy)}`,
+    outOfPocket: pncWon(FIRST.userPayment),
     badge: "공식",
-    note: "산모·신생아 건강관리 지원사업 기준입니다.",
+    note: "기준중위소득 150% 이하, 2027년에 시작하는 서비스 기준입니다.",
   },
 ];
 
@@ -184,8 +234,8 @@ export const PNC_DECISION_QUESTIONS: DecisionQuestion[] = [
     id: "hybrid_possible",
     question: "조리원 1주 + 도우미 2주처럼 병행할 예산과 일정이 있나요?",
     yesCareType: "hybrid",
-    noCareType: "helper",
-    weight: 1,
+    noCareType: null,
+    weight: 0,
   },
 ];
 
@@ -199,14 +249,14 @@ export const PNC_RESULT_COPY: Record<CareType, { title: string; copy: string; ct
   helper: {
     title: "산후도우미 우선 검토",
     copy: "가정 동선 유지와 비용 절감이 중요한 조건입니다. 정부지원 대상 여부와 제공기관 매칭 품질을 확인하세요.",
-    cta: "출산 지원금 계산하기",
-    href: "/tools/birth-support-total/",
+    cta: "산후도우미 비용 계산하기",
+    href: "/tools/postnatal-care-cost/",
   },
   hybrid: {
     title: "조리원 + 산후도우미 병행 검토",
     copy: "초기 회복과 퇴소 후 적응을 모두 고려해야 하는 조건입니다. 조리원 1주 + 도우미 2주 같은 절충안을 비교하세요.",
-    cta: "육아휴직 현금흐름 보기",
-    href: "/tools/parental-leave-pay/",
+    cta: "산후도우미 비용 계산하기",
+    href: "/tools/postnatal-care-cost/",
   },
 };
 
@@ -250,21 +300,24 @@ export const PNC_HYBRID_SCENARIOS: HybridScenario[] = [
     id: "center-2w",
     title: "산후조리원 2주",
     composition: "조리원 2주 + 퇴소 후 가족 돌봄",
-    budgetDirection: "비용은 높지만 초기 회복과 교육 집중",
+    cost: `${pncWon(PNC_CENTER_COST.private)}`,
+    budgetDirection: `민간 일반실 평균입니다. 공공이면 ${pncWon(PNC_CENTER_COST.public)}입니다.`,
     suitableFor: ["첫째 출산", "회복 지원이 부족한 가정", "수유·목욕 교육이 필요한 가정"],
   },
   {
     id: "helper-3w",
     title: "산후도우미 3주",
-    composition: "산후도우미 표준·연장형 + 배우자 또는 가족 지원",
-    budgetDirection: "정부지원 적용 시 실부담금 절감 가능",
+    composition: "산후도우미 연장형 15일 + 배우자 또는 가족 지원",
+    cost: pncWon(FIRST_LONG.userPayment),
+    budgetDirection: "첫째, 소득 150% 이하일 때 지원금을 빼고 내는 돈입니다.",
     suitableFor: ["둘째 이상", "집에서 회복하고 싶은 가정", "첫째 아이 동선 유지가 필요한 가정"],
   },
   {
     id: "hybrid-1w-2w",
     title: "조리원 1주 + 산후도우미 2주",
     composition: "초기 회복은 시설, 퇴소 후 적응은 자택",
-    budgetDirection: "회복과 비용 절감의 절충안",
+    cost: `약 ${pncWon(HYBRID_COST)} (추정)`,
+    budgetDirection: "조리원 1주를 2주 평균의 절반으로 보고 도우미 10일을 더했습니다. 1주 요금은 조리원마다 다릅니다.",
     suitableFor: ["예산 부담이 있는 첫째 출산", "쌍태아·다태아", "퇴소 후 돌봄 공백이 걱정되는 가정"],
   },
 ];
@@ -272,15 +325,15 @@ export const PNC_HYBRID_SCENARIOS: HybridScenario[] = [
 export const PNC_SUPPORT_STEPS: SupportStep[] = [
   {
     title: "신청 시점",
-    detail: "보통 출산예정일 전부터 신청할 수 있으므로 임신 후기에는 거주지 보건소 기준을 먼저 확인합니다.",
+    detail: "출산 예정일 40일 전부터 출산 후 60일까지 보건소나 복지로에서 신청합니다. 미숙아 등은 기한이 다를 수 있습니다.",
   },
   {
     title: "지원 기준",
-    detail: "소득 구간, 출산 순위, 태아 유형, 예외지원 여부에 따라 정부지원금과 본인부담금이 달라집니다.",
+    detail: `기준중위소득 150% 이하가 기본입니다. 2027년 3인 직장가입자 가구는 월 건강보험료 ${PREMIUM_LIMIT_3}원까지입니다. 150%를 넘으면 지역에 따라 지원이 없을 수 있고, 경기도는 지원하지 않습니다.`,
   },
   {
     title: "이용 기간",
-    detail: "단축·표준·연장형 선택에 따라 5일, 10일, 15일, 20일 이상으로 달라질 수 있습니다.",
+    detail: "첫째는 5·10·15일, 둘째 이상과 쌍둥이는 10·15·20일 가운데 고릅니다. 길수록 하루당 지원금이 줄어 내는 돈이 빨리 늘어납니다.",
   },
   {
     title: "제공기관",
@@ -306,12 +359,52 @@ export const PNC_SAVING_TIPS = [
   "쌍태아·다태아는 조리원 추가요금과 도우미 인력 기준이 달라질 수 있으므로 단태아 견적으로 판단하지 않습니다.",
 ];
 
+/** 숫자의 근거. 확인일 2026-12-29 */
+export const PNC_SOURCES: RelatedLink[] = [
+  {
+    href: "https://www.etoday.co.kr/news/view/2663924",
+    type: "이투데이 2026-12-22",
+    title: "한국소비자원 산후조리원 요금 조사",
+    description: "민간 일반실 2주 436만원, 공공 179만원, 수도권 471만원, 비수도권 354만원.",
+  },
+  {
+    href: "https://www.senmoney.co.kr/news/39616",
+    type: "센머니 2026-12-22",
+    title: "같은 조사의 최저·최고 요금",
+    description: "473곳 중 426곳 조사. 민간 최저 168만원, 최고 2,900만원.",
+  },
+  {
+    href: "https://v.daum.net/v/20260314141002681",
+    type: "JIBS 2026-03-14",
+    title: "보건복지부 2025년 하반기 현황",
+    description: "전국 472곳 중 공공 25곳. 일반실 평균 372만원은 공공까지 포함한 값입니다.",
+  },
+  {
+    href: "https://www.dong.daegu.kr/health/contents.do?mid=0408020403",
+    type: "대구 동구 보건소",
+    title: "2027년 산후도우미 가격표",
+    description: "2027년 1월 1일 이후 이용자부터 적용하는 가격, 지원금, 본인부담금.",
+  },
+];
+
 export const PNC_RELATED_LINKS: RelatedLink[] = [
+  {
+    href: "/tools/postnatal-care-cost/",
+    type: "계산기",
+    title: "산후도우미 비용 계산기",
+    description: "지역, 소득, 이용 기간을 넣어 내가 낼 돈을 바로 계산합니다.",
+  },
+  {
+    href: "/tools/postnatal-care-income-eligibility/",
+    type: "계산기",
+    title: "산후도우미 소득기준 계산기",
+    description: "건강보험료로 2027년 지원 대상인지 확인합니다.",
+  },
   {
     href: "/reports/postpartum-center-cost-2026/",
     type: "관련 리포트",
-    title: "2026 산후조리원 비용 완전 비교",
-    description: "전국 평균, 서울, 공공·민간, 일반실·특실 비용을 더 자세히 비교합니다.",
+    title: "산후조리원 비용 비교",
+    description: "공공·민간, 일반실·특실 비용을 더 자세히 비교합니다.",
   },
   {
     href: "/tools/birth-support-total/",
@@ -335,12 +428,16 @@ export const PNC_RELATED_LINKS: RelatedLink[] = [
 
 export const PNC_FAQ: FaqItem[] = [
   {
+    q: "산후조리원 평균 비용이 자료마다 다른 이유는 무엇인가요?",
+    a: "조사 대상과 시기가 다르기 때문입니다. 436만원은 한국소비자원이 2026년 9~10월 민간 일반실 게시 요금을 모은 평균입니다. 372만원은 보건복지부가 집계한 2025년 하반기 일반실 평균으로 공공까지 들어 있습니다. 286만 5천원은 2023년에 출산한 산모가 평균 12.6일 동안 실제로 쓴 돈입니다. 지금 예약한다면 436만원이 가장 가깝습니다.",
+  },
+  {
     q: "산후조리원과 산후도우미 중 어느 쪽이 더 저렴한가요?",
-    a: "대체로 산후도우미가 더 저렴합니다. 산후조리원은 2주 기준 수백만 원대 비용이 발생하는 반면, 산후도우미는 정부 바우처 지원을 받을 수 있어 실부담금이 낮아질 수 있습니다. 다만 거주지, 소득 구간, 출산 순위, 서비스 기간에 따라 달라집니다.",
+    a: `산후도우미가 쌉니다. 민간 산후조리원 일반실 2주는 평균 ${pncWon(PNC_CENTER_COST.private)}이고, 산후도우미 10일은 첫째이면서 기준중위소득 150% 이하일 때 ${pncWon(FIRST.userPayment)}을 냅니다. 약 ${pncWon(COST_GAP)} 차이입니다. 지원금을 받지 못해도 10일 전체 가격은 ${pncWon(FIRST.totalPrice)}입니다. 다만 도우미는 낮에만 오고, 조리원은 밤에도 아기를 돌봐 주므로 같은 서비스는 아닙니다.`,
   },
   {
     q: "첫째 출산이면 산후조리원이 꼭 필요한가요?",
-    a: "꼭 필요한 것은 아니지만, 신생아 케어 경험이 적고 산모 회복 지원이 부족하다면 산후조리원이 도움이 될 수 있습니다. 비용 부담이 크다면 조리원 1주 + 산후도우미 2주 조합도 검토할 수 있습니다.",
+    a: `꼭 필요한 것은 아닙니다. 아기를 돌본 경험이 적고 밤에 도와줄 사람이 없다면 도움이 됩니다. 비용이 부담되면 조리원 1주와 산후도우미 10일을 묶는 방법이 있습니다. 조리원 1주를 2주 평균의 절반으로 보면 약 ${pncWon(HYBRID_COST)}입니다.`,
   },
   {
     q: "둘째 이상 출산이면 산후도우미가 더 나은가요?",
@@ -348,11 +445,11 @@ export const PNC_FAQ: FaqItem[] = [
   },
   {
     q: "산후도우미 정부지원은 누구나 받을 수 있나요?",
-    a: "산모·신생아 건강관리 지원사업은 소득 구간, 출산 순위, 태아 유형, 예외지원 여부에 따라 지원금이 달라집니다. 신청 전 거주지 보건소, 복지로, 지자체 안내에서 최신 기준을 확인해야 합니다.",
+    a: "기준중위소득 150% 이하면 받을 수 있습니다. 150%를 넘으면 사는 곳에 따라 다릅니다. 서울 송파구와 구로구는 지원하고, 경기도는 2026년 10월 1일 신청분부터 지원하지 않습니다. 둘째 이상이나 쌍둥이는 예외로 지원하는 지역이 많으니 보건소에 확인하세요.",
   },
   {
     q: "산후조리원 비용은 정부지원으로 차감되나요?",
-    a: "중앙정부 바우처가 산후조리원 기본 이용료를 직접 차감하는 구조는 제한적입니다. 일부 지자체 산후조리비 지원이나 공공 산후조리원 이용 가능 여부를 별도로 확인해야 합니다.",
+    a: "산후도우미처럼 이용료를 바로 깎아 주는 전국 공통 지원은 없습니다. 첫만남이용권으로 결제할 수 있는지는 조리원에 먼저 물어보세요. 경기도 산후조리비 50만원은 2026년 12월 31일 출생아까지이고, 산후조리비를 주는 시군구도 있습니다.",
   },
   {
     q: "산후도우미는 야간에도 이용할 수 있나요?",
@@ -360,7 +457,7 @@ export const PNC_FAQ: FaqItem[] = [
   },
   {
     q: "쌍둥이 출산은 어떤 방식을 추천하나요?",
-    a: "쌍둥이·다태아는 돌봄 강도가 높아 조리원과 산후도우미 병행을 검토하는 것이 현실적입니다. 조리원 추가요금, 신생아실 기준, 도우미 인력 배치 기준을 사전에 확인해야 합니다.",
+    a: `손이 많이 가므로 조리원과 산후도우미를 이어서 쓰는 방법을 검토할 만합니다. 2027년 쌍둥이 산후도우미 15일은 소득 150% 이하일 때 관리사 1명이면 ${pncWon(TWIN.userPayment)}, 2명이면 ${pncWon(TWIN_PLUS.userPayment)}을 냅니다. 조리원은 쌍둥이 추가 요금이 있는지 먼저 물어보세요.`,
   },
   {
     q: "산후우울감이 걱정되면 어떤 기준을 우선해야 하나요?",
