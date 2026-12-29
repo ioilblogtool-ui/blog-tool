@@ -21,6 +21,19 @@ export type ToolMeta = {
 
 export const tools: ToolMeta[] = [
   {
+    slug: "freelancer-vs-employee-calculator",
+    title: "정규직 vs 프리랜서 계산기 2027",
+    description: "연봉과 월 단가를 넣으면 세금·보험료·퇴직금·공백기까지 뺀 1년 차이와 본전 단가를 비교합니다.",
+    order: 0,
+    eyebrow: "이직·독립",
+    category: "연봉·이직",
+    badges: ["신규"],
+    previewStats: [
+      { label: "본전 단가", value: "월 1,010만", context: "연봉 7,200만원·10개월 근무·경비 600만원 (추정)" },
+      { label: "1년 차이", value: "−65만", context: "월 단가 1,000만원일 때 프리랜서 기준 (추정)" },
+    ],
+  },
+  {
     slug: "overseas-stock-capital-gains-tax-calculator",
     title: "해외주식 양도소득세 계산기 2026",
     description: "원화 실현손익 합산, 기본공제와 국세·지방세, 추가 이익·손실 실현 시나리오를 비교합니다.",

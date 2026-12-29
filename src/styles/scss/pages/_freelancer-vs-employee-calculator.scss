@@ -1,0 +1,150 @@
+// 입력칸, 핵심 결과, 계산 과정은 scss/_tool-result.scss
+.fve-page {
+  .fve-wide {
+    grid-column: 1 / -1;
+  }
+
+  .fve-presets {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .fve-preset {
+    min-height: 44px;
+    padding: 0 4px;
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-btn);
+    background: #fff;
+    color: var(--color-text);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+
+    &[aria-pressed="true"] {
+      border-color: var(--color-brand-primary);
+      background: var(--color-brand-tint);
+      color: var(--color-brand-dark);
+      font-weight: 600;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-brand-mid);
+      outline-offset: 2px;
+    }
+  }
+
+  .fve-more {
+    margin-top: 16px;
+    border-top: 1px solid var(--color-line);
+
+    summary {
+      min-height: 44px;
+      line-height: 44px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  }
+
+  .result-table {
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--color-line);
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+
+    &--fit {
+      min-width: 0;
+    }
+  }
+
+  .fve-compare {
+    width: 100%;
+
+    tbody th {
+      font-weight: 400;
+      color: var(--color-text-muted);
+      background: none;
+    }
+
+    .is-total th,
+    .is-total td {
+      border-bottom: 0;
+      font-weight: 700;
+      color: var(--color-brand-primary);
+    }
+  }
+
+  .fve-years + .fve-years {
+    margin-top: 24px;
+  }
+
+  .fve-years h3 {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin: 0 0 8px;
+    font-size: 16px;
+
+    span {
+      color: var(--color-brand-primary);
+    }
+  }
+
+  .fve-bar {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) 112px;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 14px;
+
+    i {
+      height: 16px;
+      background: var(--color-surface-soft);
+    }
+
+    b {
+      display: block;
+      height: 100%;
+      background: var(--color-compare-base);
+    }
+
+    strong {
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &--free b {
+      background: var(--color-brand-primary);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .result-table--fit {
+      font-size: 13px;
+
+      th,
+      td {
+        padding: 10px 4px;
+      }
+
+      thead th {
+        font-size: 12px;
+        white-space: normal;
+      }
+    }
+  }
+}

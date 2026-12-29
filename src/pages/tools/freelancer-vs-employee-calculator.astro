@@ -1,0 +1,229 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import CalculatorHero from "../../components/CalculatorHero.astro";
+import InfoNotice from "../../components/InfoNotice.astro";
+import SeoContent from "../../components/SeoContent.astro";
+import SimpleToolShell from "../../components/SimpleToolShell.astro";
+import ToolActionBar from "../../components/ToolActionBar.astro";
+import {
+  FVE_CRITERIA,
+  FVE_DEFAULTS as D,
+  FVE_FAQ,
+  FVE_INPUT_POINTS,
+  FVE_INTRO,
+  FVE_META,
+  FVE_RELATED,
+  FVE_SOURCES,
+  FVE_TABLE,
+  FVE_TABLE_MONTHS,
+  formatMan,
+} from "../../data/freelancerVsEmployee";
+import { withBase } from "../../utils/base";
+import "../../styles/scss/pages/_freelancer-vs-employee-calculator.scss";
+
+// 좁은 화면에서 다섯 열이 들어가게 단위를 줄인다
+const short = (won: number) => formatMan(won).replace(/원$/, "");
+
+const situations = [
+  { label: "장기 계약", months: 12 },
+  { label: "2개월 공백", months: 10 },
+  { label: "4개월 공백", months: 8 },
+];
+---
+
+<BaseLayout
+  title={FVE_META.title}
+  description={FVE_META.description}
+  ogImage={`/og/tools/${FVE_META.slug}.png`}
+  jsonLd={{
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": FVE_META.h1,
+    "url": `${import.meta.env.SITE}/tools/${FVE_META.slug}/`,
+    "description": FVE_META.description,
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "All",
+    "inLanguage": "ko-KR",
+    "isAccessibleForFree": true,
+    "provider": { "@type": "Organization", "name": "비교계산소" },
+  }}
+>
+  <SiteHeader />
+
+  <SimpleToolShell calculatorId={FVE_META.slug} pageClass="fve-page">
+    <Fragment slot="hero">
+      <CalculatorHero eyebrow="이직·독립" title={FVE_META.h1} description={FVE_META.heroDescription} />
+    </Fragment>
+
+    <Fragment slot="aside">
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-heading__eyebrow">입력 · 처음 값은 예시</p>
+            <h2 class="panel__title">비교할 조건</h2>
+          </div>
+        </div>
+        <div class="form-grid tool-fields">
+          <label class="field">
+            <span>연봉 (만원)</span>
+            <input id="fveSalary" type="number" inputmode="numeric" min="0" max="100000" step="100" value={D.salary} />
+            <small id="fveSalaryHint"></small>
+          </label>
+          <label class="field">
+            <span>성과급 (연, 만원)</span>
+            <input id="fveBonus" type="number" inputmode="numeric" min="0" max="100000" step="100" value={D.bonus} />
+            <small>세전</small>
+          </label>
+          <label class="field">
+            <span>월 단가 (만원)</span>
+            <input id="fveRate" type="number" inputmode="numeric" min="0" max="10000" step="10" value={D.rate} />
+            <small>부가세 제외</small>
+          </label>
+          <label class="field">
+            <span>경비 (연, 만원)</span>
+            <input id="fveCost" type="number" inputmode="numeric" min="0" max="100000" step="50" value={D.cost} />
+            <small>장비·교통·세무 등</small>
+          </label>
+          <label class="field fve-wide">
+            <span>1년 중 일하는 개월 수</span>
+            <input id="fveMonths" type="number" inputmode="decimal" min="0" max="12" step="0.5" value={D.months} />
+            <div class="calc-slider-row">
+              <input id="fveMonthsSlider" class="calc-slider" type="range" min="0" max="12" step="0.5" value={D.months} aria-label="1년 중 일하는 개월 수 조절" />
+            </div>
+          </label>
+        </div>
+        <div class="fve-presets" role="group" aria-label="일하는 기간 예시">
+          {situations.map((s) => (
+            <button type="button" class="fve-preset" data-months={s.months} aria-pressed={s.months === D.months ? "true" : "false"}>{s.label}</button>
+          ))}
+        </div>
+        <details class="fve-more">
+          <summary>상세 입력</summary>
+          <div class="form-grid tool-fields">
+            <label class="field">
+              <span>회사 복지 (연, 만원)</span>
+              <input id="fveWelfare" type="number" inputmode="numeric" min="0" max="10000" step="10" value={D.welfare} />
+              <small>복지포인트 등 현금 가치</small>
+            </label>
+            <label class="field">
+              <span>비교할 근속연수</span>
+              <input id="fveYears" type="number" inputmode="numeric" min="1" max="30" step="1" value={D.years} />
+              <small>퇴직금 세금 계산용</small>
+            </label>
+            <label class="field">
+              <span>연봉 인상률 (%)</span>
+              <input id="fveSalaryGrowth" type="number" inputmode="decimal" min="0" max="20" step="0.5" value={D.salaryGrowth} />
+            </label>
+            <label class="field">
+              <span>단가 인상률 (%)</span>
+              <input id="fveRateGrowth" type="number" inputmode="decimal" min="0" max="20" step="0.5" value={D.rateGrowth} />
+            </label>
+            <label class="field fve-wide">
+              <span>건강보험 재산 점수</span>
+              <input id="fvePoints" type="number" inputmode="numeric" min="0" max="3000" step="1" value={D.points} />
+              <small>건강보험공단 고지서에 있는 점수. 모르면 0</small>
+            </label>
+          </div>
+        </details>
+      </article>
+    </Fragment>
+
+    <article class="panel tool-result">
+      <h2 class="tool-result__label">1년 동안 더 남는 쪽 <span class="tool-result__tag">추정</span></h2>
+      <p class="tool-result__amount" id="fveDiff" aria-live="polite">-</p>
+      <p class="tool-result__notice" id="fveVerdict"></p>
+
+      <dl class="tool-steps">
+        <div><dt>본전 월 단가</dt><dd id="fveEvenRate">-</dd></div>
+        <div><dt>본전 개월 수</dt><dd id="fveEvenMonths">-</dd></div>
+        <div><dt>다음 해 5월에 <span id="fveSettleLabel">더 낼 세금</span></dt><dd id="fveSettle">-</dd></div>
+      </dl>
+      <p class="tool-input-note" id="fveSettleNote"></p>
+      <ToolActionBar resetId="fveReset" copyId="fveCopy" />
+    </article>
+
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="panel-heading__eyebrow">항목별 비교 · 추정</p>
+          <h2 class="panel__title">어디서 차이가 나나</h2>
+        </div>
+      </div>
+      <table class="result-table result-table--fit fve-compare">
+        <thead><tr><th scope="col">1년 기준</th><th scope="col">정규직</th><th scope="col">프리랜서</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">세전 수입</th><td id="fveEGross">-</td><td id="fveFGross">-</td></tr>
+          <tr><th scope="row">경비</th><td>-</td><td id="fveFCost">-</td></tr>
+          <tr><th scope="row">보험료</th><td id="fveEIns">-</td><td id="fveFIns">-</td></tr>
+          <tr><th scope="row">세금</th><td id="fveETax">-</td><td id="fveFTax">-</td></tr>
+          <tr><th scope="row">퇴직금 (세후)</th><td id="fveERet">-</td><td>-</td></tr>
+          <tr><th scope="row">회사 복지</th><td id="fveEWel">-</td><td>-</td></tr>
+          <tr class="is-total"><th scope="row">합계</th><td id="fveETotal">-</td><td id="fveFTotal">-</td></tr>
+        </tbody>
+      </table>
+    </article>
+
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="panel-heading__eyebrow">누적 · 추정</p>
+          <h2 class="panel__title">5년, 10년이 지나면</h2>
+        </div>
+      </div>
+      {[5, 10].map((years) => (
+        <div class="fve-years">
+          <h3>{years}년 합계 <span id={`fveDiff${years}`}></span></h3>
+          <div class="fve-bar"><span>정규직</span><i aria-hidden="true"><b id={`fveEBar${years}`}></b></i><strong id={`fveESum${years}`}>-</strong></div>
+          <div class="fve-bar fve-bar--free"><span>프리랜서</span><i aria-hidden="true"><b id={`fveFBar${years}`}></b></i><strong id={`fveFSum${years}`}>-</strong></div>
+        </div>
+      ))}
+      <p class="tool-input-note">상세 입력의 인상률을 해마다 적용했습니다. 세율과 보험료율, 경비, 일하는 개월 수는 그대로 두었고 투자 수익은 넣지 않았습니다.</p>
+    </article>
+
+    <section class="content-section">
+      <div class="section-header section-header--compact">
+        <p class="section-header__eyebrow">예시표 · 추정</p>
+        <h2>연봉별 프리랜서 본전 월 단가 (2027)</h2>
+        <p>1년에 일하는 개월 수별로, 1년 합계가 정규직과 같아지는 월 단가(원)입니다. 연 경비 600만원, 근속 5년, 성과급과 복지는 없는 조건입니다.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="result-table result-table--fit">
+          <thead>
+            <tr><th scope="col">정규직 연봉</th>{FVE_TABLE_MONTHS.map((n) => <th scope="col">{n}개월</th>)}</tr>
+          </thead>
+          <tbody>
+            {FVE_TABLE.map((row) => (
+              <tr><td>{short(row.salary * 10_000)}</td>{row.rates.map((rate) => <td>{short(rate)}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <InfoNotice
+      title="안내"
+      lines={[
+        "본인 1명 기준의 추정치입니다. 부양가족, 연금저축, 카드 공제와 개인별 감면은 넣지 않았습니다.",
+        "프리랜서 보험료는 지역가입자로서 같은 소득이 이어질 때의 금액입니다. 첫해에는 실제 고지액과 다를 수 있습니다.",
+        "고용 안정, 유급휴가, 경력처럼 돈으로 바꾸기 어려운 차이는 결과에 들어 있지 않습니다.",
+      ]}
+    />
+
+    <Fragment slot="seo">
+      <SeoContent
+        faqMicrodata
+        introTitle="월 단가만 보면 놓치는 것"
+        intro={FVE_INTRO}
+        inputPoints={FVE_INPUT_POINTS}
+        criteria={FVE_CRITERIA}
+        sources={FVE_SOURCES}
+        sourcesCheckedAt={FVE_META.checkedAt}
+        faq={FVE_FAQ}
+        related={FVE_RELATED}
+      />
+    </Fragment>
+  </SimpleToolShell>
+
+  <script type="module" src={withBase("/scripts/freelancer-vs-employee-calculator.js?v=20261229")}></script>
+</BaseLayout>
