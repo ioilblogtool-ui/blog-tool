@@ -1,15 +1,16 @@
 import { KWSS_PLAYERS, type SquadSalaryPlayer } from "./koreaWorldcupSquadSalary2026.ts";
+import { LEE_TEXT, SON_TEXT } from "./footballStarSalary2026.ts";
 
 // 2026-12-27 한국·아르헨티나·프랑스·브라질 대표팀 연봉 페이지를 이 리포트로 합쳤다.
 // 선수는 2026 월드컵 최종 명단 26명 안에서만 싣고, 소속은 대회 당시 기준이다. (scripts/check-korea-worldcup-squad.mjs 가 검사)
 
 export const WCSST_META = {
   slug: "worldcup-squad-salary-total-comparison-2026",
-  title: "2026 월드컵 대표팀 연봉 순위",
-  seoTitle: "월드컵 대표팀 연봉 순위 2026 | 한국·브라질·프랑스 선수별 비교",
+  title: "축구 선수 연봉 2026: 손흥민·이강인과 월드컵 대표팀",
+  seoTitle: "축구 선수 연봉 2026 | 손흥민·이강인 주급, 월드컵 대표팀 순위",
   seoDescription:
-    "2026 월드컵 대표팀 연봉을 국가별 합계와 선수별로 비교합니다. 김민재·손흥민·메시·음바페 연봉을 원화와 월급으로 확인하고, 환율을 바꿔 순위 변화도 볼 수 있습니다.",
-  updatedAt: "2026-12-27",
+    "손흥민·이강인·김민재의 연봉과 주급, 세금 뺀 금액을 원화로 바로 확인하세요. 월드컵 대표팀 선수 연봉 순위, 감독 연봉 순위, 박지성·차범근 등 옛 선수 연봉도 비교합니다.",
+  updatedAt: "2026-12-30",
 };
 
 const SOURCES = {
@@ -146,6 +147,26 @@ export const WCSST_COUNTRIES = [
 
 export const WCSST_FAQ = [
   {
+    question: "손흥민 연봉과 주급은 얼마인가요?",
+    answer:
+      `MLS 선수협이 발표한 2026년 보장 보수는 1,115만 2,852달러입니다. 1달러 1,335원으로 바꾸면 연봉 약 ${SON_TEXT.annual}원, 주급 약 ${SON_TEXT.weekly}원입니다.`,
+  },
+  {
+    question: "이강인 연봉과 주급은 얼마인가요?",
+    answer:
+      `아틀레티코 마드리드는 금액을 발표하지 않았습니다. 이적 때 보도된 약 650만 달러로 계산하면 연봉 약 ${LEE_TEXT.annual}원, 주급 약 ${LEE_TEXT.weekly}원입니다. 파리 생제르맹 시절 추정 연봉은 400만 유로였습니다.`,
+  },
+  {
+    question: "손흥민 재산은 얼마인가요?",
+    answer:
+      "본인이 공개한 적이 없어 정확한 금액은 알 수 없습니다. 해외 매체의 추정치도 5,000만 달러에서 7,400만 파운드까지 차이가 큽니다.",
+  },
+  {
+    question: "월드컵 감독 연봉 1위는 누구인가요?",
+    answer:
+      "브라질의 카를로 안첼로티 감독입니다. 2026년 6월 샐러리리크스 추정치로 950만 유로이고, 2위 토마스 투헬 감독은 580만 유로입니다. 홍명보 감독은 이 자료에서 16위였지만 축구협회는 그 금액을 부인했습니다.",
+  },
+  {
     question: "2026 월드컵 대표팀 연봉 1위 국가는 어디인가요?",
     answer:
       "예상 선발 11명의 연봉을 더한 2026년 3월 집계에서는 포르투갈이 2억 6,300만 파운드로 1위입니다. 다만 약 3분의 2가 호날두 한 명의 몫입니다. 2위는 프랑스, 3위는 브라질입니다.",
@@ -153,7 +174,7 @@ export const WCSST_FAQ = [
   {
     question: "한국 대표팀에서 연봉이 가장 높은 선수는 누구인가요?",
     answer:
-      "보도 기준으로는 김민재입니다. 바이에른 뮌헨에서 연 1,500만 유로를 받는 것으로 알려져, LAFC에서 약 1,120만 달러를 받는 손흥민보다 높습니다.",
+      "보도 기준으로는 김민재입니다. 바이에른 뮌헨에서 성과급까지 최대 1,500만 유로를 받는 것으로 알려져, LAFC에서 약 1,115만 달러를 받는 손흥민보다 높습니다.",
   },
   {
     question: "한국은 왜 국가별 순위에 번호가 없나요?",
@@ -168,7 +189,7 @@ export const WCSST_FAQ = [
   {
     question: "이 금액은 공식 자료인가요?",
     answer:
-      "대부분 아닙니다. 조현우는 프로축구연맹, 메시와 데 파울은 MLS 선수협이 발표한 금액입니다. 나머지는 현지 보도와 연봉 정보 사이트의 추정치라 표마다 출처를 붙였습니다.",
+      "대부분 아닙니다. 조현우는 프로축구연맹, 손흥민·메시·데 파울은 MLS 선수협이 발표한 금액입니다. 나머지는 현지 보도와 연봉 정보 사이트의 추정치라 표마다 출처를 붙였습니다.",
   },
   {
     question: "경기 90분 기준 금액은 출전 수당인가요?",
@@ -183,10 +204,6 @@ export const WCSST_FAQ = [
 ];
 
 export const WCSST_RELATED_LINKS = [
-  { href: "/reports/son-heung-min-lafc-salary-net-worth-2026/", label: "손흥민 연봉 2026｜LAFC 주급·재산 추정" },
-  { href: "/reports/lee-kang-in-psg-salary-2026/", label: "이강인 연봉 2026｜PSG 주급·실수령액" },
-  { href: "/reports/korea-football-legends-salary-comparison-2026/", label: "손흥민·김민재·이강인 vs 역대 레전드 연봉" },
-  { href: "/reports/worldcup-manager-salary-comparison-2026/", label: "월드컵 감독 연봉 비교" },
   { href: "/reports/messi-ronaldo-career-comparison-2026/", label: "메시 vs 호날두 통산 기록·연봉 비교" },
   { href: "/tools/worldcup-prize-money-calculator/", label: "월드컵 상금 계산기" },
   { href: "/reports/kleague-salary-comparison-2026/", label: "K리그 연봉 순위 비교" },
