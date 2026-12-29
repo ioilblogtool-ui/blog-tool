@@ -4,214 +4,135 @@ import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
+import { withBase } from "../../utils/base";
 import {
-  bucketLabel,
-  etfVsDirectStock10Year2026,
-  formatPercent,
+  END_DATE, INVESTMENT, US_START_LABEL, YEARS, assetRows, formatDate, formatManwon, formatRate, formatTimes, formatWon,
+  priceMultiple, report, usEtfRows, yearlyRate,
 } from "../../data/etfVsDirectStock10Year2026";
 import "../../styles/scss/pages/_etf-vs-direct-stock-10year-2026.scss";
 
-const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
-  ? import.meta.env.BASE_URL
-  : `${import.meta.env.BASE_URL}/`;
-const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
-
-const report = etfVsDirectStock10Year2026;
-const tenYearRows = report.tenYearRows;
-const bestReturn = [...tenYearRows].sort((a, b) => b.cumulativeReturn - a.cumulativeReturn)[0];
-const lowestMdd = [...tenYearRows].sort((a, b) => Math.abs(a.mdd) - Math.abs(b.mdd))[0];
-const highestMdd = [...tenYearRows].sort((a, b) => Math.abs(b.mdd) - Math.abs(a.mdd))[0];
-const lowestVol = [...tenYearRows].sort((a, b) => a.volatility - b.volatility)[0];
-const faqItems = report.faq.map((item) => ({ question: item.q, answer: item.a }));
+const ranked = [...assetRows].sort((a, b) => b.total - a.total);
+const byDrop = [...assetRows].sort((a, b) => a.drop.rate - b.drop.rate);
+const buyYears = [2016, 2018, 2020, 2021, 2023, 2024, 2025];
+// TIGER 200 은 KODEX 200 과 선이 겹쳐 그래프에서 뺀다
+const chartData = {
+  years: YEARS,
+  rows: assetRows.filter((row) => row.id !== "tiger200").map((row) => ({
+    name: row.name,
+    kind: row.kind,
+    values: row.yearEnds.map((price) => Math.round((INVESTMENT * price) / row.yearEnds[0])),
+  })),
+};
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Article",
-      headline: report.meta.title,
-      description: report.meta.subtitle,
-      inLanguage: "ko-KR",
-      dateModified: "2026-04-19",
-      mainEntityOfPage: `https://bigyocalc.com/reports/${report.meta.slug}/`,
-      publisher: {
-        "@type": "Organization",
-        name: "비교계산소",
-        url: "https://bigyocalc.com",
-      },
-    },
-    {
-      "@type": "FAQPage",
-      mainEntity: report.faq.map((item) => ({
-        "@type": "Question",
-        name: item.q,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: item.a,
-        },
-      })),
-    },
-  ],
+  "@type": "Article",
+  headline: report.heading,
+  description: report.description,
+  inLanguage: "ko-KR",
+  dateModified: report.updatedAt,
+  mainEntityOfPage: `https://bigyocalc.com/reports/${report.slug}/`,
+  publisher: { "@type": "Organization", name: "비교계산소", url: "https://bigyocalc.com" },
 };
 ---
 
-<BaseLayout title={`${report.meta.title} | ETF vs 직접투자 수익률·MDD·세후 비교`} description={report.meta.subtitle} jsonLd={jsonLd}>
+<BaseLayout title={report.title} description={report.description} jsonLd={jsonLd}>
   <SiteHeader />
 
   <main class="container page-shell report-page evds26-page">
-    <CalculatorHero
-      eyebrow="장기투자 비교 리포트"
-      title={report.meta.title}
-      description="수익률만이 아니라 변동성, 세금, 유지 가능성까지 같이 봅니다."
-    />
+    <CalculatorHero eyebrow="장기투자 비교" title={report.heading} description={report.heroDescription} />
 
-    <InfoNotice
-      title="비교 기준 안내"
-      lines={[
-        `기간은 ${report.meta.period} 고정 스냅샷입니다.`,
-        "국내 상장 미국 ETF는 상장 이후 성과로 별도 비교합니다.",
-        report.meta.caution,
-      ]}
-    />
-
-    <section class="content-section evds26-brief-section">
+    <section class="content-section">
       <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">Editor&apos;s Brief</p>
-        <h2>수익률 1등과 오래 버틸 수 있는 투자 대상은 다를 수 있습니다</h2>
-        <p>{report.heroSummary}</p>
+        <h2>2016년 말에 1,000만원을 넣었다면</h2>
+        <p>배당을 다시 투자한 금액이 큰 순서입니다. 세금을 뺀 금액은 배당 15.4%와 개별주 거래세 0.20%를 뗀 값입니다.</p>
       </div>
-      <div class="evds26-chip-row">
-        <span>ETF</span>
-        <span>개별주</span>
-        <span>10년 비교</span>
-        <span class="is-warn">세후 단순 추정</span>
-      </div>
-      <div class="evds26-brief-grid">
-        {report.briefCards.map((item) => (
-          <article class="evds26-brief-card">
-            <strong>{item.title}</strong>
-            <p>{item.body}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section class="content-section evds26-kpi-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">핵심 요약</p>
-        <h2>먼저 봐야 할 숫자 4개</h2>
-      </div>
-      <div class="evds26-kpi-grid">
-        {report.kpis.map((item) => (
-          <article class="evds26-kpi-card">
-            <p>{item.label}</p>
-            <strong>{item.value}</strong>
-            <span>{item.sub}</span>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section class="content-section evds26-table-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">10년 전체 비교</p>
-        <h2>국내 ETF와 국내 개별주를 같은 기간으로 비교</h2>
-        <p>아래 표에는 2016~2026 전체 비교가 가능한 자산만 넣었습니다. 국내 상장 미국 ETF는 별도 섹션에서 봅니다.</p>
-      </div>
-
-      <div class="evds26-mode-tabs" id="evds26ModeTabs">
-        <button type="button" class="is-active" data-mode="gross">배당 미포함</button>
-        <button type="button" data-mode="dividend">배당 재투자</button>
-        <button type="button" data-mode="afterTax">세후 단순 추정</button>
-      </div>
-
       <div class="evds26-table-wrap">
         <table class="evds26-table">
           <thead>
-            <tr>
-              <th>자산</th>
-              <th>유형</th>
-              <th>누적수익률</th>
-              <th>CAGR</th>
-              <th>MDD</th>
-              <th>변동성</th>
-              <th>배당 재투자</th>
-              <th>세후 순수익</th>
-            </tr>
-          </thead>
-          <tbody id="evds26CompareBody">
-            {tenYearRows.map((row) => (
-              <tr data-asset-id={row.id}>
-                <td><strong>{row.name}</strong><span>{row.ticker}</span></td>
-                <td>{bucketLabel[row.bucket]}</td>
-                <td data-value="gross">{formatPercent(row.cumulativeReturn)}</td>
-                <td>{formatPercent(row.cagr)}</td>
-                <td class="is-risk">{formatPercent(row.mdd)}</td>
-                <td>{row.volatility.toFixed(1)}%</td>
-                <td data-value="dividend">{formatPercent(row.dividendAdjustedReturn ?? row.cumulativeReturn)}</td>
-                <td data-value="afterTax">{formatPercent(row.afterTaxReturn ?? row.cumulativeReturn)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p class="evds26-note">세후 수익은 설명용 단순화 추정치이며 실제 계좌, 보유 규모, 매매 방식에 따라 달라질 수 있습니다.</p>
-    </section>
-
-    <section class="content-section evds26-chart-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">성장 곡선</p>
-        <h2>2016=100으로 지수화하면 경로 차이가 보입니다</h2>
-      </div>
-      <article class="evds26-chart-panel">
-        <div class="evds26-chart-wrap">
-          <canvas id="evds26GrowthChart"></canvas>
-        </div>
-      </article>
-    </section>
-
-    <section class="content-section evds26-risk-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">MDD와 변동성</p>
-        <h2>가장 많이 오른 자산과 가장 버티기 쉬운 자산은 다릅니다</h2>
-      </div>
-      <div class="evds26-risk-grid">
-        <article class="evds26-risk-card is-return"><p>누적수익률 1위</p><strong>{bestReturn.name}</strong><span>{formatPercent(bestReturn.cumulativeReturn)}</span></article>
-        <article class="evds26-risk-card is-warn"><p>최대 낙폭 가장 큼</p><strong>{highestMdd.name}</strong><span>{formatPercent(highestMdd.mdd)}</span></article>
-        <article class="evds26-risk-card"><p>최대 낙폭 가장 낮음</p><strong>{lowestMdd.name}</strong><span>{formatPercent(lowestMdd.mdd)}</span></article>
-        <article class="evds26-risk-card"><p>변동성 가장 낮음</p><strong>{lowestVol.name}</strong><span>{lowestVol.volatility.toFixed(1)}%</span></article>
-      </div>
-    </section>
-
-    <section class="content-section evds26-global-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">상장 이후 비교</p>
-        <h2>국내 상장 미국 ETF는 상장 이후 성과가 어땠을까</h2>
-        <p>이 섹션은 2016~2026 전체 10년 비교가 아닙니다. 각 ETF의 상장 이후 구간만 비교합니다.</p>
-      </div>
-      <div class="evds26-table-wrap">
-        <table class="evds26-table evds26-global-table">
-          <thead>
-            <tr>
-              <th>ETF</th>
-              <th>상장일</th>
-              <th>상장 이후 누적</th>
-              <th>CAGR</th>
-              <th>MDD</th>
-              <th>보수/지수</th>
-              <th>주의사항</th>
-            </tr>
+            <tr><th>종목</th><th>배당 다시 투자</th><th>세금 뺀 뒤</th><th>주가만</th><th>1년 평균</th></tr>
           </thead>
           <tbody>
-            {report.globalEtfRows.map((row) => (
-              <tr data-global-row={row.id}>
-                <td><strong>{row.name}</strong><span>{row.ticker}</span></td>
-                <td>{row.listedAt}</td>
-                <td>{formatPercent(row.cumulativeReturn)}</td>
-                <td>{formatPercent(row.cagr)}</td>
-                <td class="is-risk">{formatPercent(row.mdd)}</td>
-                <td>{row.feeNote}</td>
-                <td>{row.summary}</td>
+            {ranked.map((row) => (
+              <tr class={row.kind === "ETF" ? "is-etf" : undefined} data-asset-id={row.id}>
+                <th scope="row">{row.name}<span>{row.kind}</span></th>
+                <td><strong>{formatManwon(INVESTMENT * row.total)}</strong><span>{formatTimes(row.total)}</span></td>
+                <td>{formatManwon(INVESTMENT * row.afterTax)}<span>{formatTimes(row.afterTax)}</span></td>
+                <td>{formatManwon(INVESTMENT * priceMultiple(row))}<span>{formatTimes(priceMultiple(row))}</span></td>
+                <td>{formatRate(yearlyRate(row.total))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="evds26-note">1년 평균은 배당을 다시 투자한 결과를 해마다 같은 비율로 늘었다고 보고 나눈 값입니다.</p>
+    </section>
+
+    <section class="content-section">
+      <div class="section-header section-header--compact">
+        <h2>결과에서 볼 점 세 가지</h2>
+      </div>
+      <div class="evds26-grid">
+        {report.points.map((item) => (
+          <article class="evds26-card"><h3>{item.title}</h3><p>{item.body}</p></article>
+        ))}
+      </div>
+    </section>
+
+    <section class="content-section">
+      <div class="section-header section-header--compact">
+        <h2>1,000만원이 해마다 얼마였나</h2>
+        <p>연말 주가로 계산했고 배당은 뺐습니다. 차이가 커서 세로 눈금은 한 칸마다 몇 배씩 커집니다.</p>
+      </div>
+      <div class="evds26-chart-wrap">
+        <canvas id="evds26GrowthChart" role="img" aria-label="2016년 말 1,000만원의 연말 평가액 변화. 2026년에는 SK하이닉스, 삼성전자, KODEX 200, 현대차, NAVER 순으로 큽니다."></canvas>
+      </div>
+      <p class="evds26-note">2026년은 {formatDate(END_DATE)} 종가입니다. TIGER 200은 KODEX 200과 거의 겹쳐 뺐습니다.</p>
+    </section>
+
+    <section class="content-section">
+      <div class="section-header section-header--compact">
+        <h2>산 시점을 바꾸면</h2>
+        <p>그해 마지막 거래일에 사서 {formatDate(END_DATE)}까지 들고 있었을 때 주가가 몇 배가 됐는지입니다. 배당은 뺐습니다.</p>
+      </div>
+      <div class="evds26-table-wrap">
+        <table class="evds26-table">
+          <thead>
+            <tr><th>산 때</th>{assetRows.filter((row) => row.id !== "tiger200").map((row) => <th>{row.name}</th>)}</tr>
+          </thead>
+          <tbody>
+            {buyYears.map((year) => (
+              <tr>
+                <th scope="row">{year}년 말</th>
+                {assetRows.filter((row) => row.id !== "tiger200").map((row) => {
+                  const value = priceMultiple(row, YEARS.indexOf(year));
+                  return <td class={value < 1 ? "is-loss" : undefined}>{formatTimes(value)}</td>;
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="evds26-note">1배보다 작으면 손실입니다.</p>
+    </section>
+
+    <section class="content-section">
+      <div class="section-header section-header--compact">
+        <h2>중간에 얼마나 내렸나</h2>
+        <p>10년 동안 가장 크게 내린 구간입니다. 고점에 산 사람은 이만큼 손실을 봤습니다.</p>
+      </div>
+      <div class="evds26-table-wrap">
+        <table class="evds26-table">
+          <thead>
+            <tr><th>종목</th><th>하락폭</th><th>고점</th><th>저점</th></tr>
+          </thead>
+          <tbody>
+            {byDrop.map((row) => (
+              <tr>
+                <th scope="row">{row.name}</th>
+                <td class="is-loss">{formatRate(row.drop.rate)}</td>
+                <td>{formatWon(row.drop.peakPrice)}<span>{formatDate(row.drop.peakDate)}</span></td>
+                <td>{formatWon(row.drop.lowPrice)}<span>{formatDate(row.drop.lowDate)}</span></td>
               </tr>
             ))}
           </tbody>
@@ -219,113 +140,95 @@ const jsonLd = {
       </div>
     </section>
 
-    <section class="content-section evds26-cost-section">
+    <section class="content-section">
       <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">세금·보수·거래비용</p>
-        <h2>세후 순수익은 상품 구조에 따라 달라질 수 있습니다</h2>
+        <h2>미국 S&P500 ETF와 비교하면</h2>
+        <p>세 상품이 모두 상장된 {US_START_LABEL}부터 {formatDate(END_DATE)}까지입니다. 위의 10년 결과와 기간이 다릅니다.</p>
       </div>
-      <div class="evds26-cost-grid">
-        {report.costTaxRows.map((row) => (
-          <article class="evds26-cost-card">
-            <h3>{row.assetType}</h3>
-            <dl>
-              <div><dt>매매차익</dt><dd>{row.capitalGainTax}</dd></div>
-              <div><dt>거래세</dt><dd>{row.transactionTax}</dd></div>
-              <div><dt>배당/분배금</dt><dd>{row.dividendTax}</dd></div>
-              <div><dt>보수/수수료</dt><dd>{row.feeCost}</dd></div>
-            </dl>
-            <p>{row.note}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section class="content-section evds26-strategy-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">혼합 전략</p>
-        <h2>ETF 코어 + 직접투자 위성으로 현실적인 균형을 잡기</h2>
-      </div>
-      <div class="evds26-strategy-grid">
-        {report.strategyCards.map((item) => (
-          <article class={`evds26-strategy-card is-${item.id}`}>
-            <span>{item.fit}</span>
-            <strong>{item.title}</strong>
-            <b>{item.composition}</b>
-            <p>{item.summary}</p>
-            <small>{item.caution}</small>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section class="content-section evds26-fit-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">투자 성향별 추천</p>
-        <h2>수익률보다 내가 계속 유지할 수 있는 방식이 먼저입니다</h2>
-      </div>
-      <div class="evds26-fit-grid">
-        {report.investorFits.map((item) => (
-          <article class="evds26-fit-card">
-            <p>{item.type}</p>
-            <strong>{item.strategy}</strong>
-            <span>{item.reason}</span>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section class="content-section evds26-source-section">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">출처와 다음 이동</p>
-        <h2>원자료와 관련 계산기를 함께 확인하세요</h2>
-      </div>
-      <div class="evds26-source-grid">
-        <article class="evds26-source-panel">
-          <h3>참고 출처</h3>
-          <div class="evds26-link-list">
-            {report.sourceLinks.map((item) => (
-              <a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a>
+      <div class="evds26-table-wrap">
+        <table class="evds26-table">
+          <thead>
+            <tr><th>ETF</th><th>주가만</th><th>배당 다시 투자</th><th>세금 뺀 뒤</th><th>가장 크게 내린 폭</th><th>보수(1년)</th></tr>
+          </thead>
+          <tbody>
+            {usEtfRows.map((row) => (
+              <tr class={row.id === "kodex200" ? "is-etf" : undefined}>
+                <th scope="row">{row.name}<span>{formatDate(row.listed)} 상장</span></th>
+                <td>{formatTimes(row.endPrice / row.startPrice)}</td>
+                <td><strong>{formatTimes(row.total)}</strong></td>
+                <td>{formatTimes(row.afterTax)}</td>
+                <td class="is-loss">{formatRate(row.drop)}</td>
+                <td>{row.fee}%</td>
+              </tr>
             ))}
-          </div>
-        </article>
-        <article class="evds26-source-panel">
-          <h3>관련 계산기·리포트</h3>
-          <div class="evds26-related-grid">
-            {report.relatedLinks.map((item) => (
-              <a href={withBase(item.href)}>
-                <strong>{item.label}</strong>
-                <span>{item.description}</span>
-              </a>
-            ))}
-          </div>
-        </article>
+          </tbody>
+        </table>
       </div>
+      <p class="evds26-note">미국 ETF는 매매차익에도 15.4%가 붙어 세금을 빼면 KODEX 200과 비슷해집니다. 대신 가장 크게 내린 폭은 훨씬 작았습니다. 실제 세금은 매매차익과 과표기준가 증가분 중 작은 쪽에 붙어 이보다 적을 수 있습니다.</p>
+    </section>
+
+    <section class="content-section">
+      <div class="section-header section-header--compact">
+        <h2>세금은 어떻게 다른가</h2>
+      </div>
+      <div class="evds26-table-wrap">
+        <table class="evds26-table">
+          <thead>
+            <tr><th>종류</th><th>매매차익</th><th>배당·분배금</th><th>팔 때 거래세</th></tr>
+          </thead>
+          <tbody>
+            {report.taxRows.map((row) => (
+              <tr><th scope="row">{row.type}<span>{row.example}</span></th><td>{row.gain}</td><td>{row.dividend}</td><td>{row.trade}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="evds26-note">일반 계좌 기준입니다. 이자와 배당이 1년에 2,000만원을 넘으면 세금이 더 나올 수 있고, ISA와 연금 계좌는 계산이 다릅니다.</p>
+    </section>
+
+    <section class="content-section">
+      <div class="section-header section-header--compact">
+        <h2>ETF와 개별주, 무엇이 다른가</h2>
+      </div>
+      <div class="evds26-grid">
+        {report.differences.map((item) => (
+          <article class="evds26-card">
+            <h3>{item.topic}</h3>
+            <p><b>ETF</b> {item.etf}</p>
+            <p><b>개별주</b> {item.stock}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <InfoNotice title="계산 기준" lines={report.notice} />
+
+    <section class="content-section">
+      <div class="section-header section-header--compact">
+        <h2>출처와 관련 계산기</h2>
+      </div>
+      <div class="evds26-grid">
+        {report.relatedLinks.map((item) => (
+          <a class="evds26-card" href={withBase(item.href)}><strong>{item.label}</strong><span>{item.description}</span></a>
+        ))}
+      </div>
+      <ul class="evds26-sources">
+        {report.sources.map((item) => (
+          <li><a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a> {item.description}</li>
+        ))}
+      </ul>
     </section>
 
     <SeoContent
-      introTitle="ETF와 직접투자 10년 비교를 어떻게 읽어야 하나"
-      intro={[
-        "ETF에 넣었어야 했는지, 개별주를 직접 골랐어야 했는지는 투자자라면 한 번쯈 고민해보는 질문입니다. ETF와 직접투자 비교는 단순 누적수익률 순위만 보면 결론이 왜곡될 수 있습니다. 10년 뒤 결과뿐 아니라 중간 하락폭, 변동성, 세금, 보유 지속 가능성을 함께 봐야 정확한 비교가 가능합니다.",
-        "이 페이지는 2016~2026 전체 비교가 가능한 국내 ETF와 국내 개별주를 먼저 비교하고, 국내 상장 미국 ETF는 상장 이후 비교군으로 분리했습니다. 비교 기간이 다른 자산을 같은 표에 섞으면 결과가 왜곡될 수 있어 이렇게 분리해서 정리했습니다.",
-        "결과를 볼 때는 단순 최종 수익률보다 중간에 겪었던 최대 하락폭을 함께 보는 것이 중요합니다. 개별주는 ETF보다 변동성이 큰 경우가 많아, 최종 수익률이 비슷해도 그 과정에서 버텨야 했던 하락 구간의 크기는 크게 다를 수 있습니다.",
-        "이 리포트의 비교는 과거 10년 데이터를 기준으로 한 결과이며, 과거 수익률이 미래 수익을 보장하지 않습니다. 세금과 거래 비용은 단순화된 추정치이므로, 실제 투자 결정 전에는 본인의 세금 구조와 거래 비용을 별도로 확인하는 것을 권장합니다.",
-      ]}
-      inputPoints={[
-        "10년 전체 비교군과 상장 이후 비교군은 기간이 다르므로 같은 표에 섞지 않았습니다.",
-        "배당 재투자와 세후 단순 추정을 탭으로 전환해 수익률 해석 차이를 확인할 수 있습니다.",
-        "개별주 수익률이 높아도 MDD와 변동성이 커지면 실제 보유 난이도는 크게 올라갑니다.",
-      ]}
-      criteria={[
-        "세후 수익은 일반 투자자 기준 단순화 추정이며 세무 자문이 아닙니다.",
-        "배당 재투자 수익은 설명용 비교 지표로 실제 지급일과 재투자 가격에 따라 달라질 수 있습니다.",
-        "국내 상장 미국 ETF는 상장 시점이 늦어 2016~2026 10년 전체 비교표에서 제외했습니다.",
-      ]}
-      faq={faqItems}
+      introTitle="10년 수익률을 볼 때 조심할 점"
+      intro={report.intro}
+      faq={report.faq}
+      faqMicrodata
+      relatedExclude={report.relatedLinks.map((item) => item.href)}
     />
   </main>
 
-  <script id="etfVsDirectStock10Year2026Data" type="application/json" set:html={JSON.stringify(report)}></script>
+  <script id="evds26Data" type="application/json" set:html={JSON.stringify(chartData)}></script>
   <script is:inline defer src="/scripts/chart.umd.js"></script>
   <script type="module" src={withBase("/scripts/etf-vs-direct-stock-10year-2026.js")}></script>
 </BaseLayout>
-

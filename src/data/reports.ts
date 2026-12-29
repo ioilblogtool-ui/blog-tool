@@ -1073,13 +1073,12 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "etf-vs-direct-stock-10year-2026",
-    title: "ETF vs 직접투자 10년 비교 2026",
-    description: "KODEX200, TIGER200 같은 국내 ETF와 삼성전자·SK하이닉스 등 개별주를 10년 수익률, MDD, 세후 순수익 기준으로 비교하는 장기투자 리포트입니다.",
+    title: "ETF vs 개별주 10년 수익률 2026",
+    description: "2016년 말에 1,000만원씩 넣었다면 지금 얼마일까요? KODEX 200, 삼성전자, SK하이닉스, 현대차, NAVER의 10년 결과를 배당과 세금까지 비교합니다.",
     order: 33,
     category: "asset",
     eyebrow: "장기투자 비교",
     tags: ["ETF", "개별주", "10년비교"],
-    isNew: true,
     badges: ["ETF", "개별주", "10년비교", "2026"],
   },
   {
