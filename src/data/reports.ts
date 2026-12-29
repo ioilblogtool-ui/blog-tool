@@ -1381,13 +1381,12 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "birth-support-by-region-2026",
-    title: "2026 지역별 출산지원금 완전 비교",
-    description: "국가 공통 지원과 지자체 출산장려금을 서울·경기·지방 지역별로 비교하고 신청기한과 거주요건을 정리합니다.",
+    title: "지역별 출산지원금 2026",
+    description: "강남·화성·파주·괴산의 출산지원금과 서울·경기 산후조리비를 비교합니다. 2027년 출생아부터 바뀌는 경기도 지원도 확인하세요.",
     order: 39,
     category: "life",
     eyebrow: "출산지원금",
     tags: [{ label: "출산지원금", mod: "salary" }, { label: "지역별", mod: "salary" }, { label: "2026", mod: "salary" }],
-    isNew: true,
     badges: ["출산지원금", "육아", "2026"],
   },
   {
