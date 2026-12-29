@@ -59,23 +59,6 @@ export type SeaFxRate = {
   sourceUrl: string | null;
 };
 
-export type FaqItem = { question: string; answer: string };
-export type RelatedLink = { href: string; label: string; description: string };
-
-// ── 메타 ──────────────────────────────────────────
-
-export const SAC_META = {
-  slug: "southeast-asia-international-school-cost-calculator-2026",
-  title: "동남아 국제학교 비용 계산기",
-  seoTitle: "동남아 국제학교 비용 계산기 2026 | 학비·생활비 총비용 바로 계산",
-  seoDescription:
-    "국가·도시·학년·자녀 수 입력하면 동남아 국제학교 연간 학비와 가족 생활비를 합산해 바로 계산. 한국 국제학교 대비 절감액 비교 포함.",
-  description: "국가와 도시, 학년, 자녀 수, 부모 동반 여부를 입력하면 국제학교 연간 학비와 가족 생활비를 합산한 총비용을 바로 계산합니다.",
-  updatedAt: "2026-07-09",
-  dataNote:
-    "학비는 학교 공식 페이지 또는 검색 결과 기준 2026-07-09 확인이며, 국가·도시별로 데이터 확인 수준이 다릅니다. 조호바루는 생활비 데이터가 아직 없어 학비만 표시됩니다. 실제 이주 전 반드시 현지 학교·부동산 정보를 재확인하세요.",
-} as const;
-
 // ── 학교 데이터 (6개 도시: 쿠알라룸푸르·조호바루·방콕·치앙마이·호치민·하노이) ──────
 
 export const SAC_SCHOOLS: SeaSchoolProfile[] = [
@@ -775,43 +758,7 @@ export const SAC_LIVING_COSTS: SeaLivingCost[] = [
 // ── 환율 (3개 통화 전부 확정) ──────────────────────────
 
 export const SAC_FX_RATES: SeaFxRate[] = [
-  { currency: "MYR", krwPerUnit: 368.4, asOfDate: "2026-07-09", sourceUrl: "https://wise.com/us/currency-converter/myr-to-krw-rate" },
-  { currency: "THB", krwPerUnit: 44.95, asOfDate: "2026-07-09", sourceUrl: "https://wise.com/us/currency-converter/thb-to-krw-rate" },
-  { currency: "VND", krwPerUnit: 0.05715, asOfDate: "2026-07-09", sourceUrl: "https://wise.com/us/currency-converter/vnd-to-krw-rate" },
-];
-
-export const SAC_FAQ: FaqItem[] = [
-  {
-    question: "동남아 국제학교가 한국보다 정말 저렴한가요?",
-    answer:
-      "학비만 비교하면 대체로 저렴한 편이지만, 부모가 동반해 거주하면 주거비·생활비가 추가로 들어갑니다. 이 계산기는 학비와 생활비를 합산한 총비용을 계산해 실제 체감 비용을 보여줍니다. 다만 조호바루는 생활비 데이터가 아직 없어 학비만 표시되니, 결과의 '생활비 포함 여부' 표시를 꼭 확인하세요.",
-  },
-  {
-    question: "이 계산기의 학비 데이터는 얼마나 정확한가요?",
-    answer:
-      "학교마다 확인 수준이 다릅니다. 학교 공식 자료로 직접 대조한 곳도 있고, 검색 결과 요약만 확보해 재확인이 더 필요한 곳도 있습니다. 각 학교 카드에 표시되는 데이터 신뢰도 배지('공식 확인' / '검색 요약, 재확인 권장')를 함께 확인하세요.",
-  },
-  {
-    question: "자녀 2명을 함께 보내면 비용이 얼마나 늘어나나요?",
-    answer: "학비는 자녀 수만큼 단순 곱해 계산합니다. 다자녀 할인은 학교별로 정책이 다르고 이번 조사에서 확인되지 않아 계산에 반영하지 않았습니다.",
-  },
-  {
-    question: "부모가 동반하지 않고 기숙사에 보내면 비용이 얼마나 줄어드나요?",
-    answer:
-      "이 계산기는 부모 동반 여부에 따라 생활비 포함 여부를 다르게 계산합니다. 다만 동남아 국제학교의 기숙사 운영 여부와 기숙사비는 학교별로 이번 조사에서 별도 확인하지 않았으므로, 기숙 옵션이 있는 학교인지는 각 학교 공식 페이지에서 확인이 필요합니다.",
-  },
-  {
-    question: "왜 조호바루는 총비용이 아니라 학비만 나오나요?",
-    answer: "조호바루는 국제학교 학비 데이터는 확보했지만 생활비 데이터를 아직 조사하지 못했습니다. 데이터가 준비되는 대로 다른 도시와 동일하게 총비용을 계산할 수 있도록 업데이트할 예정입니다.",
-  },
-  {
-    question: "원화 환산 금액은 실시간 환율인가요?",
-    answer:
-      "아니요. 계산기와 리포트의 원화 환산은 2026-07-09 기준 환율(MYR 368.4원, THB 44.95원, VND 0.05715원)을 고정값으로 사용합니다. 실제 학비 납부 시점의 환율은 이보다 오르거나 내릴 수 있으므로, 정확한 금액은 납부 시점 환율로 다시 계산해야 합니다.",
-  },
-];
-
-export const SAC_RELATED_LINKS: RelatedLink[] = [
-  { href: "/reports/korea-vs-southeast-asia-international-school-2026/", label: "한국 vs 동남아 국제학교 비교", description: "한국과 말레이시아·태국·베트남 28개교의 학비와 생활비를 비교합니다." },
-  { href: "/tools/international-school-tuition-calculator-2026/", label: "국내 국제학교 학비 계산기", description: "한국 국제학교 학비를 계산합니다." },
+  { currency: "MYR", krwPerUnit: 321.3, asOfDate: "2026-12-29", sourceUrl: "https://open.er-api.com/v6/latest/MYR" },
+  { currency: "THB", krwPerUnit: 39.35, asOfDate: "2026-12-29", sourceUrl: "https://bigyocalc.com/api/exchange-rates" },
+  { currency: "VND", krwPerUnit: 0.05141, asOfDate: "2026-12-29", sourceUrl: "https://bigyocalc.com/api/exchange-rates" },
 ];
