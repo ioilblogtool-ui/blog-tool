@@ -5,7 +5,7 @@
 import { BRANDS as FORMULAS, MONTHLY_USAGE_RANGES as FORMULA_USAGE } from "./formulaCost.ts";
 import { BRANDS as DIAPERS, MONTHLY_USAGE_RANGES as DIAPER_USAGE } from "./diaperCost.ts";
 import { ITEM_IDS, ITEM_PRICE_TABLE, type Grade } from "./newbornEssentialsFullsetCost2026.ts";
-import { PC_HERO_STATS } from "./postpartumCenter2026.ts";
+import { PC_NATIONAL_GENERAL, PC_SEOUL } from "./postpartumCenter2026.ts";
 import { OPTION_COSTS, PARTY_TYPE_PRESETS } from "./firstBirthdayPartyCost.ts";
 import { DVB_SITTER_WAGE_PRESETS } from "./daycareVsBabysitterCost2026.ts";
 import { INSTITUTIONS } from "./englishKindergartenVsRegularCost2026.ts";
@@ -49,12 +49,6 @@ const diaperCount = Array.from({ length: 24 }, (_, m) =>
 const diaperTwoYears = lowMidHigh(DIAPERS.map((b) => b.defaultPricePerUnit)).map((price) => man(price * diaperCount));
 
 const gearSet = (grade: Grade) => man(ITEM_IDS.reduce((total, id) => total + ITEM_PRICE_TABLE[id][grade], 0));
-const postpartum = (label: string) => {
-  const text = must(PC_HERO_STATS.find((s) => s.label === label), label).value;
-  const value = Number.parseFloat(text);
-  if (!Number.isFinite(value) || !text.endsWith("만원")) throw new Error(`[raise-child-to-20] 조리원 금액 형식: ${text}`);
-  return value;
-};
 const party = (id: string, tier: "value" | "standard" | "premium" | null) => {
   const p = must(PARTY_TYPE_PRESETS.find((x) => x.id === id), id);
   const options = tier ? Object.values(OPTION_COSTS).reduce((total, group) => total + group[tier].value, 0) : 0;
@@ -85,8 +79,8 @@ export const STAGES = [
 export const QUESTIONS: GameQuestion[] = [
   { id: "postpartum", label: "산후조리", category: 1, from: 0, to: 1, mode: "once", outsideSurvey: true, ageLabel: "태어난 날", question: "산후조리는 어디서 할까요?", basis: "산후조리원 2주 평균 시세", options: [
     { name: "집에서 가족과", quip: "미역국은 아빠 담당", value: 100, estimated: true },
-    { name: "조리원 일반실", quip: "2주간의 마지막 통잠", value: postpartum("전국 일반실 평균") },
-    { name: "서울 조리원 특실", quip: "마사지까지 풀코스", value: postpartum("서울 특실 평균") }] },
+    { name: "조리원 일반실", quip: "2주간의 마지막 통잠", value: PC_NATIONAL_GENERAL },
+    { name: "서울 조리원 특실", quip: "마사지까지 풀코스", value: PC_SEOUL.suite }] },
   { id: "gear", label: "출산용품", category: 1, from: 0, to: 1, mode: "once", ageLabel: "태어난 날", question: "유모차와 카시트, 뭘로 살까요?", basis: "출산용품 10종 등급별 가격 합계", options: [
     { name: "꼭 필요한 것만 가성비로", quip: "카시트는 인증 제품으로", value: gearSet("frugal"), estimated: true },
     { name: "맘카페 국민템", quip: "후기 300개 읽고 결정", value: gearSet("mid"), estimated: true },

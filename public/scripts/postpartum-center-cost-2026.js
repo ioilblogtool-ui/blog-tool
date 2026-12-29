@@ -1,88 +1,73 @@
 (function () {
   "use strict";
 
-  if (typeof Chart === "undefined") return;
+  const seed = document.getElementById("pcChartData");
+  if (!seed || typeof Chart === "undefined") return;
+  const { region, trend } = JSON.parse(seed.textContent);
+
+  const won = (value) => `${Number(value).toLocaleString("ko-KR")}만원`;
+  const options = (extra) => ({
+    responsive: true,
+    maintainAspectRatio: false,
+    ...extra,
+    plugins: {
+      legend: { display: false },
+      ...extra.plugins,
+    },
+  });
 
   const regionCanvas = document.getElementById("pc-region-chart");
   if (regionCanvas) {
     new Chart(regionCanvas, {
       type: "bar",
       data: {
-        labels: ["서울", "광주", "인천", "경기", "부산", "전국 평균"],
+        labels: region.map((row) => row.label),
         datasets: [
-          { label: "일반실 평균", data: [506, 407, 396, 438, 368, 372], backgroundColor: "#d48c5b", borderRadius: 8 },
-          { label: "특실 평균", data: [810, null, null, 622, 520, 543], backgroundColor: "#8a5a44", borderRadius: 8 },
+          {
+            label: "일반실 2주 평균",
+            data: region.map((row) => row.value),
+            backgroundColor: region.map((row) => (row.label === "전국" ? "#8a5a44" : "#d48c5b")),
+            borderRadius: 4,
+            maxBarThickness: 22,
+          },
         ],
       },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { position: "bottom" },
-          tooltip: {
-            callbacks: {
-              label(context) {
-                if (context.raw == null) return `${context.dataset.label}: 데이터 제한`;
-                return `${context.dataset.label}: ${Number(context.raw).toLocaleString("ko-KR")}만원`;
-              },
-            },
-          },
-        },
+      options: options({
+        indexAxis: "y",
+        plugins: { tooltip: { callbacks: { label: (context) => won(context.raw) } } },
         scales: {
-          y: {
-            ticks: {
-              callback(value) {
-                return `${value.toLocaleString("ko-KR")}만`;
-              },
-            },
-          },
+          x: { beginAtZero: true, ticks: { maxTicksLimit: 6, callback: (value) => `${value}만` } },
+          y: { grid: { display: false } },
         },
-      },
+      }),
     });
   }
 
   const trendCanvas = document.getElementById("pc-trend-chart");
   if (trendCanvas) {
+    const line = (label, key, color) => ({
+      label,
+      data: trend.map((row) => row[key]),
+      borderColor: color,
+      backgroundColor: color,
+      borderWidth: 2,
+      pointRadius: 4,
+      pointHoverRadius: 6,
+    });
     new Chart(trendCanvas, {
       type: "line",
       data: {
-        labels: ["2021", "2024", "2024H2 일반실", "2025H2 일반실", "2024H2 특실", "2025H2 특실"],
-        datasets: [
-          {
-            label: "평균 비용 추이",
-            data: [243.1, 286.5, 355, 372, 520, 543],
-            borderColor: "#8a5a44",
-            backgroundColor: "rgba(138, 90, 68, 0.12)",
-            fill: true,
-            tension: 0.28,
-            pointRadius: 4,
-            pointHoverRadius: 6,
-          },
-        ],
+        labels: trend.map((row) => row.period),
+        datasets: [line("특실", "suite", "#8a5a44"), line("일반실", "general", "#d48c5b")],
       },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
+      options: options({
+        interaction: { mode: "index", intersect: false },
         plugins: {
-          legend: { display: false },
-          tooltip: {
-            callbacks: {
-              label(context) {
-                return `평균 비용: ${Number(context.raw).toLocaleString("ko-KR")}만원`;
-              },
-            },
-          },
+          legend: { display: true, position: "bottom" },
+          tooltip: { callbacks: { label: (context) => `${context.dataset.label} ${won(context.raw)}` } },
         },
-        scales: {
-          y: {
-            ticks: {
-              callback(value) {
-                return `${value.toLocaleString("ko-KR")}만`;
-              },
-            },
-          },
-        },
-      },
+        scales: { y: { beginAtZero: true, ticks: { callback: (value) => `${value}만` } } },
+      }),
     });
   }
 })();

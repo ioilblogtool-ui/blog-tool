@@ -132,7 +132,7 @@ export const PNC_HERO_STATS = [
   {
     label: "공공 산후조리원 2주",
     value: `평균 ${pncWon(PNC_CENTER_COST.public)}`,
-    note: "전국에 25곳뿐 (2025년 하반기)",
+    note: "전국에 29곳뿐 (2026년 6월)",
     badge: "공식" as DataBadge,
   },
   {
@@ -180,7 +180,7 @@ export const PNC_COST_SUMMARY: CostSummary[] = [
     support: "지자체가 운영해 요금이 낮음",
     outOfPocket: "전액. 지역 주민 감면은 시설마다 다름",
     badge: "공식",
-    note: "전국 472곳 가운데 25곳뿐이라 예약 방법과 거주 조건부터 확인하세요.",
+    note: "전국 480곳 가운데 29곳뿐이라 예약 방법과 거주 조건부터 확인하세요.",
   },
   {
     id: "helper-standard",
