@@ -1757,7 +1757,7 @@ export const tools: ToolMeta[] = [
   {
     slug: "postnatal-care-income-eligibility",
     title: "산후도우미 지원금 소득기준 계산기",
-    description: "가구원 수와 건강보험료를 입력해 2026년 산모·신생아 건강관리 지원사업의 기준중위소득 150% 해당 여부와 예외지원 확인 포인트를 계산합니다.",
+    description: "가구원 수와 건강보험료를 입력해 2027년 산모·신생아 건강관리 지원사업의 기준중위소득 150% 해당 여부와 예외지원 확인 포인트를 계산합니다.",
     order: 27.36,
     eyebrow: "산후도우미 소득기준",
     category: "출산·육아 제도",

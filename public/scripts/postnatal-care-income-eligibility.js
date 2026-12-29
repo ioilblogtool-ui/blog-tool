@@ -1,12 +1,14 @@
 const configEl = document.getElementById("pnceiConfig");
 const {
   PNCEI_DEFAULT_INPUT: DEFAULTS,
-  PNCEI_THRESHOLDS_2026: THRESHOLDS,
+  PNCEI_THRESHOLDS_2026: THRESHOLDS_2026,
+  PNCEI_THRESHOLDS_2027: THRESHOLDS_2027,
   PNCEI_EXCEPTION_REASONS: EXCEPTIONS,
   PNCEI_REGION_NOTES: REGION_NOTES,
 } = JSON.parse(configEl?.textContent || "{}");
 
 const fields = {
+  applyYear: document.getElementById("pnceiApplyYear"),
   region: document.getElementById("pnceiRegion"),
   householdSize: document.getElementById("pnceiHouseholdSize"),
   birthType: document.getElementById("pnceiBirthType"),
@@ -74,6 +76,7 @@ function checkedExceptionKeys() {
 
 function readState() {
   return {
+    applyYear: Number(fields.applyYear?.value) || DEFAULTS.applyYear,
     region: fields.region?.value || DEFAULTS.region,
     householdSize: parseInt(fields.householdSize?.value || DEFAULTS.householdSize, 10),
     birthType: fields.birthType?.value || DEFAULTS.birthType,
@@ -89,7 +92,8 @@ function readState() {
 }
 
 function findThreshold(state) {
-  return THRESHOLDS.find((item) => item.householdSize === state.householdSize) || null;
+  const thresholds = state.applyYear === 2027 ? THRESHOLDS_2027 : THRESHOLDS_2026;
+  return thresholds.find((item) => item.householdSize === state.householdSize) || null;
 }
 
 function getPremiumLimit(threshold, insuranceType) {
@@ -136,6 +140,7 @@ function getStatus(ratio, state) {
 function getStatusLabel(status, state) {
   if (status === "region_check") return `${state.region === "gyeonggi" ? "경기" : "인천"} 지원 여부 확인 필요`;
   return {
+    empty: "금액을 입력하세요",
     likely: "150% 이하 가능성 높음",
     borderline: "경계 구간",
     over: "150% 초과 가능성",
@@ -154,7 +159,10 @@ function buildWarnings(state, threshold, compareBase, ratio) {
   if (ratio >= 0.95 && REGION_NOTES[state.region]) warnings.push(REGION_NOTES[state.region]);
   if (!threshold) warnings.push("선택한 가구원 수의 기준표를 찾지 못했습니다.");
   if (state.judgeMode === "premium" && state.insuranceType === "mixed" && state.motherPremium > 0 && state.spousePremium > 0) {
-    warnings.push("맞벌이 50% 합산은 직장-직장, 지역-지역에만 쓰는 규칙이라 혼합은 두 보험료를 전액 더했습니다. 지역마다 안내가 다를 수 있으니 보건소에 확인하세요.");
+    warnings.push("송파구 안내 기준으로 두 보험료를 전액 더했습니다. 경기 광주시처럼 지역가입 배우자가 사업자면 낮은 쪽을 50%만 더하는 곳도 있으니 보건소에 확인하세요.");
+  }
+  if (state.judgeMode === "premium" && state.insuranceType === "local" && usesHalfRule(state)) {
+    warnings.push("경기 광주시·안양시처럼 둘 다 사업자일 때만 50%를 적용하는 곳이 있습니다. 보건소에 확인하세요.");
   }
   if (state.judgeMode === "premium" && threshold && state.insuranceType === "mixed" && !threshold.mixedPremiumLimit) {
     warnings.push("1인 가구는 혼합 기준이 없어 직장가입자 기준과 비교했습니다.");
@@ -192,7 +200,7 @@ function calculate(state) {
   const compareBase = state.judgeMode === "income" ? threshold?.medianIncome150 || 0 : premiumLimit;
   const inputAmount = state.judgeMode === "income" ? state.monthlyIncome : premiumTotal;
   const ratio = compareBase > 0 ? inputAmount / compareBase : 0;
-  const status = getStatus(ratio, state);
+  const status = inputAmount > 0 ? getStatus(ratio, state) : "empty";
   const differenceAmount = compareBase - inputAmount;
   const exceptionMessages = getExceptionMessages(state);
 
@@ -217,6 +225,7 @@ function calculate(state) {
 }
 
 function statusNote(result, state) {
+  if (result.status === "empty") return state.judgeMode === "income" ? "월소득 입력 전" : "보험료 입력 전";
   if (result.status === "region_check") return "보건소에 먼저 확인";
   if (result.incomeTypeSuggestion === "tonghap") return "통합형 가능성";
   if (result.incomeTypeSuggestion === "ra" && state.region === "seoul") return "라형 확인";
@@ -252,6 +261,9 @@ function buildInterpretation(result, state) {
   const compareTopic = state.judgeMode === "income" ? "월소득은" : "건강보험료는";
   const baseLabel = state.judgeMode === "income" ? "기준중위소득 150% 월 기준액" : "150% 건강보험료 기준";
 
+  if (result.status === "empty") {
+    return `${state.judgeMode === "income" ? "월소득을" : "보험료를"} 입력하면 판정합니다. 의료급여 수급자처럼 내는 보험료가 없다면 소득기준이 아니라 자격확인(가형) 대상인지 보건소에 확인하세요.`;
+  }
   if (result.status === "likely") {
     return `입력한 ${compareTopic} ${baseLabel}보다 낮아 통합형 구간에 가까운 것으로 추정됩니다. 실제 신청 전에는 거주지 보건소와 복지로에서 자격확인 여부를 다시 확인하세요.`;
   }
@@ -301,9 +313,15 @@ function renderExceptions(messages) {
 function buildCostUrl(result, state) {
   const params = new URLSearchParams();
   params.set("inc", result.incomeTypeSuggestion);
+  params.set("region", state.region);
   params.set("bt", state.birthType);
   params.set("co", state.childOrder);
   return `/tools/postnatal-care-cost/?${params.toString()}`;
+}
+
+function differenceNote(result) {
+  if (result.status === "empty") return "입력 후 표시";
+  return `${Math.round(result.differenceRate * 100)}% 수준 · ${result.differenceAmount >= 0 ? "기준 이하" : "기준 초과"}`;
 }
 
 function render(result, state) {
@@ -311,17 +329,16 @@ function render(result, state) {
   const baseAmount = state.judgeMode === "income" ? result.medianIncome150 : result.premiumLimit;
   const inputAmount = state.judgeMode === "income" ? state.monthlyIncome : result.premiumTotal;
   const diff = result.differenceAmount;
-  const absRate = Number.isFinite(result.differenceRate) ? Math.round(result.differenceRate * 100) : 0;
 
-  setText(resultEls.subcopy, `${state.householdSize}인 가구 · ${insuranceLabel(state.insuranceType)} · ${modeLabel}`);
+  setText(resultEls.subcopy, `${state.applyYear}년 · ${state.householdSize}인 가구 · ${insuranceLabel(state.insuranceType)} · ${modeLabel}`);
   setText(resultEls.statusLabel, result.statusLabel);
   setText(resultEls.statusNote, statusNote(result, state));
   setText(resultEls.premiumLimit, fmtWon(baseAmount));
   setText(resultEls.premiumLimitNote, state.judgeMode === "income" ? "월소득 기준" : `${insuranceLabel(state.insuranceType)} 기준`);
   setText(resultEls.premiumTotal, fmtWon(inputAmount));
   setText(resultEls.premiumTotalNote, premiumTotalNote(state));
-  setText(resultEls.difference, fmtGap(diff));
-  setText(resultEls.differenceNote, `${absRate}% 수준 · ${diff >= 0 ? "기준 이하" : "기준 초과"}`);
+  setText(resultEls.difference, result.status === "empty" ? "-" : fmtGap(diff));
+  setText(resultEls.differenceNote, differenceNote(result));
   setText(resultEls.sourceText, result.sourceText);
   setText(resultEls.interpretation, buildInterpretation(result, state));
 
@@ -342,6 +359,7 @@ function render(result, state) {
 
 function syncUrlParams(state) {
   const params = new URLSearchParams();
+  params.set("yr", String(state.applyYear));
   params.set("mode", state.judgeMode);
   params.set("rg", state.region);
   params.set("hh", String(state.householdSize));
@@ -369,23 +387,35 @@ function runCalculation() {
   syncUrlParams(state);
 }
 
+// 숫자만 있는 값일 때만 쓰고, 아니면 입력칸의 기본값을 둔다
+function restoreAmount(field, raw) {
+  if (field && /^\d+$/.test(raw || "")) field.value = Number(raw).toLocaleString("ko-KR");
+}
+
 function restoreFromUrl() {
   const params = new URLSearchParams(pageAddress.search);
   const mode = params.get("mode");
-  if (mode) {
+  if (mode === "premium" || mode === "income") {
     Array.from(fields.judgeMode || []).forEach((item) => {
       item.checked = item.value === mode;
     });
   }
+  if (params.get("yr") && fields.applyYear) fields.applyYear.value = params.get("yr");
   if (params.get("rg") && fields.region) fields.region.value = params.get("rg");
   if (params.get("hh") && fields.householdSize) fields.householdSize.value = params.get("hh");
   if (params.get("ins") && fields.insuranceType) fields.insuranceType.value = params.get("ins");
-  if (params.get("mp") && fields.motherPremium) fields.motherPremium.value = Number(params.get("mp")).toLocaleString("ko-KR");
-  if (params.get("sp") && fields.spousePremium) fields.spousePremium.value = Number(params.get("sp")).toLocaleString("ko-KR");
-  if (params.get("mi") && fields.monthlyIncome) fields.monthlyIncome.value = Number(params.get("mi")).toLocaleString("ko-KR");
+  restoreAmount(fields.motherPremium, params.get("mp"));
+  restoreAmount(fields.spousePremium, params.get("sp"));
+  restoreAmount(fields.monthlyIncome, params.get("mi"));
   if (params.get("dual") && fields.dualIncome) fields.dualIncome.value = params.get("dual");
   if (params.get("bt") && fields.birthType) fields.birthType.value = params.get("bt");
   if (params.get("co") && fields.childOrder) fields.childOrder.value = params.get("co");
+
+  // 선택지에 없는 값이 오면 상자가 비므로 기본값으로 되돌린다
+  const defaults = { ...DEFAULTS, dualIncome: DEFAULTS.dualIncome ? "yes" : "no" };
+  Object.entries(fields).forEach(([key, field]) => {
+    if (field?.tagName === "SELECT" && field.selectedIndex < 0) field.value = String(defaults[key]);
+  });
 
   const ex = params.get("ex")?.split(",").filter(Boolean) || [];
   Array.from(fields.exceptions || []).forEach((item) => {
@@ -394,6 +424,7 @@ function restoreFromUrl() {
 }
 
 function resetAll() {
+  if (fields.applyYear) fields.applyYear.value = String(DEFAULTS.applyYear);
   if (fields.region) fields.region.value = DEFAULTS.region;
   if (fields.householdSize) fields.householdSize.value = DEFAULTS.householdSize;
   if (fields.birthType) fields.birthType.value = DEFAULTS.birthType;
@@ -427,7 +458,7 @@ async function copyLink() {
   }
 }
 
-[fields.region, fields.householdSize, fields.birthType, fields.childOrder, fields.insuranceType, fields.dualIncome]
+[fields.region, fields.householdSize, fields.birthType, fields.childOrder, fields.insuranceType, fields.dualIncome, fields.applyYear]
   .forEach((field) => field?.addEventListener("change", runCalculation));
 
 [fields.motherPremium, fields.spousePremium, fields.monthlyIncome].forEach((field) => {
