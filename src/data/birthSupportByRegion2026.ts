@@ -44,10 +44,11 @@ export type Scenario = {
 
 export const BSR_META = {
   slug: "birth-support-by-region-2026",
-  title: "2026 지역별 출산지원금 완전 비교",
+  title: "2026 지역별 출산지원금 비교",
+  seoTitle: "지역별 출산지원금 2026 | 서울·경기·지방 얼마 받을까",
   description:
-    "첫만남이용권·부모급여 같은 국가 공통 지원과 서울·경기·지방 지자체 출산장려금을 분리해 비교하고, 거주요건·신청기한·분할지급 조건까지 정리합니다.",
-  updatedAt: "2026-05-10",
+    "강남·화성·파주·괴산의 첫째·둘째·셋째 출산지원금과 서울·경기 산후조리비를 비교합니다. 2027년 출생아부터 바뀌는 경기도 지원과 거주 기간, 신청 기한까지 확인하세요.",
+  updatedAt: "2026-12-29",
 };
 
 export const BSR_NATIONAL_BENEFITS: BenefitCard[] = [
@@ -67,8 +68,8 @@ export const BSR_NATIONAL_BENEFITS: BenefitCard[] = [
   },
   {
     name: "아동수당",
-    amount: "만 8세 미만 월 10만원",
-    desc: "소득과 무관하게 매월 지급되는 기본 양육 지원입니다.",
+    amount: "만 9세 미만 월 10만~12만원",
+    desc: "수도권 10만원, 비수도권 10만 5천원, 인구감소지역 11만~12만원입니다. 2027년에는 만 10세 미만까지 받습니다.",
     apply: "정부24·복지로·주민센터",
     badge: "공식",
   },
@@ -78,21 +79,21 @@ export const BSR_METRO_BENEFITS: BenefitCard[] = [
   {
     name: "서울형 산후조리경비",
     amount: "첫째 100만원, 둘째 120만원, 셋째 이상 150만원",
-    desc: "2026년 1월 1일 출생아부터 자녀 수에 따라 차등 지원됩니다. 2026년 3월 30일부터 신청기간 확대, 7월 1일부터 서울 거주요건 등 변경사항이 적용됩니다.",
+    desc: "출산 후 180일 안에 신청합니다. 신청일 기준으로 서울에 90일 이상 살아야 하고, 현금이 아닌 바우처로 받습니다. 산후조리원 기본 이용료에는 쓸 수 없습니다.",
     apply: "서울맘케어 또는 주소지 동주민센터",
     badge: "공식",
   },
   {
     name: "경기도 산후조리비",
-    amount: "출생아 1인당 50만원 지역화폐",
-    desc: "경기도 거주 출산 가정에 지급되며 다태아는 출생아 수에 따라 배수로 지급됩니다.",
+    amount: "2026년 출생아 1인당 50만원 지역화폐",
+    desc: "2026년 12월 31일 출생아까지 받고, 출생 후 12개월 안에 신청합니다. 2027년 출생아는 도 예산이 크게 줄어 지원이 끊길 전망입니다.",
     apply: "경기민원24 또는 주소지 행정복지센터",
     badge: "공식",
   },
   {
     name: "시군구 자체 출산장려금",
     amount: "지역별 0원~수천만원 이상",
-    desc: "조례, 예산, 출생순위, 부모 거주기간, 전출 여부에 따라 실제 수령액이 달라집니다.",
+    desc: "지역 예산, 출생순위, 부모 거주기간, 전출 여부에 따라 실제 수령액이 달라집니다.",
     apply: "정부24 행복출산 또는 주소지 주민센터",
     badge: "확인 필요",
   },
@@ -111,7 +112,7 @@ export const BSR_REGIONS: RegionBirthSupport[] = [
     source: "강남구청 출산양육지원금",
     sourceUrl: "https://www.gangnam.go.kr/board/B_000060/14890/view.do?mid=ID03_010104",
     badge: "공식",
-    lastCheckedAt: "2026-05-10",
+    lastCheckedAt: "2026-12-29",
     note: "서울형 산후조리경비는 별도 항목으로 더해 볼 수 있습니다.",
   },
   {
@@ -121,12 +122,12 @@ export const BSR_REGIONS: RegionBirthSupport[] = [
     second: null,
     thirdOrMore: null,
     extra: "2022년 이후 출생아는 첫만남이용권 중심, 서울형 산후조리경비 별도",
-    residence: "서울형 지원은 신청일 기준 서울 거주요건 확인",
-    deadline: "서울형 산후조리경비는 2026년 변경 기준 확인",
+    residence: "서울형 지원은 신청일 기준 서울 90일 이상 거주",
+    deadline: "서울형 산후조리경비는 출산 후 180일 이내",
     source: "송파구청·송파구보건소",
     sourceUrl: "https://www.songpa.go.kr/ehealth/contents.do?key=6007",
     badge: "참고",
-    lastCheckedAt: "2026-05-10",
+    lastCheckedAt: "2026-12-29",
     note: "구 자체 현금 출산축하금보다 서울시 광역 지원 확인이 우선입니다.",
   },
   {
@@ -135,13 +136,13 @@ export const BSR_REGIONS: RegionBirthSupport[] = [
     first: 1000000,
     second: 2000000,
     thirdOrMore: 2000000,
-    extra: "넷째 이상 300만원, 경기도 산후조리비 50만원 별도",
+    extra: "넷째 이상 300만원(2회 분할). 2026년 출생아는 경기도 산후조리비 50만원 별도",
     residence: "부 또는 모가 출생일 기준 180일 전부터 화성시 거주",
     deadline: "출생일로부터 1년 이내",
     source: "화성특례시 출산지원",
     sourceUrl: "https://www.hscity.go.kr/www/partInfo/femaleFamily/Welfare1/Welfare1_2.jsp",
     badge: "공식",
-    lastCheckedAt: "2026-05-10",
+    lastCheckedAt: "2026-12-29",
     note: "180일 미만 거주자는 출생 후 180일 경과 시점까지 계속 거주해야 합니다.",
   },
   {
@@ -150,14 +151,14 @@ export const BSR_REGIONS: RegionBirthSupport[] = [
     first: 1000000,
     second: 2000000,
     thirdOrMore: 3000000,
-    extra: "최초 일부 지급 후 1년 뒤 잔액 지급, 경기도 산후조리비 별도",
+    extra: "두 번에 나눠 지급. 2026년 출생아는 경기도 산후조리비 50만원 별도",
     residence: "출생일 현재 파주시 거주, 아이와 동일 세대",
     deadline: "자녀 출생일부터 1년 이내",
     source: "파주시청 출생축하금",
     sourceUrl: "https://www.paju.go.kr/www/open_info/open_info_12.jsp",
     badge: "공식",
-    lastCheckedAt: "2026-05-10",
-    note: "첫째 10만원+1년 뒤 90만원처럼 분할 지급 구조를 확인해야 합니다.",
+    lastCheckedAt: "2026-12-29",
+    note: "첫째는 10만원을 먼저 받고 1년 뒤 90만원을 받습니다. 둘째는 30만원과 170만원, 셋째 이상은 100만원과 200만원입니다.",
   },
   {
     region: "충북 괴산군",
@@ -171,8 +172,8 @@ export const BSR_REGIONS: RegionBirthSupport[] = [
     source: "괴산군보건소 출산장려금",
     sourceUrl: "https://www.goesan.go.kr/hc/contents.do?key=552",
     badge: "공식",
-    lastCheckedAt: "2026-05-10",
-    note: "총액은 6~7년 분할 지급이 섞여 있어 출생 직후 현금으로 한 번에 받는 금액이 아닙니다.",
+    lastCheckedAt: "2026-12-29",
+    note: "첫째 2,000만원은 첫만남이용권 200만원, 충북 출산육아수당 1,000만원, 군 장려금 800만원을 더한 값입니다. 여러 해에 나눠 주므로 출생 직후 현금으로 한 번에 받는 금액이 아닙니다.",
   },
   {
     region: "인구감소지역 일반",
@@ -195,12 +196,12 @@ export const BSR_INSIGHTS: InsightCard[] = [
   {
     title: "서울은 구 자체 현금보다 광역 지원 확인이 먼저입니다",
     value: "산후조리경비 100만~150만원",
-    body: "서울 자치구별 현금 출산축하금은 차이가 크고, 일부 구는 첫만남이용권 중심으로 안내합니다. 2026년에는 서울형 산후조리경비가 자녀 수별 차등으로 바뀌므로 구 자체 장려금과 별도 합산해야 합니다.",
+    body: "서울 자치구별 현금 출산축하금은 차이가 크고, 일부 구는 첫만남이용권 중심으로 안내합니다. 서울형 산후조리경비는 자녀 수에 따라 달라지며 구 자체 장려금과 따로 받습니다.",
   },
   {
-    title: "경기는 시군 현금과 도 산후조리비를 따로 더합니다",
-    value: "도 공통 50만원",
-    body: "화성·파주처럼 시 자체 출산지원금이 있는 지역은 경기도 산후조리비 50만원을 별도 항목으로 볼 수 있습니다. 단, 시군 장려금은 거주기간과 신청기한이 서로 다릅니다.",
+    title: "경기는 2026년생과 2027년생이 받는 돈이 다릅니다",
+    value: "2026년생까지 50만원",
+    body: "2026년 출생아는 화성·파주 같은 시 출산지원금에 경기도 산후조리비 50만원을 더해 받습니다. 2027년 출생아는 도 지원이 끊길 전망입니다. 자체 예산으로 이어 주려는 시군이 있으니 사는 곳에 확인하세요.",
   },
   {
     title: "지방 고액 지원은 총액보다 지급기간이 핵심입니다",
@@ -219,8 +220,8 @@ export const BSR_SCENARIOS: Scenario[] = [
   {
     title: "경기 거주 둘째 출산",
     area: "화성시 예시",
-    firstYear: "시 출산지원금 200만원 + 경기도 산후조리비 50만원 + 첫만남이용권 300만원",
-    watch: "출생일 기준 180일 거주요건, 출생일로부터 1년 이내 신청",
+    firstYear: "2026년 출생: 시 출산지원금 200만원 + 경기도 산후조리비 50만원 + 첫만남이용권 300만원 = 550만원 + 부모급여·아동수당",
+    watch: "2027년 출생이면 산후조리비 50만원은 빠질 수 있음. 출생일 기준 180일 거주요건, 출생일로부터 1년 이내 신청",
   },
   {
     title: "지방 고액 장려금 지역",
@@ -269,6 +270,10 @@ export const BSR_FAILURE_CASES = [
 
 export const BSR_FAQ = [
   {
+    question: "경기도 산후조리비 50만원은 2027년에도 받을 수 있나요?",
+    answer: "2026년 12월 31일까지 태어난 아이는 받을 수 있고, 출생 후 12개월 안에 신청하면 됩니다. 2026년 9월에 끝날 예정이었지만 10월에 추가 예산이 통과돼 연말 출생아까지 늘었습니다. 2027년 출생아는 도 예산이 14억 4,600만원으로 약 94% 줄어 지원이 끊길 전망입니다. 시군이 따로 주는 곳이 있을 수 있으니 주민센터에 확인하세요.",
+  },
+  {
     question: "첫만남이용권과 지자체 출산지원금은 중복 가능한가요?",
     answer: "대체로 별도 제도라 함께 받을 수 있지만 지자체별 중복 제한이나 유사사업 조정 조항이 있을 수 있습니다. 신청 전 주소지 주민센터에서 첫만남이용권, 광역 지원, 시군구 자체 장려금을 따로 확인하는 것이 안전합니다.",
   },
@@ -295,6 +300,9 @@ export const BSR_FAQ = [
 ];
 
 export const BSR_SOURCE_LINKS = [
+  { href: "https://www.gjcity.go.kr/depart/contents.do?mId=0805070900", label: "광주시 경기도 산후조리비 안내(2026년 12월 31일 출생아까지)" },
+  { href: "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003296852", label: "오마이뉴스 2027년 경기도 산후조리비 예산 보도" },
+  { href: "https://mohw.go.kr/board.es?act=view&bid=0027&list_no=1490257&mid=a10503010100&nPage=1&tag=", label: "보건복지부 2026년 아동수당 대상·금액" },
   { href: "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=17410000001", label: "정부24 행복출산 원스톱" },
   { href: "https://www.gangnam.go.kr/board/B_000060/14890/view.do?mid=ID03_010104", label: "강남구 출산양육지원금" },
   { href: "https://www.songpa.go.kr/ehealth/contents.do?key=6007", label: "송파구보건소 서울형 산후조리경비" },
