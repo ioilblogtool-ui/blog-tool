@@ -720,16 +720,16 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "finance-bonus-comparison",
-    title: "금융권 성과급 비교 2026",
-    description: "KB국민은행·신한은행·하나은행·우리은행·미래에셋증권 등 금융권 성과급 구조를 업권별로 비교합니다. 내 연봉 기준 예상 성과급을 즉시 계산하세요.",
+    title: "은행 성과급 비교 2026·2027",
+    description: "신한·국민·하나·우리·농협은행 성과급 지급률과 지급 시기를 비교하고, 연봉을 넣어 세후 금액을 계산합니다.",
     order: 10.5,
-    eyebrow: "금융권 성과급",
+    eyebrow: "은행 성과급",
     category: "성과급 비교",
     iframeReady: true,
-    badges: ["신규", "추정"],
+    badges: ["은행", "추정"],
     previewStats: [
-      { label: "비교 대상", value: "8개사" },
-      { label: "업권", value: "은행·증권·보험" },
+      { label: "신한은행 합의", value: "350%+α" },
+      { label: "비교", value: "은행 5곳" },
     ],
   },
   {

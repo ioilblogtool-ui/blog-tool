@@ -1,6 +1,8 @@
 // 업종별 성과급 비교 10종과 명절 상여의 세후 계산 검사.   npm run build && node scripts/check-bonus-net-calculators.mjs
 import { readFileSync } from "node:fs";
 import { bonusAfterTax } from "../public/scripts/bonus-net-core.js";
+import { bankBonus, estimateBase } from "../public/scripts/bank-bonus-core.js";
+import { AS_OF, BANK_PLANS, BANK_ROWS, FBC_META } from "../src/data/financeBonusComparison2026.ts";
 import { calcHolidayBonus } from "../public/scripts/holiday-bonus-core.js";
 
 const errors = [];
@@ -28,6 +30,20 @@ for (const slug of ["airline", "auto", "finance", "game-industry", "it-bigtech",
   has(slug, script, "bonusAfterTax(");
   for (const old of ["간편 공제율", "간이 공제율", "estimatedDeductionRate"]) hasNot(slug, html, old);
 }
+
+// 은행 성과급: 언론 추산(평균 연봉 1억 2,300만 원, 520% → 약 4,000만 원)과 맞고, 표와 계산기의 지급률이 같다
+eq("신한은행 520% 추산", bankBonus({ base: estimateBase(123e6), rate: 520 }), 4e7, 5e5);
+eq("정액 더하기", bankBonus({ base: 4e6, rate: 200, flat: 5e6 }), 13e6, 0);
+const bankPage = page("tools/finance-bonus-comparison");
+has("은행 성과급 기준일", bankPage, AS_OF);
+for (const row of BANK_ROWS) {
+  const plan = BANK_PLANS.find((p) => p.id === row.id);
+  if (!row.rate.includes(`${plan.rate}%`)) errors.push(`${row.name}: 표 ${row.rate}, 계산기 ${plan.rate}%`);
+  if (!`${row.rate} ${row.extra}`.includes(`${plan.flat}만 원`)) errors.push(`${row.name}: 정액 ${plan.flat}만 원이 표에 없음`);
+  has(row.name, bankPage, row.rate);
+}
+if (FBC_META.seoTitle.length > 50) errors.push("은행 성과급 제목이 50자를 넘음");
+for (const old of ["연봉 대비 성과급 %", "재직자 후기·임협 보도", "국책은행 분위기"]) hasNot("은행 성과급", bankPage, old);
 
 const holiday = (o) => calcHolidayBonus({ bonusGrossAmount: 500_000, annualSalary: 45_000_000, includeLocalIncomeTax: true, pensionHealthReflection: "notReflected", ...o });
 eq("명절 상여 소득세+지방세", holiday({}).incomeTax + holiday({}).localIncomeTax, 65_620, 10);

@@ -1,5 +1,4 @@
 ---
-import { deductionTable } from "../../../public/scripts/bonus-net-core.js";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
@@ -9,14 +8,8 @@ import SeoContent from "../../components/SeoContent.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
 import {
-  FINANCE_BONUS_COMPANIES,
-  FINANCE_SECTOR_INFO,
-  FBC_FAQ,
-  FBC_RELATED_LINKS,
-  FBC_SEO_INTRO,
-  FBC_INPUT_POINTS,
-  FBC_CRITERIA,
-  FBC_META,
+  AS_OF, BANK_PLANS, BANK_ROWS, BAR_PLANS, FBC_CRITERIA, FBC_FAQ, FBC_INPUT_POINTS, FBC_META,
+  FBC_RELATED_LINKS, FBC_SEO_INTRO, FINANCE_SECTOR_INFO, SECURITIES, SHINHAN_HISTORY,
 } from "../../data/financeBonusComparison2026";
 import "../../styles/scss/pages/_finance-bonus-comparison.scss";
 import "../../styles/scss/pages/_compare-cta.scss";
@@ -26,9 +19,7 @@ const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   : `${import.meta.env.BASE_URL}/`;
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
 
-const config = {
-  companies: FINANCE_BONUS_COMPANIES,
-};
+const config = { plans: BANK_PLANS, bars: BAR_PLANS.map((bar) => bar.id) };
 
 const faqSchema = FBC_FAQ.map((item) => ({
   "@type": "Question",
@@ -36,10 +27,6 @@ const faqSchema = FBC_FAQ.map((item) => ({
   acceptedAnswer: { "@type": "Answer", text: item.answer },
 }));
 
-const bankCompanies = FINANCE_BONUS_COMPANIES.filter((c) => c.sector === "bank");
-const secCompanies = FINANCE_BONUS_COMPANIES.filter((c) => c.sector === "securities");
-
-const TAX_ROWS: { salary: number; rate: number }[] = deductionTable([40_000_000, 60_000_000, 80_000_000, 100_000_000, 150_000_000, 200_000_000]);
 ---
 
 <BaseLayout
@@ -66,17 +53,33 @@ const TAX_ROWS: { salary: number; rate: number }[] = deductionTable([40_000_000,
   >
     <Fragment slot="hero">
       <CalculatorHero
-        eyebrow="금융권 성과급"
-        title="금융권 성과급 비교 2026"
-        description={FBC_META.heroDescription}
-        badges={["추정", "시뮬레이션", "임협 기반"]}
+        eyebrow="은행 성과급"
+        title={FBC_META.title}
+        description="신한은행은 기본급 350%+α, 농협은행은 200%+500만 원에 합의했습니다. 국민·하나·우리은행은 협상 중입니다. 연봉을 넣으면 세후 금액까지 계산합니다."
       />
+      <section class="panel fbc-rates" aria-labelledby="fbcRatesTitle">
+        <h2 class="panel__title" id="fbcRatesTitle">은행별 성과급 지급률과 지급 시기</h2>
+        <p class="fbc-note">{AS_OF} 보도 기준. 협상 중인 은행은 2026년 초에 정해진 2025년분을 적었습니다.</p>
+        <ul class="fbc-rate-list">
+          {BANK_ROWS.map((row) => (
+            <li>
+              <div class="fbc-rate-list__head">
+                <h3>{row.name}</h3>
+                <span class:list={["fbc-status", row.status === "합의" && "fbc-status--done"]}>{row.status}</span>
+              </div>
+              <strong>{row.rate}</strong>
+              <p>{row.extra}</p>
+              <p>{row.timing}</p>
+              <a href={row.source.href} target="_blank" rel="noopener noreferrer">{row.source.label}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
       <InfoNotice
         title="계산 전 확인"
         lines={[
-          FBC_META.dataNote,
-          "증권사 성과급은 부문(IB·리테일·WM·트레이딩)별 편차가 극단적입니다. 이 계산기는 일반 직원 기준 추정값입니다.",
-          "보험사 설계사는 수수료 구조로 이 계산기 적용 범위에서 제외합니다.",
+          "지급률은 연봉이 아니라 월 기본급에 곱합니다. 기본급을 정하는 기준은 은행마다 다릅니다.",
+          "직급과 평가에 따라 실제 금액이 다를 수 있어 결과는 추정액입니다.",
         ]}
       />
     </Fragment>
@@ -86,176 +89,83 @@ const TAX_ROWS: { salary: number; rate: number }[] = deductionTable([40_000_000,
     </Fragment>
 
     <Fragment slot="aside">
-      <!-- 연봉 입력 -->
       <article class="panel">
-        <div class="panel-heading">
-          <div>
-            <p class="panel-heading__eyebrow">기준 연봉 입력</p>
-            <h2 class="panel__title">내 연봉으로 비교하기</h2>
-          </div>
-          <p class="panel-heading__summary">연봉을 입력하면 시중은행 5개사 예상 성과급을 즉시 비교합니다.</p>
-        </div>
-
-        <div class="fbc-salary-field">
+        <h2 class="panel__title">내 성과급 계산</h2>
+        <div class="fbc-fields">
           <label class="field">
-            <span>현재 연봉</span>
-            <input
-              id="fbcSalaryInput"
-              type="text"
-              inputmode="numeric"
-              class="input-number"
-              value="6,000만원"
-              data-fbc-salary
-            />
-            <small id="fbcSalaryHint">연봉 대비 예상 성과급을 계산합니다</small>
+            <span>은행과 지급률</span>
+            <select id="fbcPlan">
+              {BANK_PLANS.map((plan) => <option value={plan.id}>{plan.label}</option>)}
+              <option value="custom">직접 입력</option>
+            </select>
           </label>
-          <div class="calc-slider-row">
-            <input
-              type="range"
-              id="fbcSalarySlider"
-              class="calc-slider"
-              min="30000000"
-              max="300000000"
-              step="1000000"
-              value="60000000"
-              aria-label="연봉 슬라이더"
-              aria-valuemin="30000000"
-              aria-valuemax="300000000"
-              aria-valuenow="60000000"
-            />
-            <span id="fbcSliderVal" class="calc-slider-val">6,000만원</span>
+          <label class="field">
+            <span>성과급을 뺀 연봉 (만 원)</span>
+            <input id="fbcSalary" type="text" inputmode="numeric" class="input-number" value="6,000" />
+          </label>
+          <label class="field">
+            <span>월 기본급 (만 원, 모르면 비워 두세요)</span>
+            <input id="fbcBase" type="text" inputmode="numeric" class="input-number" placeholder="375" />
+          </label>
+          <div class="fbc-fields__pair">
+            <label class="field">
+              <span>지급률 (%)</span>
+              <input id="fbcRate" type="text" inputmode="decimal" class="input-number" value={BANK_PLANS[0].rate} />
+            </label>
+            <label class="field">
+              <span>정액 (만 원)</span>
+              <input id="fbcFlat" type="text" inputmode="numeric" class="input-number" value={BANK_PLANS[0].flat} />
+            </label>
           </div>
-        </div>
-
-        <p class="fbc-sim-badge">시뮬레이션 · 추정 기준</p>
-      </article>
-
-      <!-- 세금 구간 안내 -->
-      <article class="panel">
-        <div class="panel-heading">
-          <div>
-            <p class="panel-heading__eyebrow">세후 추정</p>
-            <h2 class="panel__title">성과급에서 빠지는 비율</h2>
-          </div>
-          <p class="panel-heading__summary">세금·4대보험 추정, 1인 가구 기준</p>
-        </div>
-        <div class="fbc-bracket-table-wrap">
-          <table class="fbc-bracket-table">
-            <thead>
-              <tr><th>연봉</th><th>성과급 1,000만원 공제율</th></tr>
-            </thead>
-            <tbody>
-              {TAX_ROWS.map((row) => (
-                <tr data-tax-salary={row.salary}>
-                  <td>{(row.salary / 10_000).toLocaleString("ko-KR")}만원</td>
-                  <td>{(row.rate * 100).toFixed(1)}%</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
       </article>
     </Fragment>
 
-    <!-- ── 결과: 은행 바 차트 ─────────────────── -->
-    <section class="fbc-bank-chart panel">
-      <div class="panel-heading">
-        <div>
-          <p class="panel-heading__eyebrow">시중은행 비교</p>
-          <h2 class="panel__title">시중은행 5개사 예상 성과급</h2>
-        </div>
-        <p class="panel-heading__summary">
-          연봉 <strong id="fbcSalaryLabel">6,000만원</strong> 기준 예상 성과급 (추정·시뮬레이션)<br />
-          <small>※ 증권사는 부문별 편차가 극단적이어서 별도 섹션으로 안내합니다</small>
-        </p>
-      </div>
-
-      <!-- KPI -->
-      <div class="fbc-kpi-grid">
+    <section class="panel" aria-labelledby="fbcResultTitle">
+      <h2 class="panel__title" id="fbcResultTitle">예상 성과급</h2>
+      <div class="fbc-kpi-grid" aria-live="polite">
         <article class="fbc-kpi-card fbc-kpi-card--main">
-          <span>은행 최고 예상 성과급</span>
-          <strong id="fbcBestGross">-</strong>
-          <small id="fbcBestCompany">-</small>
+          <span>세후 추정</span>
+          <strong id="fbcNet">-</strong>
         </article>
         <article class="fbc-kpi-card">
-          <span>세후 추정 최고</span>
-          <strong id="fbcBestNet">-</strong>
+          <span>세전</span>
+          <strong id="fbcGross">-</strong>
         </article>
         <article class="fbc-kpi-card">
-          <span>적용 공제율</span>
-          <strong id="fbcTaxRate">-</strong>
+          <span>세금·보험료 비율</span>
+          <strong id="fbcDeduction">-</strong>
         </article>
       </div>
+      <p class="fbc-note" id="fbcFormula"></p>
+    </section>
 
-      <!-- 바 차트 (은행 5개사) -->
-      <div
-        class="fbc-bar-chart"
-        id="fbcBankBarChart"
-        aria-label="시중은행 5개사 예상 성과급 비교 바 차트"
-      >
-        {bankCompanies.map((c) => (
-          <div class="fbc-bar-row" data-company={c.id}>
-            <span class="fbc-bar-label">{c.shortName}</span>
-            <div class="fbc-bar-track">
-              <div class="fbc-bar-fill" style="width:0%" data-bar={c.id}></div>
-            </div>
-            <span class="fbc-bar-value" data-gross={c.id}>-</span>
+    <section class="panel" aria-labelledby="fbcBarTitle">
+      <h2 class="panel__title" id="fbcBarTitle">같은 조건으로 은행 5곳 비교</h2>
+      <p class="fbc-note">입력한 연봉과 기본급으로 계산한 세전 금액입니다. 격려금과 우리사주도 더했습니다.</p>
+      <div class="fbc-bar-chart">
+        {BAR_PLANS.map((bar) => (
+          <div class="fbc-bar-row" data-bank-row={bar.id}>
+            <span class="fbc-bar-label">{bar.bank}<small>{bar.note}</small></span>
+            <div class="fbc-bar-track"><div class="fbc-bar-fill" data-bar></div></div>
+            <span class="fbc-bar-value" data-amount>-</span>
           </div>
         ))}
       </div>
-      <p class="fbc-chart-note">
-        ※ 연봉 대비 성과급 % 추정값 기준. 실제 지급액과 다를 수 있습니다.
-      </p>
     </section>
 
-    <!-- ── 결과: 8개사 결과 카드 ─────────────── -->
-    <section class="fbc-cards-section panel">
-      <div class="panel-heading">
-        <div>
-          <p class="panel-heading__eyebrow">전체 결과</p>
-          <h2 class="panel__title">은행·증권사 예상 성과급</h2>
-        </div>
-        <p class="panel-heading__summary">
-          증권사 카드는 일반 직원 기준 추정값입니다. 실제 지급액과 크게 다를 수 있습니다.
-        </p>
-      </div>
-      <div class="fbc-result-cards" id="fbcResultCards">
-        {FINANCE_BONUS_COMPANIES.map((c) => (
-          <article
-            class={`fbc-result-card${c.sector === "securities" ? " fbc-result-card--sec" : ""}`}
-            data-card={c.id}
-            data-sector={c.sector}
-          >
-            <div class="fbc-result-card__header">
-              <strong>{c.name}</strong>
-              <span class={`fbc-sector-badge fbc-sector-badge--${c.sector}`}>
-                {c.sectorLabel}
-              </span>
-            </div>
-            <div class="fbc-result-card__numbers">
-              <div>
-                <span>세전 예상</span>
-                <strong data-gross-card={c.id}>-</strong>
-              </div>
-              <div>
-                <span>세후 추정</span>
-                <strong data-net-card={c.id}>-</strong>
-              </div>
-              <div>
-                <span>연봉 대비</span>
-                <strong>{c.defaultPercent}%</strong>
-              </div>
-            </div>
-            {c.sector === "securities" && (
-              <p class="fbc-result-card__warn">⚠ 부문별 편차 극단적 — 참고용</p>
-            )}
-            <p class="fbc-result-card__badge">
-              <span class="fbc-sim-tag">시뮬레이션</span>
-              {c.badge}
-            </p>
-          </article>
-        ))}
-      </div>
+    <section class="panel" aria-labelledby="fbcHistoryTitle">
+      <h2 class="panel__title" id="fbcHistoryTitle">신한은행 성과급 지급률 변화</h2>
+      <table class="fbc-history">
+        <thead><tr><th>협상 연도</th><th>합의</th><th>실제 지급</th></tr></thead>
+        <tbody>
+          {SHINHAN_HISTORY.map((row) => <tr><th scope="row">{row.year}</th><td>{row.agreed}</td><td>{row.paid}</td></tr>)}
+        </tbody>
+      </table>
+      <p class="fbc-note">
+        2024년 실제 지급률은 확인하지 못했습니다. 출처:
+        <a href="https://www.financialpost.co.kr/news/articleView.html?idxno=309213" target="_blank" rel="noopener noreferrer">파이낸셜포스트 2026.12.29</a>
+      </p>
     </section>
 
     <!-- ── 업권별 구조 비교표 ──────────────── -->
@@ -295,32 +205,6 @@ const TAX_ROWS: { salary: number; rate: number }[] = deductionTable([40_000_000,
       </div>
     </section>
 
-    <!-- ── 은행별 해설 카드 ────────────────── -->
-    <section class="fbc-bank-guide panel">
-      <div class="panel-heading">
-        <div>
-          <p class="panel-heading__eyebrow">은행별 해설</p>
-          <h2 class="panel__title">은행별 성과급 구조 해설</h2>
-        </div>
-      </div>
-      <div class="fbc-guide-cards">
-        {bankCompanies.map((c) => (
-          <article class="fbc-guide-card">
-            <div class="fbc-guide-card__header">
-              <h3>{c.name}</h3>
-              <span class="fbc-sector-badge fbc-sector-badge--bank">{c.sectorLabel}</span>
-            </div>
-            <p class="fbc-guide-card__summary">{c.structureSummary}</p>
-            <ul class="fbc-guide-card__risks">
-              {c.keyRisks.map((r) => <li>{r}</li>)}
-            </ul>
-            <p class="fbc-guide-card__special">{c.specialNote}</p>
-            <p class="fbc-guide-card__caution">⚠ {c.caution}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-
     <!-- ── 증권사 부문 편차 안내 ──────────── -->
     <section class="fbc-sec-guide panel">
       <div class="panel-heading">
@@ -330,7 +214,6 @@ const TAX_ROWS: { salary: number; rate: number }[] = deductionTable([40_000_000,
         </div>
         <p class="panel-heading__summary">
           증권사 성과급은 부문(IB·리테일·WM·트레이딩)과 개인 실적에 따라 0원에서 수억 원까지 차이가 납니다.
-          이 계산기의 추정값은 일반 직원 기준 참고용이며 고성과 부문과 직접 비교할 수 없습니다.
         </p>
       </div>
 
@@ -374,7 +257,7 @@ const TAX_ROWS: { salary: number; rate: number }[] = deductionTable([40_000_000,
       </div>
 
       <div class="fbc-guide-cards fbc-guide-cards--sec">
-        {secCompanies.map((c) => (
+        {SECURITIES.map((c) => (
           <article class="fbc-guide-card fbc-guide-card--sec">
             <div class="fbc-guide-card__header">
               <h3>{c.name}</h3>
@@ -399,8 +282,7 @@ const TAX_ROWS: { salary: number; rate: number }[] = deductionTable([40_000_000,
           <h2 class="panel__title">보험사 성과급 — 내근직 기준 안내</h2>
         </div>
         <p class="panel-heading__summary">
-          보험사 설계사는 수수료 구조로 이 계산기 적용 범위에서 제외합니다.
-          내근직(본사·지점 사무직) 기준으로만 설명합니다.
+          설계사는 수수료를 받는 구조라 다루지 않고, 내근직(본사·지점 사무직) 기준으로만 설명합니다.
         </p>
       </div>
       <div class="fbc-ins-cards">
@@ -459,7 +341,7 @@ const TAX_ROWS: { salary: number; rate: number }[] = deductionTable([40_000_000,
     <!-- ── SeoContent ─────────────────────── -->
     <Fragment slot="seo">
       <SeoContent
-        introTitle="금융권 성과급, 은행·증권·보험이 왜 다른가"
+        introTitle="은행 성과급 지급률 읽는 법"
         intro={FBC_SEO_INTRO}
         inputPoints={FBC_INPUT_POINTS}
         criteria={FBC_CRITERIA}
@@ -470,5 +352,5 @@ const TAX_ROWS: { salary: number; rate: number }[] = deductionTable([40_000_000,
   </SimpleToolShell>
 
   <script id="fbcConfig" type="application/json" set:html={JSON.stringify(config)} />
-  <script type="module" src={withBase("/scripts/finance-bonus-comparison.js?v=20261226a")}></script>
+  <script type="module" src={withBase("/scripts/finance-bonus-comparison.js?v=20261229")}></script>
 </BaseLayout>

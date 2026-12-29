@@ -1,266 +1,101 @@
-// ─────────────────────────────────────────────
-// 금융권 성과급 비교 계산기
-// /tools/finance-bonus-comparison/
-// ─────────────────────────────────────────────
-
+// 은행 성과급 계산기 (/tools/finance-bonus-comparison/)
 import { bonusAfterTax } from "./bonus-net-core.js?v=20261226a";
+import { bankBonus, estimateBase } from "./bank-bonus-core.js?v=20261229";
 
-const $ = (selector) => document.querySelector(selector);
+const $ = (id) => document.getElementById(id);
+const { plans, bars } = JSON.parse($("fbcConfig").textContent);
+const CUSTOM = "custom";
+const MAX = { salary: 1_000_000, base: 100_000, rate: 2_000, flat: 100_000 }; // 만 원, %
+const DEFAULT = { salary: 6_000, base: null, plan: plans[0].id, rate: plans[0].rate, flat: plans[0].flat };
+const state = { ...DEFAULT };
 
-// ── 설정 로드 ────────────────────────────────
-const configNode = document.getElementById("fbcConfig");
-if (!configNode) throw new Error("fbc config missing");
-
-const { companies } = JSON.parse(configNode.textContent || "{}");
-
-const bankCompanies = companies.filter((c) => c.sector === "bank");
-
-// ── 상태 ─────────────────────────────────────
-const state = {
-  annualSalary: 60_000_000, // 금융권 기본값 6천만 원
+const num = (value) => Math.round(value).toLocaleString("ko-KR");
+const formatMan = (won) => {
+  const man = Math.round(won / 10_000);
+  const eok = Math.floor(man / 10_000);
+  return eok ? `${eok}억${man % 10_000 ? ` ${num(man % 10_000)}만` : ""} 원` : `${num(man)}만 원`;
 };
+const parse = (text, max) => Math.min(max, Number(String(text).replace(/[^\d.]/g, "")) || 0);
+const baseWon = () => (state.base ? state.base * 10_000 : estimateBase(state.salary * 10_000));
 
-// ── 포맷 유틸 ────────────────────────────────
-const nf = new Intl.NumberFormat("ko-KR");
+function render(editing) {
+  const base = baseWon();
+  const show = (id, value) => { if ($(id) !== editing) $(id).value = value; };
+  show("fbcSalary", num(state.salary));
+  show("fbcBase", state.base ? num(state.base) : "");
+  $("fbcBase").placeholder = num(base / 10_000);
+  show("fbcPlan", state.plan);
+  show("fbcRate", state.rate);
+  show("fbcFlat", num(state.flat));
 
-function parseWon(str) {
-  return Number(String(str || "0").replace(/[^\d]/g, "")) || 0;
-}
+  const gross = bankBonus({ base, rate: state.rate, flat: state.flat * 10_000 });
+  const { net, rate } = bonusAfterTax(state.salary * 10_000, gross);
+  $("fbcGross").textContent = formatMan(gross);
+  $("fbcNet").textContent = formatMan(net);
+  $("fbcDeduction").textContent = `${(rate * 100).toFixed(1)}%`;
+  $("fbcFormula").textContent = `월 기본급 ${num(base / 10_000)}만 원${state.base ? "" : "(연봉÷16 추정)"} × ${state.rate}%${state.flat ? ` + ${num(state.flat)}만 원` : ""}`;
 
-function formatWon(val) {
-  const n = Math.round(Number(val) || 0);
-  return `${nf.format(n)}원`;
-}
-
-function formatMan(val) {
-  const n = Math.round(Number(val) || 0);
-  const eok = Math.floor(n / 100_000_000);
-  const man = Math.floor((n % 100_000_000) / 10_000);
-  if (eok > 0 && man > 0) return `${eok}억 ${nf.format(man)}만원`;
-  if (eok > 0) return `${eok}억원`;
-  return `${nf.format(man)}만원`;
-}
-
-function formatPercent(val, digits = 1) {
-  return `${Number(val || 0).toFixed(digits)}%`;
-}
-
-// ── 계산 ─────────────────────────────────────
-function calcCompany(company, salary) {
-  const gross = salary * (company.defaultPercent / 100);
-  const { net, rate: taxRate } = bonusAfterTax(salary, gross);
-  return {
-    id: company.id,
-    name: company.name,
-    shortName: company.shortName,
-    sector: company.sector,
-    gross,
-    net,
-    taxRate,
-    piPercent: company.defaultPercent,
-    badge: company.badge,
-  };
-}
-
-// ── 렌더: KPI ────────────────────────────────
-function renderKpi(bankResults) {
-  const sorted = [...bankResults].sort((a, b) => b.gross - a.gross);
-  const best = sorted[0];
-  if (!best) return;
-
-  const salaryLabel = $(`#fbcSalaryLabel`);
-  if (salaryLabel) salaryLabel.textContent = formatMan(state.annualSalary);
-
-  const bestGrossEl = $(`#fbcBestGross`);
-  const bestNetEl = $(`#fbcBestNet`);
-  const bestCompanyEl = $(`#fbcBestCompany`);
-  const taxRateEl = $(`#fbcTaxRate`);
-
-  if (bestGrossEl) bestGrossEl.textContent = formatMan(best.gross);
-  if (bestNetEl) bestNetEl.textContent = formatMan(best.net);
-  if (bestCompanyEl) bestCompanyEl.textContent = best.name;
-  if (taxRateEl) taxRateEl.textContent = formatPercent(best.taxRate * 100, 1);
-}
-
-// ── 렌더: 바 차트 (은행 전용) ────────────────
-function renderBankBarChart(bankResults) {
-  const sorted = [...bankResults].sort((a, b) => b.gross - a.gross);
-  const maxGross = sorted[0]?.gross || 1;
-  const bestId = sorted[0]?.id;
-
-  bankResults.forEach((r) => {
-    const row = $(`[data-company="${r.id}"]`);
-    const bar = $(`[data-bar="${r.id}"]`);
-    const val = $(`[data-gross="${r.id}"]`);
-    if (!row || !bar || !val) return;
-
-    const pct = maxGross > 0 ? (r.gross / maxGross) * 100 : 0;
-    bar.style.width = `${Math.max(pct, 2)}%`;
-    val.textContent = formatMan(r.gross);
-
-    row.classList.toggle("fbc-bar-row--best", r.id === bestId);
-    bar.classList.toggle("fbc-bar-fill--best", r.id === bestId);
-  });
-
-  // 정렬: DOM 순서를 내림차순으로 재배열
-  const chart = $(`#fbcBankBarChart`);
-  if (chart) {
-    sorted.forEach((r) => {
-      const row = $(`[data-company="${r.id}"]`);
-      if (row) chart.appendChild(row);
-    });
+  const amounts = bars.map((id) => {
+    const plan = plans.find((p) => p.id === id);
+    return { id, amount: bankBonus({ base, rate: plan.rate, flat: plan.flat * 10_000 }) };
+  }).sort((a, b) => b.amount - a.amount);
+  const top = amounts[0].amount || 1;
+  for (const { id, amount } of amounts) {
+    const row = document.querySelector(`[data-bank-row="${id}"]`);
+    row.querySelector("[data-bar]").style.width = `${(amount / top) * 100}%`;
+    row.querySelector("[data-amount]").textContent = formatMan(amount);
+    row.parentElement.append(row);
   }
 }
 
-// ── 렌더: 결과 카드 (전체 8개사) ─────────────
-function renderAllResultCards(allResults) {
-  const sorted = [...allResults].sort((a, b) => b.gross - a.gross);
-  const bestId = sorted[0]?.id;
+function saveUrl() {
+  const params = new URLSearchParams({ salary: String(state.salary * 10_000), plan: state.plan });
+  if (state.base) params.set("base", String(state.base));
+  if (state.plan === CUSTOM) { params.set("rate", String(state.rate)); params.set("flat", String(state.flat)); }
+  pageAddress.replace(`${window.location.pathname}?${params}`);
+}
 
-  allResults.forEach((r) => {
-    const card = $(`[data-card="${r.id}"]`);
-    const grossEl = $(`[data-gross-card="${r.id}"]`);
-    const netEl = $(`[data-net-card="${r.id}"]`);
-    if (!card || !grossEl || !netEl) return;
+function selectPlan(id) {
+  const plan = plans.find((p) => p.id === id);
+  state.plan = plan ? id : CUSTOM;
+  if (plan) Object.assign(state, { rate: plan.rate, flat: plan.flat });
+}
 
-    grossEl.textContent = formatMan(r.gross);
-    netEl.textContent = formatMan(r.net);
-
-    card.classList.toggle("fbc-result-card--best", r.id === bestId);
-  });
-
-  // 정렬: bank 먼저 → securities 순, 각 그룹 내 gross 내림차순
-  const container = $(`#fbcResultCards`);
-  if (container) {
-    const bankSorted = sorted.filter((r) => r.sector === "bank");
-    const secSorted = sorted.filter((r) => r.sector === "securities");
-    [...bankSorted, ...secSorted].forEach((r) => {
-      const card = $(`[data-card="${r.id}"]`);
-      if (card) container.appendChild(card);
-    });
+function readUrl() {
+  const params = new URLSearchParams(pageAddress.search);
+  // 예전 공유 링크는 salary(원)만 있다
+  if (Number(params.get("salary")) > 0) state.salary = Math.min(MAX.salary, Math.round(Number(params.get("salary")) / 10_000));
+  if (params.get("base")) state.base = parse(params.get("base"), MAX.base) || null;
+  if (params.get("plan")) selectPlan(params.get("plan"));
+  if (params.get("plan") === CUSTOM) {
+    state.rate = parse(params.get("rate"), MAX.rate);
+    state.flat = parse(params.get("flat"), MAX.flat);
   }
 }
 
-// ── 렌더: 세금 구간 하이라이트 ──────────────
-// 안내 표에서 내 연봉과 가장 가까운 줄을 강조한다.
-function highlightBracket(salary) {
-  const rows = [...document.querySelectorAll("[data-tax-salary]")];
-  const nearest = rows.reduce((best, row) => (!best || Math.abs(row.dataset.taxSalary - salary) < Math.abs(best.dataset.taxSalary - salary) ? row : best), null);
-  rows.forEach((row) => row.classList.toggle("is-selected", row === nearest));
-}
+const onInput = (id, apply) => {
+  $(id).addEventListener("input", (event) => { apply(event.target.value); render(event.target); saveUrl(); });
+  $(id).addEventListener("change", () => render());
+};
+onInput("fbcSalary", (value) => { state.salary = parse(value, MAX.salary); });
+onInput("fbcBase", (value) => { state.base = parse(value, MAX.base) || null; });
+onInput("fbcRate", (value) => { state.rate = parse(value, MAX.rate); state.plan = CUSTOM; });
+onInput("fbcFlat", (value) => { state.flat = parse(value, MAX.flat); state.plan = CUSTOM; });
+onInput("fbcPlan", selectPlan);
 
-// ── 메인 업데이트 ────────────────────────────
-function update() {
-  const allResults = companies.map((c) => calcCompany(c, state.annualSalary));
-  const bankResults = allResults.filter((r) => r.sector === "bank");
-
-  renderKpi(bankResults);
-  renderBankBarChart(bankResults);
-  renderAllResultCards(allResults);
-  highlightBracket(state.annualSalary);
-}
-
-// ── 슬라이더·입력 연동 ──────────────────────
-const salaryInput = $(`#fbcSalaryInput`);
-const salarySlider = $(`#fbcSalarySlider`);
-const sliderVal = $(`#fbcSliderVal`);
-
-function syncFromSalary(val) {
-  // 직접 입력은 슬라이더 범위(3,000만~3억)를 벗어나도 그대로 쓴다.
-  const clamped = Math.max(0, Math.min(10_000_000_000, val));
-  state.annualSalary = clamped;
-  if (salarySlider) {
-    salarySlider.value = clamped;
-    salarySlider.setAttribute("aria-valuenow", String(clamped));
-  }
-  if (sliderVal) sliderVal.textContent = formatMan(clamped);
-  if (salaryInput) salaryInput.value = formatMan(clamped);
-  update();
-}
-
-if (salarySlider) {
-  salarySlider.addEventListener("input", () => {
-    syncFromSalary(Number(salarySlider.value));
-  });
-}
-
-if (salaryInput) {
-  salaryInput.addEventListener("change", () => {
-    syncFromSalary(parseWon(salaryInput.value));
-    scheduleUrlWrite();
-  });
-  salaryInput.addEventListener("focus", () => {
-    salaryInput.value = String(state.annualSalary);
-  });
-  salaryInput.addEventListener("blur", () => {
-    salaryInput.value = formatMan(state.annualSalary);
-  });
-}
-
-// ── URL 파라미터 동기화 ──────────────────────
-function readUrlParam() {
+$("fbcResetBtn").addEventListener("click", () => { Object.assign(state, DEFAULT); render(); saveUrl(); });
+$("fbcCopyBtn").addEventListener("click", async (event) => {
+  saveUrl();
+  const button = event.currentTarget;
+  const label = button.textContent;
   try {
-    const params = new URLSearchParams(pageAddress.search);
-    const salaryParam = params.get("salary");
-    if (salaryParam) {
-      const val = Number(salaryParam);
-      if (val > 0 && val <= 10_000_000_000) return val;
-    }
-  } catch (_) {}
-  return null;
-}
+    await navigator.clipboard.writeText(pageAddress.href);
+    button.textContent = "링크 복사됨";
+  } catch {
+    button.textContent = "복사하지 못했습니다";
+  }
+  setTimeout(() => { button.textContent = label; }, 1600);
+});
 
-function writeUrlParam(salary) {
-  try {
-    const params = new URLSearchParams(pageAddress.search);
-    params.set("salary", String(salary));
-    const newUrl = `${window.location.pathname}?${params.toString()}`;
-    pageAddress.replace(newUrl);
-  } catch (_) {}
-}
-
-const urlSalary = readUrlParam();
-if (urlSalary) {
-  state.annualSalary = urlSalary;
-  if (salarySlider) salarySlider.value = urlSalary;
-}
-
-// URL 파라미터 업데이트 (디바운스 400ms)
-let urlTimer = null;
-function scheduleUrlWrite() {
-  clearTimeout(urlTimer);
-  urlTimer = setTimeout(() => writeUrlParam(state.annualSalary), 400);
-}
-
-if (salarySlider) {
-  salarySlider.addEventListener("input", scheduleUrlWrite);
-}
-
-// ── 리셋 ────────────────────────────────────
-const resetBtn = $(`#fbcResetBtn`);
-if (resetBtn) {
-  resetBtn.addEventListener("click", () => {
-    syncFromSalary(60_000_000);
-    scheduleUrlWrite();
-  });
-}
-
-// ── 링크 복사 ────────────────────────────────
-const copyBtn = $(`#fbcCopyBtn`);
-if (copyBtn) {
-  copyBtn.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(pageAddress.href);
-    } catch (_) {
-      const ta = document.createElement("textarea");
-      ta.value = pageAddress.href;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-    }
-  });
-}
-
-// ── 초기 렌더 ────────────────────────────────
-syncFromSalary(state.annualSalary);
+readUrl();
+render();

@@ -26,64 +26,79 @@
     }
   }
 
-  .fbc-sim-badge {
-    display: inline-flex;
-    align-items: center;
-    width: fit-content;
+  // ── 은행별 지급률 ────────────────────────────
+  .fbc-note {
     margin: 8px 0 0;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: #fef3c7;
-    color: #92400e;
-    font-size: 12px;
-    font-weight: 800;
-  }
-
-  .fbc-sim-tag {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 6px;
-    border-radius: 999px;
-    background: #fef3c7;
-    color: #92400e;
-    font-size: 12px;
-    font-weight: 800;
-    margin-right: 4px;
-  }
-
-  // ── 연봉 입력 ────────────────────────────────
-  .fbc-salary-field {
-    display: grid;
-    gap: 8px;
-  }
-
-  // ── 세금 구간 표 ─────────────────────────────
-  .fbc-bracket-table-wrap {
-    overflow-x: auto;
-  }
-
-  .fbc-bracket-table {
-    width: 100%;
-    border-collapse: collapse;
     font-size: 13px;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+  }
+
+  .fbc-rate-list {
+    display: grid;
+    gap: 10px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: 640px) { grid-template-columns: 1fr 1fr; }
+    @media (min-width: 1024px) { grid-template-columns: repeat(3, 1fr); }
+
+    li {
+      padding: 14px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    h3, p { margin: 0; }
+    h3 { font-size: 14px; }
+    strong { display: block; margin: 6px 0; font-size: 18px; }
+    p { font-size: 13px; line-height: 1.6; color: #374151; }
+    a { display: inline-block; padding: 8px 0 0; font-size: 12px; }
+
+    &__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  }
+
+  .fbc-status {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 12px;
+    font-weight: 800;
+
+    &--done { background: #f0fdf4; color: #166534; }
+  }
+
+  // ── 입력 ─────────────────────────────────────
+  .fbc-fields {
+    display: grid;
+    gap: 14px;
+    margin-top: 14px;
+
+    &__pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+  }
+
+  .fbc-history {
+    width: 100%;
+    margin-top: 12px;
+    border-collapse: collapse;
+    font-size: 14px;
 
     th, td {
-      padding: 8px 10px;
+      padding: 10px 8px;
       border-bottom: 1px solid #ece9df;
       text-align: left;
-    }
-
-    th {
-      background: #f7f7f2;
-      font-size: 12px;
-      font-weight: 800;
-      color: #374151;
-    }
-
-    tr.is-selected {
-      background: #eff6ff;
-
-      td { font-weight: 700; color: #1d4ed8; }
     }
   }
 
@@ -92,7 +107,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-    margin: 0 0 20px;
+    margin: 14px 0 0;
 
     @media (min-width: 640px) {
       grid-template-columns: 1fr 1fr 1fr;
@@ -142,22 +157,17 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin: 4px 0 12px;
+    margin: 14px 0 0;
   }
 
   .fbc-bar-row {
     display: grid;
-    grid-template-columns: 64px 1fr 88px;
+    grid-template-columns: 84px 1fr 84px;
     align-items: center;
     gap: 8px;
 
     @media (min-width: 480px) {
-      grid-template-columns: 76px 1fr 100px;
-    }
-
-    &--best .fbc-bar-label {
-      font-weight: 800;
-      color: #1d4ed8;
+      grid-template-columns: 96px 1fr 100px;
     }
   }
 
@@ -165,9 +175,8 @@
     font-size: 12px;
     color: #374151;
     font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+
+    small { display: block; font-size: 12px; font-weight: 400; color: var(--color-text-muted); }
   }
 
   .fbc-bar-track {
@@ -182,10 +191,6 @@
     background: #93c5fd;
     border-radius: 6px;
     transition: width 0.35s ease;
-
-    &--best {
-      background: #1d4ed8;
-    }
   }
 
   .fbc-bar-value {
@@ -194,103 +199,6 @@
     color: #374151;
     text-align: right;
     white-space: nowrap;
-  }
-
-  .fbc-chart-note {
-    font-size: 12px;
-    color: var(--color-text-muted);
-    margin: 0;
-  }
-
-  // ── 결과 카드 ────────────────────────────────
-  .fbc-result-cards {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
-
-    @media (min-width: 480px) {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    @media (min-width: 768px) {
-      grid-template-columns: 1fr 1fr 1fr;
-    }
-  }
-
-  .fbc-result-card {
-    background: #fff;
-    border: 1.5px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    transition: border-color 0.2s;
-
-    &--best {
-      border-color: #1d4ed8;
-      background: #eff6ff;
-    }
-
-    &--sec {
-      border-style: dashed;
-      border-color: #d97706;
-    }
-
-    &__header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-
-      strong {
-        font-size: 14px;
-        font-weight: 800;
-        color: #111827;
-      }
-    }
-
-    &__numbers {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
-
-      > div {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-
-        span {
-          font-size: 12px;
-          color: var(--color-text-muted);
-        }
-
-        strong {
-          font-size: 14px;
-          font-weight: 800;
-          color: #111827;
-        }
-      }
-    }
-
-    &__warn {
-      font-size: 12px;
-      color: #b45309;
-      background: #fffbeb;
-      border-radius: 4px;
-      padding: 4px 8px;
-      margin: 0;
-    }
-
-    &__badge {
-      font-size: 12px;
-      color: var(--color-text-muted);
-      margin: 0;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
   }
 
   // ── 업권별 구조 비교표 ───────────────────────
