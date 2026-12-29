@@ -1,0 +1,30 @@
+---
+import { formatChange, formatPrice, type GsaRegion } from "../data/gyeonggiSouthLeaderApartmentComparison2026";
+
+type Props = { region: GsaRegion };
+const { region } = Astro.props;
+---
+
+<details class="sap-district" id={region.id}>
+  <summary><b>{region.name}</b> <span>84㎡ {formatPrice(region.m84.median)}원</span> <small>같은 단지 {formatChange(region.same.change)}</small></summary>
+  <ul class="sap-areas">
+    {region.notes.map((note) => <li><b>{note.name}</b> {note.text}</li>)}
+  </ul>
+  <p class="gsa-dongs"><b>동별 84㎡ 중간값</b> {region.dongs.map((dong) => `${dong.name} ${formatPrice(dong.median)}`).join(" · ")}</p>
+  <div class="op-table-wrap" role="region" aria-label={`${region.name} 단지별 84㎡ 가격 표`} tabindex="0">
+    <table class="sap-complex">
+      <thead><tr><th>단지</th><th>84㎡ 중간값</th><th>작년 중간값</th><th>올해 최고가</th><th>거래</th></tr></thead>
+      <tbody>
+        {region.complexes.map((item) => (
+          <tr>
+            <td>{item.name}<small>{item.dong}{item.built && ` · ${item.built}년 준공`}</small></td>
+            <td><b>{formatPrice(item.median)}</b></td>
+            <td>{item.prevMedian ? <>{formatPrice(item.prevMedian)}<small>{formatChange((item.median / item.prevMedian - 1) * 100)}</small></> : "거래 적음"}</td>
+            <td>{formatPrice(item.max)}<small>{item.maxDate} · {item.maxFloor}층</small></td>
+            <td>{item.count}건</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</details>
