@@ -94,7 +94,7 @@ const uncertainRule = (regionNote: string): PostnatalOverIncomeRule => ({
   firstSingleOnly: true,
   question: "150% 초과 지원 대상인가요",
   noLabel: "모름 또는 아님",
-  yesLabel: "보건소에서 확인함",
+  yesLabel: "예외지원 사유가 있거나 대상이라고 확인함",
   blockedNote: "지원 여부 확인 필요",
   blockedText: `150% 초과 첫째아는 지역마다 지원 여부가 달라 정부지원금을 0원으로 계산했습니다. ${regionNote} 장애·미숙아·희귀질환·미혼모 같은 예외지원 사유가 있으면 지원될 수 있으니 보건소에 확인하고, 대상이면 위의 답을 바꿔 보세요.`,
 });
@@ -122,7 +122,7 @@ export const POSTNATAL_OVER_INCOME_RULES: Partial<Record<PncRegion, PostnatalOve
       "인천은 150% 초과 가정을 둘째 이상·다태아·미숙아 같은 예외지원 사유가 있을 때 지원해 정부지원금을 0원으로 계산했습니다. 사유가 있는지 보건소에 확인하세요.",
   },
   busan: uncertainRule("부산 영도구는 첫째아도 지원 대상이라고 안내합니다. 다른 구는 다를 수 있습니다."),
-  daegu: uncertainRule(LOCAL_NOTE),
+  daegu: uncertainRule("대구 동구는 150% 초과 가정도 지원 대상으로 안내합니다. 다른 구·군은 다를 수 있습니다."),
   daejeon: uncertainRule(LOCAL_NOTE),
   gwangju: uncertainRule(LOCAL_NOTE),
   local: uncertainRule(LOCAL_NOTE),

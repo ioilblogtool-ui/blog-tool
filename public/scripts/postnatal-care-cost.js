@@ -218,6 +218,7 @@ function renderInterpretation(result, state) {
   if (state.incomeType === "unknown" && state.region === "gyeonggi") parts.push("경기도는 150%를 넘으면 지원금이 없으니 소득 구간부터 확인하세요.");
   if (result.blockedRule) parts.push(result.blockedRule.blockedText);
   else if (state.incomeType === "ra" && state.region === "gyeonggi") parts.push("9월 30일까지 신청한 경우의 지원금입니다. 접수된 신청인지 보건소에서 확인하세요.");
+  else if (result.overIncomeRule && state.useVoucher) parts.push("지원 대상이라고 보고 계산한 금액입니다. 신청 전에 거주지 보건소에서 확정하세요.");
   else if (state.incomeType === "ra") parts.push("기준중위소득 150% 초과 가구는 지자체에 따라 지원하지 않을 수 있습니다. 거주지 보건소에 먼저 확인하세요.");
   if (!state.useVoucher) parts.push("바우처 미적용 기준이라 정부지원금이 0원으로 계산됩니다.");
   if (result.timeExtra > 0) parts.push("야간·입주형 추가 비용은 제공기관마다 다를 수 있습니다.");
