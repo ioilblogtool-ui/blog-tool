@@ -55,7 +55,6 @@ export const PAGE_SENTENCES: Record<string, readonly [SentenceId] | readonly [Se
   "/tools/newlywed-rent-vs-buy/": ["giftWedding", "jeonseChoice"],
   "/reports/first-home-buyer-benefits-2026/": ["acquisitionBeforeCut", "giftHome"],
   "/reports/seoul-housing-affordability-map-2026/": ["acquisitionBuy", "gajumNew"],
-  "/reports/dongtan-20-billion-apartment-affordability-2026/": ["acquisitionBuy", "giftHome"],
   "/reports/seoul-84-apartment-prices/": ["acquisitionBuy", "gajumNew"],
   "/reports/seoul-apartment-price-2026/": ["acquisitionBuy", "cgtSell"],
   "/reports/seoul-housing-2016-vs-2026/": ["cgtProfit", "jeonseRent"],
@@ -65,15 +64,8 @@ export const PAGE_SENTENCES: Record<string, readonly [SentenceId] | readonly [Se
   "/reports/samsung-shuttle-real-estate-2026/": ["acquisitionBuy", "jeonseRent"],
   "/reports/sk-hynix-shuttle-real-estate-2026/": ["acquisitionBuy", "jeonseRent"],
   "/reports/yongin-vs-pyeongtaek-cluster-housing-2026/": ["acquisitionBuy", "gajumNew"],
-  "/reports/dongtan-hot-apartment-ranking-2026/": ["acquisitionBuy", "cgtProfit"],
   "/reports/gyeonggi-south-leader-apartment-comparison-2026/": ["acquisitionBuy", "cgtSell"],
   "/reports/bundang-redevelopment-vs-dongtan-newbuild-2026/": ["cgtSell", "gajumNew"],
-  "/reports/bundang-apartment-price-2026/": ["cgtSell", "jeonseRent"],
-  "/reports/dongtan-apartment-price-2026/": ["gajumNew", "cgtSell"],
-  "/reports/gwanggyo-apartment-price-2026/": ["cgtSell", "jeonseRent"],
-  "/reports/hanam-misa-apartment-price-2026/": ["gajumNew", "cgtSell"],
-  "/reports/suji-apartment-price-2026/": ["cgtSell", "jeonseRent"],
-  "/reports/suwon-yeongtong-apartment-price-2026/": ["gajumNew", "jeonseRent"],
 
   // 집을 가진 사람
   "/tools/apartment-holding-tax/": ["cgtHolding", "refinanceHome"],

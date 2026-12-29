@@ -4,339 +4,194 @@ import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
-import {
-  GSLA_CRITERIA,
-  GSLA_FAQ,
-  GSLA_META,
-  GSLA_REGIONS,
-  GSLA_RELATED_LINKS,
-  GSLA_SCORE_LABELS,
-  GSLA_SEO_INTRO,
-  GSLA_SOURCE_LINKS,
-  formatScore,
-  scoreWidth,
-} from "../../data/gyeonggiSouthLeaderApartmentComparison2026";
+import GyeonggiAptRegionDetail from "../../components/GyeonggiAptRegionDetail.astro";
+import { GSA_PERIOD as period, GSA_SOURCES, formatChange, formatPrice, gsaRegions as regions } from "../../data/gyeonggiSouthLeaderApartmentComparison2026";
+import { withBase } from "../../utils/base";
+import "../../styles/scss/pages/_opportunities-202605.scss";
+import "../../styles/scss/pages/_seoul-apartment-price-2026.scss";
 import "../../styles/scss/pages/_gyeonggi-south-leader-apartment-comparison-2026.scss";
 
-const siteBase = (import.meta.env.SITE ?? "https://bigyocalc.com").replace(/\/$/, "");
-const reportUrl = `${siteBase}/reports/${GSLA_META.slug}/`;
+const byId = (id: string) => regions.find((item) => item.id === id)!;
+const [top] = regions;
+const bottom = regions[regions.length - 1];
+const rising = [...regions].sort((a, b) => b.same.change - a.same.change);
+const highs = [...regions].sort((a, b) => b.top.price - a.top.price);
+const dongtan = byId("dongtan");
+const bundang = byId("bundang");
+const gwanggyo = byId("gwanggyo");
+const total = regions.reduce((sum, item) => sum + item.m84.count, 0);
+const count = (value: number) => value.toLocaleString("ko-KR");
+const later = `7~${period.lastMonth}월`;
 
-const tableRows = GSLA_REGIONS.map((region) => ({
-  ...region,
-  complexes: region.leaderComplexes.slice(0, 3).join(", "),
-  transportText: region.transport.slice(0, 3).join(", "),
-  jobText: region.jobAccess.slice(0, 2).join(", "),
-}));
+const title = "경기 남부 아파트 실거래가 2026 | 분당·동탄·수지 84㎡ 비교";
+const description = `분당, 수지, 광교, 영통, 하남, 동탄 84㎡ 아파트의 ${period.label} 실거래가를 비교합니다. 단지별 가격과 작년 대비 상승률, 가진 돈으로 살 수 있는 가격 계산까지 확인하세요.`;
 
+// 화면 스크립트가 쓰는 자료 (만원)
+const payload = {
+  regions: regions.map((item) => ({ name: item.name, m84: item.m84.median })),
+  complexes: regions.flatMap((item) => item.complexes.map(({ name, dong, median }) => ({ region: item.name, name, dong, median }))),
+};
+
+const faq = [
+  {
+    question: "경기 남부에서 아파트가 가장 비싼 곳은 어디인가요?",
+    answer: `여섯 지역을 비교하면 ${top.name}입니다. ${period.label} 84㎡ 실거래 중간값이 ${formatPrice(top.m84.median)}원입니다. ${regions[1].name} ${formatPrice(regions[1].m84.median)}원, ${regions[2].name} ${formatPrice(regions[2].m84.median)}원이 뒤를 잇습니다.`,
+  },
+  {
+    question: "동탄에서 가장 비싸게 팔린 84㎡는 얼마인가요?",
+    answer: `${period.label} 최고가는 ${dongtan.top.name}의 ${formatPrice(dongtan.top.price)}원입니다. ${dongtan.top.date}에 계약한 ${dongtan.top.floor}층 거래입니다. 같은 기간 동탄 84㎡ 중간값은 ${formatPrice(dongtan.m84.median)}원이라, 역 앞 단지와 다른 단지의 차이가 큽니다.`,
+  },
+  {
+    question: "20억 원짜리 아파트를 사려면 현금이 얼마나 필요한가요?",
+    answer: "규제지역에서는 15억 원을 넘고 25억 원 이하인 집에 주택담보대출을 4억 원까지만 받을 수 있습니다. 그래서 집값만 16억 원이 현금으로 필요합니다. 취득세와 중개보수는 따로 준비해야 하고, 소득에 따라 대출이 더 줄 수 있습니다.",
+  },
+  {
+    question: "작년 대비 상승률은 어떻게 계산했나요?",
+    answer: "두 해 모두 84㎡가 3건 이상 거래된 단지만 골라 단지마다 상승률을 구하고, 그 가운데 값을 적었습니다. 지역 전체 중간값끼리 비교하면 어떤 단지가 많이 팔렸는지에 따라 결과가 달라지기 때문입니다.",
+  },
+  {
+    question: "우리 단지가 표에 없는 이유는 무엇인가요?",
+    answer: "지역마다 84㎡ 거래가 많았던 8곳과 가장 비쌌던 5곳만 실었습니다. 거래가 3건보다 적은 단지는 한 건에 따라 값이 크게 달라져 뺐습니다. 다른 단지는 국토교통부 실거래가 공개시스템에서 찾을 수 있습니다.",
+  },
+];
 const jsonLd = {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Article",
-      headline: GSLA_META.seoTitle,
-      description: GSLA_META.description,
-      dateModified: GSLA_META.updatedAt,
-      inLanguage: "ko-KR",
-      mainEntityOfPage: reportUrl,
-      author: { "@type": "Organization", name: "비교계산소" },
-      about: ["경기 남부 아파트", "동탄 아파트", "분당 아파트", "수지 아파트", "영통 아파트", "대장 아파트"],
-    },
-    {
-      "@type": "FAQPage",
-      mainEntity: GSLA_FAQ.map((item) => ({
-        "@type": "Question",
-        name: item.question,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: item.answer,
-        },
-      })),
-    },
-    {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "홈", item: siteBase },
-        { "@type": "ListItem", position: 2, name: "리포트", item: `${siteBase}/reports/` },
-        { "@type": "ListItem", position: 3, name: GSLA_META.title, item: reportUrl },
-      ],
-    },
-  ],
+  "@type": "Article",
+  headline: title,
+  description,
+  inLanguage: "ko-KR",
+  dateModified: period.asOf,
+  author: { "@type": "Organization", name: "비교계산소" },
 };
 ---
 
-<BaseLayout title={GSLA_META.seoTitle} description={GSLA_META.description} jsonLd={jsonLd}>
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
   <SiteHeader />
+  <main class="container page-shell report-page op-page sap-page gsa-page">
+    <CalculatorHero eyebrow="경기 아파트 실거래가" title="경기 남부 아파트 실거래가 2026" description="분당, 수지, 광교, 영통, 하남, 동탄의 84㎡ 아파트가 얼마에 거래됐는지 같은 기준으로 비교합니다." />
+    <InfoNotice title="가격 기준" lines={[`${period.label}에 계약해 신고된 아파트 매매입니다. ${period.asOf}에 국토교통부 자료를 조회했고, 해제된 계약과 직거래는 뺐습니다.`, "84㎡는 전용면적 84㎡대 거래의 중간값입니다. 지금 나온 매물 가격과는 다를 수 있습니다."]} />
 
-  <main class="container page-shell report-page gsla-page">
-    <CalculatorHero
-      eyebrow="2026 경기 남부 아파트 비교"
-      title={GSLA_META.title}
-      description="전용 84㎡ 기준 가격대, GTX·신분당선·수인분당선 교통, 삼성전자·판교·강남 직주근접, 학군, 신축성, 리스크를 같은 기준으로 비교합니다."
-    />
-
-    <InfoNotice
-      title="비교 기준 안내"
-      lines={[GSLA_META.dataNote, GSLA_META.caution, `기준 업데이트: ${GSLA_META.updatedAt}`]}
-    />
-
-    <section class="content-section gsla-hero-board" aria-labelledby="gsla-brief-title">
-      <div class="gsla-hero-board__copy">
-        <p class="gsla-eyebrow">Editor's Brief</p>
-        <h2 id="gsla-brief-title">가격 레벨은 분당, 상승 탄력은 동탄, 균형 실거주는 수지, 직주근접은 영통입니다.</h2>
-        <p>
-          네 지역 모두 경기 남부 핵심 주거지지만 가격을 만드는 이유는 다릅니다. 분당은 입지와 학군, 동탄은 GTX-A와
-          반도체 벨트, 수지는 신분당선과 실거주 균형, 영통은 삼성전자 직주근접과 광교·수원 생활권이 핵심입니다.
-        </p>
-        <div class="gsla-hero-board__actions" aria-label="관련 계산기 바로가기">
-          <a href="/tools/home-purchase-fund/">내 예산으로 계산하기</a>
-          <a href="/tools/couple-monthly-cashflow-calculator/">월 현금흐름 확인하기</a>
-        </div>
+    <section class="op-section" aria-label="핵심 요약">
+      <div class="op-result-grid">
+        <article class="op-result-card op-result-card--main"><p>가장 비싼 곳</p><strong>{top.name} {formatPrice(top.m84.median)}원</strong><span>84㎡ 중간값</span></article>
+        <article class="op-result-card"><p>가장 낮은 곳</p><strong>{bottom.name}</strong><span>84㎡ {formatPrice(bottom.m84.median)}원</span></article>
+        <article class="op-result-card"><p>가장 많이 오른 곳</p><strong>{rising[0].name}</strong><span>같은 단지 {formatChange(rising[0].same.change)}</span></article>
+        <article class="op-result-card"><p>84㎡ 최고가</p><strong>{formatPrice(highs[0].top.price)}원</strong><span>{highs[0].name} {highs[0].top.name}</span></article>
       </div>
-      <div class="gsla-hero-board__stats">
-        <article>
-          <span>가격 레벨</span>
-          <strong>분당</strong>
-          <p>18억~25억+ 구간의 상급지 가격대</p>
-        </article>
-        <article>
-          <span>최근 탄력</span>
-          <strong>동탄</strong>
-          <p>GTX-A와 반도체 벨트 후킹</p>
-        </article>
-        <article>
-          <span>균형 선택</span>
-          <strong>수지</strong>
-          <p>신분당선·학군·가격 부담의 균형</p>
-        </article>
-        <article>
-          <span>직주근접</span>
-          <strong>영통</strong>
-          <p>삼성전자와 수원·광교 생활권</p>
-        </article>
-      </div>
+      <p class="op-message">동탄은 올해 상반기 한 달 평균 {count(dongtan.before)}건이던 84㎡ 거래가 {later}에는 {count(dongtan.after)}건으로 줄었습니다. 7월 1일 규제지역이 된 뒤입니다.</p>
     </section>
 
-    <section class="content-section gsla-region-summary" aria-labelledby="gsla-summary-title">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">한눈에 보기</p>
-        <h2 id="gsla-summary-title">경기 남부 4대 주거지 포지션</h2>
-      </div>
-      <div class="gsla-region-grid">
-        {GSLA_REGIONS.map((region) => (
-          <article class={`gsla-region-card gsla-region-card--${region.key}`}>
-            <p class="gsla-region-card__label">{region.label}</p>
-            <h3>{region.name}</h3>
-            <p>{region.summary}</p>
-            <dl>
-              <div>
-                <dt>84㎡ 가격대</dt>
-                <dd>{region.priceRange84}</dd>
-              </div>
-              <div>
-                <dt>핵심 리스크</dt>
-                <dd>{region.mainRisk}</dd>
-              </div>
-            </dl>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section class="content-section gsla-table-section" aria-labelledby="gsla-table-title">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">84㎡ 비교표</p>
-        <h2 id="gsla-table-title">동탄·분당·수지·영통 대장 아파트 가격 비교</h2>
-        <p class="section-header__description">
-          단지명만 나열하지 않고 가격을 만드는 교통, 직주근접, 학군, 신축성, 리스크를 같은 열로 놓았습니다.
-        </p>
-      </div>
-      <div class="gsla-table-wrap">
-        <table class="gsla-table">
-          <caption>경기 남부 대장 아파트 84㎡ 가격대와 주요 판단 기준 비교</caption>
-          <thead>
-            <tr>
-              <th scope="col">지역</th>
-              <th scope="col">대표 단지</th>
-              <th scope="col">84㎡ 최근 가격대</th>
-              <th scope="col">GTX/교통</th>
-              <th scope="col">직주근접</th>
-              <th scope="col">학군</th>
-              <th scope="col">재건축/신축</th>
-              <th scope="col">리스크</th>
-            </tr>
-          </thead>
+    <section class="op-section" id="ranking">
+      <h2>지역별 84㎡ 가격 비교</h2>
+      <div class="op-table-wrap" role="region" aria-label="지역별 84㎡ 가격 표" tabindex="0">
+        <table>
+          <thead><tr><th>지역</th><th>84㎡ 중간값</th><th>같은 단지 작년 대비</th><th>84㎡ 거래</th><th>59㎡ 중간값</th><th>{period.newerFrom}년 이후 준공 84㎡</th></tr></thead>
           <tbody>
-            {tableRows.map((region) => (
+            {regions.map((item) => (
               <tr>
-                <th scope="row">
-                  <strong>{region.name}</strong>
-                  <span>{region.label}</span>
-                </th>
-                <td>{region.complexes}</td>
-                <td class="gsla-table__price">{region.priceRange84}</td>
-                <td>{region.transportText}</td>
-                <td>{region.jobText}</td>
-                <td>{region.schoolLife}</td>
-                <td>{region.newnessOrRedevelopment}</td>
-                <td>{region.mainRisk}</td>
+                <td><a href={`#${item.id}`}>{item.name}</a></td>
+                <td><b>{formatPrice(item.m84.median)}</b></td>
+                <td>{formatChange(item.same.change)} ({item.same.count}곳)</td>
+                <td>{count(item.m84.count)}건</td>
+                <td>{formatPrice(item.m59.median)}</td>
+                <td>{formatPrice(item.newer.median)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p class="gsla-table-note">
-        표의 가격대는 한 점 가격이 아니라 전용 84㎡ 기준 최근 실거래가와 주요 매물가를 함께 본 비교용 범위입니다.
-      </p>
+      <p class="op-message">작년 대비는 {period.prevLabel}과 올해 모두 3건 이상 거래된 단지끼리 비교한 값입니다. 광교는 영통구 이의동·하동·원천동이고, 영통은 나머지 동입니다.</p>
     </section>
 
-    <section class="content-section gsla-detail-section" aria-labelledby="gsla-detail-title">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">왜 비싼가</p>
-        <h2 id="gsla-detail-title">지역별 가격을 만드는 핵심 요인</h2>
+    <section class="op-section" id="budget">
+      <h2>가진 돈으로 살 수 있는 가격</h2>
+      <p>여섯 지역은 모두 규제지역이라 집값의 40%까지만 빌릴 수 있습니다. 한도도 15억 원 이하 6억 원, 25억 원 이하 4억 원, 25억 원 초과 2억 원으로 정해져 있습니다.</p>
+      <div class="sap-budget">
+        <div class="gsa-form">
+          <label>집값으로 쓸 내 돈 (억원)<input type="number" id="gsaCash" min="0" max="100" step="0.5" value="6" inputmode="decimal" /></label>
+          <label>대출 금리 (연 %, 가정)<input type="number" id="gsaRate" min="0" max="15" step="0.1" value="4.5" inputmode="decimal" /></label>
+          <label class="gsa-check"><input type="checkbox" id="gsaFirst" />생애 첫 집이에요 (집값의 70%까지)</label>
+        </div>
+        <div class="op-result-grid" aria-live="polite">
+          <article class="op-result-card op-result-card--main"><p>살 수 있는 가격(최대)</p><strong id="gsaPrice">-</strong><span>내 돈 + 대출</span></article>
+          <article class="op-result-card"><p>필요한 대출</p><strong id="gsaLoan">-</strong><span>규제 한도 기준</span></article>
+          <article class="op-result-card"><p>한 달에 갚는 돈</p><strong id="gsaMonthly">-</strong><span>30년 원리금 균등</span></article>
+        </div>
+        <p class="sap-result" id="gsaResult" aria-live="polite"></p>
+        <h3>이 가격에 가까운 84㎡ 단지</h3>
+        <ul class="sap-near" id="gsaNear"></ul>
       </div>
-      <div class="gsla-detail-list">
-        {GSLA_REGIONS.map((region) => (
-          <article class="gsla-detail-card">
-            <div class="gsla-detail-card__head">
-              <div>
-                <p>{region.label}</p>
-                <h3>{region.name}</h3>
-              </div>
-              {region.weeklyChange && (
-                <span class="gsla-change-badge" title={region.weeklyChange.sourceNote}>
-                  {region.weeklyChange.label} {region.weeklyChange.value}
-                </span>
-              )}
-            </div>
-            <p class="gsla-detail-card__summary">{region.summary}</p>
-            <div class="gsla-detail-card__columns">
-              <div>
-                <h4>대표 생활권</h4>
-                <ul>
-                  {region.representativeAreas.map((item) => <li>{item}</li>)}
-                </ul>
-              </div>
-              <div>
-                <h4>가격 요인</h4>
-                <ul>
-                  {region.whyExpensive.map((item) => <li>{item}</li>)}
-                </ul>
-              </div>
-              <div>
-                <h4>맞는 수요자</h4>
-                <ul>
-                  {region.buyerFit.map((item) => <li>{item}</li>)}
-                </ul>
-              </div>
-              <div>
-                <h4>주의할 점</h4>
-                <ul>
-                  {region.caution.map((item) => <li>{item}</li>)}
-                </ul>
-              </div>
-            </div>
-          </article>
-        ))}
+      <p class="op-message">무주택자가 직접 들어가 살 집을 살 때의 최대 금액입니다. 소득에 따른 대출 한도(DSR)는 넣지 않아 실제로는 더 적을 수 있습니다. 취득세와 중개보수, 이사비도 따로 필요합니다. <a href="/tools/home-purchase-fund/">부동산 매매 자금 계산기</a>에서 함께 계산해 보세요.</p>
+    </section>
+
+    <section class="op-section" id="volume">
+      <h2>7월 이후 거래가 얼마나 줄었나</h2>
+      <div class="op-table-wrap" role="region" aria-label="지역별 월평균 거래 표" tabindex="0">
+        <table class="sap-fit">
+          <thead><tr><th>지역</th><th>1~6월 월평균</th><th>{later} 월평균</th><th>변화</th></tr></thead>
+          <tbody>
+            {regions.map((item) => <tr><td>{item.name}</td><td>{count(item.before)}건</td><td>{count(item.after)}건</td><td><b>{formatChange(item.drop)}</b></td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p class="op-message">84㎡ 매매 기준입니다. 동탄은 7월 1일 규제지역이 되면서 대출 한도가 집값의 70%에서 40%로 줄었습니다. 분당, 수지, 영통, 하남은 2025년 10월부터 같은 규제를 받고 있습니다.</p>
+    </section>
+
+    <section class="op-section" id="highs">
+      <h2>지역별 올해 84㎡ 최고가</h2>
+      <ol class="sap-list">
+        {highs.map((item) => <li><span>{item.name} {item.top.name}</span><b>{formatPrice(item.top.price)}원</b><small>{item.top.dong} · {item.top.date} 계약 · {item.top.floor}층</small></li>)}
+      </ol>
+    </section>
+
+    <section class="op-section" id="regions">
+      <h2>지역별 단지 실거래가</h2>
+      <p>지역 이름을 누르면 84㎡ 거래가 많았던 8곳과 가장 비쌌던 5곳이 비싼 순서로 나옵니다.</p>
+      <div class="sap-districts">
+        {regions.map((item) => <GyeonggiAptRegionDetail region={item} />)}
       </div>
     </section>
 
-    <section class="content-section gsla-score-section" aria-labelledby="gsla-score-title">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">자체 평가표</p>
-        <h2 id="gsla-score-title">교통·직주근접·학군·리스크 점수 비교</h2>
-        <p class="section-header__description">
-          점수는 비교계산소 자체 기준입니다. 매수 추천 점수가 아니라 지역별 성격을 비교하기 위한 지표입니다.
-        </p>
-      </div>
-      <div class="gsla-score-grid">
-        {GSLA_REGIONS.map((region) => (
-          <article class="gsla-score-card">
-            <h3>{region.name}</h3>
-            <p>{region.label}</p>
-            <div class="gsla-score-list">
-              {GSLA_SCORE_LABELS.map((item) => (
-                <div class="gsla-score-row">
-                  <div class="gsla-score-row__label">
-                    <span>{item.label}</span>
-                    <small>{item.note}</small>
-                  </div>
-                  <div class="gsla-score-row__bar" aria-hidden="true">
-                    <span style={`width: ${scoreWidth(region.score[item.key])}`}></span>
-                  </div>
-                  <strong>{formatScore(region.score[item.key])}</strong>
-                </div>
-              ))}
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section class="content-section gsla-risk-section" aria-labelledby="gsla-risk-title">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">리스크 체크</p>
-        <h2 id="gsla-risk-title">좋은 지역일수록 월 부담과 리스크를 같이 봐야 합니다</h2>
-      </div>
-      <div class="gsla-risk-grid">
-        <article>
-          <h3>단기 급등</h3>
-          <p>동탄처럼 상승률이 강한 지역은 매물 감소와 상승 거래가 동시에 나타날 수 있습니다. 실거래가와 호가 차이를 확인해야 합니다.</p>
-        </article>
-        <article>
-          <h3>가격 부담</h3>
-          <p>분당처럼 가격 레벨이 높은 지역은 금리, DSR, 취득세, 관리비까지 포함한 월 부담 계산이 먼저입니다.</p>
-        </article>
-        <article>
-          <h3>교통 편차</h3>
-          <p>수지와 영통은 같은 지역 안에서도 역세권, 도로 접근, 출퇴근 시간에 따라 체감 가치가 크게 달라집니다.</p>
-        </article>
-        <article>
-          <h3>생활권 경계</h3>
-          <p>광교, 영통, 수지 일부는 행정구역과 생활권이 겹칩니다. 단지 주소보다 실제 동선과 생활권을 확인해야 합니다.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="content-section gsla-budget-cta" aria-labelledby="gsla-budget-title">
-      <div>
-        <p class="gsla-eyebrow">다음 단계</p>
-        <h2 id="gsla-budget-title">15억 아파트는 가격보다 월 현금흐름이 더 중요합니다</h2>
-        <p>
-          같은 15억이라도 금리, 대출금, 관리비, 육아비, 차량비, 투자금에 따라 매달 남는 돈은 완전히 달라집니다.
-          관심 지역을 골랐다면 이제 내 예산으로 실제 부담 가능한지 계산해보는 단계입니다.
-        </p>
-      </div>
-      <div class="gsla-cta-grid">
-        {GSLA_RELATED_LINKS.slice(0, 3).map((link) => (
-          <a href={link.href} class="gsla-cta-card">
-            <strong>{link.label}</strong>
-            <span>{link.description}</span>
-          </a>
-        ))}
-      </div>
-    </section>
-
-    <section class="content-section gsla-source-section" aria-labelledby="gsla-source-title">
-      <div class="section-header section-header--compact">
-        <p class="section-header__eyebrow">데이터 기준</p>
-        <h2 id="gsla-source-title">가격대와 상승률을 읽을 때 확인할 기준</h2>
-      </div>
-      <div class="gsla-source-grid">
-        {GSLA_SOURCE_LINKS.map((link) => (
-          <a href={link.href} class="gsla-source-card" target="_blank" rel="noopener noreferrer">
-            <strong>{link.label}</strong>
-            <span>{link.description}</span>
-          </a>
+    <section class="op-section">
+      <h2>자료 출처</h2>
+      <div class="op-card-grid">
+        {GSA_SOURCES.map((source) => (
+          <article><strong>{source.label}</strong><p>{source.text}</p><a href={source.href} target="_blank" rel="noopener noreferrer">원문 확인</a></article>
         ))}
       </div>
     </section>
 
     <SeoContent
-      introTitle="동탄·분당·수지·영통 대장 아파트 비교를 이렇게 읽으세요"
-      intro={GSLA_SEO_INTRO}
-      criteria={GSLA_CRITERIA}
-      faq={GSLA_FAQ}
-      related={GSLA_RELATED_LINKS}
+      faqMicrodata
+      introTitle="경기 남부 아파트 가격, 이렇게 읽으세요"
+      criteriaTitle="가격을 볼 때 알아둘 점"
+      relatedTitle="함께 보면 좋은 페이지"
+      relatedEyebrow="관련 페이지"
+      relatedLinkLabel="관련 페이지"
+      intro={[
+        `${period.label}에 분당, 수지, 광교, 영통, 하남, 동탄에서 거래된 84㎡ 아파트는 ${count(total)}건입니다. 중간값은 ${regions.map((item) => `${item.name} ${formatPrice(item.m84.median)}원`).join(", ")}입니다. 거래의 절반은 이보다 싸고 절반은 비쌌다는 뜻입니다.`,
+        `같은 단지끼리 비교하면 여섯 지역 모두 작년보다 올랐습니다. ${rising[0].name}이 ${formatChange(rising[0].same.change)}로 가장 많이 올랐고, ${rising[rising.length - 1].name}이 ${formatChange(rising[rising.length - 1].same.change)}로 가장 적게 올랐습니다. 광교는 지역 중간값이 작년 ${formatPrice(gwanggyo.m84.prevMedian)}원에서 ${formatPrice(gwanggyo.m84.median)}원으로 거의 그대로지만, 같은 단지끼리 보면 ${formatChange(gwanggyo.same.change)}입니다. 올해는 값이 낮은 단지가 상대적으로 많이 팔렸기 때문입니다.`,
+        `분당은 오래된 단지가 새 단지보다 비쌉니다. ${period.olderTo}년까지 지은 단지의 84㎡ 중간값은 ${formatPrice(bundang.older.median)}원, ${period.newerFrom}년 이후 지은 단지는 ${formatPrice(bundang.newer.median)}원입니다. 서현동과 이매동의 오래된 단지에는 재건축 기대가 섞여 있고, 새 단지는 대장동에 많기 때문입니다.`,
+        `동탄은 같은 지역 안에서도 차이가 큽니다. 동별 84㎡ 중간값은 ${dongtan.dongs[0].name} ${formatPrice(dongtan.dongs[0].median)}원부터 ${dongtan.dongs[dongtan.dongs.length - 1].name} ${formatPrice(dongtan.dongs[dongtan.dongs.length - 1].median)}원까지입니다. 동탄역에 가까운 단지의 가격만 보고 동탄 전체를 판단하면 실제와 멀어집니다.`,
+        "집값이 15억 원을 넘으면 빌릴 수 있는 돈이 6억 원에서 4억 원으로 줄어듭니다. 15억 원짜리는 현금 9억 원으로 살 수 있지만, 15억 원을 조금만 넘어도 11억 원이 필요합니다. 예산이 이 근처라면 가격이 어느 쪽에 걸리는지 먼저 확인하세요.",
+      ]}
+      criteria={[
+        "거래가 적은 단지와 동은 한두 건만으로 중간값이 크게 움직입니다.",
+        "신고한 뒤 해제되거나 정정된 계약 때문에 숫자가 조금 달라질 수 있습니다.",
+        "대출 규제와 규제지역은 바뀔 수 있으니 계약 전에 은행에 확인하세요.",
+        "특정 지역이나 단지를 사라고 권하는 내용이 아닙니다.",
+      ]}
+      faq={faq}
+      related={[
+        { href: "/tools/home-purchase-fund/", label: "부동산 매매 자금 계산기" },
+        { href: "/reports/seoul-apartment-price-2026/", label: "서울 25개 구 아파트 실거래가" },
+        { href: "/tools/income-home-affordability/", label: "소득 대비 집값 부담 계산기" },
+        { href: "/reports/samsung-shuttle-real-estate-2026/", label: "삼성전자 셔틀버스 아파트" },
+        { href: "/reports/bundang-redevelopment-vs-dongtan-newbuild-2026/", label: "분당 재건축 vs 동탄 신축" },
+      ]}
     />
   </main>
 </BaseLayout>
+
+<script id="gsaPayload" is:inline type="application/json" set:html={JSON.stringify(payload).replace(/</g, "\\u003c")}></script>
+<script is:inline type="module" src={withBase(`/scripts/gyeonggi-south-leader-apartment-comparison-2026.js`)}></script>

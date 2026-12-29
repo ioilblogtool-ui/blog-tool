@@ -55,7 +55,7 @@ export const SAMSUNG_SHUTTLE = {
   ],
   related: [
     { href: "/reports/sk-hynix-shuttle-real-estate-2026/", label: "SK하이닉스 셔틀버스 아파트" },
-    { href: "/reports/suji-apartment-price-2026/", label: "용인 수지 아파트 시세" },
+    { href: "/reports/gyeonggi-south-leader-apartment-comparison-2026/", label: "경기 남부 아파트 실거래가" },
     { href: "/tools/samsung-bonus/", label: "삼성전자 성과급 계산기" },
     { href: "/tools/home-purchase-fund/", label: "부동산 매매 자금 계산기" },
   ],
