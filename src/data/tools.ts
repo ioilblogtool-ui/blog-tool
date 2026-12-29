@@ -1589,15 +1589,15 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "international-school-tuition-calculator-2026",
-    title: "국제학교 학비 계산기 2026 | 연간 비용 바로 계산",
-    description: "지역·학교·학년·자녀 수 입력하면 국제학교 연간 학비와 월 부담액, 재학 기간 총비용까지 바로 계산. 제주·서울·송도 7개교 데이터 포함.",
+    title: "국제학교 학비 계산기 2026 | 제주·서울·동남아 바로 비교",
+    description: "학교와 학년을 고르면 국제학교 연간 학비와 첫해 비용을 원화로 바로 계산. 제주·서울·송도 7곳, 동남아 28곳 학비 비교표와 입학 자격 정리 포함.",
     order: 26.1,
     eyebrow: "국제학교 학비",
     category: "육아 비용",
     badges: ["신규"],
     previewStats: [
-      { label: "제주 4개교", value: "학비 비교" },
-      { label: "서울·송도 3개교", value: "학비 비교" },
+      { label: "국내", value: "7개교" },
+      { label: "동남아", value: "28개교" },
     ],
   },
   {
@@ -2319,18 +2319,6 @@ export const tools: ToolMeta[] = [
       { label: "핵심 결과", value: "파트타임 월급" },
       { label: "기준", value: "주휴수당 반영" }
     ]
-  },
-  {
-    slug: "southeast-asia-international-school-cost-calculator-2026",
-    title: "동남아 국제학교 비용 계산기 2026 | 학비·생활비 총비용 바로 계산",
-    description: "국가·도시·학년·자녀 수 입력하면 동남아 국제학교 연간 학비와 가족 생활비를 합산해 바로 계산. 한국 국제학교 대비 절감액 비교 포함.",
-    order: 71.4,
-    eyebrow: "동남아 국제학교",
-    category: "육아 비용",
-    badges: ["신규"],
-    previewStats: [
-      { label: "3개국 6개 도시", value: "쿠알라룸푸르·조호바루·방콕·치앙마이·호치민·하노이" },
-    ],
   },
   {
     slug: "sk-hynix-adr-premium-calculator",

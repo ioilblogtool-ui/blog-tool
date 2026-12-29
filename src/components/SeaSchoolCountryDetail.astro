@@ -21,14 +21,13 @@ const cityNames = country.cities.map(({ label }) => label).join("·");
       <h3>{city.label} {city.schools.length}개교 학년별 학비</h3>
       <div class="table-wrap" role="region" aria-label={`${city.label} 학년별 학비 표`} tabindex="0">
         <table class="kvsa-compare-table">
-          <thead><tr><th>학교</th><th>학년 구간</th><th>학비({currency})</th><th>원화 환산</th><th>커리큘럼</th><th>확인</th></tr></thead>
+          <thead><tr><th>학교와 학년</th><th>원화 환산</th><th>학비({currency})</th><th>커리큘럼</th><th>확인</th></tr></thead>
           <tbody>
             {city.schools.flatMap((school) => school.tuitionTiers.map((tier) => (
               <tr>
-                <td>{school.name}</td>
-                <td>{tier.tierLabel}</td>
-                <td>{tier.annualLocal.toLocaleString("en-US")}</td>
+                <td>{school.name}<br /><strong>{tier.tierLabel}</strong></td>
                 <td>{krw(tier.annualLocal * krwPerUnit)}</td>
+                <td>{tier.annualLocal.toLocaleString("en-US")}</td>
                 <td>{school.curriculum}</td>
                 <td><span class="kvsa-confidence" data-official={isOfficial(school.dataConfidence)}>{isOfficial(school.dataConfidence) ? "공식 확인" : "검색 요약"}</span></td>
               </tr>
