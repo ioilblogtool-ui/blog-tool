@@ -63,14 +63,47 @@ export const POSTNATAL_CARE_DEFAULT_INPUT: PostnatalCareDefaultInput = {
 
 export const POSTNATAL_REGION_OPTIONS: PostnatalCareOption[] = [
   { key: "seoul", label: "서울", description: "서울 거주 기준. 지자체 추가 지원은 별도 확인 필요" },
-  { key: "gyeonggi", label: "경기", description: "시군별 추가 지원금 차이가 큰 지역" },
-  { key: "incheon", label: "인천", description: "구별 추가 지원 여부 확인 필요" },
+  { key: "gyeonggi", label: "경기", description: "150% 초과 가정은 2026년 10월 1일 신청분부터 지원 없음" },
+  { key: "incheon", label: "인천", description: "150% 초과 가정은 예외지원 사유가 있어야 함" },
   { key: "busan", label: "부산", description: "광역시 기준 참고" },
   { key: "daegu", label: "대구", description: "광역시 기준 참고" },
   { key: "daejeon", label: "대전", description: "공개표 확인이 비교적 쉬운 지역" },
   { key: "gwangju", label: "광주", description: "광역시 기준 참고" },
   { key: "local", label: "그 외 지역", description: "보건소 기준 직접 확인 권장" },
 ];
+
+export interface PostnatalOverIncomeRule {
+  /** true 면 단태아 첫째만 막는다. 둘째 이상과 다태아는 그 자체로 예외지원 사유다 */
+  firstSingleOnly: boolean;
+  question: string;
+  noLabel: string;
+  yesLabel: string;
+  blockedNote: string;
+  blockedText: string;
+}
+
+/** 기준중위소득 150% 초과 가정을 기본으로 지원하지 않는 지역. 확인일 2026-12-29
+ *  경기: 파주시 보건소 공문, 이천·안양·하남·남양주·구리 보건소 안내. 인천: 인천시 안내 */
+export const POSTNATAL_OVER_INCOME_RULES: Partial<Record<PncRegion, PostnatalOverIncomeRule>> = {
+  gyeonggi: {
+    firstSingleOnly: false,
+    question: "경기도 신청 시기",
+    noLabel: "2026년 10월 1일 이후 신청",
+    yesLabel: "9월 30일까지 신청함",
+    blockedNote: "경기도 150% 초과 지원 종료",
+    blockedText:
+      "경기도는 2026년 10월 1일 신청분부터 기준중위소득 150% 초과 가정을 지원하지 않아 정부지원금을 0원으로 계산했습니다. 시군이 따로 돕는 돈이 있으면 지자체 추가 지원금 칸에 넣으세요.",
+  },
+  incheon: {
+    firstSingleOnly: true,
+    question: "인천 예외지원 사유",
+    noLabel: "해당 없음",
+    yesLabel: "있음 (미숙아·장애 산모 등)",
+    blockedNote: "예외지원 사유가 없으면 제외",
+    blockedText:
+      "인천은 150% 초과 가정을 둘째 이상·다태아·미숙아 같은 예외지원 사유가 있을 때 지원해 정부지원금을 0원으로 계산했습니다. 사유가 있는지 보건소에 확인하세요.",
+  },
+};
 
 export const POSTNATAL_BIRTH_TYPE_OPTIONS: PostnatalCareOption[] = [
   { key: "single", label: "단태아", description: "아이 1명 출산 기준" },
@@ -173,7 +206,7 @@ export const POSTNATAL_COST_FAQ = [
   {
     question: "기준중위소득 150%를 넘으면 지원을 못 받나요?",
     answer:
-      "기본 지원은 기준중위소득 150% 이하가 중심이지만, 둘째아 이상, 다태아, 미숙아, 희귀난치성질환 산모, 장애 산모 등은 예외 지원 대상이 될 수 있습니다. 150% 초과 가구의 지원 여부는 지자체 예산에 따라 달라, 구리시처럼 2026년 10월부터 지원을 끝낸 곳도 있습니다. 거주지 보건소에 먼저 확인하세요.",
+      "기본 지원은 기준중위소득 150% 이하가 중심이지만, 둘째아 이상, 다태아, 미숙아, 희귀난치성질환 산모, 장애 산모 등은 예외 지원 대상이 될 수 있습니다. 사는 곳에 따라 다릅니다. 서울 송파구와 구로구는 150% 초과 가정도 지원하고, 인천은 예외지원 사유가 있어야 합니다. 경기도는 2026년 10월 1일 신청분부터 150% 초과 가정 지원을 끝냈습니다. 거주지 보건소에 먼저 확인하세요.",
   },
   {
     question: "산후도우미 신청은 언제 해야 하나요?",
@@ -191,6 +224,12 @@ export const POSTNATAL_COST_FAQ = [
       "정부지원 표준 서비스와 민간 추가 옵션은 구분해서 봐야 합니다. 야간형, 입주형, 주말 이용, 프리미엄 관리사 비용은 제공기관별로 달라질 수 있어 계산기에서는 추정값 또는 직접 입력값으로 처리합니다.",
   },
 ];
+
+export const POSTNATAL_COST_SEO = {
+  title: "산후도우미 비용 계산기 2026 | 지원금 빼고 내가 낼 돈",
+  description:
+    "지역, 소득 구간, 출산 유형을 고르면 2026년 산후도우미 정부지원금과 내가 낼 돈을 바로 계산합니다. 경기도 150% 초과 지원 종료와 야간·입주형 추가 비용까지 반영합니다.",
+};
 
 export const POSTNATAL_RELATED_LINKS = [
   { href: "/reports/postpartum-center-cost-2026/", label: "산후조리원 2주 비용과 비교하기" },
@@ -212,6 +251,18 @@ export const POSTNATAL_REFERENCE_CARDS = [
     source: "구로구 보건소",
     title: "2026년 바우처 지원 금액",
     desc: "2026년 서비스 개시일 기준 가격, 정부지원금, 본인부담금 표를 제공합니다.",
+  },
+  {
+    href: "https://clinic.paju.go.kr/webcontent/ckeditor/2026/9/15/3d72744c-776b-4688-aa72-5072f5f5e1e1.pdf",
+    source: "파주시 보건소",
+    title: "경기도 150% 초과 지원 종료 안내문",
+    desc: "2026년 10월 1일 신청분부터 150% 초과 가정은 지원하지 않는다는 안내입니다.",
+  },
+  {
+    href: "https://www.incheon.go.kr/earlychild/EC020102",
+    source: "인천시",
+    title: "산모신생아 건강관리 지원 대상",
+    desc: "150% 이하 가정과 예외지원 대상을 확인할 수 있습니다.",
   },
   {
     href: "https://www.changwon.go.kr/cwportal/13763.web",
