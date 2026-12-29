@@ -1,3 +1,5 @@
+import { PNCEI_THRESHOLDS_2026, PNCEI_THRESHOLDS_2027 } from "./postnatalCareIncomeEligibility.ts";
+
 export type RegionType = "seoul" | "gyeonggi" | "etc";
 export type CareGapReason = "dual_income" | "single_parent" | "multi_child" | "disabled_parent" | "none";
 export type JudgementLevel = "likely" | "partial" | "needs_check";
@@ -12,12 +14,12 @@ export interface FcacPreset {
 export const FCAC_META = {
   slug: "family-care-allowance-calculator",
   title: "가족돌봄수당 계산기 2026",
-  seoTitle: "가족돌봄수당 계산기 | 조부모 돌봄수당 신청 가능 여부·예상 지원금",
+  seoTitle: "가족돌봄수당 계산기 2026·2027 | 조부모 돌봄수당 조건·금액 확인",
   seoDescription:
-    "아이 생년월, 소득, 돌봄시간을 입력해 가족돌봄수당(조부모 돌봄수당) 신청 가능성과 예상 지원금을 자가 점검합니다. 24~36개월, 월 30만~60만원 기준을 한 번에 확인하세요.",
+    "아이 생년월과 건강보험료, 돌봄시간을 입력하면 조부모 돌봄수당(가족돌봄수당) 신청 가능성과 예상 지원금을 바로 계산합니다. 2026년 지원금 월 30만~60만 원, 2027년 150% 소득기준(참고) 포함.",
   dataNote:
     "가족돌봄수당은 전국 통일 제도가 아니라 시·도 및 시군구별 자체 사업입니다. 나이·소득·돌봄시간은 일반적인 기준으로 1차 점검하지만, 거주 지역의 사업 참여 여부는 반드시 별도로 확인해야 합니다. 이 계산기의 결과는 확정 수급 여부가 아닌 자가 점검용 추정입니다.",
-  updatedAt: "2026-06-25",
+  updatedAt: "2026-12-29",
 };
 
 export const FCAC_REGION_LABELS: Record<RegionType, string> = {
@@ -34,14 +36,23 @@ export const FCAC_CARE_GAP_LABELS: Record<CareGapReason, string> = {
   none: "해당 없음",
 };
 
-// 2026년 중위소득 150% 건강보험료 본인부담금 기준 (직장가입자, 장기요양보험료 제외)
-export const FCAC_INCOME_THRESHOLD: Record<number, { value: number; badge: "확인됨" | "추정" }> = {
-  1: { value: 138_780, badge: "확인됨" },
-  2: { value: 229_357, badge: "확인됨" },
-  3: { value: 290_169, badge: "확인됨" },
-  4: { value: 360_410, badge: "확인됨" },
-  5: { value: 410_439, badge: "확인됨" },
-  6: { value: 490_306, badge: "확인됨" },
+export const FCAC_INSURANCE_LABELS = {
+  employee: "직장",
+  local: "지역",
+  mixed: "혼합 (직장+지역)",
+};
+
+const toIncomeTable = (rows: typeof PNCEI_THRESHOLDS_2027) =>
+  Object.fromEntries(rows.map((row) => [
+    row.householdSize,
+    { employee: row.employeePremiumLimit, local: row.localPremiumLimit, mixed: row.mixedPremiumLimit },
+  ]));
+
+// 연도별 기준중위소득 150% 건강보험료 본인부담금 (장기요양보험료 제외).
+// 산후도우미 사업에서 쓰는 표라 가족돌봄수당에는 참고 기준이다.
+export const FCAC_INCOME_THRESHOLD = {
+  2026: toIncomeTable(PNCEI_THRESHOLDS_2026),
+  2027: toIncomeTable(PNCEI_THRESHOLDS_2027),
 };
 
 export const FCAC_MONTHLY_AMOUNT_BY_CHILD: Record<number, number> = {
@@ -77,8 +88,8 @@ export const FCAC_PRESETS: FcacPreset[] = [
   {
     id: "etc-borderline",
     label: "기타 지역, 경계 사례",
-    summary: "건강보험료 기준 근접 · 돌봄시간 부족 가능성",
-    input: { region: "etc", childBirthYear: 2025, childBirthMonth: 6, applyYear: 2027, applyMonth: 7, childCount: 1, householdSize: 3, healthInsuranceFee: 295000, careGapReason: "single_parent", monthlyCareHours: 35 },
+    summary: "건강보험료 기준 살짝 초과 · 돌봄시간 부족 가능성",
+    input: { region: "etc", childBirthYear: 2025, childBirthMonth: 6, applyYear: 2027, applyMonth: 7, childCount: 1, householdSize: 3, healthInsuranceFee: 320000, careGapReason: "single_parent", monthlyCareHours: 35 },
   },
   {
     id: "seoul-not-eligible-age",
@@ -93,6 +104,11 @@ export const FCAC_FAQ = [
     question: "가족돌봄수당은 전국 어디서나 받을 수 있나요?",
     answer:
       "아닙니다. 가족돌봄수당은 전국 통일 제도가 아니라 시·도 및 시군구별 자체 사업입니다. 같은 경기도 안에서도 시군마다 참여 여부가 다르고, 참여하지 않는 지자체도 있습니다. 이 계산기는 나이·소득·돌봄시간 조건만 일반 기준으로 점검하며, 거주 지역의 실제 참여 여부는 반드시 주민센터나 해당 지자체 공고로 별도 확인해야 합니다.",
+  },
+  {
+    question: "2027년 소득기준은 얼마인가요?",
+    answer:
+      "2027년 기준중위소득 150%를 건강보험료로 바꾸면 3인 가구는 직장가입자 월 314,028원, 지역가입자 260,569원이고, 4인 가구는 직장가입자 374,609원, 지역가입자 327,195원입니다. 산후도우미 지원사업에서 쓰는 표를 참고로 가져온 값이며, 가족돌봄수당 2027년 공고에서 확인한 금액은 아닙니다. 신청 전에 지자체 공고를 확인하세요.",
   },
   {
     question: "소득 기준은 신청일 기준 소득인가요?",
@@ -139,12 +155,13 @@ export const FCAC_SEO_CONTENT = {
   ],
   inputPoints: [
     "아이 생년월과 신청 예정월을 넣으면 24~36개월 대상 기간을 바로 확인할 수 있습니다.",
-    "건강보험료를 넣으면 가구원 수 기준 소득 충족 여부를 점검할 수 있습니다.",
+    "건강보험료와 가입 유형을 넣으면 신청 연도와 가구원 수에 맞는 소득 충족 여부를 점검할 수 있습니다.",
     "자녀 수와 지역을 선택하면 예상 월 지원금과 최대 총 지원금을 볼 수 있습니다.",
   ],
   criteria: [
     "예상 총액은 신청하는 달부터 아이가 만 36개월이 되는 달까지 남은 개월 수로 계산합니다.",
-    "대상 연령, 소득 기준, 지원금액은 2026년 기준 다수 지자체 공통 운영 기준을 참고했습니다.",
+    "대상 연령과 지원금액은 2026년 다수 지자체의 공통 운영 기준을 참고했습니다.",
+    "소득 기준은 신청 연도의 기준중위소득 150% 건강보험료 표(경기 광주시·서울 송파구 보건소)를 참고로 씁니다.",
     "거주 지역의 사업 참여 여부는 일반 기준으로 판정할 수 없어 항상 '확인 필요'로 표시합니다.",
     "최대 지원개월은 지역별로 다르며(서울 13개월, 그 외 12개월 사례), 정확한 값은 지자체 공고로 재확인해야 합니다.",
     "이 계산기는 확정 수급 여부가 아닌 자가 점검용 추정이며, 최종 확인은 주민센터에서 해야 합니다.",
@@ -162,5 +179,6 @@ export const FCAC_CONFIG = {
   labels: {
     region: FCAC_REGION_LABELS,
     careGap: FCAC_CARE_GAP_LABELS,
+    insurance: FCAC_INSURANCE_LABELS,
   },
 };

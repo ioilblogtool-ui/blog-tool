@@ -38,6 +38,7 @@ export interface PostnatalCareExtraCost {
 }
 
 export interface PostnatalCareDefaultInput {
+  startYear: number;
   region: PncRegion;
   birthType: PncBirthType;
   childOrder: PncChildOrder;
@@ -50,6 +51,7 @@ export interface PostnatalCareDefaultInput {
 }
 
 export const POSTNATAL_CARE_DEFAULT_INPUT: PostnatalCareDefaultInput = {
+  startYear: 2027,
   region: "seoul",
   birthType: "single",
   childOrder: "first",
@@ -60,6 +62,8 @@ export const POSTNATAL_CARE_DEFAULT_INPUT: PostnatalCareDefaultInput = {
   localSubsidy: 0,
   privateExtraCost: 0,
 };
+
+export const POSTNATAL_START_YEAR_OPTIONS = [2027, 2026];
 
 export const POSTNATAL_REGION_OPTIONS: PostnatalCareOption[] = [
   { key: "seoul", label: "서울", description: "서울 거주 기준. 지자체 추가 지원은 별도 확인 필요" },
@@ -73,6 +77,8 @@ export const POSTNATAL_REGION_OPTIONS: PostnatalCareOption[] = [
 ];
 
 export interface PostnatalOverIncomeRule {
+  /** true 면 지원 여부를 확인하지 못한 지역이라 결과에 "확인 필요"를 붙인다 */
+  uncertain?: boolean;
   /** true 면 단태아 첫째만 막는다. 둘째 이상과 다태아는 그 자체로 예외지원 사유다 */
   firstSingleOnly: boolean;
   question: string;
@@ -81,6 +87,18 @@ export interface PostnatalOverIncomeRule {
   blockedNote: string;
   blockedText: string;
 }
+
+// 부산은 영도구가 첫째아도 지원한다고 안내한다. 천안은 예외지원 대상만, 군산은 소득 상한이 있다. 확인일 2026-12-29
+const uncertainRule = (regionNote: string): PostnatalOverIncomeRule => ({
+  uncertain: true,
+  firstSingleOnly: true,
+  question: "150% 초과 지원 대상인가요",
+  noLabel: "모름 또는 아님",
+  yesLabel: "예외지원 사유가 있거나 대상이라고 확인함",
+  blockedNote: "지원 여부 확인 필요",
+  blockedText: `150% 초과 첫째아는 지역마다 지원 여부가 달라 정부지원금을 0원으로 계산했습니다. ${regionNote} 장애·미숙아·희귀질환·미혼모 같은 예외지원 사유가 있으면 지원될 수 있으니 보건소에 확인하고, 대상이면 위의 답을 바꿔 보세요.`,
+});
+const LOCAL_NOTE = "천안시처럼 예외지원 대상만 받는 곳도 있고, 군산시처럼 소득 상한을 두는 곳도 있습니다.";
 
 /** 기준중위소득 150% 초과 가정을 기본으로 지원하지 않는 지역. 확인일 2026-12-29
  *  경기: 파주시 보건소 공문, 이천·안양·하남·남양주·구리 보건소 안내. 인천: 인천시 안내 */
@@ -103,6 +121,11 @@ export const POSTNATAL_OVER_INCOME_RULES: Partial<Record<PncRegion, PostnatalOve
     blockedText:
       "인천은 150% 초과 가정을 둘째 이상·다태아·미숙아 같은 예외지원 사유가 있을 때 지원해 정부지원금을 0원으로 계산했습니다. 사유가 있는지 보건소에 확인하세요.",
   },
+  busan: uncertainRule("부산 영도구는 첫째아도 지원 대상이라고 안내합니다. 다른 구는 다를 수 있습니다."),
+  daegu: uncertainRule("대구 동구는 150% 초과 가정도 지원 대상으로 안내합니다. 다른 구·군은 다를 수 있습니다."),
+  daejeon: uncertainRule(LOCAL_NOTE),
+  gwangju: uncertainRule(LOCAL_NOTE),
+  local: uncertainRule(LOCAL_NOTE),
 };
 
 export const POSTNATAL_BIRTH_TYPE_OPTIONS: PostnatalCareOption[] = [
@@ -161,22 +184,43 @@ export const POSTNATAL_CARE_TIME_OPTIONS: PostnatalCareExtraCost[] = [
   },
 ];
 
-// 2026년 태아 유형·출산 순위별 서비스 가격과 정부지원금 (천원). 단축·표준·연장 순서.
-// 출처: 송파구 보건소 2026년 이용금액표. 다태아는 출산 순위가 아니라 관리사 수로 나뉜다.
-const RATE_TABLE: { birthType: PncBirthType; childOrder?: PncChildOrder; staff?: PncStaff; days: number[]; price: number[]; subsidy: Record<"ga" | "tonghap" | "ra", number[]> }[] = [
+interface RateRow {
+  birthType: PncBirthType;
+  childOrder?: PncChildOrder;
+  staff?: PncStaff;
+  days: number[];
+  price: number[];
+  subsidy: Record<"ga" | "tonghap" | "ra", number[]>;
+}
+
+// 태아 유형·출산 순위별 서비스 가격과 정부지원금 (천원). 단축·표준·연장 순서.
+// 다태아는 출산 순위가 아니라 관리사 수로 나뉜다.
+// 2026년 출처: 구로구 보건소, 대구 동구 보건소 2026년 표
+const RATE_TABLE_2026: RateRow[] = [
   { birthType: "single", childOrder: "first", days: [5, 10, 15], price: [732, 1464, 2196], subsidy: { ga: [659, 1165, 1525], tonghap: [569, 1002, 1303], ra: [456, 764, 1035] } },
   { birthType: "single", childOrder: "second", days: [10, 15, 20], price: [1464, 2196, 2928], subsidy: { ga: [1345, 1794, 2094], tonghap: [1165, 1525, 1767], ra: [943, 1193, 1440] } },
   { birthType: "single", childOrder: "third_plus", days: [10, 15, 20], price: [1464, 2196, 2928], subsidy: { ga: [1374, 1838, 2154], tonghap: [1195, 1548, 1797], ra: [973, 1236, 1499] } },
   { birthType: "twin", staff: "base", days: [10, 15, 20], price: [1832, 2748, 3664], subsidy: { ga: [1758, 2357, 2771], tonghap: [1572, 2050, 2436], ra: [1274, 1605, 1952] } },
   { birthType: "twin", staff: "plus", days: [10, 15, 20], price: [2848, 4272, 5696], subsidy: { ga: [2614, 3478, 4289], tonghap: [2369, 3165, 3915], ra: [2004, 2698, 3353] } },
   { birthType: "triplet_plus", staff: "base", days: [15, 25, 40], price: [5544, 9240, 14784], subsidy: { ga: [5431, 8303, 12088], tonghap: [4983, 7368, 11039], ra: [4253, 6337, 9540] } },
-  { birthType: "triplet_plus", staff: "plus", days: [15, 25, 40], price: [6408, 10680, 17088], subsidy: { ga: [6278, 9596, 13968], tonghap: [5759, 8514, 12755], ra: [4769, 7321, 11020] } },
+  { birthType: "triplet_plus", staff: "plus", days: [15, 25, 40], price: [6408, 10680, 17088], subsidy: { ga: [6278, 9596, 13968], tonghap: [5759, 8514, 12755], ra: [4914, 7321, 11020] } },
 ];
 
-export const POSTNATAL_CARE_RATES_2026: PostnatalCareRate[] = RATE_TABLE.flatMap((row) =>
+// 2027년 1월 1일 이후 이용자부터 적용. 출처: 대구 동구·천안시 보건소 2027년 표 (2026-12-29 확인)
+const RATE_TABLE_2027: RateRow[] = [
+  { birthType: "single", childOrder: "first", days: [5, 10, 15], price: [756, 1512, 2268], subsidy: { ga: [680, 1203, 1575], tonghap: [588, 1035, 1345], ra: [471, 789, 1069] } },
+  { birthType: "single", childOrder: "second", days: [10, 15, 20], price: [1512, 2268, 3024], subsidy: { ga: [1389, 1852, 2163], tonghap: [1203, 1575, 1825], ra: [973, 1232, 1487] } },
+  { birthType: "single", childOrder: "third_plus", days: [10, 15, 20], price: [1512, 2268, 3024], subsidy: { ga: [1419, 1898, 2224], tonghap: [1235, 1599, 1856], ra: [1005, 1276, 1549] } },
+  { birthType: "twin", staff: "base", days: [10, 15, 20], price: [1888, 2832, 3776], subsidy: { ga: [1812, 2429, 2855], tonghap: [1620, 2113, 2511], ra: [1313, 1654, 2012] } },
+  { birthType: "twin", staff: "plus", days: [10, 15, 20], price: [2928, 4392, 5856], subsidy: { ga: [2687, 3576, 4409], tonghap: [2436, 3254, 4025], ra: [2060, 2774, 3448] } },
+  { birthType: "triplet_plus", staff: "base", days: [15, 25, 40], price: [5688, 9480, 15168], subsidy: { ga: [5572, 8519, 12402], tonghap: [5113, 7559, 11325], ra: [4363, 6501, 9788] } },
+  { birthType: "triplet_plus", staff: "plus", days: [15, 25, 40], price: [6588, 10980, 17568], subsidy: { ga: [6454, 9866, 14361], tonghap: [5921, 8753, 13113], ra: [5052, 7527, 11330] } },
+];
+
+const toRates = (table: RateRow[], year: number): PostnatalCareRate[] => table.flatMap((row) =>
   (["ga", "tonghap", "ra"] as const).flatMap((incomeType) =>
     (["short", "standard", "extended"] as const).map((servicePeriod, i) => ({
-      year: 2026,
+      year,
       birthType: row.birthType,
       childOrder: row.childOrder,
       staff: row.staff,
@@ -187,16 +231,34 @@ export const POSTNATAL_CARE_RATES_2026: PostnatalCareRate[] = RATE_TABLE.flatMap
       governmentSubsidy: row.subsidy[incomeType][i] * 1000,
       userPayment: (row.price[i] - row.subsidy[incomeType][i]) * 1000,
       sourceBadge: "공식" as const,
-      sourceLabel: "2026년 산모·신생아 건강관리 지원사업 공개표",
+      sourceLabel: `${year}년 산모·신생아 건강관리 지원사업 공개표`,
     })),
   ),
 );
+
+export const POSTNATAL_CARE_RATES_2026 = toRates(RATE_TABLE_2026, 2026);
+export const POSTNATAL_CARE_RATES_2027 = toRates(RATE_TABLE_2027, 2027);
+
+/** 150% 이하·표준형 본인부담금의 2026년과 2027년 비교 (원) */
+export const POSTNATAL_YEAR_COMPARE = [
+  { label: "첫째아 10일", match: { birthType: "single", childOrder: "first" } },
+  { label: "둘째아 15일", match: { birthType: "single", childOrder: "second" } },
+  { label: "셋째아 이상 15일", match: { birthType: "single", childOrder: "third_plus" } },
+  { label: "쌍태아 15일 (관리사 1명)", match: { birthType: "twin", staff: "base" } },
+].map(({ label, match }) => {
+  const payment = (rates: PostnatalCareRate[]) =>
+    rates.find((rate) =>
+      rate.incomeType === "tonghap" && rate.servicePeriod === "standard" && rate.birthType === match.birthType &&
+      (match.childOrder ? rate.childOrder === match.childOrder : rate.staff === match.staff))!.userPayment;
+  return { label, y2026: payment(POSTNATAL_CARE_RATES_2026), y2027: payment(POSTNATAL_CARE_RATES_2027) };
+});
+
 
 export const POSTNATAL_COST_FAQ = [
   {
     question: "산후도우미 비용은 평균 얼마인가요?",
     answer:
-      "정부지원 산모·신생아 건강관리 서비스는 태아 유형, 출산 순위, 소득 구간, 이용 기간에 따라 달라집니다. 2026년 단태아 첫째아 표준형 10일 기준 총 서비스 가격은 146만 4천원으로 공개되어 있으며, 정부지원금 차감 후 본인부담금은 소득 구간에 따라 달라집니다.",
+      "정부지원 산모·신생아 건강관리 서비스는 태아 유형, 출산 순위, 소득 구간, 이용 기간에 따라 달라집니다. 2027년 단태아 첫째아 표준형 10일은 총 151만 2천 원이고, 기준중위소득 150% 이하이면 정부지원금 103만 5천 원을 뺀 47만 7천 원을 냅니다. 2026년에 시작하는 서비스는 총 146만 4천 원, 본인부담 46만 2천 원입니다.",
   },
   {
     question: "정부지원 바우처를 받으면 실제로 얼마를 내나요?",
@@ -206,7 +268,17 @@ export const POSTNATAL_COST_FAQ = [
   {
     question: "기준중위소득 150%를 넘으면 지원을 못 받나요?",
     answer:
-      "기본 지원은 기준중위소득 150% 이하가 중심이지만, 둘째아 이상, 다태아, 미숙아, 희귀난치성질환 산모, 장애 산모 등은 예외 지원 대상이 될 수 있습니다. 사는 곳에 따라 다릅니다. 서울 송파구와 구로구는 150% 초과 가정도 지원하고, 인천은 예외지원 사유가 있어야 합니다. 경기도는 2026년 10월 1일 신청분부터 150% 초과 가정 지원을 끝냈습니다. 거주지 보건소에 먼저 확인하세요.",
+      "기본 지원은 기준중위소득 150% 이하가 중심이지만, 둘째아 이상, 다태아, 미숙아, 희귀난치성질환 산모, 장애 산모 등은 예외 지원 대상이 될 수 있습니다. 사는 곳에 따라 다릅니다. 서울 송파구와 구로구는 150% 초과 가정도 지원하고, 인천과 천안은 예외지원 사유가 있어야 합니다. 경기도는 2026년 10월 1일 신청분부터 150% 초과 가정 지원을 끝냈습니다. 거주지 보건소에 먼저 확인하세요.",
+  },
+  {
+    question: "2027년 산후도우미 가격은 얼마나 올랐나요?",
+    answer:
+      "첫째아 표준형 10일 가격은 146만 4천 원에서 151만 2천 원으로 4만 8천 원 올랐습니다. 150% 이하 정부지원금도 100만 2천 원에서 103만 5천 원으로 3만 3천 원 올라, 본인부담금은 1만 5천 원 늘어난 47만 7천 원입니다.",
+  },
+  {
+    question: "12월에 신청하고 1월에 이용하면 어느 해 가격인가요?",
+    answer:
+      "서비스를 시작한 해의 가격을 씁니다. 경기 광주시는 2026년에 신청했어도 2027년에 서비스를 시작하면 2027년 가격을 적용한다고 안내하고, 서울 관악구도 실제 이용 시작일을 기준으로 봅니다.",
   },
   {
     question: "산후도우미 신청은 언제 해야 하나요?",
@@ -226,9 +298,9 @@ export const POSTNATAL_COST_FAQ = [
 ];
 
 export const POSTNATAL_COST_SEO = {
-  title: "산후도우미 비용 계산기 2026 | 지원금 빼고 내가 낼 돈",
+  title: "산후도우미 비용 계산기 2026·2027 | 지원금 빼고 내가 낼 돈",
   description:
-    "지역, 소득 구간, 출산 유형을 고르면 2026년 산후도우미 정부지원금과 내가 낼 돈을 바로 계산합니다. 경기도 150% 초과 지원 종료와 야간·입주형 추가 비용까지 반영합니다.",
+    "지역, 소득 구간, 출산 유형을 고르면 2027년 산후도우미 정부지원금과 내가 낼 돈을 바로 계산합니다. 2026년 가격 비교, 경기도 150% 초과 지원 종료, 야간·입주형 추가 비용까지 반영합니다.",
 };
 
 export const POSTNATAL_RELATED_LINKS = [
@@ -240,6 +312,18 @@ export const POSTNATAL_RELATED_LINKS = [
 ];
 
 export const POSTNATAL_REFERENCE_CARDS = [
+  {
+    href: "https://www.dong.daegu.kr/health/contents.do?mid=0408020403",
+    source: "대구 동구 보건소",
+    title: "2027년 서비스 가격과 정부지원금",
+    desc: "2027년 1월 1일 이후 이용자부터 적용하는 가격표를 소득 유형별로 확인할 수 있습니다.",
+  },
+  {
+    href: "https://www.cheonan.go.kr/dhealth/sub03_06_03_01.do",
+    source: "천안시 동남구보건소",
+    title: "2027년 기준표와 예외지원 대상",
+    desc: "2027년 가격표와 함께 150%를 넘어도 신청할 수 있는 예외지원 대상을 안내합니다.",
+  },
   {
     href: "https://www.songpa.go.kr/ehealth/contents.do?key=4569",
     source: "송파구 보건소",

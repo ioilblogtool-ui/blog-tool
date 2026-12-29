@@ -10,6 +10,7 @@ import {
   FCAC_CARE_GAP_LABELS,
   FCAC_CONFIG,
   FCAC_FAQ,
+  FCAC_INSURANCE_LABELS,
   FCAC_META,
   FCAC_PRESETS,
   FCAC_REGION_LABELS,
@@ -67,6 +68,7 @@ const pageUrl = `${siteBase}/tools/${FCAC_META.slug}/`;
           FCAC_META.dataNote,
           "거주 지역의 사업 참여 여부는 반드시 별도로 확인해야 합니다.",
           "최대 지원개월은 지역에 따라 다릅니다(서울 13개월, 그 외 12개월 사례).",
+          "소득기준은 신청 연도의 기준중위소득 150% 건강보험료 표(경기 광주시·서울 송파구 보건소)를 참고로 씁니다. 지원금액과 대상 나이는 2026년 운영 기준입니다. 2027년 사업 내용과 연말·연초 신청에 쓰는 기준은 지자체 공고로 확인하세요.",
         ]}
       />
     </Fragment>
@@ -79,7 +81,7 @@ const pageUrl = `${siteBase}/tools/${FCAC_META.slug}/`;
       <article class="panel fcac-quick-panel">
         <div class="panel-heading">
           <div>
-            <p class="panel-heading__eyebrow">2026 기준</p>
+            <p class="panel-heading__eyebrow">2026년 운영 기준</p>
             <h2 class="panel__title">대상 24~36개월 · 1자녀 월 30만원</h2>
           </div>
           <p class="panel-heading__summary">자녀 수에 따라 월 30만~60만원, 지역에 따라 최대 지원개월이 다릅니다.</p>
@@ -142,7 +144,10 @@ const pageUrl = `${siteBase}/tools/${FCAC_META.slug}/`;
             </label>
             <label class="field">
               <span>신청 예정 연도</span>
-              <input data-fcac="applyYear" type="number" class="input-number" value="2027" />
+              <select data-fcac="applyYear">
+                <option value="2027" selected>2027년</option>
+                <option value="2026">2026년</option>
+              </select>
             </label>
             <label class="field">
               <span>신청 예정 월</span>
@@ -160,12 +165,18 @@ const pageUrl = `${siteBase}/tools/${FCAC_META.slug}/`;
             </label>
             <label class="field">
               <span>가구원 수</span>
-              <input data-fcac="householdSize" type="number" min="1" max="6" class="input-number" value="3" />
+              <input data-fcac="householdSize" type="number" min="1" max="10" class="input-number" value="3" />
             </label>
             <label class="field">
               <span>가구 건강보험료(월)</span>
               <input data-fcac="healthInsuranceFee" type="text" inputmode="numeric" class="input-number" value="270,000" />
-              <small>장기요양보험료는 제외한 금액입니다.</small>
+              <small>장기요양보험료를 뺀 부부 보험료 합계를 넣으세요. 합산 방식은 지자체에 확인하세요.</small>
+            </label>
+            <label class="field">
+              <span>건강보험 가입 유형</span>
+              <select data-fcac="insuranceType">
+                {Object.entries(FCAC_INSURANCE_LABELS).map(([value, label]) => <option value={value}>{label}</option>)}
+              </select>
             </label>
             <label class="field">
               <span>월 예상 돌봄시간</span>
@@ -190,7 +201,7 @@ const pageUrl = `${siteBase}/tools/${FCAC_META.slug}/`;
 
       <div class="fcac-check-grid">
         <article class="fcac-check-item"><span>대상 연령(24~36개월)</span><strong data-fcac-result="ageCheck">-</strong></article>
-        <article class="fcac-check-item"><span>소득 기준</span><strong data-fcac-result="incomeCheck">-</strong> <small data-fcac-result="incomeBadge"></small></article>
+        <article class="fcac-check-item fcac-check-item--income"><span>소득 기준</span><strong data-fcac-result="incomeCheck">-</strong><small data-fcac-result="incomeBadge"></small></article>
         <article class="fcac-check-item"><span>돌봄시간(월 40시간↑)</span><strong data-fcac-result="careHoursCheck">-</strong></article>
         <article class="fcac-check-item fcac-check-item--region"><span>거주 지역 참여 여부</span><strong data-fcac-result="regionCheck">확인 필요</strong></article>
       </div>
@@ -229,5 +240,5 @@ const pageUrl = `${siteBase}/tools/${FCAC_META.slug}/`;
   </SimpleToolShell>
 
   <script id="fcac-data" type="application/json" set:html={JSON.stringify(FCAC_CONFIG)} />
-  <script type="module" src={withBase("/scripts/family-care-allowance-calculator.js?v=20261226a")}></script>
+  <script type="module" src={withBase("/scripts/family-care-allowance-calculator.js?v=20261229a")}></script>
 </BaseLayout>
