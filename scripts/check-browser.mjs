@@ -22,6 +22,7 @@ const MAIN = [
   ["livelihood-benefit-income-recognition", '[data-lbirc="earnedIncome"]', "1800000", '[data-lbirc-result="incomeRecognized"]', "126만 원"], // 180만 × 70%
   ["unemployment-benefit-calculator", '[data-ubc="insurancePeriodId"]', "last", "#ubcTotalBenefit"],
   ["retirement", "#yearsOfService", "10", "#retirementNet"],
+  ["freelancer-vs-employee-calculator", "#fveRate", "1200", "#fveDiff", "프리랜서 +1,199만원"], // 설계 6절 사례 C와 매출·경비가 같음: 7,707 − 6,508
   ["parental-leave-pay", "#leavePayMonthlyWage", "1800000", "#leavePayReplacementSummary"],
   ["four-insurance-calculator", "#ficMonthlySalary", "4800000", "#ficAfterTotal"],
   ["health-insurance-premium-calculator", "#hip-employee-monthlyWage", "3600000", "#hipHealthPremium", "129,420원"], // 360만 × 7.19% ÷ 2
