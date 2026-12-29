@@ -30,6 +30,7 @@ export interface PnceiExceptionReason {
 }
 
 export interface PnceiDefaultInput {
+  applyYear: number;
   judgeMode: PnceiJudgeMode;
   region: PnceiRegion;
   householdSize: number;
@@ -44,6 +45,7 @@ export interface PnceiDefaultInput {
 }
 
 export const PNCEI_DEFAULT_INPUT: PnceiDefaultInput = {
+  applyYear: 2027,
   judgeMode: "premium",
   region: "seoul",
   householdSize: 3,
@@ -160,6 +162,31 @@ export const PNCEI_THRESHOLDS_2026: PnceiThreshold[] = [
   },
 ];
 
+/** 2027년 표. 출처: 경기 광주시 보건소(남양주시·천안시 표와 대조, 2026-12-29 확인). 소득 / 직장 / 지역 / 혼합 */
+export const PNCEI_THRESHOLDS_2027: PnceiThreshold[] = [
+  [4104063, 148783, 78389, null],
+  [6720968, 243593, 176773, 247533],
+  [8577137, 314028, 260569, 321680],
+  [10394828, 374609, 327195, 390146],
+  [12094529, 451683, 409593, 480371],
+  [13693802, 516687, 479217, 565548],
+  [15228998, 565548, 532013, 618541],
+  [16764194, 618541, 586720, 672348],
+  [18299390, 672348, 637321, 750881],
+  [19834586, 750881, 706618, 881130],
+].map(([medianIncome150, employeePremiumLimit, localPremiumLimit, mixedPremiumLimit], i) => ({
+  year: 2027,
+  householdSize: i + 1,
+  medianIncome150: medianIncome150!,
+  employeePremiumLimit: employeePremiumLimit!,
+  localPremiumLimit: localPremiumLimit!,
+  mixedPremiumLimit,
+  sourceBadge: "공식",
+  sourceLabel: "경기 광주시 보건소 2027년 건강보험료 본인부담금 기준중위소득 150% 판정기준",
+}));
+
+export const PNCEI_APPLY_YEAR_OPTIONS = [2027, 2026];
+
 export const PNCEI_REGION_OPTIONS: PnceiOption[] = [
   { key: "seoul", label: "서울", description: "구별 보건소 기준 확인 필요" },
   { key: "gyeonggi", label: "경기", description: "150% 초과 지원 종료" },
@@ -232,6 +259,12 @@ export const PNCEI_EXCEPTION_REASONS: PnceiExceptionReason[] = [
 
 export const PNCEI_REFERENCE_CARDS = [
   {
+    href: "https://www.gjcity.go.kr/depart/contents.do?mId=0805070100",
+    source: "경기 광주시 보건소",
+    title: "2027년 건강보험료 본인부담금 150% 기준",
+    desc: "1~10인 가구의 2027년 기준표와 직장·지역 가입자별 합산 방법을 확인할 수 있습니다.",
+  },
+  {
     href: "https://www.songpa.go.kr/ehealth/contents.do?key=4569",
     source: "송파구 보건소",
     title: "2026년 건강보험료 본인부담금 150% 판정기준",
@@ -285,7 +318,7 @@ export const PNCEI_FAQ = [
   {
     question: "맞벌이 부부는 건강보험료를 어떻게 합산하나요?",
     answer:
-      "둘 다 직장가입자이거나 둘 다 지역가입자이면 보험료가 낮은 배우자의 보험료를 50%만 더합니다(송파구 보건소 안내). 한 명은 직장, 한 명은 지역이면 이 규칙을 쓰지 않아 계산기도 두 보험료를 전액 더합니다. 지역마다 안내가 다를 수 있으니 혼합 가구는 보건소에 확인하세요.",
+      "서울 송파구 안내로는 둘 다 직장가입자이거나 둘 다 지역가입자이면 보험료가 낮은 배우자의 보험료를 50%만 더하고, 직장과 지역이 섞이면 전액 더합니다. 계산기도 이 기준을 씁니다. 경기 광주시는 조금 다릅니다. 지역가입자는 사업자일 때만 맞벌이로 보고, 이때는 직장과 지역이 섞여도 낮은 쪽을 50%만 더합니다. 지역가입자가 있는 부부는 보건소에 확인하세요.",
   },
   {
     question: "건강보험료 기준에 장기요양보험료가 포함되나요?",
@@ -315,7 +348,7 @@ export const PNCEI_FAQ = [
   {
     question: "2027년에 신청하면 기준이 달라지나요?",
     answer:
-      "2027년 기준 중위소득은 4인 가구 월 6,929,885원으로 2026년보다 6.70% 올라, 소득기준도 함께 올라갑니다. 다만 2027년 건강보험료 판정기준표는 2026년 12월 28일까지 찾지 못해 이 계산기는 2026년 표를 씁니다. 1월 이후에 신청한다면 보건소에서 새 기준표를 확인하세요.",
+      "기준이 올라 대상이 조금 넓어집니다. 직장가입자 기준으로 3인 가구는 월 건강보험료 290,169원에서 314,028원으로, 4인 가구는 360,410원에서 374,609원으로 오릅니다. 신청 연도를 바꾸면 해당 연도 표로 계산합니다. 12월 말이나 1월 초에 신청한다면 어느 해 기준인지 보건소에 확인하세요.",
   },
   {
     question: "산후도우미 신청은 언제 해야 하나요?",
@@ -325,7 +358,7 @@ export const PNCEI_FAQ = [
 ];
 
 export const PNCEI_SEO = {
-  title: "산후도우미 소득기준 계산기 2026 | 건강보험료로 바로 확인",
+  title: "산후도우미 소득기준 계산기 2027 | 건강보험료로 바로 확인",
   description:
-    "가구원 수와 부부 건강보험료를 입력하면 산후도우미 정부지원 기준중위소득 150% 이하인지 바로 확인합니다. 맞벌이 50% 합산과 경기·인천의 150% 초과 지원 안내 포함.",
+    "가구원 수와 부부 건강보험료를 입력하면 2027년 산후도우미 정부지원 기준중위소득 150% 이하인지 바로 확인합니다. 4인 직장 기준 374,609원, 맞벌이 합산과 지역별 안내 포함.",
 };

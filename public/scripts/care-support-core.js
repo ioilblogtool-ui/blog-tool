@@ -6,6 +6,15 @@ export function careAllowanceMonths(ageMonths, { minAgeMonths, maxAgeMonths, max
   return Math.min(maxMonths, maxAgeMonths - Math.max(ageMonths, minAgeMonths) + 1);
 }
 
+/** 가구원 수를 기준표에 있는 1~10인의 정수로 맞춘다 */
+export const careHouseholdSize = (size) => Math.min(Math.max(Math.trunc(size) || 1, 1), 10);
+
+/** 신청 연도·가구원 수·건강보험 가입 유형에 맞는 월 보험료 기준. 1인 혼합은 표에 없어 직장 기준을 쓴다. */
+export function careIncomeLimit(table, { year, householdSize, insuranceType }) {
+  const row = table[year][careHouseholdSize(householdSize)];
+  return row[insuranceType] ?? row.employee;
+}
+
 /** 고유가 피해지원금 1인당 금액. 취약계층은 수도권 밖이면 모두 5만원이 더해졌다. */
 export function highOilPerPerson(targetType, area, rules) {
   if (targetType === "income-70") return rules.generalAmounts[area] ?? 0;
