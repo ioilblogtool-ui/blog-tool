@@ -1,5 +1,6 @@
 // 공무원 호봉 실수령액 계산기 (9급/8급/7급)
 // 봉급표: publicServantSalary2026.ts, 월급 계산: public-servant-pay-2026-core.js
+import { SERVANT_2027_ANSWER } from "./publicPay2027";
 import { PSS_ENTRY_NET_MAN, PSS_GRADES } from "./publicServantSalary2026";
 
 export interface PscStepRow {
@@ -106,6 +107,10 @@ export const PSC_FAQ: FaqItem[] = [
     question: "9급 1호봉 실수령액은 얼마인가요?",
     answer:
       `2026년 9급 1호봉 봉급은 2,133,000원입니다. 직급보조비(17만 5천원)·정액급식비(16만원)·정근수당 가산금(3만원)을 더하고 연금·건강보험·세금을 빼면 약 ${PSS_ENTRY_NET_MAN}만원입니다. 가족수당이 있으면 더 늘어납니다.`,
+  },
+  {
+    question: "2027년 공무원 월급은 얼마나 오르나요?",
+    answer: SERVANT_2027_ANSWER,
   },
   {
     question: "8급·7급 봉급표는 9급과 다른가요?",

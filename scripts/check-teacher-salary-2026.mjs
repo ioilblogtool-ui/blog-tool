@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { TEACHER_MONTHLY_BASE_2026 as base, TEACHER_PAY_STEPS, estimateTeacherMonthlyNet } from "../src/data/teacherPayTable2026.ts";
 import { TEACHER_STEPS, TOTAL_COMP, TEACHER_QUICK_ANSWERS } from "../src/data/teacherSalary2026.ts";
 import { TSC_STEPS } from "../src/data/teacherSalaryCalculator.ts";
@@ -19,4 +20,10 @@ assert.deepEqual(TEACHER_STEPS.map((row) => row.monthlyBase), [...base]);
 assert.equal(estimateTeacherMonthlyNet(2_945_600, 160_000), 2_645_520);
 assert.equal(TEACHER_QUICK_ANSWERS[0].monthlyNet, 2_645_520);
 assert.deepEqual([TOTAL_COMP[1].estimatedMin, TOTAL_COMP[1].estimatedMax], [49_287_840, 53_487_840]);
+
+// 2027년 의결 내용: 249.56만 × 1.039 = 259.3만, 336.12만 × 1.039 = 349.2만, 468.21만 × 1.039 = 486.5만
+for (const path of ["reports/teacher-salary-2026", "tools/teacher-salary-calculator"]) {
+  const html = readFileSync(`dist/${path}/index.html`, "utf8");
+  for (const text of ["약 259.3만 원", "약 349.2만 원", "약 486.5만 원", "공포 전", "cntId=4396"]) assert.ok(html.includes(text), `${path} 2027년 안내: ${text} 없음`);
+}
 console.log("교사 봉급표 2026: 공식 표·공용 사용·세후 추정 통과");

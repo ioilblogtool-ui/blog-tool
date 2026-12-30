@@ -4,6 +4,7 @@
 // 2026년 인사혁신처 교원 봉급표 기준을 재사용한다.
 // ============================================================
 
+import { TEACHER_2027_ANSWER } from "./publicPay2027.ts";
 import { TEACHER_PAY_STEPS } from "./teacherPayTable2026.ts";
 
 export interface TeacherCalcStep {
@@ -122,6 +123,10 @@ export const TSC_FAQ: FaqItem[] = [
     question: "임용 첫 해 9호봉 기준 실수령액은 얼마인가요?",
     answer:
       "9호봉 기본급 2,495,600원에 교직수당 25만원, 정액급식비 16만원, 교원연구비 7만 5천원(경력 5년 미만), 담임수당 20만원(담임 시)을 더하면 월 합계는 3,180,600원이며, 공무원연금 기여금 9%와 건강보험·세금을 뺀 세후 실수령은 약 272만원으로 추정됩니다.",
+  },
+  {
+    question: "2027년 교사 월급은 얼마나 오르나요?",
+    answer: TEACHER_2027_ANSWER,
   },
   {
     question: "담임을 맡으면 1년에 얼마나 더 받나요?",
