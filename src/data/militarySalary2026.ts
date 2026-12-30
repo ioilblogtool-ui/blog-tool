@@ -3,6 +3,7 @@
 // 봉급·세후 추정: militaryPayTable2026.ts
 // 수당: 공무원수당 등에 관한 규정 (시행 2026-10-02, 확인일 2026-12-22)
 // ============================================================
+import { MILITARY_2027_ANSWER } from "./publicPay2027.ts";
 import { GENERAL_BASE_2026, NCO_BASE_2026, OFFICER_BASE_2026, SOLDIER_BASE_2026, militaryMonthlyNet } from "./militaryPayTable2026.ts";
 
 export type SoldierPay = {
@@ -168,7 +169,7 @@ export const MILITARY_FAQ: MilitaryFAQ[] = [
     a: "20년 이상 복무하고 퇴직하면 그때부터 퇴역연금을 받습니다(군인연금법 제21조). 연금액은 복무기간 1년마다 평균기준소득월액의 1.9%입니다.",
   },
   {
-    q: "2027년 군인 봉급표는 나왔나요?",
-    a: "2026년 12월 22일 현재 공포되지 않았습니다. 2027년 예산에는 공통 인상률 3.9%와 하사·중사·소위·중위 등 저연차 초급간부 기본급 최대 5.9% 인상이 반영됐다고 보도됐습니다. 병 봉급의 2027년 금액은 확인되지 않았습니다.",
+    q: "2027년 군인 월급은 얼마나 오르나요?",
+    a: MILITARY_2027_ANSWER,
   },
 ];

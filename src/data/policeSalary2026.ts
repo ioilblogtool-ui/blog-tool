@@ -3,6 +3,7 @@
 // 봉급표·월급·연봉: policeFirePayTable2026.ts (공무원보수규정 별표 10)
 // ============================================================
 
+import { POLICE_FIRE_2027_ANSWER } from "./publicPay2027.ts";
 import { FAST_CAREER, NORMAL_CAREER, OFFICER_CAREER, careerIncome, rankPay, type RankPay } from "./policeFirePayTable2026.ts";
 
 export type PoliceRank = RankPay & {
@@ -297,6 +298,10 @@ export const POLICE_FAQ: { q: string; a: string }[] = [
     a: "2026년 기준 순경 1호봉 기본급은 2,133,000원(공무원보수규정 별표 10)입니다. 여기에 직급보조비(17.5만 원), 정액급식비(16만 원), 위험근무수당(8만 원), 정근수당 가산금(3만 원)을 더하면 세전 약 258만 원, 세후 약 223만 원입니다. 시간외·출동 수당을 받으면 더 늘어납니다.",
   },
   {
+    q: "2027년 경찰 월급은 얼마나 오르나요?",
+    a: POLICE_FIRE_2027_ANSWER,
+  },
+  {
     q: "경찰대 졸업하면 몇 계급으로 시작하나요?",
     a: "경찰대학 졸업 후 경위로 임용됩니다. 재학 중에는 공무원보수규정 별표 10 비고에 따른 별도 금액이 지급되며, 졸업 후 임용 시 경위 봉급표가 적용됩니다.",
   },
@@ -318,6 +323,6 @@ export const POLICE_FAQ: { q: string; a: string }[] = [
 export const PS_META = {
   title: "2026 경찰 봉급표·월급 | 순경 초봉부터 호봉별 실수령액",
   description:
-    "2026년 경찰 봉급표를 순경부터 치안정감까지 호봉별로 확인하세요. 순경 1호봉은 월 213만 3,000원이며, 경장·경사·경위·경감의 수당 포함 월급과 세후 실수령액도 비교합니다.",
-  updatedAt: "2026-12-21",
+    "2026년 경찰 봉급표를 순경부터 치안정감까지 호봉별로 확인하세요. 순경 1호봉은 월 213만 3,000원이며, 경장·경사·경위·경감의 수당 포함 월급과 세후 실수령액, 2027년 인상 내용도 확인합니다.",
+  updatedAt: "2026-12-30",
 } as const;

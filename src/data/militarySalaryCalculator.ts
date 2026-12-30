@@ -1,3 +1,4 @@
+import { MILITARY_2027_ANSWER } from "./publicPay2027.ts";
 import { NCO_STEPS, OFFICER_STEPS, SOLDIER_PAY } from "./militarySalary2026.ts";
 
 export type MilitaryCategory = "soldier" | "nco" | "officer";
@@ -126,8 +127,7 @@ export const MS_FAQ: FaqItem[] = [
   },
   {
     question: "2027년 군인 월급은 얼마나 오르나요?",
-    answer:
-      "2027년 봉급표는 2026년 12월 22일 현재 공포되지 않았습니다. 2027년 예산에는 공통 인상률 3.9%와 하사·중사·소위·중위 등 저연차 초급간부 기본급 최대 5.9% 인상이 반영됐다고 보도됐습니다. 병 봉급의 2027년 금액은 확인되지 않았습니다. 봉급표가 나오면 갱신합니다.",
+    answer: MILITARY_2027_ANSWER,
   },
   {
     question: "하사와 소위 중 어느 쪽 초봉이 더 높나요?",
