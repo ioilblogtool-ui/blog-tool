@@ -2,7 +2,7 @@
 //   npm run build && node scripts/check-estimate-calculators.mjs
 import { readFileSync } from "node:fs";
 import { GROWTH_LMS, bandForMonth, growthCategory, growthPercentile, growthPoint } from "../public/scripts/baby-growth-core.js";
-import { annualCarTax, carTaxTotal, comparePurchase, evAcquisitionTax, evSubsidyRate, lastingBreakEven, longTermCost } from "../public/scripts/vehicle-cost-core.js";
+import { annualCarTax, carTaxTotal, comparePurchase, evAcquisitionTax, evSubsidyCap, evSubsidyRate, evVsIceCost, evVsIceYears, iceAcquisitionTax, lastingBreakEven } from "../public/scripts/vehicle-cost-core.js";
 import { comparePetInsurance } from "../public/scripts/pet-insurance-core.js";
 import { calcTripCost } from "../public/scripts/hometown-trip-core.js";
 import { playerBonus } from "../public/scripts/worldcup-bonus-core.js";
@@ -44,13 +44,25 @@ eq("998cc 자동차세", annualCarTax(998), 103_792);
 eq("12년째 50% 경감", annualCarTax(2000, 12), 260_000);
 eq("3년 합계", carTaxTotal(2000, 3), 520_000 * 2.95);
 same("보조금 비율", [52_990_000, 53_000_000, 85_000_000].map(evSubsidyRate), [1, 0.5, 0]);
-eq("전기차 취득세", evAcquisitionTax(55_000_000), 2_450_000);
+eq("전기차 취득세 (2027년 감면 90만원)", evAcquisitionTax(55_000_000), 2_950_000);
+eq("감면이 세금보다 크면 0원", evAcquisitionTax(12_000_000), 0);
+eq("경차 취득세 4%", iceAcquisitionTax(19_000_000, 998), 10_000);
+eq("1,000cc 부터 7%", iceAcquisitionTax(19_000_000, 1000), 1_330_000);
 same("재역전되면 그 뒤를 본다", lastingBreakEven([5, 3, 9], [4, 4, 4]), null);
 same("끝까지 앞서는 해", lastingBreakEven([5, 3, 3], [4, 4, 4]), 2);
-const evi = config("ev-vs-ice-10year-cost", "eviConfig");
-const ev = longTermCost(evi.defaults, evi.subsidies);
-eq("10년 비용 기본 보조금", ev.national + ev.local, 377, 0);
-eq("충전비", ev.evAnnualCharge, 43.5, 0.01);
+same("보조금 상한", [5290, 5300, 8500].map(evSubsidyCap), [{ national: 580, local: 174 }, { national: 290, local: 87 }, { national: 0, local: 0 }]);
+const evc = config("ev-vs-ice-cost-calculator", "evcConfig").defaults;
+const ten = evVsIceCost({ ...evc, fuelPrice: 1850 }, 10);
+eq("전기차 1년 충전비", ten.annualFuel.ev, 77.725, 0.001); // 2,500kWh × (295×0.7 + 348×0.3)
+eq("전기차 10년", ten.ev.total, 5123 + 295 + 130 + 777.25 + 550 + 1000, 0.01);
+eq("내연기관 10년", ten.ice.total, 4500 + 315 + 533 + 2134.62 + 1000 + 850, 0.01);
+eq("배터리는 10년차부터", evVsIceCost({ ...evc, battery: 500 }, 10).ev.total - evVsIceCost(evc, 10).ev.total, 500, 0.001);
+eq("9년차에는 배터리 없음", evVsIceCost({ ...evc, battery: 500 }, 9).ev.battery, 0, 0);
+same("연비가 0이어도 숫자", Number.isFinite(evVsIceCost({ ...evc, evEff: 0, iceEff: 0 }, 5).saving), true);
+same("그래프 15년", evVsIceYears(evc, 15).rows.length, 15);
+const redirects = read("public/_redirects");
+for (const end of ["/", ""]) if (!redirects.includes(`/tools/ev-vs-ice-10year-cost${end}  /tools/ev-vs-ice-cost-calculator/#years  301`)) errors.push(`10년 비교 주소 이동 없음: ${end}`);
+if (!page("ev-vs-ice-cost-calculator").includes('id="years"')) errors.push("기간별 비교 항목이 없음");
 
 // 리스·할부·현금
 const buy = { carPrice: 3500, holdYears: 5, buyerType: "employee", residualPct: 40, leaseDepositPct: 20, leaseMonthly: 60, instDownPct: 20, instTerm: 60, instRate: 5.5, cashOppRate: 0 };

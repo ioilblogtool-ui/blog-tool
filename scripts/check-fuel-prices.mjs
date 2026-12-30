@@ -1,4 +1,4 @@
-// 유가 자료와 유가를 쓰는 계산기 3개를 검사한다. (빌드 후 실행)   node scripts/check-fuel-prices.mjs
+// 유가 자료와 유가를 쓰는 계산기 2개를 검사한다. (빌드 후 실행)   node scripts/check-fuel-prices.mjs
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { FUEL_FETCHED_AT, FUEL_MONTHS, FUEL_MONTH_LABEL, FUEL_PRICE } from "../src/data/fuelPrices.ts";
@@ -23,13 +23,12 @@ assert.throws(() => checkFuel([["2026-10", 1100, 1840, 1140]]), /LPG/);
 assert.throws(() => checkFuel([good], [["2026-10", 1700, 1840, 1140]]), /저장한 값/);
 assert.ok(render([good], "2026-11-07").includes('["2026-10", 1850, 1840, 1140],'));
 
-// 화면: 계산기 3개가 같은 유가와 기준 달을 쓴다
+// 화면: 계산기 2개가 같은 유가와 기준 달을 쓴다
 const page = (slug) => readFileSync(`dist/tools/${slug}/index.html`, "utf8");
 const ev = page("ev-vs-ice-cost-calculator");
 for (const price of Object.values(FUEL_PRICE)) assert.ok(ev.includes(`${price.toLocaleString("ko-KR")}원/L`), `전기차 비교에 ${price}원 없음`);
-assert.match(ev, new RegExp(`id="evcFuelPriceInput"[^>]*value="${FUEL_PRICE.gasoline}"`));
-assert.match(page("ev-vs-ice-10year-cost"), new RegExp(`iceFuelPrice(&quot;|"):${FUEL_PRICE.gasoline}\\b`));
+assert.match(ev, new RegExp(`id="evc-fuelPrice"[^>]*value="${FUEL_PRICE.gasoline}"`));
 assert.match(page("hometown-trip-cost-calculator"), new RegExp(`value="${FUEL_PRICE.gasoline.toLocaleString("ko-KR")}"[^>]*data-htc-input="fuelPricePerLiter"|data-htc-input="fuelPricePerLiter"[^>]*value="${FUEL_PRICE.gasoline.toLocaleString("ko-KR")}"`));
-for (const slug of ["ev-vs-ice-cost-calculator", "ev-vs-ice-10year-cost", "hometown-trip-cost-calculator"]) assert.ok(page(slug).includes(`${FUEL_MONTH_LABEL} 전국 평균(한국석유공사 오피넷)`), `${slug}: 유가 기준 달 없음`);
+for (const slug of ["ev-vs-ice-cost-calculator", "hometown-trip-cost-calculator"]) assert.ok(page(slug).includes(`${FUEL_MONTH_LABEL} 전국 평균(한국석유공사 오피넷)`), `${slug}: 유가 기준 달 없음`);
 
 console.log(`유가 검사 통과 (${FUEL_MONTH_LABEL}, 휘발유 ${FUEL_PRICE.gasoline}원)`);

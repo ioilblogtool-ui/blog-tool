@@ -27,6 +27,7 @@ const MAIN = [
   ["parental-leave-pay", "#leavePayMonthlyWage", "1800000", "#leavePayReplacementSummary"],
   ["parental-leave-pay", "#sixFatherMonths", "last", "#sixFatherTotalValue", "3,870만원"], // 250+250+300+350+400+400 + 160×12
   ["parental-leave-short-work-calculator", "#plswMonthlyWage", "3000000", "#plswShortPaySummary"],
+  ["ev-vs-ice-cost-calculator", "#evc-evPrice", "5000", "#evcEffectivePrice", "4,246만원"], // 5,000 − 580 − 174
   ["four-insurance-calculator", "#ficMonthlySalary", "4800000", "#ficAfterTotal"],
   ["health-insurance-premium-calculator", "#hip-employee-monthlyWage", "3600000", "#hipHealthPremium", "129,420원"], // 360만 × 7.19% ÷ 2
   ["year-end-tax-refund-calculator", "#yetc-input-grossSalary", "60000000", "#yetcMainValue"],
