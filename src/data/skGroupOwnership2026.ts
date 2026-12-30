@@ -1,392 +1,234 @@
-import type {
-  GroupCompany,
-  OwnershipFact,
-  ListedAffiliateRow,
-  GroupOwnershipMeta,
-  GroupOwnershipFaqItem,
-} from "./groupOwnershipTypes";
+import type { GroupCompany, GroupOwnershipMeta, GroupOwnershipFaqItem } from "./groupOwnershipTypes";
 
-export const SK_META: GroupOwnershipMeta = {
+/**
+ * SK㈜ 지분율은 2026년 3분기보고서(9월 30일 기준, 11월 16일 제출)의 보통주 기준 값이다.
+ * 지분율은 주식 수에서 계산하고, 같은 숫자를 문장에 직접 적지 않는다.
+ * scripts/check-sk-ownership.mjs 가 화면·비교 허브·간접 지분율 계산기와 맞는지 확인한다.
+ */
+export const pct = (rate: number) => `${rate.toFixed(2)}%`;
+const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+const share = (own: number, total: number) => round2((own / total) * 100);
+
+export const SK_SOURCES = {
+  q3: { label: "SK㈜ 3분기보고서", url: "https://www.sk-inc.com/kr/ir/irArchive.aspx" },
+  holders: { label: "SK㈜ 주주 현황", url: "https://www.sk-inc.com/kr/ir/stockInformation.aspx" },
+  chey: { label: "뉴스로드", url: "http://www.newsroad.co.kr/news/articleView.html?idxno=69756" },
+  court: { label: "서울신문", url: "https://seoul.co.kr/news/society/law/2026/12/24/20261224500260" },
+  cancel: { label: "데일리안", url: "https://www.dailian.co.kr/news/view/1727939/SK%E3%88%9C-4231%EC%96%B5-%EC%9E%90%EC%82%AC%EC%A3%BC-%EB%8D%94-%ED%83%9C%EC%9A%B4%EB%8B%A4%EC%86%8C-2026" },
+  hynixAdr: { label: "한국신용신문", url: "https://www.creditnews.kr/news/articleView.html?idxno=32581" },
+  hynixCancel: { label: "한스경제", url: "https://www.hansbiz.co.kr/news/articleView.html?idxno=876532" },
+  iet: { label: "비즈워치", url: "https://news.bizwatch.co.kr/article/industry/2026/12/23/0009" },
+  eternix: { label: "디지털투데이", url: "https://www.digitaltoday.co.kr/news/articleView.html?idxno=692180" },
+  ocean: { label: "EBN", url: "https://www.ebn.co.kr/news/articleView.html?idxno=1722388" },
+  siltron: { label: "머니투데이", url: "https://www.mt.co.kr/industry/2026/07/31/2026073117394920605" },
+  affiliates: { label: "뉴스투데이", url: "https://www.news2day.co.kr/article/20260506500131" },
+  reit: { label: "SK리츠", url: "https://www.skreit.co.kr/investment/stock.php" },
+  isc: { label: "딜사이트", url: "https://dealsite.co.kr/articles/157334" },
+  discovery: { label: "에너지경제", url: "https://www.ekn.kr/web/view.php?key=20260227022312094" },
+  discoveryOwner: { label: "더 이코노미", url: "https://www.the-economy.co.kr/news/articleView.html?idxno=6582" },
+  dnd: { label: "아시아경제", url: "https://view.asiae.co.kr/article/2026073116372547410" },
+  dreamus: { label: "와우테일", url: "https://wowtale.net/2025/11/28/251187/" },
+} as const;
+export type SkSourceKey = keyof typeof SK_SOURCES;
+
+/** 주식 수 (보통주) */
+export const SK_SHARES = {
+  total: 72_502_703,
+  cheyBefore: 12_975_472,
+  cheySold: 1_653_924,
+  familyBefore: 18_418_969,
+  /** 11월 16일 공시: 최태원 매각과 임원 1명의 특수관계 해소 반영 */
+  familyNow: 16_751_855,
+  treasury: 17_980_699,
+  cancel: 15_423_289,
+  hynixHeldBySquare: 146_100_000,
+  hynixTotal: 730_492_365,
+  hynixCancel: 23_693_272,
+};
+const S = SK_SHARES;
+const totalAfter = S.total - S.cancel;
+const cheyNow = S.cheyBefore - S.cheySold;
+
+export const SK_RATES = {
+  cheyBefore: share(S.cheyBefore, S.total),
+  chey: share(cheyNow, S.total),
+  familyBefore: share(S.familyBefore, S.total),
+  family: share(S.familyNow, S.total),
+  treasury: share(S.treasury, S.total),
+  cheyAfterCancel: share(cheyNow, totalAfter),
+  familyAfterCancel: share(S.familyNow, totalAfter),
+  treasuryAfterCancel: share(S.treasury - S.cancel, totalAfter),
+  square: 32.17,
+  innovation: 52.09,
+  telecom: 30.57,
+  skc: 42.07,
+  networks: 48.43,
+  biopharm: 50.08,
+  ecoplant: 73.25,
+  hynix: share(S.hynixHeldBySquare, S.hynixTotal),
+  hynixAfterCancel: share(S.hynixHeldBySquare, S.hynixTotal - S.hynixCancel),
+};
+const R = SK_RATES;
+
+export const SK_INDIRECT = {
+  holding: round2((R.square * R.hynix) / 100),
+  holdingAfterCancel: round2((R.square * R.hynixAfterCancel) / 100),
+  chey: round2((R.chey * R.square * R.hynix) / 10_000),
+  family: round2((R.family * R.square * R.hynix) / 10_000),
+};
+
+export interface SkListedCompany {
+  name: string;
+  stockCode: string;
+  market: "KOSPI" | "KOSDAQ";
+  topHolder: string;
+  topRate: number | null;
+  /** 지분율이 언제 기준인지 */
+  basis: string;
+  source: SkSourceKey;
+  /** 최대주주가 SK 밖으로 바뀌었으면 false */
+  inGroup: boolean;
+  note?: string;
+}
+
+const Q3 = "9월 말";
+
+/** 2025년 말 SK㈜ 사업보고서에 적힌 상장 계열사 20곳. 이후 주인이 바뀐 곳은 inGroup: false */
+export const SK_LISTED: SkListedCompany[] = [
+  { name: "SK㈜", stockCode: "034730", market: "KOSPI", topHolder: "최태원", topRate: R.chey, basis: "11월 매각 뒤", source: "q3", inGroup: true },
+  { name: "SK스퀘어", stockCode: "402340", market: "KOSPI", topHolder: "SK㈜", topRate: R.square, basis: Q3, source: "q3", inGroup: true },
+  { name: "SK하이닉스", stockCode: "000660", market: "KOSPI", topHolder: "SK스퀘어", topRate: R.hynix, basis: Q3, source: "hynixAdr", inGroup: true },
+  { name: "SK이노베이션", stockCode: "096770", market: "KOSPI", topHolder: "SK㈜", topRate: R.innovation, basis: Q3, source: "q3", inGroup: true },
+  { name: "SK아이이테크놀로지", stockCode: "361610", market: "KOSPI", topHolder: "SK이노베이션", topRate: 53.35, basis: "12월", source: "iet", inGroup: true, note: "2027년 2월 1일 SK이노베이션에 합병 예정" },
+  { name: "SK텔레콤", stockCode: "017670", market: "KOSPI", topHolder: "SK㈜", topRate: R.telecom, basis: Q3, source: "q3", inGroup: true },
+  { name: "SKC", stockCode: "011790", market: "KOSPI", topHolder: "SK㈜", topRate: R.skc, basis: Q3, source: "q3", inGroup: true },
+  { name: "ISC", stockCode: "095340", market: "KOSDAQ", topHolder: "SKC", topRate: 48.49, basis: "2월", source: "isc", inGroup: true },
+  { name: "SK네트웍스", stockCode: "001740", market: "KOSPI", topHolder: "SK㈜", topRate: R.networks, basis: Q3, source: "q3", inGroup: true },
+  { name: "인크로스", stockCode: "216050", market: "KOSDAQ", topHolder: "SK네트웍스", topRate: 36.06, basis: "1월", source: "q3", inGroup: true },
+  { name: "SK바이오팜", stockCode: "326030", market: "KOSPI", topHolder: "SK㈜", topRate: R.biopharm, basis: Q3, source: "q3", inGroup: true },
+  { name: "SK리츠", stockCode: "395400", market: "KOSPI", topHolder: "SK㈜", topRate: 29.09, basis: "6월 말", source: "reit", inGroup: true },
+  { name: "SK오션플랜트", stockCode: "100090", market: "KOSPI", topHolder: "SK에코플랜트", topRate: 35.62, basis: "8월", source: "ocean", inGroup: true, note: "디오션자산운용에 파는 계약을 8월에 맺음" },
+  { name: "SK디스커버리", stockCode: "006120", market: "KOSPI", topHolder: "최창원", topRate: 43.93, basis: "2026년 보도", source: "discoveryOwner", inGroup: true },
+  { name: "SK케미칼", stockCode: "285130", market: "KOSPI", topHolder: "SK디스커버리", topRate: 40.79, basis: "2월 보도", source: "discovery", inGroup: true },
+  { name: "SK가스", stockCode: "018670", market: "KOSPI", topHolder: "SK디스커버리", topRate: 72.08, basis: "2월 보도", source: "discovery", inGroup: true },
+  { name: "SK바이오사이언스", stockCode: "302440", market: "KOSPI", topHolder: "SK케미칼", topRate: 66.37, basis: "2월 보도", source: "discovery", inGroup: true },
+  { name: "SK이터닉스", stockCode: "475150", market: "KOSPI", topHolder: "이클립스", topRate: 43.1, basis: "8월", source: "eternix", inGroup: false, note: "8월 11일 SK디스커버리가 지분을 넘김" },
+  { name: "SK디앤디", stockCode: "210980", market: "KOSPI", topHolder: "한앤컴퍼니", topRate: null, basis: "", source: "dnd", inGroup: false, note: "SK디스커버리가 지분을 넘김" },
+  { name: "드림어스컴퍼니", stockCode: "060570", market: "KOSDAQ", topHolder: "비마이프렌즈", topRate: null, basis: "", source: "dreamus", inGroup: false, note: "2025년 11월 SK스퀘어가 경영권을 넘김" },
+];
+export const SK_LISTED_NOW = SK_LISTED.filter((c) => c.inGroup);
+export const SK_LISTED_LEFT = SK_LISTED.filter((c) => !c.inGroup);
+
+export const SK_META: GroupOwnershipMeta & { publishedAt: string } = {
   groupId: "sk",
   groupName: "SK",
   isLegalHoldingCompany: true,
   holdingCompanyNote:
-    "법적 지주회사 SK㈜ — SK스퀘어(반도체·ICT 중간지주), SK이노베이션(에너지·화학 중간지주) 등 중간지주회사를 통해 계열사를 지배하는 다단계 구조입니다.",
+    "네. 공정거래법상 지주회사인 SK㈜가 맨 위에 있습니다. SK㈜가 SK스퀘어·SK이노베이션·SK텔레콤 같은 회사를 거느리고, 이 회사들이 다시 자기 자회사를 둡니다. SK하이닉스는 SK스퀘어 아래에 있습니다.",
   affiliateCount: 151,
   affiliateCountBaseDate: "2026-05-01",
   affiliateCountConfidence: "HIGH",
-  listedAffiliateCount: 17,
+  listedAffiliateCount: SK_LISTED_NOW.length,
   fairTradeRank: 2,
-  updatedAt: "2026-07-16",
+  publishedAt: "2026-07-16",
+  updatedAt: "2026-12-30",
   dataSourceNotice:
-    "이 페이지의 지분율은 DART 공시를 인용한 위즈리포트·언론 보도 등 2차 자료를 종합한 것입니다. 표에 표시된 신뢰도(높음·중간·낮음)를 참고하시고, 정확한 수치는 전자공시시스템(dart.fss.or.kr) 원문에서 다시 확인하시길 권합니다. SK그룹 상장 계열사는 약 21개로 알려져 있으나, 이 페이지에는 종목코드까지 교차검증된 17개만 표시했습니다.",
+    "SK㈜가 가진 지분은 2026년 9월 30일 기준 3분기보고서, 최태원 회장 지분은 11월 매각까지 반영한 보통주 기준 값입니다. 우선주까지 넣어 계산한 기사와는 숫자가 조금 다를 수 있습니다.",
 };
 
-// 지분 연결도(OwnershipTree)용 노드 — "주 연결선"만 표시
+const node = (id: string, name: string, stockCode: string, parent: string, rate: number, role: GroupCompany["role"] = "AFFILIATE"): GroupCompany => ({
+  id, name, stockCode, listed: true, market: "KOSPI", sector: "NON_FINANCIAL", role, primaryParentId: parent, primaryRatePercent: rate,
+});
 export const SK_TREE_NODES: GroupCompany[] = [
-  {
-    id: "owner",
-    name: "최태원 외 특수관계인",
-    listed: false,
-    sector: "NON_FINANCIAL",
-    role: "OWNER_FAMILY",
-    primaryParentId: null,
-    primaryRatePercent: null,
-  },
-  {
-    id: "sk-holdings",
-    name: "SK㈜",
-    stockCode: "034730",
-    listed: true,
-    market: "KOSPI",
-    sector: "NON_FINANCIAL",
-    role: "CORE_COMPANY",
-    primaryParentId: "owner",
-    primaryRatePercent: 25.41,
-  },
-  {
-    id: "sk-square",
-    name: "SK스퀘어",
-    stockCode: "402340",
-    listed: true,
-    market: "KOSPI",
-    sector: "NON_FINANCIAL",
-    role: "AFFILIATE",
-    primaryParentId: "sk-holdings",
-    primaryRatePercent: 32.14,
-  },
-  {
-    id: "sk-hynix",
-    name: "SK하이닉스",
-    stockCode: "000660",
-    listed: true,
-    market: "KOSPI",
-    sector: "NON_FINANCIAL",
-    role: "AFFILIATE",
-    primaryParentId: "sk-square",
-    primaryRatePercent: 20.5,
-  },
-  {
-    id: "sk-innovation",
-    name: "SK이노베이션",
-    stockCode: "096770",
-    listed: true,
-    market: "KOSPI",
-    sector: "NON_FINANCIAL",
-    role: "AFFILIATE",
-    primaryParentId: "sk-holdings",
-    primaryRatePercent: 51.09,
-  },
-  {
-    id: "sk-telecom",
-    name: "SK텔레콤",
-    stockCode: "017670",
-    listed: true,
-    market: "KOSPI",
-    sector: "NON_FINANCIAL",
-    role: "AFFILIATE",
-    primaryParentId: "sk-holdings",
-    primaryRatePercent: 30.57,
-  },
-  {
-    id: "skc",
-    name: "SKC",
-    stockCode: "011790",
-    listed: true,
-    market: "KOSPI",
-    sector: "NON_FINANCIAL",
-    role: "AFFILIATE",
-    primaryParentId: "sk-holdings",
-    primaryRatePercent: 40.64,
-  },
+  { id: "owner", name: "최태원 외 특수관계인", listed: false, sector: "NON_FINANCIAL", role: "OWNER_FAMILY", primaryParentId: null, primaryRatePercent: null },
+  node("sk-holdings", "SK㈜", "034730", "owner", R.family, "CORE_COMPANY"),
+  node("sk-square", "SK스퀘어", "402340", "sk-holdings", R.square),
+  node("sk-hynix", "SK하이닉스", "000660", "sk-square", R.hynix),
+  node("sk-innovation", "SK이노베이션", "096770", "sk-holdings", R.innovation),
+  node("sk-telecom", "SK텔레콤", "017670", "sk-holdings", R.telecom),
+  node("skc", "SKC", "011790", "sk-holdings", R.skc),
 ];
 
-export const SK_OWNERSHIP_FACTS: OwnershipFact[] = [
-  {
-    label: "최태원 → SK㈜ (개인)",
-    ratePercent: 17.9,
-    baseDate: "2026년 2월",
-    sourceLabel: "인베스트조선, 지분 공시 인용 보도",
-    sourceUrl: "https://www.investchosun.com/site/data/html_dir/2026/05/21/2026052180171.html",
-    confidence: "MEDIUM",
-  },
-  {
-    label: "최태원 외 특수관계인 → SK㈜ (합산)",
-    ratePercent: 25.41,
-    baseDate: "2026년 2월",
-    sourceLabel: "인베스트조선, 지분 공시 인용 보도",
-    sourceUrl: "https://www.investchosun.com/site/data/html_dir/2026/05/21/2026052180171.html",
-    confidence: "MEDIUM",
-  },
-  {
-    label: "SK㈜ 자사주",
-    ratePercent: 24.8,
-    baseDate: "2026년 2월",
-    sourceLabel: "언론 보도 (단일 출처)",
-    sourceUrl: "https://www.investchosun.com/site/data/html_dir/2026/05/21/2026052180171.html",
-    confidence: "LOW",
-  },
-  {
-    label: "SK㈜ → SK스퀘어",
-    ratePercent: 32.14,
-    baseDate: "2026년",
-    sourceLabel: "인베스트조선, SK스퀘어 지분구조 기사",
-    sourceUrl: "https://www.investchosun.com/site/data/html_dir/2026/05/21/2026052180171.html",
-    confidence: "MEDIUM",
-  },
-  {
-    label: "SK㈜ → SK이노베이션",
-    ratePercent: 51.09,
-    baseDate: "2026년",
-    sourceLabel: "인베스트조선, 지분 공시 인용 보도",
-    sourceUrl: "https://www.investchosun.com/site/data/html_dir/2026/05/21/2026052180171.html",
-    confidence: "MEDIUM",
-  },
-  {
-    label: "SK㈜ → SK텔레콤",
-    ratePercent: 30.57,
-    baseDate: "2026년",
-    sourceLabel: "인베스트조선, 지분 공시 인용 보도",
-    sourceUrl: "https://www.investchosun.com/site/data/html_dir/2026/05/21/2026052180171.html",
-    confidence: "MEDIUM",
-  },
-  {
-    label: "SK㈜ → SKC",
-    ratePercent: 40.64,
-    baseDate: "2026년",
-    sourceLabel: "인베스트조선, 지분 공시 인용 보도",
-    sourceUrl: "https://www.investchosun.com/site/data/html_dir/2026/05/21/2026052180171.html",
-    confidence: "MEDIUM",
-  },
-  {
-    label: "SK스퀘어 → SK하이닉스 (최대주주)",
-    ratePercent: 20.5,
-    baseDate: "2026년",
-    sourceLabel: "블로터, SK스퀘어 관련 기사",
-    sourceUrl: "https://www.bloter.net/news/articleView.html?idxno=665177",
-    confidence: "MEDIUM",
-  },
-  {
-    label: "SK이노베이션 → SK에너지 (비상장 완전자회사)",
-    ratePercent: 100,
-    baseDate: "2011년 물적분할 이후 상시",
-    sourceLabel: "SK이노베이션 뉴스룸",
-    sourceUrl: "https://skinnonews.com/archives/25579",
-    confidence: "HIGH",
-  },
-  {
-    label: "SK이노베이션 → SK온 (비상장 완전자회사)",
-    ratePercent: 100,
-    baseDate: "2021년 물적분할 이후 상시",
-    sourceLabel: "나무위키, SK온 문서",
-    sourceUrl: "https://namu.wiki/w/SK%EC%98%A8",
-    confidence: "HIGH",
-  },
+export const SK_FACTS: { label: string; rate: number; basis: string; source: SkSourceKey }[] = [
+  { label: "최태원 → SK㈜", rate: R.chey, basis: "11월 매각 뒤", source: "q3" },
+  { label: "최태원과 특수관계인 → SK㈜", rate: R.family, basis: "11월 16일", source: "q3" },
+  { label: "SK㈜ 자사주", rate: R.treasury, basis: "2025년 말", source: "holders" },
+  { label: "SK㈜ → SK스퀘어", rate: R.square, basis: Q3, source: "q3" },
+  { label: "SK㈜ → SK이노베이션", rate: R.innovation, basis: Q3, source: "q3" },
+  { label: "SK㈜ → SK텔레콤", rate: R.telecom, basis: Q3, source: "q3" },
+  { label: "SK㈜ → SKC", rate: R.skc, basis: Q3, source: "q3" },
+  { label: "SK㈜ → SK네트웍스", rate: R.networks, basis: Q3, source: "q3" },
+  { label: "SK㈜ → SK바이오팜", rate: R.biopharm, basis: Q3, source: "q3" },
+  { label: "SK㈜ → SK에코플랜트 (비상장)", rate: R.ecoplant, basis: Q3, source: "q3" },
+  { label: "SK스퀘어 → SK하이닉스", rate: R.hynix, basis: Q3, source: "hynixAdr" },
 ];
 
 export const SK_KPI_CARDS = [
-  { label: "국내 계열사", value: "151개", note: "공정위 2026-05-01 기준", tone: "official" },
-  { label: "재계 순위", value: "2위", note: "공정자산 기준", tone: "official" },
-  { label: "법적 지주회사", value: "SK㈜", note: "그룹 최상위 지주회사", tone: "official" },
-  { label: "상장 계열사", value: "17개", note: "종목코드 교차검증 기준", tone: "official" },
-  { label: "최대 연결 단계", value: "3단계", note: "오너→SK㈜→SK스퀘어→하이닉스", tone: "calculated" },
-  { label: "상장구조 복잡도", value: "높음", note: "중간지주·다단계 상장 기반 자체 평가", tone: "calculated" },
+  { label: "최태원 회장 SK㈜ 지분", value: pct(R.chey), note: `11월 매각 전 ${pct(R.cheyBefore)}` },
+  { label: "특수관계인까지 합치면", value: pct(R.family), note: "2026년 11월 16일 기준" },
+  { label: "SK하이닉스 최대주주", value: "SK스퀘어", note: `지분 ${pct(R.hynix)}, 9월 말 기준` },
+  { label: "SK스퀘어 최대주주", value: "SK㈜", note: `지분 ${pct(R.square)}, 9월 말 기준` },
+  { label: "상장 계열사", value: `${SK_LISTED_NOW.length}곳`, note: `2025년 말 ${SK_LISTED.length}곳 중 ${SK_LISTED_LEFT.length}곳은 주인 바뀜` },
+  { label: "국내 계열사", value: `${SK_META.affiliateCount}개`, note: "공정위 2026년 5월 기준" },
 ];
 
-export const SK_BUSINESS_AXES = [
-  {
-    axis: "반도체·ICT",
-    coreCompany: "SK스퀘어",
-    companies: "SK하이닉스, ICT 투자회사",
-    point: "SK하이닉스가 SK㈜ 직접 자회사가 아니라 SK스퀘어 아래에 있다는 점이 핵심입니다.",
-  },
-  {
-    axis: "통신",
-    coreCompany: "SK텔레콤",
-    companies: "통신·AI·플랫폼",
-    point: "2021년 인적분할 이후 통신 사업회사와 투자회사 역할이 분리됐습니다.",
-  },
-  {
-    axis: "에너지·화학",
-    coreCompany: "SK이노베이션",
-    companies: "SK에너지, SK온, SK아이이테크놀로지",
-    point: "배터리·소재 자회사가 연결돼 있어 모회사 가치 해석에 자회사 가치가 크게 작용합니다.",
-  },
-  {
-    axis: "소재·바이오",
-    coreCompany: "SKC·SK디스커버리",
-    companies: "소재, 케미칼, 바이오",
-    point: "그룹 전체 지주축과 별도로 세부 사업축의 상장사가 여럿 존재합니다.",
-  },
+export const SK_CHANGES_2026: { date: string; title: string; body: string; sources: SkSourceKey[] }[] = [
+  { date: "2026-07-10", title: "SK하이닉스, 나스닥 상장", body: `새 주식을 발행하면서 SK스퀘어 지분이 20.50%에서 ${pct(R.hynix)}로 내려갔습니다.`, sources: ["hynixAdr"] },
+  { date: "2026-07-31", title: "SK실트론, 두산에 매각 계약", body: "반도체 웨이퍼를 만드는 비상장사입니다. SK㈜가 가진 51%를 포함한 지분 70.6%를 두산에 팔기로 했습니다.", sources: ["siltron"] },
+  { date: "2026-08-11", title: "SK이터닉스 최대주주 변경", body: "SK디스커버리가 지분을 팔아 이클립스가 43.10%를 가진 최대주주가 됐습니다.", sources: ["eternix"] },
+  { date: "2026-08-31", title: "SK오션플랜트 매각 계약", body: "SK에코플랜트가 지분 35.62%를 디오션자산운용에 4,100억원에 팔기로 했습니다.", sources: ["ocean"] },
+  { date: "2026-11-02", title: `최태원 회장 SK㈜ 지분 ${pct(R.cheyBefore)} → ${pct(R.chey)}`, body: `이혼 재산분할금을 마련하려고 ${S.cheySold.toLocaleString("ko-KR")}주를 약 9,440억원에 팔았습니다. 12월 24일 대법원에서 분할 금액이 확정됐습니다.`, sources: ["chey", "court"] },
+  { date: "2026-12-22", title: "SK아이이테크놀로지 합병 승인", body: `2027년 2월 1일 SK이노베이션에 합쳐질 예정입니다. 합병하면 SK㈜의 SK이노베이션 지분은 ${pct(R.innovation)}에서 50.74%로 내려갈 전망입니다.`, sources: ["iet"] },
+];
+
+export const SK_CANCEL_ROWS = [
+  { label: "최태원 회장", now: R.chey, after: R.cheyAfterCancel },
+  { label: "특수관계인 합산", now: R.family, after: R.familyAfterCancel },
+  { label: "자사주", now: R.treasury, after: R.treasuryAfterCancel },
 ];
 
 export const SK_HOLDING_VS_SQUARE = [
-  { metric: "역할", skHoldings: "그룹 최상위 지주회사", skSquare: "반도체·ICT 투자회사" },
-  { metric: "출범 배경", skHoldings: "기존 SK 지주회사", skSquare: "2021년 SK텔레콤 인적분할" },
-  { metric: "핵심 보유 회사", skHoldings: "SK이노베이션, SK텔레콤, SKC 등", skSquare: "SK하이닉스 등" },
-  { metric: "주요 수익원", skHoldings: "배당·브랜드·자회사 가치", skSquare: "투자자산 가치·배당" },
-  { metric: "SK하이닉스 직접 보유", skHoldings: "아니오", skSquare: "예" },
-  { metric: "투자 포인트", skHoldings: "그룹 전체 분산 노출", skSquare: "반도체·ICT 집중 노출" },
-  { metric: "주요 리스크", skHoldings: "지주회사 할인", skSquare: "자산가치 할인·투자회사 변동성" },
-];
-
-export const SK_HYNIX_CONNECTIONS = [
-  {
-    label: "SK㈜ → SK스퀘어",
-    rate: "32.14%",
-    description: "SK㈜가 SK스퀘어를 통해 반도체·ICT 투자축에 연결되는 1단계 지분입니다.",
-  },
-  {
-    label: "SK스퀘어 → SK하이닉스",
-    rate: "20.50%",
-    description: "SK스퀘어가 SK하이닉스 지분을 보유한 최대주주 연결입니다.",
-  },
-  {
-    label: "SK㈜의 SK하이닉스 단순 간접 연결값",
-    rate: "약 6.59%",
-    description: "32.14%와 20.50%를 단순 곱한 참고값입니다. 직접 보유 지분이나 동일 의결권이 아닙니다.",
-  },
-];
-
-export const SK_OWNER_TO_HYNIX_CONNECTIONS = [
-  {
-    label: "최태원 개인 기준",
-    formula: "17.9% × 32.14% × 20.5%",
-    value: "약 1.18%",
-  },
-  {
-    label: "특수관계인 합산 기준",
-    formula: "25.41% × 32.14% × 20.5%",
-    value: "약 1.67%",
-  },
-];
-
-export const SK_LISTED_STAGE_ROWS = [
-  { company: "SK㈜", stockCode: "034730", shareholder: "최태원 외 특수관계인", upperPath: "최상위", stage: "지주회사", business: "그룹 지주" },
-  { company: "SK스퀘어", stockCode: "402340", shareholder: "SK㈜", upperPath: "SK㈜", stage: "1단계", business: "반도체·ICT 투자" },
-  { company: "SK하이닉스", stockCode: "000660", shareholder: "SK스퀘어", upperPath: "SK㈜→SK스퀘어", stage: "2단계", business: "반도체" },
-  { company: "SK이노베이션", stockCode: "096770", shareholder: "SK㈜", upperPath: "SK㈜", stage: "1단계", business: "에너지·화학" },
-  { company: "SK아이이테크놀로지", stockCode: "361610", shareholder: "SK이노베이션", upperPath: "SK㈜→SK이노베이션", stage: "2단계", business: "배터리 소재" },
-  { company: "SK텔레콤", stockCode: "017670", shareholder: "SK㈜", upperPath: "SK㈜", stage: "1단계", business: "통신·AI" },
-  { company: "SKC", stockCode: "011790", shareholder: "SK㈜", upperPath: "SK㈜", stage: "1단계", business: "소재" },
-  { company: "SK디스커버리·SK케미칼", stockCode: "006120·285130", shareholder: "별도 축", upperPath: "소재·바이오 축", stage: "2단계 이상", business: "바이오·케미칼" },
-];
-
-export const SK_TREASURY_STOCK_NOTES = [
-  { label: "최대주주·특수관계인 지분", meaning: "경영권 및 의결권 분석의 기본 축입니다." },
-  { label: "자사주", meaning: "회사가 자기 주식을 보유한 것으로, 일반적으로 의결권이 제한됩니다." },
-  { label: "자사주 소각", meaning: "발행주식 수 감소로 주당 가치 기대가 달라질 수 있습니다." },
-  { label: "자사주 처분", meaning: "유통 주식 수와 지배구조 해석에 영향을 줄 수 있습니다." },
+  { metric: "역할", skHoldings: "그룹 맨 위 지주회사", skSquare: "반도체·ICT 투자회사" },
+  { metric: "최대주주", skHoldings: `최태원 ${pct(R.chey)}`, skSquare: `SK㈜ ${pct(R.square)}` },
+  { metric: "주요 보유 회사", skHoldings: "SK스퀘어, SK이노베이션, SK텔레콤, SKC", skSquare: "SK하이닉스" },
+  { metric: "SK하이닉스 직접 보유", skHoldings: "없음", skSquare: `있음 (${pct(R.hynix)})` },
+  { metric: "주가에 영향을 주는 것", skHoldings: "여러 자회사 가치와 자사주 소각", skSquare: "SK하이닉스 주가의 비중이 큼" },
 ];
 
 export const SK_STRUCTURE_TIMELINE = [
-  { year: "2007", event: "SK㈜ 지주회사 전환", impact: "투자회사와 사업회사 역할을 분리하며 지주회사 체제를 만들었습니다." },
-  { year: "2011", event: "SK이노베이션 사업 분할", impact: "에너지·화학 자회사 체계가 강화됐습니다." },
-  { year: "2021", event: "SK텔레콤 인적분할", impact: "SK텔레콤과 SK스퀘어가 분리되며 반도체·ICT 투자축이 독립했습니다." },
-  { year: "2021", event: "SK온 물적분할", impact: "배터리 사업이 비상장 자회사로 분리됐습니다." },
-  { year: "2022 이후", event: "비핵심 계열사 정리", impact: "계열사 수 축소와 리밸런싱이 지배구조 해석의 주요 변수가 됐습니다." },
-  { year: "최근", event: "리밸런싱·합병 검토", impact: "그룹 재무구조와 중복상장 구조 개선 가능성이 시장에서 주목받고 있습니다." },
+  { year: "2007", event: "SK㈜ 지주회사 전환", impact: "투자회사와 사업회사를 나눠 지주회사 체제를 만들었습니다." },
+  { year: "2021", event: "SK텔레콤에서 SK스퀘어 분할", impact: "SK하이닉스 지분이 SK텔레콤에서 SK스퀘어로 옮겨 갔습니다." },
+  { year: "2021", event: "SK이노베이션에서 SK온 분할", impact: "배터리 사업이 비상장 자회사로 나뉘었습니다." },
+  { year: "2024~2026", event: "계열사 219개 → 151개", impact: "공정위 기준 2024년 219개, 2025년 198개, 2026년 151개로 줄었습니다." },
 ];
 
 export const SK_GROUP_COMPARISON = [
-  { metric: "법적 지주회사", samsung: "없음", sk: "SK㈜", lg: "㈜LG", hyundai: "없음" },
-  { metric: "핵심 구조", samsung: "삼성물산·삼성생명", sk: "SK㈜·중간지주", lg: "㈜LG 중심", hyundai: "현대모비스 중심" },
-  { metric: "대표 중간지주", samsung: "제한적", sk: "SK스퀘어·SK이노베이션", lg: "상대적으로 단순", hyundai: "없음" },
-  { metric: "상장 깊이", samsung: "복잡", sk: "매우 복잡", lg: "비교적 단순", hyundai: "순환출자 이슈" },
-  { metric: "핵심 질문", samsung: "삼성전자 지배구조", sk: "SK하이닉스 간접 보유", lg: "지주회사 할인", hyundai: "순환출자 개편" },
+  { group: "SK", holding: "SK㈜", feature: "SK㈜ → SK스퀘어 → SK하이닉스" },
+  { group: "삼성", holding: "없음", feature: "삼성물산 → 삼성생명 → 삼성전자" },
+  { group: "LG", holding: "㈜LG", feature: "㈜LG → LG화학 → LG에너지솔루션" },
+  { group: "현대차", holding: "없음", feature: "현대모비스·현대차·기아가 서로 이어진 순환출자" },
 ];
 
-export const SK_INVESTOR_INSIGHTS = [
-  {
-    title: "지주회사 할인",
-    body:
-      "SK㈜ 주가는 SK스퀘어·SK이노베이션·SK텔레콤·SKC 등 보유 자회사 가치의 단순 합으로 움직이지 않을 수 있습니다. 순차입금, 비상장 자산, 배당 정책, 지주회사 할인율을 함께 봐야 합니다.",
-  },
-  {
-    title: "중간지주 할인",
-    body:
-      "SK하이닉스에 간접 노출되는 경로는 SK㈜와 SK스퀘어 두 단계입니다. SK스퀘어 자체도 투자회사 할인과 자산가치 변동성을 받을 수 있어 SK하이닉스 직접 투자와 체감이 다릅니다.",
-  },
-  {
-    title: "중복상장 해석",
-    body:
-      "상장 모회사 아래 상장 자회사가 있으면 자회사 가치가 어느 회사 주가에 얼마나 반영되는지 판단이 어려워집니다. SK㈜→SK스퀘어→SK하이닉스가 대표적인 분석 포인트입니다.",
-  },
-];
-
-// 상장 계열사 — 이번 조사에서 종목코드까지 교차검증된 17개 (전체 상장사 수는 약 21개로 알려짐, 4개는 미확인)
-export const SK_LISTED_AFFILIATES: ListedAffiliateRow[] = [
-  { name: "SK㈜", stockCode: "034730", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "SK하이닉스", stockCode: "000660", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "SK스퀘어", stockCode: "402340", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "SK텔레콤", stockCode: "017670", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "SK이노베이션", stockCode: "096770", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "SKC", stockCode: "011790", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "SK바이오팜", stockCode: "326030", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "SK바이오사이언스", stockCode: "302440", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "SK가스", stockCode: "018670", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "SK네트웍스", stockCode: "001740", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "SK리츠", stockCode: "395400", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "SK이터닉스", stockCode: "475150", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "SK아이이테크놀로지", stockCode: "361610", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "SK디스커버리", stockCode: "006120", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "SK오션플랜트", stockCode: "100090", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "SK케미칼", stockCode: "285130", market: "KOSPI", sector: "NON_FINANCIAL", stockCodeConfidence: "HIGH" },
-  { name: "SK증권", stockCode: "001510", market: "KOSPI", sector: "FINANCIAL", stockCodeConfidence: "HIGH" },
-];
-
+const cheyText = `${pct(R.chey)}`;
 export const SK_FAQ: GroupOwnershipFaqItem[] = [
-  {
-    question: "SK는 지주회사 체제인가요?",
-    answer:
-      "예. SK㈜가 공정거래법상 법적 지주회사입니다. SK스퀘어(반도체·ICT), SK이노베이션(에너지·화학) 같은 중간지주회사를 두어 계열사를 다단계로 지배하는 구조입니다.",
-  },
-  {
-    question: "SK㈜와 SK스퀘어는 뭐가 다른가요?",
-    answer:
-      "SK㈜는 그룹 전체를 지배하는 지주회사이고, SK스퀘어는 2021년 SK텔레콤에서 인적분할해 출범한 반도체·ICT 투자 전담 중간지주회사입니다. SK하이닉스의 최대주주는 SK㈜가 아니라 SK스퀘어(20.5%)입니다.",
-  },
-  {
-    question: "SK하이닉스의 최대주주는 누구인가요?",
-    answer:
-      "SK스퀘어입니다. SK㈜가 SK스퀘어 지분 32.14%를 보유하고, SK스퀘어가 다시 SK하이닉스 지분 20.5%를 보유하는 2단계 구조입니다.",
-  },
-  {
-    question: "SK그룹 계열사는 몇 개인가요?",
-    answer:
-      "2026년 5월 1일 공정거래위원회 지정 기준 151개입니다. 2023년 219개로 정점을 찍은 뒤 비핵심 계열사를 대거 정리해 2년 사이 68개가 줄었습니다.",
-  },
-  {
-    question: "이 지분율은 언제 기준인가요?",
-    answer:
-      "회사마다 공시 시점이 달라 표마다 기준일을 따로 표기했습니다. 계열사 수는 2026년 5월 1일 공정거래위원회 지정 기준이며, 개별 지분율은 2026년 2~7월 사이 보도된 자료를 기준으로 합니다. 정확한 현재 수치는 전자공시시스템에서 다시 확인하는 것이 안전합니다.",
-  },
-  {
-    question: "SK㈜ 주식을 사면 SK하이닉스에도 투자하는 건가요?",
-    answer:
-      "경제적으로 일부 간접 노출이 있다고 볼 수 있지만 SK하이닉스 주식을 직접 보유하는 것과는 다릅니다. SK㈜ 주가는 다른 계열사 가치, 비상장 자산, 순차입금, 지주회사 할인 등의 영향을 함께 받습니다.",
-  },
-  {
-    question: "SK스퀘어와 SK하이닉스 중 어느 종목이 더 직접적인가요?",
-    answer:
-      "SK하이닉스 실적과 주가에 직접 노출되려면 SK하이닉스가 더 직접적입니다. SK스퀘어는 SK하이닉스 지분가치 외에도 다른 투자자산과 투자회사 할인율 변화의 영향을 받습니다.",
-  },
-  {
-    question: "SK이노베이션과 SK온은 모두 상장사인가요?",
-    answer:
-      "SK이노베이션은 상장사이고, SK온은 비상장 자회사입니다. 따라서 SK온의 가치는 SK이노베이션을 통해 간접적으로 반영될 수 있습니다.",
-  },
+  { question: "SK하이닉스 최대주주는 누구인가요?", answer: `SK스퀘어입니다. 2026년 9월 말 기준 ${pct(R.hynix)}를 가지고 있습니다. 11월 5일로 예정됐던 자사주 소각을 반영하면 ${pct(R.hynixAfterCancel)}로 계산됩니다. SK㈜는 SK하이닉스 주식을 직접 갖지 않고 SK스퀘어를 통해 이어집니다.` },
+  { question: "최태원 회장 지분율은 왜 줄었나요?", answer: `이혼 재산분할금을 마련하려고 2026년 11월 2일 SK㈜ 주식 ${S.cheySold.toLocaleString("ko-KR")}주를 팔았기 때문입니다. 개인 지분율이 ${pct(R.cheyBefore)}에서 ${cheyText}로 내려갔고, 특수관계인까지 합치면 ${pct(R.family)}입니다.` },
+  { question: "기사에는 최태원 회장 지분이 15.49%라고 나오는데 왜 다른가요?", answer: `이 페이지의 ${cheyText}는 보통주 ${S.total.toLocaleString("ko-KR")}주로 나눈 값입니다. 우선주까지 넣은 전체 주식 수로 나누면 비율이 조금 낮아집니다.` },
+  { question: "SK㈜ 자사주를 소각하면 지분율은 어떻게 되나요?", answer: `발행주식이 줄어 남은 주주의 비율이 올라갑니다. 2027년 3월 31일 예정대로 보통주 ${S.cancel.toLocaleString("ko-KR")}주를 없애면 최태원 회장은 약 ${pct(R.cheyAfterCancel)}, 특수관계인 합산은 약 ${pct(R.familyAfterCancel)}로 계산됩니다.` },
+  { question: "SK증권도 SK그룹 계열사인가요?", answer: "아닙니다. 이름은 그대로지만 2018년 다른 회사에 팔려 SK그룹에서 빠졌습니다." },
+  { question: "SK디스커버리와 SK케미칼도 SK㈜ 아래에 있나요?", answer: "아닙니다. 같은 SK그룹이지만 최태원 회장의 사촌인 최창원 부회장이 최대주주인 별도 줄기입니다. SK디스커버리 아래에 SK케미칼과 SK가스가, SK케미칼 아래에 SK바이오사이언스가 있습니다." },
+  { question: "SK㈜ 주식을 사면 SK하이닉스에도 투자하는 건가요?", answer: `간접적으로 이어지지만 비중은 작습니다. 지분율을 곱하면 약 ${pct(SK_INDIRECT.holding)}입니다. SK㈜ 주가는 다른 자회사 가치, 빚, 자사주 소각의 영향도 함께 받습니다.` },
 ];
 
 export const SK_SEO_INTRO = [
-  "SK는 삼성과 달리 공정거래법상 법적 지주회사 체제를 갖춘 그룹입니다. SK㈜가 그룹 전체를 지배하는 최상위 지주회사이고, 그 아래 SK스퀘어(반도체·ICT)와 SK이노베이션(에너지·화학)이라는 두 개의 중간지주회사가 각각 사업 영역을 나눠 관리합니다. 이 다단계 구조 때문에 \"SK하이닉스는 SK㈜ 소유 아닌가?\"라는 질문에는 \"아니요, SK스퀘어가 최대주주입니다\"라고 답해야 정확합니다.",
-  "최태원 회장은 SK㈜ 지분 17.9%를 개인 명의로 보유하고, 특수관계인을 합치면 25.41%입니다. SK㈜는 이 지배력을 바탕으로 SK스퀘어 32.14%, SK이노베이션 51.09%, SK텔레콤 30.57%, SKC 40.64%를 보유합니다. SK스퀘어는 2021년 SK텔레콤에서 인적분할해 출범했으며, SK하이닉스 지분 20.5%를 보유한 최대주주입니다.",
-  "SK그룹은 2026년 5월 1일 공정거래위원회 기준 국내 계열사 151개로, 삼성(67개)보다 두 배 이상 많습니다. 다만 2023년 219개로 정점을 찍은 뒤 비핵심 계열사를 대거 정리해 2년 사이 68개가 줄었습니다. 상장 계열사는 약 21개로 알려져 있으며, 이 페이지에는 종목코드까지 교차검증된 17개를 표시했습니다.",
+  `SK그룹은 지주회사 SK㈜가 맨 위에 있습니다. 최태원 회장은 SK㈜ 지분 ${cheyText}를 가지고 있고, 가족과 재단 등 특수관계인을 합치면 ${pct(R.family)}입니다. 2026년 11월 매각 전에는 개인 ${pct(R.cheyBefore)}, 합산 ${pct(R.familyBefore)}였습니다.`,
+  `SK㈜는 SK이노베이션 ${pct(R.innovation)}, SK네트웍스 ${pct(R.networks)}, SKC ${pct(R.skc)}, SK스퀘어 ${pct(R.square)}, SK텔레콤 ${pct(R.telecom)}를 가지고 있습니다. SK하이닉스는 SK㈜가 아니라 SK스퀘어가 최대주주입니다.`,
+  `2025년 말 공시된 상장 계열사는 ${SK_LISTED.length}곳입니다. 이 가운데 ${SK_LISTED_LEFT.map((c) => c.name).join("·")}는 최대주주가 SK 밖으로 바뀌어, 지금 SK 쪽이 최대주주인 곳은 ${SK_LISTED_NOW.length}곳입니다.`,
 ];
 
 export const SK_SEO_CRITERIA = [
-  "지분율은 DART 공시를 인용한 언론 보도 등 2차 자료를 종합했습니다 — 원문 대조는 전자공시시스템(dart.fss.or.kr)에서 직접 확인하는 것이 가장 정확합니다.",
-  "지분 연결도(트리)는 SK㈜→SK스퀘어→SK하이닉스로 이어지는 중간지주 구조를 그대로 반영했습니다.",
-  "상장 계열사 수는 약 21개로 알려져 있으나, 이 페이지에는 종목코드까지 교차검증된 17개만 표시했습니다. 나머지는 한국거래소(KRX) 확인 후 추가될 예정입니다.",
-  "\"지배한다\"는 표현 대신 \"지분 연결상 영향권\", \"최대주주 및 특수관계인 기준\" 등 공정거래위원회·금융감독원이 실제 쓰는 용어를 사용합니다.",
+  "SK㈜ 지분율은 2026년 3분기보고서, 최태원 회장 지분율은 보고서에 적힌 주식 수로 계산했습니다.",
+  "SK디스커버리 계열과 일부 자회사 지분율은 언론 보도 값이라 표에 시점을 따로 적었습니다.",
+  "SK하이닉스 자사주 소각은 2026년 11월 5일 예정으로 공시됐습니다. 끝났다는 공시를 확인하지 못해 9월 말 지분율을 기본으로 썼습니다.",
+  "간접 지분율은 단계별 지분을 곱한 참고값이며 실제 의결권과 다릅니다.",
 ];

@@ -31,7 +31,7 @@ export interface GroupSummaryRow {
 
 export const GROUP_HUB_META = {
   publishedAt: "2026-07-20",
-  updatedAt: "2026-12-21",
+  updatedAt: "2026-12-30",
   baseDate: "2026-05-01",
   officialGroupCount: 102,
   officialAffiliateCount: 3538,
@@ -41,7 +41,7 @@ export const GROUP_HUB_META = {
 
 export const GROUP_SUMMARY_ROWS: GroupSummaryRow[] = [
   { rank: 1, groupName: "삼성", href: "/reports/samsung-group-ownership-2026/", legalHoldingCompany: "없음", structureType: "NON_HOLDING_CORE", structureLabel: "복합 지분 연결", affiliateCount: 67, listedCount: 18, listedCountStatus: "검증 완료", maxListedDepth: "5단계", circularStatus: "없음", unlistedCore: "삼성생명·삼성물산 연결 해석", restructuringStatus: "안정", volatility: "보통", keyFeature: "삼성물산·삼성생명·삼성전자로 이어지는 복합 지분 연결", investorNote: "삼성전자를 직접 보려는 투자와 삼성물산·삼성생명을 통한 간접 노출은 구분해야 합니다." },
-  { rank: 2, groupName: "SK", href: "/reports/sk-group-ownership-2026/", legalHoldingCompany: "SK㈜", structureType: "INTERMEDIATE_HOLDING", structureLabel: "지주사+중간지주", affiliateCount: 151, listedCount: 17, listedCountStatus: "일부 검증", maxListedDepth: "3단계", circularStatus: "없음", unlistedCore: "SK스퀘어·SK실트론 등", restructuringStatus: "재편 진행", volatility: "보통", keyFeature: "SK㈜ 아래 중간지주와 투자회사가 여러 층으로 존재", investorNote: "SK하이닉스 노출은 SK스퀘어·SK㈜를 통한 간접 경로와 직접 투자가 다릅니다." },
+  { rank: 2, groupName: "SK", href: "/reports/sk-group-ownership-2026/", legalHoldingCompany: "SK㈜", structureType: "INTERMEDIATE_HOLDING", structureLabel: "지주사+중간지주", affiliateCount: 151, listedCount: 17, listedCountStatus: "일부 검증", maxListedDepth: "3단계", circularStatus: "없음", unlistedCore: "SK에코플랜트·SK온 등", restructuringStatus: "재편 진행", volatility: "보통", keyFeature: "SK㈜ 아래 중간지주와 투자회사가 여러 층으로 존재", investorNote: "SK하이닉스 노출은 SK스퀘어·SK㈜를 통한 간접 경로와 직접 투자가 다릅니다." },
   { rank: 3, groupName: "현대차", href: "/reports/hyundai-motor-group-ownership-2026/", legalHoldingCompany: "없음", structureType: "CIRCULAR", structureLabel: "순환출자형", affiliateCount: 74, listedCount: 12, listedCountStatus: "일부 검증", maxListedDepth: "순환형 별도 분류", circularStatus: "주요 순환 연결 존재", unlistedCore: "현대엔지니어링 등", restructuringStatus: "개편 가능성 상존", volatility: "보통", keyFeature: "현대모비스·현대차·기아로 이어지는 순환 연결이 핵심", investorNote: "트리 깊이보다 순환 연결과 모비스 역할을 따로 봐야 합니다." },
   { rank: 4, groupName: "LG", href: "/reports/lg-group-ownership-2026/", legalHoldingCompany: "㈜LG", structureType: "LEGAL_HOLDING", structureLabel: "순수 지주회사형", affiliateCount: 63, listedCount: 12, listedCountStatus: "일부 검증", maxListedDepth: "3단계", circularStatus: "없음", unlistedCore: "일부 비상장 자회사", restructuringStatus: "안정", volatility: "낮음", keyFeature: "비교 대상 중 상대적으로 단순한 순수 지주회사 구조", investorNote: "LG에너지솔루션 노출은 LG화학과 ㈜LG를 통한 간접 노출까지 나눠 봐야 합니다." },
   { rank: 5, groupName: "한화", href: "#hanwha", legalHoldingCompany: "없음", structureType: "RESTRUCTURING", structureLabel: "사업회사+재편형", affiliateCount: 116, listedCount: 12, listedCountStatus: "일부 검증", maxListedDepth: "산정 필요", circularStatus: "확인 필요", unlistedCore: "한화에너지", restructuringStatus: "8월 인적분할 완료", volatility: "높음", keyFeature: "㈜한화와 한화M&S로 나뉘고 3형제 사업 영역이 갈라짐", investorNote: "방산·조선은 ㈜한화, 로봇·유통·레저는 한화M&S로 나눠 봐야 합니다." },
