@@ -47,8 +47,8 @@ export const FIRST_HOME_BENEFITS: FirstHomeBenefit[] = [
     id: "acquisition-tax",
     title: "생애최초 취득세 감면",
     summary: "처음으로 주택을 구입하는 경우 취득세 감면 가능성을 검토합니다.",
-    maxBenefit: "취득가액·지역·취득 시점별 상이",
-    conditions: ["본인·배우자·세대원 주택 소유 이력 확인", "취득가액과 실거주 요건 확인", "관할 지자체 감면 신청 절차 확인"],
+    maxBenefit: "최대 200만 원. 2027년 취득분부터 40세 미만은 최대 300만 원",
+    conditions: ["본인·배우자·세대원 주택 소유 이력 확인", "취득가액 12억 원 이하, 본인이 거주할 집", "관할 지자체 감면 신청 절차 확인"],
     cautions: ["감면 요건은 취득 시점의 법령·고시 기준으로 판단합니다.", "실거주 요건 위반 시 감면세액이 추징될 수 있습니다."],
     officialUrl: "https://www.mois.go.kr",
     relatedCalculatorUrl: "/tools/home-purchase-fund/",
@@ -176,7 +176,7 @@ export const HOUSEHOLD_COMPARISON = [
 ];
 
 export const CHANGE_POINTS = [
-  { title: "취득세 감면 운영기준 일부 개정", body: "행정안전부 고시 기준으로 생애최초 주택 구입 취득세 감면 운영기준을 확인해야 합니다." },
+  { title: "2027년 취득세 감면 확대", body: "2027년 1월 1일 이후 취득하면 40세 미만은 한도가 200만 원에서 300만 원으로 늘고, 오피스텔도 감면 대상이 됩니다. 2026년 12월 29일 국회 본회의를 통과했고 12월 30일 현재 공포를 앞두고 있습니다." },
   { title: "디딤돌 한도 축소 적용 구간", body: "주택도시기금 안내 기준으로 2025년 6월 28일 이후 계약분은 일반 2억 원, 생애최초 2.4억 원, 신혼·2자녀 이상 3.2억 원 한도를 확인합니다." },
   { title: "신생아 특례 맞벌이 소득 기준", body: "마이홈 공식 안내 기준으로 맞벌이 가구는 부부합산 2억 원 이하 조건을 별도로 확인합니다." },
 ];
@@ -210,6 +210,7 @@ export const FHBB_RELATED_LINKS = [
 
 export const FHBB_SOURCE_LINKS = [
   { href: "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000016&nttId=123270", label: "행정안전부 생애최초 취득세 감면 운영기준" },
+  { href: "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_F0035E23BF18473F9449394C391EAD", label: "2027년 시행 지방세특례제한법 개정안 (국회 의안정보시스템)" },
   { href: "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp", label: "주택도시기금 내집마련 디딤돌대출" },
   { href: "https://bank.hf.go.kr/", label: "한국주택금융공사 금융서비스 (보금자리론)" },
   { href: "https://www.myhome.go.kr/hws/portal/cont/selectBabySpecialCaseStepStoneLoneView.do", label: "마이홈 신생아 특례 디딤돌대출" },
