@@ -57,6 +57,42 @@ export function dayBeforeBirthday(birth, age) {
   return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
 }
 
+const DAY = 86_400_000;
+const toTime = (iso) => {
+  const [y, m, d] = String(iso || "").split("-").map(Number);
+  const time = Date.UTC(y, m - 1, d);
+  return y && m && d && new Date(time).getUTCDate() === d ? time : null;
+};
+const toIso = (time) => new Date(time).toISOString().slice(0, 10);
+export const addDays = (iso, days) => toIso(toTime(iso) + days * DAY);
+/** n개월 뒤 같은 날. 그 달에 같은 날이 없으면 말일 */
+export function addMonths(iso, months) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(y, m - 1 + months + 1, 0)).getUTCDate();
+  return toIso(Date.UTC(y, m - 1 + months, Math.min(d, lastDay)));
+}
+
+export const SHORT_WORK_RULES = { noticeDays: 30, minBenefitDays: 30, claimFromMonths: 1, claimUntilMonths: 12 };
+
+/**
+ * 단축 시작일·종료일로 회사 신청 마감일과 급여 신청 기간을 구한다.
+ * 남녀고용평등법 §19의2·§19의4②, 시행령 §15①, 고용보험법 §73조의2①②
+ */
+export function shortWorkSchedule({ start, end, birth }) {
+  if (toTime(start) == null || toTime(end) == null || toTime(end) < toTime(start)) return null;
+  const days = Math.round((toTime(end) - toTime(start)) / DAY) + 1;
+  const lastChildDay = dayBeforeBirthday(birth, 13);
+  return {
+    days,
+    companyDeadline: addDays(start, -SHORT_WORK_RULES.noticeDays),
+    claimFrom: addMonths(start, SHORT_WORK_RULES.claimFromMonths),
+    claimUntil: addMonths(end, SHORT_WORK_RULES.claimUntilMonths),
+    oneMonth: toTime(end) >= toTime(addMonths(start, 1)) - DAY,
+    enoughForBenefit: days >= SHORT_WORK_RULES.minBenefitDays,
+    childAgeOk: lastChildDay === "-" ? null : start <= lastChildDay,
+  };
+}
+
 /** 앞으로 12개월을 휴직 → 단축근무 → 복직 순서로 채운다. shortPay: { companyPay, governmentSupport } */
 export function buildTimeline({ code, wage, householdType, leaveUsed, leaveRemaining, shortUsed, plannedLeave, shortPay, months = 12 }) {
   const planned = Math.floor(Math.min(Math.max(plannedLeave, 0), leaveRemaining));

@@ -1,4 +1,4 @@
-﻿import { SHORT_PAY, buildTimeline, dayBeforeBirthday, shortWorkMaxMonths, shortWorkPay } from "./leave-short-work-core.js";
+﻿import { SHORT_PAY, addDays, addMonths, buildTimeline, dayBeforeBirthday, shortWorkMaxMonths, shortWorkPay, shortWorkSchedule } from "./leave-short-work-core.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -48,7 +48,9 @@ function getState() {
     leaveUsedMonths: getNumber('plswLeaveUsedMonths'),
     shortWorkUsedMonths: getNumber('plswShortUsedMonths'),
     plannedLeaveMonths: getNumber('plswPlannedLeaveMonths'),
-    scenarioMode: $('plswScenarioMode')?.value || DEFAULTS.scenarioMode
+    scenarioMode: $('plswScenarioMode')?.value || DEFAULTS.scenarioMode,
+    startDate: $('plswStartDate').value,
+    endDate: $('plswEndDate').value
   };
 }
 
@@ -339,6 +341,38 @@ function renderTimeline(rows, scenarios) {
   initOrUpdateChart(rows);
 }
 
+const formatDate = (iso) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${y}년 ${m}월 ${d}일`;
+};
+
+/** 기본값: 지금 신청해도 30일 전 기한을 지킬 수 있는 다음 달 1일부터 6개월 */
+function setDefaultDates() {
+  const now = new Date();
+  const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString().slice(0, 10);
+  const earliest = addDays(today, 30);
+  const start = earliest.endsWith('-01') ? earliest : addMonths(`${earliest.slice(0, 7)}-01`, 1);
+  $('plswStartDate').value = start;
+  $('plswEndDate').value = addDays(addMonths(start, 6), -1);
+}
+
+function renderSchedule(state) {
+  const schedule = shortWorkSchedule({ start: state.startDate, end: state.endDate, birth: state.childBirthDate });
+  const show = (id, text) => { $(id).textContent = text; };
+  show('plswCompanyDeadline', schedule ? `${formatDate(schedule.companyDeadline)}까지` : '—');
+  show('plswClaimFrom', schedule ? `${formatDate(schedule.claimFrom)}부터` : '—');
+  show('plswClaimUntil', schedule ? `${formatDate(schedule.claimUntil)}까지` : '—');
+  const notes = [];
+  if (!schedule) notes.push('시작일과 종료일을 확인하세요. 종료일은 시작일보다 빠를 수 없습니다.');
+  else {
+    if (schedule.childAgeOk === false) notes.push('시작하는 날 아이가 만 13세 이상입니다. 초등학교 6학년 이하일 때만 신청할 수 있습니다.');
+    if (!schedule.oneMonth) notes.push('단축은 한 번에 1개월 이상 써야 합니다. 근로계약이 1개월 안에 끝나는 기간제 근로자는 남은 계약기간만큼 쓸 수 있습니다.');
+    if (!schedule.enoughForBenefit) notes.push(`단축 기간이 ${schedule.days}일입니다. 급여를 받으려면 30일 이상이어야 합니다.`);
+  }
+  $('plswScheduleNote').textContent = notes.join(' ');
+  $('plswScheduleNote').hidden = notes.length === 0;
+}
+
 function applyQueryState() {
   const params = new URLSearchParams(pageAddress.search);
   const mapping = {
@@ -351,7 +385,9 @@ function applyQueryState() {
     leaveUsed: 'plswLeaveUsedMonths',
     shortUsed: 'plswShortUsedMonths',
     plan: 'plswPlannedLeaveMonths',
-    scenario: 'plswScenarioMode'
+    scenario: 'plswScenarioMode',
+    from: 'plswStartDate',
+    to: 'plswEndDate'
   };
 
   Object.entries(mapping).forEach(([key, id]) => {
@@ -377,6 +413,8 @@ function syncQuery(state) {
   params.set('shortUsed', String(state.shortWorkUsedMonths));
   params.set('plan', String(state.plannedLeaveMonths));
   params.set('scenario', state.scenarioMode);
+  params.set('from', state.startDate);
+  params.set('to', state.endDate);
   const next = `${window.location.pathname}?${params.toString()}`;
   pageAddress.replace(next);
 }
@@ -388,6 +426,7 @@ function render() {
   const scenarios = buildScenarios(state, result);
   updateSummary(state, result, scenarios);
   renderHours(state);
+  renderSchedule(state);
   renderScenarioTable(scenarios);
   renderTimeline(scenarios.bestRow.timeline, scenarios);
   syncQuery(state);
@@ -405,6 +444,7 @@ function resetForm() {
   $('plswShortUsedMonths').value = String(DEFAULTS.shortWorkUsedMonths);
   $('plswPlannedLeaveMonths').value = String(DEFAULTS.plannedLeaveMonths);
   $('plswScenarioMode').value = DEFAULTS.scenarioMode;
+  setDefaultDates();
   render();
 }
 
@@ -419,6 +459,7 @@ function flashButton(button, label) {
 
 const page = document.querySelector('[data-calculator]')?.dataset.calculator;
 if (page === 'parental-leave-short-work-calculator') {
+  setDefaultDates();
   applyQueryState();
 
   [
@@ -431,7 +472,9 @@ if (page === 'parental-leave-short-work-calculator') {
     'plswLeaveUsedMonths',
     'plswShortUsedMonths',
     'plswPlannedLeaveMonths',
-    'plswScenarioMode'
+    'plswScenarioMode',
+    'plswStartDate',
+    'plswEndDate'
   ].forEach((id) => {
     const element = $(id);
     element?.addEventListener('input', render);
