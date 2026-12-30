@@ -4,6 +4,7 @@
 // 봉급표·직급보조비: policeFirePayTable2026.ts, 월급 계산: police-fire-pay-2026-core.js
 // ============================================================
 
+import { POLICE_FIRE_2027_ANSWER } from "./publicPay2027.ts";
 import { JOB_GRADE_SUPPORT, POLICE_FIRE_BASE_2026, POLICE_FIRE_GRADES } from "./policeFirePayTable2026.ts";
 
 export interface PfRankStep {
@@ -224,6 +225,10 @@ export const PF_FAQ: FaqItem[] = [
     question: "순경/소방사 1호봉 실수령액은 얼마인가요?",
     answer:
       "2026년 기준 1호봉 기본급은 2,133,000원입니다. 직급보조비(17.5만원)·정액급식비(16만원)·위험근무수당(8만원)·정근수당 가산금(3만원)을 더하면 세전 257만 8,000원이고, 연금·건강보험·소득세를 빼면 약 223만원입니다. 소방 3교대라면 교대수당이 추가되어 더 높아집니다.",
+  },
+  {
+    question: "2027년 경찰·소방 월급은 얼마나 오르나요?",
+    answer: POLICE_FIRE_2027_ANSWER,
   },
   {
     question: "소방 교대근무수당은 얼마나 되나요?",

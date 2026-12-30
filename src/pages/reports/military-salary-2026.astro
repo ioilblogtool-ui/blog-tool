@@ -3,6 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
 import InfoNotice from "../../components/InfoNotice.astro";
+import PublicPay2027 from "../../components/PublicPay2027.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import {
   ML_META,
@@ -14,7 +15,7 @@ import {
   CIVILIAN_COMP,
   MILITARY_FAQ,
 } from "../../data/militarySalary2026";
-import { MILITARY_PAY_SOURCE_URL, MILITARY_RAISE_2027_SOURCE_URL, SOLDIER_SERVICE_TOTALS } from "../../data/militaryPayTable2026";
+import { MILITARY_PAY_SOURCE_URL, SOLDIER_SERVICE_TOTALS } from "../../data/militaryPayTable2026";
 import "../../styles/scss/pages/_teacher-salary-2026.scss";
 import "../../styles/scss/pages/_military-salary-2026.scss";
 
@@ -224,13 +225,7 @@ const soldierChartData   = SOLDIER_PAY.map((s) => Math.round(s.monthlyBase / 10_
     </section>
 
     <!-- 2027년 안내 -->
-    <section class="content-section" aria-labelledby="ml-2027-title">
-      <div class="section-header--compact">
-        <p class="section-header__eyebrow">2026-12-22 확인</p>
-        <h2 id="ml-2027-title">2027년 군인 봉급표는 나왔나</h2>
-        <p>2027년 봉급표는 아직 공포되지 않았습니다. 2027년 예산에는 공통 인상률 3.9%와 하사·중사·소위·중위 등 저연차 초급간부의 기본급 최대 5.9% 인상이 반영됐다고 <a href={MILITARY_RAISE_2027_SOURCE_URL} target="_blank" rel="noopener noreferrer">보도</a>됐습니다. 병 봉급의 2027년 금액은 확인되지 않았습니다. 봉급표가 나오면 이 표를 갱신합니다.</p>
-      </div>
-    </section>
+    <PublicPay2027 target="military" />
 
     <!-- G. 수당 구조 -->
     <section class="content-section" aria-labelledby="ml-allowance-title">

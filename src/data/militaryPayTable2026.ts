@@ -3,7 +3,6 @@
 import { PAYROLL_2026, salaryNetFromInsurance } from "../../public/scripts/payroll-estimate-2026-core.js";
 
 export const MILITARY_PAY_SOURCE_URL = "https://www.mpm.go.kr/mpm/info/resultPay/bizSalary/2026/";
-export const MILITARY_RAISE_2027_SOURCE_URL = "https://www.sidae.com/article/2026120222091230857";
 
 /** 1호봉부터의 월 봉급(원) */
 export const NCO_BASE_2026 = {

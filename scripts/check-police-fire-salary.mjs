@@ -35,4 +35,8 @@ for (const [name, html] of [["경찰", police], ["소방", fire]]) {
 for (const html of [police, fire, calculator]) {
   for (const stale of ["2,160,000", "증가 패턴", "13만 5천원", "차관급"]) assert.ok(!html.includes(stale), `옛 값이 남음: ${stale}`);
 }
+// 2027년 의결 내용: 213.3만 × 1.059 = 225.9만, 221.53만 × 1.059 = 234.6만, 247.21만 × 1.059 = 261.8만
+for (const html of [police, fire, calculator]) {
+  for (const text of ["225.9만 원", "234.6만 원", "261.8만 원", "월 9만 원", "공포 전", "cntId=4396"]) assert.ok(html.includes(text), `2027년 안내: ${text} 없음`);
+}
 console.log("경찰·소방 봉급표 2026: 공식 표·공용 사용·화면 표시 통과");

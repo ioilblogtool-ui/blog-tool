@@ -1,0 +1,42 @@
+---
+import { PAY_2027, PAY_2027_AS_OF, PAY_2027_SOURCE_URL } from "../data/publicPay2027";
+
+interface Props {
+  target: keyof typeof PAY_2027;
+  sectionClass?: string;
+}
+
+const { target, sectionClass = "content-section" } = Astro.props;
+const { title, rows, note } = PAY_2027[target];
+---
+
+<section class={sectionClass} aria-labelledby="pay-2027-title">
+  <h2 id="pay-2027-title" class="pay-2027__title">{title}</h2>
+  <p class="pay-2027__lead">
+    공무원 보수가 <strong>3.9%</strong> 오릅니다. 2026년 12월 29일 국무회의에서 의결됐고 2027년 1월 1일부터 적용됩니다.
+    호봉별 봉급표는 {PAY_2027_AS_OF} 현재 공포 전이라, 이 페이지의 표는 2026년 금액입니다.
+  </p>
+  <table class="pay-2027__table">
+    <thead><tr><th scope="col">항목</th><th scope="col">2026년</th><th scope="col">2027년</th></tr></thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          <th scope="row">{row.item}</th>
+          <td>{row.before}</td>
+          <td><strong>{row.after}</strong>{row.estimated && <small> 추정</small>}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="pay-2027__note">{note} 출처: <a href={PAY_2027_SOURCE_URL} target="_blank" rel="noopener noreferrer">인사혁신처 보도자료(2026-12-29)</a></p>
+</section>
+
+<style>
+  .pay-2027__title { margin: 0 0 8px; font-size: clamp(1.15rem, 4.5vw, 1.4rem); line-height: 1.4; word-break: keep-all; }
+  .pay-2027__lead { margin: 0 0 14px; line-height: 1.7; }
+  .pay-2027__table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  .pay-2027__table th, .pay-2027__table td { padding: 10px 8px; border-bottom: 1px solid var(--line, #e2e8f0); text-align: left; vertical-align: top; word-break: keep-all; }
+  .pay-2027__table tbody th { width: 34%; font-weight: 600; }
+  .pay-2027__note { margin: 12px 0 0; font-size: 0.86rem; line-height: 1.6; }
+  .pay-2027__note a { text-decoration: underline; }
+</style>

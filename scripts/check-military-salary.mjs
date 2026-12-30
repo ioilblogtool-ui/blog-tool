@@ -41,6 +41,9 @@ const report = readFileSync("dist/reports/military-salary-2026/index.html", "utf
 const calculator = readFileSync("dist/tools/military-salary-calculator/index.html", "utf8");
 for (const won of [...Object.values(table).flat(), ...Object.values(GENERAL_BASE_2026), 1_500_000]) assert.ok(report.includes(won.toLocaleString("ko-KR")), `리포트: ${won} 없음`);
 for (const html of [report, calculator]) {
-  for (const stale of ["1,250,000", "12,000,000", "125만", "군인보수법", "주거수당", "3.545", "군인 월급 계산기 2027"]) assert.ok(!html.includes(stale), `옛 값이 남음: ${stale}`);
+  for (const stale of ["1,250,000", "12,000,000", "125만", "군인보수법", "주거수당", "3.545", "군인 월급 계산기 2027", "보도됐습니다"]) assert.ok(!html.includes(stale), `옛 값이 남음: ${stale}`);
+}
+for (const html of [report, calculator]) {
+  for (const text of ["월 17만 5,000원", "공포 전", "cntId=4396"]) assert.ok(html.includes(text), `2027년 안내: ${text} 없음`);
 }
 console.log("군인 봉급표 2026: 공식 표·세후 추정·화면 표시 통과");
