@@ -1,4 +1,4 @@
-﻿import { buildTimeline, dayBeforeBirthday, shortWorkMaxMonths } from "./leave-short-work-core.js?v=20261225c";
+﻿import { SHORT_PAY, buildTimeline, dayBeforeBirthday, shortWorkMaxMonths, shortWorkPay } from "./leave-short-work-core.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -39,10 +39,10 @@ function getNumber(id) {
 function getState() {
   return {
     childBirthDate: $('plswChildBirthDate')?.value || DEFAULTS.childBirthDate,
-    baseDate: $('plswBaseDate')?.value || DEFAULTS.baseDate,
     monthlyOrdinaryWage: getNumber('plswMonthlyWage'),
     weeklyHoursBefore: getNumber('plswWeeklyBefore'),
     weeklyHoursAfter: getNumber('plswWeeklyAfter'),
+    companyPay: $('plswCompanyPayInput').value === '' ? null : Math.max(0, getNumber('plswCompanyPayInput')),
     householdType: $('plswHouseholdType')?.value || DEFAULTS.householdType,
     spouseUsedThreeMonths: Boolean($('plswSpouseUsedThreeMonths')?.checked),
     leaveUsedMonths: getNumber('plswLeaveUsedMonths'),
@@ -76,65 +76,6 @@ function determineLeaveMaxMonths(state) {
   };
 }
 
-function calculateShortWorkPay(state) {
-  const before = Math.max(state.weeklyHoursBefore, 1);
-  const after = state.weeklyHoursAfter;
-  const reducedHours = Math.max(before - after, 0);
-  const firstTenHours = Math.min(reducedHours, 10);
-  const extraHours = Math.max(reducedHours - 10, 0);
-
-  const companyPay = state.monthlyOrdinaryWage * (after / before);
-
-  // 고용보험법 시행령 제104조의2 제2항 계산식 기준:
-  // 상한과 하한 50만원은 최종 지급액이 아니라 구간별 기준액에 적용합니다.
-  // 1) 최초 10시간 단축분은 월 통상임금 100%에 상한·하한을 먼저 적용한 뒤,
-  //    단축 전 소정근로시간 대비 비율을 곱합니다.
-  // 2) 나머지 단축분은 월 통상임금 80%에 상한·하한을 먼저 적용한 뒤,
-  //    추가 단축시간 비율을 곱합니다.
-  const minBase = POLICY.shortWorkMinBase || 500000;
-  const supportFirstBase = Math.min(
-    Math.max(state.monthlyOrdinaryWage, minBase),
-    POLICY.shortWorkFirstTenCap || 2500000
-  );
-  const supportFirstRawBase = state.monthlyOrdinaryWage;
-  const supportFirst = supportFirstBase * (firstTenHours / before);
-  const supportFirstHitCap = supportFirstRawBase > supportFirstBase;
-
-  const supportExtraRawBase = state.monthlyOrdinaryWage * 0.8;
-  const supportExtraBase = Math.min(
-    Math.max(supportExtraRawBase, minBase),
-    POLICY.shortWorkExtraCap || 1600000
-  );
-  const supportExtra = supportExtraBase * (extraHours / before);
-  const supportExtraHitCap = supportExtraRawBase > supportExtraBase;
-
-  // 고용보험법 시행령 제104조의4: 회사 지급액과 급여의 합이 월 통상임금을 넘으면 초과분을 급여에서 뺀다.
-  const supportBeforeReduction = supportFirst + supportExtra;
-  const supportReduction = Math.min(
-    Math.max(companyPay + supportBeforeReduction - state.monthlyOrdinaryWage, 0),
-    supportBeforeReduction
-  );
-  const governmentSupport = supportBeforeReduction - supportReduction;
-  const estimatedMonthlyTotal = companyPay + governmentSupport;
-  const deltaVsOriginal = estimatedMonthlyTotal - state.monthlyOrdinaryWage;
-
-  return {
-    reducedHours,
-    firstTenHours,
-    extraHours,
-    companyPay,
-    supportFirstBase,
-    supportFirst,
-    supportFirstHitCap,
-    supportExtraBase,
-    supportExtra,
-    supportExtraHitCap,
-    supportReduction,
-    governmentSupport,
-    estimatedMonthlyTotal,
-    deltaVsOriginal
-  };
-}
 function calculate(state) {
   const leaveInfo = determineLeaveMaxMonths(state);
   const leaveMaxMonths = leaveInfo.months;
@@ -145,7 +86,7 @@ function calculate(state) {
   const shortUsedMonths = Math.min(Math.max(state.shortWorkUsedMonths, 0), shortMaxMonths);
   const shortRemainingMonths = Math.max(shortMaxMonths - shortUsedMonths, 0);
 
-  const shortPay = calculateShortWorkPay(state);
+  const shortPay = shortWorkPay({ wage: state.monthlyOrdinaryWage, before: state.weeklyHoursBefore, after: state.weeklyHoursAfter, companyPay: state.companyPay });
   const leaveExpiry = dayBeforeBirthday(state.childBirthDate, 9);
   const shortExpiry = dayBeforeBirthday(state.childBirthDate, 13);
 
@@ -222,6 +163,7 @@ function updateSummary(state, result, scenarios) {
   $('plswEligibilityNote').textContent = result.warning || `${result.leaveInfo.reason} · 단축근무는 12개월에 기본 육아휴직 1년 중 쓰지 않은 ${formatMonths(Math.max(12 - result.leaveUsedMonths, 0))}의 2배를 더했습니다.`;
 
   $('plswCompanyPay').textContent = formatKoreanAmount(result.shortPay.companyPay);
+  $('plswCompanyNote').textContent = state.companyPay === null ? '단축 후 근로시간 비율 반영' : '회사 안내 금액';
   $('plswGovernmentSupport').textContent = formatKoreanAmount(result.shortPay.governmentSupport);
   $('plswEstimatedTotal').textContent = formatKoreanAmount(result.shortPay.estimatedMonthlyTotal);
   $('plswDeltaCopy').textContent = Math.abs(result.shortPay.deltaVsOriginal) < 1 ? '기존 월급과 같음' : result.shortPay.deltaVsOriginal >= 0
@@ -249,7 +191,7 @@ function updateSummary(state, result, scenarios) {
 
   if (firstFormulaCode) {
     firstFormulaCode.textContent = result.shortPay.firstTenHours > 0
-      ? `${formatKoreanAmount(result.shortPay.supportFirstBase)}(통상임금 100%, 상한 ${formatKoreanAmount(POLICY.shortWorkFirstTenCap || 2500000)}·하한 ${formatKoreanAmount(POLICY.shortWorkMinBase || 500000)}) × ${result.shortPay.firstTenHours}/${state.weeklyHoursBefore}`
+      ? `${formatKoreanAmount(result.shortPay.supportFirstBase)}(통상임금 100%, 상한 ${formatKoreanAmount(SHORT_PAY.firstTenCap)}·하한 ${formatKoreanAmount(SHORT_PAY.minBase)}) × ${result.shortPay.firstTenHours}/${state.weeklyHoursBefore}`
       : '최초 10시간 구간 없음';
   }
 
@@ -261,7 +203,7 @@ function updateSummary(state, result, scenarios) {
 
   if (extraFormulaCode) {
     extraFormulaCode.textContent = result.shortPay.extraHours > 0
-      ? `${formatKoreanAmount(result.shortPay.supportExtraBase)}(통상임금 80%, 상한 ${formatKoreanAmount(POLICY.shortWorkExtraCap || 1600000)}·하한 ${formatKoreanAmount(POLICY.shortWorkMinBase || 500000)}) × ${result.shortPay.extraHours}/${state.weeklyHoursBefore}`
+      ? `${formatKoreanAmount(result.shortPay.supportExtraBase)}(통상임금 80%, 상한 ${formatKoreanAmount(SHORT_PAY.extraCap)}·하한 ${formatKoreanAmount(SHORT_PAY.minBase)}) × ${result.shortPay.extraHours}/${state.weeklyHoursBefore}`
       : '추가 단축분 없음';
   }
 
@@ -279,6 +221,26 @@ function updateSummary(state, result, scenarios) {
   if (extraBar) extraBar.style.flex = String(Math.max(extraRatio, result.shortPay.extraHours > 0 ? 1 : 0));
 
   $('plswScenarioNote').textContent = `앞으로 12개월 월수입 평균이 가장 높은 것은 ${scenarios.autoRow.label}입니다. 현재 선택은 ${scenarios.bestRow.label}입니다.`;
+}
+
+// 같은 월급으로 주 35~15시간을 나란히 본다. 회사 안내 금액은 고른 시간에만 맞으므로 여기서는 시간 비례로 계산한다.
+const HOURS = [35, 30, 25, 20, 15];
+
+function renderHours(state) {
+  const { monthlyOrdinaryWage: wage, weeklyHoursBefore: before } = state;
+  $('plswHoursNote').textContent = `월 통상임금 ${formatKoreanAmount(wage)}, 주 ${before}시간에서 줄일 때 (추정)`;
+  $('plswHoursTable').innerHTML = HOURS.filter((after) => after < before).map((after) => {
+    const pay = shortWorkPay({ wage, before, after });
+    const less = Math.max(0, -pay.deltaVsOriginal);
+    return `
+    <tr class="${after === state.weeklyHoursAfter ? 'is-highlight' : ''}">
+      <td><strong>주 ${after}시간</strong></td>
+      <td><strong>${formatWon(pay.estimatedMonthlyTotal)}</strong></td>
+      <td>${less < 1 ? '차이 없음' : `−${formatWon(less)}`}</td>
+      <td>${formatWon(pay.companyPay)}</td>
+      <td>${formatWon(pay.governmentSupport)}</td>
+    </tr>`;
+  }).join('');
 }
 
 function renderScenarioTable(scenarios) {
@@ -381,10 +343,10 @@ function applyQueryState() {
   const params = new URLSearchParams(pageAddress.search);
   const mapping = {
     birth: 'plswChildBirthDate',
-    base: 'plswBaseDate',
     wage: 'plswMonthlyWage',
     wh: 'plswWeeklyBefore',
     rwh: 'plswWeeklyAfter',
+    company: 'plswCompanyPayInput',
     type: 'plswHouseholdType',
     leaveUsed: 'plswLeaveUsedMonths',
     shortUsed: 'plswShortUsedMonths',
@@ -405,10 +367,10 @@ function applyQueryState() {
 function syncQuery(state) {
   const params = new URLSearchParams();
   params.set('birth', state.childBirthDate);
-  params.set('base', state.baseDate);
   params.set('wage', String(Math.round(state.monthlyOrdinaryWage)));
   params.set('wh', String(state.weeklyHoursBefore));
   params.set('rwh', String(state.weeklyHoursAfter));
+  if (state.companyPay !== null) params.set('company', String(state.companyPay));
   params.set('type', state.householdType);
   params.set('spouse3', state.spouseUsedThreeMonths ? '1' : '0');
   params.set('leaveUsed', String(state.leaveUsedMonths));
@@ -425,6 +387,7 @@ function render() {
   const result = calculate(state);
   const scenarios = buildScenarios(state, result);
   updateSummary(state, result, scenarios);
+  renderHours(state);
   renderScenarioTable(scenarios);
   renderTimeline(scenarios.bestRow.timeline, scenarios);
   syncQuery(state);
@@ -432,7 +395,7 @@ function render() {
 
 function resetForm() {
   $('plswChildBirthDate').value = DEFAULTS.childBirthDate;
-  $('plswBaseDate').value = DEFAULTS.baseDate;
+  $('plswCompanyPayInput').value = '';
   $('plswMonthlyWage').value = String(DEFAULTS.monthlyOrdinaryWage);
   $('plswWeeklyBefore').value = String(DEFAULTS.weeklyHoursBefore);
   $('plswWeeklyAfter').value = String(DEFAULTS.weeklyHoursAfter);
@@ -460,7 +423,7 @@ if (page === 'parental-leave-short-work-calculator') {
 
   [
     'plswChildBirthDate',
-    'plswBaseDate',
+    'plswCompanyPayInput',
     'plswMonthlyWage',
     'plswWeeklyBefore',
     'plswWeeklyAfter',

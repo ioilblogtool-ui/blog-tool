@@ -32,10 +32,12 @@ for (const page of pages) {
 }
 
 // 내부 링크는 새 주소로 바로 가야 한다
+// 이름이 더 긴 다른 주소(parental-leave 와 parental-leave-pay)는 옛 주소로 보지 않는다
+const links = [...pages].map((page) => [page, new RegExp(`${page.slice(0, -1)}(?![\\w-])`)]);
 const files = readdirSync('dist', { recursive: true }).map(String).filter((file) => /\.(html|js)$/.test(file));
 for (const file of files) {
   const text = readFileSync(`dist/${file}`, 'utf8');
-  for (const page of pages) if (text.includes(page.slice(0, -1))) errors.push(`${file}: 옛 주소 ${page} 링크가 남음`);
+  for (const [page, link] of links) if (link.test(text)) errors.push(`${file}: 옛 주소 ${page} 링크가 남음`);
 }
 
 if (errors.length > 0) {

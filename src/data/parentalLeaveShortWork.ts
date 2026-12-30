@@ -1,11 +1,9 @@
 ﻿export const PAGE_META = {
-  title: '육아휴직 + 육아기 단축근무 계산기',
-  description:
-    '이미 사용한 육아휴직과 육아기 단축근무 이력을 반영해 남은 기간, 18개월 여부, 2026년 기준 단축근무 예상 월급을 계산하는 정책형 도구',
+  title: '육아기 단축근무 급여 계산기',
   ogImage: '/og/tools/parental-leave-short-work-calculator.png',
-  seoTitle: '육아휴직 + 육아기 단축근무 계산기 | 남은 기간·18개월 여부·2026 급여 계산',
+  seoTitle: '육아기 단축근무 급여 계산기 2027 | 월급·남은 기간 바로 계산',
   seoDescription:
-    '육아휴직 18개월 자격 판정, 남은 육아휴직 기간, 육아기 근로시간 단축 최대 기간, 2026년 상한 기준 단축근무 예상 월급을 한 번에 계산합니다.'
+    '월 통상임금과 단축 전후 근로시간을 입력하면 회사 월급과 고용보험 급여, 한 달 예상 수령액을 바로 계산. 주 35~15시간 비교표와 남은 육아휴직·단축근무 기간 확인 포함.'
 } as const;
 
 export const POLICY_CONSTANTS = {
@@ -13,19 +11,15 @@ export const POLICY_CONSTANTS = {
   parentalLeaveExtendedMonths: 18,
   shortWorkBaseMonths: 12,
   shortWorkMaxMonths: 36,
-  shortWorkFirstTenCap: 2500000,
-  shortWorkExtraCap: 1600000,
-  shortWorkMinBase: 500000,
   weeklyHoursMinAfterReduction: 15,
   weeklyHoursMaxAfterReduction: 35
 } as const;
 
 export const DEFAULT_INPUT = {
   childBirthDate: '2025-10-01',
-  baseDate: '2026-04-05',
   monthlyOrdinaryWage: 3200000,
   weeklyHoursBefore: 40,
-  weeklyHoursAfter: 32,
+  weeklyHoursAfter: 30,
   householdType: 'GENERAL',
   spouseUsedThreeMonths: true,
   leaveUsedMonths: 3,
@@ -68,6 +62,21 @@ export const SCENARIO_COPY = {
 
 export const PAGE_FAQ = [
   {
+    question: '주 40시간에서 30시간으로 줄이면 얼마를 받나요?',
+    answer:
+      '월 통상임금 300만원이면 회사 월급 225만원에 고용보험 급여 62만 5천원을 더해 약 287만 5천원입니다. 회사 월급은 시간에 비례해 줄어든다고 본 금액입니다.'
+  },
+  {
+    question: '회사가 안내한 월급이 계산과 다르면 어떻게 하나요?',
+    answer:
+      '회사 월급 칸에 안내받은 금액을 넣으면 그 금액으로 다시 계산합니다. 회사 월급과 고용보험 급여의 합이 월 통상임금을 넘으면 넘은 만큼 급여에서 뺍니다.'
+  },
+  {
+    question: '육아휴직 급여와 단축근무 급여를 같은 달에 함께 받을 수 있나요?',
+    answer:
+      '같은 기간에 두 급여를 겹쳐 받을 수는 없습니다. 휴직한 기간은 육아휴직 급여로, 단축해서 일한 기간은 단축 급여로 나누어 계산합니다.'
+  },
+  {
     question: '배우자 한 명만 3개월 쓰면 18개월이 되나요?',
     answer:
       '아닙니다. 같은 자녀에 대해 부모가 각각 3개월 이상 육아휴직을 사용해야 18개월 연장 조건으로 계산합니다. 한부모 가정이나 중증 장애아동 부모는 별도 예외입니다.'
@@ -80,7 +89,7 @@ export const PAGE_FAQ = [
   {
     question: '단축근무 급여 상한 250만원은 어떻게 적용되나요?',
     answer:
-      '2026년 기준으로 최초 10시간 단축분은 월 상한 250만원, 그 외 추가 단축분은 월 상한 160만원 구조를 적용합니다. 상한과 하한 50만원은 급여 기준액에 적용한 뒤 단축시간 비율을 곱하므로, 단축시간이 짧으면 실제 급여는 50만원보다 적을 수 있습니다. 회사 지급분과 합산한 예상 월 수령액을 보여줍니다.'
+      '최초 10시간 단축분은 월 상한 250만원, 그 외 추가 단축분은 월 상한 160만원 구조를 적용합니다. 상한과 하한 50만원은 급여 기준액에 적용한 뒤 단축시간 비율을 곱하므로, 단축시간이 짧으면 실제 급여는 50만원보다 적을 수 있습니다. 회사 지급분과 합산한 예상 월 수령액을 보여줍니다.'
   },
   {
     question: '아이가 몇 살까지 신청할 수 있나요?',
@@ -119,9 +128,7 @@ export const REFERENCE_LINKS = [
 
 export const RELATED_LINKS = [
   { href: "/reports/childbirth-benefits-changes-2027/", label: "2027 부모급여·아동수당 개편안 비교" },
-  { href: '/tools/childcare-short-time-pay-calculator/', label: '육아기 근로시간 단축 급여 계산기' },
   { href: '/tools/parental-leave-pay/', label: '육아휴직 급여 계산기' },
-  { href: '/tools/single-parental-leave-total/', label: '한 명만 육아휴직 총수령액 계산기' },
-  { href: '/tools/six-plus-six/', label: '6+6 부모육아휴직제 계산기' },
+  { href: '/tools/parental-leave-pay/#six-plus-six', label: '6+6 부모육아휴직제 계산' },
   { href: '/tools/birth-support-total/', label: '출산~2세 총지원금 계산기' }
 ] as const;

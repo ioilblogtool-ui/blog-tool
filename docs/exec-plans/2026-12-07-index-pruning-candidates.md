@@ -105,6 +105,7 @@
 > 서울 구별 아파트 시세 9→1 적용(2026-12-26, 대표 `seoul-apartment-price-2026`). 옛 페이지의 단지 가격은 확인 전 후보값, 대표 페이지의 구별 가격은 추정값이어서 옮기지 않았다. 서울부동산정보광장 1~10월 실거래로 새로 만들었고(`scripts/update-seoul-apartment-trades.mjs`), 같은 추정값을 쓰던 `seoul-housing-affordability-map-2026`도 함께 바꿨다.
 > 경기 남부 아파트 9→1 적용(2026-12-29, 대표 `gyeonggi-south-leader-apartment-comparison-2026`). 옛 가격은 확인 전 후보값이라 옮기지 않고 국토교통부 1~10월 실거래로 새로 만들었다(`scripts/update-gyeonggi-apartment-trades.mjs`, data.go.kr 인증키 필요). 대출 10억~15억을 전제로 한 동탄 20억 분석은 현재 대출 한도(15억 초과 4억)에 맞는 계산으로 바꿨다.
 > 축구 연봉 5→1 적용(2026-12-30, 대표 `worldcup-squad-salary-total-comparison-2026`). 안정환·이천수 연봉이 당시 보도보다 2~3배 높게 적혀 있던 것을 고치고, 근거가 없던 이영표 연봉·현재가치 환산·재산 시나리오·감독 경기당 비용은 뺐다. 손흥민·이강인 연봉 검색 유입이 있어 옛 주소는 각 항목 자리로 보낸다.
+> 육아휴직 7→2 적용(2026-12-30, 대표 `parental-leave-pay`와 `parental-leave-short-work-calculator`). 네이버 유입이 있는 단축근무는 따로 두고 `childcare-short-time-pay-calculator`만 합쳤다. 급여 계산기의 한부모 첫 3개월 상한(250만→300만원), 단기 휴직의 하한 70만원 누락을 고치고, 2027년 출생아에게는 옛 부모급여를 더하지 않게 했다.
 
 같은 검색 의도를 여러 URL로 쪼갠 묶음. 내용을 대표 페이지 하나로 합치고 나머지는 `public/_redirects`에서 301 처리한다.
 
@@ -121,7 +122,7 @@
 | 축구 선수 개인 | **(2026-12-30 통합 완료)** `son-heung-min-lafc-salary-net-worth-2026`, `lee-kang-in-psg-salary-2026` → 위 월드컵 대표 또는 Tier 1 | 2 |
 | 업종별 성과급 비교 도구 | auto·finance·telecom·oil-refinery·shipbuilding·it-platform·it-bigtech·game-industry·airline·semiconductor `-bonus-comparison` → `/compare/bonus/` (업종 탭) | 10→1 |
 | 성과급 리포트 중복 | `corporate-bonus-ranking-top10-2026` → `corporate-bonus-comparison-2026` / `samsung-bonus-rank-net-comparison-2026` → `samsung-ds-bonus-calculation-guide` / `lg-bonus-2026` → `/tools/lg-bonus/` / `sk-hynix-bonus-2027` → `/tools/sk-hynix-bonus/` / `samsung-vs-skhynix-earnings-bonus-2026` → `semiconductor-bonus-comparison` 대표 | 5→0 |
-| 육아휴직 계산기 | `parental-leave`, `six-plus-six`, `single-parental-leave-total`, `short-term-parental-leave-calculator`, `parental-leave-short-work-calculator` → `/tools/parental-leave-pay/` (모드 탭) | 5→1 |
+| 육아휴직 계산기 | `parental-leave`, `six-plus-six`, `single-parental-leave-total`, `short-term-parental-leave-calculator` **(2026-12-30 통합 완료, `parental-leave-short-work-calculator`는 유지)** → `/tools/parental-leave-pay/` (모드 탭) | 5→1 |
 | 출산·육아 지원금 | `birth-support-total`, `baby-government-support` → `/tools/birth-support-money/` | 2→1 |
 | SK하이닉스 ADR | `sk-hynix-adr-listing-2026`, `sk-hynix-korea-vs-adr-investment-2026` → `/tools/sk-hynix-adr-premium-calculator/` | 2→1 |
 | 셔틀버스 아파트 | `sk-hynix-shuttle-real-estate-2026` + `samsung-shuttle-real-estate-2026` → 1개 | 2→1 |

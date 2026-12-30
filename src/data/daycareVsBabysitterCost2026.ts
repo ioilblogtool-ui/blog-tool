@@ -74,7 +74,7 @@ export const DVB_HOME_CARE_MODE_OPTIONS: Option<HomeCareMode>[] = [
   { id: "shortWork", label: "부모 단축근무", note: "육아기 근로시간 단축으로 부모가 직접 돌봄" },
 ];
 
-// 육아기 근로시간 단축 급여 정책 — childcareShortTimePay.ts CHILDCARE_SHORT_TIME_PAY_POLICY와 동일 기준
+// 육아기 근로시간 단축 급여 정책 — leave-short-work-core.js SHORT_PAY와 동일 기준
 export const DVB_SHORT_WORK_POLICY = {
   year: 2026,
   firstTenHoursCapWage: 2_500_000,
@@ -151,7 +151,7 @@ export const DVB_FAQ = [
 
 export const DVB_RELATED_LINKS = [
   { href: "/tools/parental-leave-short-work-calculator/", label: "육아휴직 + 육아기 단축근무 계산기" },
-  { href: "/tools/childcare-short-time-pay-calculator/", label: "육아기 근로시간 단축 급여 계산기" },
+  { href: "/tools/parental-leave-short-work-calculator/", label: "육아기 근로시간 단축 급여 계산기" },
   { href: "/tools/daycare-vs-kindergarten-cost/", label: "어린이집 vs 유치원 비용 계산기" },
   { href: "/tools/birth-support-total/", label: "출산~2세 총지원금 계산기" },
 ];
@@ -179,5 +179,5 @@ export const DVB_SITTER_CTA: DvbCta = {
 export const DVB_SHORT_WORK_CTA: DvbCta = {
   id: "short-work-detail",
   label: "단축근무 급여 자세히 계산하기",
-  href: "/tools/childcare-short-time-pay-calculator/",
+  href: "/tools/parental-leave-short-work-calculator/",
 };

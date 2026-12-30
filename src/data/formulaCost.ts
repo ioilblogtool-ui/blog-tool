@@ -135,6 +135,6 @@ export const relatedLinks = [
   { href: "/play/raise-child-to-20/", label: "아이 스무 살까지 키우기 (육아비 시뮬레이션)" },
   { href: "/tools/diaper-cost/", label: "아기 기저귀값 계산기" },
   { href: "/tools/birth-support-total/", label: "출산~2세 총지원금 계산기" },
-  { href: "/tools/single-parental-leave-total/", label: "엄마만 육아휴직 총수령액 계산기" },
+  { href: "/tools/parental-leave-pay/#household", label: "휴직 중 가구 소득 계산" },
   { href: "/tools/parental-leave-pay/", label: "육아휴직 급여 계산기" },
 ];

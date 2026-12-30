@@ -37,13 +37,7 @@ const salaries = [0, 100_000, 24_000_000, 36_000_000, 52_000_000, 80_000_000, 10
 
 for (const year of ['2026', '2027']) for (const annual of salaries) {
   const search = `?year=${year}`;
-  // 1. 육아휴직: 복직 후 월 실수령, 실수령률
-  const leave = await runScript('parental-leave.js', { search, values: { '#leaveAfterAnnual': String(annual) } });
-  same(`육아휴직 ${year} ${annual}`, leave('#leaveAfterMonthlyNet').textContent, `${comma(net(annual, year))}원`);
-  const rate = `${Math.max(0, estimateSalaryNet(annual, { year }).netRate).toFixed(1)}%`;
-  if (!leave('#leaveTable').innerHTML.includes(`<td>복직 후 실수령률</td><td>${rate}</td>`)) errors.push(`육아휴직 ${annual}: 실수령률 ${rate} 없음`);
-
-  // 2. KBO: 공제 항목별 금액과 합계 (연봉은 근로소득으로 봄)
+  // 1. KBO: 공제 항목별 금액과 합계 (연봉은 근로소득으로 봄)
   const kbo = await runScript('kbo-salary-calculator.js', { search, values: { '[data-ksc-input="salary"]': String(annual) }, texts: { '#kscConfig': '{}' } });
   const out = (key) => kbo(`[data-ksc-output="${key}"]`);
   const expected = estimateSalaryNet(annual, { year });
@@ -59,7 +53,7 @@ for (const year of ['2026', '2027']) for (const annual of salaries) {
   }
 }
 
-// 3. 부부: 각자 계산해 더하고, 성과급은 받은 사람의 연봉에 합친다
+// 2. 부부: 각자 계산해 더하고, 성과급은 받은 사람의 연봉에 합친다
 for (const year of ['2026', '2027']) for (const [husbandSalary, wifeSalary, husbandBonus, wifeBonus] of [
   [60e6, 50e6, 0, 0], [80e6, 0, 0, 0], [0, 80e6, 0, 0], [60e6, 50e6, 20e6, 0], [60e6, 50e6, 0, 20e6], [150e6, 90e6, 50e6, 10e6], [100_000, 0, 0, 0], [0, 0, 0, 0],
 ]) {
@@ -73,9 +67,8 @@ for (const year of ['2026', '2027']) for (const [husbandSalary, wifeSalary, husb
   same(`${name} 합계`, out('totalMonthlyNet'), man(husband + wife + 300_000));
 }
 
-// 4. 본문 예시 금액(2027년 요율), 옛 요율
+// 3. 본문 예시 금액(2027년 요율), 옛 요율
 const pages = {
-  'parental-leave': [`약 ${comma(Math.floor(net(52e6, '2027') / 10_000))}만 원`, `약 ${comma(Math.floor((net(52e6, '2027') - 1.5e6) / 10_000))}만 원`],
   'kbo-salary-calculator': [`약 ${comma(net(100e6, '2027') / 10_000)}만 원`],
   'couple-monthly-cashflow-calculator': ['부부를 각자 계산해 더한 추정값'],
 };

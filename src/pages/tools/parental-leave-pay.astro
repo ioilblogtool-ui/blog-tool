@@ -1,4 +1,4 @@
-﻿---
+---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import CalculatorHero from "../../components/CalculatorHero.astro";
@@ -6,7 +6,8 @@ import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
 import TimelineToolShell from "../../components/TimelineToolShell.astro";
-import { estimateLeavePay } from "../../../public/scripts/parental-leave-pay-core.js";
+import { estimateLeavePay, shortLeaveMonth } from "../../../public/scripts/parental-leave-pay-core.js";
+import { SPECIAL_CAPS, calcSixPlusSix } from "../../../public/scripts/six-plus-six-core.js";
 import "../../styles/scss/pages/_parental-leave-pay.scss";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
@@ -27,11 +28,23 @@ const w200 = estimateLeavePay(2_000_000, 12);
 const w250 = estimateLeavePay(2_500_000, 12);
 const w400 = estimateLeavePay(4_000_000, 12);
 const w400y = estimateLeavePay(4_000_000, 18);
+const w400single = estimateLeavePay(4_000_000, 12, true);
+const six = calcSixPlusSix({ motherWage: 4_000_000, fatherWage: 4_000_000, motherMonths: 6, fatherMonths: 6, childAgeMonths: 0 });
+const sixTotal = six.motherSpecial.total + six.fatherSpecial.total;
+const sixGain = sixTotal - six.motherNormal.total - six.fatherNormal.total;
+const short1 = shortLeaveMonth(3_000_000, 7);
+const short2 = shortLeaveMonth(3_000_000, 14);
+const MONTH_OPTIONS = [1, 2, 3, 4, 5, 6, 9, 12, 15, 18];
+const SECTIONS = [
+  { id: "six-plus-six", label: "부모가 함께 쓰면 (6+6)" },
+  { id: "short-leave", label: "1~2주만 쓰면" },
+  { id: "household", label: "휴직 중 우리 집 소득" },
+];
 ---
 
 <BaseLayout
-  title="육아휴직 급여 계산기 2026 | 월별 수령액·총액 바로 계산"
-  description="월 통상임금과 사용 개월 수 입력하면 2026년 육아휴직 급여 월별 수령액과 총액 바로 계산. 상한 250·200·160만 원, 하한 70만 원 반영, 월급별 예시표 포함."
+  title="육아휴직 급여 계산기 2027 | 월별 수령액·6+6·가구 소득 계산"
+  description="월 통상임금과 휴직 개월 수를 입력하면 2027년 육아휴직 급여 월별 수령액과 총액 바로 계산. 부모가 함께 쓰는 6+6, 한부모, 1~2주 단기 휴직, 휴직 중 가구 소득 비교 포함."
   ogImage="/og/tools/parental-leave-pay.png">
   <SiteHeader />
 
@@ -40,8 +53,11 @@ const w400y = estimateLeavePay(4_000_000, 18);
       <CalculatorHero
         eyebrow="급여 계산"
         title="육아휴직 급여 계산기"
-        description="월 통상임금을 기준으로 일반 육아휴직 18개월까지의 급여와 월급 대비 보전율을 계산합니다."
+        description="매달 받는 휴직 급여부터 부모가 함께 쓰는 6+6, 1~2주 단기 휴직, 휴직 중 가구 소득까지 한곳에서 계산합니다."
       />
+      <nav class="plp-jump" aria-label="다른 계산으로 이동">
+        {SECTIONS.map((section) => <a href={`#${section.id}`}>{section.label}</a>)}
+      </nav>
     </Fragment>
 
     <Fragment slot="aside">
@@ -55,45 +71,22 @@ const w400y = estimateLeavePay(4_000_000, 18);
         <div class="form-grid tool-fields">
           <label class="field">
             <span>월 통상임금</span>
-            <input id="leavePayMonthlyWage" type="number" value="2500000" />
+            <input id="leavePayMonthlyWage" data-plp type="number" min="0" step="10000" inputmode="numeric" value="2500000" />
             <small id="leavePayMonthlyWageHint"></small>
           </label>
           <label class="field">
             <span>사용 개월 수</span>
-            <select id="leavePayMonths">
-              <option value="1">1개월</option>
-              <option value="3">3개월</option>
-              <option value="6">6개월</option>
-              <option value="9">9개월</option>
-              <option value="12" selected>12개월</option>
-              <option value="15">15개월</option>
-              <option value="18">18개월</option>
+            <select id="leavePayMonths" data-plp>
+              {MONTH_OPTIONS.map((m) => <option value={m} selected={m === 12}>{m}개월</option>)}
             </select>
           </label>
           <label class="field plp-field--wide">
-            <span>18개월 연장 조건</span>
-            <select id="leavePayExtensionType">
-              <option value="NONE" selected>기본 12개월</option>
-              <option value="SHARED_PARENT">부모 모두 3개월 이상 사용</option>
-              <option value="SINGLE_PARENT">한부모 가정</option>
-              <option value="DISABLED_CHILD">중증장애아동 양육</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>사용자</span>
-            <select id="leavePayUser">
-              <option value="MOTHER">엄마</option>
-              <option value="FATHER">아빠</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>시작 시점</span>
-            <select id="leavePayStartMonth">
-              <option value="0" selected>출생 직후</option>
-              <option value="1">1개월차</option>
-              <option value="3">3개월차</option>
-              <option value="6">6개월차</option>
-              <option value="12">12개월차</option>
+            <span>휴직 조건</span>
+            <select id="leavePayExtensionType" data-plp>
+              <option value="NONE" selected>기본 (최대 12개월)</option>
+              <option value="SHARED_PARENT">부모 모두 3개월 이상 사용 (최대 18개월)</option>
+              <option value="SINGLE_PARENT">한부모 (최대 18개월, 첫 3개월 상한 300만원)</option>
+              <option value="DISABLED_CHILD">중증장애아동 양육 (최대 18개월)</option>
             </select>
           </label>
         </div>
@@ -135,9 +128,9 @@ const w400y = estimateLeavePay(4_000_000, 18);
     <InfoNotice
       title="안내"
       lines={[
-        "1~3개월은 통상임금 100%(상한 250만 원), 4~6개월은 100%(상한 200만 원), 7개월 이후는 80%(상한 160만 원)로 계산하고, 모든 달에 하한 70만 원을 적용합니다.",
-        "육아휴직 1년 6개월 연장(2025년 2월 23일 시행)은 부모 모두 3개월 이상 사용·한부모·중증장애아동 조건을 단순화한 입력이며, 13~18개월도 7개월 이후와 같은 80%·상한 160만 원 구간입니다.",
-        "6+6 부모육아휴직제 특례(첫 6개월 상향 상한)는 반영하지 않은 일반 육아휴직 기준입니다. 고용보험 피보험단위기간 180일 이상이어야 받을 수 있습니다."
+        "1~3개월은 통상임금 100%(상한 250만 원, 한부모 300만 원), 4~6개월은 100%(상한 200만 원), 7개월 이후는 80%(상한 160만 원)로 계산하고, 모든 달에 하한 70만 원을 적용합니다.",
+        "고용보험 피보험단위기간이 휴직 시작 전까지 180일 이상이어야 받을 수 있습니다. 13~18개월도 7개월 이후와 같은 기준입니다.",
+        "금액은 현행 고용보험법 시행령 기준입니다. 2026년 12월 30일까지 2027년 상한이 바뀐다는 공식 발표는 찾지 못했습니다. 실제 지급액은 고용센터 심사에 따라 달라질 수 있습니다."
       ]}
     />
 
@@ -169,9 +162,9 @@ const w400y = estimateLeavePay(4_000_000, 18);
         <div class="panel-heading">
           <div>
             <p class="panel-heading__eyebrow">예시표</p>
-            <h2 class="panel__title">월 통상임금별 육아휴직 급여 총액 (2026)</h2>
+            <h2 class="panel__title">월 통상임금별 육아휴직 급여 총액 (2027)</h2>
           </div>
-          <p class="panel-heading__summary">일반 육아휴직, 한 명이 연속 사용한 경우입니다. 괄호는 월급 대비 보전율입니다.</p>
+          <p class="panel-heading__summary">한 명이 이어서 쓴 경우입니다. 괄호는 월급 대비 보전율입니다.</p>
         </div>
         <div class="table-wrap">
           <table class="result-table">
@@ -192,48 +185,169 @@ const w400y = estimateLeavePay(4_000_000, 18);
           </table>
         </div>
       </article>
+
+      <article class="panel plp-section" id="six-plus-six">
+        <h2 class="panel__title">부모가 함께 쓰면: 6+6 부모육아휴직제</h2>
+        <p class="plp-section__lead">아이가 생후 18개월이 되기 전에 부모가 모두 휴직하면 첫 6개월 상한이 {SPECIAL_CAPS.map((cap) => cap / 10_000).join("·")}만원으로 올라갑니다. 동시에 쓰든 차례로 쓰든 같습니다.</p>
+        <div class="form-grid tool-fields">
+          <label class="field">
+            <span>엄마 월 통상임금</span>
+            <input id="sixMotherWage" data-plp type="number" min="0" step="10000" inputmode="numeric" value="3000000" />
+          </label>
+          <label class="field">
+            <span>아빠 월 통상임금</span>
+            <input id="sixFatherWage" data-plp type="number" min="0" step="10000" inputmode="numeric" value="4000000" />
+          </label>
+          <label class="field">
+            <span>엄마 휴직 기간</span>
+            <select id="sixMotherMonths" data-plp>
+              {MONTH_OPTIONS.map((m) => <option value={m} selected={m === 12}>{m}개월</option>)}
+            </select>
+          </label>
+          <label class="field">
+            <span>아빠 휴직 기간</span>
+            <select id="sixFatherMonths" data-plp>
+              {MONTH_OPTIONS.map((m) => <option value={m} selected={m === 6}>{m}개월</option>)}
+            </select>
+          </label>
+          <label class="field plp-field--wide">
+            <span>두 번째 부모가 휴직을 시작할 때 아이 개월 수</span>
+            <input id="sixChildAgeMonths" data-plp type="number" min="0" max="96" inputmode="numeric" value="6" />
+          </label>
+        </div>
+        <div aria-live="polite">
+          <dl class="plp-facts">
+            <div><dt>두 사람이 받는 돈 (추정)</dt><dd id="sixHouseholdTotalValue">-</dd></div>
+            <div><dt>일반 육아휴직과 차이</dt><dd id="sixDifferenceValue">-</dd></div>
+            <div><dt>엄마</dt><dd id="sixMotherTotalValue">-</dd></div>
+            <div><dt>아빠</dt><dd id="sixFatherTotalValue">-</dd></div>
+          </dl>
+          <p class="tool-input-note" id="sixDecisionCopy"></p>
+        </div>
+        <details class="detail-box detail-box--soft">
+          <summary>월별 금액 보기</summary>
+          <div class="table-wrap">
+            <table class="result-table">
+              <thead><tr><th>개월</th><th>엄마</th><th>아빠</th><th>일반과 차이</th></tr></thead>
+              <tbody id="sixComparisonTable"></tbody>
+            </table>
+          </div>
+        </details>
+      </article>
+
+      <article class="panel plp-section" id="short-leave">
+        <h2 class="panel__title">1~2주만 쓰면: 단기 육아휴직</h2>
+        <p class="plp-section__lead">2026년 8월 20일부터 휴원·휴교, 방학, 아이의 입원 같은 사유로 1년에 한 번 1주나 2주를 쓸 수 있습니다. 위에 넣은 월 통상임금 <strong id="shortLeaveWage">-</strong>으로 계산합니다.</p>
+        <div class="form-grid tool-fields">
+          <label class="field plp-field--wide">
+            <span>지금까지 쓴 육아휴직</span>
+            <select id="shortUsedMonths" data-plp>
+              <option value="0" selected>없음 또는 3개월 미만</option>
+              <option value="3">3개월 이상 6개월 미만</option>
+              <option value="6">6개월 이상</option>
+            </select>
+          </label>
+        </div>
+        <table class="plp-phases plp-flow" aria-live="polite">
+          <caption class="sr-only">단기 육아휴직을 쓴 달에 들어오는 돈 (추정)</caption>
+          <thead><tr><th scope="col">기간</th><th scope="col">휴직 급여</th><th scope="col">회사 월급</th><th scope="col">그달 합계</th></tr></thead>
+          <tbody id="shortLeaveTable"></tbody>
+        </table>
+        <p class="tool-input-note">한 달을 30일로 보고 날짜만큼 나눈 세전 추정입니다. 쓴 기간은 전체 육아휴직 기간에서 빠지고 나눠 쓰는 횟수에는 들어가지 않습니다. 방학은 30일 전에, 휴원·입원처럼 급한 사유는 당일에도 신청할 수 있습니다. <a href="https://moel.go.kr/news/enews/report/enewsView.do?news_seq=19768" target="_blank" rel="noopener">고용노동부 안내</a></p>
+      </article>
+
+      <article class="panel plp-section" id="household">
+        <h2 class="panel__title">휴직 중 우리 집에 들어오는 돈</h2>
+        <p class="plp-section__lead">위에서 고른 휴직 조건으로 한 명이 휴직할 때, 휴직 첫 달부터 24개월 동안의 가구 소득을 봅니다.</p>
+        <div class="form-grid tool-fields">
+          <label class="field">
+            <span>휴직자 평소 월 실수령</span>
+            <input id="homeTakerNet" data-plp type="number" min="0" step="10000" inputmode="numeric" value="2200000" />
+          </label>
+          <label class="field">
+            <span>배우자 월 실수령</span>
+            <input id="homeSpouseNet" data-plp type="number" min="0" step="10000" inputmode="numeric" value="3000000" />
+          </label>
+          <label class="field">
+            <span>휴직 시작할 때 아이 나이</span>
+            <select id="leavePayStartMonth" data-plp>
+              <option value="0" selected>출생 직후</option>
+              <option value="3">생후 3개월</option>
+              <option value="6">생후 6개월</option>
+              <option value="12">생후 12개월</option>
+              <option value="24">24개월 이상</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>아이가 태어난 때</span>
+            <select id="homeBirth" data-plp>
+              <option value="UNTIL_2026" selected>2026년까지</option>
+              <option value="FROM_2027">2027년부터</option>
+            </select>
+          </label>
+          <label class="field plp-field--wide">
+            <span>휴직 중 쓸 수 있는 모아 둔 돈</span>
+            <input id="homeSavings" data-plp type="number" min="0" step="100000" inputmode="numeric" value="5000000" />
+          </label>
+        </div>
+        <p class="tool-input-note" id="homeBirthNote" hidden>2027년에 태어난 아이는 아이맞이지원금과 아동기본수당으로 지원이 바뀔 예정이라 이 표에서 지원금을 뺐습니다. <a href={withBase("/tools/birth-support-money/")}>2027 출산지원금 계산기</a>에서 따로 확인하세요.</p>
+        <dl class="plp-facts" aria-live="polite">
+          <div><dt>휴직 중 평소보다 부족한 돈 (추정)</dt><dd id="homeShortfall">-</dd></div>
+          <div><dt>모아 둔 돈으로 버티는 기간</dt><dd id="homeSavingsMonths">-</dd></div>
+          <div><dt>24개월 월평균</dt><dd id="homeAverage">-</dd></div>
+          <div><dt>24개월 합계</dt><dd id="homeTotal">-</dd></div>
+        </dl>
+        <table class="plp-phases plp-flow">
+          <caption class="sr-only">기간별 월 가구 소득 (추정)</caption>
+          <thead><tr><th scope="col">기간</th><th scope="col">휴직자</th><th scope="col">지원금</th><th scope="col">배우자 포함</th></tr></thead>
+          <tbody id="homeTable"></tbody>
+        </table>
+        <p class="tool-input-note">지원금은 가정에서 돌보는 경우의 부모급여(0세 월 100만원, 1세 월 50만원)와 아동수당 월 10만원입니다. 첫만남이용권 바우처와 지역 지원금은 넣지 않았습니다. 합계 아래 숫자는 평소 두 사람 실수령과의 차이입니다.</p>
+      </article>
     </Fragment>
 
     <Fragment slot="seo">
       <SeoContent
         faqMicrodata
-        introTitle="2026 육아휴직 급여, 내 월급이면 얼마 받을까"
+        introTitle="2027 육아휴직 급여, 내 월급이면 얼마 받을까"
         intro={[
-          "육아휴직 급여는 휴직 기간 내내 같은 금액이 나오지 않습니다. 2025년 개편 이후 기준으로 휴직 1~3개월은 월 통상임금의 100%를 받되 상한이 월 250만 원, 4~6개월은 100%에 상한 200만 원, 7개월째부터는 80%에 상한 160만 원입니다. 반대로 계산 금액이 70만 원보다 적으면 하한액 70만 원이 지급됩니다. 이 계산기는 월 통상임금과 사용 개월 수만 넣으면 이 세 구간을 달마다 적용해 월별 급여와 총액, 월급 대비 보전율을 바로 보여줍니다.",
+          "육아휴직 급여는 휴직 기간 내내 같은 금액이 나오지 않습니다. 2025년 개편 뒤 지금까지 같은 기준으로, 휴직 1~3개월은 월 통상임금의 100%를 받되 상한이 월 250만 원, 4~6개월은 100%에 상한 200만 원, 7개월째부터는 80%에 상한 160만 원입니다. 반대로 계산 금액이 70만 원보다 적으면 하한액 70만 원이 지급됩니다. 이 계산기는 월 통상임금과 사용 개월 수만 넣으면 이 세 구간을 달마다 적용해 월별 급여와 총액, 월급 대비 보전율을 바로 보여줍니다.",
           `실제 금액으로 보면 구간 차이가 체감됩니다. 월 통상임금 200만 원인 사람이 12개월을 쓰면 처음 6개월은 월급과 같은 200만 원, 이후 6개월은 160만 원을 받아 총 ${man(w200.total)}원(보전율 ${pct(w200.replacementRate)})입니다. 250만 원이면 처음 3개월만 전액이 나오고 4~6개월은 200만 원 상한에 걸려 12개월 총 ${man(w250.total)}원(${pct(w250.replacementRate)})이 됩니다. 월 통상임금이 400만 원이면 첫 달부터 상한에 걸려 총액은 똑같이 ${man(w400.total)}원이지만 보전율은 ${pct(w400.replacementRate)}로 떨어집니다.`,
           `즉 월 통상임금이 250만 원을 넘으면 그 이상은 육아휴직 급여 총액에 영향을 주지 않습니다. 12개월 총액은 ${man(w400.total)}원, 18개월 연장 시 ${man(w400y.total)}원이 일반 육아휴직으로 받을 수 있는 최대치입니다. 고소득일수록 휴직 기간의 생활비 공백이 커지므로, 월급 대비 보전율을 보고 휴직 전에 필요한 생활비 예비자금을 따로 계산해 두는 것이 좋습니다.`,
           "예전에는 육아휴직 급여의 25%를 복직 6개월 뒤에 몰아서 주는 사후지급금 제도가 있었지만, 2025년부터 폐지되어 휴직 중에 전액을 받습니다. 따라서 이 계산기의 월별 급여는 실제로 매달 통장에 들어오는 금액 기준입니다. 육아휴직 급여는 비과세 소득이라 소득세가 붙지 않고, 휴직 중 건강보험료는 경감(감면)되는 경우가 많습니다.",
-          "육아휴직은 원칙적으로 자녀 1명당 부모 각각 1년이고, 부모가 모두 3개월 이상 쓰거나 한부모 가정, 중증장애아동 양육인 경우 1년 6개월까지 늘릴 수 있습니다. 13~18개월째도 7개월 이후와 같은 80%·상한 160만 원 구간이 그대로 적용됩니다. 부모가 생후 18개월 이내에 함께 쓰는 6+6 부모육아휴직제는 첫 6개월 상한이 단계적으로 올라가는 별도 특례라 6+6 계산기에서 따로 확인하는 것이 정확합니다.",
+          `육아휴직은 자녀 1명당 부모 각각 1년이고, 부모가 모두 3개월 이상 쓰거나 한부모, 중증장애아동을 키우는 경우 1년 6개월까지 늘어납니다. 한부모는 첫 3개월 상한이 300만 원이라 월 통상임금 400만 원이면 12개월 총 ${man(w400single.total)}원으로 일반보다 150만 원 많습니다. 부모가 모두 쓰면 6+6 부모육아휴직제로 첫 6개월 상한이 달마다 올라, 두 사람 모두 월 통상임금 400만 원에 6개월씩 쓰면 합계 ${man(sixTotal)}원으로 일반 육아휴직보다 ${man(sixGain)}원을 더 받습니다.`,
+          `며칠만 필요할 때는 2026년 8월 20일부터 시행된 단기 육아휴직을 쓸 수 있습니다. 월 통상임금 300만 원이면 1주를 쓴 달에 약 ${man(-short1.change)}원, 2주를 쓴 달에 약 ${man(-short2.change)}원이 줄어드는 것으로 추정됩니다. 휴직이 길다면 매달 부족한 금액을 배우자 소득과 부모급여까지 넣어 확인하고, 일을 완전히 쉬기 어렵다면 육아기 단축근무와 비교해 보는 것이 좋습니다.`,
           "급여를 받으려면 휴직 시작 전 고용보험 피보험단위기간이 통산 180일 이상이어야 하고, 휴직 시작 1개월 이후부터 종료 후 12개월 이내에 고용24에서 신청해야 합니다. 통상임금은 기본급과 매월 고정적으로 받는 수당을 합친 금액이며 성과급·연장근로수당 등은 빠지므로, 급여명세서에서 고정 항목만 더해 입력하면 실제 지급액에 가깝게 계산됩니다.",
         ]}
         inputPoints={[
-          "월 통상임금과 사용 개월 수를 넣으면 월별 급여와 총 육아휴직 급여를 계산합니다.",
-          "18개월 연장 조건을 선택하면 13~18개월 구간까지 이어서 계산합니다.",
-          "월별 급여표에서 상한·하한이 적용된 달을 바로 확인할 수 있습니다.",
-          "시작 시점은 자녀 개월 수 표시용이며, 급여 구간은 휴직 시작 달부터 셉니다."
+          "월 통상임금과 휴직 개월 수를 넣으면 월별 급여와 총액이 나옵니다.",
+          "부모가 함께 쓰는 6+6과 1~2주 단기 휴직은 아래 항목에서 따로 계산합니다.",
+          "가구 소득 항목은 실수령액과 모아 둔 돈을 넣어 휴직 중 부족한 금액을 보여줍니다."
         ]}
         criteria={[
-          "1~3개월 100%(상한 250만 원), 4~6개월 100%(상한 200만 원), 7개월 이후 80%(상한 160만 원), 하한 70만 원을 적용합니다.",
-          "사후지급금 없이 휴직 중 전액 지급되는 2025년 이후 기준입니다.",
-          "6+6 부모육아휴직제 특례와 육아기 근로시간 단축 급여는 반영하지 않습니다.",
-          "실제 지급액은 통상임금 산정과 고용센터 심사 결과에 따라 달라질 수 있는 참고용 추정입니다."
+          "1~3개월 100%(상한 250만 원, 한부모 300만 원), 4~6개월 100%(상한 200만 원), 7개월 이후 80%(상한 160만 원), 하한 70만 원을 적용합니다. (고용보험법 시행령 제95조·제95조의3)",
+          "6+6은 부모가 각각 쓴 개월 수로 상한이 정해져 있어 짧은 쪽 개월 수까지만 높은 상한을 적용합니다.",
+          "단기 육아휴직은 한 달을 30일로 보고 날짜만큼 나눈 추정입니다.",
+          "실제 지급액은 통상임금 산정과 고용센터 심사 결과에 따라 달라질 수 있습니다."
         ]}
         faq={[
           { question: "월급 300만 원이면 육아휴직 급여는 얼마인가요?", answer: `월 통상임금 300만 원이면 1~3개월은 상한 250만 원, 4~6개월은 상한 200만 원, 7~12개월은 160만 원을 받아 12개월 총 ${man(w400.total)}원입니다. 통상임금 250만 원 이상이면 총액은 같고 보전율만 달라집니다.` },
           { question: "육아휴직 급여 하한액은 얼마인가요?", answer: "월 70만 원입니다. 통상임금의 100% 또는 80%로 계산한 금액이 70만 원보다 적으면 70만 원을 받습니다. 예를 들어 통상임금 80만 원이면 7개월째부터 80%인 64만 원이 아니라 70만 원이 지급됩니다." },
-          { question: "13~18개월 연장 구간 급여는 어떻게 되나요?", answer: "연장된 13~18개월도 7개월 이후와 같은 통상임금 80%, 상한 160만 원, 하한 70만 원이 적용됩니다. 부모 모두 3개월 이상 사용, 한부모, 중증장애아동 양육 중 하나에 해당해야 연장할 수 있습니다." },
-          { question: "시작 시점을 바꾸면 급여가 달라지나요?", answer: "일반 육아휴직 급여는 자녀 나이가 아니라 휴직을 시작한 달부터 1~3·4~6·7개월 이후 구간을 셉니다. 그래서 시작 시점을 바꿔도 총액은 같고, 월별 표의 자녀 개월 수 표시만 달라집니다. 다만 생후 18개월 이내 부모 동시 사용은 6+6 특례가 적용될 수 있습니다." },
+          { question: "한부모는 육아휴직 급여를 더 받나요?", answer: `네. 한부모가족지원법에 따른 한부모는 첫 3개월 상한이 월 300만 원입니다. 4개월째부터는 일반 육아휴직과 같습니다. 월 통상임금 300만 원 이상이면 12개월 총 ${man(w400single.total)}원입니다.` },
+          { question: "엄마는 6개월, 아빠는 1개월만 쓰면 6+6은 몇 달 적용되나요?", answer: "두 사람 모두 첫 1개월만 6+6 상한으로 계산합니다. 시행령의 상한이 부모가 각각 몇 개월을 썼는지로 나뉘어 있어 짧은 쪽 개월 수까지만 적용했습니다. 기간이 다른 경우의 실제 지급은 고용센터(1350)에서 확인하세요." },
+          { question: "1주만 육아휴직을 써도 급여가 나오나요?", answer: "네. 2026년 8월 20일부터 휴원·휴교, 방학, 자녀 입원 등으로 1주나 2주를 쓰면 쓴 날짜만큼 급여가 나옵니다. 1년에 한 번 쓸 수 있고, 쓴 기간은 전체 육아휴직 기간에서 빠집니다." },
+          { question: "13~18개월 연장 구간 급여는 어떻게 되나요?", answer: "7개월 이후와 같은 통상임금 80%, 상한 160만 원, 하한 70만 원이 적용됩니다. 부모 모두 3개월 이상 사용, 한부모, 중증장애아동 양육 중 하나에 해당해야 연장할 수 있습니다." },
           { question: "육아휴직 급여에 세금이 붙나요?", answer: "육아휴직 급여는 고용보험에서 지급하는 비과세 소득이라 소득세와 지방소득세가 없습니다. 2025년부터 사후지급금이 폐지되어 계산된 월 급여를 휴직 중에 그대로 받습니다." },
-          { question: "가구 전체 기준으로도 볼 수 있나요?", answer: "배우자 월급과 부모급여까지 합친 가구 총수령액은 한 명만 육아휴직 총수령액 계산기에서, 부모가 함께 쓰는 경우는 6+6 부모육아휴직제 계산기에서 확인하는 것이 정확합니다." }
+          { question: "2027년에 육아휴직 급여 상한이 오르나요?", answer: "2026년 12월 30일까지 2027년 상한이 바뀐다는 공식 발표는 찾지 못했습니다. 이 계산기는 현행 시행령의 250만·200만·160만 원을 그대로 씁니다. 기준이 바뀌면 고칩니다." }
         ]}
         related={[
-          { href: "/tools/single-parental-leave-total/", label: "한 명만 육아휴직 총수령액 계산기" },
-          { href: "/tools/six-plus-six/", label: "6+6 부모육아휴직제 계산기" },
+          { href: "/tools/parental-leave-short-work-calculator/", label: "육아기 단축근무 급여 계산기" },
+          { href: "/tools/birth-support-money/", label: "2027 출산지원금 계산기" },
           { href: "/tools/birth-support-total/", label: "출산~2세 총지원금 계산기" }
         ]}
       />
     </Fragment>
   </TimelineToolShell>
 
-  <script type="module" src={withBase("/scripts/parental-leave-pay.js?v=20261226b")}></script>
+  <script type="module" src={withBase("/scripts/parental-leave-pay.js")}></script>
 </BaseLayout>

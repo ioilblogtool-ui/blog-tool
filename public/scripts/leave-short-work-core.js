@@ -5,7 +5,6 @@ import { leavePayForMonth } from "./parental-leave-pay-core.js";
 export const SHORT_BASE_MONTHS = 12;
 export const SHORT_MAX_MONTHS = 36;
 const LEAVE_BASE_MONTHS = 12; // 2배 가산은 §19② 본문의 1년에만 적용된다(추가 6개월은 제외)
-const SINGLE_PARENT_FIRST_CAP = 3_000_000; // 한부모 첫 3개월 상한
 
 /** 단축 가능 기간 = 12개월 + 기본 육아휴직 1년 중 쓰지 않은 기간 × 2, 최대 36개월 */
 export function shortWorkMaxMonths(leaveUsed) {
@@ -14,10 +13,39 @@ export function shortWorkMaxMonths(leaveUsed) {
 
 /** 이미 쓴 개월 수를 이어서 센 n번째 달의 육아휴직 급여 */
 export function leavePay(wage, monthNumber, householdType) {
-  if (householdType === "SINGLE_PARENT" && monthNumber <= 3) {
-    return Math.max(Math.min(wage, SINGLE_PARENT_FIRST_CAP), leavePayForMonth(wage, monthNumber).pay);
-  }
-  return leavePayForMonth(wage, monthNumber).pay;
+  return leavePayForMonth(wage, monthNumber, householdType === "SINGLE_PARENT").pay;
+}
+
+/** 육아기 근로시간 단축 급여 기준액 (고용보험법 시행령 §104의2, 2026년 1월부터) */
+export const SHORT_PAY = { firstTenCap: 2_500_000, extraCap: 1_600_000, minBase: 500_000 };
+
+/**
+ * 단축근무 한 달 급여. 상한과 하한은 최종 금액이 아니라 구간별 기준액에 적용한 뒤 단축시간 비율을 곱한다.
+ * companyPay 를 주면 시간 비례 대신 회사가 안내한 월급을 쓴다.
+ */
+export function shortWorkPay({ wage, before, after, companyPay: givenPay = null }) {
+  const hours = Math.max(before, 1);
+  const reducedHours = Math.max(hours - after, 0);
+  const firstTenHours = Math.min(reducedHours, 10);
+  const extraHours = Math.max(reducedHours - 10, 0);
+  const companyPay = givenPay ?? wage * (Math.min(after, hours) / hours);
+  const base = (raw, cap) => (wage > 0 ? Math.min(Math.max(raw, SHORT_PAY.minBase), cap) : 0);
+  const supportFirstBase = base(wage, SHORT_PAY.firstTenCap);
+  const supportExtraBase = base(wage * 0.8, SHORT_PAY.extraCap);
+  const supportFirst = supportFirstBase * (firstTenHours / hours);
+  const supportExtra = supportExtraBase * (extraHours / hours);
+  // 시행령 §104의4: 회사 지급액과 급여의 합이 월 통상임금을 넘으면 초과분을 급여에서 뺀다.
+  const before104 = supportFirst + supportExtra;
+  const supportReduction = Math.min(Math.max(companyPay + before104 - wage, 0), before104);
+  const governmentSupport = before104 - supportReduction;
+  const estimatedMonthlyTotal = companyPay + governmentSupport;
+  return {
+    reducedHours, firstTenHours, extraHours, companyPay,
+    supportFirstBase, supportFirst, supportFirstHitCap: wage > supportFirstBase,
+    supportExtraBase, supportExtra, supportExtraHitCap: wage * 0.8 > supportExtraBase,
+    supportReduction, governmentSupport, estimatedMonthlyTotal,
+    deltaVsOriginal: estimatedMonthlyTotal - wage,
+  };
 }
 
 const pad = (n) => String(n).padStart(2, "0");
