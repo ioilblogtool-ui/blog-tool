@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { childSupportForAge, estimateLeavePay, householdFlow, shortLeaveMonth } from "../public/scripts/parental-leave-pay-core.js";
 import { calcSixPlusSix } from "../public/scripts/six-plus-six-core.js";
-import { shortWorkPay } from "../public/scripts/leave-short-work-core.js";
+import { addMonths, shortWorkPay, shortWorkSchedule } from "../public/scripts/leave-short-work-core.js";
 
 const near = (actual, expected, name) => assert.ok(Math.abs(actual - expected) < 1, `${name}: ${actual} (기대 ${expected})`);
 
@@ -36,6 +36,22 @@ near(work(3e6, 20).governmentSupport, 1_025_000, "40→20시간"); // 62.5만 + 
 near(work(3e6, 30, 2_600_000).governmentSupport, 400_000, "합계가 통상임금을 넘으면 급여에서 뺌");
 near(work(0, 30).governmentSupport, 0, "월급이 없으면 0원");
 
+// 신청 기한: 남녀고용평등법 시행령 §15①(30일 전), 고용보험법 §73조의2②(1개월 뒤 ~ 끝난 뒤 12개월)
+const plan = (start, end, birth = "2020-05-10") => shortWorkSchedule({ start, end, birth });
+assert.deepEqual(plan("2027-03-01", "2027-08-31"), {
+  days: 184, companyDeadline: "2027-01-30", claimFrom: "2027-04-01", claimUntil: "2028-08-31", oneMonth: true, enoughForBenefit: true, childAgeOk: true,
+});
+assert.equal(addMonths("2027-01-31", 1), "2027-02-28");
+assert.equal(addMonths("2028-02-29", 12), "2029-02-28");
+const february = plan("2027-02-01", "2027-02-28"); // 1개월이지만 28일이라 급여 조건에 못 미친다
+assert.deepEqual([february.oneMonth, february.enoughForBenefit], [true, false]);
+assert.deepEqual([plan("2027-04-01", "2027-04-29").oneMonth, plan("2027-04-01", "2027-04-30").oneMonth], [false, true]);
+assert.equal(plan("2027-04-01", "2027-04-30").enoughForBenefit, true);
+assert.equal(plan("2027-05-09", "2027-08-31", "2014-05-10").childAgeOk, true, "13세 생일 전날");
+assert.equal(plan("2027-05-10", "2027-08-31", "2014-05-10").childAgeOk, false, "13세 생일");
+assert.equal(plan("2027-05-10", "2027-05-09"), null);
+assert.equal(plan("", "2027-05-09"), null);
+
 const read = (path) => readFileSync(path, "utf8");
 const redirects = read("public/_redirects");
 const page = (slug) => read(`dist/tools/${slug}/index.html`);
@@ -55,4 +71,5 @@ for (const slug of ["parental-leave-pay", "parental-leave-short-work-calculator"
   for (const id of new Set(ids)) assert.ok(html.includes(`id="${id}"`), `${slug}: 화면에 ${id} 칸이 없음`);
 }
 assert.ok(page("parental-leave-pay").includes("첫 3개월 상한 300만원"), "한부모 상한 안내가 없음");
+for (const text of ["나도 신청할 수 있을까", "합쳐서 180일 이상", "시작하는 날의 30일 전", "단축이 끝나고 12개월 안"]) assert.ok(page("parental-leave-short-work-calculator").includes(text), `단축근무 신청 조건 없음: ${text}`);
 console.log("육아휴직·단축근무 검사 통과");
