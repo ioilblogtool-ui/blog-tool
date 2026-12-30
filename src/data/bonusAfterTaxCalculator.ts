@@ -119,12 +119,12 @@ export const BAT_INSURANCE_CONFIGS: SocialInsuranceYearConfig[] = [
     nationalPensionMonthlyIncomeMax: 6_590_000,
     healthInsuranceEmployeeRate: 3.595,
     longTermCareRateOnHealthInsurance: 13.9,
-    employmentInsuranceEmployeeRate: 0.9,
-    sourceLabel: "2027년 요율 추정 (고용보험은 현행 0.9%)",
-    sourceUpdatedAt: "2026-12-25",
+    employmentInsuranceEmployeeRate: 1,
+    sourceLabel: "2027년 요율 추정 (고용보험 1.0%)",
+    sourceUpdatedAt: "2026-12-30",
     notes: [
       "국민연금 기준소득월액 상·하한은 2027년 6월까지의 값입니다.",
-      "고용보험은 인상 시행령이 공포되기 전이라 현행 요율을 씁니다.",
+      "고용보험 1.0%는 2026년 12월 29일 국무회의에서 의결됐고 2027년 1월 1일 시행 예정입니다.",
     ],
   },
 ];

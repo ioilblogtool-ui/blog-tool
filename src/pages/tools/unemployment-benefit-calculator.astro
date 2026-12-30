@@ -26,7 +26,7 @@ import "../../styles/scss/pages/_us-bigtech-salary-comparison-2026.scss";
 const pageTitle = "실업급여 계산기 2027";
 const metaTitle = "실업급여 계산기 2027 | 월급별 수령액·수급기간 바로 계산";
 const metaDescription =
-  "퇴사 전 월급과 고용보험 가입기간·나이 입력하면 실업급여 1일 금액과 총액, 수급기간 바로 계산. 2027년 하한액 68,480원 반영, 월급별 예시표 포함.";
+  "퇴사 전 월급과 고용보험 가입기간·나이 입력하면 실업급여 1일 금액과 총액, 수급기간 바로 계산. 2027년 상한·하한액 반영, 월급별 예시표 포함.";
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -50,6 +50,7 @@ const ubRows = EXAMPLE_MONTHLY.map((monthly) => {
     monthly,
     before: before.dailyBenefit,
     limitType: before.limitType,
+    limitType2027: d.limitType,
     daily: d.dailyBenefit,
     totals: EXAMPLE_PERIOD_IDX.map((i) => d.dailyBenefit * UB_BENEFIT_DAYS.under50[i]),
   };
@@ -140,7 +141,7 @@ const faqSchema = UNEMPLOYMENT_FAQ.map((item) => ({
             <label class="field">
               <span>퇴사일</span>
               <input data-ubc="leaveDate" type="date" value={today} />
-              <small>2027년 1월 1일부터는 2027년 하한액을 씁니다. 다음 날부터 12개월 안에 받아야 합니다.</small>
+              <small>2027년 1월 1일부터는 2027년 상한·하한액을 씁니다. 다음 날부터 12개월 안에 받아야 합니다.</small>
             </label>
             <label class="field">
               <span>만 나이</span>
@@ -364,7 +365,7 @@ const faqSchema = UNEMPLOYMENT_FAQ.map((item) => ({
           <p class="panel-heading__eyebrow">예시표</p>
           <h2 class="panel__title">월급별 실업급여 예상액 (50세 미만)</h2>
         </div>
-        <p class="panel-heading__summary">최근 3개월 같은 월급(세전, 총 92일), 1일 8시간 근무 기준입니다. 총액은 2027년 금액에 가입기간별 소정급여일수를 곱한 값입니다. 2027년은 하한액이 현행 상한액보다 높아 월급과 관계없이 같습니다.</p>
+        <p class="panel-heading__summary">최근 3개월 같은 월급(세전, 총 92일), 1일 8시간 근무 기준입니다. 총액은 2027년 금액에 가입기간별 소정급여일수를 곱한 값입니다. 2027년 상한액 70,568원은 국무회의에서 의결된 계산식으로 구한 추정값입니다.</p>
       </div>
       <div class="table-wrap">
         <table class="result-table">
@@ -381,7 +382,7 @@ const faqSchema = UNEMPLOYMENT_FAQ.map((item) => ({
               <tr>
                 <td>{manWon(row.monthly)}원</td>
                 <td>{Math.round(row.before).toLocaleString("ko-KR")}원 ({LIMIT_LABEL[row.limitType]})</td>
-                <td>{Math.round(row.daily).toLocaleString("ko-KR")}원</td>
+                <td>{Math.round(row.daily).toLocaleString("ko-KR")}원 ({LIMIT_LABEL[row.limitType2027]})</td>
                 {row.totals.map((t) => <td>{manWon(t)}원</td>)}
               </tr>
             ))}

@@ -26,9 +26,16 @@ assert.deepEqual([4, 6, 8].map((hours) => dailyFloor(hours, rulesFor("2027-01-01
 assert.equal(dailyFloor(8), 66_048);
 assert.equal(daily(6e6, "2026-12-31").dailyBenefit, 68_100);
 assert.equal(daily(2e6, "2026-12-31").dailyBenefit, 66_048);
-for (const monthly of [2e6, 35e5, 6e6]) assert.equal(daily(monthly, "2027-01-01").dailyBenefit, 68_480);
-assert.equal(daily(6e6, "2027-01-01", 6).dailyBenefit, 68_100);
+for (const monthly of [2e6, 35e5]) assert.equal(daily(monthly, "2027-01-01").dailyBenefit, 68_480);
+// 상한: 10,700 × 8 × 1.374 = 117,614.4, 그 60% = 70,568.64 → 70,568. 근무시간이 짧아도 같다
+assert.equal(Math.floor((10_700 * 8 * 1_374 * 6) / 10_000), 70_568);
+for (const hours of [4, 6, 8]) assert.equal(daily(6e6, "2027-01-01", hours).dailyBenefit, 70_568);
+// 하한과 상한 사이: 월 360만원이면 3,600,000 × 3 ÷ 92 × 60% = 70,434.8
+assert.equal(Math.round(daily(36e5, "2027-01-01").dailyBenefit), 70_435);
+assert.equal(daily(36e5, "2027-01-01").limitType, "standard");
+assert.equal(daily(361e4, "2027-01-01").limitType, "cap");
 const ub = page("unemployment-benefit-calculator");
 assert.match(ub, /<title>[^<]*2027/);
-assert.ok(ub.includes("68,480원") && ub.includes("입법예고"));
+assert.ok(ub.includes("68,480원") && ub.includes("70,568원") && ub.includes("국무회의"));
+assert.ok(!ub.includes("입법예고"));
 console.log("2027 생계급여·교육급여·재산 기준·실업급여: 고시 금액과 화면 표시 통과");

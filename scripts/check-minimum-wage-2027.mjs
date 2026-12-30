@@ -11,9 +11,10 @@ const pay = (hoursPerDay, daysPerWeek, includeWeeklyHoliday = true) =>
 const full = pay(8, 5);
 assert.equal(full.hours, 209);
 assert.equal(full.gross, 2_236_300);
-assert.deepEqual([full.pension, full.health, full.longTermCare, full.employment], [111_800, 80_390, 11_170, 20_120]);
-assert.equal(full.tax, 33_110);
-assert.equal(full.net, 1_979_710);
+assert.deepEqual([full.pension, full.health, full.longTermCare, full.employment], [111_800, 80_390, 11_170, 22_360]);
+// 연 총급여 26,835,600 − 근로소득공제 9,275,340 − 본인 1,500,000 − 보험료 2,708,640 = 13,351,620 → 세액 801,097 × 45% ÷ 12 = 30,040, 지방세 3,000
+assert.equal(full.tax, 33_040);
+assert.equal(full.net, 1_977_540);
 
 // 주휴시간: 15시간 경계, 비례, 40시간 상한
 assert.equal(weeklyHolidayHours(14.5), 0);
@@ -27,7 +28,7 @@ assert.equal(pay(8, 3).gross, 1_337_500);
 // 주 15시간 미만은 세후를 내지 않는다
 assert.equal(pay(4, 3).gross, 556_400);
 assert.equal(pay(4, 3).net, null);
-assert.equal(pay(3, 5).net, 746_260);
+assert.equal(pay(3, 5).net, 745_470);
 assert.equal(pay(2, 2).gross, 181_900);
 assert.equal(pay(2, 2).net, null);
 
@@ -53,9 +54,11 @@ for (const [year, label] of Object.entries(MW27_YEARS)) {
   const { num, den } = rules.pensionRates.find((rule) => rule.id === `np-rate-${year}`).employee;
   assert.equal(label.pension, `${Number(((num / den) * 100).toFixed(3))}%`);
   assert.equal(label.care, rules.longTermCare.find((rule) => rule.id === `ltc-${year}`).displayedLinkedRatio);
+  const employment = rules.employment.find((rule) => rule.from === `${year}-01`).employee;
+  assert.equal(label.employment, `${((employment.num / employment.den) * 100).toFixed(1)}%`);
 }
 const html = readFileSync("dist/tools/minimum-wage-2027/index.html", "utf8");
-for (const text of ['id="y2026"', 'data-mw27-year="2026"', "1,915,790원", "1,979,710원", "+63,920원"]) assert.ok(html.includes(text), `화면에 ${text} 없음`);
+for (const text of ['id="y2026"', 'data-mw27-year="2026"', "1,915,790원", "1,977,540원", "+61,750원", "고용보험 1.0%"]) assert.ok(html.includes(text), `화면에 ${text} 없음`);
 
 const { byUsd, byBigmac } = compareCountries(MW27_COUNTRIES);
 assert.deepEqual(byUsd.map((c) => c.country), ["영국", "독일", "프랑스", "일본", "미국", "한국"]);

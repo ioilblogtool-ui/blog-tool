@@ -18,12 +18,14 @@ export interface HipState {
 }
 const checkedAt = "2026-10-08";
 const careCheckedAt = "2026-12-21";
+const limitsCheckedAt = "2026-12-30";
 const verified = <T>(value: T, sourceIds: string[], year: number, at = checkedAt): RuleValue<T> => ({ value, status: "verified", sourceIds, checkedAt: at, effectiveFrom: `${year}-01-01` });
 const pending = <T>(): RuleValue<T> => ({ value: null, status: "pending", sourceIds: [], checkedAt, effectiveFrom: null });
 export const HEALTH_INSURANCE_SOURCES = [
   { id: "2027decision", label: "공공보건포털·보건복지부 — 2027 건강보험료율 동결", url: "https://e-health.go.kr/gh/heNws/selectBbsDtlViewInfo.do?bbsId=U00186&bbsNo=421870&menuId=200048" },
   { id: "2026edi", label: "국민건강보험 EDI — 2026 요율과 장기요양 산식", url: "https://edi.nhis.or.kr/portal/images/popup/20251204_pop01longdesc.html" },
   { id: "2026limits", label: "국가법령정보센터 — 월별 건강보험료액 상하한 고시", url: "https://www.law.go.kr/행정규칙/월별건강보험료액의상한과하한에관한고시" },
+  { id: "2027limits", label: "보건복지부 고시 제2026-280호 — 2027년 월별 건강보험료액 상하한", url: "https://www.mohw.go.kr/board.es?mid=a10409020000&bid=0026&act=view&list_no=1493345" },
   { id: "2026regional", label: "국민건강보험공단 — 2026 제도 안내·지역 상하한", url: "https://www.nhis.or.kr/renewal_popup/poster/20260204_poster_longdesc_1.html" },
   { id: "careDecision", label: "보건복지부 — 2027 장기요양보험료율 0.9994% 의결(2026-10-30)", url: "https://mohw.go.kr/gallery.es?act=view&b_list=12&bid=0003&list_no=380579&mid=a10607030000" },
   { id: "assessment", label: "법제처 생활법령정보 — 보수와 보수 외 소득 보험료", url: "https://www.easylaw.go.kr/CSP/CnpClsMain.laf?ccfNo=4&cciNo=1&cnpClsNo=1&csmSeq=1063" },
@@ -38,7 +40,8 @@ export const HEALTH_INSURANCE_RULES_BY_YEAR: Record<2026 | 2027, HipYearRules> =
   },
   2027: {
     year: 2027, healthRate: verified(0.0719, ["2027decision"], 2027), employeeShare: verified(0.5, ["2026edi", "assessment"], 2027), employerShare: verified(0.5, ["2026edi", "assessment"], 2027),
-    careIncomeRate: verified(0.009994, ["careDecision"], 2027, careCheckedAt), carePublishedHealthRatio: verified(0.139, ["careDecision"], 2027, careCheckedAt), employeeLimits: pending<HealthLimits>(), rounding: pending<RoundingPolicy>(),
+    careIncomeRate: verified(0.009994, ["careDecision"], 2027, careCheckedAt), carePublishedHealthRatio: verified(0.139, ["careDecision"], 2027, careCheckedAt),
+    employeeLimits: verified({ basis: "combinedMonthlyHealth", lower: 20_160, upper: 9_431_580 }, ["2027limits"], 2027, limitsCheckedAt), rounding: pending<RoundingPolicy>(),
     regionalPointPrice: verified(211.5, ["2027decision"], 2027), regionalPolicy: pending<RegionalPolicy>(), otherIncomeThreshold: pending<number>(),
   },
 };
@@ -79,7 +82,7 @@ export const HEALTH_INSURANCE_SEO = {
     "연봉을 12개월로 나눈 값은 실제 회사가 신고한 보수월액과 다를 수 있습니다. 이 계산기의 직장가입자 금액은 요율만 곱한 이론값이며, 상하한과 단수처리는 반영하지 않습니다. 보수 외 소득이 있는 직장가입자와 지역가입자는 소득 종류, 재산, 세대 조건과 감면을 추가로 확인해야 합니다. 퇴직 이후 자격과 실제 납부액은 국민건강보험공단에서 확인하고 계산 결과는 입력 조건에 따른 시뮬레이션으로 활용하세요.",
   ],
   inputPoints: ["월 보수 또는 연봉으로 본인·회사의 건강보험·장기요양 이론값을 비교합니다.", "같은 보수의 연도 비교와 연봉 인상 효과를 나눠 확인합니다.", "지역·퇴직 전환은 공단 확인 자료와 함께 살펴보세요."],
-  criteria: ["요율 확인일: 2026-12-21, 적용 연도 2026·2027을 구분합니다.", "이론값은 상하한·단수처리·감면·정산을 반영하지 않습니다.", "장기요양은 소득 대비 2026년 0.9448%, 2027년 0.9994%를 씁니다. 2027년 상하한은 고시를 확인한 뒤 반영합니다.", "연간값은 같은 조건 12개월 환산이며 실제 연간 고지액이 아닙니다."],
+  criteria: ["요율 확인일: 2026-12-21, 상하한 확인일: 2026-12-30, 적용 연도 2026·2027을 구분합니다.", "이론값은 상하한·단수처리·감면·정산을 반영하지 않습니다.", "장기요양은 소득 대비 2026년 0.9448%, 2027년 0.9994%를 씁니다. 2027년 건강보험료 상한은 직장가입자 전체 월 9,431,580원(본인 부담 4,715,790원)으로 고시됐습니다.", "연간값은 같은 조건 12개월 환산이며 실제 연간 고지액이 아닙니다."],
   related: [
     { href: "/tools/four-insurance-calculator/", label: "4대보험 계산기 2027" }, { href: "/tools/salary/", label: "연봉 실수령액 계산기" },
     { href: "/tools/minimum-wage-2027/", label: "2027 최저임금 계산기" }, { href: "/tools/unemployment-benefit-calculator/", label: "실업급여 계산기 2027" },

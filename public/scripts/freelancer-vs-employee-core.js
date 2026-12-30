@@ -20,8 +20,8 @@ export const FREELANCER_2027 = {
   longTermCareOnHealth: PAYROLL_2027.longTermCareOnHealth,
   // 국민건강보험법 시행령 제44조제2항
   propertyPointPrice: 211.5,
-  // 지역가입자 월 보험료 상·하한. 보건복지부고시 제2025-222호(2026년). 2027년 고시가 나오면 바꾼다.
-  healthMonthlyMax: 4_591_740,
+  // 지역가입자 월 보험료 상·하한. 보건복지부고시 제2026-280호(2027년 1월분부터)
+  healthMonthlyMax: 4_715_790,
   healthMonthlyMin: 20_160,
   // 원천징수 2% + 지방소득세 (소득세법 제129조제1항제3호, 2027-01-01 지급분부터)
   withholdingRate: 0.022,
