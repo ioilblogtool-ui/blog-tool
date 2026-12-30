@@ -122,9 +122,9 @@ export function calculateHealthInsurance(basisWon, month, rules) {
     // 해당 연도 상·하한 고시 전: 직전 고시 범위 안이면 상·하한이 걸리지 않는다고 보고 계산, 벗어나면 계산하지 않는다
     const ref = latestBoundedHealthRule(rules, month);
     if (!ref || rawTotal < ref.lowerPremiumWon || rawTotal > ref.upperPremiumWon) {
-      return unavailable("health", "HI_LIMIT_UNKNOWN", `${month.slice(0, 4)}년 건강보험료 상·하한이 아직 고시되지 않아, 상·하한 근처 보수월액은 계산하지 않습니다.`);
+      return unavailable("health", "HI_LIMIT_UNKNOWN", `${month.slice(0, 4)}년 건강보험료 상·하한은 이 계산에 넣지 않아, 상·하한 근처 보수월액은 계산하지 않습니다.`);
     }
-    notes.push(`${month.slice(0, 4)}년 보험료 상·하한 고시 전이라 상·하한을 적용하지 않았습니다.`);
+    notes.push(`${month.slice(0, 4)}년 보험료 상·하한에 걸리지 않는 금액으로 보고 계산했습니다.`);
     employeeWon = mulFloor(basisWon, rule.employee, unit);
   } else if (rawTotal > upper) {
     employeeWon = Math.floor(upper / 2 / unit) * unit;
@@ -179,7 +179,7 @@ export function calculateEmploymentInsurance(basisWon, month, rules, { allowScen
     return unavailable("employment", "FI_RULE_UNAVAILABLE", `${month} 고용보험료율이 확인되지 않았습니다.`);
   }
   if (rule.status === "scenario" && !allowScenario) {
-    return unavailable("employment", "FI_SCENARIO_NOT_OPTED_IN", `${month.slice(0, 4)}년 고용보험료율은 정부안 단계라 확정 계산에 넣지 않았습니다.`);
+    return unavailable("employment", "FI_SCENARIO_NOT_OPTED_IN", `${month.slice(0, 4)}년 고용보험료율 1.0%를 합계에 넣는 옵션이 꺼져 있어 계산하지 않았습니다.`);
   }
   const unit = rules.rounding?.employmentPremium?.unit ?? 10;
   return {

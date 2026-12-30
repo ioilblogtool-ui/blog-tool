@@ -17,6 +17,7 @@ import {
   FIC_RELATED,
   FIC_RULE_STATUS,
   FIC_SEO_INTRO,
+  FIC_SOURCES,
   FIC_STATUS_LABELS,
 } from "../../data/fourInsuranceCalculator";
 import { FIC_EXAMPLE_NON_TAXABLE, fourInsuranceExamples } from "../../data/fourInsuranceExamples";
@@ -80,7 +81,7 @@ const jsonLd = {
     <Fragment slot="hero">
       <CalculatorHero eyebrow="급여 공제 계산" title={FIC_META.h1} description={FIC_META.description} />
       <section class="fic-status" aria-label="2027 요율 확정 상태">
-        <p class="fic-status__title">2027 요율 상태 · {FIC_META.updatedAt} 확인</p>
+        <p class="fic-status__title">2027 요율 상태 · 고용보험·건강보험 상한 {FIC_META.updatedAt} 확인</p>
         <ul class="fic-status__list">
           {FIC_RULE_STATUS.map((s) => (
             <li>
@@ -208,15 +209,15 @@ const jsonLd = {
       <article class="panel">
         <div class="panel-heading">
           <div>
-            <p class="panel-heading__eyebrow">가정·세금</p>
+            <p class="panel-heading__eyebrow">고용보험·세금</p>
             <h2 class="panel__title">추가 옵션</h2>
           </div>
         </div>
         <label class="check-field">
-          <input id="ficEmploymentScenario" type="checkbox" />
-          <span>2027 고용보험 정부안(1.0%)을 가정해서 보기</span>
+          <input id="ficEmploymentScenario" type="checkbox" checked={d.employmentScenario} />
+          <span>2027 고용보험 1.0%를 합계에 넣기</span>
         </label>
-        <p class="fic-help">켜면 '가정 합계'를 따로 보여줍니다. 확정 합계와 섞지 않습니다.</p>
+        <p class="fic-help">12월 29일 국무회의에서 의결된 요율입니다. 끄면 고용보험을 뺀 소계를 보여줍니다.</p>
 
         <div class="form-grid form-grid--compact">
           <label class="field field-span-full">
@@ -286,7 +287,7 @@ const jsonLd = {
       </div>
 
       <div class="fic-scenario" id="ficScenario" hidden>
-        <span class="fic-badge fic-badge--scenario">가정 적용</span>
+        <span class="fic-badge fic-badge--announced">{FIC_STATUS_LABELS.announced}</span>
         <p id="ficScenarioText"></p>
       </div>
     </section>
@@ -318,7 +319,7 @@ const jsonLd = {
       <div class="section-header section-header--compact">
         <p class="section-header__eyebrow">월급별 예시</p>
         <h2>월급 300만~700만원, 2027년에 얼마나 더 빠질까</h2>
-        <p class="fic-caption">비과세 {manWon(FIC_EXAMPLE_NON_TAXABLE)}을 뺀 금액에 요율을 적용한 추정값입니다. 항목별 금액은 2027년 1~6월 기준이고, 합계는 국민연금·건강보험·장기요양만 더했습니다.</p>
+        <p class="fic-caption">비과세 {manWon(FIC_EXAMPLE_NON_TAXABLE)}을 뺀 금액에 요율을 적용한 추정값입니다. 항목별 금액은 2027년 1~6월 기준이고, 합계는 네 보험을 모두 더했습니다.</p>
       </div>
       <div class="fic-table-wrap">
         <table class="fic-table">
@@ -328,10 +329,10 @@ const jsonLd = {
               <th scope="col">국민연금</th>
               <th scope="col">건강보험</th>
               <th scope="col">장기요양</th>
+              <th scope="col">고용보험</th>
               <th scope="col">2027 합계</th>
               <th scope="col">2026 합계</th>
               <th scope="col">월 차이</th>
-              <th scope="col">고용보험 0.9% / 1.0%</th>
             </tr>
           </thead>
           <tbody>
@@ -341,17 +342,17 @@ const jsonLd = {
                 <td>{won(e.after.pension)}</td>
                 <td>{won(e.after.health)}</td>
                 <td>{won(e.after.care)}</td>
-                <td>{won(e.after.total)}</td>
-                <td>{won(e.before.total)}</td>
-                <td>+{won(e.after.total - e.before.total)}</td>
-                <td>{won(e.employmentCurrent)} / {won(e.employmentProposal)}</td>
+                <td>{won(e.employmentProposal)}</td>
+                <td>{won(e.afterTotalAll)}</td>
+                <td>{won(e.beforeTotalAll)}</td>
+                <td>+{won(e.afterTotalAll - e.beforeTotalAll)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <ul class="fic-notes">
-        <li>고용보험은 2027년 요율이 공포되지 않아 합계에서 뺐습니다. 현행 0.9%와 입법예고된 1.0% 금액을 따로 적었습니다.</li>
+        <li>고용보험은 2027년 1.0%(국무회의 의결, 1월 1일 시행 예정), 2026년 0.9%로 계산했습니다.</li>
         <li>월급 700만원은 국민연금 기준소득월액 상한 659만원이 적용됩니다.</li>
       </ul>
     </section>
@@ -415,6 +416,8 @@ const jsonLd = {
         criteria={FIC_CRITERIA}
         faq={FIC_FAQ}
         related={FIC_RELATED}
+        sources={FIC_SOURCES}
+        sourcesCheckedAt={FIC_META.updatedAt}
       />
     </Fragment>
   </SimpleToolShell>
