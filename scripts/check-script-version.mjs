@@ -22,6 +22,7 @@ assert.equal(one.get("page.js").code, `import { a } from "./mid.js?v=${one.get("
 assert.throws(() => versionSources(new Map([["a.js", 'import "./b.js";'], ["b.js", 'import "./a.js";']])), /서로를/);
 assert.throws(() => versionSources(new Map([["a.js", 'import "./none.js";']])), /없는 스크립트/);
 assert.equal(versionHtml('<script src="/scripts/a.js?v=old"></script><script>import("/scripts/a.js")</script>', () => "x"), '<script src="/scripts/a.js?v=x"></script><script>import("/scripts/a.js?v=x")</script>');
+assert.equal(versionHtml('<script>t.src=`/scripts/a.js`</script>', () => "x"), '<script>t.src=`/scripts/a.js?v=x`</script>'); // Astro 7 은 짧은 문자열을 백틱으로 적는다
 
 // 2. 빌드 결과
 if (!existsSync("dist/scripts")) throw new Error("dist/ 가 없습니다. 먼저 npm run build 를 실행하세요.");
