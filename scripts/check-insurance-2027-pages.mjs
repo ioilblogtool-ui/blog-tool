@@ -21,7 +21,11 @@ for (const [name, page] of [["계산기", calculator], ["요율표", report]]) {
   for (const row of rows) assert.ok(compact.includes(row.replace(/\s/g, "")), `${name}: 예시표에 없음 — ${row}`);
   assert.ok(body.includes("9,431,580원"), `${name}: 2027년 건강보험료 상한 없음`);
   for (const old of ["정부안", "입법예고", "공포 전", "공포되지"]) assert.ok(!body.includes(old), `${name}: 옛 설명 "${old}"이 남아 있음`);
+  // 국민연금 2027년 7월 이후 상·하한은 실제로 고시 전이라 그 문장만 예외
+  const stale = body.split(/(?<=\.)\s/).filter((line) => /고시 전|확인 대기/.test(line) && !/7월/.test(line));
+  assert.deepEqual(stale, [], `${name}: 상·하한이 고시 전이라는 옛 설명이 남아 있음`);
 }
+assert.ok(text(report).includes("월 282,650원으로, 2026년보다 10,570원"), "요율표: 첫 화면 금액이 다름");
 
 // 고용보험 1.0% 옵션은 HTML과 되돌리기 기본값이 모두 켜져 있어야 한다
 assert.match(calculator, /<input id="ficEmploymentScenario"[^>]*\schecked/);

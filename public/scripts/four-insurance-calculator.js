@@ -198,6 +198,7 @@ function renderNotes(r) {
       for (const n of item.notes || []) push(label, n);
     }
   }
+  if (r.after.assumedKinds.length && !r.scenarioComparison) push("2027 고용보험:", "네 보험을 모두 계산할 수 있을 때만 합계에 넣습니다.");
   for (const w of r.warnings) push("확인:", w.message);
   push("단수 처리:", "국민연금 원 미만, 건강·장기요양·고용보험 10원 미만 버림(통용 방식)으로 계산했습니다. 공단 고지액과 몇십 원 다를 수 있습니다.");
   $("ficNotes")?.replaceChildren(...notes);
@@ -229,9 +230,10 @@ function renderCash(r) {
   if (a.amountWon == null) {
     setText("ficCash", "-");
     const missing = r.after.missingKinds;
-    const hint = missing.length === 1 && missing[0] === "employment"
-      ? " 고용보험 1.0% 옵션을 켜거나 고용보험 '미적용'을 고르면 계산합니다."
-      : "";
+    const optedOut = r.after.items.some((item) => item.issue?.code === "FI_SCENARIO_NOT_OPTED_IN");
+    const hint = missing.length !== 1 || missing[0] !== "employment" ? ""
+      : optedOut ? " 고용보험 1.0% 옵션을 켜거나 고용보험 '미적용'을 고르면 계산합니다."
+      : " 고용보험을 '적용'이나 '미적용'으로 고르면 계산합니다.";
     setText("ficCashNote", (a.issue?.message || "계산할 수 없습니다.") + hint);
   } else {
     setText("ficCash", won(a.amountWon));
