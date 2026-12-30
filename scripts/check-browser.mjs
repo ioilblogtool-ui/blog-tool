@@ -14,6 +14,7 @@ const MAIN = [
   ["salary", "#currentAnnualInput", "60000000", "#currentTotalComp"],
   ["samsung-bonus", "#selfSalaryInput", "84000000", "#opiSummary", "3,948만 원"], // 8,400만 × 47%
   ["sk-hynix-bonus", "#selfSalaryInput", "96000000", "#totalSummary"],
+  ["lg-bonus", "#lgMonthlyBaseInput", "5000000", "#lgTotalPiGross", "1,300만원"], // 500만 × 260%
   ["samsung-electro-mechanics-bonus-calculator-2026", "#semb-slider-profit", "18000", "#semb-kpi-fund", "1,800억원"], // 1조 8천억 × 10%
   ["professor-salary-calculator-2026", '[name="pscTypeId"][value="private"]', "click", "#pscMonthlyValue"],
   ["teacher-salary-calculator", '[data-tsc="step"]', "20", "#tscMonthlyNet"],

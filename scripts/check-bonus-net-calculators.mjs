@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { bonusAfterTax } from "../public/scripts/bonus-net-core.js";
 import { bankBonus, estimateBase } from "../public/scripts/bank-bonus-core.js";
 import { AS_OF, BANK_PLANS, BANK_ROWS, FBC_META } from "../src/data/financeBonusComparison2026.ts";
+import { lgDivisions, lgRateLabel, LG_RATE_HISTORY } from "../src/data/lgCompensation.ts";
 import { calcHolidayBonus } from "../public/scripts/holiday-bonus-core.js";
 
 const errors = [];
@@ -44,6 +45,17 @@ for (const row of BANK_ROWS) {
 }
 if (FBC_META.seoTitle.length > 50) errors.push("은행 성과급 제목이 50자를 넘음");
 for (const old of ["연봉 대비 성과급 %", "재직자 후기·임협 보도", "국책은행 분위기"]) hasNot("은행 성과급", bankPage, old);
+
+// LG전자: 계산기·리포트·3년 표의 최근 지급률이 같고, 근거 없던 반기 PI 문구가 남지 않는다
+for (const slug of ["tools/lg-bonus", "reports/lg-bonus-2026"]) {
+  const html = page(slug);
+  for (const d of lgDivisions) has(`${slug} ${d.code}`, html, lgRateLabel(d));
+  for (const old of ["PI 100%", "Outperformance Bonus", "상반기 PI", "하반기 PI"]) hasNot(slug, html, old);
+}
+for (const [area, code] of [["생활가전", "HS"], ["TV·오디오", "MS"], ["전장", "VS"], ["냉난방공조", "ES"]]) {
+  const [row, d] = [LG_RATE_HISTORY.find((r) => r.area === area), lgDivisions.find((item) => item.code === code)];
+  if (row.y2025 !== lgRateLabel(d)) errors.push(`LG전자 ${area}: 3년 표 ${row.y2025}, 계산기 ${lgRateLabel(d)}`);
+}
 
 const holiday = (o) => calcHolidayBonus({ bonusGrossAmount: 500_000, annualSalary: 45_000_000, includeLocalIncomeTax: true, pensionHealthReflection: "notReflected", ...o });
 eq("명절 상여 소득세+지방세", holiday({}).incomeTax + holiday({}).localIncomeTax, 65_620, 10);

@@ -1,17 +1,20 @@
-export type LgDivisionCode = "HA" | "HE" | "VS" | "BS";
+// LG전자 경영성과급 자료. 계산기(tools/lg-bonus)와 리포트(reports/lg-bonus-2026)가 함께 쓴다.
+// 지급률은 회사가 사내 설명회에서 공지한 값을 언론이 보도한 것이다. 2026년분이 발표되면 LG_AS_OF 와 lgDivisions, LG_RATE_HISTORY 를 고친다.
+export const LG_AS_OF = "2026년 12월 30일";
+
+export type LgDivisionCode = "HS" | "MS" | "VS" | "ES";
 export type LgRankCode = "STAFF" | "ASSISTANT_MANAGER" | "MANAGER" | "DEPUTY_GM" | "GM";
-export type LgScenarioCode = "CONSERVATIVE" | "BASE" | "AGGRESSIVE";
+export type LgScenarioCode = "LOW" | "MID" | "HIGH";
 
 export interface LgDivisionConfig {
   code: LgDivisionCode;
   label: string;
-  fullName: string;
   description: string;
-  piRangeH1: { min: number; max: number };
-  piRangeH2: { min: number; max: number };
-  baseScenario: Record<LgScenarioCode, { h1: number; h2: number }>;
+  /** 2025년분(2026년 2월 지급) 지급률 범위, 월 기본급 대비 % */
+  low: number;
+  high: number;
+  profitQ3: string;
   trend: string;
-  badge: "추정" | "시뮬레이션";
 }
 
 export interface LgRankPreset {
@@ -19,15 +22,6 @@ export interface LgRankPreset {
   label: string;
   defaultMonthlyBase: number;
   defaultAnnualSalary: number;
-}
-
-export interface LgComparisonItem {
-  code: string;
-  label: string;
-  href: string;
-  monthlyMultiplier: number;
-  note: string;
-  color: string;
 }
 
 export interface LgRelatedLink {
@@ -45,67 +39,53 @@ export interface LgAffiliateProduct {
 
 export const lgDivisions: LgDivisionConfig[] = [
   {
-    code: "HA",
-    label: "H&A",
-    fullName: "Home Appliance & Air Solution",
-    description: "냉장고·세탁기·에어컨",
-    piRangeH1: { min: 50, max: 150 },
-    piRangeH2: { min: 50, max: 150 },
-    baseScenario: {
-      CONSERVATIVE: { h1: 50,  h2: 50  },
-      BASE:         { h1: 100, h2: 100 },
-      AGGRESSIVE:   { h1: 150, h2: 150 },
-    },
-    trend: "프리미엄 가전 실적 양호, PI 비교적 안정적",
-    badge: "추정",
+    code: "HS", label: "HS (생활가전)", description: "냉장고·세탁기·청소기",
+    low: 200, high: 320, profitQ3: "2,592억 원",
+    trend: "2026년 3분기 영업이익이 1년 전보다 줄었습니다. 소속 사업부에 따라 지급률이 다릅니다.",
   },
   {
-    code: "HE",
-    label: "HE",
-    fullName: "Home Entertainment",
-    description: "TV·모니터·사이니지",
-    piRangeH1: { min: 0, max: 100 },
-    piRangeH2: { min: 50, max: 150 },
-    baseScenario: {
-      CONSERVATIVE: { h1: 0,  h2: 50  },
-      BASE:         { h1: 50, h2: 100 },
-      AGGRESSIVE:   { h1: 100, h2: 150 },
-    },
-    trend: "TV 시장 수요 둔화, 연도별 변동 폭 큼",
-    badge: "추정",
+    code: "MS", label: "MS (TV·오디오)", description: "TV·모니터·오디오",
+    low: 47, high: 47, profitQ3: "1,467억 원",
+    trend: "2025년 적자로 지급률이 47%까지 떨어졌고, 2026년 3분기에는 흑자를 냈습니다.",
   },
   {
-    code: "VS",
-    label: "VS",
-    fullName: "Vehicle component Solutions",
-    description: "전기차 부품·인포테인먼트",
-    piRangeH1: { min: 0, max: 100 },
-    piRangeH2: { min: 0, max: 100 },
-    baseScenario: {
-      CONSERVATIVE: { h1: 0,  h2: 0  },
-      BASE:         { h1: 50, h2: 50 },
-      AGGRESSIVE:   { h1: 100, h2: 100 },
-    },
-    trend: "흑자 전환 과도기, PI 불확실",
-    badge: "추정",
+    code: "VS", label: "VS (전장)", description: "차량용 인포테인먼트·부품",
+    low: 539, high: 539, profitQ3: "1,903억 원",
+    trend: "2년 연속 지급률 1위입니다. 2026년 영업이익은 약 8,500억 원으로 전망됩니다.",
   },
   {
-    code: "BS",
-    label: "BS",
-    fullName: "Business Solutions",
-    description: "B2B·상업용 디스플레이",
-    piRangeH1: { min: 50, max: 125 },
-    piRangeH2: { min: 50, max: 150 },
-    baseScenario: {
-      CONSERVATIVE: { h1: 50, h2: 50  },
-      BASE:         { h1: 75, h2: 100 },
-      AGGRESSIVE:   { h1: 125, h2: 150 },
-    },
-    trend: "B2B 사업 안정적, PI 중간 수준 꾸준",
-    badge: "추정",
+    code: "ES", label: "ES (냉난방공조)", description: "에어컨·상업용 공조·데이터센터 냉각",
+    low: 215, high: 445, profitQ3: "872억 원",
+    trend: "2026년 3분기 영업이익이 1년 전보다 줄었습니다. 사업부별 차이가 가장 큽니다.",
   },
 ];
 
+/** 실적 연도별 지급률 (다음 해 2월 지급). 2024년 말 조직 개편으로 H&A·HE·BS 가 HS·MS·ES 등으로 바뀌었다. */
+export const LG_RATE_HISTORY = [
+  { area: "생활가전", y2023: "445~665%", y2024: "170~470%", y2025: "200~320%", note: "2024년분까지 에어컨 포함(H&A)" },
+  { area: "TV·오디오", y2023: "200~300%", y2024: "80~140%", y2025: "47%", note: "HE → MS" },
+  { area: "전장", y2023: "455~500%", y2024: "510%", y2025: "539%", note: "VS" },
+  { area: "냉난방공조", y2023: "생활가전에 포함", y2024: "370%", y2025: "215~445%", note: "2024년분은 H&A 에어솔루션사업부" },
+  { area: "B2B(BS)", y2023: "135~185%", y2024: "50%", y2025: "-", note: "조직 개편으로 없어짐" },
+];
+
+export const LG_PAY_DATES = [
+  { year: "2023년분", notice: "2024년 1월 26일", pay: "2024년 2월 2일" },
+  { year: "2024년분", notice: "2025년 1월 24일", pay: "2025년 2월 5일" },
+  { year: "2025년분", notice: "2026년 1월 30일", pay: "2026년 2월 10일" },
+  { year: "2026년분", notice: "발표 전", pay: "2027년 2월 초 예상" },
+];
+
+export const LG_SOURCES = [
+  { label: "뉴스핌: 2025년도 지급률 VS 539%·MS 47% (2026.1.30)", href: "https://www.newspim.com/news/view/20260130001262" },
+  { label: "아시아경제: LG전자 2025년도 경영성과급 확정 공지 (2026.1.30)", href: "https://view.asiae.co.kr/article/2026013019212990183" },
+  { label: "전자신문: 2024년도 사업부별 지급률 (2025.1.24)", href: "https://www.etnews.com/20250124000234" },
+  { label: "한경비즈니스: 2023년도 지급률 (2024.1.27)", href: "https://magazine.hankyung.com/business/article/202401275508b" },
+  { label: "이투데이: 2026년 3분기 사업본부별 실적 (2026.10.28)", href: "https://m.etoday.co.kr/news/view/2641303" },
+  { label: "비즈니스포스트: 2026년 4분기·전장 연간 전망 (2026.11.2)", href: "https://www.businesspost.co.kr/BP?command=article_view&num=450915" },
+];
+
+// 직급별 월 기본급·연봉은 공개 자료가 아닌 예시값이다.
 export const lgRankPresets: LgRankPreset[] = [
   { code: "STAFF",             label: "사원", defaultMonthlyBase: 3200000,  defaultAnnualSalary: 55000000  },
   { code: "ASSISTANT_MANAGER", label: "대리", defaultMonthlyBase: 4000000,  defaultAnnualSalary: 70000000  },
@@ -115,44 +95,16 @@ export const lgRankPresets: LgRankPreset[] = [
 ];
 
 export const lgScenarioOptions: Array<{ code: LgScenarioCode; label: string }> = [
-  { code: "CONSERVATIVE", label: "보수적" },
-  { code: "BASE",         label: "기준"   },
-  { code: "AGGRESSIVE",   label: "낙관적" },
+  { code: "LOW", label: "최저" },
+  { code: "MID", label: "중간" },
+  { code: "HIGH", label: "최고" },
 ];
 
-// 동일 월 기본급 기준 연간 성과급 배율 (추정, 시뮬레이션)
-export const lgComparisonItems: LgComparisonItem[] = [
-  {
-    code: "SAMSUNG_DS",
-    label: "삼성전자 DS",
-    href: "/tools/samsung-bonus/",
-    monthlyMultiplier: 7.14,
-    note: "OPI 47%+TAI 추정 기준",
-    color: "#1E429F",
-  },
-  {
-    code: "SK_HYNIX",
-    label: "SK하이닉스",
-    href: "/tools/sk-hynix-bonus/",
-    monthlyMultiplier: 18.68,
-    note: "PS 2,964%+PI 기준",
-    color: "#0F6E56",
-  },
-  {
-    code: "HYUNDAI",
-    label: "현대자동차",
-    href: "/tools/hyundai-bonus/",
-    monthlyMultiplier: 3.3,
-    note: "성과급 3.3배 추정 기준",
-    color: "#B45309",
-  },
-];
+/** 2025년분 지급률 범위에서 고른 위치의 지급률(%) */
+export const lgRate = (division: LgDivisionConfig, scenario: LgScenarioCode) =>
+  scenario === "LOW" ? division.low : scenario === "HIGH" ? division.high : (division.low + division.high) / 2;
 
-export const LG_NEXT_CALCULATOR: LgRelatedLink = {
-  href: "/tools/bonus-after-tax-calculator/",
-  label: "성과급 세후 실수령",
-  desc: "LG전자 PI 세전 금액을 넣으면 세후 실수령액을 바로 계산합니다.",
-};
+export const lgRateLabel = ({ low, high }: LgDivisionConfig) => (low === high ? `${low}%` : `${low}~${high}%`);
 
 export const LG_RELATED_CALCULATORS: LgRelatedLink[] = [
   { href: "/tools/bonus-simulator/",                   label: "대기업 성과급 시뮬레이터",  desc: "삼성·SK하이닉스·현대차 4개사 비교" },
@@ -160,19 +112,6 @@ export const LG_RELATED_CALCULATORS: LgRelatedLink[] = [
   { href: "/tools/sk-hynix-bonus/",                    label: "SK하이닉스 성과급 계산기",   desc: "PS·PI 실수령 계산" },
   { href: "/tools/hyundai-bonus/",                     label: "현대차 성과급 계산기",       desc: "임단협 패키지 계산" },
   { href: "/reports/corporate-bonus-comparison-2026/", label: "2026 대기업 성과급 비교",    desc: "리포트 보기" },
-];
-
-export const LG_EXTERNAL_REFERENCE_LINKS = [
-  {
-    url: "https://dart.fss.or.kr/",
-    title: "금융감독원 전자공시시스템 (DART)",
-    desc: "LG전자 사업보고서·분기보고서에서 사업부별 영업이익을 확인할 수 있습니다.",
-  },
-  {
-    url: "https://www.nts.go.kr/",
-    title: "국세청 홈택스",
-    desc: "근로소득세 원천징수 안내를 통해 세후 금액 추정의 기준을 확인하세요.",
-  },
 ];
 
 export const LG_AFFILIATE_PRODUCTS: LgAffiliateProduct[] = [

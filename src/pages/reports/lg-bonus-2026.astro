@@ -6,15 +6,12 @@ import InfoNotice from "../../components/InfoNotice.astro";
 import SeoContent from "../../components/SeoContent.astro";
 import {
   LG_BONUS_REPORT_META,
-  LG_DIVISION_ROWS,
   LG_RANK_ROWS,
-  LG_COMPANY_COMPARE,
   LG_BONUS_STRUCTURE,
   LG_BONUS_FAQ,
   LG_BONUS_RELATED,
-  formatManwon,
-  formatOkman,
 } from "../../data/lgBonusReport2026";
+import { LG_PAY_DATES, LG_RATE_HISTORY, LG_SOURCES, lgDivisions, lgRateLabel } from "../../data/lgCompensation";
 import "../../styles/scss/pages/_lg-bonus-2026.scss";
 
 const siteUrl = "https://bigyocalc.com";
@@ -45,7 +42,7 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  title={`${LG_BONUS_REPORT_META.title} | 비교계산소`}
+  title={LG_BONUS_REPORT_META.title}
   description={LG_BONUS_REPORT_META.description}
   jsonLd={jsonLd}
 >
@@ -53,113 +50,91 @@ const jsonLd = {
 
   <main class="container page-shell report-page lgb26-page" data-report="lg-bonus-2026">
     <CalculatorHero
-      eyebrow="LG전자 성과급 리포트"
-      title={LG_BONUS_REPORT_META.title}
-      description="H&A·HE·VS·BS 사업부별 PI 지급률 추정, 직급별 예상 수령액, 삼성전자·SK하이닉스·현대차와 총보상 비교를 한 페이지에서 정리합니다."
+      eyebrow="LG전자 성과급"
+      title="LG전자 성과급 지급률과 지급일"
+      description="2026년 2월에 나온 성과급은 전장 539%, TV 47%로 사업본부별 차이가 컸습니다. 3년 치 지급률과 2027년 지급 예상 시기를 정리했습니다."
     />
 
     <InfoNotice
-      title="성과급 추정 수치 안내"
+      title="먼저 확인하세요"
       lines={[
-        "이 페이지의 PI 지급률·금액은 공식 확정값이 아닌 추정 시나리오입니다.",
-        "실제 지급액은 회사 확정안, 개인 기준급, 직급, 재직 조건, 세금·공제 조건에 따라 달라집니다.",
-        `기준: ${LG_BONUS_REPORT_META.updatedAt} 추정`,
+        `2027년에 나올 2026년분 지급률은 ${LG_BONUS_REPORT_META.updatedAt} 현재 발표 전입니다.`,
+        "지급률은 회사가 사내에 공지한 값을 언론이 보도한 것입니다.",
+        "직급별 금액은 예시 기본급으로 계산한 추정입니다.",
       ]}
     />
 
-    <!-- 사업부별 PI 비교 -->
-    <section class="lgb26-section" aria-label="사업부별 PI 비교">
-      <h2 class="lgb26-section-title">사업부별 PI 지급률 비교 <span class="lgb26-badge">추정</span></h2>
-      <p class="lgb26-section-desc">
-        LG전자 PI는 반기별 지급이며, 각 사업부 영업이익 달성률에 연동됩니다. 같은 직급이라도 소속 사업부에 따라 지급률 차이가 큽니다.
-      </p>
-
+    <section class="lgb26-section" aria-label="사업본부별 최근 지급률">
+      <h2 class="lgb26-section-title">사업본부별 최근 지급률 <span class="lgb26-badge">2025년분 · 2026년 2월 지급</span></h2>
       <div class="lgb26-division-grid">
-        {LG_DIVISION_ROWS.map((div) => {
-          const annualBase = div.piH1.base + div.piH2.base;
-          const annualConservative = div.piH1.conservative + div.piH2.conservative;
-          const annualAggressive = div.piH1.aggressive + div.piH2.aggressive;
-          return (
-            <article class="lgb26-division-card">
-              <div class="lgb26-division-header">
-                <span class="lgb26-division-code">{div.name}</span>
-                <span class="lgb26-division-product">{div.product}</span>
-              </div>
-              <div class="lgb26-pi-row">
-                <span class="lgb26-pi-label">보수</span>
-                <span class="lgb26-pi-value lgb26-pi-value--low">{annualConservative}%</span>
-              </div>
-              <div class="lgb26-pi-row lgb26-pi-row--base">
-                <span class="lgb26-pi-label">기준</span>
-                <span class="lgb26-pi-value lgb26-pi-value--base">{annualBase}%</span>
-              </div>
-              <div class="lgb26-pi-row">
-                <span class="lgb26-pi-label">낙관</span>
-                <span class="lgb26-pi-value lgb26-pi-value--high">{annualAggressive}%</span>
-              </div>
-              <p class="lgb26-division-trend">{div.trend}</p>
-              <p class="lgb26-division-highlight">{div.highlight}</p>
-            </article>
-          );
-        })}
+        {lgDivisions.map((d) => (
+          <article class="lgb26-division-card">
+            <div class="lgb26-division-header">
+              <span class="lgb26-division-code">{d.label}</span>
+              <span class="lgb26-division-product">{d.description}</span>
+            </div>
+            <div class="lgb26-pi-row lgb26-pi-row--base">
+              <span class="lgb26-pi-value lgb26-pi-value--base">기본급의 {lgRateLabel(d)}</span>
+            </div>
+            <p class="lgb26-division-trend">2026년 3분기 영업이익 {d.profitQ3}</p>
+            <p class="lgb26-division-highlight">{d.trend}</p>
+          </article>
+        ))}
       </div>
     </section>
 
-    <!-- 직급별 예상 수령액 (H&A 기준) -->
-    <section class="lgb26-section" aria-label="직급별 예상 PI 수령액">
-      <h2 class="lgb26-section-title">직급별 예상 PI 수령액 <span class="lgb26-badge">H&A 기준 추정</span></h2>
-      <p class="lgb26-section-desc">
-        H&A 사업부 기준 PI 100%+100% 시나리오(연 200%)를 적용한 세전 예상 금액입니다. 세후 실수령은 약 15~25% 낮아집니다.
-      </p>
-
+    <section class="lgb26-section" aria-label="연도별 지급률">
+      <h2 class="lgb26-section-title">3년 치 지급률 비교</h2>
+      <p class="lgb26-section-desc">실적 연도 기준이며 다음 해 2월에 지급됐습니다. 2024년 말 조직 개편으로 이름과 담당 제품이 바뀌어 분야별로 묶었습니다.</p>
       <div class="lgb26-table-wrap">
         <table class="lgb26-table">
-          <thead>
-            <tr>
-              <th>직급</th>
-              <th>월 기본급</th>
-              <th>연봉 (추정)</th>
-              <th>PI 상반기</th>
-              <th>PI 하반기</th>
-              <th>연간 PI 합계</th>
-              <th>총보상 (추정)</th>
-            </tr>
-          </thead>
+          <thead><tr><th>분야</th><th>2023년분</th><th>2024년분</th><th>2025년분</th><th>비고</th></tr></thead>
           <tbody>
-            {LG_RANK_ROWS.map((row) => (
+            {LG_RATE_HISTORY.map((row) => (
               <tr>
-                <td class="lgb26-td-rank">{row.rank}</td>
-                <td>{formatManwon(row.monthlyBase)}</td>
-                <td>{formatManwon(row.annualSalary)}</td>
-                <td>{formatManwon(row.piH1Base)}</td>
-                <td>{formatManwon(row.piH2Base)}</td>
-                <td class="lgb26-td-emphasis">{formatManwon(row.piAnnualBase)}</td>
-                <td class="lgb26-td-total">{formatOkman(row.totalCompBase)}</td>
+                <td class="lgb26-td-rank">{row.area}</td>
+                <td>{row.y2023}</td><td>{row.y2024}</td><td class="lgb26-td-emphasis">{row.y2025}</td><td>{row.note}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p class="lgb26-table-note">* 세전 기준. 실제 세후 금액은 <a href="/tools/bonus-after-tax-calculator/">성과급 세후 계산기</a>에서 확인하세요.</p>
     </section>
 
-    <!-- 타사 비교 -->
-    <section class="lgb26-section" aria-label="주요 대기업 성과급 비교">
-      <h2 class="lgb26-section-title">주요 대기업 성과급 비교</h2>
-      <p class="lgb26-section-desc">
-        LG전자 PI는 금액 기준으로 반도체 기업보다 낮지만, 연봉 기본값이 높고 지급 안정성이 상대적으로 높습니다.
-      </p>
-      <div class="lgb26-compare-grid">
-        {LG_COMPANY_COMPARE.map((row) => (
-          <a href={row.href} class={`lgb26-compare-card${row.highlight ? " lgb26-compare-card--highlight" : ""}`}>
-            <div class="lgb26-compare-company">{row.company}</div>
-            <div class="lgb26-compare-bonus">{row.bonusLabel}</div>
-            <div class="lgb26-compare-amount">{row.annualBonus}</div>
-            <div class="lgb26-compare-multiple">{row.piMultiple}</div>
-            <div class="lgb26-compare-note">{row.note}</div>
-          </a>
-        ))}
+    <section class="lgb26-section" aria-label="지급일">
+      <h2 class="lgb26-section-title">발표일과 지급일</h2>
+      <div class="lgb26-table-wrap">
+        <table class="lgb26-table">
+          <thead><tr><th>실적 연도</th><th>지급률 공지</th><th>지급일</th></tr></thead>
+          <tbody>
+            {LG_PAY_DATES.map((row) => (
+              <tr><td class="lgb26-td-rank">{row.year}</td><td>{row.notice}</td><td>{row.pay}</td></tr>
+            ))}
+          </tbody>
+        </table>
       </div>
+      <p class="lgb26-table-note">2027년 지급일은 최근 3년 흐름으로 본 예상이며 회사 발표가 아닙니다.</p>
+    </section>
+
+    <section class="lgb26-section" aria-label="직급별 예상 금액">
+      <h2 class="lgb26-section-title">2025년분 지급률이 그대로면 얼마일까 <span class="lgb26-badge">추정</span></h2>
+      <p class="lgb26-section-desc">세전 금액입니다. 지급률이 범위로 나온 사업본부는 가운데 값(생활가전 260%, 냉난방공조 330%)을 썼습니다.</p>
+      <div class="lgb26-table-wrap">
+        <table class="lgb26-table">
+          <thead><tr><th>직급</th><th>월 기본급 예시</th>{lgDivisions.map((d) => <th>{d.label}</th>)}<th>전장 세후</th></tr></thead>
+          <tbody>
+            {LG_RANK_ROWS.map((row) => (
+              <tr>
+                <td class="lgb26-td-rank">{row.rank}</td>
+                <td>{row.monthlyBase}</td>
+                {row.gross.map((g) => <td>{g.label}</td>)}
+                <td class="lgb26-td-emphasis">{row.vsNet}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="lgb26-table-note">내 기본급으로는 <a href="/tools/lg-bonus/">LG전자 성과급 계산기</a>에서 확인하세요. 세후는 2027년 보험료율, 1인 가구 기준입니다.</p>
     </section>
 
     <!-- 성과급 구조 설명 -->
@@ -188,15 +163,22 @@ const jsonLd = {
       </div>
     </section>
 
+    <section class="lgb26-section" aria-label="출처">
+      <h2 class="lgb26-section-title">참고한 보도</h2>
+      <ul>
+        {LG_SOURCES.map((item) => <li><a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a></li>)}
+      </ul>
+    </section>
+
     <SeoContent
-      introTitle="LG전자 성과급 PI 완전 정리"
+      introTitle="LG전자 성과급, 2027년에는 어떻게 될까"
       intro={[
-        "LG전자 성과급은 반기별 PI(Performance Incentive)로 지급됩니다. 상반기(1~6월) 실적은 7~8월, 하반기(7~12월) 실적은 이듬해 1~2월에 지급되는 구조입니다. 기본급 대비 지급률로 결정되며, 사업부별 영업이익 달성률이 핵심 변수입니다.",
-        "H&A(가전) 사업부는 프리미엄 제품 판매 호조로 PI 안정성이 높고, VS(전기차 부품)는 흑자 전환 과도기로 변동성이 큽니다. HE(TV)는 글로벌 TV 수요에 따라 연도별 편차가 있으며, BS(B2B)는 안정적인 수주 기반으로 변동 폭이 작은 편입니다.",
-        "같은 직급이라도 사업부에 따라 수백만 원 이상 차이가 날 수 있어, 이직·전직 시 소속 사업부별 PI 이력을 함께 고려하는 것이 중요합니다. 세후 실수령 계산은 성과급 세후 계산기에서 본인 기준급과 PI 금액을 직접 입력해 확인하세요.",
-        "이 리포트의 PI 지급률과 사업부별 추세는 보도와 업계 추정을 기반으로 한 참고치이며, LG전자의 공식 발표 지급률이 아닙니다. 정확한 PI 지급률과 지급 시기는 회사의 공식 발표를 통해 확인하는 것이 안전합니다.",
+        "LG전자 경영성과급은 전년도 실적을 평가해 1년에 한 번 지급합니다. 사업본부별 지급률을 월 기본급에 곱하는 방식이라 같은 직급이라도 어느 사업본부에 있느냐에 따라 금액이 크게 달라집니다. 2025년분은 전장 539%, TV 47%로 약 11배 차이가 났습니다.",
+        "3년을 비교하면 흐름이 분명합니다. 생활가전은 최대 665%에서 470%, 320%로 내려왔고 TV도 300%, 140%, 47%로 낮아졌습니다. 반대로 전장은 500% 안팎에서 510%, 539%로 올라 2년 연속 가장 높았습니다.",
+        "2026년 실적은 엇갈립니다. 3분기까지 전사 누적 영업이익은 4조 347억 원으로 1년 전보다 55.9% 늘었습니다. 전장은 연간 약 8,500억 원이 예상되고 TV는 3분기에 1,467억 원 흑자를 냈지만, 생활가전과 냉난방공조는 3분기 이익이 줄었습니다.",
+        "그래도 지급률을 미리 단정하기는 어렵습니다. 영업이익 금액뿐 아니라 연초 목표를 얼마나 달성했는지와 경쟁력, 브랜드 기여도를 함께 평가하기 때문입니다. 2026년분 지급률은 2027년 1월 말 공지를 확인하세요.",
       ]}
-      faq={LG_BONUS_FAQ.map((f) => ({ question: f.question, answer: f.answer }))}
+      faq={LG_BONUS_FAQ}
     />
   </main>
 </BaseLayout>
