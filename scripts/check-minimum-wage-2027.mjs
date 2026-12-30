@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { SOCIAL_INSURANCE_RULES as rules } from "../src/data/socialInsuranceRules.ts";
 import { MW27_COUNTRIES, MW27_CURRENT, MW27_YEARS } from "../src/data/minimumWage2027.ts";
-import { calculateMinimumWagePay, compareCountries, monthlyPaidHours, weeklyHolidayHours } from "../public/scripts/minimum-wage-2027-core.js";
+import { calculateMinimumWagePay, compareCountries, insuranceCoverage, monthlyPaidHours, weeklyHolidayHours } from "../public/scripts/minimum-wage-2027-core.js";
 
 const pay = (hoursPerDay, daysPerWeek, includeWeeklyHoliday = true) =>
   calculateMinimumWagePay({ hourly: MW27_CURRENT.hourly, hoursPerDay, daysPerWeek, includeWeeklyHoliday }, rules);
@@ -25,12 +25,32 @@ assert.equal(monthlyPaidHours(40, false), 174);
 assert.equal(pay(4, 5).gross, 1_112_800);
 assert.equal(pay(8, 3).gross, 1_337_500);
 
-// 주 15시간 미만은 세후를 내지 않는다
-assert.equal(pay(4, 3).gross, 556_400);
-assert.equal(pay(4, 3).net, null);
+// 월 60시간 미만: 국민연금·건강보험 없이 고용보험만 뺀다
 assert.equal(pay(3, 5).net, 745_470);
+const deductions = (p) => [p.pension, p.health, p.longTermCare, p.employment, p.tax, p.net];
+assert.equal(pay(4, 3).gross, 556_400);
+assert.deepEqual(deductions(pay(4, 3)), [0, 0, 0, 5_560, 2_320, 548_520]); // 연 6,676,800 − 공제 4,170,720 − 1,500,000 − 66,720 = 939,360 × 6% × 45% ÷ 12 = 2,110 + 지방세 210
 assert.equal(pay(2, 2).gross, 181_900);
-assert.equal(pay(2, 2).net, null);
+assert.equal(pay(2, 2).net, 180_090); // 181,900 × 1% = 1,819 → 1,810원
+
+// 가입 기준 경계
+const covered = (weeklyHours, gross, year, threeMonths) => {
+  const c = insuranceCoverage({ weeklyHours, gross, year, threeMonths });
+  return [c.pension, c.health, c.employment].map(Number).join("");
+};
+assert.equal(covered(13.5, 799_999, "2027", false), "000"); // 월 58.7시간
+assert.equal(covered(13.5, 800_000, "2027", false), "001");
+assert.equal(covered(13.5, 799_999, "2027", true), "001", "3개월 이상이면 80만원 미만도 가입");
+assert.equal(covered(14, 652_700, "2027", false), "110"); // 월 60.8시간
+assert.equal(covered(20, 799_999, "2027", false), "110", "2027년에는 시간이 길어도 보수로 따진다");
+assert.equal(covered(20, 799_999, "2026", false), "111");
+assert.equal(covered(14, 5_000_000, "2026", false), "110", "2026년에는 주 15시간 미만이면 보수가 많아도 제외");
+assert.equal(covered(14, 652_700, "2026", true), "111");
+assert.equal(covered(10, 2_199_999, "2027", false), "001");
+assert.equal(covered(10, 2_200_000, "2027", false), "101");
+// 시급 14,000원 × 주 13.5시간(월 59시간) = 826,000원 → 고용보험 8,260원
+const paid = calculateMinimumWagePay({ hourly: 14_000, hoursPerDay: 4.5, daysPerWeek: 3, includeWeeklyHoliday: true, threeMonths: false }, rules);
+assert.deepEqual([paid.gross, ...deductions(paid)], [826_000, 0, 0, 0, 8_260, 7_040, 810_700]);
 
 // 2026년: 합치기 전 2026 계산기와 같은 값
 const pay2026 = (hourly, hoursPerDay = 8, daysPerWeek = 5) => calculateMinimumWagePay({ hourly, hoursPerDay, daysPerWeek, includeWeeklyHoliday: true, year: "2026" }, rules);
@@ -58,7 +78,7 @@ for (const [year, label] of Object.entries(MW27_YEARS)) {
   assert.equal(label.employment, `${((employment.num / employment.den) * 100).toFixed(1)}%`);
 }
 const html = readFileSync("dist/tools/minimum-wage-2027/index.html", "utf8");
-for (const text of ['id="y2026"', 'data-mw27-year="2026"', "1,915,790원", "1,977,540원", "+61,750원", "고용보험 1.0%"]) assert.ok(html.includes(text), `화면에 ${text} 없음`);
+for (const text of ['id="y2026"', 'data-mw27-year="2026"', "1,915,790원", "1,977,540원", "+61,750원", "고용보험 1.0%", "548,520원", "3개월 이상 계속 일함"]) assert.ok(html.includes(text), `화면에 ${text} 없음`);
 
 const { byUsd, byBigmac } = compareCountries(MW27_COUNTRIES);
 assert.deepEqual(byUsd.map((c) => c.country), ["영국", "독일", "프랑스", "일본", "미국", "한국"]);
