@@ -22,12 +22,12 @@ export const WATCH_ITEMS = [
   },
   {
     id: "unemployment-cap", name: "실업급여 1일 상한액", kind: "법령", law: "고용보험법시행령", article: "제68조", expect: "11만3500원",
-    note: "상한액은 이 금액의 60%입니다(11만 3,500원이면 68,100원). 하한액(최저임금의 80%)도 함께 바꾸세요.",
+    note: "상한액은 이 금액의 60%입니다(11만 3,500원이면 68,100원). 사이트의 2027년 값은 의결된 개정안(최저임금 × 8시간의 1,000분의 1,374)으로 구한 70,568원입니다. 공포된 조문과 같은지 확인하고 \"추정\" 표시를 고치세요.",
     pages: ["/tools/unemployment-benefit-calculator/"],
   },
   {
     id: "employment-insurance-rate", name: "고용보험료율(실업급여)", kind: "법령", law: "고용보험및산업재해보상보험의보험료징수등에관한법률시행령", article: "제12조", expect: "실업급여의 보험료율: 1천분의 18",
-    note: "근로자 부담은 절반입니다(1천분의 18이면 0.9%).",
+    note: "근로자 부담은 절반입니다. 사이트의 2027년 값은 의결된 1.0%(1천분의 20)입니다. 공포된 값과 같으면 시행 예정이라는 문구와 4대보험 계산기의 1.0% 옵션을 정리하세요.",
     pages: ["/tools/four-insurance-calculator/", "/tools/salary/", "/tools/minimum-wage-2027/", "/reports/employee-tax-insurance-rates-2027/"],
   },
   {

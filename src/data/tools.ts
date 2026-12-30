@@ -541,14 +541,14 @@ export const tools: ToolMeta[] = [
   {
     slug: "unemployment-benefit-calculator",
     title: "실업급여 계산기 2027",
-    description: "평균임금, 고용보험 가입기간, 나이, 퇴사 사유를 입력해 2027년 하한액을 반영한 예상 구직급여액과 수급기간을 계산합니다.",
+    description: "평균임금, 고용보험 가입기간, 나이, 퇴사 사유를 입력해 2027년 상한·하한액을 반영한 예상 구직급여액과 수급기간을 계산합니다.",
     order: 4.6,
     eyebrow: "구직급여",
     category: "연봉·이직",
     iframeReady: true,
     badges: ["2027", "퇴사"],
     previewStats: [
-      { label: "2027 하한", value: "68,480원" },
+      { label: "2027 하루", value: "68,480~70,568원" },
       { label: "수급기간", value: "120~270일" }
     ]
   },

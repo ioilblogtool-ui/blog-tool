@@ -12,11 +12,11 @@ const near = (won, expectedMan, label) => assert.ok(Math.abs(won / 1e4 - expecte
 
 // 1. 설계 사례: 연봉, 단가, 개월, 경비 → 정규직, 프리랜서, 본전 단가, 본전 개월
 for (const [name, salary, rate, months, cost, emp, free, evenRate, evenMonths] of [
-  ["A", 7200, 1000, 10, 0, 6508, 6848, 950, 9.5],
-  ["B", 7200, 1000, 10, 600, 6508, 6443, 1010, 10.1],
-  ["C", 7200, 1000, 12, 600, 6508, 7707, 841, 10.1],
-  ["D", 5000, 650, 10, 600, 4664, 4194, 723, 11.12],
-  ["E", 10000, 1200, 10, 600, 8688, 7707, 1374, 11.45],
+  ["A", 7200, 1000, 10, 0, 6502, 6848, 949, 9.49],
+  ["B", 7200, 1000, 10, 600, 6502, 6443, 1009, 10.09],
+  ["C", 7200, 1000, 12, 600, 6502, 7707, 841, 10.09],
+  ["D", 5000, 650, 10, 600, 4660, 4194, 722, 11.11],
+  ["E", 10000, 1200, 10, 600, 8680, 7707, 1372, 11.44],
 ]) {
   const e = calcEmployee({ salary: salary * 1e4 });
   const input = { rate: rate * 1e4, months, cost: cost * 1e4 };
@@ -38,6 +38,8 @@ close(FREELANCER_2027.pensionRate, total.num / total.den);
 const health = HEALTH_INSURANCE_RULES_BY_YEAR[2027];
 close(FREELANCER_2027.healthRate, health.healthRate.value);
 assert.equal(FREELANCER_2027.propertyPointPrice, health.regionalPointPrice.value);
+assert.equal(FREELANCER_2027.healthMonthlyMax, health.employeeLimits.value.upper / 2);
+assert.equal(FREELANCER_2027.healthMonthlyMin, health.employeeLimits.value.lower);
 
 // 3. 경계값
 const zero = calcFreelancer({ rate: 0, months: 10, cost: 6e6 });
@@ -68,7 +70,7 @@ near(flat.freelancer, (calcFreelancer({ rate: 1e7, months: 10, cost: 6e6 }).tota
 const file = `dist/tools/${FVE_META.slug}/index.html`;
 if (existsSync(file)) {
   const html = readFileSync(file, "utf8");
-  assert.ok(html.includes("1,010만원"), "본문에 본전 단가가 있음");
+  assert.ok(html.includes("1,009만원"), "본문에 본전 단가가 있음");
   assert.ok(html.includes(`id="fveSalary"`) && html.includes(`value="${FVE_DEFAULTS.salary}"`));
   assert.ok(!/NaN|undefined만/.test(html), "잘못된 숫자 없음");
   assert.ok([...FVE_INTRO, ...FVE_FAQ.map((x) => x.answer)].every((s) => !s.includes("NaN")));

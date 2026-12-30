@@ -18,7 +18,14 @@ for (const [basis, pension] of [[409999, 20500], [410000, 20500], [410999, 20500
   const estimate = estimateSalaryForYear((basis + 200000) * 12, "2027", rules);
   assert.equal(estimate.pension, pension);
 }
-assert.equal(estimateSalaryForYear(3e6, "2027", rules), null);
+// 과세 월급 50,000원: 국민연금 하한 41만원 × 5%, 건강보험 하한 10,080원, 장기요양 13.90%, 고용보험 1.0%
+{
+  const { pension, health, longTermCare, employment } = estimateSalaryForYear(3e6, "2027", rules);
+  assert.deepEqual([pension, health, longTermCare, employment], [20_500, 10_080, 1_400, 500]);
+}
+assert.equal(estimateSalaryForYear(2.4e6, "2027", rules), null);
+// 과세 월급 2억원: 건강보험은 상한 4,715,790원
+assert.equal(estimateSalaryForYear(200_200_000 * 12, "2027", rules).health, 4_715_790);
 
 for (const grossPayWon of [2500000, 4166667, 12500000]) {
   const insurance = calculatePeriod({
@@ -30,7 +37,7 @@ for (const grossPayWon of [2500000, 4166667, 12500000]) {
   }, rules);
   const estimate = estimateSalaryForYear(grossPayWon * 12, "2027", rules);
   assert.deepEqual([estimate.pension, estimate.health, estimate.longTermCare], insurance.items.slice(0, 3).map((item) => item.employeeWon));
-  assert.equal(estimate.employment, Math.floor((grossPayWon - 200000) * 9 / 10000) * 10);
+  assert.equal(estimate.employment, Math.floor((grossPayWon - 200000) * 10 / 10000) * 10);
   assert.equal(estimate.insuranceTotal - estimate.employment, insurance.verifiedSubtotalWon);
 }
 // 연봉이 오르면 월 실수령도 올라야 한다 (구간별 세율을 월급 전체에 곱하던 오류 방지).

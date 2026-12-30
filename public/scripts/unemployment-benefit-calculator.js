@@ -136,11 +136,8 @@ import { calcDailyBenefit, rulesFor } from "./unemployment-benefit-core.js?v=202
   function buildInterpretation(input, result) {
     const rules = rulesFor(input.leaveDate);
     const year = rules.minimumWage === 10700 ? 2027 : 2026;
-    const floorOverCap = result.floor >= rules.dailyCap && result.baseDailyBenefit > result.floor;
     const limitMessages = {
-      floor: floorOverCap
-        ? `${year}년 1일 하한액 ${formatMoney(result.floor)}이 현행 상한액 ${formatMoney(rules.dailyCap)}보다 높아 하한액이 적용됐습니다. 상한액을 올리는 개정안이 확정되면 이보다 늘 수 있습니다.`
-        : `평균임금의 60%가 ${year}년 1일 하한액 ${formatMoney(result.floor)}(1일 ${input.dailyWorkHours}시간 기준)보다 낮아 하한액이 적용됐습니다.`,
+      floor: `평균임금의 60%가 ${year}년 1일 하한액 ${formatMoney(result.floor)}(1일 ${input.dailyWorkHours}시간 기준)보다 낮아 하한액이 적용됐습니다.`,
       cap: `평균임금의 60%가 ${year}년 1일 상한액 ${formatMoney(rules.dailyCap)}을 초과해 상한액이 적용됐습니다.`,
       standard: "평균임금의 60%가 상한·하한 범위 안에 있어 평균임금 기준 금액이 적용됐습니다.",
     };

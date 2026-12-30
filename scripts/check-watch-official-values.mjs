@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { UNEMPLOYMENT_BENEFIT_2026 } from "../src/data/unemploymentBenefitCalculator.ts";
 import { PAYROLL_2026, PAYROLL_2027 } from "../public/scripts/payroll-estimate-2026-core.js";
+import { UB_2027 } from "../public/scripts/unemployment-benefit-core.js";
 import { Unreachable, WATCH_ITEMS, judge, main, notice, readArticle, readVersion } from "./watch-official-values.mjs";
 
 const item = (id) => WATCH_ITEMS.find((entry) => entry.id === id);
@@ -17,7 +18,11 @@ for (const entry of WATCH_ITEMS) {
 // 2. 사이트 값을 바꾸면 감시 기준도 함께 바꾸게 한다
 const digits = (text) => Number(text.replace(/[^\d]/g, ""));
 assert.equal(digits(item("unemployment-cap").expect.replace("만", "")) * 0.6, UNEMPLOYMENT_BENEFIT_2026.dailyCap);
-assert.equal(digits(item("employment-insurance-rate").expect.split("1천분의")[1]) / 2000, PAYROLL_2027.employmentRate);
+// 공포 전이라 지금 조문은 아직 2026년 요율이다. 2027년 값은 알림 문구의 숫자와 맞춘다
+const employmentWatch = item("employment-insurance-rate");
+assert.equal(digits(employmentWatch.expect.split("1천분의")[1]) / 2000, PAYROLL_2026.employmentRate);
+assert.ok(employmentWatch.note.includes(`${(PAYROLL_2027.employmentRate * 100).toFixed(1)}%(1천분의 ${PAYROLL_2027.employmentRate * 2000})`));
+assert.ok(item("unemployment-cap").note.includes(`${UB_2027.dailyCap.toLocaleString("ko-KR")}원`));
 assert.ok(Math.abs(digits(item("health-insurance-rate").expect.split("1만분의")[1]) / 20000 - PAYROLL_2026.healthRate) < 1e-9);
 
 // 3. 화면 읽기와 판정

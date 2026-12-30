@@ -47,7 +47,7 @@ import { formatTopPercent, leagueTopPercent } from "./kbo-league-rank-core.js?v=
     const net = estimateSalaryNet(annual, { year: payrollYear.value });
     const rows = [
       ["국민연금", `과세 급여(월 ${won.format(P.pensionMaxBase / 10_000)}만원까지) × ${pct(P.pensionRate)}`, net.pension],
-      ["건강보험", `과세 급여 × ${pct(P.healthRate)}`, net.health],
+      ["건강보험", net.health >= P.healthMonthlyMax ? "월 상한 적용" : `과세 급여 × ${pct(P.healthRate)}`, net.health],
       ["장기요양보험", `건강보험 × ${pct(P.longTermCareOnHealth)}`, net.longTermCare],
       ["고용보험", `과세 급여 × ${pct(P.employmentRate)}`, net.employment],
       ["근로소득세", "소득·세액공제 후 누진세율 (6~45%)", net.incomeTax],

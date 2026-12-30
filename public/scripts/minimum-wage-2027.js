@@ -50,6 +50,7 @@ function render() {
   setText("mw27AnnualVal", won(pay?.annualNet));
   setText("mw27YearSub", `${state.year}년 4대보험 + 소득세 공제`);
   setText("mw27PensionLabel", `국민연금 ${years[state.year].pension}`);
+  setText("mw27EmploymentLabel", `고용보험 ${years[state.year].employment}`);
   setText("mw27CareLabel", `장기요양 (건강보험료의 ${years[state.year].care})`);
   document.querySelectorAll("[data-mw27-year]").forEach((el) => el.setAttribute("aria-pressed", String(el.dataset.mw27Year === state.year)));
   setText("mw27GrossRow", won(pay?.gross));

@@ -88,7 +88,7 @@ check("건강·장기요양·고용 2026 (월 300만·비과세 20만)", () => {
   assert.equal(agg.completeTotalWon, 272_080);
 });
 
-check("T4-03·T4-05 2027 고용보험 미확정 → 합계 없음, 확정 소계만", () => {
+check("T4-03·T4-05 2027 고용보험 1.0%를 끄면 → 합계 없음, 나머지 소계만", () => {
   const agg = calculatePeriod(validatePayrollPeriod(period({ month: "2027-01" })).value, rules);
   assert.equal(byKind(agg, "pension").employeeWon, 140_000);
   assert.equal(byKind(agg, "health").employeeWon, 100_660);
@@ -144,12 +144,21 @@ check("T4-07 건강보험 실패 → 장기요양도 계산 안 함 / 미적용�
   assert.equal(off.completeTotalWon, 133_000 + 25_200);
 });
 
-check("T4-08 건강보험 상·하한: 2026 적용, 2027 고시 전이면 계산 안 함", () => {
+check("T4-08 건강보험 상·하한: 2026·2027 고시 적용, 고시가 없는 해는 계산 안 함", () => {
   assert.equal(calculateHealthInsurance(130_000_000, "2026-11", rules).employeeWon, 4_591_740);
   assert.equal(calculateHealthInsurance(200_000, "2026-11", rules).employeeWon, 10_080);
-  assert.equal(calculateHealthInsurance(130_000_000, "2027-01", rules).issue.code, "HI_LIMIT_UNKNOWN");
-  assert.equal(calculateHealthInsurance(200_000, "2027-01", rules).issue.code, "HI_LIMIT_UNKNOWN");
-  assert.equal(calculateHealthInsurance(2_800_000, "2027-01", rules).notes.length, 1);
+  // 2027년: 전체 9,431,580원 ÷ 0.0719 = 131,176,356원까지는 요율대로
+  assert.equal(calculateHealthInsurance(130_000_000, "2027-01", rules).employeeWon, 4_673_500); // 130,000,000 × 3.595%
+  assert.equal(calculateHealthInsurance(131_176_356, "2027-01", rules).notes.length, 0);
+  assert.equal(calculateHealthInsurance(131_176_357, "2027-01", rules).notes.length, 1);
+  assert.equal(calculateHealthInsurance(200_000_000, "2027-01", rules).employeeWon, 4_715_790);
+  assert.equal(calculateHealthInsurance(200_000, "2027-01", rules).employeeWon, 10_080);
+  assert.equal(calculateHealthInsurance(2_800_000, "2027-01", rules).notes.length, 0);
+  // 상·하한이 고시되지 않은 해: 직전 고시 범위 안에서만 계산
+  const noLimits = { ...rules, health: rules.health.map((r) => (r.id === "hi-2027" ? { ...r, lowerPremiumWon: null, upperPremiumWon: null } : r)) };
+  assert.equal(calculateHealthInsurance(130_000_000, "2027-01", noLimits).issue.code, "HI_LIMIT_UNKNOWN");
+  assert.equal(calculateHealthInsurance(200_000, "2027-01", noLimits).issue.code, "HI_LIMIT_UNKNOWN");
+  assert.equal(calculateHealthInsurance(2_800_000, "2027-01", noLimits).notes.length, 1);
 });
 
 check("T4-02·T4-11 비과세는 지급액에서 다시 빼지 않음, 세금 제외 명칭", () => {

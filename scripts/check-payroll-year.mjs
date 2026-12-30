@@ -10,7 +10,7 @@ import { estimateEarnedTakeHome } from "../public/scripts/income-estimate.js";
 import { defaultPayrollYear, payrollYearFromParams } from "../public/scripts/payroll-year.js";
 import { BAT_INSURANCE_CONFIGS } from "../src/data/bonusAfterTaxCalculator.ts";
 
-// 1. 요율이 원본 규칙과 같다. 고용보험은 정부안이 확정되면 여기서 걸리게 해 함께 고친다.
+// 1. 요율이 원본 규칙과 같다. 고용보험도 2027년은 의결된 1.0%로 같아야 한다.
 const at = (list, month) => list.find((rule) => rule.from <= month && (rule.to == null || month <= rule.to));
 const ratio = ({ num, den }) => num / den;
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-12, `${a} ≠ ${b}`);
@@ -21,8 +21,12 @@ for (const [month, P] of [["2026-12", PAYROLL_2026], ["2027-01", PAYROLL_2027]])
   assert.equal(P.pensionMaxBase, at(rules.pensionBasis, month).upperWon);
 }
 close(PAYROLL_2027.longTermCareOnHealth, ratio(at(rules.longTermCare, "2027-01").linkedRatio));
-const employment2027 = at(rules.employment, "2027-01");
-assert.ok(employment2027.status === "scenario" || ratio(employment2027.employee) === PAYROLL_2027.employmentRate, "2027 고용보험 요율이 확정됐으니 PAYROLL_2027 과 안내 문구를 고쳐야 함");
+for (const [month, P] of [["2026-12", PAYROLL_2026], ["2027-01", PAYROLL_2027]]) {
+  close(P.employmentRate, ratio(at(rules.employment, month).employee));
+  assert.equal(P.healthMonthlyMax, at(rules.health, month).upperPremiumWon / 2);
+}
+assert.equal(PAYROLL_2027.employmentRate, 0.01);
+assert.equal(PAYROLL_2027.healthMonthlyMin, at(rules.health, "2027-01").lowerPremiumWon / 2);
 for (const c of BAT_INSURANCE_CONFIGS) {
   const P = payrollRates(String(c.year));
   assert.deepEqual([c.nationalPensionEmployeeRate, c.healthInsuranceEmployeeRate, c.longTermCareRateOnHealthInsurance, c.employmentInsuranceEmployeeRate].map((v) => v.toFixed(2)),
@@ -35,6 +39,8 @@ for (let annual = 7e6; annual <= 1_200e6; annual += 137_000) {
   for (const year of ["2026", "2027"]) assert.deepEqual(estimateSalaryNet(annual, { year }), estimateSalaryForYear(annual, year, rules), `${year} ${annual}`);
   assert.deepEqual(estimateSalaryNet(annual), estimateSalaryNet(annual, { year: "2026" }));
 }
+// 건강보험료 하한과 상한에 걸리는 연봉도 두 계산이 같다
+for (const annual of [3e6, 5e6, 1_570e6, 1_580e6, 3_000e6]) assert.deepEqual(estimateSalaryNet(annual, { year: "2027" }), estimateSalaryForYear(annual, "2027", rules), `2027 ${annual}`);
 // 2026년 고정값: 연도 기능을 넣기 전 결과
 assert.equal(estimateBonusNet({ annualSalary: 50e6, bonus: 3e6 }).net, 2286340);
 assert.equal(Math.round(estimateSalaryNet(50e6).monthlyNet), 3553747);

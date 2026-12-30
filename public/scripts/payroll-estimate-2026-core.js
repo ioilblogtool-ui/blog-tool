@@ -10,6 +10,7 @@ export const PAYROLL_2026 = {
   pensionMinBase: 410_000,
   pensionMaxBase: 6_590_000,
   healthRate: 0.03595,
+  healthMonthlyMax: 4_591_740, // 근로자 몫 월 상한 (전체 9,183,480원의 절반)
   longTermCareOnHealth: 0.1314,
   employmentRate: 0.009,
   personalDeduction: 1_500_000, // 본인·부양가족 1명당 기본공제 (소득세법 §50)
@@ -18,9 +19,17 @@ export const PAYROLL_2026 = {
 };
 
 // 2027년: 국민연금 5%, 장기요양 0.9994%(건강보험료의 약 13.90%). 건강보험은 동결.
-// 고용보험은 인상 시행령이 공포되기 전이라 현행 0.9%, 국민연금 상·하한은 2027년 6월까지의 값이다.
+// 고용보험 1.0%는 2026-12-29 국무회의 의결(2027-01-01 시행 예정), 국민연금 상·하한은 2027년 6월까지의 값이다.
+// 건강보험 상·하한은 보건복지부고시 제2026-280호(전체 월 9,431,580원·20,160원의 절반).
 // 원본은 src/data/socialInsuranceRules.ts. 같은 값인지 scripts/check-payroll-year.mjs 로 확인한다.
-export const PAYROLL_2027 = { ...PAYROLL_2026, pensionRate: 0.05, longTermCareOnHealth: 9_994 / 71_900 };
+export const PAYROLL_2027 = {
+  ...PAYROLL_2026,
+  pensionRate: 0.05,
+  healthMonthlyMin: 10_080,
+  healthMonthlyMax: 4_715_790,
+  longTermCareOnHealth: 9_994 / 71_900,
+  employmentRate: 0.01,
+};
 
 const PAYROLL_BY_YEAR = { 2026: PAYROLL_2026, 2027: PAYROLL_2027 };
 
@@ -108,7 +117,7 @@ export function annualDeterminedIncomeTax(totalPay, annualInsurance, { dependent
 function annualInsurance(totalPay, P) {
   const monthly = totalPay / 12;
   const pension = monthly > 0 ? Math.min(P.pensionMaxBase, Math.max(P.pensionMinBase, monthly)) * P.pensionRate * 12 : 0;
-  const health = totalPay * P.healthRate;
+  const health = Math.min(P.healthMonthlyMax * 12, totalPay * P.healthRate);
   const longTermCare = health * P.longTermCareOnHealth;
   const employment = totalPay * P.employmentRate;
   return { pension, health, longTermCare, employment, total: pension + health + longTermCare + employment };
@@ -155,12 +164,12 @@ function monthlyInsurance2027(taxableMonthly) {
   const P = PAYROLL_2027;
   const pensionBase = basis > 0 ? Math.min(P.pensionMaxBase, Math.max(P.pensionMinBase, Math.floor(basis / 1_000) * 1_000)) : 0;
   const cut10 = (amount, num, den) => Math.floor((amount * num) / (den * 10)) * 10;
-  const health = cut10(basis, 3_595, 100_000);
+  const health = basis > 0 ? Math.min(P.healthMonthlyMax, Math.max(P.healthMonthlyMin, cut10(basis, 3_595, 100_000))) : 0;
   return {
     pension: Math.floor((pensionBase * 5) / 100),
     health,
     longTermCare: cut10(health, 9_994, 71_900),
-    employment: cut10(basis, 9, 1_000),
+    employment: cut10(basis, 10, 1_000),
   };
 }
 
@@ -177,7 +186,7 @@ export function estimateSalaryNet(annualSalary, { mealNonTaxable = true, depende
 
   const pensionBase = taxableMonthly > 0 ? Math.min(P.pensionMaxBase, Math.max(P.pensionMinBase, taxableMonthly)) : 0;
   const pension = floor10(pensionBase * P.pensionRate);
-  const health = floor10(taxableMonthly * P.healthRate);
+  const health = Math.min(P.healthMonthlyMax, floor10(taxableMonthly * P.healthRate));
   const longTermCare = floor10(health * P.longTermCareOnHealth);
   const employment = floor10(taxableMonthly * P.employmentRate);
 

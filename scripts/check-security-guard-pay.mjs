@@ -26,8 +26,8 @@ assert.deepEqual(normalizeBreaks({ pattern: "ALTERNATE_DAY", breakHours: 20, nig
 assert.deepEqual(normalizeBreaks({ pattern: "ALTERNATE_DAY", breakHours: 3, nightBreakHours: 5 }), { breakHours: 3, nightBreakHours: 3 });
 
 const insurance = (ageBand) => { const d = guardDeductions(calcGuardPay({}).grossPay, ageBand); return [d.pension, d.health, d.longTermCare, d.employment]; };
-assert.deepEqual(insurance("under60"), [146_440, 105_290, 14_630, 26_360]);
-assert.deepEqual(insurance("60to64"), [0, 105_290, 14_630, 26_360]);
+assert.deepEqual(insurance("under60"), [146_440, 105_290, 14_630, 29_290]);
+assert.deepEqual(insurance("60to64"), [0, 105_290, 14_630, 29_290]);
 assert.deepEqual(insurance("65plus"), [0, 105_290, 14_630, 0]);
 assert.equal(calcGuardPay({ hourlyWage: 0 }).netPay, 0);
 
@@ -36,7 +36,7 @@ for (const job of SJSC_JOB_PROFILES) assert.deepEqual(calcJobExample(job), share
 
 const page = (path) => readFileSync(`dist/${path}/index.html`, "utf8");
 const guard = page("tools/security-guard-salary-calculator-2026");
-for (const text of ["2,928,965원", "325,441원", "2,670,615원", "2,824,945원"]) assert.ok(guard.includes(text), `없음: ${text}`);
+for (const text of ["2,928,965원", "325,441원", "2,668,165원", "2,824,945원"]) assert.ok(guard.includes(text), `없음: ${text}`);
 for (const html of [guard, page("tools/senior-job-salary-calculator-2026"), page("reports/senior-job-comparison-2026")]) {
   for (const stale of ["360시간", "3,715,200", "야간수당 면제", "면제될 수", "9.3%", "NaN"]) assert.ok(!html.includes(stale), `옛 값이 남음: ${stale}`);
 }

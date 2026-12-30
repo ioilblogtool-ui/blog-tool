@@ -175,10 +175,13 @@ export const HEALTH_RULES: HealthRule[] = [
     total: { num: 719, den: 10000 },
     employee: { num: 3595, den: 100000 },
     employer: { num: 3595, den: 100000 },
-    lowerPremiumWon: null,
-    upperPremiumWon: null,
-    sources: [{ label: "세계일보: 2027 건보료율 7.19% 동결 의결", url: "https://www.segye.com/newsView/20260908511434" }],
-    note: "2026년 9월 건강보험정책심의위원회 의결. 2027년 보험료 상·하한은 아직 고시 전입니다.",
+    lowerPremiumWon: 20_160,
+    upperPremiumWon: 9_431_580,
+    sources: [
+      { label: "세계일보: 2027 건보료율 7.19% 동결 의결", url: "https://www.segye.com/newsView/20260908511434" },
+      { label: "보건복지부고시 제2026-280호: 월별 건강보험료액의 상한과 하한", url: "https://www.mohw.go.kr/board.es?mid=a10409020000&bid=0026&act=view&list_no=1493345" },
+    ],
+    note: "요율은 2026년 9월 건강보험정책심의위원회 의결, 상·하한은 2026-12-28 고시(2027년 1월분부터).",
   },
 ];
 
@@ -209,6 +212,8 @@ export const LONG_TERM_CARE_RULES: LongTermCareRule[] = [
   },
 ];
 
+// 2027년 1.0%는 국무회의 의결까지 확인했고 공포된 시행령은 아직 찾지 못했다(2026-12-30).
+// 공포를 확인하면 status 를 "verified" 로 바꾸고 4대보험 계산기의 1.0% 옵션을 없앤다.
 export const EMPLOYMENT_RULES: EmploymentRule[] = [
   {
     id: "ei-2026",
@@ -226,8 +231,8 @@ export const EMPLOYMENT_RULES: EmploymentRule[] = [
     to: "2027-12",
     employee: { num: 10, den: 1000 },
     employerUnemployment: { num: 10, den: 1000 },
-    sources: [{ label: "고용노동부 제도개편 방안", url: "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19866" }, { label: "시행령 일부개정령안 입법예고(고용노동부 공고 제2026-450호)", url: "https://www.nhis.or.kr/lm/lmxsrv/data/ogLmPpView.do?seqn=88792" }],
-    note: "2026년 9월 고용보험위원회 보고 정부안(실업급여 1.8%→2.0%). 2026-09-22 입법예고, 2026-12-21 확인 기준 공포 전.",
+    sources: [{ label: "고용노동부: 고용보험료율 인상 국무회의 의결", url: "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20490" }],
+    note: "실업급여 보험료율 1.8%→2.0%. 2026-12-29 국무회의 의결, 2027-01-01 시행 예정.",
   },
 ];
 

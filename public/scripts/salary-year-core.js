@@ -18,17 +18,15 @@ export function estimateSalaryForYear(annualSalary, year, insuranceRules) {
   const basis = Math.round(taxableMonthly);
   if (!Number.isSafeInteger(basis) || basis <= 0) return null;
 
-  // Continue the enacted 0.9% rate in the estimate while the proposal is pending.
-  const enactedEmployment = insuranceRules.employment.find((rule) => rule.id === "ei-2026");
-  const rules = { ...insuranceRules, employment: [{ ...enactedEmployment, from: MONTH, to: "2027-06" }] };
   const result = calculatePeriod({
     month: MONTH,
     grossPayWon: basis,
     nonTaxablePayWon: 0,
     basisMode: "simple_estimate",
     applicability: { pension: "applies", health: "applies", employment: "applies" },
-  }, rules);
-  if (result.completeTotalWon == null) return null;
+    // 고용보험 1.0%는 국무회의에서 의결된 값이라 넣어서 계산한다
+  }, insuranceRules, { allowEmploymentScenario: true });
+  if ((result.completeTotalWon ?? result.scenarioTotalWon) == null) return null;
   const [pension, health, longTermCare, employment] = result.items.map((item) => item.employeeWon);
   return salaryNetFromInsurance(monthlyGross, taxableMonthly, { pension, health, longTermCare, employment });
 }

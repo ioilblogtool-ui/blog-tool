@@ -126,6 +126,7 @@ assert.equal(parseUrlState("?v=2&mode=employee",defaults).state.employee.monthly
 assert.equal(parseUrlState("?v=3&wage=1",defaults).state.employee.monthlyWage,defaults.employee.monthlyWage);
 assert.equal(parseUrlState("?utm_source=test",defaults).state.year,2027);
 assert.equal(getCapabilities(rules[2027]).employeeTotal,false);
+assert.deepEqual(rules[2027].employeeLimits.value, { basis: "combinedMonthlyHealth", lower: 20_160, upper: 9_431_580 });
 assert.ok(data.HEALTH_INSURANCE_SEO.title.length<=50);
 assert.ok(data.HEALTH_INSURANCE_SEO.description.length>=80 && data.HEALTH_INSURANCE_SEO.description.length<=120);
 assert.ok(data.HEALTH_INSURANCE_SEO.intro.length>=4 && data.HEALTH_INSURANCE_SEO.intro.every((p)=>p.length>=150));
