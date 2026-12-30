@@ -129,14 +129,17 @@ function itemCell(item) {
 function itemStatus(item) {
   if (item.status === "not_applicable") return el("span", { class: "fic-muted", text: "미적용" });
   if (item.status === "unavailable") {
-    if (item.issue.code === "FI_SCENARIO_NOT_OPTED_IN") return el("span", { class: "fic-badge fic-badge--unknown", text: "정부안 · 합계 제외" });
+    if (item.issue.code === "FI_SCENARIO_NOT_OPTED_IN") return el("span", { class: "fic-badge fic-badge--unknown", text: "합계 제외" });
     return badge("unknown");
   }
-  if (item.assumption) return badge("scenario");
+  if (item.assumption) return el("span", { class: "fic-badge fic-badge--announced", text: `${statusLabels.announced} · 단수 가정` });
   const roundingAssumption = item.provenance?.roundingStatus !== "verified";
   if (roundingAssumption) return el("span", { class: "fic-badge fic-badge--scenario", text: `${statusLabels[item.ruleStatus || "verified"] || "요율 확인"} · 단수 가정` });
   return badge(item.ruleStatus || "verified");
 }
+
+/** 소계에 들어가지 않은 항목. 고용보험 1.0%는 네 보험을 모두 계산할 수 있을 때만 합계에 넣는다 */
+const excludedKinds = (agg) => [...agg.missingKinds, ...agg.assumedKinds];
 
 function renderTable(r) {
   const body = $("ficCompareBody");
@@ -144,7 +147,7 @@ function renderTable(r) {
   if (!body || !foot) return;
   body.replaceChildren(
     ...r.comparison.rows.map((row) => {
-      const deltaText = row.deltaWon == null ? "-" : signedWon(row.deltaWon) + (row.after.assumption ? " (가정)" : "");
+      const deltaText = row.deltaWon == null ? "-" : signedWon(row.deltaWon);
       return el("tr", {}, [
         el("th", { scope: "row", text: INSURANCE_LABELS[row.kind] }),
         el("td", { "data-label": "2026", text: itemCell(row.before) }),
@@ -157,21 +160,24 @@ function renderTable(r) {
 
   const b = r.before;
   const a = r.after;
+  const all = r.scenarioComparison; // 고용보험 1.0%까지 넣은 네 보험 합계
+  const excluded = excludedKinds(a);
   const subset = r.comparison.scope === "common_subset";
   // 비교 범위가 일부 항목이면 양쪽 모두 같은 범위의 소계를 보여 준다(전체 합계 vs 소계를 나란히 두지 않음)
   const total = (agg, sub) =>
     subset ? `${won(sub)} (같은 범위 소계)` : agg.completeTotalWon != null ? won(agg.completeTotalWon) : `${won(agg.verifiedSubtotalWon)} (소계)`;
   const deltaText =
-    r.comparison.scope === "complete" ? signedWon(r.comparison.deltaWon)
+    all ? signedWon(all.deltaWon)
+    : r.comparison.scope === "complete" ? signedWon(r.comparison.deltaWon)
     : r.comparison.scope === "common_subset" ? `${signedWon(r.comparison.deltaWon)} (${listKinds(r.comparison.kinds)})`
     : "-";
   const scopeText =
-    a.completeTotalWon != null && b.completeTotalWon != null ? "전체 합계" : `계산 가능 항목 소계 · 단수 가정${a.missingKinds.length ? ` · ${listKinds(a.missingKinds)} 제외` : ""}`;
+    all || (a.completeTotalWon != null && b.completeTotalWon != null) ? "전체 합계" : `계산 가능 항목 소계 · 단수 가정${excluded.length ? ` · ${listKinds(excluded)} 제외` : ""}`;
   foot.replaceChildren(
     el("tr", {}, [
       el("th", { scope: "row", text: "근로자 보험료 합계" }),
-      el("td", { "data-label": "2026", text: total(b, r.comparison.beforeSubtotalWon) }),
-      el("td", { "data-label": "2027", text: total(a, r.comparison.afterSubtotalWon) }),
+      el("td", { "data-label": "2026", text: all ? won(all.beforeWon) : total(b, r.comparison.beforeSubtotalWon) }),
+      el("td", { "data-label": "2027", text: all ? won(all.afterWon) : total(a, r.comparison.afterSubtotalWon) }),
       el("td", { "data-label": "월 차이", text: deltaText }),
       el("td", { "data-label": "기준 상태", text: scopeText }),
     ]),
@@ -192,6 +198,7 @@ function renderNotes(r) {
       for (const n of item.notes || []) push(label, n);
     }
   }
+  if (r.after.assumedKinds.length && !r.scenarioComparison) push("2027 고용보험:", "네 보험을 모두 계산할 수 있을 때만 합계에 넣습니다.");
   for (const w of r.warnings) push("확인:", w.message);
   push("단수 처리:", "국민연금 원 미만, 건강·장기요양·고용보험 10원 미만 버림(통용 방식)으로 계산했습니다. 공단 고지액과 몇십 원 다를 수 있습니다.");
   $("ficNotes")?.replaceChildren(...notes);
@@ -210,7 +217,7 @@ function renderCash(r) {
   const v = (x) => (x == null ? "-" : won(x));
   const rows = [
     ["세전 월 급여", v(b.grossPayWon), v(a.grossPayWon)],
-    ["근로자 보험료", b.insuranceTotalWon == null ? "계산 안 함" : v(b.insuranceTotalWon), a.insuranceTotalWon == null ? "계산 안 함" : v(a.insuranceTotalWon) + (a.assumption ? " (가정)" : "")],
+    ["근로자 보험료", b.insuranceTotalWon == null ? "계산 안 함" : v(b.insuranceTotalWon), a.insuranceTotalWon == null ? "계산 안 함" : v(a.insuranceTotalWon)],
     ["소득세", b.incomeTaxWon == null ? "제외" : v(b.incomeTaxWon), a.incomeTaxWon == null ? "제외" : v(a.incomeTaxWon)],
     ["지방소득세", b.localTaxWon == null ? "제외" : v(b.localTaxWon), a.localTaxWon == null ? "제외" : v(a.localTaxWon)],
     [CASH_LABELS[a.label === "unavailable" ? b.label : a.label], v(b.amountWon), v(a.amountWon)],
@@ -223,14 +230,15 @@ function renderCash(r) {
   if (a.amountWon == null) {
     setText("ficCash", "-");
     const missing = r.after.missingKinds;
-    const hint = missing.length === 1 && missing[0] === "employment"
-      ? " 고용보험 정부안 가정을 켜거나 고용보험 '미적용'을 고르면 계산합니다."
-      : "";
+    const optedOut = r.after.items.some((item) => item.issue?.code === "FI_SCENARIO_NOT_OPTED_IN");
+    const hint = missing.length !== 1 || missing[0] !== "employment" ? ""
+      : optedOut ? " 고용보험 1.0% 옵션을 켜거나 고용보험 '미적용'을 고르면 계산합니다."
+      : " 고용보험을 '적용'이나 '미적용'으로 고르면 계산합니다.";
     setText("ficCashNote", (a.issue?.message || "계산할 수 없습니다.") + hint);
   } else {
     setText("ficCash", won(a.amountWon));
     const extra = a.label === "after_insurance" ? "소득세 제외 · 세후 실수령액 아님" : a.label === "preview" ? "간이 세금 추정 포함 · 참고용" : "입력한 세금 반영 · 기타 공제 미포함";
-    setText("ficCashNote", (a.assumption ? "고용보험 가정 포함 · " : "") + extra + (a.amountWon < 0 ? " · 공제액이 급여보다 큽니다. 입력을 확인하세요." : ""));
+    setText("ficCashNote", (a.assumption ? "고용보험 1.0% 포함 · " : "") + extra + (a.amountWon < 0 ? " · 공제액이 급여보다 큽니다. 입력을 확인하세요." : ""));
   }
 }
 
@@ -240,7 +248,7 @@ function renderEmployer(r) {
   if (section) section.hidden = !show;
   if (!show) return;
   const cell = (item) =>
-    item.status === "calculated" && item.employerWon != null ? won(item.employerWon) + (item.assumption ? " (가정)" : "")
+    item.status === "calculated" && item.employerWon != null ? won(item.employerWon)
     : item.status === "not_applicable" ? "미적용" : "계산 안 함";
   const rows = INSURANCE_KINDS.map((kind) => {
     const b = r.before.items.find((i) => i.kind === kind);
@@ -269,17 +277,25 @@ function render() {
       (r.periods.after.basisMode === "explicit_bases" ? " · 보험별 기준 직접 입력" : " · 급여−비과세를 산정 기준으로 추정"),
   );
 
-  if (a.completeTotalWon != null) {
+  const all = r.scenarioComparison;
+  if (all) {
+    setText("ficAfterTotalLabel", "2027 근로자 보험료 합계");
+    setText("ficAfterTotal", won(all.afterWon));
+    setText("ficAfterTotalNote", `${monthText(r.periods.after.month)} · 고용보험 1.0% 포함`);
+  } else if (a.completeTotalWon != null) {
     setText("ficAfterTotalLabel", "2027 근로자 보험료 합계");
     setText("ficAfterTotal", won(a.completeTotalWon));
     setText("ficAfterTotalNote", `${monthText(r.periods.after.month)} · 적용 항목 모두 계산`);
   } else {
     setText("ficAfterTotalLabel", "2027 계산 가능 항목 소계 · 단수 가정");
     setText("ficAfterTotal", won(a.verifiedSubtotalWon));
-    setText("ficAfterTotalNote", `${listKinds(a.includedKinds) || "계산된 항목 없음"}만 포함 · ${listKinds(a.missingKinds)} 제외`);
+    setText("ficAfterTotalNote", `${listKinds(a.includedKinds) || "계산된 항목 없음"}만 포함 · ${listKinds(excludedKinds(a))} 제외`);
   }
 
-  if (r.comparison.deltaWon == null) {
+  if (all) {
+    setText("ficDelta", signedWon(all.deltaWon));
+    setText("ficDeltaNote", `연 환산 ${signedWon(all.deltaWon * 12)} (12개월 같은 조건 가정)`);
+  } else if (r.comparison.deltaWon == null) {
     setText("ficDelta", "-");
     setText("ficDeltaNote", r.comparison.issue?.message || "비교할 수 없습니다.");
   } else {
@@ -294,11 +310,11 @@ function render() {
 
   const sc = $("ficScenario");
   if (sc) {
-    sc.hidden = !r.scenarioComparison;
-    if (r.scenarioComparison) {
+    sc.hidden = !all;
+    if (all) {
       setText(
         "ficScenarioText",
-        `고용보험 정부안 1.0%를 가정하면 2027 근로자 보험료는 ${won(r.scenarioComparison.afterWon)}, 2026년보다 월 ${signedWon(r.scenarioComparison.deltaWon)}입니다. 법령 개정 전 가정값입니다.`,
+        `고용보험 1.0%는 12월 29일 국무회의에서 의결됐고 2027년 1월 1일 시행 예정입니다. 고용보험을 뺀 나머지 보험료는 ${won(a.verifiedSubtotalWon)}입니다.`,
       );
     }
   }

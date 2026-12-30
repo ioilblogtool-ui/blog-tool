@@ -41,6 +41,9 @@ export function fourInsuranceExamples() {
       gross,
       before: side(result.before.items, result.comparison.beforeSubtotalWon),
       after: side(result.after.items, result.comparison.afterSubtotalWon),
+      // 네 보험 합계. 2027년 고용보험은 국무회의에서 의결된 1.0%
+      beforeTotalAll: result.scenarioComparison!.beforeWon,
+      afterTotalAll: result.scenarioComparison!.afterWon,
       employmentCurrent: pick(result.before.items, "employment"),
       employmentProposal: pick(result.after.items, "employment"),
     };
