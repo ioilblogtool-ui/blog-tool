@@ -45,8 +45,15 @@ for (const [key, credit] of Object.entries(RENT_CREDITS)) {
 has("overtime-pay-calculator", "14,354원", "17,703원", "430,622원", "531,100원", "재직자에게만 주는 상여금도 통상임금인가요?");
 has("jeonse-vs-wolse-calculator", "953,815원", "2,380,000원", "1,001,667원", "약 326만원", "약 306만원");
 has("real-estate-acquisition-tax", "생애최초 (최대 200만원)", "0원</td>", "세율 8%, 5,040만원", "세율 12%, 7,440만원", "화성 동탄, 구리");
+// 생애최초 감면: 2027년 취득분부터 40세 미만 300만원, 오피스텔 포함 (의안 2224184, 2026-12-29 본회의 통과)
+has("real-estate-acquisition-tax", "2027년부터 40세 미만 생애최초 (최대 300만원)", "2027년 1월 1일 이후 취득", "2026년 12월 29일 국회 본회의를 통과", "오피스텔도 생애최초 감면을 받을 수 있나요?");
+assert.ok(!html("real-estate-acquisition-tax").includes("본회의 통과를 확인하지 못했"), "취득세: 본회의 통과 전 문구가 남음");
+const reliefTable = html("real-estate-acquisition-tax").match(/id="reatReliefTable"[\s\S]*?<\/table>/)[0];
+const reliefCells = [...reliefTable.matchAll(/<tr[^>]*>((?:\s*<td[^>]*>[^<]*<\/td>)+)\s*<\/tr>/g)].map((row) => [...row[1].matchAll(/<td[^>]*>([^<]*)</g)].map((cell) => cell[1]));
+assert.deepEqual(reliefCells.slice(1, 3), [["3억원", "300만원", "100만원", "0원", "0원"], ["5억원", "500만원", "300만원", "200만원", "0원"]], "취득세 감면표 금액");
+const CHECKED_AT = { "real-estate-acquisition-tax": "2026-12-30" };
 for (const slug of ["overtime-pay-calculator", "jeonse-vs-wolse-calculator", "real-estate-acquisition-tax", "capital-gains-tax-calculator", "apt-cheonyak-gajum-calculator"]) {
-  has(slug, 'id="sources"', "기준을 확인한 공식 자료", "확인한 날: 2026-12-27");
+  has(slug, 'id="sources"', "기준을 확인한 공식 자료", `확인한 날: ${CHECKED_AT[slug] ?? "2026-12-27"}`);
   assert.ok(!html(slug).includes('href="#"'), `${slug}: 이동하지 않는 링크`);
 }
 console.log("핵심 계산기 본문 보강 검사 통과");
