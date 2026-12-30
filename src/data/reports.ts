@@ -338,7 +338,7 @@ export const reports: ReportMeta[] = [
   {
     slug: "employee-tax-insurance-rates-2027",
     title: "2027 직장인 세금·4대보험 요율표",
-    description: "2027년 근로자 부담 국민연금·건강보험·장기요양·고용보험과 소득세 적용 기준을 확인하세요.",
+    description: "2027년 근로자 부담 요율과 월급 300만~700만원의 4대보험 공제액을 2026년과 비교합니다.",
     order: 6.05,
     category: "salary",
     eyebrow: "세금·4대보험",
