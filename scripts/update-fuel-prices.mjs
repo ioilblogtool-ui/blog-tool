@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { touchSitemap } from "./update-monthly-prices.mjs";
 
-const PAGES = ["/tools/ev-vs-ice-cost-calculator/", "/tools/ev-vs-ice-10year-cost/", "/tools/hometown-trip-cost-calculator/"];
+const PAGES = ["/tools/ev-vs-ice-cost-calculator/", "/tools/hometown-trip-cost-calculator/"];
 const DATA = new URL("../src/data/fuelPrices.ts", import.meta.url);
 const SITEMAP = new URL("../public/sitemap.xml", import.meta.url);
 

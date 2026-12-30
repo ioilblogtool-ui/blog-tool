@@ -15,8 +15,21 @@ export const EV_ANNUAL_TAX = 130_000; // 전기차는 정액 10만원 + 교육�
 /** 차 가격에 따른 전기차 보조금 지급 비율 (2026년) */
 export const evSubsidyRate = (priceWon) => (priceWon < 53_000_000 ? 1 : priceWon < 85_000_000 ? 0.5 : 0);
 
-export const EV_ACQUISITION_CUT = 1_400_000; // 취득세 감면 한도. 2026-12-31 등록분까지
+// 만원. 2026년 중·대형 전기 승용차 상한. 서울 시비는 국비+시비 최대 754만원에서 국비를 뺀 값이다.
+export const EV_SUBSIDY_MAX = { national: 580, seoul: 174 };
+
+/** 차 가격(만원)에 맞춘 보조금 상한(만원) */
+export function evSubsidyCap(priceMan) {
+  const rate = evSubsidyRate(priceMan * 10_000);
+  return { national: Math.round(EV_SUBSIDY_MAX.national * rate), local: Math.round(EV_SUBSIDY_MAX.seoul * rate) };
+}
+
+// 전기차 취득세 감면 한도. 2026년 140만원 → 2027년 90만원 → 2028~2029년 70만원 (지방세특례제한법 개정안, 2026-12-29 국회 의결)
+export const EV_ACQUISITION_CUT = 900_000;
 export const evAcquisitionTax = (priceWon) => Math.max(0, priceWon * 0.07 - EV_ACQUISITION_CUT);
+
+/** 내연기관차 취득세. 1,000cc 미만은 경차로 보고 4%에서 75만원까지 뺀다 (지방세특례제한법 제67조, 2027년 말까지) */
+export const iceAcquisitionTax = (priceWon, cc) => (cc < 1000 ? Math.max(0, priceWon * 0.04 - 750_000) : priceWon * 0.07);
 
 /** 전기차가 앞선 뒤 끝까지 앞서는 첫 해. 중간에 다시 역전되면 그 뒤를 본다. 없으면 null */
 export function lastingBreakEven(evYearly, iceYearly) {
@@ -28,34 +41,34 @@ export function lastingBreakEven(evYearly, iceYearly) {
   return year;
 }
 
-const EV_KM_PER_KWH = 6;
+const BATTERY_YEAR = 10; // 배터리를 바꾸는 해
 
-/** 전기차·내연기관 장기 비용. 입력과 결과 모두 만원 단위 */
-export function longTermCost(s, subsidies) {
-  const rate = evSubsidyRate(s.evPrice * 10_000);
-  const region = subsidies.local[s.region] ?? 0;
-  const national = Math.round(subsidies.nationalMax * rate);
-  const local = Math.round(region * rate);
-  const evNetPrice = s.evPrice - national - local;
-  const evTax = evAcquisitionTax(s.evPrice * 10_000) / 10_000;
-  const iceTax = s.icePrice * 0.07;
-  const kwh = s.annualKm / EV_KM_PER_KWH;
-  const evAnnualCharge = (kwh * (s.homeChargePct * s.homeChargeRate + (100 - s.homeChargePct) * s.publicChargeRate)) / 100 / 10_000;
-  const iceFuel = s.iceFuelEff > 0 ? (s.annualKm / s.iceFuelEff) * s.iceFuelPrice / 10_000 : 0;
-  const evCarTax = EV_ANNUAL_TAX / 10_000;
-  const evYearly = [];
-  const iceYearly = [];
-  for (let y = 1; y <= s.holdYears; y += 1) {
-    const battery = s.includeBatteryReplace && y >= 10 ? 1000 : 0;
-    evYearly.push(evNetPrice + evTax + (evAnnualCharge + s.evInsuranceAnnual + s.evMaintenanceAnnual + evCarTax) * y + battery);
-    iceYearly.push(s.icePrice + iceTax + (iceFuel + s.iceInsuranceAnnual + s.iceMaintenanceAnnual) * y + carTaxTotal(s.iceCc, y) / 10_000);
-  }
-  return {
-    national, local, evNetPrice, evTax, iceTax, evAnnualCharge, iceFuel, evYearly, iceYearly,
-    evCarTax: evCarTax * s.holdYears,
-    iceCarTax: carTaxTotal(s.iceCc, s.holdYears) / 10_000,
-    breakEven: lastingBreakEven(evYearly, iceYearly),
-  };
+/**
+ * 전기차와 내연기관차를 years 년 탈 때 드는 돈. 가격·보조금·보험료·정비비·결과는 만원, 단가는 원.
+ * slowPct 는 완속으로 충전하는 비율(%)
+ */
+export function evVsIceCost(s, years) {
+  const fuelEv = s.evEff > 0 ? (s.km / s.evEff) * (s.slowPct * s.slowRate + (100 - s.slowPct) * s.fastRate) / 100 / 10_000 : 0;
+  const fuelIce = s.iceEff > 0 ? (s.km / s.iceEff) * s.fuelPrice / 10_000 : 0;
+  const pack = (price, acquisition, carTax, fuel, maintenance, insurance, battery) => ({
+    price, acquisition, carTax, fuel, maintenance, insurance, battery,
+    total: price + acquisition + carTax + fuel + maintenance + insurance + battery,
+  });
+  const ev = pack(
+    Math.max(0, s.evPrice - s.national - s.local), evAcquisitionTax(s.evPrice * 10_000) / 10_000, EV_ANNUAL_TAX * years / 10_000,
+    fuelEv * years, s.evMaintenance * years, s.evInsurance * years, years >= BATTERY_YEAR ? s.battery : 0,
+  );
+  const ice = pack(
+    s.icePrice, iceAcquisitionTax(s.icePrice * 10_000, s.cc) / 10_000, carTaxTotal(s.cc, years) / 10_000,
+    fuelIce * years, s.iceMaintenance * years, s.iceInsurance * years, 0,
+  );
+  return { ev, ice, saving: ice.total - ev.total, annualFuel: { ev: fuelEv, ice: fuelIce } };
+}
+
+/** 해마다 누적 비용과 전기차가 끝까지 앞서기 시작하는 해 */
+export function evVsIceYears(s, horizon) {
+  const rows = Array.from({ length: horizon }, (_, i) => evVsIceCost(s, i + 1));
+  return { rows, breakEven: lastingBreakEven(rows.map((r) => r.ev.total), rows.map((r) => r.ice.total)) };
 }
 
 // ── 리스·할부·현금 비교 ───────────────────────────────────────────────

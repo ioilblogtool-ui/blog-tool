@@ -127,7 +127,7 @@
 | SK하이닉스 ADR | `sk-hynix-adr-listing-2026`, `sk-hynix-korea-vs-adr-investment-2026` → `/tools/sk-hynix-adr-premium-calculator/` | 2→1 |
 | 셔틀버스 아파트 | `sk-hynix-shuttle-real-estate-2026` + `samsung-shuttle-real-estate-2026` → 1개 | 2→1 |
 | 최저임금 | `/tools/minimum-wage-2026/` → `/tools/minimum-wage-2027/` | 1→0 |
-| 전기차 vs 내연기관 | `ev-vs-ice-cost-calculator` + `ev-vs-ice-10year-cost` → 1개 | 2→1 |
+| 전기차 vs 내연기관 | `ev-vs-ice-cost-calculator` + `ev-vs-ice-10year-cost` → 1개 **(2026-12-30 통합 완료)** | 2→1 |
 | 배당 계산기 | `dividend-monthly-income` → `monthly-dividend-etf-calculator` | 1→0 |
 | 골프 | `golf-membership-vs-public` + `golf-monthly-cost-calculator` + `golf-vs-hobbies-cost-comparison` → 1개 | 3→1 |
 | 여행 비용 리포트 | `domestic-vs-overseas-travel-cost-2026`, `travel-peak-offpeak-cost-comparison-2026` → `overseas-travel-cost-compare-2026` | 2→0 |

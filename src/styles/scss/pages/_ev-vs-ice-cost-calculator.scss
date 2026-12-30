@@ -1,394 +1,206 @@
 .evc-page {
-
-  // ── 배지 ─────────────────────────────────────────────────────────────────
-  .evc-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 1px 6px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 800;
-    white-space: nowrap;
-    vertical-align: middle;
-    margin-left: 3px;
-    font-style: normal;
-
-    &--official    { background: #eff6ff; color: #1557b0; }
-    &--reference   { background: #f0fdf4; color: #166534; }
-    &--estimate    { background: #fffbeb; color: #92400e; }
-    &--simulation  { background: #f3f4f6; color: var(--color-text-muted); }
+  .panel + .panel {
+    margin-top: 16px;
   }
 
-  .evc-sim-badge {
-    display: inline-flex;
-    align-items: center;
-    width: fit-content;
-    margin: 8px 0 0;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: #fef3c7;
-    color: #92400e;
-    font-size: 12px;
-    font-weight: 800;
-  }
-
-  // ── 공통 필드 ─────────────────────────────────────────────────────────────
-  .evc-field-group {
+  .evc-fields {
     display: grid;
-    gap: 6px;
-    margin-bottom: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 12px;
+    margin-top: 12px;
   }
 
-  // ── 프리셋 ────────────────────────────────────────────────────────────────
+  .evc-wide {
+    grid-column: 1 / -1;
+  }
+
+  .evc-subtitle {
+    margin-top: 28px;
+  }
+
+  .evc-group {
+    margin: 24px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-line);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .evc-more {
+    margin-top: 24px;
+    padding-top: 8px;
+    border-top: 1px solid var(--color-line);
+
+    summary {
+      padding: 10px 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-brand-primary);
+      cursor: pointer;
+    }
+  }
+
   .evc-presets {
-    margin-bottom: 16px;
-
-    &__label {
-      font-size: 12px;
-      color: var(--color-text-muted);
-      font-weight: 700;
-      margin: 0 0 8px;
-    }
-
-    &__btns {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-  }
-
-  .evc-preset-btn {
-    padding: 6px 14px;
-    border: 1.5px solid #e5e7eb;
-    border-radius: 999px;
-    background: #fff;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: border-color 0.15s, background 0.15s, color 0.15s;
-
-    &:hover {
-      border-color: #1d4ed8;
-      background: #eff6ff;
-      color: #1d4ed8;
-    }
-
-    &.is-active {
-      background: #1d4ed8;
-      border-color: #1d4ed8;
-      color: #fff;
-    }
-  }
-
-  // ── 차량 설정 카드 ────────────────────────────────────────────────────────
-  .evc-vehicle-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 14px;
-
-    @media (min-width: 640px) {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-
-  .evc-vehicle-card {
-    border: 2px solid #e5e7eb;
-    border-radius: 14px;
-    padding: 16px;
     display: flex;
-    flex-direction: column;
-    gap: 12px;
-    transition: border-color 0.2s;
-
-    &--ev  { border-color: #3b82f6; background: #f0f9ff; }
-    &--ice { border-color: #ef4444; background: #fff5f5; }
-
-    &__header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    &__inputs {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    &__note {
-      font-size: 12px;
-      color: var(--color-text-muted);
-      margin: 0;
-      padding: 6px 10px;
-      background: rgba(255,255,255,0.6);
-      border-radius: 6px;
-    }
-  }
-
-  .evc-vehicle-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 14px;
-    font-weight: 900;
-    padding: 4px 12px;
-    border-radius: 999px;
-
-    &--ev  { background: #1d4ed8; color: #fff; }
-    &--ice { background: #dc2626; color: #fff; }
-  }
-
-  // ── KPI 그리드 ────────────────────────────────────────────────────────────
-  .evc-kpi-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 20px;
-
-    @media (min-width: 640px) {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-
-  .evc-kpi-card {
-    background: #f7f7f2;
-    border-radius: 12px;
-    padding: 14px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-
-    span { font-size: 12px; color: var(--color-text-muted); font-weight: 600; }
-    strong { font-size: 20px; font-weight: 900; color: #111827; line-height: 1.2; }
-    small { font-size: 12px; color: var(--color-text-muted); }
-
-    &--main {
-      grid-column: 1 / -1;
-      background: #f0f9ff;
-
-      @media (min-width: 640px) {
-        grid-column: auto;
-      }
-
-      strong { color: #1d4ed8; font-size: 22px; }
-    }
-
-    &--positive {
-      background: #f0fdf4;
-      strong { color: #166534; }
-    }
-
-    &--caution {
-      background: #fff1f2;
-      strong { color: #9f1239; }
-    }
-  }
-
-  // ── 항목별 분해표 ─────────────────────────────────────────────────────────
-  .evc-table-wrap {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .evc-breakdown-table {
-    width: 100%;
-    min-width: 520px;
-    border-collapse: collapse;
-    font-size: 13px;
-
-    th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid #f3f4f6;
-      text-align: right;
-
-      &:first-child { text-align: left; }
-    }
-
-    th {
-      background: #f7f7f2;
-      font-size: 12px;
-      font-weight: 800;
-      color: #374151;
-      white-space: nowrap;
-
-      &:nth-child(2) { color: #1d4ed8; }
-      &:nth-child(3) { color: #b91c1c; }
-    }
-
-    tr:hover td { background: #fafaf7; }
-
-    &__total {
-      td {
-        font-weight: 900;
-        font-size: 14px;
-        background: #f0f9ff;
-        border-top: 2px solid #3b82f6;
-      }
-    }
-  }
-
-  .evc-diff-cell {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--color-text-muted);
-    white-space: nowrap;
-
-    &--positive { color: #166534; }
-    &--caution  { color: #9f1239; }
-
-    &--total {
-      font-size: 13px;
-      font-weight: 900;
-    }
-  }
-
-  .evc-breakdown-note {
-    font-size: 12px;
-    color: var(--color-text-muted);
-    margin: 8px 0 0;
-  }
-
-  // ── 차트 ─────────────────────────────────────────────────────────────────
-  .evc-chart-wrap {
-    position: relative;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-
-    canvas {
-      min-width: 300px;
-      max-width: 100%;
-    }
-  }
-
-  .evc-chart-note {
-    font-size: 12px;
-    color: var(--color-text-muted);
-    margin: 8px 0 0;
-  }
-
-  // ── 충전 안내 카드 ────────────────────────────────────────────────────────
-  .evc-charging-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
-
-    @media (min-width: 640px) {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-
-  .evc-charging-card {
-    border-radius: 12px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     gap: 8px;
+    margin-top: 12px;
 
-    &--slow {
-      background: #eff6ff;
-      border: 1.5px solid #bfdbfe;
-    }
-
-    &--fast {
-      background: #fff7ed;
-      border: 1.5px solid #fed7aa;
-    }
-
-    h3 {
+    button {
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--color-control-border);
+      border-radius: 8px;
+      background: #fff;
+      font: inherit;
       font-size: 14px;
-      font-weight: 800;
-      color: #111827;
-      margin: 0;
-    }
+      color: var(--color-text);
+      cursor: pointer;
 
-    strong {
-      font-size: 20px;
-      font-weight: 900;
-      color: #1d4ed8;
-    }
+      &[aria-pressed="true"] {
+        border-color: var(--color-brand-primary);
+        background: var(--color-brand-tint);
+        font-weight: 700;
+      }
 
-    &--fast strong { color: #c2410c; }
-
-    ul {
-      margin: 0;
-      padding-left: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-
-      li { font-size: 12px; color: #374151; line-height: 1.5; }
-    }
-
-    &__badge {
-      font-size: 12px;
-      color: var(--color-text-muted);
-      margin: 0;
+      &:focus-visible {
+        outline: 3px solid var(--color-brand-mid);
+        outline-offset: 2px;
+      }
     }
   }
 
-  // ── 보조금 참고표 ─────────────────────────────────────────────────────────
-  .evc-subsidy-table-wrap {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .evc-subsidy-table {
-    width: 100%;
-    min-width: 480px;
-    border-collapse: collapse;
-    font-size: 13px;
-
-    th, td {
-      padding: 9px 10px;
-      border-bottom: 1px solid #f3f4f6;
-      text-align: right;
-
-      &:first-child { text-align: left; font-weight: 700; }
-    }
-
-    th {
-      background: #f7f7f2;
-      font-size: 12px;
-      font-weight: 800;
-      color: #374151;
-    }
-
-    tr:hover td { background: #fafaf7; }
-  }
-
-  .evc-subsidy-note {
-    font-size: 12px;
+  .evc-note {
+    margin: 12px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
     color: var(--color-text-muted);
-    margin: 8px 0 0;
-    line-height: 1.6;
+    word-break: keep-all;
+
+    a {
+      color: var(--color-brand-primary);
+      text-decoration: underline;
+    }
   }
 
-  // ── 관련 계산기 CTA ──────────────────────────────────────────────────────
-  .evc-related-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-
-    @media (min-width: 480px) { grid-template-columns: 1fr 1fr; }
+  // ── 핵심 결과 ──────────────────────────────────────────────────────────────
+  .evc-result__label {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-text);
   }
 
-  .evc-related-card {
+  .evc-tag {
+    margin-left: 4px;
+    padding: 2px 6px;
+    border: 1px solid var(--color-control-border);
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .evc-result__value {
+    margin: 6px 0 4px;
+    font-size: clamp(24px, 6vw, 34px);
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--color-brand-primary);
+    word-break: keep-all;
+  }
+
+  .evc-result__sub {
+    margin: 0;
+    font-size: 15px;
+    color: var(--color-text-muted);
+  }
+
+  .evc-facts {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 14px 16px;
-    background: #f7f7f2;
-    border: 1.5px solid #e5e7eb;
-    border-radius: 10px;
-    text-decoration: none;
-    transition: border-color 0.2s, background 0.2s;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    margin: 18px 0 0;
 
-    &:hover {
-      border-color: #1d4ed8;
-      background: #eff6ff;
+    dt {
+      font-size: 13px;
+      color: var(--color-text-muted);
     }
 
-    strong { font-size: 13px; font-weight: 800; color: #111827; }
-    span   { font-size: 12px; color: var(--color-text-muted); }
+    dd {
+      margin: 2px 0 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+  }
+
+  // ── 표와 그래프 ────────────────────────────────────────────────────────────
+  #years {
+    scroll-margin-top: 80px;
+  }
+
+  .evc-table {
+    width: 100%;
+    margin-top: 14px;
+    border-collapse: collapse;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+
+    th,
+    td {
+      padding: 11px 0 11px 10px;
+      border-bottom: 1px solid var(--color-line);
+      text-align: right;
+      word-break: keep-all;
+    }
+
+    th:first-child {
+      padding-left: 0;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    thead th {
+      border-bottom: 2px solid var(--color-text);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text-muted);
+    }
+
+    td span {
+      display: block;
+      font-size: 14px;
+      color: var(--color-text-muted);
+    }
+
+    .is-current > * {
+      background: var(--color-brand-tint);
+    }
+
+    .is-total > * {
+      border-top: 2px solid var(--color-text);
+      font-weight: 700;
+    }
+  }
+
+  .evc-chart {
+    position: relative;
+    height: 280px;
+    margin-top: 20px;
+  }
+
+  @media (max-width: 480px) {
+    .evc-table {
+      font-size: 14px;
+
+      th,
+      td {
+        padding-left: 6px;
+      }
+    }
   }
 }

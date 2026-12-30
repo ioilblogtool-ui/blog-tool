@@ -1406,16 +1406,16 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "ev-vs-ice-cost-calculator",
-    title: "전기차 vs 내연기관 총비용 비교 계산기",
-    description: "전기차와 휘발유·디젤·LPG차의 보조금·취득세·충전비·유지비·보험료를 전부 합산해 5년·10년 총보유비용을 비교합니다. 손익분기점 연도를 즉시 확인하세요.",
+    title: "전기차 vs 내연기관 비용 비교 계산기",
+    description: "차값·보조금·2027년 취득세·충전비·보험료를 더해 전기차와 내연기관차의 5년·10년 총비용과 손익분기점을 비교합니다.",
     order: 25.55,
     eyebrow: "자동차 비용 비교",
-    category: "여행·생활비",
+    category: "자동차",
     iframeReady: true,
     badges: ["신규", "시뮬레이션"],
     previewStats: [
-      { label: "비교 항목", value: "TCO 6가지" },
-      { label: "손익분기", value: "연도 즉시 계산" },
+      { label: "비교 기간", value: "3년~15년" },
+      { label: "취득세 감면", value: "2027년 90만원" },
     ],
   },
   {
@@ -2074,15 +2074,6 @@ export const tools: ToolMeta[] = [
     eyebrow: "자동차 구매 방법 비교",
     category: "자동차",
     badges: ["자동차", "리스", "할부", "현금", "2026"],
-  },
-  {
-    slug: "ev-vs-ice-10year-cost",
-    title: "전기차 vs 내연기관 10년 유지비 계산기 2026",
-    description: "차량가격·보조금·충전비·연료비 입력하면 10년 총비용 비교와 손익분기점 바로 계산. 배터리 교체 시나리오 포함.",
-    order: 70.3,
-    eyebrow: "전기차 vs 내연기관",
-    category: "자동차",
-    badges: ["전기차", "내연기관", "10년비용", "보조금", "2026"],
   },
   {
     slug: "car-insurance-premium",
