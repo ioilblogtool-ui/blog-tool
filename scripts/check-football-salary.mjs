@@ -28,7 +28,7 @@ for (let i = 1; i < FOOTBALL_MANAGERS.length; i += 1) {
   assert.ok(before.rank < now.rank && before.amount >= now.amount, `감독 순위와 금액 순서가 다름: ${now.country}`);
 }
 for (const manager of FOOTBALL_MANAGERS) assert.ok(html.includes(manager.manager), `감독이 화면에 없음: ${manager.manager}`);
-for (const legend of FOOTBALL_LEGENDS) assert.ok(rowOf(`data-legend="${legend.id}"`).includes(legend.source.url), `${legend.name}: 출처가 화면에 없음`);
+for (const legend of FOOTBALL_LEGENDS) assert.ok(rowOf(`data-legend="${legend.id}"`).replaceAll("&amp;", "&").includes(legend.source.url), `${legend.name}: 출처가 화면에 없음`);
 
 const script = readFileSync(`public/scripts/${WCSST_META.slug}.js`, "utf8");
 const jpy = FOOTBALL_RATES.find((rate) => rate.code === "JPY").krwRate;

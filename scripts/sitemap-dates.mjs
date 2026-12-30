@@ -17,7 +17,8 @@ const CONTENT = /^\/(tools|reports|play|compare)\/[^/]+\//;
 const today = () => new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10); // 한국 날짜
 
 /** 페이지에서 방문자가 읽는 글자와 계산기에 넣는 값을 줄 단위로 뽑는다 */
-export function contentLines(html) {
+export function contentLines(source) {
+  const html = source.replaceAll("&#38;", "&amp;"); // Astro 버전에 따라 & 를 적는 방식이 다르다
   const main = html.match(/<main[\s\S]*<\/main>/)?.[0] ?? "";
   const data = [...main.matchAll(/<script[^>]*type="application\/json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   const text = main

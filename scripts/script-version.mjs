@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 // from "./a.js", import "./a.js", import("./a.js"), 그리고 /scripts/ 로 시작하는 주소
 const IMPORT = /(\bfrom\s*|\bimport\s*\(?\s*)(["'])(\.\/|\/scripts\/)([\w.-]+\.js)(?:\?[^"']*)?\2/g;
-const HTML_REF = /(["'])\/scripts\/([\w.-]+\.js)(?:\?[^"']*)?\1/g;
+const HTML_REF = /(["'`])\/scripts\/([\w.-]+\.js)(?:\?[^"'`]*)?\1/g;
 
 /** @param {Map<string, string>} sources 파일 이름 → 내용. 버전을 붙인 내용과 버전을 돌려준다 */
 export function versionSources(sources) {

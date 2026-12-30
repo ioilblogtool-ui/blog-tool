@@ -8,7 +8,7 @@
 
 | 레이어 | 기술 | 비고 |
 |---|---|---|
-| 프레임워크 | Astro 5.x (SSG) | `npm run build` → 정적 파일 |
+| 프레임워크 | Astro 7.x (SSG) | `npm run build` → 정적 파일 |
 | 스타일 | SCSS (sass) | `src/styles/` |
 | 차트 | Chart.js 4.x | `/scripts/chart.umd.js` (사이트에 직접 둠), 각 페이지 JS에서 초기화 |
 | 서버 함수 | Cloudflare Pages Functions | `functions/api/stock-prices.js`(공공데이터 주가), `functions/api/exchange-rates.js`(최근 환율) |
