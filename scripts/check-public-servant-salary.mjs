@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PSS_ENTRY_NET_MAN, PSS_GRADES } from "../src/data/publicServantSalary2026.ts";
+import { SERVANT_ENTRY_BASE_2026 } from "../src/data/publicPay2027.ts";
 import { childAllowance, longevityAddon, publicServantPay } from "../public/scripts/public-servant-pay-2026-core.js";
 
 // 인사혁신처 2026년 봉급표(별표 3) 표본: [호봉, 봉급]
@@ -34,4 +35,9 @@ for (const html of [report, calculator, page("tools/police-firefighter-salary-ca
   for (const stale of ["13.5만", "206만", "3,480,000", "1인당 월 2만", "1인당 2만", "선형 보간"]) assert.ok(!html.includes(stale), `옛 값이 남음: ${stale}`);
 }
 assert.ok(readFileSync("src/data/tools.ts", "utf8").includes(`"9급 1호봉 실수령", value: "약 ${PSS_ENTRY_NET_MAN}만"`), "도구 목록의 실수령액이 계산과 다름");
+// 2027년 의결 내용: 213.3만 × 1.059 = 225.9만, 216.21만 × 1.059 = 229만, 231.71만 × 1.059 = 245.4만
+for (const { id, hobong } of PSS_GRADES) assert.equal(SERVANT_ENTRY_BASE_2026[id], hobong[0].monthlyBase, `${id}급 1호봉이 봉급표와 다름`);
+for (const html of [report, calculator]) {
+  for (const text of ["약 225.9만 원", "약 229만 원", "약 245.4만 원", "연 3,601만 원", "공포 전", "cntId=4396"]) assert.ok(html.includes(text), `2027년 안내: ${text} 없음`);
+}
 console.log("일반직 봉급표 2026: 공식 표·수당·화면 표시 통과");
