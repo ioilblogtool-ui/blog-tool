@@ -330,20 +330,8 @@ export const MRCC_FAQ: ComparisonFaqItem[] = [
 
 export const MRCC_RELATED_LINKS = [
   {
-    href: "/reports/korea-football-legends-salary-comparison-2026/",
-    label: "손흥민·이강인과 역대 레전드 연봉 비교 보기",
-  },
-  {
-    href: "/reports/son-heung-min-lafc-salary-net-worth-2026/",
-    label: "손흥민 연봉 2026｜LAFC 주급·재산 추정",
-  },
-  {
-    href: "/reports/lee-kang-in-psg-salary-2026/",
-    label: "이강인 연봉 2026｜PSG 주급·실수령액",
-  },
-  {
     href: "/reports/worldcup-squad-salary-total-comparison-2026/",
-    label: "월드컵 대표팀 연봉 순위 보기",
+    label: "손흥민·이강인·월드컵 대표팀 연봉 보기",
   },
   {
     href: "/tools/worldcup-prize-money-calculator/",

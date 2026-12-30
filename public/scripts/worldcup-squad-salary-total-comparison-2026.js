@@ -29,7 +29,7 @@
 
   function update() {
     // 엔·원은 서버에서 그린 기본값과 같은 고정 환율
-    const rates = { JPY: 8.9, KRW: 1 };
+    const rates = { JPY: 8.2, KRW: 1 };
     inputs.forEach((input) => { rates[input.dataset.rate] = readRate(input); });
 
     const all = [];
@@ -49,6 +49,10 @@
 
     const koreaTotal = document.querySelector("[data-korea-total]");
     if (koreaTotal) koreaTotal.textContent = formatEok(all.filter((item) => item.country === "한국").reduce((sum, item) => sum + item.krw, 0));
+    document.querySelectorAll("[data-money]").forEach((node) => {
+      const { money, moneyCurrency, moneyRatio } = node.dataset;
+      node.textContent = formatEok(Number(money) * rates[moneyCurrency] * Number(moneyRatio || 1));
+    });
     document.querySelectorAll("[data-country-gbp]").forEach((node) => {
       node.textContent = formatEok(Number(node.dataset.countryGbp) * rates.GBP);
     });
