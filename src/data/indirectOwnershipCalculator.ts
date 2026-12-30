@@ -36,12 +36,12 @@ export const IOC_PRESETS: OwnershipCalcPreset[] = [
     label: "SK㈜ → SK스퀘어 → SK하이닉스",
     mode: "single",
     structureType: "중간지주 경로",
-    baseDate: "2026-07-20",
+    baseDate: "2026-09-30",
     reportHref: "/reports/sk-group-ownership-2026/",
     companies: ["SK㈜", "SK스퀘어", "SK하이닉스"],
     steps: [
-      { label: "SK㈜ → SK스퀘어", rate: 32.14 },
-      { label: "SK스퀘어 → SK하이닉스", rate: 20.5 },
+      { label: "SK㈜ → SK스퀘어", rate: 32.17 },
+      { label: "SK스퀘어 → SK하이닉스", rate: 20 },
     ],
   },
   {
