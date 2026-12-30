@@ -288,7 +288,7 @@ export const SIC_VERIFICATION_ITEMS: VerificationItem[] = [
 
 export const SIC_RELATED_LINKS: RelatedLink[] = [
   {
-    href: "/reports/worldcup-manager-salary-comparison-2026/",
+    href: "/reports/worldcup-squad-salary-total-comparison-2026/#managers",
     label: "월드컵 감독 연봉 비교 2026",
     description: "대표팀 운영 비용을 감독 연봉 기준으로 봅니다.",
   },
@@ -306,11 +306,6 @@ export const SIC_RELATED_LINKS: RelatedLink[] = [
     href: "/reports/worldcup-squad-salary-total-comparison-2026/",
     label: "월드컵 대표팀 연봉 순위 2026",
     description: "한국·브라질·프랑스·아르헨티나 선수별 연봉과 국가별 합계를 비교합니다.",
-  },
-  {
-    href: "/reports/korea-football-legends-salary-comparison-2026/",
-    label: "한국 축구 레전드 연봉 비교",
-    description: "한국 축구 세대별 몸값 변화를 함께 봅니다.",
   },
 ];
 
