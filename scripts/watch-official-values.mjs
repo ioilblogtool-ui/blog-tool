@@ -27,7 +27,7 @@ export const WATCH_ITEMS = [
   },
   {
     id: "employment-insurance-rate", name: "고용보험료율(실업급여)", kind: "법령", law: "고용보험및산업재해보상보험의보험료징수등에관한법률시행령", article: "제12조", expect: "실업급여의 보험료율: 1천분의 18",
-    note: "근로자 부담은 절반입니다. 사이트의 2027년 값은 의결된 1.0%(1천분의 20)입니다. 공포된 값과 같으면 시행 예정이라는 문구와 4대보험 계산기의 1.0% 옵션을 정리하세요.",
+    note: "근로자 부담은 절반입니다. 사이트의 2027년 값은 의결된 1.0%(1천분의 20)입니다. 가입 기준(고용보험법 시행령 제3조, 월 보수 80만원)도 함께 확인하세요. 공포된 값과 같으면 시행 예정이라는 문구와 4대보험 계산기의 1.0% 옵션을 정리하세요.",
     pages: ["/tools/four-insurance-calculator/", "/tools/salary/", "/tools/minimum-wage-2027/", "/reports/employee-tax-insurance-rates-2027/"],
   },
   {

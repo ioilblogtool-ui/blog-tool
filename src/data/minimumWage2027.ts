@@ -33,7 +33,7 @@ export const MW27_COUNTRIES = [
   { country: "미국", hourly: 7.25, unit: "달러", perDollar: 1, bigmac: 6.22, note: "연방 기준 (주별로 더 높을 수 있음)" },
 ];
 
-export const MW27_DEFAULTS = { hoursPerDay: 8, daysPerWeek: 5, includeWeeklyHoliday: true };
+export const MW27_DEFAULTS = { hoursPerDay: 8, daysPerWeek: 5, includeWeeklyHoliday: true, threeMonths: true };
 
 /** 예시표: 하루 시간 × 주 근무일 */
 export const MW27_EXAMPLES = [
@@ -43,6 +43,7 @@ export const MW27_EXAMPLES = [
   { label: "하루 4시간", hoursPerDay: 4, daysPerWeek: 5 },
   { label: "주 3일", hoursPerDay: 8, daysPerWeek: 3 },
   { label: "주말 이틀", hoursPerDay: 8, daysPerWeek: 2 },
+  { label: "하루 4시간 주 3일", hoursPerDay: 4, daysPerWeek: 3 },
 ];
 
 export const MW27_META = {
@@ -58,6 +59,10 @@ export const MW27_SOURCES = [
   { label: "국민연금공단: 연도별 보험료율", href: "https://www.nps.or.kr/pnsinfo/ntpsklg/getOHAF0016M0.do?menuId=MN24001108" },
   { label: "보건복지부: 2027년 장기요양보험료율", href: "https://mohw.go.kr/gallery.es?act=view&b_list=12&bid=0003&cg_code=&keyField=&list_no=380579&mid=a10607030000&nPage=1&orderby=&vlist_no_npage=3" },
   { label: "KDI 경제정보센터: 2027년 건강보험료율 7.19% 동결", href: "https://eiec.kdi.re.kr/policy/materialView.do?num=286498" },
+  { label: "고용보험법 제10조: 2027년 고용보험 가입 기준", href: "https://www.law.go.kr/lsInfoP.do?lsiSeq=284449&efYd=20270101" },
+  { label: "고용노동부: 고용보험 월 보수 80만원 기준 국무회의 의결 (2026-12-29)", href: "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20490" },
+  { label: "국민연금법 시행령 제2조: 근로시간이 짧은 사람의 가입 기준", href: "https://www.law.go.kr/법령/국민연금법시행령/제2조" },
+  { label: "국민건강보험법 시행령 제9조: 직장가입자에서 빠지는 사람", href: "https://www.law.go.kr/법령/국민건강보험법시행령/제9조" },
   { label: "이코노미스트 빅맥지수 원자료", href: "https://github.com/TheEconomist/big-mac-data" },
   { label: "일본 후생노동성: 2026년도 지역별 최저임금", href: "https://www.mhlw.go.jp/stf/newpage_75950.html" },
   { label: "영국 정부: National Minimum Wage", href: "https://www.gov.uk/national-minimum-wage-rates" },
@@ -94,6 +99,10 @@ export const MW27_FAQ = [
   {
     question: "2027년 고용보험료는 얼마나 오르나요?",
     answer: "근로자 부담이 0.9%에서 1.0%로 오릅니다. 2026년 12월 29일 국무회의에서 의결됐고 2027년 1월 1일 시행 예정입니다. 세전 월 2,236,300원이면 고용보험료가 22,360원으로, 0.9%일 때보다 2,240원 많습니다.",
+  },
+  {
+    question: "주 15시간 미만으로 일해도 4대보험에 가입하나요?",
+    answer: "보험마다 다릅니다. 국민연금과 건강보험은 월 60시간 미만으로 일하면 대체로 직장에서 가입하지 않습니다. 고용보험은 2027년 1월 1일부터 월 보수가 80만원 이상이거나 3개월 이상 계속 일하면 가입합니다. 예를 들어 하루 4시간씩 주 3일, 3개월 이상 일하면 세전 556,400원에서 고용보험료 5,560원과 소득세·지방소득세 2,320원이 빠져 약 548,520원을 받습니다.",
   },
   {
     question: "수습 기간에는 최저임금보다 적게 줘도 되나요?",
