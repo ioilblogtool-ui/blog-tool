@@ -4,6 +4,7 @@
 // 봉급표·세후 추정식: teacherPayTable2026.ts (공무원연금 9% + 건강보험 + 장기요양 + 소득세, 본인 1인 기준)
 // ============================================================
 
+import { TEACHER_2027_ANSWER } from "./publicPay2027.ts";
 import { TEACHER_PAY_STEPS, estimateTeacherMonthlyNet } from "./teacherPayTable2026.ts";
 
 export type TeacherStep = {
@@ -311,6 +312,10 @@ export const TEACHER_FAQ: TeacherFAQ[] = [
   {
     q: "임용고시 붙으면 첫 달 월급이 얼마예요?",
     a: "교대·사범대 졸업 → 9호봉 시작 기준, 기본급 2,495,600원에 교직수당 250,000원 + 정액급식비 160,000원 + 담임수당 200,000원(담임 시) 합산 시 세전 약 310만원 내외. 공무원연금 기여금 9%와 건강보험·세금을 빼면 실수령은 월 265만원 안팎으로 추정됩니다(부양가족 없음).",
+  },
+  {
+    q: "2027년 교사 월급은 얼마나 오르나요?",
+    a: TEACHER_2027_ANSWER,
   },
   {
     q: "10년 버티면 교사 연봉은 얼마나 되나요?",

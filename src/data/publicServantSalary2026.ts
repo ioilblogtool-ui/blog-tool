@@ -2,6 +2,7 @@
 // 봉급: 인사혁신처 2026년 봉급표, 공무원보수규정 별표 3 (확인일 2026-12-22)
 // https://www.mpm.go.kr/mpm/info/resultPay/bizSalary/2026/
 // 월급·세후 계산: public-servant-pay-2026-core.js
+import { SERVANT_2027_ANSWER } from "./publicPay2027.ts";
 import { publicServantPay } from "../../public/scripts/public-servant-pay-2026-core.js";
 
 export interface HobongRow {
@@ -186,6 +187,7 @@ export const PSS_RAISE_HISTORY: RaiseHistoryItem[] = [
   { year: 2024, ratePercent: 2.5 },
   { year: 2025, ratePercent: 3.0, noteLabel: "9급 초임 6.6%" },
   { year: 2026, ratePercent: 3.5, noteLabel: "7~9급 초임 6.6%" },
+  { year: 2027, ratePercent: 3.9, noteLabel: "7~9급 초임 5.9%" },
 ];
 
 // ── 20년 커리어 시뮬레이션 ───────────────────────────────────
@@ -240,6 +242,10 @@ export const PSS_FAQ: FaqItem[] = [
   {
     q: "성과상여금은 얼마나 받나요?",
     a: "직급별로 정해진 지급기준액에 평가 등급별 비율을 곱해 0~172.5%를 받습니다. 개인의 호봉 봉급에 곱하는 방식이 아닙니다. 등급별 비율과 인원은 기관마다 달라 이 페이지의 연봉에는 넣지 않았습니다.",
+  },
+  {
+    q: "2027년 공무원 월급은 얼마나 오르나요?",
+    a: SERVANT_2027_ANSWER,
   },
   {
     q: "공무원 연봉은 매년 오르나요?",
