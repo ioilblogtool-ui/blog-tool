@@ -645,7 +645,7 @@ export const tools: ToolMeta[] = [
     badges: ["NEW", "삼성전기"],
     previewStats: [
       { label: "2.27조 기준 1인 평균", value: "1,762만원" },
-      { label: "세후 추정", value: "1,295만원" },
+      { label: "세후 추정", value: "1,294만원" },
     ],
   },
   {
