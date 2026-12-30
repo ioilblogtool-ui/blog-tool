@@ -101,7 +101,7 @@ export const PREGNANCY_TIPS = [
 export const PREGNANCY_RELATED_LINKS = [
   { href: "/reports/childbirth-benefits-changes-2027/", label: "2027 부모급여·아동수당 개편안 비교" },
   { href: "/reports/postpartum-center-cost-2026/", label: "2026 산후조리원 비용 완전 비교" },
-  { href: "/tools/birth-support-total/", label: "출산~2세 총지원금 계산기" },
+  { href: "/tools/birth-support-money/", label: "출산지원금 계산기" },
   { href: "/tools/parental-leave-pay/", label: "육아휴직 급여 계산기" },
   { href: "/reports/baby-cost-guide-first-year/", label: "신생아~돌까지 육아비용 가이드" },
 ];
@@ -152,8 +152,8 @@ export const PREGNANCY_NEXT_CONTENT = {
   eyebrow: "계산기 이어보기",
   title: "출산 이후 비용과 지원 흐름까지 이어서 보기",
   desc: "출산 직전 예산을 확인했다면, 출생 이후 지원금과 첫해 육아비용까지 같이 봐야 전체 계획이 더 선명해집니다.",
-  href: "/tools/birth-support-total/",
-  cta: "출산~2세 총지원금 계산기 보기",
+  href: "/tools/birth-support-money/",
+  cta: "출산지원금 계산기 보기",
   badges: ["출산 이후", "지원금", "육아 예산"],
   sub: [
     {

@@ -275,5 +275,5 @@ export const DAYCARE_KINDERGARTEN_RELATED_TOOLS = [
   { slug: "postnatal-care-cost", label: "산후도우미 비용 계산기" },
   { slug: "pregnancy-birth-cost", label: "임신 출산 비용 계산기" },
   { slug: "child-tutoring-cost-calculator", label: "아이 사교육비 계산기" },
-  { slug: "birth-support-total", label: "출산~2세 총지원금 계산기" },
+  { slug: "birth-support-money", label: "출산지원금 계산기" },
 ];

@@ -9,7 +9,7 @@ assert.deepEqual(welcome.paymentCycle.value, { kind: 'quarterly', installments: 
 assert.ok(welcome.amounts.value.every(row => row.basis === 'total'));
 assert.deepEqual(CBC_TRANSITION.retroactive.value, { from: '2027-01-01', through: '2027-06-30' });
 assert.ok(CBC_SOURCES.some(source => source.id === 'final-budget'));
-assert.equal(CBC_TRANSITION.next.value.from, '2027-07-01');
+assert.equal(CBC_TRANSITION.next.value.from, '2027-01-01');
 assert.equal(CBC_TRANSITION.confirmation.legislation, 'amendmentRequired');
 for (const policy of CBC_POLICIES.filter(policy => policy.version === 'proposal-2027')) {
   assert.equal(policy.confirmation.budget, 'proposal');

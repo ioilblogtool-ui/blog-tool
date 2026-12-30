@@ -407,9 +407,9 @@ export const PNC_RELATED_LINKS: RelatedLink[] = [
     description: "공공·민간, 일반실·특실 비용을 더 자세히 비교합니다.",
   },
   {
-    href: "/tools/birth-support-total/",
+    href: "/tools/birth-support-money/",
     type: "계산기",
-    title: "출산~2세 총지원금 계산기",
+    title: "출산지원금 계산기",
     description: "거주지와 출생 시점을 기준으로 받을 수 있는 지원금 흐름을 확인합니다.",
   },
   {

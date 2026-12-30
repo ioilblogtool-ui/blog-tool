@@ -775,31 +775,17 @@ export const tools: ToolMeta[] = [
     ]
   },
   {
-    slug: "birth-support-total",
-    title: "출산~2세 총지원금 계산기",
-    description: "첫만남이용권, 부모급여, 아동수당을 합쳐 아이 두 돌 전까지 받을 수 있는 총액을 계산하는 페이지",
-    order: 11,
-    eyebrow: "Birth Support Tool",
-    category: "출산·육아 제도",
-    iframeReady: true,
-    badges: ["추천"],
-    previewStats: [
-      { label: "2세까지 총액", value: "약 2,100만" },
-      { label: "월 평균", value: "87만" }
-    ]
-  },
-  {
     slug: "birth-support-money",
     title: "2027 출산지원금 계산기",
-    description: "출생일·출생순위·거주지역을 입력하면 2027 출산지원금과 부모급여·아동수당 예상 총액을 바로 계산. 첫 1년·두 돌까지 합계와 7월 출생아부터 적용 예정인 개편안 비교 포함.",
-    order: 11.5,
+    description: "출생일과 출생순위로 부모급여·아동수당·아이맞이지원금을 두 돌까지 더합니다. 2026년생과 2027년생 비교, 아이 나이별 월 지원금 표 포함.",
+    order: 11,
     eyebrow: "출산지원금 계산",
     category: "출산·육아 제도",
     iframeReady: true,
-    badges: ["출산지원금", "육아", "2027"],
+    badges: ["추천", "2027"],
     previewStats: [
-      { label: "적용 기준일", value: "2027.7.1 출생" },
-      { label: "첫째 두 돌까지", value: "약 2,200만원" }
+      { label: "2027년생 첫째 두 돌까지", value: "약 2,200만원" },
+      { label: "2026년생 첫째", value: "약 2,240만원" }
     ]
   },
   {
@@ -2112,20 +2098,6 @@ export const tools: ToolMeta[] = [
     previewStats: [
       { label: "치료 항목", value: "8종" },
       { label: "판정 기준", value: "전국 평균" },
-    ],
-  },
-  {
-    slug: "baby-government-support",
-    title: "육아 정부지원금 계산기",
-    description: "부모급여·아동수당·보육료·출산장려금 월 합계 계산. 자녀 수·나이·지역 입력하면 받을 수 있는 지원금 전부 계산.",
-    order: 55.5,
-    eyebrow: "육아 지원금",
-    category: "육아 비용",
-    badges: ["NEW", "2026", "통합계산"],
-    previewStats: [
-      { label: "0세 부모급여", value: "월 100만원" },
-      { label: "아동수당", value: "월 10만원" },
-      { label: "첫만남이용권", value: "200만원~" },
     ],
   },
   {

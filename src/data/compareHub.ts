@@ -365,10 +365,10 @@ export const COMPARE_ITEMS: CompareItem[] = [
     priority: 3,
   },
   {
-    id: "birth-support-total",
-    title: "출산~2세 지원금 계산기",
+    id: "birth-support-money",
+    title: "출산지원금 계산기",
     description: "출산 직후부터 2세까지 받을 수 있는 지원금을 합산합니다.",
-    href: "/tools/birth-support-total/",
+    href: "/tools/birth-support-money/",
     type: "calculator",
     categoryId: "welfare",
     criteria: ["출산지원", "아동수당", "부모급여"],

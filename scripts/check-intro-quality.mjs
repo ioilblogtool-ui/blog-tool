@@ -8,7 +8,7 @@ const targets = ["tools", "reports"];
 const ALREADY_FIXED = new Set([
   "wedding-budget-calculator", "diaper-cost", "formula-cost",
   "dividend-monthly-income", "travel-expense-split", "ai-subscription-cost", "household-income",
-  "birth-support-total", "birth-support-money", "home-purchase-fund",
+  "birth-support-money", "home-purchase-fund",
   "dental-treatment-cost-calculator", "car-accident-insurance-vs-cash-calculator",
   "medical-expense-claim-worth-calculator", "mvno-switching-savings-calculator",
   "moving-cost-calculator", "internet-tv-cancellation-penalty",

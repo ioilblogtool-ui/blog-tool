@@ -476,8 +476,8 @@ export const GFCA_RELATED_LINKS: GfcaRelatedLink[] = [
     description: "정부지원 유형별 산후도우미 본인부담금 계산",
   },
   {
-    href: "/tools/birth-support-total/",
-    label: "출산~2세 지원금 계산기",
+    href: "/tools/birth-support-money/",
+    label: "출산지원금 계산기",
     description: "출산 직후부터 2세까지 받을 수 있는 지원금 합산",
   },
   {

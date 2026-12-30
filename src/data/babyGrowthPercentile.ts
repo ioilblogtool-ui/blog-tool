@@ -371,7 +371,7 @@ export const PAGE_FAQ = [
 export const relatedLinks = [
   { href: "/tools/formula-cost/", label: "아기 분유 값 계산기" },
   { href: "/tools/diaper-cost/", label: "아기 기저귀 값 계산기" },
-  { href: "/tools/birth-support-total/", label: "출산~2세 총지원금 계산기" },
+  { href: "/tools/birth-support-money/", label: "출산지원금 계산기" },
   { href: "/tools/parental-leave-pay/", label: "육아휴직 급여 계산기" },
 ];
 

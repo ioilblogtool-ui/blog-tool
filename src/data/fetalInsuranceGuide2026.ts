@@ -183,6 +183,6 @@ export const FIG_FAQ: FAQItem[] = [
 
 export const FIG_RELATED_LINKS = [
   { href: "/tools/pregnancy-birth-cost/", label: "임신·출산 비용 계산기" },
-  { href: "/tools/birth-support-total/", label: "출산 지원금 총액 계산기" },
+  { href: "/tools/birth-support-money/", label: "출산지원금 계산기" },
   { href: "/reports/postpartum-center-cost-2026/", label: "산후조리원 비용 비교 2026" },
 ];

@@ -1,5 +1,6 @@
 // 2027 출산지원금 계산기 데이터 (기획: docs/plan/202610/birth-support-money.md, 설계: docs/design/202610/birth-support-money-design.md)
 // 금액은 원 단위 정수. 공식 원자료를 런타임에서 비율·곱셈으로 재생성하지 않는다.
+import { BGS_DAYCARE_SUBSIDY } from "./babyGovernmentSupport.ts";
 
 export type DataBadge = "공식" | "참고" | "시뮬레이션" | "추정";
 export type SystemId = "current" | "reform2027";
@@ -26,17 +27,13 @@ export interface MoneyCell {
   note?: string;
 }
 
-export interface PendingCheck {
-  id: number;
-  label: string;
-  status: string;
-  uiImpact: string;
-}
-
 export interface BsmConfig {
   schemaVersion: 2;
   checkedAt: string;
+  /** 새 급여를 적용하는 첫 출생일 */
   reformCutoff: string;
+  /** 새 급여를 지급하기 시작하는 날 */
+  reformLaunch: string;
   birthDateRange: { min: string; max: string };
   longTermMonths: number;
   sources: Record<string, PolicySource>;
@@ -56,19 +53,6 @@ export interface BsmConfig {
   };
 }
 
-export interface LocalSupportRule {
-  regionCode: string;
-  label: string;
-  birthOrder: BirthOrder;
-  amount: number | null;
-  paymentType: "현금" | "바우처" | "지역화폐";
-  badge: "공식" | "참고";
-  applicationChannel: string[];
-  sourceUrl: string;
-  checkedAt: string;
-  note: string;
-}
-
 export interface BsmScenario {
   id: string;
   label: string;
@@ -83,10 +67,9 @@ export interface BsmScenario {
   birthSupport: number;
   total12: number;
   total24: number;
-  badge: DataBadge;
 }
 
-const CHECKED_AT = "2026-10-07";
+const CHECKED_AT = "2026-12-30";
 
 const SOURCES: Record<string, PolicySource> = {
   "mohw-2026-08-28": {
@@ -137,11 +120,11 @@ const SOURCES: Record<string, PolicySource> = {
     publishedAt: "2024-01",
     checkedAt: CHECKED_AT,
   },
-  "project-bgs-daycare": {
-    id: "project-bgs-daycare",
-    org: "비교계산소",
-    title: "프로젝트 기존 2026 보육료 기준값(babyGovernmentSupport.ts)",
-    url: "/tools/daycare-vs-babysitter-cost-2026/",
+  "easylaw-daycare": {
+    id: "easylaw-daycare",
+    org: "법제처 찾기쉬운 생활법령",
+    title: "만 0~5세 보육료 (2026년도 보육사업안내)",
+    url: "https://www.easylaw.go.kr/CSA/template/hwp/csm/626/2-3-1-30/parsed/content.view.html",
     publishedAt: "2026",
     checkedAt: CHECKED_AT,
   },
@@ -158,7 +141,8 @@ const official = (amount: number, sourceId: string, note?: string): MoneyCell =>
 export const BSM_CONFIG: BsmConfig = {
   schemaVersion: 2,
   checkedAt: CHECKED_AT,
-  reformCutoff: "2027-07-01",
+  reformCutoff: "2027-01-01",
+  reformLaunch: "2027-07-01",
   birthDateRange: { min: "2026-01-01", max: "2028-12-31" },
   longTermMonths: 156,
   sources: SOURCES,
@@ -173,8 +157,8 @@ export const BSM_CONFIG: BsmConfig = {
       age1: official(500000, "korea-parent-benefit"),
     },
     daycareFee: {
-      age0: { amount: 540000, badge: "참고", verified: false, sourceId: "project-bgs-daycare", note: "2027 보육료 단가 미고시" },
-      age1: { amount: 475000, badge: "참고", verified: false, sourceId: "project-bgs-daycare", note: "2027 보육료 단가 미고시" },
+      age0: official(BGS_DAYCARE_SUBSIDY.age0, "easylaw-daycare", "2027년 반별 단가 고시 전"),
+      age1: official(BGS_DAYCARE_SUBSIDY.age1, "easylaw-daycare", "2027년 반별 단가 고시 전"),
     },
     childAllowance: {
       capital: official(100000, "mohw-2026-child-allowance"),
@@ -204,199 +188,117 @@ export const BSM_TIER_OPTIONS: { value: RegionTier; label: string }[] = [
   { value: "depopSpecial", label: "인구감소지역(특별)" },
 ];
 
-// 지자체 금액은 중앙정부 합계와 분리한다. amount=null은 0원이 아니라 '미반영'.
-// 2026-10-07 재확인: 강동구 200만·300만원은 구청 원문으로 확인되지 않아(과거 보도자료는 20만~100만원) 미반영으로 내림.
-export const BSM_LOCAL_RULES: LocalSupportRule[] = [
-  {
-    regionCode: "seoul-gangnam",
-    label: "서울특별시 강남구",
-    birthOrder: 1,
-    amount: null,
-    paymentType: "현금",
-    badge: "참고",
-    applicationChannel: ["정부24 행복출산 원스톱", "주소지 주민센터", "구청"],
-    sourceUrl: "https://www.gangnam.go.kr",
-    checkedAt: CHECKED_AT,
-    note: "구 자체 출산지원금은 최신 공고 확인 전이라 금액을 반영하지 않았습니다.",
-  },
-  {
-    regionCode: "seoul-gangdong",
-    label: "서울특별시 강동구",
-    birthOrder: 1,
-    amount: null,
-    paymentType: "현금",
-    badge: "참고",
-    applicationChannel: ["정부24 행복출산 원스톱", "주소지 주민센터"],
-    sourceUrl: "https://www.gangdong.go.kr",
-    checkedAt: CHECKED_AT,
-    note: "출생순위별 출산축하금 금액을 구청 최신 공고로 확인하지 못해 반영하지 않았습니다.",
-  },
-  {
-    regionCode: "gyeonggi-hwaseong",
-    label: "경기도 화성시",
-    birthOrder: 1,
-    amount: null,
-    paymentType: "현금",
-    badge: "참고",
-    applicationChannel: ["정부24 행복출산 원스톱", "읍면동 행정복지센터", "시청"],
-    sourceUrl: "https://www.hscity.go.kr",
-    checkedAt: CHECKED_AT,
-    note: "시 조례와 공고 확인 전이라 금액을 반영하지 않았습니다.",
-  },
-  {
-    regionCode: "gyeonggi-paju",
-    label: "경기도 파주시",
-    birthOrder: 1,
-    amount: null,
-    paymentType: "현금",
-    badge: "참고",
-    applicationChannel: ["정부24 행복출산 원스톱", "읍면동 행정복지센터", "시청"],
-    sourceUrl: "https://www.paju.go.kr",
-    checkedAt: CHECKED_AT,
-    note: "전입일·출생일·신청일 기준을 함께 확인해야 해 금액을 반영하지 않았습니다.",
-  },
-];
-
-export const BSM_LOCAL_OPTIONS = [
-  { value: "none", label: "선택 안 함" },
-  ...Array.from(new Map(BSM_LOCAL_RULES.map((rule) => [rule.regionCode, rule.label])).entries()).map(([value, label]) => ({ value, label })),
-];
-
 export const BSM_SCENARIOS: BsmScenario[] = [
-  { id: "s1", label: "2026-12-31 첫째 · 수도권 · 가정보육", input: { birthDate: "2026-12-31", order: 1, tier: "capital", preferred: "no", care: "home" }, system: "current", birthSupport: 2000000, total12: 15200000, total24: 22400000, badge: "시뮬레이션" },
-  { id: "s1b", label: "2026-12-31 첫째 · 비수도권 · 가정보육", input: { birthDate: "2026-12-31", order: 1, tier: "nonCapital", preferred: "no", care: "home" }, system: "current", birthSupport: 2000000, total12: 15260000, total24: 22520000, badge: "시뮬레이션" },
-  { id: "s2", label: "2027-07-01 첫째 · 일반지역 · 어린이집 이용", input: { birthDate: "2027-07-01", order: 1, tier: "capital", preferred: "no", care: "daycare" }, system: "reform2027", birthSupport: 10000000, total12: 12400000, total24: 14800000, badge: "시뮬레이션" },
-  { id: "s3", label: "2027-07-01 둘째 · 일반지역 · 어린이집 이용", input: { birthDate: "2027-07-01", order: 2, tier: "capital", preferred: "no", care: "daycare" }, system: "reform2027", birthSupport: 12000000, total12: 14400000, total24: 16800000, badge: "시뮬레이션" },
-  { id: "s4", label: "2027-07-01 셋째 이상 · 우대지역 · 어린이집 이용", input: { birthDate: "2027-07-01", order: 3, tier: "nonCapital", preferred: "yes", care: "daycare" }, system: "reform2027", birthSupport: 20000000, total12: 23600000, total24: 27200000, badge: "시뮬레이션" },
-  { id: "s4b", label: "2027-07-01 셋째 이상 · 우대지역 · 가정보육", input: { birthDate: "2027-07-01", order: 3, tier: "nonCapital", preferred: "yes", care: "home" }, system: "reform2027", birthSupport: 20000000, total12: 27200000, total24: 34400000, badge: "시뮬레이션" },
-  { id: "s5", label: "2027-07-01 첫째 · 일반지역 · 가정보육", input: { birthDate: "2027-07-01", order: 1, tier: "capital", preferred: "no", care: "home" }, system: "reform2027", birthSupport: 10000000, total12: 16000000, total24: 22000000, badge: "시뮬레이션" },
-  { id: "s6", label: "2027-07-01 첫째 · 일반지역 · 12개월부터 어린이집", input: { birthDate: "2027-07-01", order: 1, tier: "capital", preferred: "no", care: "switch12" }, system: "reform2027", birthSupport: 10000000, total12: 16000000, total24: 18400000, badge: "추정" },
-  { id: "s6b", label: "2026-12-31 첫째 · 수도권 · 12개월부터 어린이집", input: { birthDate: "2026-12-31", order: 1, tier: "capital", preferred: "no", care: "switch12" }, system: "current", birthSupport: 2000000, total12: 15200000, total24: 16700000, badge: "추정" },
+  { id: "s1", label: "2026년생 첫째, 집에서 돌봄", input: { birthDate: "2026-12-31", order: 1, tier: "capital", preferred: "no", care: "home" }, system: "current", birthSupport: 2000000, total12: 15200000, total24: 22400000 },
+  { id: "s2", label: "2027년생 첫째, 집에서 돌봄", input: { birthDate: "2027-01-01", order: 1, tier: "capital", preferred: "no", care: "home" }, system: "reform2027", birthSupport: 10000000, total12: 16000000, total24: 22000000 },
+  { id: "s3", label: "2026년생 첫째, 어린이집", input: { birthDate: "2026-12-31", order: 1, tier: "capital", preferred: "no", care: "daycare" }, system: "current", birthSupport: 2000000, total12: 8192000, total24: 9392000 },
+  { id: "s4", label: "2027년생 첫째, 어린이집", input: { birthDate: "2027-01-01", order: 1, tier: "capital", preferred: "no", care: "daycare" }, system: "reform2027", birthSupport: 10000000, total12: 12400000, total24: 14800000 },
+  { id: "s5", label: "2027년생 둘째, 집에서 돌봄", input: { birthDate: "2027-07-01", order: 2, tier: "capital", preferred: "no", care: "home" }, system: "reform2027", birthSupport: 12000000, total12: 18000000, total24: 24000000 },
+  { id: "s6", label: "2027년생 셋째, 우대지역, 집에서 돌봄", input: { birthDate: "2027-07-01", order: 3, tier: "nonCapital", preferred: "yes", care: "home" }, system: "reform2027", birthSupport: 20000000, total12: 27200000, total24: 34400000 },
 ];
 
 // 장기 참고(만 13세 미만, 156개월) 검증값: 수도권·첫째·가정보육. 차이 1,280만원은 복지부 보도자료 예시와 일치.
 export const BSM_LONG_TERM_CHECK = { current: 35600000, reform2027: 48400000, diff: 12800000 };
 
-export const BSM_PENDING_CHECKS: PendingCheck[] = [
-  { id: 1, label: "2027년 7월 개편 시행 기준", status: "국회 확정 예산에 개편이 반영됐습니다. 세부 지급 조건은 법령과 시행 지침을 확인해야 합니다.", uiImpact: "개편안 지급표는 시뮬레이션으로 표시합니다." },
-  { id: 2, label: "2027년 상반기 출생아 소급 지원", status: "아이맞이지원금·아동기본수당 소급 지원 예산이 반영됐습니다.", uiImpact: "지급·정산 기준 확인 전까지 상반기 출생아의 예상액과 합계를 표시하지 않습니다." },
-  { id: 3, label: "2026년 출생아가 2027년에 받는 부모급여·아동수당", status: "출생일 기준 현행 체계 적용이 예정돼 있으나 2027년 아동수당 지역별 금액 유지 여부는 확인이 필요합니다.", uiImpact: "2026년 금액이 유지된다고 가정해 계산합니다." },
-  { id: 4, label: "아이맞이지원금 지급 시기와 분할 방식", status: "출생 후 1년 동안 분기별 4회 지급만 발표됐습니다.", uiImpact: "0·3·6·9개월차 균등 지급으로 가정하고 회차 금액은 추정으로 표시합니다." },
-  { id: 5, label: "우대지역의 정확한 범위", status: "행정안전부 지방우대지수를 고려한다는 설명만 있고 명단은 공개되지 않았습니다.", uiImpact: "우대지역 여부를 직접 고르게 하고 모르면 두 결과를 함께 보여줍니다." },
-  { id: 6, label: "가정보육 추가지원 요건", status: "0~1세 어린이집 미이용 아동이라는 기준만 발표됐습니다.", uiImpact: "월 단위로 가정보육 여부를 판단한다고 가정하며 중간 전환 결과는 추정입니다." },
-  { id: 7, label: "아동기본수당 지급연령", status: "0세부터 13세 미만까지로 발표됐으나 연령 확대 일정과의 관계는 확인이 필요합니다.", uiImpact: "두 돌까지 결과에는 영향이 없고 장기 참고 결과만 추정으로 표시합니다." },
-  { id: 8, label: "현금·지역사랑상품권 지급 비율", status: "기본 월 20만원은 현금 10만원과 상품권 10만원으로 발표됐고 우대지역·가정보육 추가분 비율은 확인되지 않았습니다.", uiImpact: "금액만 합산하고 비율은 기본지역만 표시합니다." },
-  { id: 9, label: "지자체 출산지원금 중복 가능 여부", status: "개편안과 지자체 지원의 중복 여부는 발표되지 않았습니다.", uiImpact: "지자체 금액은 중앙정부 예상액과 따로 표시합니다." },
-  { id: 10, label: "최종 예산과 관련 법령 확정", status: "국회 심의 전 단계입니다.", uiImpact: "확정 발표 후 금액과 배지를 다시 맞춥니다." },
+/** 아직 정해지지 않은 것과 계산에서 처리한 방식 */
+export const BSM_PENDING_CHECKS = [
+  { label: "법 개정", status: "아동수당법 개정안은 법제사법위원회를 통과하고 본회의 의결을 남겨 두고 있습니다(2026년 12월 29일 기준). 예산은 확정됐습니다.", calc: "법안과 정부 발표 금액으로 계산했습니다." },
+  { label: "상반기 출생아 정산", status: "기존 급여를 먼저 받고 7월 이후 차액을 받습니다. 항목별 정산 방법과 지급일은 시행령에서 정해집니다.", calc: "새 급여 총액에서 먼저 받은 현금·바우처를 뺐습니다." },
+  { label: "우대지역 명단", status: "인구감소지역을 중심으로 정할 계획이며 명단은 나오지 않았습니다.", calc: "직접 고르게 하고, 모르면 두 금액을 함께 보여줍니다." },
+  { label: "가정보육 추가금", status: "0~1세에게 월 30만원을 더 줍니다. 중간에 어린이집으로 옮길 때의 기준은 나오지 않았습니다.", calc: "집에서 돌본 달만 더했습니다." },
+  { label: "2027년 보육료", status: "0~2세 단가를 6% 올리는 예산이 확정됐지만 반별 금액은 고시 전입니다.", calc: "2026년 단가를 썼습니다. 단가가 오르면 2026년생 0세가 받는 현금 차액은 줄어듭니다." },
 ];
 
 export const BSM_META = {
   slug: "birth-support-money",
   title: "출산지원금 계산기 2027 | 부모급여·아동수당 총액 바로 계산",
   description:
-    "출생일·출생순위·거주지역으로 2027 출산지원금과 부모급여·아동수당을 확인합니다. 상반기 출생아 소급 지원과 7월 개편 예정, 첫 1년·두 돌까지 시뮬레이션을 안내합니다.",
+    "출생일과 출생순위를 입력하면 첫 1년·두 돌까지 받는 출산지원금을 바로 계산합니다. 2027년생 아이맞이지원금과 2026년생 부모급여·아동수당 비교표도 볼 수 있습니다.",
   h1: "2027 출산지원금 계산기",
-  heroDescription:
-    "출생일을 입력해 현행 급여, 2027년 상반기 소급 지원 여부, 7월 개편 예정 기준을 확인합니다.",
-  updatedAt: "2026-12-06",
+  heroDescription: "출생일을 넣으면 첫만남이용권·부모급여·아동수당과 2027년생이 받을 새 급여를 두 돌까지 더해 봅니다.",
+  updatedAt: CHECKED_AT,
 };
 
 export const BSM_NOTICE_LINES = [
-  "2027년 7월부터 양육지원급여가 개편될 예정입니다. 화면의 개편 금액은 종전 정부 발표 기준 시뮬레이션입니다.",
-  "2027년 1~6월 출생아의 아이맞이지원금·아동기본수당 소급 지원 예산이 반영됐습니다. 지급액과 절차는 시행 안내 확인 후 반영합니다.",
-  "중앙정부 현금성 지원 중심 계산이며 보육료 바우처 자체와 지자체 출산지원금은 중앙정부 합계에 넣지 않습니다.",
-  "자료 조사일 2026년 10월 7일. 신청 전 복지로·정부24·주소지 행정복지센터에서 최신 기준을 확인하세요.",
+  "2027년 1월 1일 이후 태어난 아이는 아이맞이지원금과 아동기본수당을 받을 예정입니다. 예산은 확정됐고 법안은 국회 본회의 의결을 남겨 두고 있습니다(2026년 12월 29일 기준).",
+  "시·군·구 출산지원금과 어린이집 보육료 바우처는 합계에 넣지 않았습니다. 결과는 예상액입니다.",
 ];
 
 export const BSM_INTRO = [
-  "2027년 7월부터 출산·양육지원급여가 개편될 예정입니다. 2026년 12월 2일 의결된 예산에는 아이맞이지원금과 아동기본수당의 2027년 1월 1일~6월 30일 출생아 소급 지원이 반영됐습니다. 상반기 출생아는 계산기에서 지원 방향을 확인할 수 있으며, 차액 정산 방식과 신청 방법은 공식 시행 안내 공개 후 반영합니다.",
-  "현행 체계는 출생 직후 첫만남이용권 바우처 200만~300만원을 받고, 만 2세 전까지 부모급여를 매달 크게 받는 구조입니다. 개편안은 출생 후 1년 동안 아이맞이지원금 1,000만~1,500만원을 네 번에 나눠 현금으로 주고, 아동기본수당 월 20만원을 13세 미만까지 지급하는 방식입니다. 둘째·셋째와 우대지역은 지원이 더 늘고, 0~1세 아이를 집에서 돌보면 월 30만원을 추가로 받는 안이 함께 발표됐습니다.",
-  "계산 결과는 첫 1년과 두 돌까지 합계를 함께 보는 것이 좋습니다. 같은 첫째·가정보육 조건이라도 첫 1년은 개편안이 많고 두 돌까지는 현행 체계와 비슷하거나 적게 나올 수 있으며, 아동기본수당이 길게 이어지면서 장기 합계 차이가 커지는 구조입니다. 어린이집을 이용하면 현행은 부모급여 중 보육료와의 차액만 현금으로 받고, 개편안은 가정보육 추가지원이 빠지므로 양육 방식을 바꿔 가며 비교해 보세요.",
-  "2027년 개편은 확정 예산에 반영됐습니다. 화면에 제공하는 개편 금액의 구체적인 지급 조건은 후속 법령과 시행 지침을 확인해야 합니다. 우대지역 명단, 분기별 지급 시점, 가정보육 추가지원 요건, 지자체 출산지원금과의 중복 여부도 세부 안내를 확인하세요. 출생신고 전후에는 복지로, 정부24 또는 주소지 행정복지센터에서 최신 접수 안내를 확인할 수 있습니다.",
+  "출산지원금은 아이가 태어난 해에 따라 달라집니다. 2026년 12월 31일까지 태어난 아이는 첫만남이용권 200만~300만원과 부모급여, 아동수당을 받습니다. 2027년 1월 1일 이후 태어난 아이는 아이맞이지원금 1,000만~1,500만원과 아동기본수당 월 20만원을 받을 예정입니다. 예산은 확정됐지만 근거 법안은 아직 본회의 의결을 남겨 두고 있습니다.",
+  "새 급여는 2027년 7월부터 나옵니다. 1~6월에 태어난 아이는 첫만남이용권과 부모급여, 아동수당을 먼저 받고, 7월 이후 새 급여와의 차액을 정산받습니다. 1월에 태어난 첫째를 집에서 돌보면 6월까지 약 860만원을 먼저 받고, 두 돌까지 총액은 2,200만원으로 7월 이후 출생아와 같습니다.",
+  "집에서 돌보는 첫째라면 두 돌까지 받는 돈은 2026년생 2,240만원, 2027년생 2,200만원으로 비슷합니다. 차이는 어린이집에 보낼 때 큽니다. 2026년생은 부모급여에서 보육료를 빼고 받아 약 939만원이고, 2027년생은 아이맞이지원금이 그대로 나와 1,480만원입니다. 두 경우 모두 보육료는 따로 지원됩니다.",
+  "두 돌이 지난 뒤에도 차이가 이어집니다. 2027년생은 13세가 되기 전까지 월 20만원을, 2026년생은 월 10만~12만원을 받습니다. 시·군·구가 주는 출산지원금은 지역마다 금액과 거주 조건이 달라 이 합계에 넣지 않았으니, 지역별 비교 리포트에서 확인한 뒤 더해 보세요.",
 ];
 
 export const BSM_INPUT_POINTS = [
-  "출생일에 따라 2026년 현행 기준, 2027년 상반기 소급 지원 안내, 7월 이후 개편 시뮬레이션으로 나눠 보여줍니다.",
-  "출생순위·지역·양육 방식에 따라 첫 1년과 두 돌까지 예상 지원금을 비교합니다.",
-  "우대지역 여부를 모르면 일반지역과 우대지역 결과를 함께 보여줍니다.",
+  "출생일을 넣으면 2026년생과 2027년생 기준을 자동으로 나눠 계산합니다.",
+  "집에서 돌볼 때와 어린이집에 보낼 때 받는 금액을 바꿔 가며 볼 수 있습니다.",
+  "이미 태어난 아이는 나이별 월 지원금 표에서 지금 받는 금액을 확인할 수 있습니다.",
 ];
 
 export const BSM_CRITERIA = [
-  "현행: 첫만남이용권 첫째 200만·둘째 이상 300만원, 부모급여 0세 월 100만·1세 월 50만원, 아동수당 2026년 지역별 월 10만~12만원(공식).",
-  "개편안: 아이맞이지원금 1,000만·1,200만·1,500만원(우대지역 +500만원), 아동기본수당 월 20만원(우대지역 30만원), 0~1세 가정보육 월 30만원 추가(2027년 예산안 발표 기준).",
-  "어린이집 이용 월의 현행 부모급여는 2026년 보육료 단가(참고)를 뺀 차액만 현금으로 계산합니다.",
-  "합계는 시뮬레이션, 경과규정·분할 시점·보육 전환 처리 등 가정이 들어간 값은 추정으로 표시합니다.",
+  "2026년생: 첫만남이용권 첫째 200만원·둘째부터 300만원, 부모급여 0세 월 100만원·1세 월 50만원, 아동수당 지역별 월 10만~12만원.",
+  "2027년생: 아이맞이지원금 1,000만·1,200만·1,500만원(우대지역 500만원 추가), 아동기본수당 월 20만원(우대지역 30만원), 집에서 돌보는 0~1세 월 30만원 추가.",
+  "어린이집에 다니는 2026년생의 부모급여는 2026년 보육료(0세 58만 4천원, 1세 51만 5천원)를 뺀 금액입니다.",
+  "아이맞이지원금은 태어난 달부터 3개월마다 네 번 똑같이 나눠 받는다고 가정했습니다.",
 ];
 
 export const BSM_FAQ = [
   {
     question: "2027년에 아이를 낳으면 출산지원금 얼마 받나요?",
     answer:
-      "2027년 상반기 출생은 소급 지원 예산이 반영됐으며 지급 기준 확인 후 예상액을 안내합니다. 7월 이후 출생은 종전 정부 개편안 기준으로 시뮬레이션할 수 있습니다.",
+      "첫째를 집에서 돌보면 두 돌까지 약 2,200만원입니다. 아이맞이지원금 1,000만원, 아동기본수당 480만원, 가정보육 추가금 720만원을 더한 금액이며 법안이 통과된다는 전제입니다.",
   },
   {
-    question: "2027 부모급여는 얼마인가요?",
+    question: "2027년 1~6월에 태어나도 새 지원금을 받나요?",
     answer:
-      "2027년 상반기 출생아는 개편 급여의 소급 지원 예산에 포함됩니다. 기존 부모급여와 개편 급여의 적용 관계 및 차액 정산은 후속 시행 안내를 확인하세요.",
+      "네, 법안은 2027년 1월 1일 출생아부터 적용합니다. 6월까지는 첫만남이용권·부모급여·아동수당을 먼저 받고, 7월 이후 새 급여와의 차액을 정산받습니다.",
   },
   {
-    question: "2027 아동수당은 얼마인가요?",
+    question: "2026년 12월에 태어난 아이도 새 지원금을 받나요?",
     answer:
-      "현행 아동수당은 2026년 기준 수도권 월 10만원, 비수도권 10만 5천원, 인구감소지역 11만~12만원이며 대상 연령은 해마다 한 살씩 늘어납니다. 2027년 7월 1일 이후 출생아는 아동기본수당 월 20만원(우대지역 30만원)으로 개편될 예정입니다.",
+      "아니요, 2026년 12월 31일까지 태어난 아이는 기존 제도를 그대로 적용받습니다. 부모급여는 두 돌 전까지, 아동수당은 단계적으로 늘어나는 나이 기준에 따라 계속 받습니다.",
   },
   {
-    question: "2027년 6월생과 7월생은 지원금이 다른가요?",
+    question: "2027년 부모급여와 아동수당은 얼마인가요?",
     answer:
-      "7월은 개편 예정 시점이며, 2027년 1~6월 출생아도 소급 지원 예산에 반영됐습니다. 지급일·재신청 여부·기지급액 정산 등은 후속 시행 안내를 확인하세요.",
+      "2026년까지 태어난 아이는 부모급여로 0세 월 100만원, 1세 월 50만원을 받습니다. 아동수당은 10세 미만까지 월 10만~12만원이고, 인구감소지역에서 상품권으로 받으면 1만원이 더해집니다.",
   },
   {
-    question: "아이맞이지원금은 언제부터 받을 수 있나요?",
+    question: "어린이집에 보내면 지원금이 줄어드나요?",
     answer:
-      "2027년 7월 개편과 1~6월 출생아 소급 지원이 예산에 반영됐습니다. 회차별 지급 시점과 신청 방법은 공식 시행 안내에서 확인해야 합니다.",
+      "2026년생은 부모급여에서 보육료를 뺀 금액만 현금으로 받습니다. 2026년 단가로 0세는 월 41만 6천원이고 1세는 없습니다. 2027년생은 가정보육 추가금 월 30만원만 빠집니다.",
   },
   {
     question: "첫째·둘째·셋째 지원금은 얼마나 다른가요?",
     answer:
-      "개편안 아이맞이지원금은 첫째 1,000만원, 둘째 1,200만원, 셋째 이상 1,500만원입니다. 현행 첫만남이용권은 첫째 200만원, 둘째 이상 300만원이며 부모급여·아동수당은 출생순위와 관계없이 같습니다.",
+      "2027년생 아이맞이지원금은 첫째 1,000만원, 둘째 1,200만원, 셋째부터 1,500만원입니다. 2026년생 첫만남이용권은 첫째 200만원, 둘째부터 300만원이고 월 급여는 출생순위와 관계없이 같습니다.",
   },
   {
-    question: "인구감소지역이면 더 받나요?",
+    question: "출산지원금은 따로 신청해야 하나요?",
     answer:
-      "개편안은 지방우대지수에 따른 우대지역에 아이맞이지원금 500만원과 아동기본수당 월 10만원을 더 주는 안입니다. 우대지역 명단은 아직 공개되지 않아 현행 아동수당의 인구감소지역과 같다고 단정할 수 없으므로 계산기에서 우대지역 여부를 직접 선택하세요.",
+      "2027년 1월 21일 이후 태어난 아이는 아동수당·부모급여·첫만남이용권을 따로 신청하지 않아도 되도록 법이 바뀝니다. 그 전에 태어났다면 출생 후 60일 안에 신청해야 태어난 달부터 받습니다. 시·군·구 지원금은 별도로 신청하세요.",
   },
   {
-    question: "가정보육하면 지원금이 더 나오나요?",
+    question: "육아휴직 급여나 지자체 출산지원금도 포함되나요?",
     answer:
-      "개편안에서는 0~1세 아이가 어린이집을 이용하지 않으면 월 30만원을 추가로 받는 안이 발표됐습니다. 현행 제도에서는 어린이집을 이용하면 부모급여 중 보육료를 뺀 차액만 현금으로 받습니다. 중간에 어린이집으로 옮기는 경우의 처리 기준은 아직 확인이 필요합니다.",
+      "아니요, 이 계산은 정부가 아이에게 주는 현금과 바우처만 더합니다. 육아휴직 급여는 육아휴직 계산기에서, 지자체 지원금은 지역별 비교 리포트에서 확인하세요.",
   },
 ];
 
 export const BSM_REFERENCE_LINKS = [
-  { title: "2027년 보건복지부 확정 예산", source: "보건복지부", href: "https://m.korea.kr/briefing/pressReleaseView.do?newsId=156792116", desc: "2027년 상반기 출생아 소급 지원 예산 반영 근거입니다." },
-  {
-    title: "정부24 행복출산 원스톱",
-    source: "정부24",
-    href: "https://www.gov.kr",
-    desc: "출생신고와 첫만남이용권·부모급여·아동수당 신청을 한 번에 확인하는 출발점입니다.",
-  },
-  {
-    title: "복지로 부모급여·아동수당",
-    source: "복지로",
-    href: "https://www.bokjiro.go.kr",
-    desc: "국가 공통 급여의 대상, 신청 방법, 최신 안내를 확인합니다.",
-  },
-  {
-    title: "2027년 아이맞이지원금·아동기본수당 발표 원문",
-    source: "보건복지부",
-    href: SOURCES["mohw-2026-08-28"].url,
-    desc: "2026년 8월 28일 보건복지부 보도자료입니다. 예산안 단계 발표입니다.",
-  },
+  { title: "2027년 예산 확정: 1월 1일 출생아부터 소급 지원", source: "보건복지부", href: "https://m.korea.kr/briefing/pressReleaseView.do?newsId=156792116" },
+  { title: "아이맞이지원금·아동기본수당 금액 발표", source: "보건복지부", href: SOURCES["mohw-2026-08-28"].url },
+  { title: "법안 진행 상황과 상반기 출생아 정산", source: "베이비뉴스", href: "https://www.ibabynews.com/news/articleView.html?idxno=159194" },
+  { title: "2027년 1월 21일부터 신청 절차 폐지", source: "제주교통복지신문", href: "https://www.jejutwn.com/news/article.html?no=465259" },
+  { title: "2026년 연령별 보육료", source: "법제처", href: SOURCES["easylaw-daycare"].url },
 ];
 
 export const BSM_RELATED_LINKS = [
-  { href: "/tools/pregnancy-birth-cost/", label: "임신 출산 비용 계산기" },
-  { href: "/tools/postnatal-care-cost/", label: "산후도우미 비용 계산기" },
-  { href: "/tools/parental-leave-short-work-calculator/", label: "육아휴직 + 육아기 단축근무 계산기" },
   { href: "/reports/birth-support-by-region-2026/", label: "2026 지역별 출산지원금 비교" },
   { href: "/reports/childbirth-benefits-changes-2027/", label: "2027 부모급여·아동수당 변경 정리" },
+  { href: "/tools/parental-leave-pay/", label: "육아휴직 급여 계산기" },
+  { href: "/tools/pregnancy-birth-cost/", label: "임신 출산 비용 계산기" },
+  { href: "/tools/postnatal-care-cost/", label: "산후도우미 비용 계산기" },
 ];

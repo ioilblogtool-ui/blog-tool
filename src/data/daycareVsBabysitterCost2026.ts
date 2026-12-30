@@ -153,7 +153,7 @@ export const DVB_RELATED_LINKS = [
   { href: "/tools/parental-leave-short-work-calculator/", label: "육아휴직 + 육아기 단축근무 계산기" },
   { href: "/tools/parental-leave-short-work-calculator/", label: "육아기 근로시간 단축 급여 계산기" },
   { href: "/tools/daycare-vs-kindergarten-cost/", label: "어린이집 vs 유치원 비용 계산기" },
-  { href: "/tools/birth-support-total/", label: "출산~2세 총지원금 계산기" },
+  { href: "/tools/birth-support-money/", label: "출산지원금 계산기" },
 ];
 
 export type DvbCta = {

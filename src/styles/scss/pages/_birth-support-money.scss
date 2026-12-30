@@ -1,9 +1,3 @@
-.birth-support-money-page {
-  .timeline-tool-shell__summary .metrics--four {
-    grid-template-columns: 1fr;
-  }
-}
-
 .bsm-input-footnote,
 .bsm-share-note,
 .bsm-muted {
@@ -24,15 +18,6 @@
 
 .bsm-system-banner {
   margin-bottom: 16px;
-  padding: 16px 18px;
-  border: 1px solid var(--color-border);
-  border-left: 5px solid #0f6f5c;
-  border-radius: 8px;
-  background: var(--color-surface);
-
-  &--reform {
-    border-left-color: #8a5a18;
-  }
 }
 
 .bsm-system-banner__label {
@@ -65,7 +50,7 @@
 }
 
 .bsm-empty-state {
-  border: 1px dashed var(--color-border);
+  border: 1px dashed var(--color-line);
   color: var(--color-text-muted);
 }
 
@@ -81,23 +66,44 @@
   color: #8a5a18;
 }
 
-.bsm-kpis {
-  .metric-card {
-    p {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-
-    strong {
-      word-break: keep-all;
-    }
-  }
+.bsm-total {
+  margin-bottom: 16px;
 }
 
-.bsm-kpi--primary {
-  border-color: rgba(18, 123, 98, 0.45);
+.bsm-total__label,
+.bsm-total__note {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.bsm-total__value {
+  display: block;
+  margin: 4px 0 8px;
+  color: var(--color-brand-primary);
+  font-size: 2rem;
+  line-height: 1.25;
+}
+
+.bsm-total__items {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-line);
+
+  dt {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-weight: 700;
+  }
+
+  .bsm-kpi-sub {
+    font-weight: 400;
+  }
 }
 
 .bsm-kpi-sub {
@@ -107,8 +113,7 @@
   font-size: 0.8rem;
 }
 
-.bsm-preferred-hint,
-.bsm-result-note {
+.bsm-preferred-hint {
   margin: 12px 0 0;
   line-height: 1.6;
 }
@@ -117,11 +122,6 @@
   padding: 10px 14px;
   border-radius: 8px;
   background: rgba(176, 115, 31, 0.08);
-}
-
-.bsm-result-note {
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
 }
 
 .bsm-long-panel {
@@ -159,26 +159,6 @@
   line-height: 1.6;
 }
 
-.bsm-compare-badge {
-  display: flex;
-  align-items: center;
-  margin: 8px 0 0;
-  color: var(--color-text-muted);
-  font-size: 0.82rem;
-}
-
-.bsm-local-card {
-  padding: 15px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-surface);
-
-  p {
-    margin: 0 0 8px;
-    line-height: 1.6;
-  }
-}
-
 .bsm-pending-list {
   display: grid;
   gap: 10px;
@@ -195,8 +175,8 @@
 }
 
 .bsm-scenario-table {
-  td:first-child {
-    min-width: 200px;
+  th[scope="row"] {
+    text-align: left;
   }
 }
 
@@ -214,33 +194,6 @@
   white-space: nowrap;
 }
 
-.bsm-badge--official {
-  background: rgba(18, 123, 98, 0.12);
-  color: #0f6f5c;
-}
-
-.bsm-badge--reference {
-  background: rgba(55, 117, 190, 0.12);
-  color: #2b5f9c;
-}
-
-.bsm-badge--estimate {
-  background: rgba(176, 115, 31, 0.15);
-  color: #8a5a18;
-}
-
-.bsm-badge--simulation {
-  background: rgba(135, 88, 190, 0.14);
-  color: #674197;
-}
-
-.bsm-badge--small {
-  min-height: 20px;
-  margin: 2px;
-  padding: 2px 7px;
-  font-size: 0.75rem;
-}
-
 .bsm-breakdown-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -249,9 +202,9 @@
 
 .bsm-breakdown-card {
   padding: 14px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-line);
   border-radius: 8px;
-  background: var(--color-surface);
+  background: #fff;
 
   span,
   small {
@@ -287,24 +240,16 @@
   }
 }
 
-.bsm-section__eyebrow {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
 .bsm-checklist {
   display: grid;
   grid-template-columns: 1fr;
   gap: 12px;
 }
 
-.bsm-checklist-card,
-.bsm-reference-card {
-  border: 1px solid var(--color-border);
+.bsm-checklist-card {
+  border: 1px solid var(--color-line);
   border-radius: 8px;
-  background: var(--color-surface);
+  background: #fff;
 }
 
 .bsm-checklist-card {
@@ -323,51 +268,46 @@
   }
 }
 
-.bsm-reference-grid {
+.bsm-source-list {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
-
-.bsm-reference-card {
-  display: block;
-  padding: 15px;
-  color: inherit;
-  text-decoration: none;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.2em;
+  line-height: 1.6;
 
   span {
-    display: block;
     color: var(--color-text-muted);
-    font-size: 0.8rem;
-    font-weight: 700;
-  }
-
-  strong {
-    display: block;
-    margin-top: 4px;
-  }
-
-  p {
-    margin: 6px 0 0;
-    color: var(--color-text-muted);
-    line-height: 1.55;
+    font-size: 0.85rem;
   }
 }
 
-.bsm-reference-card:hover {
-  border-color: rgba(18, 123, 98, 0.35);
+// 칸이 서너 개뿐인 표는 휴대폰에서 옆으로 밀지 않고 다 보인다
+.result-table.bsm-compare-table,
+.result-table.bsm-monthly-table,
+.result-table.bsm-scenario-table {
+  width: 100%;
+  min-width: 0;
+
+  th,
+  td {
+    padding: 10px 6px;
+    white-space: normal;
+    word-break: keep-all;
+  }
+}
+
+.bsm-monthly-table small {
+  display: block;
+  color: var(--color-text-muted);
 }
 
 @media (min-width: 768px) {
-  .birth-support-money-page {
-    .timeline-tool-shell__summary .metrics--four {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  .bsm-total__items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .bsm-breakdown-grid,
   .bsm-checklist,
-  .bsm-reference-grid,
   .bsm-compare-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -378,8 +318,7 @@
 }
 
 @media (min-width: 1024px) {
-  .bsm-breakdown-grid,
-  .bsm-reference-grid {
+  .bsm-breakdown-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

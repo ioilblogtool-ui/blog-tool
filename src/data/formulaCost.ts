@@ -134,7 +134,7 @@ export const relatedLinks = [
   { href: "/tools/breastfeeding-vs-formula-cost/", label: "모유수유 vs 분유 비용 계산기" },
   { href: "/play/raise-child-to-20/", label: "아이 스무 살까지 키우기 (육아비 시뮬레이션)" },
   { href: "/tools/diaper-cost/", label: "아기 기저귀값 계산기" },
-  { href: "/tools/birth-support-total/", label: "출산~2세 총지원금 계산기" },
+  { href: "/tools/birth-support-money/", label: "출산지원금 계산기" },
   { href: "/tools/parental-leave-pay/#household", label: "휴직 중 가구 소득 계산" },
   { href: "/tools/parental-leave-pay/", label: "육아휴직 급여 계산기" },
 ];
