@@ -25,6 +25,8 @@ const MAIN = [
   ["retirement", "#yearsOfService", "10", "#retirementNet"],
   ["freelancer-vs-employee-calculator", "#fveRate", "1200", "#fveDiff", "프리랜서 +1,199만원"], // 설계 6절 사례 C와 매출·경비가 같음: 7,707 − 6,508
   ["parental-leave-pay", "#leavePayMonthlyWage", "1800000", "#leavePayReplacementSummary"],
+  ["parental-leave-pay", "#sixFatherMonths", "last", "#sixFatherTotalValue", "3,870만원"], // 250+250+300+350+400+400 + 160×12
+  ["parental-leave-short-work-calculator", "#plswMonthlyWage", "3000000", "#plswShortPaySummary"],
   ["four-insurance-calculator", "#ficMonthlySalary", "4800000", "#ficAfterTotal"],
   ["health-insurance-premium-calculator", "#hip-employee-monthlyWage", "3600000", "#hipHealthPremium", "129,420원"], // 360만 × 7.19% ÷ 2
   ["year-end-tax-refund-calculator", "#yetc-input-grossSalary", "60000000", "#yetcMainValue"],

@@ -6,9 +6,9 @@ const targets = ["tools", "reports"];
 
 // 2026-05-24, 2026-06-19에 이미 보강 완료된 페이지 (SEO_ADSENSE_ROADMAP.md 기록 기준) — 재확인 제외
 const ALREADY_FIXED = new Set([
-  "wedding-budget-calculator", "diaper-cost", "formula-cost", "parental-leave", "six-plus-six",
+  "wedding-budget-calculator", "diaper-cost", "formula-cost",
   "dividend-monthly-income", "travel-expense-split", "ai-subscription-cost", "household-income",
-  "single-parental-leave-total", "birth-support-total", "birth-support-money", "home-purchase-fund",
+  "birth-support-total", "birth-support-money", "home-purchase-fund",
   "dental-treatment-cost-calculator", "car-accident-insurance-vs-cash-calculator",
   "medical-expense-claim-worth-calculator", "mvno-switching-savings-calculator",
   "moving-cost-calculator", "internet-tv-cancellation-penalty",

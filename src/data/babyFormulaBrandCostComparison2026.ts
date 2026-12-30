@@ -101,5 +101,5 @@ export const BFC_RELATED_LINKS = [
   { href: "/tools/diaper-cost/", label: "기저귀 비용 계산기" },
   { href: "/reports/baby-food-cost-comparison-2026/", label: "이유식 비용 비교" },
   { href: "/reports/baby-cost-guide-first-year/", label: "신생아부터 돌까지 육아비용 총정리" },
-  { href: "/tools/parental-leave/", label: "육아휴직 급여 계산기" },
+  { href: "/tools/parental-leave-pay/", label: "육아휴직 급여 계산기" },
 ];

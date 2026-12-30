@@ -622,19 +622,6 @@ export const tools: ToolMeta[] = [
     ]
   },
   {
-    slug: "parental-leave",
-    title: "육아휴직 계산기",
-    description: "육아휴직 급여와 복직 후 수입을 비교해 버퍼를 계산하는 페이지",
-    order: 7,
-    eyebrow: "Parental Leave Tool",
-    category: "출산·육아 제도",
-    iframeReady: true,
-    previewStats: [
-      { label: "가구 수령액", value: "월 200만+" },
-      { label: "버퍼 기간", value: "12개월" }
-    ]
-  },
-  {
     slug: "samsung-bonus",
     title: "삼성전자 성과급 계산기 2026·2027 | OPI·TAI 실수령 계산",
     description: "연봉과 사업부를 입력하면 삼성전자 OPI·TAI와 2027년 초 지급될 DS 특별경영성과급 추정액을 바로 계산합니다. 월 실수령 추정과 부부 합산, 직급별 비교표 포함.",
@@ -998,23 +985,9 @@ export const tools: ToolMeta[] = [
     ]
   },
   {
-    slug: "single-parental-leave-total",
-    title: "한 명만 육아휴직 총수령액 계산기",
-    description: "육아휴직 급여, 부모급여, 아동수당, 첫만남이용권을 합쳐 아이 두 돌까지 가구 총수령액을 계산하는 페이지",
-    order: 12,
-    eyebrow: "Household Cashflow Tool",
-    category: "출산·육아 제도",
-    iframeReady: true,
-    badges: ["대표", "추천"],
-    previewStats: [
-      { label: "가구 총수령", value: "약 3,800만" },
-      { label: "월 평균", value: "158만" }
-    ]
-  },
-  {
     slug: "parental-leave-pay",
     title: "육아휴직 급여 계산기",
-    description: "월 통상임금과 사용 개월 수로 2026년 육아휴직 급여 월별 수령액과 총액을 계산합니다. 상한·하한 70만 원 반영.",
+    description: "월 통상임금으로 2027년 육아휴직 급여를 월별로 계산합니다. 6+6 부모육아휴직제, 한부모, 1~2주 단기 휴직, 휴직 중 가구 소득까지 한곳에서 봅니다.",
     order: 13,
     eyebrow: "Parental Leave Pay Tool",
     category: "출산·육아 제도",
@@ -1022,20 +995,6 @@ export const tools: ToolMeta[] = [
     previewStats: [
       { label: "첫 3개월", value: "월 250만", context: "상한 기준" },
       { label: "4~6개월", value: "월 200만" }
-    ]
-  },
-  {
-    slug: "childcare-short-time-pay-calculator",
-    title: "육아기 근로시간 단축 급여 계산기",
-    description: "월 통상임금과 단축 전후 주 근로시간을 입력하면 회사 지급 임금, 고용보험 급여, 예상 월수령액을 계산합니다.",
-    order: 13.2,
-    eyebrow: "육아 단축근무 급여",
-    category: "출산·육아 제도",
-    iframeReady: true,
-    badges: ["신규", "육아", "고용보험"],
-    previewStats: [
-      { label: "대표 입력", value: "40→30시간" },
-      { label: "결과", value: "월수령 예상" }
     ]
   },
   {
@@ -1208,20 +1167,6 @@ export const tools: ToolMeta[] = [
     ],
   },
   {
-    slug: "six-plus-six",
-    title: "6+6 부모육아휴직제 계산기",
-    description: "부모 모두 육아휴직을 쓸 때 특례 적용 여부와 일반 육아휴직 대비 차액을 비교하는 페이지",
-    order: 16,
-    eyebrow: "6+6 Tool",
-    category: "출산·육아 제도",
-    iframeReady: true,
-    badges: ["신규"],
-    previewStats: [
-      { label: "특례 총액", value: "약 900만", context: "부부 합산" },
-      { label: "일반 대비", value: "+300만" }
-    ]
-  },
-  {
     slug: "wedding-budget-calculator",
     title: "결혼 준비 예산 계산기",
     description: "지역·티어·하객 수·식대·분담 비율을 기준으로 웨딩홀, 스드메, 예물, 신혼여행까지 한 번에 계산하는 예산 도구",
@@ -1321,15 +1266,15 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "parental-leave-short-work-calculator",
-    title: "육아휴직 + 육아기 단축근무 계산기",
-    description: "육아휴직 18개월 여부, 남은 휴직·단축근무 기간, 2026년 기준 단축근무 예상 월급을 한 번에 계산하는 정책형 도구",
+    title: "육아기 단축근무 급여 계산기",
+    description: "육아기 근로시간 단축 때 회사 월급과 고용보험 급여, 남은 육아휴직·단축근무 기간을 계산합니다.",
     order: 21,
     eyebrow: "육아 정책 계산기",
     category: "출산·육아 제도",
     iframeReady: true,
     badges: ["신규", "추천"],
     previewStats: [
-      { label: "핵심 결과", value: "남은 기간" },
+      { label: "40→30시간", value: "월급 300만 → 287만" },
       { label: "급여 기준", value: "250만/160만" },
     ],
   },
@@ -2505,19 +2450,6 @@ export const tools: ToolMeta[] = [
     ],
   },
   {
-    slug: "short-term-parental-leave-calculator",
-    title: "단기 육아휴직 급여 계산기",
-    description: "2026년 8월 20일 시행되는 1주·2주 단기 육아휴직 급여를 월 통상임금 기준으로 계산하고 정상 근무 대비 감소액을 비교합니다.",
-    order: 78.4,
-    eyebrow: "단기 육아휴직",
-    category: "출산·육아 제도",
-    badges: ["신규", "2026-08-20 시행"],
-    previewStats: [
-      { label: "1주 사용", value: "실수령 추정" },
-      { label: "2주 사용", value: "실수령 추정" },
-    ],
-  },
-  {
     slug: "net-worth-percentile-calculator",
     title: "내 순자산 상위 몇 % 계산기 | 가구 기준",
     description: "부동산·예금·주식과 대출을 입력하면 2026년 조사 기준으로 전국 상위 몇 %인지, 또래 평균의 몇 배인지 보여줍니다.",
@@ -2629,7 +2561,7 @@ export const MOBILE_POPULAR_SLUGS: string[] = [
   "household-income",
   "samsung-bonus",
   "sk-hynix-bonus",
-  "single-parental-leave-total",
+  "parental-leave-pay",
   "fire-calculator",
 ];
 

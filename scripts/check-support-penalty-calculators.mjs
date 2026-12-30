@@ -38,7 +38,6 @@ if (youth({ tenureMonths: 5 }).welfarePoint) errors.push("5개월 재직이 대�
 
 hasNot("임신 검진", page("tools/pregnancy-checkup-cost"), "140만");
 hasNot("임신 검진 리포트", page("reports/pregnancy-checkup-cost-2026"), "140만");
-has("한 명만 육아휴직", readFileSync(new URL("../public/scripts/single-parental-leave-total.js", import.meta.url), "utf8"), "parental-leave-pay-core.js");
 
 if (errors.length) {
   console.error(errors.join("\n"));

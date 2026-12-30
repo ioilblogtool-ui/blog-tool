@@ -15,7 +15,7 @@ for (const name of readdirSync(dir).filter((n) => n.endsWith(".js"))) {
   if (/!\s*params\.toString\(\)/.test(source)) assert.ok(HAS_OWN_DEFAULTS.has(name), `${name}: params.toString() 로 공유 링크를 판단함`);
   if (source.includes("const SHARE_KEYS = [")) guarded.push(name);
 }
-assert.equal(guarded.length, 11);
+assert.equal(guarded.length, 10);
 
 for (const name of guarded) {
   const source = read(name);

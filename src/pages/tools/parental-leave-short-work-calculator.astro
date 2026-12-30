@@ -37,8 +37,8 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
     <Fragment slot="hero">
       <CalculatorHero
         eyebrow="육아 정책 계산"
-        title="육아휴직 + 육아기 단축근무 계산기"
-        description="이미 사용한 육아휴직과 단축근무를 반영해 18개월 여부, 남은 기간, 2026년 기준 단축근무 예상 월급을 한 번에 계산합니다."
+        title="육아기 단축근무 급여 계산기"
+        description="근로시간을 줄이면 회사 월급과 고용보험 급여를 합쳐 한 달에 얼마를 받는지, 남은 육아휴직과 단축근무는 몇 개월인지 계산합니다."
       />
     </Fragment>
 
@@ -60,11 +60,6 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
           <label class="field">
             <span>자녀 생년월일</span>
             <input id="plswChildBirthDate" type="date" value={DEFAULT_INPUT.childBirthDate} />
-            <small class="is-placeholder">d</small>
-          </label>
-          <label class="field">
-            <span>기준일</span>
-            <input id="plswBaseDate" type="date" value={DEFAULT_INPUT.baseDate} />
             <small class="is-placeholder">d</small>
           </label>
           <label class="field">
@@ -90,6 +85,10 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
             <span>단축 후 주 근로시간</span>
             <input id="plswWeeklyAfter" type="number" min="15" max="35" value={DEFAULT_INPUT.weeklyHoursAfter} />
             <small class="is-placeholder">d</small>
+          </label>
+          <label class="field field-span-full">
+            <span>회사가 안내한 단축 후 월급 (선택)</span>
+            <input id="plswCompanyPayInput" type="number" min="0" step="10000" inputmode="numeric" placeholder="비워 두면 시간에 비례해 계산" />
           </label>
           <label class="check-field field-span-full">
             <input id="plswSpouseUsedThreeMonths" type="checkbox" checked={DEFAULT_INPUT.spouseUsedThreeMonths} />
@@ -136,11 +135,11 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
     <SummaryCards
       columns={4}
       items={[
+        { label: "단축근무 예상 월 수령", id: "plswShortPaySummary" },
         { label: "육아휴직 총 가능 기간", id: "plswLeaveMaxSummary" },
         { label: "남은 육아휴직", id: "plswLeaveRemainSummary" },
         { label: "단축근무 총 가능 기간", id: "plswShortMaxSummary" },
         { label: "남은 단축근무", id: "plswShortRemainSummary" },
-        { label: "단축근무 예상 월 수령", id: "plswShortPaySummary" },
         { label: "추천 전략", id: "plswBestStrategySummary" },
         { label: "육아휴직 신청 기한(나이)", id: "plswLeaveExpirySummary" },
         { label: "단축근무 신청 기한(나이)", id: "plswShortExpirySummary" }
@@ -182,12 +181,12 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
           <article class="plsw-pay-card">
             <p>회사 급여</p>
             <strong id="plswCompanyPay">-</strong>
-            <span>단축 후 근로시간 비율 반영</span>
+            <span id="plswCompanyNote">단축 후 근로시간 비율 반영</span>
           </article>
           <article class="plsw-pay-card plsw-pay-card--soft">
             <p>정부 지원금</p>
             <strong id="plswGovernmentSupport">-</strong>
-            <span>2026년 상한 250만 / 160만 반영</span>
+            <span>기준액 상한 250만 / 160만 반영</span>
           </article>
           <article class="plsw-pay-card plsw-pay-card--accent">
             <p>예상 월 수령액</p>
@@ -232,6 +231,30 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
       </article>
     </section>
 
+    <article class="panel" id="hours">
+      <div class="panel-heading">
+        <div>
+          <p class="panel-heading__eyebrow">근로시간 비교</p>
+          <h2 class="panel__title">몇 시간으로 줄이면 얼마를 받을까</h2>
+        </div>
+        <p class="panel-heading__summary" id="plswHoursNote">-</p>
+      </div>
+      <div class="table-wrap">
+        <table class="result-table plsw-result-table">
+          <thead>
+            <tr>
+              <th>단축 후</th>
+              <th>한 달 합계</th>
+              <th>평소와 차이</th>
+              <th>회사 월급</th>
+              <th>고용보험 급여</th>
+            </tr>
+          </thead>
+          <tbody id="plswHoursTable"></tbody>
+        </table>
+      </div>
+    </article>
+
     <article class="panel">
       <div class="panel-heading">
         <div>
@@ -256,41 +279,13 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
       </div>
     </article>
 
-    <section class="plsw-next-section panel">
-      <div class="plsw-next-section__head">
-        <p class="plsw-next-section__eyebrow">육아휴직 계산기 이어보기</p>
-        <h2>비슷한 계산도 바로 이어서 볼 수 있습니다</h2>
-        <p class="plsw-next-section__sub">단축근무와 함께 비교할 때 자주 보는 계산기를 같이 묶었습니다.</p>
-      </div>
-      <div class="plsw-next-grid">
-        <a class="plsw-next-link-card" href="/tools/childcare-short-time-pay-calculator/">
-          <span class="plsw-next-link-card__eyebrow">단축근무 급여</span>
-          <strong>육아기 근로시간 단축 급여 계산기</strong>
-          <p>주 40시간에서 30시간, 25시간, 20시간으로 줄였을 때 회사 월급과 고용보험 급여를 더 세밀하게 나눠 봅니다.</p>
-          <span class="plsw-next-link-card__cta">단축급여 계산하기</span>
-        </a>
-        <a class="plsw-next-link-card" href="/tools/single-parental-leave-total/">
-          <span class="plsw-next-link-card__eyebrow">총수령액 비교</span>
-          <strong>한 명만 육아휴직 총수령액 계산기</strong>
-          <p>육아휴직만 단독으로 쓸 때 월별 총수령액과 전체 수령 구조를 따로 계산해보고 싶다면 이 계산기로 이어서 볼 수 있습니다.</p>
-          <span class="plsw-next-link-card__cta">계산기 바로가기</span>
-        </a>
-        <a class="plsw-next-link-card" href="/tools/parental-leave-pay/">
-          <span class="plsw-next-link-card__eyebrow">월별 급여 확인</span>
-          <strong>육아휴직 급여 계산기</strong>
-          <p>단축근무가 아니라 육아휴직 급여만 월차별로 따져보고 싶다면 별도 계산기로 빠르게 확인할 수 있습니다.</p>
-          <span class="plsw-next-link-card__cta">급여 계산기 보기</span>
-        </a>
-      </div>
-    </section>
-
     <InfoNotice
       title="안내"
       lines={[
         "육아휴직 18개월 연장은 부모 각각 3개월 이상 사용, 한부모 가정, 중증 장애아동 부모 조건을 단순화해 반영합니다.",
         "육아기 근로시간 단축은 기본 12개월에, 육아휴직 1년 중 쓰지 않은 기간의 2배를 더해 최대 36개월까지 계산합니다.",
         "신청 기한은 나이 기준이며, 초등학교 2학년(육아휴직)·6학년(단축) 이하라면 그 뒤에도 신청할 수 있습니다.",
-        "단축근무 급여는 2026년 상한 구조를 반영한 모의계산이며, 실제 회사 지급 규정과 신청 승인 결과에 따라 달라질 수 있습니다."
+        "단축근무 급여 상한은 2026년 1월에 오른 금액이며, 2026년 12월 30일까지 2027년 변경 발표는 찾지 못했습니다. 실제 회사 지급 규정과 신청 승인 결과에 따라 달라질 수 있습니다."
       ]}
     />
 
@@ -335,10 +330,10 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
     <Fragment slot="seo">
       <SeoContent
         faqMicrodata
-        introTitle="육아휴직 + 육아기 단축근무 계산기에서 먼저 볼 숫자"
+        introTitle="육아기 단축근무, 월급은 얼마나 줄고 몇 개월 쓸 수 있나"
         intro={[
-          "육아휴직과 육아기 근로시간 단축근무 제도를 함께 알아보면 '내가 12개월만 쓸 수 있는지, 18개월까지 가능한지', '단축근무를 몇 개월 더 쓸 수 있는지' 헷갈리는 경우가 많습니다. 이 계산기는 육아휴직 18개월 가능 여부, 남은 육아휴직과 단축근무 기간, 그리고 단축근무 시 예상 월 수령액을 한 번에 확인하는 정책형 도구입니다.",
-          "특히 2026년 단축근무 급여 상한 구조와 미사용 육아휴직 2배 가산 규칙까지 같이 반영해, 휴직 우선과 단축 우선 중 어느 전략이 더 유리한지도 비교할 수 있게 구성했습니다. 자녀 생년월일과 배우자의 육아휴직 사용 여부를 입력하면 18개월 자격 충족 여부가 바로 표시됩니다.",
+          "육아기 근로시간을 줄이면 회사 월급은 일한 시간만큼 줄고, 줄어든 부분의 일부를 고용보험이 급여로 채워 줍니다. 월 통상임금 300만원인 사람이 주 40시간에서 30시간으로 줄이면 회사 월급 225만원과 고용보험 급여 62만 5천원을 합쳐 약 287만 5천원을 받습니다. 하루 2시간 일찍 퇴근하면서 줄어드는 돈은 한 달 12만 5천원 정도입니다.",
+          "급여는 줄어든 시간 가운데 처음 10시간과 그다음 시간을 나눠 계산합니다. 처음 10시간은 통상임금의 100%(기준액 상한 월 250만원), 나머지는 80%(상한 월 160만원)를 기준으로 삼고, 여기에 줄어든 시간의 비율을 곱합니다. 그래서 주 20시간이나 15시간까지 줄이면 처음 10시간보다 채워 주는 비율이 낮아집니다. 비교표에서 시간별 차이를 바로 확인할 수 있습니다.",
           "결과를 볼 때는 남은 육아휴직 기간과 단축근무 가능 기간을 함께 확인하는 것이 중요합니다. 육아휴직을 일부만 사용하고 나머지를 단축근무로 전환하는 경우, 미사용 육아휴직 가산 규칙이 적용되면 단축근무 가능 기간이 늘어날 수 있어 이 부분을 놓치지 않고 확인하는 것이 유리합니다.",
           "다만 이 계산기는 일반적인 제도 기준을 적용한 추정치이며, 실제 적용 가능 여부는 회사의 취업규칙, 고용보험 가입 기간, 배우자의 사용 이력에 따라 달라질 수 있습니다. 정확한 자격과 수령액은 고용보험 홈페이지나 회사 인사팀을 통해 확인하시기 바랍니다.",
           "단축 후 주 근로시간은 15시간에서 35시간 사이로만 인정되며, 이 범위를 벗어나면 육아기 근로시간 단축 급여 대상에서 제외됩니다. 정부 지원금의 하한 50만원은 최종 지급액이 아니라 비율을 곱하기 전 월 기준액에 적용됩니다. 그래서 통상임금 320만원인 근로자가 주 40시간에서 35시간으로 줄이면 지원금은 50만원이 아니라 약 31만원으로 계산됩니다. 계산기는 휴직 우선, 단축 우선, 혼합 사용, 자동 추천 네 가지 시나리오를 비교해 남은 육아휴직과 단축근무 기간을 어떻게 나눠 쓸 때 월 수령액이 가장 유리한지도 함께 보여줍니다.",
@@ -346,16 +341,15 @@ const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`
         inputPoints={[
           "자녀 생년월일, 월 통상임금, 배우자 사용 여부만 먼저 넣어도 18개월 자격과 남은 기간을 바로 볼 수 있습니다.",
           "이미 사용한 육아휴직과 단축근무 개월 수를 넣으면 현재 시점 기준 잔여기간이 자동으로 계산됩니다.",
-          "현재 주 근로시간과 단축 후 주 근로시간을 넣으면 회사 급여와 정부 지원금을 분리해 예상 월 수령액을 볼 수 있습니다."
+          "회사에서 단축 후 월급을 안내받았다면 그 금액을 넣어 다시 계산할 수 있습니다."
         ]}
         criteria={[
           "육아휴직은 기본 12개월, 부모 각각 3개월 이상 사용 또는 한부모·중증 장애아동 부모는 18개월로 계산합니다.",
           "육아기 근로시간 단축은 기본 12개월에, 육아휴직 1년 중 쓰지 않은 기간의 2배를 더해 최대 36개월까지 계산합니다. 늘어난 6개월은 가산하지 않습니다.",
           "회사 지급액과 단축근무 급여의 합이 월 통상임금을 넘으면 초과분을 급여에서 뺍니다.",
-          "단축근무 급여는 2026년 상한 구조를 반영한 모의계산으로, 실제 수령액은 사업장 규정과 승인 결과에 따라 달라질 수 있습니다."
+          "단축근무 급여는 고용보험법 시행령 제104조의2 기준(2026년 1월 상한)의 모의계산으로, 실제 수령액은 사업장 규정과 승인 결과에 따라 달라질 수 있습니다."
         ]}
         faq={PAGE_FAQ}
-        relatedExclude={["/tools/childcare-short-time-pay-calculator/", "/tools/parental-leave-pay/", "/tools/single-parental-leave-total/"]}
         related={RELATED_LINKS}
       />
     </Fragment>
