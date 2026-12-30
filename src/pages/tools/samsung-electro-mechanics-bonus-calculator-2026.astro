@@ -17,6 +17,7 @@ import {
   SEMB_FAQ,
   SEMB_SEO_INTRO,
   SEMB_SEO_CRITERIA,
+  SEMB_SOURCES,
 } from "../../data/samsungElectroMechanicsBonus2026";
 import "../../styles/scss/pages/_samsung-electro-mechanics-bonus-calculator-2026.scss";
 
@@ -61,8 +62,8 @@ const jsonLd = {
 
     <CalculatorHero
       eyebrow="삼성전기 성과급"
-      title="2026 삼성전기 성과급 계산기"
-      description="2027년 초 지급분부터 적용되는 영업이익 10% 방식으로 직급별 예상 수령액을 바로 계산하세요. SK하이닉스·삼성전자 DS와 재원 비율도 비교합니다."
+      title="삼성전기 성과급 계산기 2027"
+      description="2027년 1월 지급분부터 적용되는 영업이익 10% 방식으로 내 예상 성과급을 계산하세요. 2026년 영업이익 전망 2조 2,700억 원이면 1인 평균 세전 약 1,760만 원입니다."
     />
 
     <!-- 제도 변경 안내 -->
@@ -80,12 +81,12 @@ const jsonLd = {
             영업이익
             <span class="semb-field__badge">추정</span>
           </label>
-          <span class="semb-field__value-display" id="semb-disp-profit">15,000억원</span>
+          <span class="semb-field__value-display" id="semb-disp-profit">22,700억원</span>
           <input id="semb-slider-profit" class="semb-slider" type="range"
-            min="5000" max="30000" step="1000" value={SEMB_META.defaultOperatingProfit} />
+            min="5000" max="55000" step="100" value={SEMB_META.defaultOperatingProfit} />
           <div class="semb-slider-markers">
             <span>5,000억</span>
-            <span>3조</span>
+            <span>5조 5,000억</span>
           </div>
         </div>
 
@@ -113,7 +114,7 @@ const jsonLd = {
             </label>
             <input id="semb-input-headcount" class="semb-number-input" type="number"
               min="1000" max="50000" step="100" value={SEMB_META.defaultHeadcount} />
-            <span class="semb-field__sub" id="semb-disp-head">12,000명</span>
+            <span class="semb-field__sub" id="semb-disp-head">12,886명</span>
           </div>
           <div class="semb-field">
             <label class="semb-field__label" for="semb-input-salary">내 연봉 (만원)</label>
@@ -143,7 +144,7 @@ const jsonLd = {
     <div class="semb-kpi-grid">
       <div class="semb-kpi-card">
         <p class="semb-kpi-card__label">성과급 총 재원</p>
-        <p class="semb-kpi-card__value" id="semb-kpi-fund">1,500억원</p>
+        <p class="semb-kpi-card__value" id="semb-kpi-fund">2,270억원</p>
       </div>
       <div class="semb-kpi-card">
         <p class="semb-kpi-card__label">1인 평균 세전</p>
@@ -273,7 +274,7 @@ const jsonLd = {
       <div class="section-header--compact">
         <p class="section-header__eyebrow">삼성전기 사업부</p>
         <h2 id="divisions-title">3대 사업부와 성과급 연관성</h2>
-        <p class="semb-section-desc">삼성전기 영업이익은 3개 사업부 합산입니다. 사업부별 실적이 성과급 재원 규모를 결정합니다.</p>
+        <p class="semb-section-desc">삼성전기 영업이익은 3개 사업부 합산입니다. 사업부별 실적이 성과급 재원 규모를 결정합니다. 매출 비중은 2026년 3분기 기준입니다.</p>
       </div>
       <div class="semb-division-grid">
         {SEMB_DIVISIONS.map((d) => (
@@ -293,7 +294,7 @@ const jsonLd = {
     <section class="content-section" id="salary-table" aria-labelledby="salary-table-title">
       <div class="section-header--compact">
         <p class="section-header__eyebrow">총보상 추정</p>
-        <h2 id="salary-table-title">직급별 연봉 + 성과급 총보상 (영업이익 1.5조, 10% 기준)</h2>
+        <h2 id="salary-table-title">직급별 연봉 + 성과급 총보상 (영업이익 2.27조, 10% 기준)</h2>
         <p class="semb-section-desc">기본 연봉 추정치에 성과급 세전을 합산한 연간 총보상입니다. 모든 수치는 추정이며 실제와 다를 수 있습니다.</p>
       </div>
       <div class="semb-salary-table-wrap">
@@ -320,7 +321,7 @@ const jsonLd = {
           </tbody>
         </table>
       </div>
-      <p class="semb-scenario-note">추정 기준: 영업이익 1.5조 × 10% 재원 ÷ 임직원 12,886명 × 직급 배수. 기본 연봉은 공시 평균·업계 추정치 기반.</p>
+      <p class="semb-scenario-note">추정 기준: 영업이익 2.27조 × 10% 재원 ÷ 임직원 12,886명 × 직급 배수. 기본 연봉은 공시 평균·업계 추정치 기반.</p>
     </section>
 
     <!-- ── 경쟁사 비교 ──────────────────────────── -->
@@ -360,7 +361,7 @@ const jsonLd = {
           </ul>
         </div>
         <div class="semb-method-card semb-method-card--new">
-          <p class="semb-method-card__tag">전환 검토 중</p>
+          <p class="semb-method-card__tag">2027년 1월 지급분부터</p>
           <p class="semb-method-card__title">영업이익 N% 방식</p>
           <p class="semb-method-card__desc">영업이익의 N%를 직접 성과급 재원으로 배분합니다. SK하이닉스(10%), 삼성전자 DS(10.5%)가 이 방식을 사용하며 산식이 직관적입니다.</p>
           <ul class="semb-method-card__pros">
@@ -382,8 +383,8 @@ const jsonLd = {
           ["산식 투명도", "낮음 — 자본비용 차감 복잡", "높음 — 영업이익 × 비율"],
           ["예측 가능성", "어려움", "쉬움 (분기 실적 발표 후 예측)"],
           ["업계 동향", "점진적 폐지 흐름", "SK하이닉스·삼성DS 등 확산"],
-          ["지급 빈도", "연 2회 (1월·7월)", "합의에 따라 변경 가능"],
-          ["적용 사례", "기존 삼성 계열사", "SK하이닉스·삼성전자 DS"],
+          ["지급 시기", "연 1회 (1월)", "삼성전기는 그대로 1월"],
+          ["적용 사례", "기존 삼성 계열사", "SK하이닉스·삼성전자 DS·삼성전기"],
         ].map(([label, old, next]) => (
           <div class="semb-diff-summary__row">
             <span class="semb-diff-summary__label">{label}</span>
@@ -392,6 +393,17 @@ const jsonLd = {
           </div>
         ))}
       </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="sources-title">
+      <div class="section-header--compact">
+        <p class="section-header__eyebrow">출처</p>
+        <h2 id="sources-title">참고한 보도</h2>
+        <p class="semb-section-desc">2026년 12월 30일에 확인했습니다.</p>
+      </div>
+      <ul>
+        {SEMB_SOURCES.map((s) => <li><a href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a></li>)}
+      </ul>
     </section>
 
     <SeoContent

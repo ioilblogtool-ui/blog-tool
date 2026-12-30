@@ -1,4 +1,4 @@
-import { bonusAfterTax } from "./bonus-net-core.js?v=20261226a";
+import { estimateBonusNet } from "./payroll-estimate-2026-core.js";
 import { shareInputs } from "./form-share-url.js?v=20261226b";
 
 // samsung-electro-mechanics-bonus-calculator-2026
@@ -7,6 +7,7 @@ import { shareInputs } from "./form-share-url.js?v=20261226b";
   const dataEl = document.getElementById("semb-data");
   if (!dataEl) return;
 
+  const PAY_YEAR = "2027"; // 2027년 1월 지급분이라 2027년 보험료율로 계산한다
   const { scenarios, defaults, capRate } = JSON.parse(dataEl.textContent);
 
   // 입력 요소
@@ -47,7 +48,7 @@ import { shareInputs } from "./form-share-url.js?v=20261226b";
     const myUncapped = Math.round(perPersonPreTax * multiplier);
     // 새 방식에서도 1인당 상한은 연봉의 50%다.
     const myPreTax = Math.min(myUncapped, Math.round(salary * capRate));
-    const netManwon = (gross) => Math.round(bonusAfterTax(salary * 1e4, gross * 1e4).net / 1e4);
+    const netManwon = (gross) => Math.round(estimateBonusNet({ annualSalary: salary * 1e4, bonus: gross * 1e4, year: PAY_YEAR }).net / 1e4);
     const perPersonAfterTax = netManwon(Math.min(perPersonPreTax, Math.round(salary * capRate)));
     const myAfterTax = netManwon(myPreTax);
     const ratio = salary > 0 ? ((myPreTax / salary) * 100).toFixed(1) : "—";
@@ -75,6 +76,7 @@ import { shareInputs } from "./form-share-url.js?v=20261226b";
     const params = new URLSearchParams({
       bonus: String(bonusManwon * 1e4),
       salary: String(salaryManwon * 1e4),
+      year: PAY_YEAR,
     });
     nextTaxLink.search = params.toString();
   }

@@ -650,15 +650,15 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "samsung-electro-mechanics-bonus-calculator-2026",
-    title: "삼성전기 성과급 계산기 2026",
-    description: "영업이익 10% 안 적용 시 직급별 예상 수령액 계산. SK하이닉스·삼성전자 DS 재원 비율 비교 포함.",
+    title: "삼성전기 성과급 계산기 2027",
+    description: "2027년 1월 지급분부터 적용되는 영업이익 10% 방식으로 1인당 예상 성과급과 세후 금액을 계산합니다.",
     order: 8.1,
     eyebrow: "삼성전기 성과급",
     category: "성과급 비교",
     badges: ["NEW", "삼성전기"],
     previewStats: [
-      { label: "1.5조 기준 1인 평균", value: "1,250만원" },
-      { label: "세후 추정", value: "838만원" },
+      { label: "2.27조 기준 1인 평균", value: "1,762만원" },
+      { label: "세후 추정", value: "1,295만원" },
     ],
   },
   {
@@ -691,16 +691,16 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "lg-bonus",
-    title: "LG전자 성과급 계산기",
-    description: "H&A·HE·VS·BS 사업부별 PI 지급률과 기본급을 입력해 세전·세후 성과급을 계산하고 삼성전자·SK하이닉스와 비교하는 페이지",
+    title: "LG전자 성과급 계산기 2027",
+    description: "사업본부별 최근 지급률(전장 539%, 생활가전 200~320% 등)과 월 기본급으로 세전·세후 성과급을 계산합니다.",
     order: 9.5,
-    eyebrow: "LG Electronics Tool",
+    eyebrow: "LG전자 성과급",
     category: "성과급 비교",
     iframeReady: true,
     badges: ["신규", "추정"],
     previewStats: [
-      { label: "H&A 기준", value: "800만", context: "대리 기준" },
-      { label: "사업부별", value: "H&A·HE·VS·BS" }
+      { label: "전장(VS)", value: "539%", context: "2025년분" },
+      { label: "생활가전(HS)", value: "200~320%", context: "2025년분" }
     ]
   },
   {

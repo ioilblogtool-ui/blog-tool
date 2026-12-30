@@ -351,7 +351,7 @@ export const BONUS_HUB_CARDS: HubCard[] = [
   { href: "/tools/samsung-bonus/", label: "삼성전자 성과급 계산기", description: "OPI·TAI 구조, DS·MX 부문별 시뮬레이션", category: "단독 계산기" },
   { href: "/tools/sk-hynix-bonus/", label: "SK하이닉스 성과급 계산기", description: "PS·PI 구조, 영업이익 연동 시뮬레이션", category: "단독 계산기" },
   { href: "/tools/hyundai-bonus/", label: "현대자동차 성과급 계산기", description: "월급 배수 방식, 현대·기아·모비스 비교", category: "단독 계산기" },
-  { href: "/tools/lg-bonus/", label: "LG 성과급 계산기", description: "LG전자·LG화학·LG에너지솔루션", category: "단독 계산기" },
+  { href: "/tools/lg-bonus/", label: "LG전자 성과급 계산기", description: "사업본부별 최근 지급률로 세후 계산", category: "단독 계산기" },
   { href: "/tools/posco-bonus-calculator/", label: "포스코 성과급 계산기", description: "PI·PS 구조, 철강 업황 연동 추정", category: "단독 계산기" },
   { href: "/tools/hanwha-bonus-calculator/", label: "한화 성과급 계산기", description: "한화에어로스페이스·한화오션 비교", category: "단독 계산기" },
   { href: "/tools/doosan-enerbility-bonus-calculator/", label: "두산에너빌리티 성과급 계산기", description: "원전·SMR 수주 기반 추정", category: "단독 계산기" },

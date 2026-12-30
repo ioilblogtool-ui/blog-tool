@@ -1664,14 +1664,14 @@ export const reports: ReportMeta[] = [
   },
   {
     slug: "lg-bonus-2026",
-    title: "LG전자 성과급 2026 — H&A·HE·VS·BS 사업부별 PI 비교",
-    description: "2026년 LG전자 성과급(PI) 사업부별 추정 지급률, 직급별 예상 수령액, 삼성전자·SK하이닉스·현대차와 총보상 비교까지 한눈에 정리합니다.",
+    title: "LG전자 성과급 2026·2027 | 사업본부별 지급률·지급일 비교",
+    description: "전장 539%, TV 47% 등 LG전자 사업본부별 성과급 지급률을 3년 비교하고 2027년 지급 예상 시기와 직급별 금액을 정리합니다.",
     order: 25.5,
     category: "bonus",
     eyebrow: "LG전자 성과급",
-    tags: [{ label: "LG전자", mod: "salary" }, { label: "PI", mod: "salary" }, { label: "사업부별", mod: "salary" }],
+    tags: [{ label: "LG전자", mod: "salary" }, { label: "지급률", mod: "salary" }, { label: "사업본부별", mod: "salary" }],
     isNew: true,
-    badges: ["LG전자", "성과급", "PI", "사업부별", "2026"],
+    badges: ["LG전자", "성과급", "지급률", "사업본부별", "2027"],
   },
   {
     slug: "soccer-innovation-committee-2026",

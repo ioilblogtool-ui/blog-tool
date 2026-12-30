@@ -37,7 +37,7 @@ async function runScript(slug, { values = {}, texts = {} } = {}) {
     }
     return elements.get(key);
   };
-  globalThis.document = { querySelector: element, querySelectorAll: () => [], getElementById: (id) => element(`#${id}`) };
+  globalThis.document = { addEventListener() {}, querySelector: element, querySelectorAll: () => [], getElementById: (id) => element(`#${id}`) };
   globalThis.location = { search: `?year=${year}`, pathname: '/', href: 'http://localhost/' };
   globalThis.window = { location: globalThis.location };
   globalThis.pageAddress = { ...globalThis.location, replace() {} };
@@ -65,7 +65,8 @@ for (year of ['2026', '2027']) {
   const text = config('lg-bonus', 'lgCompensationConfig');
   const { lgRankPresets, lgDivisions } = JSON.parse(text);
   const page = await runScript('lg-bonus', { texts: { '#lgCompensationConfig': text } });
-  const { h1, h2 } = lgDivisions.find((d) => d.code === 'HA').baseScenario.BASE;
+  const { low, high } = lgDivisions[0];
+  const rate = (low + high) / 2; // 처음 화면: 첫 사업본부의 가운데 지급률
   for (const rank of lgRankPresets) {
     page('#lgRankSelect').value = rank.code;
     page('#lgRankSelect').fire('change');
@@ -74,11 +75,11 @@ for (year of ['2026', '2027']) {
       page('#lgUnionBonusInput').value = String(union);
       page('#lgUnionBonusInput').fire('input');
       const shown = page('#lgTotalPiNet').textContent;
-      same(`LG ${rank.label} 타결금 ${union}만`, shown, eokMan(net(rank.defaultAnnualSalary, (rank.defaultMonthlyBase * (h1 + h2)) / 100 + union * 10_000)));
+      same(`LG ${rank.label} 타결금 ${union}만`, shown, eokMan(net(rank.defaultAnnualSalary, (rank.defaultMonthlyBase * rate) / 100 + union * 10_000)));
       amounts.push(toMan(shown));
     }
     rising(`LG ${rank.label}`, amounts);
-    const inTable = eokMan(net(rank.defaultAnnualSalary, (rank.defaultMonthlyBase * (h1 + h2)) / 100));
+    const inTable = eokMan(net(rank.defaultAnnualSalary, (rank.defaultMonthlyBase * rate) / 100));
     if (!page('#lgRankTableBody').innerHTML.includes(`<td>${inTable}</td>`)) errors.push(`LG 직급표 ${rank.label}: ${inTable} 없음`);
   }
 }

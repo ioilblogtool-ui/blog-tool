@@ -9,14 +9,15 @@ import SeoContent from "../../components/SeoContent.astro";
 import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
 import {
+  LG_AFFILIATE_PRODUCTS,
+  LG_AS_OF,
+  LG_RATE_HISTORY,
+  LG_RELATED_CALCULATORS,
+  LG_SOURCES,
   lgDivisions,
   lgRankPresets,
+  lgRateLabel,
   lgScenarioOptions,
-  lgComparisonItems,
-  LG_NEXT_CALCULATOR,
-  LG_RELATED_CALCULATORS,
-  LG_EXTERNAL_REFERENCE_LINKS,
-  LG_AFFILIATE_PRODUCTS,
 } from "../../data/lgCompensation";
 import "../../styles/scss/pages/_lg-bonus.scss";
 import "../../styles/scss/pages/_affiliate-box.scss";
@@ -27,27 +28,21 @@ const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
   : `${import.meta.env.BASE_URL}/`;
 const withBase = (path: string) => `${normalizedBase}${path.replace(/^\//, "")}`;
 
-const config = {
-  lgDivisions,
-  lgRankPresets,
-  lgScenarioOptions,
-  lgComparisonItems,
-};
+const config = { lgDivisions, lgRankPresets };
 ---
 
 <BaseLayout
-  title="LG전자 성과급 계산기 2026 | 사업부별 세후 금액 바로 계산"
-  description="기본급과 사업부를 입력하면 LG전자 성과급(PI) 세전·세후 금액을 바로 계산합니다. H&A·HE·VS·BS 지급률 추정값과 삼성전자·SK하이닉스 비교 포함."
-  ogImage="/og/tools/lg-bonus.png"
+  title="LG전자 성과급 계산기 2027 | 사업본부별 세후 금액 바로 계산"
+  description="월 기본급과 사업본부를 입력하면 LG전자 성과급 세전·세후 금액을 바로 계산. 전장 539%, 생활가전 200~320% 등 최근 지급률과 3년 비교표 포함."
 >
   <SiteHeader />
 
   <SimpleToolShell calculatorId="lg-bonus" pageClass="lg-bonus-page" resultFirst={true}>
     <Fragment slot="hero">
       <CalculatorHero
-        eyebrow="LG Electronics Compensation"
-        title="LG전자 성과급 계산기"
-        description="H&A·HE·VS·BS 사업부별 PI 지급률과 기본급을 입력하면 세전·세후 성과급을 바로 확인할 수 있습니다. 삼성전자·SK하이닉스·현대차와도 비교해보세요."
+        eyebrow="LG전자 경영성과급"
+        title="LG전자 성과급 계산기 2027"
+        description="2027년 2월에 나올 성과급을 최근 지급률로 미리 계산하세요. 가장 최근 지급률은 전장(VS) 539%, 냉난방공조(ES) 215~445%, 생활가전(HS) 200~320%, TV(MS) 47%입니다."
       />
     </Fragment>
 
@@ -61,332 +56,214 @@ const config = {
           <div class="panel-heading">
             <div>
               <p class="panel-heading__eyebrow">빠른 입력</p>
-              <h2 class="panel__title">사업부·직급·기본급 입력</h2>
+              <h2 class="panel__title">사업본부·기본급 입력</h2>
             </div>
           </div>
 
           <div class="form-grid form-grid--compact">
             <label class="field">
-              <span>사업부</span>
+              <span>사업본부</span>
               <select id="lgDivisionSelect">
                 {lgDivisions.map((d) => (
-                  <option value={d.code}>{d.label} — {d.description}</option>
+                  <option value={d.code}>{d.label} {lgRateLabel(d)}</option>
                 ))}
               </select>
             </label>
 
             <label class="field">
-              <span>직급</span>
+              <span>직급 예시</span>
               <select id="lgRankSelect">
                 {lgRankPresets.map((r) => (
-                  <option value={r.code}>{r.label}</option>
+                  <option value={r.code} selected={r.code === "ASSISTANT_MANAGER"}>{r.label}</option>
                 ))}
               </select>
             </label>
 
-            <PayrollYearField />
             <label class="field field-span-full">
-              <span>월 기본급</span>
-              <input id="lgMonthlyBaseInput" type="number" value="4000000" />
-              <small id="lgMonthlyBaseHint">직급 선택 시 예시값이 자동 입력됩니다. 직접 수정 가능합니다.</small>
+              <span>월 기본급 (원)</span>
+              <input id="lgMonthlyBaseInput" type="number" inputmode="numeric" min="0" step="10000" value="4000000" />
+              <small>직급을 고르면 예시값이 들어갑니다. 급여명세서의 기본급으로 바꿔 주세요.</small>
               <div class="calc-slider-row">
                 <input type="range" aria-label="월 기본급" id="lgMonthlyBaseSlider" class="calc-slider"
                   min="2000000" max="12000000" step="100000" value="4000000" />
                 <span id="lgMonthlyBaseSliderVal" class="calc-slider-val">400만원</span>
               </div>
             </label>
+
+            <label class="field field-span-full">
+              <span>연봉 (원, 세금 계산용)</span>
+              <input id="lgAnnualSalaryInput" type="number" inputmode="numeric" min="0" step="1000000" value="70000000" />
+            </label>
+            <PayrollYearField />
           </div>
         </article>
 
         <article class="panel">
           <div class="panel-heading">
             <div>
-              <p class="panel-heading__eyebrow">PI 지급률 설정</p>
-              <h2 class="panel__title">추정값 또는 직접 입력</h2>
+              <p class="panel-heading__eyebrow">지급률</p>
+              <h2 class="panel__title">최근 지급률 또는 직접 입력</h2>
             </div>
           </div>
 
           <div class="toggle-grid">
             <label class="mode-chip">
-              <input id="piModeEstimate" name="piMode" type="radio" value="ESTIMATE" checked />
-              <span>추정값 사용</span>
+              <input name="lgRateMode" type="radio" value="RECENT" checked />
+              <span>2025년분 지급률</span>
             </label>
             <label class="mode-chip">
-              <input id="piModeCustom" name="piMode" type="radio" value="CUSTOM" />
+              <input name="lgRateMode" type="radio" value="CUSTOM" />
               <span>직접 입력</span>
             </label>
           </div>
-          <small id="piModeHint" style="display:block;margin-top:6px;color:var(--color-text-muted);font-size:12px;">추정값은 보도 기반 시뮬레이션이며 실제 지급률과 다를 수 있습니다.</small>
 
-          <div id="lgScenarioBlock" style="margin-top:12px;">
-            <div class="toggle-grid">
+          <div id="lgScenarioBlock" class="lgb-rate-block">
+            <div class="lgb-scenario-grid">
               {lgScenarioOptions.map((s) => (
-                <label class={`mode-chip${s.code === "AGGRESSIVE" ? " mode-chip--highlight" : ""}`}>
-                  <input name="lgScenario" type="radio" value={s.code} checked={s.code === "BASE"} />
+                <label class="mode-chip">
+                  <input name="lgScenario" type="radio" value={s.code} checked={s.code === "MID"} />
                   <span>{s.label}</span>
                 </label>
               ))}
             </div>
-            <small id="lgScenarioHint" style="display:block;margin-top:6px;color:var(--color-text-muted);font-size:12px;"></small>
+            <small>같은 사업본부 안에서도 사업부별로 지급률이 다릅니다.</small>
           </div>
 
-          <div id="lgCustomPiBlock" hidden style="margin-top:12px;">
-            <div class="form-grid form-grid--compact">
-              <label class="field">
-                <span>상반기 PI 지급률 (%)</span>
-                <input id="lgPiH1Input" type="number" value="100" min="0" max="200" step="5" />
-                <div class="calc-slider-row">
-                  <input type="range" aria-label="상반기 PI 지급률 (%)" id="lgPiH1Slider" class="calc-slider" min="0" max="200" step="5" value="100" />
-                  <span id="lgPiH1SliderVal" class="calc-slider-val">100%</span>
-                </div>
-              </label>
-              <label class="field">
-                <span>하반기 PI 지급률 (%)</span>
-                <input id="lgPiH2Input" type="number" value="100" min="0" max="200" step="5" />
-                <div class="calc-slider-row">
-                  <input type="range" aria-label="하반기 PI 지급률 (%)" id="lgPiH2Slider" class="calc-slider" min="0" max="200" step="5" value="100" />
-                  <span id="lgPiH2SliderVal" class="calc-slider-val">100%</span>
-                </div>
-              </label>
-            </div>
+          <div id="lgCustomBlock" class="lgb-rate-block" hidden>
+            <label class="field">
+              <span>지급률 (월 기본급의 %)</span>
+              <input id="lgRateInput" type="number" inputmode="decimal" value="300" min="0" max="1000" step="1" />
+              <small>사내 공지로 지급률이 나오면 그대로 넣어 보세요.</small>
+            </label>
           </div>
         </article>
 
         <details class="detail-box detail-box--soft">
-          <summary>임협 타결금 추가 입력</summary>
+          <summary>임금협상 타결금 등 추가 입력</summary>
           <div class="detail-box__content detail-box__content--tight">
-            <div class="form-grid form-grid--compact">
-              <label class="field field-span-full">
-                <span>임금협상 타결금 (만 원)</span>
-                <input id="lgUnionBonusInput" type="number" value="0" min="0" step="10" />
-                <small>미입력 시 0으로 계산합니다.</small>
-              </label>
-            </div>
+            <label class="field">
+              <span>함께 받는 일시금 (만 원)</span>
+              <input id="lgUnionBonusInput" type="number" inputmode="numeric" value="0" min="0" step="10" />
+              <small>없으면 0으로 두세요.</small>
+            </label>
           </div>
         </details>
-
-        <button id="calcLgBonusBtn" class="button button--primary" type="button">성과급 계산하기</button>
       </div>
     </Fragment>
 
-    <!-- 결과 우선 패널 -->
-    <article class="panel result-priority-panel" id="lg-bonus-results">
-      <div class="panel-heading">
-        <div>
-          <p class="panel-heading__eyebrow">결과 먼저 보기</p>
-          <h2 class="panel__title">내 예상 성과급</h2>
-        </div>
-      </div>
-      <div class="result-priority-panel__actions">
-        <a class="button button--secondary" href="#lg-bonus-inputs">조건 다시 입력</a>
-        <a class="button button--ghost" href="#lg-bonus-details">세부 내역 보기</a>
-      </div>
-    </article>
-
-    <!-- KPI 핵심 카드 -->
-    <section class="content-section">
+    <section class="content-section" id="lg-bonus-results">
       <div class="section-header section-header--compact">
         <p class="lgb-section__eyebrow section-header__eyebrow">내 계산 결과</p>
-        <h2 id="lgResultHeadline">LG전자 성과급 계산 결과</h2>
-        <p id="lgResultSubcopy">사업부·직급 기준 시뮬레이션</p>
+        <h2 id="lgResultHeadline">LG전자 예상 성과급</h2>
+        <p id="lgResultSubcopy">2025년분 지급률을 그대로 적용한 추정</p>
       </div>
       <div class="kpi-grid">
         <article class="kpi-card kpi-card--accent">
-          <p>연간 PI 합계 (세전)</p>
-          <strong id="lgTotalPiGross">-</strong>
-          <span id="lgTotalPiGrossNote">시뮬레이션</span>
-        </article>
-        <article class="kpi-card">
-          <p>연간 PI 합계 (세후 추정)</p>
+          <p>세후 추정</p>
           <strong id="lgTotalPiNet">-</strong>
           <span id="lgTotalPiNetNote">참고값</span>
         </article>
         <article class="kpi-card">
-          <p>월 기본급 대비</p>
-          <strong id="lgMonthlyRatio">-</strong>
-          <span id="lgMonthlyRatioNote">개월치</span>
+          <p>세전</p>
+          <strong id="lgTotalPiGross">-</strong>
+          <span id="lgTotalPiGrossNote">월 기본급 × 지급률</span>
         </article>
         <article class="kpi-card">
-          <p>연봉 대비 비율</p>
+          <p>세금·4대보험</p>
+          <strong id="lgDeduction">-</strong>
+          <span>성과급 때문에 늘어나는 금액</span>
+        </article>
+        <article class="kpi-card">
+          <p>연봉 대비</p>
           <strong id="lgAnnualRatio">-</strong>
-          <span id="lgAnnualRatioNote">참고값</span>
+          <span>세전 기준</span>
         </article>
       </div>
 
       <div class="lgb-next-step" aria-label="계산 결과 다음 단계">
-        <p class="lgb-next-step__eyebrow">지금 바로 이어서</p>
+        <p class="lgb-next-step__eyebrow">이어서 확인하기</p>
         <div class="lgb-next-step__actions">
-          <a id="lgAfterTaxCta" class="button button--primary"
-            href={withBase("/tools/bonus-after-tax-calculator/?company=lg")}>
-            세후 실수령 계산하기 →
-          </a>
-          <a id="lgDcaCta" class="button button--secondary"
-            href={withBase("/tools/dca-investment-calculator/?m=300000&p=10&a=SP500,NASDAQ100,QQQ&fx=1&div=1")}>
-            이 금액 투자하면? →
-          </a>
+          <a id="lgAfterTaxCta" class="button button--primary" href={withBase("/tools/bonus-after-tax-calculator/")}>세금 자세히 보기 →</a>
+          <a id="lgDcaCta" class="button button--secondary" href={withBase("/tools/dca-investment-calculator/")}>이 금액 투자하면? →</a>
         </div>
-        <p class="lgb-next-step__note" id="lgNextStepNote">성과급 세전 금액을 기준으로 다음 계산기에 자동 반영합니다.</p>
+        <p class="lgb-next-step__note" id="lgNextStepNote">계산한 세전 금액을 다음 계산기로 가져갑니다.</p>
       </div>
     </section>
 
-    <!-- PI 구조 설명 -->
+    <InfoNotice
+      title="2026년분은 아직 발표 전입니다"
+      lines={[
+        `2027년에 나올 2026년분 지급률은 ${LG_AS_OF} 현재 발표되지 않았습니다. 최근 3년은 1월 말에 발표하고 2월 초에 지급했습니다.`,
+        "계산에 쓴 지급률은 2026년 2월에 지급된 2025년분이며, 언론이 보도한 회사 공지 값입니다.",
+        "직급별 월 기본급과 연봉은 예시값입니다. 세후 금액은 부양가족 없는 1인 기준 추정입니다.",
+      ]}
+    />
+
     <section class="content-section" id="lg-bonus-details">
       <div class="section-header section-header--compact">
-        <p class="lgb-section__eyebrow section-header__eyebrow">PI 구조</p>
-        <h2>LG전자 성과급 PI란?</h2>
+        <p class="lgb-section__eyebrow section-header__eyebrow">연도별 지급률</p>
+        <h2>LG전자 성과급 지급률 3년 비교</h2>
+        <p>실적 연도 기준이며 다음 해 2월에 지급됐습니다. 단위는 월 기본급 대비 비율입니다.</p>
       </div>
-      <div class="lgb-logic-grid">
-        <article class="lgb-logic-card">
-          <strong>PI (Performance Incentive)</strong>
-          <p>사업부 목표 달성률 기반 인센티브로 상반기(7월경)·하반기(1월경) 연 2회 지급합니다.</p>
-        </article>
-        <article class="lgb-logic-card">
-          <strong>OB (Outperformance Bonus)</strong>
-          <p>목표 초과 달성 시 추가 지급되는 구조이나 지급 기준이 비공개이므로 이 계산기에는 포함하지 않습니다.</p>
-        </article>
-        <article class="lgb-logic-card">
-          <strong>기본급 기준인 이유</strong>
-          <p>PI는 연봉 총액이 아니라 월 기본급 기준으로 지급률을 곱해 산정합니다. 각종 수당은 제외됩니다.</p>
-        </article>
-        <article class="lgb-logic-card">
-          <strong>사업부마다 PI가 다른 이유</strong>
-          <p>각 사업부가 독립 P&L 단위로 운영되어 실적과 목표달성률에 따라 지급률이 달라집니다.</p>
-        </article>
+      <div class="lgb-rate-wrap">
+        <table class="lgb-rate-table">
+          <thead><tr><th>분야</th><th>2023년분</th><th>2024년분</th><th>2025년분</th></tr></thead>
+          <tbody>
+            {LG_RATE_HISTORY.map((row) => (
+              <tr>
+                <th scope="row">{row.area}<small>{row.note}</small></th>
+                <td>{row.y2023}</td><td>{row.y2024}</td><td><strong>{row.y2025}</strong></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <!-- 사업부별 PI 비교 차트 -->
     <section class="content-section">
       <div class="section-header section-header--compact">
-        <p class="lgb-section__eyebrow section-header__eyebrow">사업부별 PI 비교</p>
-        <h2>H&A·HE·VS·BS 사업부 PI 범위</h2>
-        <p>보수·기준·낙관 시나리오 기준 추정값입니다.</p>
-      </div>
-      <div class="lgb-division-chart-wrap">
-        <canvas id="lg-division-chart"></canvas>
+        <p class="lgb-section__eyebrow section-header__eyebrow">2026년 실적</p>
+        <h2>사업본부별로 올해는 어땠나</h2>
+        <p>2026년분 지급률을 짐작할 때 볼 실적입니다. 지급률은 목표 달성도 등을 함께 봐서 실적만으로 정해지지 않습니다.</p>
       </div>
       <div class="lgb-division-grid">
         {lgDivisions.map((d) => (
           <article class="lgb-division-card" data-code={d.code}>
             <p class="lgb-division-card__label">{d.label}</p>
-            <strong class="lgb-division-card__full">{d.fullName}</strong>
+            <strong class="lgb-division-card__full">3분기 영업이익 {d.profitQ3}</strong>
             <span class="lgb-division-card__desc">{d.description}</span>
             <p class="lgb-division-card__trend">{d.trend}</p>
-            <span class="estimate-badge">{d.badge}</span>
           </article>
         ))}
       </div>
     </section>
 
-    <!-- 직급별 예상 성과급 표 -->
     <section class="content-section">
       <div class="section-header section-header--compact">
         <p class="lgb-section__eyebrow section-header__eyebrow">직급별 예시</p>
-        <h2>직급별 예상 성과급 (현재 사업부·시나리오 기준)</h2>
+        <h2>직급별 예상 성과급</h2>
+        <p>위에서 고른 사업본부와 지급률로 계산합니다. 월 기본급은 예시값입니다.</p>
       </div>
       <div class="table-wrap" style="overflow-x:auto;">
         <table class="result-table lgb-rank-table">
-          <thead>
-            <tr>
-              <th>직급</th>
-              <th>월 기본급</th>
-              <th>연간 PI (세전)</th>
-              <th>세후 추정</th>
-              <th>월급 대비</th>
-            </tr>
-          </thead>
-          <tbody id="lgRankTableBody">
-          </tbody>
+          <thead><tr><th>직급</th><th>월 기본급</th><th>세전</th><th>세후 추정</th></tr></thead>
+          <tbody id="lgRankTableBody"></tbody>
         </table>
       </div>
-      <div class="lgb-inline-cta">
-        <a class="button button--primary" href="#lg-bonus-inputs">내 직급·기본급으로 다시 계산하기</a>
-      </div>
     </section>
 
-    <!-- 타 대기업 비교 바 차트 -->
-    <section class="content-section">
-      <div class="section-header section-header--compact">
-        <p class="lgb-section__eyebrow section-header__eyebrow">대기업 비교</p>
-        <h2>삼성전자·SK하이닉스·현대차와 성과급 비교</h2>
-        <p>동일 월 기본급 기준 추정 시뮬레이션입니다. 각 회사의 계산 방식이 달라 직접 비교는 참고 용도로만 활용하세요.</p>
-      </div>
-      <div class="lgb-compare-chart-wrap">
-        <canvas id="lg-compare-chart"></canvas>
-      </div>
-      <div class="lgb-compare-cta">
-        <a class="button button--secondary" href={withBase("/tools/bonus-simulator/")}>
-          4개사 성과급 한 번에 비교하기 →
-        </a>
-      </div>
-    </section>
-
-    <!-- 계산 기준 요약 -->
-    <article class="panel">
-      <div class="panel-heading">
-        <div>
-          <p class="panel-heading__eyebrow">계산 기준</p>
-          <h2 class="panel__title">계산 기준 요약</h2>
-        </div>
-      </div>
-      <div class="lgb-logic-grid">
-        <article class="lgb-logic-card">
-          <strong>PI = 월 기본급 × 지급률(%)</strong>
-          <p>상·하반기 각각 월 기본급에 지급률을 곱해 산정합니다.</p>
-        </article>
-        <article class="lgb-logic-card">
-          <strong>연간 PI = 상반기 + 하반기 + 임협 타결금</strong>
-          <p>임협 타결금은 0 기본값이며 직접 입력 가능합니다.</p>
-        </article>
-        <article class="lgb-logic-card">
-          <strong>세후는 참고값</strong>
-          <p>직급별 예시 연봉에 성과급을 더했을 때 늘어나는 세금과 4대보험을 뺀 금액입니다.</p>
-        </article>
-        <article class="lgb-logic-card">
-          <strong>사업부 지급률은 추정값</strong>
-          <p>보도 기반 시뮬레이션이며 실제 목표달성률에 따라 달라질 수 있습니다.</p>
-        </article>
-      </div>
-    </article>
-
-    <InfoNotice
-      title="안내"
-      lines={[
-        "사업부별 PI 지급률 기본값은 보도 기반 추정값이며, 실제 지급률은 LG전자 내부 목표달성률에 따라 달라집니다.",
-        "직급별 월 기본급은 참고 예시값이며 본인 기본급을 직접 입력해 사용하세요.",
-        "세후 추정값은 선택한 연도(2026·2027년) 요율로, 직급별 예시 연봉과 부양가족 없는 1인 기준으로 계산합니다. 실제 연봉과 공제 조건에 따라 달라집니다.",
-        "이 계산기는 투자 권유 또는 특정 사업부 입사를 권장하지 않습니다.",
-      ]}
-    />
-
-    <!-- 다음 계산기 CTA 카드 -->
-    <section class="content-section">
-      <div class="panel lgb-next-card">
-        <div class="panel-heading">
-          <div>
-            <p class="panel-heading__eyebrow">{LG_NEXT_CALCULATOR.label}</p>
-            <h2 class="panel__title">성과급 세후 실수령액 계산기</h2>
-          </div>
-          <p class="panel-heading__summary">{LG_NEXT_CALCULATOR.desc}</p>
-        </div>
-        <a href={withBase(LG_NEXT_CALCULATOR.href)} class="button button--secondary">세후 실수령 계산하기 →</a>
-      </div>
-    </section>
-
-    <!-- 관련 계산기 그리드 -->
     <section class="content-section">
       <div class="section-header section-header--compact">
         <p class="lgb-section__eyebrow section-header__eyebrow">관련 계산기</p>
         <h2>다른 대기업 성과급 계산기</h2>
-        <p>LG전자 결과를 다른 대기업과 나란히 비교해보세요.</p>
       </div>
       <CompareCta
         variant="bonus"
         title="LG전자 성과급을 다른 대기업과 비교해보세요"
-        description="LG전자 성과급 계산 결과를 본 뒤 반도체, 자동차, 금융권, IT 플랫폼 성과급과 같은 기준으로 이어서 비교할 수 있습니다."
+        description="반도체, 자동차, 금융권, IT 플랫폼 성과급을 이어서 비교할 수 있습니다."
         links={[
           { href: "/compare/bonus/", label: "성과급 비교표 보기" },
-          { href: "/tools/bonus-after-tax-calculator/", label: "세후 실수령 계산" },
+          { href: "/reports/lg-bonus-2026/", label: "LG전자 성과급 정리 보기" },
         ]}
       />
       <div class="lgb-related-grid">
@@ -399,25 +276,15 @@ const config = {
       </div>
     </section>
 
-    <!-- 외부 참고 링크 -->
     <section class="content-section">
-      <div class="panel">
-        <div class="panel-heading">
-          <div>
-            <p class="panel-heading__eyebrow">외부 참고 링크</p>
-            <h2 class="panel__title">LG전자 성과급 참고 자료</h2>
-          </div>
-          <p class="panel-heading__summary">계산 결과를 공식 수치와 비교하거나 세금 구조를 확인할 때 함께 보면 좋은 링크입니다.</p>
-        </div>
-        <div class="lgb-link-grid">
-          {LG_EXTERNAL_REFERENCE_LINKS.map((item) => (
-            <a href={item.url} target="_blank" rel="noreferrer" class="lgb-reference-link">
-              <strong>{item.title}</strong>
-              <span>{item.desc}</span>
-            </a>
-          ))}
-        </div>
+      <div class="section-header section-header--compact">
+        <p class="lgb-section__eyebrow section-header__eyebrow">출처</p>
+        <h2>참고한 보도</h2>
+        <p>{LG_AS_OF}에 확인했습니다.</p>
       </div>
+      <ul>
+        {LG_SOURCES.map((item) => <li><a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a></li>)}
+      </ul>
     </section>
 
     <!-- 추천 상품 (제휴) -->
@@ -447,50 +314,44 @@ const config = {
     <Fragment slot="seo">
       <SeoContent
         faqMicrodata
-        introTitle="LG전자 성과급 계산기 활용 가이드"
+        introTitle="LG전자 성과급은 어떻게 정해지나"
         intro={[
-          "LG전자는 H&A(생활가전), HE(홈엔터테인먼트), VS(전장), BS(비즈니스솔루션) 등 사업부별로 실적이 크게 다르기 때문에, 같은 회사라도 어느 사업부에 속해 있는지에 따라 성과급(PI) 규모가 달라집니다. 이 계산기는 사업부별 PI 지급률 추정값을 기반으로 기본급 대비 세전·세후 성과급을 시뮬레이션합니다.",
-          "사업부를 선택하면 해당 사업부의 보수·기준·낙관 시나리오가 자동으로 반영되어, 실적이 부진할 때와 좋을 때 각각 성과급이 어느 정도 차이가 나는지 한눈에 비교할 수 있습니다. 직접 입력 모드로 전환하면 지급률을 자유롭게 조정해 본인이 예상하는 수치로도 계산해볼 수 있습니다.",
-          "결과 화면에서는 기본급 대비 세전·세후 성과급뿐 아니라 사업부별 시나리오를 비교한 표도 함께 보여줘서, 같은 기본급이라도 어느 사업부에 속하느냐에 따라 성과급 차이가 얼마나 큰지 가늠할 수 있습니다. 이직이나 부서 이동을 고려할 때 참고 자료로 활용할 수 있습니다.",
-          "다만 이 계산기의 지급률은 보도와 업계 추정을 기반으로 한 시뮬레이션 수치이며, 회사의 공식 발표 지급률이 아닙니다. 실제 성과급은 해당 분기·연도의 실적 평가 결과에 따라 달라지므로, 정확한 지급률과 지급 시기는 회사의 공식 공지를 통해 확인하시기 바랍니다.",
-          "결과 화면 하단에서는 직급별 예상 성과급 표와 삼성전자·SK하이닉스·현대차 비교 차트를 함께 확인할 수 있습니다. 같은 월 기본급을 기준으로 4개 대기업의 성과급 시뮬레이션을 나란히 놓고 보면 사업부 선택에 따른 차이뿐 아니라 다른 대기업과 비교했을 때 어느 정도 수준인지도 가늠할 수 있습니다. 다만 OB(초과 달성 보너스)는 지급 기준이 비공개이므로 이 계산기에는 반영하지 않았으며, 임협 타결금은 기본값 0으로 설정되어 있어 실제 타결 금액을 직접 입력해야 정확한 합계를 볼 수 있습니다.",
+          "LG전자 경영성과급은 1년에 한 번, 전년도 실적을 평가해 지급합니다. 사업본부와 사업부마다 지급률을 따로 정하고, 월 기본급에 그 비율을 곱합니다. 2025년분은 2026년 1월 30일 사내 설명회에서 공지하고 2월 10일에 지급했습니다.",
+          "사업본부별 차이가 큽니다. 2025년분은 사상 최대 실적을 낸 전장(VS)이 539%, 7,509억 원 적자를 낸 TV(MS)가 47%였습니다. 월 기본급이 400만 원이라면 세전 2,156만 원과 188만 원으로, 같은 회사 안에서 약 11배 차이가 납니다.",
+          "2026년은 3분기까지 전사 누적 영업이익이 4조 347억 원으로 1년 전보다 55.9% 늘었습니다. TV는 3분기에 1,467억 원 흑자를 냈고 전장은 연간 약 8,500억 원이 예상됩니다. 반대로 생활가전과 냉난방공조는 3분기 이익이 줄었습니다. 다만 지급률은 연초 목표 달성도, 경쟁력, 브랜드 기여도까지 함께 평가하므로 실적만으로 단정하기 어렵습니다.",
+          "이 계산기는 2025년분 지급률을 기본으로 씁니다. 2026년분이 공지되면 직접 입력에 새 지급률을 넣어 바로 계산할 수 있습니다.",
         ]}
         inputPoints={[
-          "사업부 선택 후 직급을 고르면 월 기본급 예시값이 자동 입력됩니다.",
-          "추정값 모드에서는 보수·기준·낙관 시나리오 중 하나를 선택해 PI 범위를 확인할 수 있습니다.",
-          "직접 입력 모드에서는 상·하반기 지급률을 슬라이더로 직접 조정합니다.",
-          "임협 타결금은 선택 입력이며 0 기본값으로 계산됩니다.",
-          "삼성전자·SK하이닉스·현대차와 동일 월 기본급 기준 비교 차트를 함께 확인할 수 있습니다."
+          "사업본부를 고르면 2025년분 지급률이 적용됩니다.",
+          "지급률이 범위로 나온 사업본부는 최저·중간·최고 중에서 고릅니다.",
+          "직급을 고르면 월 기본급과 연봉 예시값이 들어가고, 내 값으로 바꿀 수 있습니다.",
         ]}
         criteria={[
-          "PI는 월 기본급에 지급률(%)을 곱해 산정하며 각종 수당은 포함하지 않습니다.",
-          "사업부별 PI 기본 시나리오는 보도 및 업계 추정 기반이며 실제 목표달성률과 다를 수 있습니다.",
-          "세후 추정은 연봉만 받을 때와 성과급까지 받을 때의 1년 세금·4대보험 차이를 성과급에서 뺀 값입니다.",
-          "타사 비교 시뮬레이션은 각 사의 공개 기준율을 동일 월 기본급에 적용한 추정값입니다."
+          "세전 성과급 = 월 기본급 × 지급률 + 함께 받는 일시금",
+          "세후는 연봉만 받을 때와 성과급까지 받을 때의 1년 세금·4대보험 차이를 뺀 추정입니다.",
+          "지급률의 '중간'은 최저와 최고의 가운데 값이며 실제 평균이 아닙니다.",
+          "회사가 말하는 기본급의 범위는 급여명세서나 사내 공지로 확인하세요.",
         ]}
         faq={[
-          { question: "LG전자 성과급 PI가 뭔가요?", answer: "PI(Performance Incentive)는 상·하반기 목표 달성률 기반 인센티브로, 월 기본급의 일정 %를 연 2회 지급합니다." },
-          { question: "사업부마다 PI가 다른 이유는?", answer: "각 사업부가 독립 P&L 단위로 운영되어 실적 기반 지급률이 달라집니다. H&A, HE, VS, BS 모두 지급 기준이 다릅니다." },
-          { question: "신입은 PI를 첫해부터 받나요?", answer: "입사 시점에 따라 재직 기간 안분 지급이 일반적입니다. 정확한 기준은 사업부마다 다를 수 있습니다." },
-          { question: "LG전자 성과급 계산기의 수치는 정확한가요?", answer: "보도 및 추정 기반 시뮬레이션 값으로 실제 지급률은 내부 목표달성률에 따라 달라집니다. 직접 입력 모드를 이용해 본인 조건을 반영하세요." },
-          { question: "삼성전자와 LG전자 성과급 어디가 더 많나요?", answer: "사업부·직급·연도별로 다르며, 총보상(고정+변동+복지)을 함께 비교해야 합니다. 비교 차트를 참고하거나 대기업 성과급 시뮬레이터를 이용하세요." },
-          { question: "세후로 얼마나 받나요?", answer: "PI는 근로소득으로 합산 과세됩니다. 개인 과세표준에 따라 세율이 다르며, 계산기 세후 값은 참고용입니다. 정확한 세후 금액은 성과급 세후 계산기를 이용하세요." },
-          { question: "LG전자 OB(초과 달성 보너스)는 얼마나 되나요?", answer: "OB는 초과 달성 시 추가 지급되는 구조이나 지급 기준이 비공개이므로 이 계산기에는 포함하지 않습니다." },
-          { question: "임협 타결금은 언제 지급되나요?", answer: "임금협상 타결 시 일시금으로 지급되며 연 1회가 일반적입니다. 지급 시기와 금액은 협상 결과에 따라 달라집니다." }
+          { question: "LG전자 성과급은 언제 나오나요?", answer: "최근 3년은 1월 말에 지급률을 공지하고 2월 초에 지급했습니다. 2025년분은 2026년 2월 10일에 나왔습니다. 2026년분 지급일은 아직 발표되지 않았지만 같은 흐름이면 2027년 2월 초입니다." },
+          { question: "2027년 LG전자 성과급 지급률은 얼마인가요?", answer: "아직 발표되지 않았습니다. 참고할 수 있는 최근 값은 2025년분으로 전장 539%, 냉난방공조 215~445%, 생활가전 200~320%, TV 47%입니다." },
+          { question: "사업본부마다 왜 이렇게 차이가 나나요?", answer: "사업본부별 매출·영업이익 목표 달성도와 경쟁력, 브랜드 기여도를 따로 평가하기 때문입니다. 2025년에는 전장이 최대 실적을, TV가 적자를 기록해 539%와 47%로 갈렸습니다." },
+          { question: "지급률 100%는 얼마인가요?", answer: "월 기본급 한 달치입니다. 월 기본급이 400만 원이면 100%는 400만 원, 539%는 2,156만 원입니다." },
+          { question: "세후로 얼마나 받나요?", answer: "성과급은 근로소득으로 연봉과 합쳐 과세됩니다. 연봉이 높을수록 많이 빠지므로 연봉을 내 값으로 바꿔 확인하세요. 실제 원천징수액은 회사 처리 방식에 따라 다르고 연말정산에서 맞춰집니다." },
+          { question: "H&A, HE, BS 본부는 어디로 갔나요?", answer: "2024년 말 조직 개편으로 H&A는 HS로, HE는 MS로 바뀌었고 냉난방공조를 맡는 ES본부가 새로 생겼습니다. BS본부의 사업은 다른 본부로 옮겨졌습니다." },
+          { question: "LG이노텍이나 LG디스플레이도 같은가요?", answer: "아닙니다. 계열사마다 따로 정합니다. 이 계산기의 지급률은 LG전자만 해당합니다." },
         ]}
         related={[
-          { href: "/tools/bonus-simulator/", label: "대기업 성과급 시뮬레이터" },
-          { href: "/reports/corporate-bonus-comparison-2026/", label: "2026 대기업 성과급 완전 비교" },
+          { href: "/reports/lg-bonus-2026/", label: "LG전자 성과급 지급률·지급일 정리" },
           { href: "/tools/bonus-after-tax-calculator/", label: "성과급 세후 실수령액 계산기" },
           { href: "/tools/samsung-bonus/", label: "삼성전자 성과급 계산기" },
           { href: "/tools/sk-hynix-bonus/", label: "SK하이닉스 성과급 계산기" },
-          { href: "/tools/hyundai-bonus/", label: "현대자동차 성과급 계산기" },
+          { href: "/tools/samsung-electro-mechanics-bonus-calculator-2026/", label: "삼성전기 성과급 계산기" },
         ]}
       />
     </Fragment>
   </SimpleToolShell>
 
   <script id="lgCompensationConfig" type="application/json" set:html={JSON.stringify(config)}></script>
-  <script is:inline defer src="/scripts/chart.umd.js"></script>
-  <script type="module" src={withBase("/scripts/lg-bonus.js?v=20261225")}></script>
+  <script type="module" src={withBase("/scripts/lg-bonus.js")}></script>
 </BaseLayout>
