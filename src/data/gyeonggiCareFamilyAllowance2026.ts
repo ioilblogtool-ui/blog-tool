@@ -1,8 +1,8 @@
 // ============================================================
-// 2026 경기도 가족돌봄수당
-// 출처: 경기민원24 공식 안내 (https://gg24.gg.go.kr)
-// 데이터 기준일: 2026-07-01
+// 경기도 가족돌봄수당 (2027년 사업 이름: 경기 아이키움지원금)
+// 공고 값은 gyeonggiChildcare2027.ts 에 있다
 // ============================================================
+import { GYEONGGI_CHILDCARE_2027 } from "./gyeonggiChildcare2027.ts";
 
 export type AllowanceBadge = "공식" | "참고";
 
@@ -12,9 +12,8 @@ export interface GfcaMeta {
   seoTitle: string;
   seoDescription: string;
   applyPeriodLabel: string;
-  applyPeriodStart: string;
-  applyPeriodEnd: string;
   applyUrl: string;
+  publishedAt: string;
   updatedAt: string;
   notice: string;
 }
@@ -38,21 +37,9 @@ export interface GfcaAmountCard {
 }
 
 export interface GfcaAgeRow {
-  id: string;
-  birthMonthRange: string;
   applyMonth: string;
-  applyMonthIndex: number;
-  careStartMonth: string;
-  isCurrent: boolean;
-  birthYearStart: number;
-  birthMonthStart: number;
-  birthYearEnd: number;
-  birthMonthEnd: number;
-}
-
-export interface GfcaDisabledCity {
-  name: string;
-  reason: "미참여" | "신규접수중단";
+  careMonth: string;
+  birthMonthRange: string;
 }
 
 export interface GfcaDocument {
@@ -87,17 +74,16 @@ export interface GfcaRelatedLink {
 
 export const GFCA_META: GfcaMeta = {
   slug: "gyeonggi-family-care-allowance-2026",
-  title: "2026 경기도 가족돌봄수당",
-  seoTitle: "경기도 가족돌봄수당 2026 | 24~36개월 맞벌이 가정 월 30만원 신청 조건",
+  title: "2027년 경기 아이키움지원금 (가족돌봄수당)",
+  seoTitle: "경기 아이키움지원금 2027 | 가족돌봄수당 금액·시군·신청 달",
   seoDescription:
-    "2026 경기도 가족돌봄수당 신청 대상, 지원 금액, 신청 월 조견표, 미참여 시군을 정리했습니다. 아동 1명 월 30만원, 출생월별 신청 가능 시기와 필요서류까지 한눈에 확인하세요.",
-  applyPeriodLabel: "2026.07.01(수) 10:00 ~ 2026.07.15(수) 18:00",
-  applyPeriodStart: "2026-07-01T10:00:00+09:00",
-  applyPeriodEnd: "2026-07-15T18:00:00+09:00",
-  applyUrl: "https://gg24.gg.go.kr",
-  updatedAt: "2026-07-01",
+    "경기도 가족돌봄수당은 2027년에 경기 아이키움지원금으로 접수합니다. 아동 1명 월 20만 원, 24~47개월, 월 30시간 조건과 참여 시·군 19곳의 접수 시작 달, 출생월별 신청 시기를 확인하세요.",
+  applyPeriodLabel: "2027년 1월 접수: 1월 1일(금) 10:00 ~ 1월 15일(금) 18:00",
+  applyUrl: GYEONGGI_CHILDCARE_2027.url,
+  publishedAt: "2026-07-01",
+  updatedAt: GYEONGGI_CHILDCARE_2027.checkedAt,
   notice:
-    "이 페이지는 경기민원24 공식 안내를 정리한 참고용 콘텐츠입니다. 소득 기준 충족 여부와 최종 자격 판정은 담당 시·군에서 확인합니다. 예산 소진 시 조기 종료될 수 있습니다.",
+    "경기민원24의 2027년 공고를 2027년 1월 1일에 확인해 정리했습니다. 자격은 사는 시·군이 최종 판정합니다. 예산이 떨어지면 일찍 끝나고, 접수 시기와 지원 내용이 바뀔 수 있습니다.",
 };
 
 // ============================================================
@@ -107,9 +93,9 @@ export const GFCA_META: GfcaMeta = {
 export const GFCA_CONDITIONS: GfcaCondition[] = [
   {
     id: "age",
-    label: "연령",
-    value: "생후 24~36개월",
-    detail: "돌봄활동 해당 월 기준 아동 연령 (신청일 기준 아님)",
+    label: "아이 나이",
+    value: "생후 24~47개월",
+    detail: "신청일이 아니라 돌보는 달의 나이로 봅니다",
     badge: "공식",
     icon: "👶",
   },
@@ -117,199 +103,65 @@ export const GFCA_CONDITIONS: GfcaCondition[] = [
     id: "income",
     label: "소득",
     value: "중위소득 150% 이하",
-    detail: "가구 소득 기준 — 최종 판정은 담당 시·군에서 확인",
+    detail: "맞벌이는 부부 합산소득을 25% 줄여 판정합니다",
     badge: "공식",
     icon: "💰",
   },
   {
     id: "address",
     label: "주소",
-    value: "사업 참여 시·군 거주",
-    detail: "신청일 기준 양육자(부 또는 모)와 아동이 동일 시·군 주소 거주",
+    value: "참여 시·군 거주",
+    detail: "신청일에 양육자(부 또는 모)와 아이가 참여 시·군에 살아야 합니다",
     badge: "공식",
     icon: "📍",
   },
   {
     id: "caretime",
     label: "돌봄시간",
-    value: "월 40시간 이상",
-    detail: "일 최대 4시간까지 인정 / 맞벌이·다자녀 등 양육공백 가정",
+    value: "월 30시간 이상",
+    detail: "하루 4시간까지 인정. 맞벌이·다자녀 등 양육공백 가정",
     badge: "공식",
     icon: "⏰",
   },
+];
+
+/** 2026년 7월 공고와 2027년 공고의 차이 */
+export const GFCA_CHANGES = [
+  { label: "아동 1명", before: "월 30만 원", after: "월 20만 원" },
+  { label: "아동 2명", before: "월 45만 원", after: "월 30만 원" },
+  { label: "아동 3명", before: "월 60만 원", after: "월 40만 원" },
+  { label: "아이 나이", before: "24~36개월", after: "24~47개월" },
+  { label: "월 돌봄시간", before: "40시간 이상", after: "30시간 이상" },
 ];
 
 // ============================================================
 // 지원 금액
 // ============================================================
 
-export const GFCA_AMOUNTS: GfcaAmountCard[] = [
-  {
-    childCount: 1,
-    label: "아동 1명",
-    monthlyAmountWon: 300_000,
-    annualEstimateWon: 3_600_000,
-    note: "월 40시간 이상 돌봄 수행 시",
-    isHighlight: false,
-  },
-  {
-    childCount: 2,
-    label: "아동 2명",
-    monthlyAmountWon: 450_000,
-    annualEstimateWon: 5_400_000,
-    note: "월 40시간 이상 돌봄 수행 시",
-    isHighlight: true,
-  },
-  {
-    childCount: 3,
-    label: "아동 3명",
-    monthlyAmountWon: 600_000,
-    annualEstimateWon: 7_200_000,
-    note: "월 40시간 이상 돌봄 수행 시",
-    isHighlight: false,
-  },
-];
+export const GFCA_AMOUNTS: GfcaAmountCard[] = [1, 2, 3].map((childCount) => ({
+  childCount,
+  label: `아동 ${childCount}명`,
+  monthlyAmountWon: GYEONGGI_CHILDCARE_2027.amounts[childCount],
+  annualEstimateWon: GYEONGGI_CHILDCARE_2027.amounts[childCount] * 12,
+  note: "월 30시간 이상 돌봤을 때",
+  isHighlight: childCount === 1,
+}));
 
 // ============================================================
-// 신청 연령 조견표
+// 신청 달별 출생월. 2026년 12월부터 2027년 11월까지 신청하고 다음 달부터 돌본다
 // ============================================================
 
-export const GFCA_AGE_TABLE: GfcaAgeRow[] = [
-  {
-    id: "row-01",
-    birthMonthRange: "2023년 1월생 ~ 2024년 1월생",
-    applyMonth: "2025년 12월",
-    applyMonthIndex: 202512,
-    careStartMonth: "2026년 1월~",
-    isCurrent: false,
-    birthYearStart: 2023, birthMonthStart: 1,
-    birthYearEnd: 2024, birthMonthEnd: 1,
-  },
-  {
-    id: "row-02",
-    birthMonthRange: "2023년 2월생 ~ 2024년 2월생",
-    applyMonth: "2026년 1월",
-    applyMonthIndex: 202601,
-    careStartMonth: "2026년 2월~",
-    isCurrent: false,
-    birthYearStart: 2023, birthMonthStart: 2,
-    birthYearEnd: 2024, birthMonthEnd: 2,
-  },
-  {
-    id: "row-03",
-    birthMonthRange: "2023년 3월생 ~ 2024년 3월생",
-    applyMonth: "2026년 2월",
-    applyMonthIndex: 202602,
-    careStartMonth: "2026년 3월~",
-    isCurrent: false,
-    birthYearStart: 2023, birthMonthStart: 3,
-    birthYearEnd: 2024, birthMonthEnd: 3,
-  },
-  {
-    id: "row-04",
-    birthMonthRange: "2023년 4월생 ~ 2024년 4월생",
-    applyMonth: "2026년 3월",
-    applyMonthIndex: 202603,
-    careStartMonth: "2026년 4월~",
-    isCurrent: false,
-    birthYearStart: 2023, birthMonthStart: 4,
-    birthYearEnd: 2024, birthMonthEnd: 4,
-  },
-  {
-    id: "row-05",
-    birthMonthRange: "2023년 5월생 ~ 2024년 5월생",
-    applyMonth: "2026년 4월",
-    applyMonthIndex: 202604,
-    careStartMonth: "2026년 5월~",
-    isCurrent: false,
-    birthYearStart: 2023, birthMonthStart: 5,
-    birthYearEnd: 2024, birthMonthEnd: 5,
-  },
-  {
-    id: "row-06",
-    birthMonthRange: "2023년 6월생 ~ 2024년 6월생",
-    applyMonth: "2026년 5월",
-    applyMonthIndex: 202605,
-    careStartMonth: "2026년 6월~",
-    isCurrent: false,
-    birthYearStart: 2023, birthMonthStart: 6,
-    birthYearEnd: 2024, birthMonthEnd: 6,
-  },
-  {
-    id: "row-07",
-    birthMonthRange: "2023년 7월생 ~ 2024년 7월생",
-    applyMonth: "2026년 6월",
-    applyMonthIndex: 202606,
-    careStartMonth: "2026년 7월~",
-    isCurrent: true,
-    birthYearStart: 2023, birthMonthStart: 7,
-    birthYearEnd: 2024, birthMonthEnd: 7,
-  },
-  {
-    id: "row-08",
-    birthMonthRange: "2023년 8월생 ~ 2024년 8월생",
-    applyMonth: "2026년 7월",
-    applyMonthIndex: 202607,
-    careStartMonth: "2026년 8월~",
-    isCurrent: true,
-    birthYearStart: 2023, birthMonthStart: 8,
-    birthYearEnd: 2024, birthMonthEnd: 8,
-  },
-  {
-    id: "row-09",
-    birthMonthRange: "2023년 9월생 ~ 2024년 9월생",
-    applyMonth: "2026년 8월",
-    applyMonthIndex: 202608,
-    careStartMonth: "2026년 9월~",
-    isCurrent: false,
-    birthYearStart: 2023, birthMonthStart: 9,
-    birthYearEnd: 2024, birthMonthEnd: 9,
-  },
-  {
-    id: "row-10",
-    birthMonthRange: "2023년 10월생 ~ 2024년 10월생",
-    applyMonth: "2026년 9월",
-    applyMonthIndex: 202609,
-    careStartMonth: "2026년 10월~",
-    isCurrent: false,
-    birthYearStart: 2023, birthMonthStart: 10,
-    birthYearEnd: 2024, birthMonthEnd: 10,
-  },
-  {
-    id: "row-11",
-    birthMonthRange: "2023년 11월생 ~ 2024년 11월생",
-    applyMonth: "2026년 10월",
-    applyMonthIndex: 202610,
-    careStartMonth: "2026년 11월~",
-    isCurrent: false,
-    birthYearStart: 2023, birthMonthStart: 11,
-    birthYearEnd: 2024, birthMonthEnd: 11,
-  },
-  {
-    id: "row-12",
-    birthMonthRange: "2023년 12월생 ~ 2024년 12월생",
-    applyMonth: "2026년 11월",
-    applyMonthIndex: 202611,
-    careStartMonth: "2026년 12월~",
-    isCurrent: false,
-    birthYearStart: 2023, birthMonthStart: 12,
-    birthYearEnd: 2024, birthMonthEnd: 12,
-  },
-];
+const monthText = (index: number) => `${Math.floor(index / 12)}년 ${(index % 12) + 1}월`;
+const FIRST_APPLY = 2026 * 12 + 11;
 
-// ============================================================
-// 미참여·접수중단 시군
-// ============================================================
-
-export const GFCA_DISABLED_CITIES: GfcaDisabledCity[] = [
-  { name: "수원", reason: "미참여" },
-  { name: "고양", reason: "미참여" },
-  { name: "부천", reason: "미참여" },
-  { name: "시흥", reason: "미참여" },
-  { name: "김포", reason: "미참여" },
-  { name: "과천", reason: "신규접수중단" },
-  { name: "의왕", reason: "신규접수중단" },
-];
+export const GFCA_AGE_TABLE: GfcaAgeRow[] = Array.from({ length: 12 }, (_, i) => {
+  const care = FIRST_APPLY + i + 1;
+  return {
+    applyMonth: monthText(care - 1),
+    careMonth: monthText(care),
+    birthMonthRange: `${monthText(care - GYEONGGI_CHILDCARE_2027.maxAge)}생 ~ ${monthText(care - GYEONGGI_CHILDCARE_2027.minAge)}생`,
+  };
+});
 
 // ============================================================
 // 돌봄조력자 유형
@@ -320,7 +172,7 @@ export const GFCA_HELPER_CARDS: GfcaHelperCard[] = [
     type: "친인척형",
     condition: "4촌 이내 친인척",
     examples: "조부모, 삼촌·이모, 형제자매 등 4촌 이내",
-    caution: "친인척이 수당을 수령하는 경우 경기도 주민이어야 합니다",
+    caution: "친인척이 직접 지원금을 받으려면 경기도 주민이어야 합니다",
   },
   {
     type: "이웃형",
@@ -396,9 +248,9 @@ export const GFCA_DOCUMENTS: GfcaDocument[] = [
   {
     id: "doc-09",
     category: "양육공백",
-    label: "양육공백 확인 서류",
+    label: "정부 아이돌봄서비스 결정 결과 (사회보장급여)",
     required: true,
-    note: "맞벌이·다자녀 등 신청인의 양육공백 기준에 해당하는 서류",
+    note: "소득과 양육공백 확인용. 올해 발행분이어야 하고 가~다형(중위소득 150%)까지 신청할 수 있습니다",
   },
   // 기타 (최종 선정자)
   {
@@ -423,40 +275,40 @@ export const GFCA_DOCUMENTS: GfcaDocument[] = [
 
 export const GFCA_FAQ: GfcaFaqItem[] = [
   {
-    q: "신청 대상 아동의 연령 기준은 언제 기준인가요?",
-    a: "돌봄활동이 이루어지는 월 기준으로 아동 연령이 생후 24개월~36개월이어야 합니다. 신청일 기준이 아닌 실제 돌봄 활동 월 기준임에 주의하세요.",
+    q: "경기 아이키움지원금과 가족돌봄수당은 다른 사업인가요?",
+    a: "조부모, 친인척, 이웃이 아이를 돌볼 때 주는 경기도 지원금으로, 2027년에는 '경기 아이키움지원금'이라는 이름으로 접수합니다. 1년 단위 사업이라 2026년에 받았더라도 새로 신청해야 합니다.",
   },
   {
-    q: "조부모가 같은 집에 살지 않아도 되나요?",
-    a: "돌봄조력자(조부모 등)는 신청자와 동일 주소일 필요가 없습니다. 다만 친인척이 수당을 수령하는 경우 돌봄조력자가 경기도 주민이어야 합니다.",
+    q: "2027년에는 얼마를 받나요?",
+    a: "월 30시간 이상 돌보면 아동 1명 월 20만 원, 2명 30만 원, 3명 40만 원입니다. 2026년 7월 공고의 30만 원, 45만 원, 60만 원보다 줄었습니다.",
+  },
+  {
+    q: "신청할 수 없는 시·군은 어디인가요?",
+    a: "용인, 고양, 성남, 평택, 안양, 시흥, 의정부, 양주, 안성, 포천, 의왕, 과천 12곳은 2027년 사업에 참여하지 않습니다. 수원, 부천, 김포는 2027년에 참여하며 수원과 김포는 2월, 부천은 6월부터 접수합니다.",
+  },
+  {
+    q: "아이 나이는 언제를 기준으로 보나요?",
+    a: "돌보는 달을 기준으로 24개월부터 47개월까지입니다. 신청 다음 달부터 돌보므로 아이가 23개월일 때 신청하면 24개월이 되는 달부터 받을 수 있습니다.",
   },
   {
     q: "맞벌이가 아니면 신청할 수 없나요?",
-    a: "맞벌이 외에도 다자녀 등 양육공백이 발생하는 가정이면 신청 가능합니다. 양육공백 확인 서류로 해당 기준을 증빙해야 합니다.",
+    a: "맞벌이 말고도 다자녀, 한부모, 장애인 가정처럼 부모가 직접 돌보기 어려운 사정이 있으면 신청할 수 있습니다. 정부 아이돌봄서비스 결정 결과로 확인합니다.",
   },
   {
-    q: "수원·고양·부천·시흥·김포 주민도 신청할 수 있나요?",
-    a: "아닙니다. 수원·고양·부천·시흥·김포는 사업 미참여 시군으로 신청이 불가능합니다. 과천·의왕은 신규 접수가 중단된 상태입니다.",
+    q: "조부모가 경기도에 살지 않아도 되나요?",
+    a: "지원금을 양육자가 받으면 조부모의 주소는 상관없습니다. 조부모가 직접 받으려면 주민등록상 경기도 주민이어야 합니다.",
   },
   {
-    q: "아동이 2명이면 수당이 두 배인가요?",
-    a: "아닙니다. 아동 1명 월 30만원, 2명 45만원, 3명 60만원으로 아동 수에 따라 구간별로 지원됩니다.",
+    q: "지원금을 받으면 기초생활수급 자격에 영향이 있나요?",
+    a: "있을 수 있습니다. 공고는 이 지원금이 소득인정액에 들어가, 받는 사람이 기초생활수급자면 자격을 잃거나 급여가 줄 수 있다고 안내합니다. 신청할 때 양육자와 돌봄조력자 중 받을 사람을 고를 수 있습니다.",
   },
   {
-    q: "수당은 양육자 통장으로 지급되나요?",
-    a: "기본적으로 양육자에게 지급됩니다. 돌봄조력자가 수당을 수령하려면 별도 통장 사본을 제출해야 하며, 이 경우 돌봄조력자가 경기도 주민이어야 합니다.",
+    q: "어린이집에 다니는 아이도 되나요?",
+    a: "됩니다. 다만 어린이집 이용 아동은 오전 9시부터 오후 4시까지, 유치원 이용 아동은 오전 9시부터 오후 2시까지를 돌봄시간에서 뺍니다. 주말과 공휴일은 사유를 밝혀야 인정됩니다.",
   },
   {
-    q: "교육 이수증은 신청 전에 완료해야 하나요?",
-    a: "아동학대 교육 이수증과 슬기로운 안전생활 교육 이수증은 최종 선정자에 한해 제출합니다. 신청 단계에서 필수 서류가 아닙니다.",
-  },
-  {
-    q: "예산이 소진되면 어떻게 되나요?",
-    a: "사업은 예산 범위 내에서 운영되며 예산 소진 시 조기 종료될 수 있습니다. 신청 기간 내 접수했더라도 예산 초과 시 선정이 보장되지 않습니다.",
-  },
-  {
-    q: "오프라인 신청은 불가능한가요?",
-    a: "경기민원24 온라인 신청만 가능합니다. 크롬 또는 엣지 브라우저 사용이 권장됩니다.",
+    q: "방문 신청도 되나요?",
+    a: "경기민원24에서 온라인으로 신청합니다. 양육자(부 또는 모)만 신청할 수 있고 크롬이나 엣지 브라우저를 권장합니다.",
   },
 ];
 
@@ -465,6 +317,11 @@ export const GFCA_FAQ: GfcaFaqItem[] = [
 // ============================================================
 
 export const GFCA_RELATED_LINKS: GfcaRelatedLink[] = [
+  {
+    href: "/tools/family-care-allowance-calculator/",
+    label: "가족돌봄수당 계산기",
+    description: "시·군과 아이 나이, 건강보험료로 받을 돈 계산",
+  },
   {
     href: "/tools/postnatal-care-income-eligibility/",
     label: "산후도우미 지원금 소득기준 계산기",
@@ -497,17 +354,15 @@ export const GFCA_RELATED_LINKS: GfcaRelatedLink[] = [
 // ============================================================
 
 export const GFCA_SEO_INTRO = [
-  "경기도 가족돌봄수당은 맞벌이·다자녀 가정에서 조부모·친인척·이웃주민이 생후 24~36개월 아이를 돌볼 때 지원하는 수당입니다. 아동 1명 기준 월 30만원, 2명 45만원, 3명 60만원을 계좌이체로 받을 수 있습니다.",
-  "2026년 신청은 출생월에 따라 신청 가능 월이 다릅니다. 2023년 7~8월생 아동 가정은 2026년 6~7월이 신청 적기입니다. 조견표를 확인해 내 아이의 신청 가능 월을 먼저 확인하는 것이 중요합니다.",
-  "수원·고양·부천·시흥·김포는 사업 미참여 시군으로 신청이 불가능하며, 과천·의왕은 신규 접수가 중단된 상태입니다. 신청 전 반드시 거주 시군 참여 여부를 확인해야 합니다.",
-  "돌봄조력자는 4촌 이내 친인척(조부모 포함)과 이웃주민이 가능합니다. 월 40시간 이상 돌봄을 수행해야 하며, 하루 최대 4시간까지 인정됩니다.",
-  "신청은 양육자(부 또는 모)만 가능하며 경기민원24에서 온라인으로만 접수합니다. 크롬 또는 엣지 브라우저 사용이 권장됩니다.",
+  "경기도는 조부모, 친인척, 이웃이 아이를 돌보는 가정에 지원금을 줍니다. 2027년에는 '경기 아이키움지원금'이라는 이름으로 접수하며, 아동 1명 월 20만 원, 2명 30만 원, 3명 40만 원입니다.",
+  "2026년보다 금액은 줄었지만 대상은 47개월까지 늘고 돌봄시간은 월 30시간으로 줄었습니다. 2026년에 36개월이 넘어 끊긴 아이도 47개월까지는 다시 신청할 수 있습니다.",
+  "참여하는 시·군도 바뀌었습니다. 수원, 부천, 김포가 들어오고 용인, 성남, 안양 등 12곳은 참여하지 않습니다. 참여 시·군이라도 접수를 시작하는 달이 달라 늦게 시작하는 곳은 올해 받을 수 있는 개월 수가 적습니다.",
+  "신청은 매월 1일부터 15일까지 받고 다음 달부터 돌봄을 시작합니다. 먼저 정부 아이돌봄서비스를 신청해 소득 유형 결정을 받아 두어야 서류를 낼 수 있습니다.",
 ];
 
 export const GFCA_SEO_CRITERIA = [
-  "연령 기준은 돌봄활동 월 기준 생후 24~36개월입니다.",
-  "소득 기준은 중위소득 150% 이하이며 담당 시군에서 최종 확인합니다.",
-  "돌봄조력자는 4촌 이내 친인척 또는 이웃주민이어야 합니다.",
-  "월 40시간 이상 돌봄 수행 시 수당이 지급되며 일 최대 4시간까지 인정됩니다.",
-  "신청은 양육자(부 또는 모)만 가능하며 경기민원24에서 온라인으로만 접수합니다.",
+  "2027년 조건, 시·군, 접수 달은 경기민원24의 '2027년 경기 아이키움지원금' 공고를 따랐습니다(2027년 1월 1일 확인).",
+  "2026년 값은 이 페이지가 2026년 7월 1일에 정리한 당시 공고 기준입니다.",
+  "연간 최대 금액은 2027년 1월부터 12월까지 매달 받았을 때의 추정값입니다.",
+  "출생월 계산은 한국 날짜로 16일이 지나면 다음 달 접수로 넘겨 계산합니다.",
 ];
