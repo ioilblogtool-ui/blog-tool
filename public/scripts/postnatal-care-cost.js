@@ -3,6 +3,7 @@ const {
   POSTNATAL_CARE_DEFAULT_INPUT: DEFAULTS,
   POSTNATAL_CARE_RATES_2026: RATES_2026,
   POSTNATAL_CARE_RATES_2027: RATES_2027,
+  POSTNATAL_CARE_RATES_QUAD: RATES_QUAD,
   POSTNATAL_CARE_TIME_OPTIONS: TIME_OPTIONS,
   POSTNATAL_OVER_INCOME_RULES: OVER_INCOME_RULES,
 } = JSON.parse(configEl?.textContent || "{}");
@@ -81,7 +82,9 @@ function readState() {
 function lookupRate(state) {
   const effectiveIncomeType = state.incomeType === "unknown" ? "tonghap" : state.incomeType;
 
-  const rates = state.startYear === 2027 ? RATES_2027 : RATES_2026;
+  // 사태아 이상은 표가 따로 있다
+  const startYear = state.startYear === 2027 ? 2027 : 2026;
+  const rates = state.birthType === "quad_plus" ? RATES_QUAD.filter((r) => r.year === startYear) : startYear === 2027 ? RATES_2027 : RATES_2026;
 
   return rates.find(
     (r) =>
@@ -231,7 +234,7 @@ function renderInterpretation(result, state) {
 
 function updateUI(result, state) {
   const childOrderLabel = { first: "첫째아", second: "둘째아", third_plus: "셋째아 이상" }[state.childOrder] || "";
-  const birthTypeLabel = { single: "단태아", twin: "쌍태아", triplet_plus: "삼태아 이상" }[state.birthType] || "";
+  const birthTypeLabel = { single: "단태아", twin: "쌍태아", triplet_plus: "삼태아", quad_plus: "사태아 이상" }[state.birthType] || "";
   const periodLabel = { short: "단축형", standard: "표준형", extended: "연장형" }[state.servicePeriod] || "";
 
   const isMultiple = state.birthType !== "single";
@@ -243,8 +246,9 @@ function updateUI(result, state) {
     setText(fields.overIncomeOk?.options[0], result.overIncomeRule.noLabel);
     setText(fields.overIncomeOk?.options[1], result.overIncomeRule.yesLabel);
   }
-  const staffCount = (state.birthType === "triplet_plus" ? 2 : 1) + (state.staff === "plus" ? 1 : 0);
-  [...(fields.staff?.options || [])].forEach((option, i) => { option.textContent = `${(state.birthType === "triplet_plus" ? 2 : 1) + i}명`; });
+  const staffOptions = { triplet_plus: [2, 3], quad_plus: [2, 4] }[state.birthType] || [1, 2];
+  const staffCount = staffOptions[state.staff === "plus" ? 1 : 0];
+  [...(fields.staff?.options || [])].forEach((option, i) => { option.textContent = `${staffOptions[i]}명`; });
 
   setText(resultEls.subcopy, `${state.startYear}년 · ${birthTypeLabel} ${isMultiple ? `관리사 ${staffCount}명` : childOrderLabel} · ${periodLabel} ${result.rate.serviceDays}일 기준`);
   setText(resultEls.totalPrice, fmtWon(result.totalPrice));
