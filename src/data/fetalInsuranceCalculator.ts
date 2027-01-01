@@ -244,5 +244,5 @@ export const FI_FAQ: FaqItem[] = [
 export const FI_RELATED_LINKS: RelatedLink[] = [
   { href: "/tools/pregnancy-birth-cost/", label: "임신 출산 비용 계산기" },
   { href: "/reports/postpartum-center-cost-2026/", label: "산후조리원 비용 비교 2026" },
-  { href: "/tools/birth-support-total/", label: "출산~2세 총지원금 계산기" },
+  { href: "/tools/birth-support-money/", label: "출산지원금 계산기" },
 ];

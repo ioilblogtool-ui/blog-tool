@@ -353,5 +353,5 @@ export const BABY_MEDICINE_RELATED: BabyMedicineRelatedLink[] = [
   { href: "/reports/baby-formula-brand-cost-comparison-2026/", label: "분유 브랜드 가격 비교" },
   { href: "/reports/baby-cost-guide-first-year/", label: "첫해 육아비 가이드" },
   { href: "/tools/medical-expense-claim-worth-calculator/", label: "병원비 실손 청구 판단 계산기" },
-  { href: "/tools/baby-government-support/", label: "영아 정부지원금 계산기" },
+  { href: "/tools/birth-support-money/#monthly", label: "나이별 정부지원금 계산기" },
 ];

@@ -27,12 +27,13 @@ export const CBC_META = {
   title: '2027 부모급여·아동수당 변경 | 출산지원금 총정리',
   h1: '2027 부모급여·아동수당, 출산지원금은 어떻게 바뀌나?',
   description: '2027 부모급여·아동수당 개편안을 아이맞이지원금·아동기본수당과 비교합니다. 적용시점, 지급액, 6월·7월 출생 차이와 지역·보육 조건, 확정 전 확인사항을 정리합니다.',
-  checkedAt: '2026-12-06', publishedAt: '2026-10-07' as string | null,
-  modifiedAt: '2026-12-06' as string | null, status: '재확인 필요',
+  checkedAt: '2026-12-30', publishedAt: '2026-10-07' as string | null,
+  modifiedAt: '2026-12-30' as string | null, status: '재확인 필요',
 };
 export const CBC_SOURCES: SourceRecord[] = [
   { id: 'reform', organization: '보건복지부·정책브리핑', title: '2027 핵심 청년 예산 발표 · 양육지원급여 개편', url: 'https://m.korea.kr/briefing/pressReleaseView.do?gubun=pressRelease&newsId=156775938&pageIndex=1&repCode=', publishedAt: '2026-08-28', checkedAt: CBC_META.checkedAt, verification: 'bodyRead', limitation: '웹 본문 확인. 첨부 질의응답의 직접 열람은 재확인 필요.' },
   { id: 'final-budget', organization: '보건복지부', title: '2027년 보건복지부 확정 예산', url: 'https://m.korea.kr/briefing/pressReleaseView.do?newsId=156792116', publishedAt: '2026-12-03', checkedAt: CBC_META.checkedAt, verification: 'bodyRead', limitation: '상반기 출생아 소급 지원 예산 반영 근거입니다. 신청·지급 절차는 후속 시행 안내를 확인하세요.' },
+  { id: 'bill', organization: '베이비뉴스', title: '아동수당법 개정안 진행 상황(2026-12-29)', url: 'https://www.ibabynews.com/news/articleView.html?idxno=159194', publishedAt: '2026-12-29', checkedAt: '2026-12-30', verification: 'bodyRead', limitation: '언론 보도입니다. 법안은 본회의 의결 전이며 부칙은 공포 후 다시 확인합니다.' },
   { id: 'welcome', organization: '보건복지부·정책브리핑', title: '2027 예산안 · 아이맞이지원금과 아동기본수당 도입', url: 'https://www.korea.kr/multi/visualNewsView.do?newsId=148971130', publishedAt: '2026-09-03', checkedAt: CBC_META.checkedAt, verification: 'bodyRead', limitation: '대상과 기준은 정책 추진 과정에서 변경될 수 있다는 안내 포함.' },
   { id: 'qa', organization: '인구전략위원회', title: '2027년 7월 이후 양육지원 개편 Q&A', url: 'https://www.betterfuture.go.kr/home/kor/M916047858/board.do?act=detail&deleteAt=N&idx=cb00d1a0008a85e71a41b8741facbffe41f1d00969ae318082b426772d008bee&pageIndex=1&searchValue1=0', publishedAt: '2026-09-23', checkedAt: CBC_META.checkedAt, verification: 'bodyRead', limitation: '정부 예산안 해설이며 최종 시행법령을 대체하지 않습니다.' },
   { id: 'parent', organization: '보건복지부', title: '현행 부모급여 지원 대상·금액·방식', url: 'https://www.mohw.go.kr/menu.es?mid=a10711030600', publishedAt: '2026-03-25', checkedAt: CBC_META.checkedAt, verification: 'bodyRead', limitation: '날짜는 정책 안내 페이지의 최종수정일입니다.' },
@@ -47,7 +48,7 @@ const amount = (amountWon: number, label: string, basis: PaymentAmount['basis'],
 });
 const currentConfirmation: PolicyRecord['confirmation'] = { budget: 'notApplicable', legislation: 'inForce', guidance: 'published' };
 const proposalConfirmation: PolicyRecord['confirmation'] = { budget: 'proposal', legislation: 'amendmentRequired', guidance: 'pending' };
-const proposalDates = verified({ from: '2027-07-01', through: null }, ['reform'], '정부 발표의 적용 출생일. 최종 경과규정 재확인 필요');
+const proposalDates = verified({ from: '2027-01-01', through: null }, ['final-budget', 'bill'], '확정 예산과 법안의 적용 출생일. 급여는 2027년 7월부터 지급');
 const regionPending = pending<string>('지방우대지수를 고려한 구분안. 지역 명단·거주기간·전입/전출 판정은 재확인 필요', ['reform']);
 export const CBC_POLICIES: PolicyRecord[] = [
   {
@@ -109,13 +110,13 @@ export const CBC_COMPARISON = [
 ];
 const welcomeValues = CBC_POLICY_BY_ID['welcome-grant'].amounts.value;
 export const CBC_SUMMARY = [
-  { label: '적용 예정 출생일', value: CBC_TRANSITION.next.value?.from ? `${CBC_TRANSITION.next.value.from.replaceAll('-', '.')} 이후` : '재확인 필요', note: '정부 개편안 기준. 출산 예정일이 아닌 실제 출생일' },
+  { label: '적용 예정 출생일', value: CBC_TRANSITION.next.value?.from ? `${CBC_TRANSITION.next.value.from.replaceAll('-', '.')} 이후` : '재확인 필요', note: '확정 예산과 법안 기준. 급여는 2027년 7월부터 지급' },
   { label: '아이맞이지원금 최대액', value: `총 ${formatAmount(welcomeValues?.length ? Math.max(...welcomeValues.map(row => row.amountWon)) : null)}`, note: '셋째 이상·우대지역의 총액안. 출생 후 1년간 분기 4회' },
   { label: '아동기본수당', value: CBC_POLICY_BY_ID['basic-child-benefit'].amounts.value?.map(row => `월 ${formatAmount(row.amountWon)}`).join(' / ') ?? '재확인 필요', note: '일반 / 우대지역. 현금·지역상품권 혼합, 가정보육 추가 별도' },
   { label: '가장 큰 변경점', value: '3개 → 2개 체계', note: '기존 출생아는 기존 지원 체계를 유지하는 안' },
 ];
 export const CBC_RECHECK = ['아동수당법 등 관련 법 개정과 경과규정', '보건복지부 세부 시행안·보육 판정', '우대지역 명단·거주 기준', '지급 신청방법·지급일·회차별 금액'];
-export const CBC_CTA = { supports2027Proposal: true, href: '/tools/birth-support-money/', label: '2027 출산지원금 계산기로 확인', note: '상반기 출생아는 소급 지원 안내를, 7월 이후 출생아는 기존 발표 기준 시뮬레이션을 확인할 수 있습니다.' };
+export const CBC_CTA = { supports2027Proposal: true, href: '/tools/birth-support-money/', label: '2027 출산지원금 계산기로 확인', note: '2027년 1월 1일 이후 출생아의 예상 지원금과 상반기에 먼저 받는 금액을 확인할 수 있습니다.' };
 export const CBC_RELATED = [
   { href: CBC_CTA.href, label: CBC_CTA.label },
   { href: '/tools/pregnancy-birth-cost/', label: '임신·출산 비용도 함께 계산하기' },
@@ -123,7 +124,7 @@ export const CBC_RELATED = [
   { href: '/reports/birth-support-by-region-2026/', label: '2026 기준 지역별 출산지원금 비교' },
 ];
 export const CBC_CRITERIA = ['현행 제도와 공식 발표된 2027 정부 개편안을 분리합니다.', '출처의 공식 여부와 지급 조건의 확정 여부는 다른 기준입니다.', '총액·월액·현금·바우처·지역상품권을 구분해 읽으세요.', '미확인 경과규정·우대지역·신청방법은 재확인 필요로 표시합니다.'];
-export const CBC_CHANGELOG = [{ date: '2026-12-06', text: '국회 확정 예산의 2027년 상반기 출생아 소급 지원 반영 내용을 추가했습니다.' }, { date: '2026-10-07', text: '공식 발표·현행 안내 대조. 신규 급여는 정부 개편안으로 표시하고 미확인 조건을 분리했습니다.' }];
+export const CBC_CHANGELOG = [{ date: '2026-12-30', text: '법안에 맞춰 적용 기준을 2027년 1월 1일 출생으로 고치고 상반기 출생아 정산 방식을 추가했습니다.' }, { date: '2026-12-06', text: '국회 확정 예산의 2027년 상반기 출생아 소급 지원 반영 내용을 추가했습니다.' }, { date: '2026-10-07', text: '공식 발표·현행 안내 대조. 신규 급여는 정부 개편안으로 표시하고 미확인 조건을 분리했습니다.' }];
 
 export function validateReportData(policies: PolicyRecord[] = CBC_POLICIES, sources: SourceRecord[] = CBC_SOURCES): void {
   const ids = new Set<string>();
@@ -158,7 +159,7 @@ validateReportData();
 export const CBC_INTRO = [
   "2027년 출산을 준비한다면 출산 직후의 지원금뿐 아니라 아이가 자라는 동안 받는 수당도 함께 살펴봐야 합니다. 정부는 출생 초기에 집중되는 지원과 성장기 지원을 다시 구성하는 개편안을 발표했습니다. 이 리포트는 2027 부모급여와 아동수당이 어떻게 달라지는지 궁금한 예비 부모와 이미 아이를 양육하는 보호자를 위해, 기존 제도와 신규 제도의 연결 관계를 먼저 정리합니다. 출산지원금 총액과 월 지급액은 서로 다른 기준으로 읽어야 합니다.",
   "현재 익숙한 첫만남이용권·부모급여·아동수당은 지급 대상과 시기, 지급 방식이 서로 다릅니다. 개편안에서는 아이맞이지원금과 아동기본수당이라는 체계로 지원을 재구성할 예정입니다. 다만 부모급여가 모든 가구에서 동시에 사라지거나 기존 아동수당 수급자가 모두 같은 금액으로 바뀐다는 의미는 아닙니다. 기존 출생아와 신규 적용 출생아를 구분하고, 현금과 바우처·지역사랑상품권의 차이까지 확인해야 가계에서 실제로 사용할 수 있는 지원을 이해할 수 있습니다.",
-  "정부는 2027년 7월부터 양육지원급여 개편을 시행할 예정입니다. 국회가 2026년 12월 2일 의결한 예산에는 2027년 1월 1일부터 6월 30일까지 태어난 아이의 아이맞이지원금·아동기본수당 소급 지원이 반영됐습니다. 7월은 제도 개편 예정 시점이고, 1월은 상반기 소급 적용 범위의 시작입니다. 출생순위·지역·보육 형태에 따라 달라지는 세부 항목은 최종 시행 자료에서 확인해야 합니다.",
+  "새 급여는 2027년 7월부터 나오지만 2027년 1월 1일 출생아부터 적용할 예정입니다. 1~6월에 태어난 아이는 첫만남이용권·부모급여·아동수당을 먼저 받고, 7월 이후 새 급여와의 차액을 정산받습니다. 예산은 2026년 12월 2일 확정됐고, 아동수당법 개정안은 12월 29일 기준 본회의 의결을 남겨 두고 있습니다. 출생순위·지역·보육 형태에 따라 달라지는 세부 항목은 최종 시행 자료에서 확인해야 합니다.",
   "아이맞이지원금·아동기본수당의 상반기 출생아 소급 지원은 2027년 확정 예산에서 확인됩니다. 이 리포트의 지급액 예시는 앞서 공개된 정부안과 정책 자료에 근거합니다. 최종 지급표와 기존 급여 정산 방식, 우대지역과 보육 형태별 적용 조건, 신청 절차는 후속 공식 자료에서 확인해야 합니다. 실제 신청 전에는 보건복지부의 최신 사업 안내와 거주지 담당 기관을 확인하세요."
 ];
 export const CBC_FAQ = [
@@ -172,7 +173,7 @@ export const CBC_FAQ = [
   },
   {
     "question": "아이맞이지원금은 누가 받나요?",
-    "answer": "2027년 7월 개편 예정이며 2027년 1~6월 출생아 소급 지원도 예산에 반영됐습니다. 출생순위·지역별 조건, 실제 자격과 신청 방법은 후속 시행 안내를 확인하세요."
+    "answer": "2027년 1월 1일 이후 태어난 아이가 받을 예정입니다. 출생순위·지역별 조건, 실제 자격과 신청 방법은 후속 시행 안내를 확인하세요."
   },
   {
     "question": "아동기본수당은 몇 살까지 받나요?",
@@ -180,7 +181,7 @@ export const CBC_FAQ = [
   },
   {
     "question": "2027년 6월생과 7월생은 뭐가 다른가요?",
-    "answer": "7월은 개편 시행 예정 시점입니다. 2027년 1~6월 출생아에 대한 소급 지원이 확정 예산에 반영됐으며 지급액과 지급 시기, 별도 신청 여부는 후속 시행 안내에서 확인해야 합니다."
+    "answer": "법안대로면 받는 총액의 기준은 같고 받는 순서가 다릅니다. 6월생은 기존 급여를 먼저 받은 뒤 7월 이후 차액을 정산받고, 7월생은 처음부터 새 급여를 받습니다."
   },
   {
     "question": "2026년생도 아동기본수당을 받을 수 있나요?",
@@ -200,6 +201,6 @@ export const CBC_FAQ = [
   },
   {
     "question": "언제 최종 확정되나요?",
-    "answer": "국회 확정 예산에 2027년 상반기 출생아 소급 지원이 반영됐습니다. 최종 지급표와 신청 개시일은 후속 법령 및 시행 안내에서 확인하세요."
+    "answer": "예산은 확정됐고 아동수당법 개정안은 2026년 12월 29일 기준 본회의 의결을 남겨 두고 있습니다. 최종 지급표와 신청 개시일은 후속 법령 및 시행 안내에서 확인하세요."
   }
 ];

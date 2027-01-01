@@ -160,8 +160,8 @@ export const WGBE_NEXT_TOOL: NextToolCta = {
       badges: ['연봉', '실수령'],
     },
     {
-      href: '/tools/birth-support-total/',
-      title: '출산~2세 지원금 계산기',
+      href: '/tools/birth-support-money/',
+      title: '출산지원금 계산기',
       desc: '결혼 이후 출산·육아 비용과 정부 지원금 흐름을 미리 파악해보세요.',
       badges: ['출산', '육아 지원'],
     },

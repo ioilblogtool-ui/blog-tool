@@ -107,7 +107,7 @@ export const NEFC_FAQ = [
 
 export const NEFC_RELATED_LINKS = [
   { href: "/reports/baby-cost-guide-first-year/", label: "신생아~돌까지 육아 비용 총정리 리포트" },
-  { href: "/tools/birth-support-total/", label: "출산~2세 총지원금 계산기" },
+  { href: "/tools/birth-support-money/", label: "출산지원금 계산기" },
   { href: "/tools/pregnancy-birth-cost/", label: "임신 출산 비용 계산기" },
 ];
 
@@ -126,7 +126,7 @@ export const NEFC_REPORT_CTA: NefcCta = {
 export const NEFC_SUPPORT_CTA: NefcCta = {
   id: "birth-support",
   label: "준비물 비용, 지원금으로 메우기",
-  href: "/tools/birth-support-total/",
+  href: "/tools/birth-support-money/",
 };
 
 // 품목 검색 키워드 — 결과 테이블의 "이 등급으로 둘러보기" 링크에 사용 (제휴 코드 없는 일반 검색 링크)

@@ -196,7 +196,7 @@ def generate_sample(tool, out_path):
     url_base = "tools" if "calculator" in slug or slug in [
         "salary","retirement","negotiation","parental-leave",
         "household-income","bonus-simulator","samsung-bonus",
-        "sk-hynix-bonus","hyundai-bonus","birth-support-total",
+        "sk-hynix-bonus","hyundai-bonus","birth-support-money",
         "single-parental-leave-total","parental-leave-pay",
         "six-plus-six","wedding-gift-break-even-calculator",
         "wedding-budget-calculator",

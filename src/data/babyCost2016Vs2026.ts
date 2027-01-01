@@ -178,7 +178,7 @@ export const babyCost2016Vs2026 = {
     policy: [
       { label: "2026년 보육료 인상 및 부모급여 차액 공지", href: "https://www.childcare.go.kr/?BVIEWGB=2&bgb=1&bid=1895876&cb_sido_code=&cb_sigun_code=&flag=Sl&menuno=326&offset=&programId=&searchStr=&searchType=1" },
       { label: "중앙육아종합지원센터 0~5세반 보육료", href: "https://central.childcare.go.kr/lcentral/d1_30000/d1_600058/d1_600320/d1_600322.jsp" },
-      { label: "출산~2세 지원금 계산기", href: "/tools/birth-support-total/" },
+      { label: "출산지원금 계산기", href: "/tools/birth-support-money/" },
     ] satisfies BabyCostReferenceLink[],
     reading: [
       { label: "2016년 영아 대상 기관보육 내실화 방안 연구", href: "https://repo.kicce.re.kr/bitstream/2019.oak/793/2/%EC%98%81%EC%95%84%20%EB%8C%80%EC%83%81%20%EA%B8%B0%EA%B4%80%EB%B3%B4%EC%9C%A1%20%EB%82%B4%EC%8B%A4%ED%99%94%20%EB%B0%A9%EC%95%88%20%EC%97%B0%EA%B5%AC%3A%20%EA%B0%80%EC%A0%95%EC%96%B4%EB%A6%B0%EC%9D%B4%EC%A7%91%EC%9D%84%20%EC%A4%91%EC%8B%AC%EC%9C%BC%EB%A1%9C.pdf" },
@@ -187,7 +187,7 @@ export const babyCost2016Vs2026 = {
     ] satisfies BabyCostReferenceLink[],
   },
   relatedLinks: [
-    { label: "출산~2세 지원금 계산기", href: "/tools/birth-support-total/" },
+    { label: "출산지원금 계산기", href: "/tools/birth-support-money/" },
     { label: "육아휴직 + 육아기 단축근무 계산기", href: "/tools/parental-leave-short-work-calculator/" },
     { label: "신생아~돌 육아 비용 가이드", href: "/reports/baby-cost-guide-first-year/" },
   ] satisfies BabyCostReferenceLink[],

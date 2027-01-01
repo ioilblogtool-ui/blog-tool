@@ -11,7 +11,6 @@ import {
   calculateOpposite,
   parseBirthDate,
   parseUrlState,
-  resolveTotalBadge,
   serializeState,
   validateConfig,
 } from "./birth-support-money-core.js";
@@ -29,7 +28,6 @@ function parsePayload() {
 
 const payload = parsePayload();
 const config = payload.config;
-const localRules = payload.localRules || [];
 let configError = false;
 try {
   validateConfig(config);
@@ -37,15 +35,9 @@ try {
   configError = true;
 }
 
-const BADGE_CLASS = {
-  공식: "bsm-badge--official",
-  참고: "bsm-badge--reference",
-  시뮬레이션: "bsm-badge--simulation",
-  추정: "bsm-badge--estimate",
-};
 const ORDER_LABEL = { 1: "첫째", 2: "둘째", 3: "셋째 이상" };
 const TIER_LABEL = { capital: "수도권", nonCapital: "비수도권", depopPreferred: "인구감소지역(우대)", depopSpecial: "인구감소지역(특별)" };
-const CARE_LABEL = { home: "가정보육", daycare: "어린이집 이용", switch12: "12개월부터 어린이집" };
+const CARE_LABEL = { home: "집에서 돌봄", daycare: "어린이집 이용", switch12: "12개월부터 어린이집" };
 const ITEM_LABEL = {
   firstMeeting: "첫만남이용권",
   parentBenefit: "부모급여",
@@ -101,20 +93,9 @@ function el(tag, options = {}, children = []) {
   return node;
 }
 
-function badge(label) {
-  return el("span", { className: `bsm-badge bsm-badge--small ${BADGE_CLASS[label] || ""}`, text: label });
-}
-
 function setText(id, text) {
   const node = $(id);
   if (node) node.textContent = text;
-}
-
-function setBadge(id, label) {
-  const node = $(id);
-  if (!node) return;
-  node.textContent = label;
-  node.className = `bsm-badge bsm-badge--small ${BADGE_CLASS[label] || ""}`;
 }
 
 function show(id, visible) {
@@ -130,7 +111,6 @@ const INPUT_IDS = {
   preferred: "bsm-preferred",
   care: "bsm-care-mode",
   period: "bsm-period",
-  local: "bsm-local-region",
 };
 
 function readForm() {
@@ -144,7 +124,6 @@ function readForm() {
       preferred: $(INPUT_IDS.preferred).value,
       care: $(INPUT_IDS.care).value,
       period: Number($(INPUT_IDS.period).value),
-      local: $(INPUT_IDS.local).value,
     },
   };
 }
@@ -161,59 +140,43 @@ function writeForm(state) {
 function renderBanner(result, state) {
   const banner = $("bsm-system-banner");
   banner.hidden = false;
-  banner.dataset.system = result.system;
-  banner.className = `bsm-system-banner bsm-system-banner--${result.system === "current" ? "current" : "reform"}`;
-  if (result.system === "retroactivePending") {
-    setText("bsm-system-label", `${formatDateKo(state.birthDate)} 출생 · 소급 지원 예산 반영`);
-    setText("bsm-system-title", "2027년 상반기 출생아 소급 지원 기준 확인 중");
-    setText("bsm-system-desc", "아이맞이지원금과 아동기본수당 소급 지원이 확정 예산에 반영됐습니다. 지급액과 지급 시기, 별도 신청 여부는 세부 안내 확인 후 반영합니다.");
-    setText("bsm-preferred-help", "우대지역 적용 기준은 세부 시행 안내에서 확인합니다.");
-    return;
-  }
   if (result.system === "current") {
-    setText("bsm-system-label", `${formatDateKo(state.birthDate)} 출생 · 현행 제도`);
-    setText("bsm-system-title", "현행 첫만남이용권·부모급여·아동수당 체계");
-    setText("bsm-system-desc", "현재 시행 중인 제도 기준입니다. 2027년 이후 지급분도 현행 기준이 유지된다고 가정했습니다.");
+    setText("bsm-system-label", `${formatDateKo(state.birthDate)} 출생`);
+    setText("bsm-system-title", "첫만남이용권·부모급여·아동수당을 받습니다");
+    setText("bsm-system-desc", "2026년 금액이 두 돌까지 그대로 이어진다고 보고 계산했습니다.");
   } else {
-    setText("bsm-system-label", `${formatDateKo(state.birthDate)} 출생 · 개편안 적용 예정`);
-    setText("bsm-system-title", "아이맞이지원금·아동기본수당 체계 적용 예정");
-    setText("bsm-system-desc", "2027년 7월 개편 예정 기준의 시뮬레이션입니다. 지급 조건은 후속 법령과 시행 안내를 확인하세요.");
+    setText("bsm-system-label", `${formatDateKo(state.birthDate)} 출생`);
+    setText("bsm-system-title", "아이맞이지원금·아동기본수당을 받을 예정입니다");
+    setText("bsm-system-desc", "예산은 확정됐고 법안은 본회의 의결을 남겨 두고 있습니다. 새 급여는 2027년 7월부터 나옵니다.");
   }
-  $("bsm-preferred-help").textContent = result.system === "current"
-    ? "우대지역 선택은 아래 개편 시나리오 비교에 반영됩니다."
-    : "행정안전부 지방우대지수 기준 우대지역 명단은 아직 공개되지 않았습니다. 모르면 ‘모름’을 선택하세요.";
 }
 
 function renderKpis(result, state) {
   const reform = result.system === "reform2027";
   setText("bsm-r-birth-support", formatMan(result.birthSupport));
-  setText("bsm-r-birth-support-sub", reform ? "현금 · 출생 후 1년간 4회 분할 예정" : "국민행복카드 바우처 · 출생 시 1회");
-  setBadge("bsm-r-birth-support-badge", reform && result.preferred ? "시뮬레이션" : "공식");
+  setText("bsm-r-birth-support-sub", reform ? "현금, 1년 동안 네 번에 나눠 지급" : "국민행복카드 바우처, 한 번");
 
   const m = result.monthly;
   setText("bsm-r-monthly", m.m0to11 === m.m12to23 ? `월 ${formatMan(m.m0to11)}` : `월 ${formatMan(m.m0to11)} → ${formatMan(m.m12to23)}`);
   setText("bsm-r-monthly-sub", m.m0to11 === m.m12to23 ? "0~23개월 동일" : "0~11개월 → 12~23개월");
-  const monthlyBadge = (!reform && state.care !== "home") || (reform && state.care === "switch12") ? "추정" : "시뮬레이션";
-  setBadge("bsm-r-monthly-badge", monthlyBadge);
 
   setText("bsm-r-12m", formatMan(result.total12));
   setText("bsm-r-24m", formatMan(result.total24));
-  setBadge("bsm-r-12m-badge", result.badge24);
-  setBadge("bsm-r-24m-badge", result.badge24);
+
+  const early = result.advance;
+  show("bsm-r-advance", Boolean(early));
+  if (early) {
+    setText("bsm-r-advance", `6월까지 ${early.months}개월은 첫만남이용권·부모급여·아동수당으로 약 ${formatMan(early.paid)}을 먼저 받고, 7월부터 두 돌까지 나머지 약 ${formatMan(early.rest24)}을 받습니다(추정).`);
+  }
 
   const hint = $("bsm-r-preferred-hint");
   if (reform && state.preferred === "unknown" && result.preferredVariant) {
     const v = result.preferredVariant;
-    hint.textContent = `위 금액은 일반지역 기준입니다. 우대지역이면 예상액이 첫 1년 ${formatDelta(v.total12 - result.total12)}, 두 돌까지 ${formatDelta(v.total24 - result.total24)} 늘어납니다.`;
+    hint.textContent = `위 금액은 일반지역 기준입니다. 우대지역이면 첫 1년 ${formatMan(v.total12 - result.total12)}, 두 돌까지 ${formatMan(v.total24 - result.total24)}을 더 받습니다.`;
     hint.hidden = false;
   } else {
     hint.hidden = true;
   }
-
-  setText(
-    "bsm-result-note",
-    `${formatDateKo(state.birthDate)} 출생 · ${ORDER_LABEL[state.order]} · ${reform ? (result.preferred ? "우대지역" : "일반지역") : TIER_LABEL[state.tier]} · ${CARE_LABEL[state.care]} 기준, 두 돌까지 약 ${formatMan(result.total24)} 예상(${result.badge24}).`,
-  );
 
   if (state.period === config.longTermMonths) {
     const long = calculateLongTerm(config, state);
@@ -224,12 +187,11 @@ function renderKpis(result, state) {
   }
 }
 
-function breakdownCard(label, value, note, badgeLabel) {
+function breakdownCard(label, value, note) {
   return el("article", { className: "bsm-breakdown-card" }, [
     el("span", { text: label }),
     el("strong", { text: value }),
     el("small", { text: note }),
-    badge(badgeLabel),
   ]);
 }
 
@@ -239,29 +201,27 @@ function renderBreakdown(result, state) {
   const items = result.byItem24;
   const cards = [];
   if (result.system === "current") {
-    const daycareNote = state.care === "home" ? "0세 월 100만 · 1세 월 50만원" : "어린이집 이용 월은 보육료 차액만 현금";
-    cards.push(breakdownCard("첫만남이용권", formatMan(items.firstMeeting), "국민행복카드 바우처", "공식"));
-    cards.push(breakdownCard("부모급여 합계", formatMan(items.parentBenefit), daycareNote, state.care === "home" ? "시뮬레이션" : "추정"));
-    cards.push(breakdownCard("아동수당 합계", formatMan(items.childAllowance), `${TIER_LABEL[state.tier]} 월 ${formatMan(config.current.childAllowance[state.tier].amount)}`, "시뮬레이션"));
+    const daycareNote = state.care === "home" ? "0세 월 100만 · 1세 월 50만원" : "어린이집에 다니는 달은 보육료를 뺀 금액";
+    cards.push(breakdownCard("첫만남이용권", formatMan(items.firstMeeting), "국민행복카드 바우처"));
+    cards.push(breakdownCard("부모급여 합계", formatMan(items.parentBenefit), daycareNote));
+    cards.push(breakdownCard("아동수당 합계", formatMan(items.childAllowance), `${TIER_LABEL[state.tier]} 월 ${formatMan(config.current.childAllowance[state.tier].amount)}`));
   } else {
     const r = config.reform2027;
-    cards.push(breakdownCard("아이맞이지원금", formatMan(r.welcomeGrant[state.order].amount), "현금 · 1년간 4회 분할 예정", "공식"));
+    cards.push(breakdownCard("아이맞이지원금", formatMan(r.welcomeGrant[state.order].amount), "현금, 네 번에 나눠 지급"));
     if (state.preferred === "yes") {
-      cards.push(breakdownCard("우대지역 추가", formatMan(r.welcomeGrantPreferredAddon.amount), "아이맞이지원금 추가분", "공식"));
+      cards.push(breakdownCard("우대지역 추가", formatMan(r.welcomeGrantPreferredAddon.amount), "아이맞이지원금 추가분"));
     } else if (state.preferred === "unknown") {
-      cards.push(breakdownCard("우대지역 추가", "미반영", "우대지역이면 +500만원", "공식"));
+      cards.push(breakdownCard("우대지역 추가", "미반영", "우대지역이면 +500만원"));
     }
     cards.push(breakdownCard(
       "아동기본수당 합계",
       formatMan(items.childBasicAllowance),
       result.preferred ? "우대지역 월 30만원" : "월 20만원 · 현금 10만 + 지역사랑상품권 10만",
-      "시뮬레이션",
     ));
     cards.push(breakdownCard(
       "가정보육 추가 합계",
       formatMan(items.homeCare || 0),
-      state.care === "daycare" ? "어린이집 이용 시 미지급" : "0~1세 어린이집 미이용 월 30만원",
-      state.care === "switch12" ? "추정" : "시뮬레이션",
+      state.care === "daycare" ? "어린이집 이용 시 미지급" : "집에서 돌보는 달마다 30만원",
     ));
   }
   cards.forEach((card) => container.appendChild(card));
@@ -281,8 +241,8 @@ function renderCompareSystem(result, state) {
   const table = el("table", { className: "result-table bsm-compare-table" }, [
     el("thead", {}, [el("tr", {}, [
       el("th", { text: "구분", attrs: { scope: "col" } }),
-      el("th", { text: "현행 제도", attrs: { scope: "col" } }),
-      el("th", { text: "2027년 개편안", attrs: { scope: "col" } }),
+      el("th", { text: "2026년생", attrs: { scope: "col" } }),
+      el("th", { text: "2027년생", attrs: { scope: "col" } }),
       el("th", { text: "차이", attrs: { scope: "col" } }),
     ])]),
     el("tbody", {}, [
@@ -292,12 +252,11 @@ function renderCompareSystem(result, state) {
   ]);
   body.appendChild(el("div", { className: "table-wrap" }, [table]));
 
-  const prefNote = state.preferred === "unknown" ? " 우대지역 여부를 모르는 경우 개편안은 일반지역 기준입니다." : "";
+  const prefNote = state.preferred === "unknown" ? " 2027년생은 일반지역 금액입니다." : "";
   body.appendChild(el("p", {
     className: "bsm-compare-summary",
-    text: `같은 ${ORDER_LABEL[state.order]}·${CARE_LABEL[state.care]} 조건에서 ${isCurrent ? "2027년 7월 1일 출생이면" : "2026년 12월 31일 출생이면"} 두 돌까지 예상액은 ${formatMan(opposite.total24)}입니다. 기간에 따라 유불리가 달라집니다.${prefNote}`,
-  }, []));
-  body.appendChild(el("p", { className: "bsm-compare-badge" }, [badge(resolveTotalBadge({ kind: "diff" })), el("span", { text: " 차이 값은 경과규정·개편안 확정 전 추정입니다." })]));
+    text: `${ORDER_LABEL[state.order]}, ${CARE_LABEL[state.care]} 기준 예상액입니다.${prefNote}`,
+  }));
 }
 
 function renderComparePreferred(result) {
@@ -325,8 +284,7 @@ function renderComparePreferred(result) {
     ]),
   ]);
   body.appendChild(el("div", { className: "table-wrap" }, [table]));
-  body.appendChild(el("p", { className: "bsm-compare-summary", text: "우대지역은 아이맞이지원금 +500만원, 아동기본수당 월 +10만원이 더해지는 안입니다." }));
-  body.appendChild(el("p", { className: "bsm-compare-badge" }, [badge("시뮬레이션")]));
+  body.appendChild(el("p", { className: "bsm-compare-summary", text: "우대지역은 아이맞이지원금 500만원과 아동기본수당 월 10만원을 더 받습니다." }));
 }
 
 function itemKeys(system) {
@@ -348,11 +306,7 @@ function renderTimelineTable(result) {
     result.rows.forEach((row) => {
       body.appendChild(el("tr", {}, [
         el("td", { text: `${row.month}개월` }),
-        ...keys.map((key) => {
-          const td = el("td", { text: formatWon(row.items[key]) });
-          if (row.estimatedCells.includes(key) && row.items[key] > 0) td.appendChild(badge("추정"));
-          return td;
-        }),
+        ...keys.map((key) => el("td", { text: formatWon(row.items[key]) })),
         el("td", { text: formatWon(row.total) }),
       ]));
     });
@@ -430,43 +384,19 @@ function renderTimelineChart(result) {
   });
 }
 
-function renderLocal(state, result) {
-  const note = $("bsm-local-note");
-  if (state.local === "none") {
-    note.textContent = "지자체 출산지원금은 지역마다 금액·거주요건·신청기한이 달라 중앙정부 예상액과 따로 확인하세요.";
-    return;
-  }
-  const rule = localRules.find((item) => item.regionCode === state.local && item.birthOrder === Math.min(state.order, 3))
-    || localRules.find((item) => item.regionCode === state.local);
-  if (!rule || rule.amount === null) {
-    note.textContent = `${rule?.label || "선택한 지역"}의 금액은 아직 반영하지 않았습니다. ${rule?.note || ""} 신청 경로: ${rule?.applicationChannel.join(", ") || "주소지 주민센터"}.`;
-    return;
-  }
-  if (!Number.isFinite(result?.total24)) {
-    note.textContent = `${rule.label} 지원 참고액 ${formatMan(rule.amount)}(${rule.badge}). 신청 경로: ${rule.applicationChannel.join(", ")}.`;
-    return;
-  }
-  const grand = result.total24 + rule.amount;
-  note.textContent = `${rule.label} 지원 ${formatMan(rule.amount)}(${rule.badge})을 더하면 두 돌까지 전체 약 ${formatMan(grand)}(추정)입니다.${result?.system === "reform2027" ? " 개편안과 지자체 지원의 중복 가능 여부는 확인이 필요합니다." : ""}`;
-}
-
-function renderChecklist(result) {
+function renderChecklist(result, birthDate) {
   const container = $("bsm-checklist");
   container.replaceChildren();
-  const items = result?.system === "reform2027"
-    ? [
-      { title: "출생신고 후 신청 방법 확인", detail: "아이맞이지원금·아동기본수당 신청 방법은 아직 공개되지 않았습니다. 출생 전 복지로·정부24 공지를 확인하세요.", badge: "참고" },
-      { title: "지역사랑상품권 수령 준비", detail: "아동기본수당 일부는 지역사랑상품권으로 지급될 예정입니다. 거주지 상품권 사용처를 확인하세요.", badge: "참고" },
-    ]
-    : [
-      { title: "출생신고와 행복출산 원스톱 신청", detail: "정부24 또는 주소지 주민센터에서 첫만남이용권·부모급여·아동수당을 함께 신청할 수 있습니다.", badge: "공식" },
-      { title: "출생 후 60일 이내 신청", detail: "부모급여·아동수당은 출생일로부터 60일 이내 신청해야 출생 월부터 소급 지급됩니다.", badge: "공식" },
-    ];
-  if (result?.system === "retroactivePending") items.unshift({ title: "개편 급여 소급 안내 확인", detail: "소급 지급일과 별도 신청 여부는 공식 시행 안내에서 확인하세요.", badge: "참고" });
-  items.push({ title: "보호자 계좌·가족관계 확인", detail: "계좌와 주민등록 정보가 맞아야 지급 지연을 줄일 수 있습니다.", badge: "참고" });
+  const automatic = result && birthDate >= "2027-01-21";
+  const items = [
+    automatic
+      ? { title: "출생신고와 지급 계좌 확인", detail: "2027년 1월 21일 이후 태어난 아이는 아동수당·부모급여·첫만남이용권을 따로 신청하지 않아도 됩니다. 계좌 확인 방법은 출생신고 때 안내받으세요." }
+      : { title: "출생 후 60일 안에 신청", detail: "아동수당과 부모급여는 60일 안에 신청해야 태어난 달부터 받습니다. 정부24 행복출산 서비스나 주민센터에서 출생신고와 함께 신청하세요." },
+    { title: "지자체 지원금은 따로 신청", detail: "시·군·구 출산지원금은 거주 기간과 신청 기한이 지역마다 다릅니다. 출생신고를 하면서 주민센터에 물어보세요." },
+  ];
+  if (result?.advance) items.push({ title: "상반기에 받은 금액 적어 두기", detail: "7월 이후 정산 금액을 확인할 수 있도록 첫만남이용권·부모급여·아동수당으로 받은 금액을 기록해 두세요." });
   items.forEach((item) => {
     container.appendChild(el("article", { className: "bsm-checklist-card" }, [
-      badge(item.badge),
       el("strong", { text: item.title }),
       el("p", { text: item.detail }),
     ]));
@@ -515,27 +445,23 @@ function render() {
 
   show("bsm-empty-state", parsed.status === "empty");
   const result = valid ? calculate(config, state) : null;
-  const showAmounts = result !== null && result.system !== "retroactivePending";
-  show("bsm-result", showAmounts);
-  show("bsm-timeline-panel", showAmounts);
+  show("bsm-result", valid);
+  show("bsm-timeline-panel", valid);
   if (!valid) {
     $("bsm-system-banner").hidden = true;
     renderChecklist(null);
-    renderLocal(state, null);
     return;
   }
 
   renderBanner(result, state);
-  renderLocal(state, result);
-  renderChecklist(result);
-  if (!showAmounts) return;
+  renderChecklist(result, state.birthDate);
   renderKpis(result, state);
   renderBreakdown(result, state);
   renderCompareSystem(result, state);
   renderComparePreferred(result);
   renderTimelineTable(result);
   renderTimelineChart(result);
-  setText("bsm-timeline-note", result.rows.length > 24 ? "장기 참고 구간은 만 나이별 12개월 합계로 보여줍니다(추정)." : "일시금과 매월 지급분을 나눠 봅니다.");
+  setText("bsm-timeline-note", result.rows.length > 24 ? "장기 참고 구간은 만 나이별 12개월 합계로 보여줍니다(추정)." : result.advance ? "7월 전 급여도 새 기준으로 나타낸 금액입니다." : "일시금과 매월 받는 금액을 나눠 봅니다.");
 }
 
 function flashButton(button, label) {
@@ -552,7 +478,6 @@ function init() {
     const { state, notices } = parseUrlState(
       new URLSearchParams(pageAddress.search),
       config,
-      localRules.map((rule) => rule.regionCode),
     );
     writeForm(state);
     showUrlNotice(notices);

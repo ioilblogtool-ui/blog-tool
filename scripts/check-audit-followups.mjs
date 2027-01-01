@@ -42,7 +42,7 @@ for (const path of ["tools/doosan-enerbility-bonus-calculator", "tools/hanwha-bo
 if (page("tools/airline-bonus-comparison").includes("통합은 현재 진행 중")) errors.push("항공사: 통합이 진행 중이라고 안내함");
 
 // 링크 복사 버튼이 입력값을 담는 화면
-for (const file of ["cleaning-job-salary-calculator-2026", "birth-support-total", "parental-leave-pay", "caregiver-certificate-roi-calculator-2026", "us-stock-exchange-profit-calculator", "savings-vs-etf-retirement", "samsung-electronics-housing-loan-benefit-calculator", "samsung-electro-mechanics-bonus-calculator-2026"]) {
+for (const file of ["cleaning-job-salary-calculator-2026", "parental-leave-pay", "caregiver-certificate-roi-calculator-2026", "us-stock-exchange-profit-calculator", "savings-vs-etf-retirement", "samsung-electronics-housing-loan-benefit-calculator", "samsung-electro-mechanics-bonus-calculator-2026"]) {
   const script = read(`public/scripts/${file}.js`);
   const map = script.match(/shareInputs\(\{([^}]*)\}\)/)?.[1];
   if (!map) { errors.push(`${file}: 공유 링크 연결이 없음`); continue; }

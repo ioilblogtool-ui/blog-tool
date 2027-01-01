@@ -209,7 +209,7 @@ export const FIRST_BIRTHDAY_FAQ: FaqItem[] = [
 ];
 
 export const relatedLinks = [
-  { href: "/tools/baby-government-support/", label: "출산·육아 지원금 계산기" },
+  { href: "/tools/birth-support-money/", label: "출산지원금 계산기" },
   { href: "/reports/baby-cost-guide-first-year/", label: "신생아~돌 육아비용 가이드" },
   { href: "/tools/formula-cost/", label: "분유값 계산기" },
   { href: "/tools/diaper-cost/", label: "기저귀값 계산기" },

@@ -11,13 +11,12 @@ export const CARE_MODES = ["home", "daycare", "switch12"];
 export const PERIODS = [12, 24, 156];
 
 export const DEFAULT_STATE = Object.freeze({
-  birthDate: null,
+  birthDate: "2027-01-01",
   order: 1,
   tier: "capital",
   preferred: "no",
   care: "home",
   period: 24,
-  local: "none",
 });
 
 function assertCell(cell, sources, path) {
@@ -29,7 +28,7 @@ function assertCell(cell, sources, path) {
 export function validateConfig(config) {
   if (config?.schemaVersion !== 2) throw new Error("기준 데이터 형식 오류");
   const { sources, current, reform2027 } = config;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(config.reformCutoff)) throw new Error("기준일 형식 오류");
+  if (![config.reformCutoff, config.reformLaunch].every((date) => /^\d{4}-\d{2}-\d{2}$/.test(date))) throw new Error("기준일 형식 오류");
   for (const order of ORDERS) {
     assertCell(current.firstMeeting[order], sources, `current.firstMeeting.${order}`);
     assertCell(reform2027.welcomeGrant[order], sources, `reform2027.welcomeGrant.${order}`);
@@ -62,8 +61,13 @@ export function parseBirthDate(raw, range) {
 }
 
 export function resolveSystem(isoDate, cutoff) {
-  if (isoDate >= cutoff) return "reform2027";
-  return isoDate >= "2027-01-01" ? "retroactivePending" : "current";
+  return isoDate >= cutoff ? "reform2027" : "current";
+}
+
+/** 새 급여가 나오기 전에 태어난 아이가 기존 급여를 먼저 받는 개월 수 (태어난 달 포함) */
+export function advanceMonths(birthDate, { reformCutoff, reformLaunch }) {
+  if (birthDate < reformCutoff || birthDate >= reformLaunch) return 0;
+  return Number(reformLaunch.slice(5, 7)) - Number(birthDate.slice(5, 7));
 }
 
 export function isHomeCareMonth(care, month) {
@@ -136,18 +140,6 @@ function sumItems(rows, to) {
   return byItem;
 }
 
-/**
- * 배지 결정 규칙(설계서 5-5). 첫 해당 규칙을 반환한다.
- * kind: 'total' | 'longTerm' | 'diff' | 'grand'
- */
-export function resolveTotalBadge({ kind = "total", system, birthDate, care }) {
-  if (kind === "longTerm" || kind === "diff" || kind === "grand") return "추정";
-  if (system === "current" && birthDate >= "2027-01-01") return "추정";
-  if (system === "current" && care !== "home") return "추정";
-  if (system === "reform2027" && care === "switch12") return "추정";
-  return "시뮬레이션";
-}
-
 function monthlyAmount(row, system) {
   if (!row) return 0;
   return system === "current" ? row.items.parentBenefit + row.items.childAllowance : row.items.childBasicAllowance + row.items.homeCare;
@@ -169,8 +161,6 @@ function summarize(config, system, rows, state, preferred) {
     totalPeriod: sumRange(rows, 0, period),
     byItemPeriod: sumItems(rows, period),
     byItem24: sumItems(rows, 24),
-    badge: resolveTotalBadge({ kind: period === config.longTermMonths ? "longTerm" : "total", system, birthDate: state.birthDate, care: state.care }),
-    badge24: resolveTotalBadge({ kind: "total", system, birthDate: state.birthDate, care: state.care }),
   };
 }
 
@@ -182,11 +172,14 @@ function rowsFor(config, system, state, months, preferred) {
 
 export function calculate(config, state) {
   const system = resolveSystem(state.birthDate, config.reformCutoff);
-  if (system === "retroactivePending") return { system };
   const months = Math.max(state.period, 24);
   const preferred = state.preferred === "yes";
   const base = summarize(config, system, rowsFor(config, system, state, months, preferred), state, preferred);
   if (system === "reform2027") {
+    // 2027년 상반기 출생아는 기존 급여를 먼저 받고 7월 이후 나머지를 정산받는다.
+    const early = advanceMonths(state.birthDate, config);
+    const paid = sumRange(buildCurrentRows(config, state, early), 0, early);
+    base.advance = early > 0 ? { months: early, paid, rest24: base.total24 - paid } : null;
     const other = !preferred;
     base.preferredVariant = summarize(config, system, rowsFor(config, system, state, months, other), state, other);
   }
@@ -196,7 +189,6 @@ export function calculate(config, state) {
 /** 같은 조건에서 출생일만 반대 체계 대표일로 바꿔 24개월 계산 */
 export function calculateOpposite(config, state) {
   const system = resolveSystem(state.birthDate, config.reformCutoff);
-  if (system === "retroactivePending") return null;
   const birthDate = system === "current" ? config.reformCutoff : "2026-12-31";
   const oppositeState = {
     ...state,
@@ -226,21 +218,22 @@ function pick(value, allowed, fallback, notices) {
 /**
  * @param {URLSearchParams} params
  * @param {{ birthDateRange: {min:string,max:string} }} config
- * @param {string[]} localCodes
  */
-export function parseUrlState(params, config, localCodes = []) {
+export function parseUrlState(params, config) {
   const notices = new Set();
   const get = (key) => params.get(key);
   const state = { ...DEFAULT_STATE };
 
-  const rawDate = get("bd") ?? get("birthDate");
+  const rawDate = get("bd") ?? get("birthDate") ?? get("birth");
   if (rawDate) {
     const parsed = parseBirthDate(rawDate, config.birthDateRange);
     if (parsed.status === "valid") state.birthDate = parsed.value;
     else notices.add("invalidDate");
   }
 
-  state.order = pick(get("order") === null ? null : Number(get("order")), ORDERS, 1, notices);
+  // child 는 예전 출산~2세 총지원금 계산기의 공유 링크
+  const order = get("order") ?? (get("child") === "SECOND_PLUS" ? "2" : null);
+  state.order = pick(order === null ? null : Number(order), ORDERS, 1, notices);
   state.tier = pick(get("tier"), TIERS, "capital", notices);
   state.preferred = pick(get("pref"), PREFERRED, "no", notices);
 
@@ -257,12 +250,6 @@ export function parseUrlState(params, config, localCodes = []) {
   }
   state.period = pick(period === null ? null : Number(period), PERIODS, 24, notices);
 
-  const local = get("local") ?? get("region");
-  if (local !== null) {
-    if (local === "none" || localCodes.includes(local)) state.local = local;
-    else if (get("local") !== null) notices.add("invalid");
-  }
-
   return { state, notices: [...notices] };
 }
 
@@ -274,10 +261,9 @@ export function serializeState(state) {
     pref: state.preferred,
     care: state.care,
     period: String(state.period),
-    local: state.local,
   };
   if (state.birthDate) out.bd = state.birthDate;
   return out;
 }
 
-export const LEGACY_KEYS = ["birthDate", "region", "multiple", "childcare", "months"];
+export const LEGACY_KEYS = ["birthDate", "region", "multiple", "childcare", "months", "local", "birth", "child", "age", "window", "salary", "count", "ages"];
