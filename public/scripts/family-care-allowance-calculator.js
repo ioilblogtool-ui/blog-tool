@@ -1,4 +1,5 @@
-import { careAllowanceMonths, careHouseholdSize, careIncomeLimit } from "./care-support-core.js?v=20261229a";
+import { careHouseholdSize, careIncomeLimit } from "./care-support-core.js?v=20261229a";
+import { familyCareResult, isMonth, monthLabel, toMonth } from "./family-care-core.js";
 import { shareFormUrl } from "./form-share-url.js?v=20261226a";
 
 (() => {
@@ -12,6 +13,7 @@ import { shareFormUrl } from "./form-share-url.js?v=20261226a";
 
   const initialState = {
     region: "seoul",
+    city: "",
     childBirthYear: 2025,
     childBirthMonth: 3,
     applyYear: 2027,
@@ -34,52 +36,56 @@ import { shareFormUrl } from "./form-share-url.js?v=20261226a";
     return `${Math.round(value).toLocaleString("ko-KR")}원`;
   }
 
-  function calcAgeMonths(s) {
-    return (s.applyYear - s.childBirthYear) * 12 + (s.applyMonth - s.childBirthMonth);
-  }
-
   function calculate(s) {
-    const ageMonths = calcAgeMonths(s);
-    const isAgeEligible = ageMonths >= cfg.minAgeMonths && ageMonths <= cfg.maxAgeMonths;
-    const isCareGapEligible = s.careGapReason !== "none";
-    const isCareHoursEligible = s.monthlyCareHours >= cfg.minCareHours;
-
-    const incomeLimit = careIncomeLimit(cfg.incomeThreshold, { year: s.applyYear, householdSize: s.householdSize, insuranceType: s.insuranceType });
-    const isIncomeKnown = s.healthInsuranceFee > 0;
-    const isIncomeEligible = isIncomeKnown && s.healthInsuranceFee <= incomeLimit;
-
-    const childCountKey = Math.min(Math.max(s.childCount, 1), 3);
-    const monthlyAmount = cfg.monthlyAmountByChild[childCountKey] || 0;
-    const maxMonths = cfg.maxMonthsByRegion[s.region] || 12;
-    const payableMonths = careAllowanceMonths(ageMonths, { minAgeMonths: cfg.minAgeMonths, maxAgeMonths: cfg.maxAgeMonths, maxMonths });
-    const maxTotalAmount = monthlyAmount * payableMonths;
-
-    const coreEligible = isAgeEligible && isCareGapEligible && isCareHoursEligible && isIncomeEligible;
-    const judgement = coreEligible ? "likely" : "partial";
-
-    return {
-      ageMonths,
-      isAgeEligible,
-      isCareGapEligible,
-      isCareHoursEligible,
-      isIncomeKnown,
-      isIncomeEligible,
-      incomeLimit,
-      monthlyAmount,
-      maxMonths,
-      payableMonths,
-      maxTotalAmount,
-      judgement,
-    };
+    return familyCareResult({
+      region: s.region,
+      city: s.city,
+      birth: toMonth(s.childBirthYear, s.childBirthMonth),
+      apply: toMonth(s.applyYear, s.applyMonth),
+      childCount: s.childCount,
+      hours: s.monthlyCareHours,
+      hasCareGap: s.careGapReason !== "none",
+      isDualIncome: s.careGapReason === "dual_income",
+      fee: s.healthInsuranceFee,
+    }, cfg.rules[s.region], (year) => careIncomeLimit(cfg.incomeThreshold, { year, householdSize: s.householdSize, insuranceType: s.insuranceType }));
   }
 
-  function judgementLabel(level) {
-    if (level === "likely") return "가능성 높음 (지역 참여 여부는 별도 확인)";
-    return "일부 조건 미충족";
+  function judgementLabel(r) {
+    if (r.area === "excluded") return "신청할 수 없는 시·군";
+    if (r.area === "past") return "접수가 끝난 사업";
+    if (r.area === "future") return "2028년 공고 전";
+    if (r.level === "partial") return "일부 조건 미충족";
+    if (r.level === "check") return "확인 필요";
+    return r.area === "check" ? "가능성 높음 (지역 참여 여부는 별도 확인)" : "가능성 높음";
+  }
+
+  function areaLabel(r) {
+    if (r.area === "open") return state.region === "seoul" ? "서울 전체" : "접수하는 시·군";
+    return { later: `${monthLabel(r.apply)}부터 접수`, choose: "시·군을 고르세요", excluded: "2027년 미참여", past: "지난 사업", future: "공고 전", check: "확인 필요" }[r.area];
+  }
+
+  /** 받침에 맞춰 "은" 또는 "는"을 붙인다 */
+  const withTopic = (name) => name + ((name.charCodeAt(name.length - 1) - 0xac00) % 28 ? "은" : "는");
+
+  function noteText(r) {
+    if (r.area === "excluded") return `${withTopic(state.city)} 2027년 경기 아이키움지원금에 참여하지 않습니다. 시·군이 따로 하는 돌봄 지원이 있는지 확인해 보세요.`;
+    if (r.area === "past") return "경기도의 2027년 사업은 2026년 12월부터 신청을 받았습니다. 신청 달을 2026년 12월 이후로 바꿔 보세요.";
+    if (r.area === "future") return "2027년 12월에 신청하면 2028년 돌봄입니다. 2028년 사업은 아직 공고가 없어 계산하지 않습니다.";
+    const parts = [];
+    if (r.months > 0) parts.push(`돌봄 기간은 ${monthLabel(r.first)}부터 ${monthLabel(r.last)}까지입니다.`);
+    if (r.area === "later") parts.push(`${withTopic(state.city)} ${monthLabel(r.apply)}부터 접수해 그때 신청하는 것으로 계산했습니다.`);
+    if (state.region === "gyeonggi" && r.months > 0) parts.push("2027년 12월까지만 더한 금액이며, 12월은 20일까지 돌본 시간만 인정합니다. 다음 해에는 새로 신청해야 합니다.");
+    if (r.income === "discount") parts.push("보험료는 기준을 넘지만 맞벌이 소득 25% 경감을 적용하면 대상이 될 수 있습니다. 정부 아이돌봄서비스 소득 유형으로 확인하세요.");
+    return parts.join(" ");
   }
 
   function readState() {
     state.region = $('[data-fcac="region"]')?.value || "seoul";
+    const cityEl = $('[data-fcac="city"]');
+    const isGyeonggi = state.region === "gyeonggi";
+    $("[data-fcac-city-field]")?.toggleAttribute("hidden", !isGyeonggi);
+    if (cityEl && !isGyeonggi) cityEl.value = "";
+    state.city = cityEl?.value || "";
     state.childBirthYear = num($('[data-fcac="childBirthYear"]')?.value, initialState.childBirthYear);
     state.childBirthMonth = num($('[data-fcac="childBirthMonth"]')?.value, initialState.childBirthMonth);
     state.applyYear = num($('[data-fcac="applyYear"]')?.value, initialState.applyYear);
@@ -99,21 +105,35 @@ import { shareFormUrl } from "./form-share-url.js?v=20261226a";
     else el.value = String(value);
   }
 
-  function render(result) {
-    $('[data-fcac-result="judgement"]').textContent = judgementLabel(result.judgement);
-    $('[data-fcac-result="ageCheck"]').textContent = result.isAgeEligible ? "충족" : "미충족";
-    $('[data-fcac-result="incomeCheck"]').textContent = !result.isIncomeKnown ? "보험료 입력 필요" : result.isIncomeEligible ? "충족" : "미충족";
-    $('[data-fcac-result="incomeBadge"]').textContent = `${state.applyYear}년 ${careHouseholdSize(state.householdSize)}인 ${cfg.labels.insurance[state.insuranceType].slice(0, 2)} 기준 ${won(result.incomeLimit)} (참고)`;
-    $('[data-fcac-result="careHoursCheck"]').textContent = result.isCareHoursEligible ? "충족" : "미충족";
-    $('[data-fcac-result="regionCheck"]').textContent = "확인 필요";
-    $('[data-fcac-result="monthlyAmount"]').textContent = result.judgement === "likely" ? won(result.monthlyAmount) : "조건 충족 시 " + won(result.monthlyAmount);
-    $('[data-fcac-result="maxTotal"]').textContent = result.payableMonths === 0
-      ? "대상 연령이 지났습니다"
-      : `${result.judgement === "likely" ? "" : "조건 충족 시 "}${won(result.maxTotalAmount)} (${result.payableMonths}개월)`;
+  function render(r) {
+    const set = (key, text) => { $(`[data-fcac-result="${key}"]`).textContent = text; };
+    const rule = cfg.rules[state.region];
+    const blocked = r.level === "blocked";
+    const prefix = r.level === "likely" ? "" : "조건 충족 시 ";
+
+    set("judgement", judgementLabel(r));
+    set("ageLabel", `대상 연령(${rule.minAge}~${rule.maxAge}개월)`);
+    set("ageCheck", r.ageOk ? "충족" : "미충족");
+    set("incomeCheck", { unknown: "보험료 입력 필요", ok: "충족", discount: "맞벌이 경감 확인 필요", over: "미충족" }[r.income]);
+    set("incomeBadge", `${r.incomeYear}년 ${careHouseholdSize(state.householdSize)}인 ${cfg.labels.insurance[state.insuranceType].slice(0, 2)} 기준 ${won(r.incomeLimit)} (참고)`);
+    set("hoursLabel", `돌봄시간(월 ${rule.minHours}시간↑)`);
+    set("careHoursCheck", r.hoursOk ? "충족" : "미충족");
+    set("regionCheck", areaLabel(r));
+    set("monthlyAmount", blocked ? "계산하지 않음" : prefix + won(r.monthly));
+    if (blocked) set("maxTotal", "계산하지 않음");
+    else if (r.noMonthsReason === "old") set("maxTotal", "대상 연령이 지났습니다");
+    else if (r.noMonthsReason === "young") set("maxTotal", "2027년 안에 24개월이 되지 않습니다");
+    else set("maxTotal", `${prefix}${won(r.total)} (${r.months}개월)`);
+    set("note", noteText(r));
   }
 
   function refresh() {
     readState();
+    if (!isMonth(state.childBirthMonth) || !isMonth(state.applyMonth)) {
+      $$("[data-fcac-result]").forEach((el) => { if (!/Label$/.test(el.dataset.fcacResult)) el.textContent = "-"; });
+      $('[data-fcac-result="judgement"]').textContent = "출생 월과 신청 월을 1~12로 입력하세요";
+      return;
+    }
     render(calculate(state));
   }
 

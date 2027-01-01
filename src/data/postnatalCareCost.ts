@@ -1,7 +1,7 @@
 export type PncRegion = "seoul" | "gyeonggi" | "incheon" | "busan" | "daegu" | "daejeon" | "gwangju" | "local";
-export type PncBirthType = "single" | "twin" | "triplet_plus";
+export type PncBirthType = "single" | "twin" | "triplet_plus" | "quad_plus";
 export type PncChildOrder = "first" | "second" | "third_plus";
-/** 다태아 관리사 수: base 는 쌍태아 1명·삼태아 2명, plus 는 한 명 더 */
+/** 다태아 관리사 수: base 는 쌍태아 1명·삼태아와 사태아 이상 2명, plus 는 쌍태아 2명·삼태아 3명·사태아 이상 4명 */
 export type PncStaff = "base" | "plus";
 export type PncIncomeType = "ga" | "tonghap" | "ra" | "unknown";
 export type PncServicePeriod = "short" | "standard" | "extended";
@@ -131,7 +131,8 @@ export const POSTNATAL_OVER_INCOME_RULES: Partial<Record<PncRegion, PostnatalOve
 export const POSTNATAL_BIRTH_TYPE_OPTIONS: PostnatalCareOption[] = [
   { key: "single", label: "단태아", description: "아이 1명 출산 기준" },
   { key: "twin", label: "쌍태아", description: "쌍둥이 출산 기준" },
-  { key: "triplet_plus", label: "삼태아 이상", description: "세쌍둥이 이상 또는 중증+쌍태아 이상 기준" },
+  { key: "triplet_plus", label: "삼태아", description: "세쌍둥이, 또는 중증장애 산모의 쌍태아 기준" },
+  { key: "quad_plus", label: "사태아 이상", description: "네쌍둥이 이상, 또는 중증장애 산모의 삼태아 이상 기준" },
 ];
 
 export const POSTNATAL_CHILD_ORDER_OPTIONS: PostnatalCareOption[] = [
@@ -148,9 +149,9 @@ export const POSTNATAL_INCOME_OPTIONS: PostnatalCareOption[] = [
 ];
 
 export const POSTNATAL_SERVICE_PERIOD_OPTIONS: PostnatalCareOption[] = [
-  { key: "short", label: "단축", description: "첫째 5일, 둘째 이상·쌍태아 10일, 삼태아 15일" },
-  { key: "standard", label: "표준", description: "첫째 10일, 둘째 이상·쌍태아 15일, 삼태아 25일" },
-  { key: "extended", label: "연장", description: "첫째 15일, 둘째 이상·쌍태아 20일, 삼태아 40일" },
+  { key: "short", label: "단축", description: "첫째 5일, 둘째 이상·쌍태아 10일, 삼태아 이상 15일" },
+  { key: "standard", label: "표준", description: "첫째 10일, 둘째 이상·쌍태아 15일, 삼태아 이상 25일" },
+  { key: "extended", label: "연장", description: "첫째 15일, 둘째 이상·쌍태아 20일, 삼태아 이상 40일" },
 ];
 
 export const POSTNATAL_CARE_TIME_OPTIONS: PostnatalCareExtraCost[] = [
@@ -217,6 +218,16 @@ const RATE_TABLE_2027: RateRow[] = [
   { birthType: "triplet_plus", staff: "plus", days: [15, 25, 40], price: [6588, 10980, 17568], subsidy: { ga: [6454, 9866, 14361], tonghap: [5921, 8753, 13113], ra: [5052, 7527, 11330] } },
 ];
 
+// 사태아 이상(D형). 출처: 대구 동구 보건소 2026·2027년 표, 구로구 보건소 2027년 표 (2027-01-01 확인)
+const RATE_TABLE_QUAD_2026: RateRow[] = [
+  { birthType: "quad_plus", staff: "base", days: [15, 25, 40], price: [5976, 9960, 15936], subsidy: { ga: [5854, 8952, 13035], tonghap: [5372, 7946, 11906], ra: [4586, 6836, 10293] } },
+  { birthType: "quad_plus", staff: "plus", days: [15, 25, 40], price: [8544, 14240, 22784], subsidy: { ga: [8369, 12789, 18604], tonghap: [7674, 11338, 16978], ra: [6542, 9740, 14655] } },
+];
+const RATE_TABLE_QUAD_2027: RateRow[] = [
+  { birthType: "quad_plus", staff: "base", days: [15, 25, 40], price: [6144, 10240, 16384], subsidy: { ga: [6019, 9204, 13401], tonghap: [5523, 8170, 12241], ra: [4715, 7029, 10583] } },
+  { birthType: "quad_plus", staff: "plus", days: [15, 25, 40], price: [8784, 14640, 23424], subsidy: { ga: [8604, 13149, 19127], tonghap: [7889, 11656, 17455], ra: [6725, 10014, 15067] } },
+];
+
 const toRates = (table: RateRow[], year: number): PostnatalCareRate[] => table.flatMap((row) =>
   (["ga", "tonghap", "ra"] as const).flatMap((incomeType) =>
     (["short", "standard", "extended"] as const).map((servicePeriod, i) => ({
@@ -238,6 +249,7 @@ const toRates = (table: RateRow[], year: number): PostnatalCareRate[] => table.f
 
 export const POSTNATAL_CARE_RATES_2026 = toRates(RATE_TABLE_2026, 2026);
 export const POSTNATAL_CARE_RATES_2027 = toRates(RATE_TABLE_2027, 2027);
+export const POSTNATAL_CARE_RATES_QUAD = [...toRates(RATE_TABLE_QUAD_2026, 2026), ...toRates(RATE_TABLE_QUAD_2027, 2027)];
 
 /** 150% 이하·표준형 본인부담금의 2026년과 2027년 비교 (원) */
 export const POSTNATAL_YEAR_COMPARE = [
@@ -274,6 +286,11 @@ export const POSTNATAL_COST_FAQ = [
     question: "2027년 산후도우미 가격은 얼마나 올랐나요?",
     answer:
       "첫째아 표준형 10일 가격은 146만 4천 원에서 151만 2천 원으로 4만 8천 원 올랐습니다. 150% 이하 정부지원금도 100만 2천 원에서 103만 5천 원으로 3만 3천 원 올라, 본인부담금은 1만 5천 원 늘어난 47만 7천 원입니다.",
+  },
+  {
+    question: "네쌍둥이 이상이면 산후도우미 비용이 얼마인가요?",
+    answer:
+      "2027년 표준형 25일에 관리사 2명이면 총 1,024만 원이고, 기준중위소득 150% 이하이면 정부지원금 817만 원을 뺀 207만 원을 냅니다. 관리사 4명이면 총 1,464만 원, 본인부담 298만 4천 원입니다. 세쌍둥이와 가격표가 다르므로 출산 유형에서 '사태아 이상'을 고르세요.",
   },
   {
     question: "12월에 신청하고 1월에 이용하면 어느 해 가격인가요?",
@@ -333,8 +350,8 @@ export const POSTNATAL_REFERENCE_CARDS = [
   {
     href: "https://www.guro.go.kr/health/contents.do?key=1329",
     source: "구로구 보건소",
-    title: "2026년 바우처 지원 금액",
-    desc: "2026년 서비스 개시일 기준 가격, 정부지원금, 본인부담금 표를 제공합니다.",
+    title: "2027년 바우처 지원 금액",
+    desc: "사태아 이상까지 가격, 정부지원금, 본인부담금을 유형별로 확인할 수 있습니다.",
   },
   {
     href: "https://clinic.paju.go.kr/webcontent/ckeditor/2026/9/15/3d72744c-776b-4688-aa72-5072f5f5e1e1.pdf",
