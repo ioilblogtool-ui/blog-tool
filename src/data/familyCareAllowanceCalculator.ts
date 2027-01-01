@@ -1,8 +1,8 @@
+import { GYEONGGI_CHILDCARE_2027, GYEONGGI_CITY_OPEN } from "./gyeonggiChildcare2027.ts";
 import { PNCEI_THRESHOLDS_2026, PNCEI_THRESHOLDS_2027 } from "./postnatalCareIncomeEligibility.ts";
 
 export type RegionType = "seoul" | "gyeonggi" | "etc";
 export type CareGapReason = "dual_income" | "single_parent" | "multi_child" | "disabled_parent" | "none";
-export type JudgementLevel = "likely" | "partial" | "needs_check";
 
 export interface FcacPreset {
   id: string;
@@ -13,13 +13,13 @@ export interface FcacPreset {
 
 export const FCAC_META = {
   slug: "family-care-allowance-calculator",
-  title: "가족돌봄수당 계산기 2026",
-  seoTitle: "가족돌봄수당 계산기 2026·2027 | 조부모 돌봄수당 조건·금액 확인",
+  title: "가족돌봄수당 계산기 2027",
+  seoTitle: "가족돌봄수당 계산기 2027 | 서울·경기 조부모 돌봄 월 지원금",
   seoDescription:
-    "아이 생년월과 건강보험료, 돌봄시간을 입력하면 조부모 돌봄수당(가족돌봄수당) 신청 가능성과 예상 지원금을 바로 계산합니다. 2026년 지원금 월 30만~60만 원, 2027년 150% 소득기준(참고) 포함.",
+    "지역과 아이 생년월, 건강보험료, 돌봄시간을 입력하면 조부모 돌봄수당을 바로 계산합니다. 2027년 경기 월 20만~40만 원, 서울 월 30만~60만 원, 시·군별 접수 달 포함.",
   dataNote:
-    "가족돌봄수당은 전국 통일 제도가 아니라 시·도 및 시군구별 자체 사업입니다. 나이·소득·돌봄시간은 일반적인 기준으로 1차 점검하지만, 거주 지역의 사업 참여 여부는 반드시 별도로 확인해야 합니다. 이 계산기의 결과는 확정 수급 여부가 아닌 자가 점검용 추정입니다.",
-  updatedAt: "2026-12-29",
+    "가족돌봄수당은 지역마다 금액과 조건이 다른 자체 사업입니다. 경기는 2027년 공고, 서울은 서울시 안내(신청 연령표는 2026년 기준)로 계산합니다. 결과는 자가 점검용 추정이며 수급을 확정하지 않습니다.",
+  updatedAt: "2027-01-01",
 };
 
 export const FCAC_REGION_LABELS: Record<RegionType, string> = {
@@ -55,35 +55,64 @@ export const FCAC_INCOME_THRESHOLD = {
   2027: toIncomeTable(PNCEI_THRESHOLDS_2027),
 };
 
-export const FCAC_MONTHLY_AMOUNT_BY_CHILD: Record<number, number> = {
-  1: 300_000,
-  2: 450_000,
-  3: 600_000,
+export interface FcacRule {
+  minAge: number;
+  maxAge: number;
+  minHours: number;
+  amounts: Record<number, number>;
+  maxMonths: number;
+  /** 신청한 달에서 돌봄을 시작하는 달까지의 차이 */
+  careOffset: number;
+  /** 맞벌이 부부 합산소득에서 줄여 주는 비율. 확인하지 못한 지역은 0 */
+  dualDiscount: number;
+  /** 시·군별 접수 시작 달. 미참여는 null */
+  cityOpen?: Record<string, string | null>;
+}
+
+const SEOUL_AMOUNTS: Record<number, number> = { 1: 300_000, 2: 450_000, 3: 600_000 };
+
+// 서울: 몽땅정보통 "서울형 손주돌봄수당" 안내 (2027-01-01 확인, 신청 연령표는 2026년 기준)
+// 기타: 2026년에 여러 지자체가 쓰던 조건으로 참고만 한다
+export const FCAC_RULES: Record<RegionType, FcacRule> = {
+  seoul: { minAge: 24, maxAge: 36, minHours: 40, amounts: SEOUL_AMOUNTS, maxMonths: 13, careOffset: 1, dualDiscount: 0.25 },
+  gyeonggi: {
+    minAge: GYEONGGI_CHILDCARE_2027.minAge,
+    maxAge: GYEONGGI_CHILDCARE_2027.maxAge,
+    minHours: GYEONGGI_CHILDCARE_2027.minHours,
+    amounts: GYEONGGI_CHILDCARE_2027.amounts,
+    maxMonths: 12,
+    careOffset: 1,
+    dualDiscount: 0.25,
+    cityOpen: GYEONGGI_CITY_OPEN,
+  },
+  etc: { minAge: 24, maxAge: 36, minHours: 40, amounts: SEOUL_AMOUNTS, maxMonths: 12, careOffset: 0, dualDiscount: 0 },
 };
 
-// 지역별 최대 지원개월 (서울 13개월 확인, 그 외 12개월 운영 사례 — 전체 지자체 일반화 아님)
-export const FCAC_MAX_MONTHS_BY_REGION: Record<RegionType, number> = {
-  seoul: 13,
-  gyeonggi: 12,
-  etc: 12,
-};
-
-export const FCAC_MIN_AGE_MONTHS = 24;
-export const FCAC_MAX_AGE_MONTHS = 36;
-export const FCAC_MIN_CARE_HOURS = 40;
+/** 서울과 경기 기준 비교표 */
+export const FCAC_COMPARE_ROWS = [
+  { label: "사업 이름", seoul: "서울형 손주돌봄수당", gyeonggi: "경기 아이키움지원금" },
+  { label: "월 지원금 (1·2·3명)", seoul: "30만 · 45만 · 60만 원", gyeonggi: "20만 · 30만 · 40만 원" },
+  { label: "아이 나이", seoul: "24~36개월", gyeonggi: "24~47개월" },
+  { label: "월 돌봄시간", seoul: "40시간 이상", gyeonggi: "30시간 이상" },
+  { label: "소득", seoul: "중위소득 150% 이하", gyeonggi: "중위소득 150% 이하" },
+  { label: "맞벌이", seoul: "합산소득 25% 줄여 판정", gyeonggi: "합산소득 25% 줄여 판정" },
+  { label: "돌보는 사람", seoul: "4촌 이내 친인척", gyeonggi: "4촌 이내 친인척, 이웃" },
+  { label: "신청", seoul: "매월 1~15일, 다음 달부터 돌봄", gyeonggi: "매월 1~15일, 다음 달부터 돌봄" },
+  { label: "참여 지역", seoul: "서울 전체", gyeonggi: "31곳 중 19개 시·군" },
+];
 
 export const FCAC_PRESETS: FcacPreset[] = [
   {
     id: "seoul-dual-income",
     label: "서울, 맞벌이",
-    summary: "아이 24개월 진입 · 가구 3인 · 건강보험료 27만원",
-    input: { region: "seoul", childBirthYear: 2025, childBirthMonth: 3, applyYear: 2027, applyMonth: 3, childCount: 1, householdSize: 3, healthInsuranceFee: 270000, careGapReason: "dual_income", monthlyCareHours: 40 },
+    summary: "돌봄 시작 달에 24개월 · 가구 3인 · 건강보험료 27만원",
+    input: { region: "seoul", childBirthYear: 2025, childBirthMonth: 3, applyYear: 2027, applyMonth: 2, childCount: 1, householdSize: 3, healthInsuranceFee: 270000, careGapReason: "dual_income", monthlyCareHours: 40 },
   },
   {
     id: "gyeonggi-multi-child",
-    label: "경기도, 다자녀",
+    label: "경기 파주, 다자녀",
     summary: "자녀 2명 돌봄 · 가구 4인 · 건강보험료 33만원",
-    input: { region: "gyeonggi", childBirthYear: 2025, childBirthMonth: 1, applyYear: 2027, applyMonth: 6, childCount: 2, householdSize: 4, healthInsuranceFee: 330000, careGapReason: "multi_child", monthlyCareHours: 45 },
+    input: { region: "gyeonggi", city: "파주", childBirthYear: 2025, childBirthMonth: 1, applyYear: 2027, applyMonth: 1, childCount: 2, householdSize: 4, healthInsuranceFee: 330000, careGapReason: "multi_child", monthlyCareHours: 30 },
   },
   {
     id: "etc-borderline",
@@ -101,39 +130,39 @@ export const FCAC_PRESETS: FcacPreset[] = [
 
 export const FCAC_FAQ = [
   {
-    question: "가족돌봄수당은 전국 어디서나 받을 수 있나요?",
+    question: "2027년 경기도 가족돌봄수당은 얼마인가요?",
     answer:
-      "아닙니다. 가족돌봄수당은 전국 통일 제도가 아니라 시·도 및 시군구별 자체 사업입니다. 같은 경기도 안에서도 시군마다 참여 여부가 다르고, 참여하지 않는 지자체도 있습니다. 이 계산기는 나이·소득·돌봄시간 조건만 일반 기준으로 점검하며, 거주 지역의 실제 참여 여부는 반드시 주민센터나 해당 지자체 공고로 별도 확인해야 합니다.",
+      "경기도는 2027년에 '경기 아이키움지원금'이라는 이름으로 접수합니다. 월 30시간 이상 돌보면 아동 1명 월 20만 원, 2명 30만 원, 3명 40만 원입니다. 나이는 돌봄 달 기준 24~47개월이고, 2027년 12월까지 하는 1년 사업이라 전에 받았어도 새로 신청해야 합니다.",
+  },
+  {
+    question: "경기도에서 신청할 수 없는 시·군은 어디인가요?",
+    answer:
+      "2027년에는 용인, 고양, 성남, 평택, 안양, 시흥, 의정부, 양주, 안성, 포천, 의왕, 과천 12곳이 참여하지 않습니다. 참여하는 19곳도 접수 시작 달이 달라 수원, 화성, 남양주, 김포, 구리, 양평은 2월, 부천은 6월부터 받습니다. 일정은 바뀔 수 있으니 시·군에 확인하세요.",
+  },
+  {
+    question: "맞벌이는 소득 기준이 다른가요?",
+    answer:
+      "서울과 경기는 맞벌이 부부의 합산소득을 25% 줄여 중위소득 150% 이하인지 봅니다. 이 계산기는 소득 대신 건강보험료를 받으므로, 보험료가 기준을 넘어도 75%로 줄인 값이 기준 이하이면 '확인 필요'로 표시합니다. 실제 판정은 정부 아이돌봄서비스를 신청해 받은 소득 유형(가~다형)으로 합니다.",
   },
   {
     question: "2027년 소득기준은 얼마인가요?",
     answer:
-      "2027년 기준중위소득 150%를 건강보험료로 바꾸면 3인 가구는 직장가입자 월 314,028원, 지역가입자 260,569원이고, 4인 가구는 직장가입자 374,609원, 지역가입자 327,195원입니다. 산후도우미 지원사업에서 쓰는 표를 참고로 가져온 값이며, 가족돌봄수당 2027년 공고에서 확인한 금액은 아닙니다. 신청 전에 지자체 공고를 확인하세요.",
+      "2027년 기준중위소득 150%를 건강보험료로 바꾸면 3인 가구는 직장가입자 월 314,028원, 지역가입자 260,569원이고, 4인 가구는 직장가입자 374,609원, 지역가입자 327,195원입니다. 산후도우미 지원사업에서 쓰는 표를 참고로 가져온 값이며, 가족돌봄수당 공고에 적힌 금액은 아닙니다.",
   },
   {
-    question: "소득 기준은 신청일 기준 소득인가요?",
+    question: "언제 신청해야 하나요?",
     answer:
-      "아닙니다. 대부분 지자체는 신청일이 아니라 해당 연도의 특정 기준일(보통 3월 말경)의 건강보험료 납부 기록을 기준으로 소득을 판정합니다. 신청 시점에 소득이 바뀌었더라도 기준일 당시 자료로 판정되니, 정확한 기준일은 신청 지자체 공고에서 확인해야 합니다.",
+      "서울과 경기는 매월 1일부터 15일까지 신청을 받고 다음 달부터 돌봄을 시작합니다. 아이가 24개월이 되는 달부터 받으려면 23개월일 때 신청하세요. 16일 이후에는 다음 달 접수를 기다려야 해서 한 달 늦어집니다.",
   },
   {
-    question: "16일에 신청하면 어떻게 되나요?",
+    question: "조부모가 아니어도 받을 수 있나요?",
     answer:
-      "대부분 지자체는 매월 1일~15일 신청 시 해당 월부터 지급하고, 16일 이후 신청하면 다음 달부터 지급합니다. 신청을 미루면 한 달치 지원금을 못 받을 수 있으니 신청 시점을 꼭 챙겨야 합니다.",
+      "서울은 이모, 삼촌 같은 4촌 이내 친인척도 돌볼 수 있습니다. 경기는 4촌 이내 친인척과 이웃 주민까지 됩니다. 다른 지역은 지자체마다 범위가 다릅니다.",
   },
   {
-    question: "조부모가 아니어도 가족돌봄수당을 받을 수 있나요?",
+    question: "어린이집에 다녀도 받을 수 있나요?",
     answer:
-      "네, 일부 지자체는 조부모뿐 아니라 4촌 이내 친인척(이모, 삼촌 등)도 돌봄 제공자로 인정합니다. 다만 인정 범위는 지자체마다 다르므로 신청 전 확인이 필요합니다.",
-  },
-  {
-    question: "어린이집을 같이 이용하면 못 받나요?",
-    answer:
-      "대부분 지자체는 어린이집 등 보육시설을 이용하는 시간과 가족돌봄 시간이 중복되지 않아야 한다는 조건을 둡니다. 어린이집을 일부 이용하면서 나머지 시간에 가족돌봄을 받는 경우 인정 여부가 지자체마다 다를 수 있어 별도 확인이 필요합니다.",
-  },
-  {
-    question: "최대 지원개월은 지역마다 다른가요?",
-    answer:
-      "네, 다릅니다. 서울은 최대 13개월(자녀 1명 기준 최대 390만원), 다른 일부 지역은 12개월(최대 360만원)로 운영되는 사례가 확인됩니다. 이 계산기는 선택한 지역에 따라 다른 최대 개월을 보여주지만, 정확한 개월 수는 신청하는 지자체 공고로 다시 확인해야 합니다.",
+      "받을 수 있지만 어린이집에 있는 시간은 돌봄시간에서 빠집니다. 서울과 경기 모두 어린이집 이용 아동은 오전 9시부터 오후 4시까지를 인정하지 않습니다. 경기는 유치원 이용 아동의 오전 9시부터 오후 2시까지도 뺍니다.",
   },
 ];
 
@@ -145,36 +174,30 @@ export const FCAC_RELATED_LINKS = [
 ];
 
 export const FCAC_SEO_CONTENT = {
-  introTitle: "가족돌봄수당, 우리 아이도 받을 수 있을까?",
+  introTitle: "가족돌봄수당, 지역에 따라 금액과 조건이 다릅니다",
   intro: [
-    "조부모나 친척에게 아이를 맡기는 가정이 늘면서 '가족돌봄수당'(조부모 돌봄수당, 손주 돌봄수당)에 대한 관심도 함께 커지고 있습니다. 하지만 막상 알아보면 나이 기준, 소득 기준, 거주 지역 조건이 한꺼번에 얽혀 있어 내가 신청 대상인지조차 가늠하기 어렵습니다. 이 계산기는 아이 생년월, 가구 소득, 돌봄 시간을 입력해 신청 전에 스스로 점검할 수 있도록 만든 자가 점검용 도구입니다.",
-    "가족돌봄수당은 보통 만 24개월부터 36개월 이하 아이를 대상으로 하며, 맞벌이·한부모·다문화·다자녀·장애 부모 가정이 우선 대상입니다. 소득 기준은 기준 중위소득 150% 이하로, 가구원 수별 건강보험료 본인부담금(장기요양보험료 제외) 합산액이 일정 기준 이하여야 합니다. 지원금은 돌봄대상 자녀 수에 따라 1명 월 30만원, 2명 월 45만원, 3명 이상 월 최대 60만원으로 차등 지급됩니다.",
-    "가장 헷갈리기 쉬운 부분은 이 제도가 전국 통일 제도가 아니라는 점입니다. 가족돌봄수당은 시·도와 시군구별 자체 사업으로 운영되기 때문에, 같은 경기도 안에서도 참여하는 시군과 참여하지 않는 시군이 나뉩니다. 그래서 이 계산기는 나이·소득·돌봄시간은 일반 기준으로 점검하지만, 거주 지역의 실제 참여 여부는 항상 '확인 필요'로 별도 표시합니다.",
-    "최대 지원 개월도 지역마다 다릅니다. 서울은 최대 13개월(자녀 1명 기준 최대 390만원)까지 지원하는 것으로 확인되고, 다른 일부 지역은 12개월(최대 360만원) 기준으로 운영되는 사례가 있습니다. 또한 소득 기준 판정은 신청일이 아니라 해당 연도의 특정 기준일(보통 3월 말경) 건강보험료 납부 기록을 사용하는 경우가 많아, 신청 시점과 기준일이 다르면 결과가 달라질 수 있습니다.",
-    "이 계산기는 신청 결과를 보장하지 않는 자가 점검용 추정입니다. 돌봄시간은 월 40시간 이상이면서 하루 최대 4시간, 오전 6시부터 오후 10시 사이여야 인정되는 등 세부 규정이 있고, 돌봄일지 작성과 사전 교육 이수 같은 추가 의무도 있습니다. 정확한 신청 가능 여부와 지원금은 반드시 주소지 읍면동 주민센터나 해당 지자체 공고에서 최종 확인해야 합니다.",
+    "가족돌봄수당(조부모 돌봄수당, 손주 돌봄수당)은 부모 대신 조부모나 친척이 아이를 돌볼 때 지자체가 주는 돈입니다. 전국 공통 제도가 아니어서 사는 곳에 따라 금액, 아이 나이, 돌봄시간이 다르고 아예 하지 않는 곳도 있습니다.",
+    "2027년 경기도는 '경기 아이키움지원금'으로 접수합니다. 아동 1명 월 20만 원이고 24~47개월 아이를 월 30시간 이상 돌보면 됩니다. 2026년 7월 공고의 월 30만 원, 24~36개월, 월 40시간과 비교하면 금액은 줄고 나이와 시간 조건은 넓어졌습니다.",
+    "서울은 아동 1명 월 30만 원, 24~36개월, 월 40시간입니다. 아이가 36개월이 되는 달까지 최대 13개월 받을 수 있어 1명 기준 최대 390만 원입니다.",
+    "두 지역 모두 하루 4시간까지만 인정하고 밤 10시부터 아침 6시까지는 빼므로, 월 40시간을 채우려면 적어도 10일, 30시간은 8일이 필요합니다. 맞벌이, 한부모, 다자녀처럼 부모가 직접 돌보기 어려운 사정도 있어야 합니다.",
   ],
   inputPoints: [
-    "아이 생년월과 신청 예정월을 넣으면 24~36개월 대상 기간을 바로 확인할 수 있습니다.",
-    "건강보험료와 가입 유형을 넣으면 신청 연도와 가구원 수에 맞는 소득 충족 여부를 점검할 수 있습니다.",
-    "자녀 수와 지역을 선택하면 예상 월 지원금과 최대 총 지원금을 볼 수 있습니다.",
+    "경기도는 시·군을 고르면 참여 여부와 접수를 시작하는 달이 반영됩니다.",
+    "아이 생년월과 신청 달을 넣으면 돌봄을 시작하는 달의 나이와 받을 수 있는 개월 수가 나옵니다.",
+    "건강보험료를 넣으면 가구원 수와 가입 유형에 맞는 기준과 비교합니다.",
   ],
   criteria: [
-    "예상 총액은 신청하는 달부터 아이가 만 36개월이 되는 달까지 남은 개월 수로 계산합니다.",
-    "대상 연령과 지원금액은 2026년 다수 지자체의 공통 운영 기준을 참고했습니다.",
-    "소득 기준은 신청 연도의 기준중위소득 150% 건강보험료 표(경기 광주시·서울 송파구 보건소)를 참고로 씁니다.",
-    "거주 지역의 사업 참여 여부는 일반 기준으로 판정할 수 없어 항상 '확인 필요'로 표시합니다.",
-    "최대 지원개월은 지역별로 다르며(서울 13개월, 그 외 12개월 사례), 정확한 값은 지자체 공고로 재확인해야 합니다.",
-    "이 계산기는 확정 수급 여부가 아닌 자가 점검용 추정이며, 최종 확인은 주민센터에서 해야 합니다.",
+    "경기: 경기민원24의 2027년 경기 아이키움지원금 공고(2027년 1월 1일 확인). 총액은 2027년 12월 돌봄까지만 더합니다.",
+    "서울: 몽땅정보통의 서울형 손주돌봄수당 안내(2027년 1월 1일 확인). 신청 연령표는 2026년 기준이며 2027년 공고는 찾지 못했습니다.",
+    "기타 지역: 24~36개월, 월 40시간, 월 30만~60만 원, 최대 12개월을 참고 기준으로 씁니다. 실제 조건은 지자체 공고로 확인하세요.",
+    "소득: 신청하는 해의 기준중위소득 150% 건강보험료 표(경기 광주시·서울 송파구 보건소)를 참고로 씁니다.",
+    "예산이 떨어지면 일찍 끝날 수 있습니다. 결과는 자가 점검용 추정이며 최종 판정은 지자체가 합니다.",
   ],
 };
 
 export const FCAC_CONFIG = {
   incomeThreshold: FCAC_INCOME_THRESHOLD,
-  monthlyAmountByChild: FCAC_MONTHLY_AMOUNT_BY_CHILD,
-  maxMonthsByRegion: FCAC_MAX_MONTHS_BY_REGION,
-  minAgeMonths: FCAC_MIN_AGE_MONTHS,
-  maxAgeMonths: FCAC_MAX_AGE_MONTHS,
-  minCareHours: FCAC_MIN_CARE_HOURS,
+  rules: FCAC_RULES,
   presets: FCAC_PRESETS,
   labels: {
     region: FCAC_REGION_LABELS,

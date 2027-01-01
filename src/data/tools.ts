@@ -832,16 +832,16 @@ export const tools: ToolMeta[] = [
   },
   {
     slug: "family-care-allowance-calculator",
-    title: "가족돌봄수당 계산기 2026",
-    description: "아이 생년월, 소득, 돌봄시간을 입력해 가족돌봄수당(조부모 돌봄수당) 신청 가능성과 예상 지원금을 자가 점검용으로 계산합니다.",
+    title: "가족돌봄수당 계산기 2027",
+    description: "사는 곳과 아이 생년월, 소득, 돌봄시간을 입력해 가족돌봄수당(조부모 돌봄수당) 신청 가능성과 예상 지원금을 자가 점검용으로 계산합니다.",
     order: 11.73,
     eyebrow: "가족돌봄수당 자가점검",
     category: "복지·지원금",
     iframeReady: true,
-    badges: ["신규", "가족돌봄수당", "2026"],
+    badges: ["신규", "가족돌봄수당", "2027"],
     previewStats: [
       { label: "핵심 결과", value: "예상 지원금" },
-      { label: "기준 비교", value: "24~36개월" }
+      { label: "지역", value: "서울 · 경기 시·군" }
     ]
   },
   {

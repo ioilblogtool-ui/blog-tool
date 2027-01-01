@@ -8,6 +8,7 @@ import ToolActionBar from "../../components/ToolActionBar.astro";
 import SimpleToolShell from "../../components/SimpleToolShell.astro";
 import {
   FCAC_CARE_GAP_LABELS,
+  FCAC_COMPARE_ROWS,
   FCAC_CONFIG,
   FCAC_FAQ,
   FCAC_INSURANCE_LABELS,
@@ -17,6 +18,7 @@ import {
   FCAC_RELATED_LINKS,
   FCAC_SEO_CONTENT,
 } from "../../data/familyCareAllowanceCalculator";
+import { GYEONGGI_CHILDCARE_2027 } from "../../data/gyeonggiChildcare2027";
 import "../../styles/scss/pages/_family-care-allowance-calculator.scss";
 
 const normalizedBase = import.meta.env.BASE_URL.endsWith("/")
@@ -59,16 +61,14 @@ const pageUrl = `${siteBase}/tools/${FCAC_META.slug}/`;
       <CalculatorHero
         eyebrow="가족돌봄수당 자가점검"
         title="가족돌봄수당 계산기"
-        description="아이 생년월과 가구 소득, 돌봄시간을 입력하면 가족돌봄수당 신청 가능성과 예상 지원금을 빠르게 점검합니다."
-        badges={["가족돌봄수당", "조부모 돌봄수당", "2026", "자가 점검"]}
+        description="사는 곳과 아이 생년월, 건강보험료, 돌봄시간을 넣으면 신청할 수 있는지와 받을 돈을 계산합니다."
+        badges={["가족돌봄수당", "조부모 돌봄수당", "2027", "자가 점검"]}
       />
       <InfoNotice
         title="계산 전 확인"
         lines={[
           FCAC_META.dataNote,
-          "거주 지역의 사업 참여 여부는 반드시 별도로 확인해야 합니다.",
-          "최대 지원개월은 지역에 따라 다릅니다(서울 13개월, 그 외 12개월 사례).",
-          "소득기준은 신청 연도의 기준중위소득 150% 건강보험료 표(경기 광주시·서울 송파구 보건소)를 참고로 씁니다. 지원금액과 대상 나이는 2026년 운영 기준입니다. 2027년 사업 내용과 연말·연초 신청에 쓰는 기준은 지자체 공고로 확인하세요.",
+          "소득기준은 기준중위소득 150% 건강보험료 표를 참고로 씁니다. 실제로는 정부 아이돌봄서비스의 소득 유형(가~다형)으로 판정합니다.",
         ]}
       />
     </Fragment>
@@ -81,10 +81,10 @@ const pageUrl = `${siteBase}/tools/${FCAC_META.slug}/`;
       <article class="panel fcac-quick-panel">
         <div class="panel-heading">
           <div>
-            <p class="panel-heading__eyebrow">2026년 운영 기준</p>
-            <h2 class="panel__title">대상 24~36개월 · 1자녀 월 30만원</h2>
+            <p class="panel-heading__eyebrow">아이 1명 기준</p>
+            <h2 class="panel__title">경기 월 20만 원 · 서울 월 30만 원</h2>
           </div>
-          <p class="panel-heading__summary">자녀 수에 따라 월 30만~60만원, 지역에 따라 최대 지원개월이 다릅니다.</p>
+          <p class="panel-heading__summary">경기는 2027년 공고, 서울은 2026년 기준 안내입니다. 경기는 24~47개월, 서울은 24~36개월 아이가 대상입니다.</p>
         </div>
       </article>
 
@@ -120,6 +120,20 @@ const pageUrl = `${siteBase}/tools/${FCAC_META.slug}/`;
               <span>거주 지역</span>
               <select data-fcac="region">
                 {Object.entries(FCAC_REGION_LABELS).map(([value, label]) => <option value={value}>{label}</option>)}
+              </select>
+            </label>
+            <label class="field" data-fcac-city-field hidden>
+              <span>경기도 시·군</span>
+              <select data-fcac="city">
+                <option value="">시·군 선택</option>
+                {GYEONGGI_CHILDCARE_2027.openGroups.map((group) => (
+                  <optgroup label={`${group.label}부터 접수`}>
+                    {group.cities.map((city) => <option value={city}>{city}</option>)}
+                  </optgroup>
+                ))}
+                <optgroup label="2027년 미참여">
+                  {GYEONGGI_CHILDCARE_2027.excluded.map((city) => <option value={city}>{city}</option>)}
+                </optgroup>
               </select>
             </label>
             <label class="field">
@@ -200,15 +214,37 @@ const pageUrl = `${siteBase}/tools/${FCAC_META.slug}/`;
       </div>
 
       <div class="fcac-check-grid">
-        <article class="fcac-check-item"><span>대상 연령(24~36개월)</span><strong data-fcac-result="ageCheck">-</strong></article>
+        <article class="fcac-check-item"><span data-fcac-result="ageLabel">대상 연령(24~36개월)</span><strong data-fcac-result="ageCheck">-</strong></article>
         <article class="fcac-check-item fcac-check-item--income"><span>소득 기준</span><strong data-fcac-result="incomeCheck">-</strong><small data-fcac-result="incomeBadge"></small></article>
-        <article class="fcac-check-item"><span>돌봄시간(월 40시간↑)</span><strong data-fcac-result="careHoursCheck">-</strong></article>
+        <article class="fcac-check-item"><span data-fcac-result="hoursLabel">돌봄시간(월 40시간↑)</span><strong data-fcac-result="careHoursCheck">-</strong></article>
         <article class="fcac-check-item fcac-check-item--region"><span>거주 지역 참여 여부</span><strong data-fcac-result="regionCheck">확인 필요</strong></article>
       </div>
 
       <div class="fcac-kpi-grid">
         <article class="fcac-kpi fcac-kpi--main"><span>예상 월 지원금</span><strong data-fcac-result="monthlyAmount">-</strong></article>
         <article class="fcac-kpi fcac-kpi--accent"><span>예상 최대 총 지원금</span><strong data-fcac-result="maxTotal">-</strong></article>
+      </div>
+      <p class="fcac-result-note" data-fcac-result="note"></p>
+    </section>
+
+    <section class="fcac-section">
+      <div class="section-header">
+        <p class="section-header__eyebrow">지역 비교</p>
+        <h2>서울과 경기, 무엇이 다른가</h2>
+        <p>경기는 2027년 공고, 서울은 2026년 기준 안내입니다. 2027년 1월 1일에 확인했습니다.</p>
+      </div>
+      <div class="fcac-table-wrap">
+        <table class="fcac-table">
+          <thead><tr><th scope="col">항목</th><th scope="col">서울</th><th scope="col">경기 (2027년)</th></tr></thead>
+          <tbody>
+            {FCAC_COMPARE_ROWS.map((row) => <tr><th scope="row">{row.label}</th><td>{row.seoul}</td><td>{row.gyeonggi}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <div class="fcac-action-grid">
+        <a href={GYEONGGI_CHILDCARE_2027.url} target="_blank" rel="noopener noreferrer">경기민원24 공고</a>
+        <a href="https://umppa.seoul.go.kr/hmpg/sprt/bzin/bzmgComtDetail.do?biz_mng_no=59F45FE9BC024848AD07143C962E6869" target="_blank" rel="noopener noreferrer">서울시 안내</a>
+        <a href={withBase("/reports/gyeonggi-family-care-allowance-2026/")}>경기 시·군·출생월별 안내</a>
       </div>
     </section>
 
@@ -218,9 +254,9 @@ const pageUrl = `${siteBase}/tools/${FCAC_META.slug}/`;
         <h2>왜 확인이 더 필요한가</h2>
       </div>
       <div class="fcac-warning-grid">
-        <article class="fcac-warning"><strong>지자체별 자체 사업</strong><p>가족돌봄수당은 전국 통일 제도가 아니라 시·도 및 시군구별로 참여 여부가 다른 자체 사업입니다.</p></article>
-        <article class="fcac-warning fcac-warning--warning"><strong>소득기준 판정 시점</strong><p>신청일이 아니라 해당 연도 특정 기준일(보통 3월 말경) 건강보험료로 판정하는 경우가 많습니다.</p></article>
-        <article class="fcac-warning fcac-warning--warning"><strong>최대 지원개월 지역차</strong><p>서울 13개월, 그 외 지역은 12개월로 운영되는 사례가 있어 정확한 개월 수는 지자체 공고로 재확인해야 합니다.</p></article>
+        <article class="fcac-warning"><strong>지역 공고가 먼저</strong><p>서울·경기 밖은 사업을 하는지부터 확인해야 합니다. 경기도 시·군의 접수 달도 바뀔 수 있습니다.</p></article>
+        <article class="fcac-warning fcac-warning--warning"><strong>소득은 따로 판정받기</strong><p>서울과 경기는 정부 아이돌봄서비스를 먼저 신청해 가~다형 결정을 받아야 합니다. 결과가 나오기까지 1주일쯤 걸린다고 서울시가 안내합니다.</p></article>
+        <article class="fcac-warning fcac-warning--warning"><strong>예산이 떨어지면 종료</strong><p>경기도는 예산 범위 안에서 운영해 일찍 끝날 수 있다고 안내합니다. 총액은 모든 달의 시간을 채웠을 때의 최대값입니다.</p></article>
       </div>
       <div class="fcac-action-grid">
         {FCAC_RELATED_LINKS.map((link) => <a href={withBase(link.href)}>{link.label}</a>)}
