@@ -2,6 +2,7 @@
 
 export const toMonth = (year, month) => year * 12 + month - 1;
 const parseMonth = (text) => toMonth(...text.split("-").map(Number));
+export const isMonth = (month) => Number.isInteger(month) && month >= 1 && month <= 12;
 export const monthLabel = (index) => `${Math.floor(index / 12)}년 ${(index % 12) + 1}월`;
 
 // 경기 2027년 사업: 2026년 12월부터 2027년 11월까지 신청하고, 다음 달부터 2027년 12월까지 돌본다

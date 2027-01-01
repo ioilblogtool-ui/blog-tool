@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { careIncomeLimit } from "../public/scripts/care-support-core.js";
-import { familyCareResult, gyeonggiApplyWindow, monthLabel, toMonth } from "../public/scripts/family-care-core.js";
+import { familyCareResult, gyeonggiApplyWindow, isMonth, monthLabel, toMonth } from "../public/scripts/family-care-core.js";
 
 const page = (path) => readFileSync(new URL(`../dist/${path}/index.html`, import.meta.url), "utf8");
 const html = page("tools/family-care-allowance-calculator");
@@ -35,6 +35,10 @@ assert.deepEqual([run({ birth: "2026-06" }).months, run({ birth: "2026-06" }).no
 assert.deepEqual(pay({ ...seoul, apply: "2027-03" }), ["likely", 300000, 12, 3600000]); // M
 assert.deepEqual([run({ birth: "2025-01", apply: "2026-12", fee: 300000 }).incomeLimit, run({ birth: "2025-01", apply: "2026-12", fee: 300000 }).level], [290169, "check"]); // N
 assert.equal(run({ city: "" }).level, "check");
+
+// 월 칸을 비우거나(0) 13 을 넣으면 계산하지 않는다. 그대로 계산하면 소득기준표에 없는 해가 된다
+assert.deepEqual([0, 1, 12, 13, 2.5, NaN].map(isMonth), [false, true, true, false, false, false]);
+assert.match(readFileSync(new URL("../public/scripts/family-care-allowance-calculator.js", import.meta.url), "utf8"), /!isMonth\(state\.childBirthMonth\) \|\| !isMonth\(state\.applyMonth\)/);
 
 // 경기 31개 시·군: 참여 19곳, 미참여 12곳
 const cities = Object.entries(config.rules.gyeonggi.cityOpen);

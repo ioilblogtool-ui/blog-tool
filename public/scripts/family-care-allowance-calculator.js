@@ -1,5 +1,5 @@
 import { careHouseholdSize, careIncomeLimit } from "./care-support-core.js?v=20261229a";
-import { familyCareResult, monthLabel, toMonth } from "./family-care-core.js";
+import { familyCareResult, isMonth, monthLabel, toMonth } from "./family-care-core.js";
 import { shareFormUrl } from "./form-share-url.js?v=20261226a";
 
 (() => {
@@ -64,14 +64,17 @@ import { shareFormUrl } from "./form-share-url.js?v=20261226a";
     return { later: `${monthLabel(r.apply)}부터 접수`, choose: "시·군을 고르세요", excluded: "2027년 미참여", past: "지난 사업", future: "공고 전", check: "확인 필요" }[r.area];
   }
 
+  /** 받침에 맞춰 "은" 또는 "는"을 붙인다 */
+  const withTopic = (name) => name + ((name.charCodeAt(name.length - 1) - 0xac00) % 28 ? "은" : "는");
+
   function noteText(r) {
-    if (r.area === "excluded") return `${state.city}은(는) 2027년 경기 아이키움지원금에 참여하지 않습니다. 시·군이 따로 하는 돌봄 지원이 있는지 확인해 보세요.`;
+    if (r.area === "excluded") return `${withTopic(state.city)} 2027년 경기 아이키움지원금에 참여하지 않습니다. 시·군이 따로 하는 돌봄 지원이 있는지 확인해 보세요.`;
     if (r.area === "past") return "경기도의 2027년 사업은 2026년 12월부터 신청을 받았습니다. 신청 달을 2026년 12월 이후로 바꿔 보세요.";
     if (r.area === "future") return "2027년 12월에 신청하면 2028년 돌봄입니다. 2028년 사업은 아직 공고가 없어 계산하지 않습니다.";
     const parts = [];
     if (r.months > 0) parts.push(`돌봄 기간은 ${monthLabel(r.first)}부터 ${monthLabel(r.last)}까지입니다.`);
-    if (r.area === "later") parts.push(`${state.city}은(는) ${monthLabel(r.apply)}부터 접수해 그때 신청하는 것으로 계산했습니다.`);
-    if (state.region === "gyeonggi" && r.months > 0) parts.push("2027년 12월까지만 더한 금액이며, 다음 해에는 새로 신청해야 합니다.");
+    if (r.area === "later") parts.push(`${withTopic(state.city)} ${monthLabel(r.apply)}부터 접수해 그때 신청하는 것으로 계산했습니다.`);
+    if (state.region === "gyeonggi" && r.months > 0) parts.push("2027년 12월까지만 더한 금액이며, 12월은 20일까지 돌본 시간만 인정합니다. 다음 해에는 새로 신청해야 합니다.");
     if (r.income === "discount") parts.push("보험료는 기준을 넘지만 맞벌이 소득 25% 경감을 적용하면 대상이 될 수 있습니다. 정부 아이돌봄서비스 소득 유형으로 확인하세요.");
     return parts.join(" ");
   }
@@ -126,6 +129,11 @@ import { shareFormUrl } from "./form-share-url.js?v=20261226a";
 
   function refresh() {
     readState();
+    if (!isMonth(state.childBirthMonth) || !isMonth(state.applyMonth)) {
+      $$("[data-fcac-result]").forEach((el) => { if (!/Label$/.test(el.dataset.fcacResult)) el.textContent = "-"; });
+      $('[data-fcac-result="judgement"]').textContent = "출생 월과 신청 월을 1~12로 입력하세요";
+      return;
+    }
     render(calculate(state));
   }
 
